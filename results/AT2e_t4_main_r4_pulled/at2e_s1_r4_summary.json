@@ -177,6 +177,10 @@
       7
      ],
      "noise_unresolved_k": [],
+     "r3_rule_flagged_k": [
+      6,
+      7
+     ],
      "blocked_in_window": false,
      "s_floor_per_k": [
       0.001245,
@@ -190,8 +194,8 @@
       0.023523
      ],
      "s_floor_degenerate_k": [],
-     "rule": "r6: решательный + k-окно M2 + S_floor",
-     "ok": true
+     "rule": "below_floor: r3-правило (любой s_k > 0.5); r6 k-окно НЕ применяется",
+     "ok": false
     },
     "denom_gate_vstar": false,
     "denom_gate_cell": false,
@@ -200,7 +204,8 @@
     "failed": [
      "denom_gate_cell",
      "denom_gate_vstar",
-     "fallback_grid_triggered"
+     "fallback_grid_triggered",
+     "kappa"
     ]
    },
    "kappa_stats_per_k": {
@@ -234,6 +239,9 @@
       7
      ],
      "noise_unresolved_k": [],
+     "r3_rule_flagged_k": [
+      7
+     ],
      "blocked_in_window": false,
      "s_floor_per_k": [
       0.002022,
@@ -247,8 +255,8 @@
       0.122894
      ],
      "s_floor_degenerate_k": [],
-     "rule": "r6: решательный + k-окно M2 + S_floor",
-     "ok": true
+     "rule": "below_floor: r3-правило (любой s_k > 0.5); r6 k-окно НЕ применяется",
+     "ok": false
     },
     "denom_gate_vstar": false,
     "denom_gate_cell": false,
@@ -257,7 +265,8 @@
     "failed": [
      "denom_gate_cell",
      "denom_gate_vstar",
-     "fallback_grid_triggered"
+     "fallback_grid_triggered",
+     "kappa"
     ]
    },
    "kappa_stats_per_k": {

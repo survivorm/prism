@@ -389,15 +389,31 @@ def linear_gate_decomp(d):
         # (r3-артефакт: flags = все флаги, S_floor отсутствует — старая форма)
         if "s_floor" in v:
             sf = v["s_floor"]
-            sub["kappa"] = {
-                "decisive_k": sorted(int(k) for k, f in kfl.items() if f),
-                "noise_unresolved_k": v.get("kappa_noise_unresolved_k") or [],
-                "blocked_in_window": v.get("kappa_blocked"),
-                "s_floor_per_k": [round(float(x), 6) for x in sf["per_k"]],
-                "s_floor_degenerate_k": sf.get("degenerate_k") or [],
-                "rule": "r6: решательный + k-окно M2 + S_floor",
-                "ok": not v.get("kappa_blocked"),
-            }
+            dec_k = sorted(int(k) for k, f in kfl.items() if f)
+            nois_k = sorted(int(k) for k in (v.get("kappa_noise_unresolved_k") or []))
+            if mode == "denom_below_floor":
+                # TZ r6 §3.5: below_floor-режим — r3-правило (ЛЮБОЙ флаг s_k > 0.5),
+                # r6 k-окно НЕ применяется (артефакт: linear.kappa_fail = any-флаг)
+                sub["kappa"] = {
+                    "decisive_k": dec_k,
+                    "noise_unresolved_k": nois_k,
+                    "r3_rule_flagged_k": sorted(set(dec_k) | set(nois_k)),
+                    "blocked_in_window": v.get("kappa_blocked"),
+                    "s_floor_per_k": [round(float(x), 6) for x in sf["per_k"]],
+                    "s_floor_degenerate_k": sf.get("degenerate_k") or [],
+                    "rule": "below_floor: r3-правило (любой s_k > 0.5); r6 k-окно НЕ применяется",
+                    "ok": not (set(dec_k) | set(nois_k)),
+                }
+            else:
+                sub["kappa"] = {
+                    "decisive_k": dec_k,
+                    "noise_unresolved_k": nois_k,
+                    "blocked_in_window": v.get("kappa_blocked"),
+                    "s_floor_per_k": [round(float(x), 6) for x in sf["per_k"]],
+                    "s_floor_degenerate_k": sf.get("degenerate_k") or [],
+                    "rule": "r6: решательный + k-окно M2 + S_floor",
+                    "ok": not v.get("kappa_blocked"),
+                }
         else:
             sub["kappa"] = {"flagged_k": fl_k, "ok": not fl_k}
         sub["denom_gate_vstar"] = v["denom_gate_vstar"]

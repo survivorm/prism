@@ -126,8 +126,15 @@ NOT_TESTABLE→SHO (c1: κ k=8 разрешён S_floor как шумовой; c
 ## 5. Открытые
 
 - [x] main-артефакт: self-review (r4-поля, r6-дерево, recovery, stage1b) —
-  выполнено (раздел 4b); внешнее ревью АРТЕФАКТА — запущено
-  (`docs/dynamic/AT2e_artifact_review_r4.md`).
+  выполнено (раздел 4b); внешнее ревью АРТЕФАКТА — **PASS**
+  (`docs/dynamic/AT2e_artifact_review_r4.md`, sha 8f44a41a, маркер
+  ARTIFACT_REVIEW_R4_DONE). §1–4 — внешний ревьюер (все 18 per-cell + global
+  + stage1b пересчитаны, 0 расхождений; целостность/схема/контроли ✓); §5–6 —
+  финишный проход parent (сводка 13/13 точное совпадение, лог 7/7). MINOR:
+  stage1b-relative (known) + config-тонкость; NIT: log_sha=md5, invariants
+  10/18, below_floor-метка — **зафиксирован и исправлен** (summary: r3-правило
+  в below_floor-режиме — r3_rule_flagged_k, kappa.ok=false, совпадает с
+  артефактом; регрессия r3/r4 чистая).
 - [ ] **stage1b-блок неполный по TZ §13**: нет hnorm, response_floor_check,
   relative{lambda_ratio_trained_vs_null, eps_scale_factor, split_half_rho}.
   На вердикт ARCHITECTURE не влияет (правило — ≥1 null FOUND/SHO); follow-up
