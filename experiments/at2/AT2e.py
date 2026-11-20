@@ -2132,19 +2132,23 @@ def main():
         logline(f"det_main: skip (resume, stage_done) — all_ok={det_main.get('all_ok') if det_main else None}")
 
     # ---- условная стадия 1b (только main, при SCRATCHPAD_CANDIDATE)
-    stage1b_res, stage1b_verdict = None, None
+    # r4-fix (T4-main v2 crash): лок. переменные s1b_* — имя функции
+    # stage1b_verdict НЕ затирается (v2: `stage1b_verdict = None` → вызов
+    # None → TypeError; смок не покрывает (1b — main-only, требует
+    # SCRATCHPAD_CANDIDATE))
+    s1b_res, s1b_verdict = None, None
     if not SMOKE and gverdict == "SCRATCHPAD_CANDIDATE" and "stage1b" not in stage_done:
         tstage("stage1b_start")
-        stage1b_res = run_stage1b(model, pool_ids)
-        stage1b_verdict = stage1b_verdict(stage1b_res, gverdict)
-        logline(f"stage 1b verdict: {stage1b_verdict}")
-        partial["stage1b"] = {"cells": stage1b_res, "verdict": stage1b_verdict}
+        s1b_res = run_stage1b(model, pool_ids)
+        s1b_verdict = stage1b_verdict(s1b_res, gverdict)
+        logline(f"stage 1b verdict: {s1b_verdict}")
+        partial["stage1b"] = {"cells": s1b_res, "verdict": s1b_verdict}
         stage_done["stage1b"] = True
         save_partial()
     elif not SMOKE and "stage1b" in stage_done and partial.get("stage1b"):
-        stage1b_res = partial["stage1b"]["cells"]
-        stage1b_verdict = partial["stage1b"]["verdict"]
-        logline(f"stage 1b: skip (resume) — verdict={stage1b_verdict}")
+        s1b_res = partial["stage1b"]["cells"]
+        s1b_verdict = partial["stage1b"]["verdict"]
+        logline(f"stage 1b: skip (resume) — verdict={s1b_verdict}")
 
     # ---- артефакт
     tstage("artifact")
@@ -2204,10 +2208,10 @@ def main():
                                   "дозы'; не входит в глобальный вердикт — первичная "
                                   "сетка только")}
                         if cells_r else None),
-                     "final": stage1b_verdict if stage1b_verdict else gverdict},
-        "stage1b": ({"seed_null": SEED_NULL, "n_cells": len(stage1b_res),
-                     "cells": stage1b_res,
-                     "verdict": stage1b_verdict} if stage1b_res else None),
+                     "final": s1b_verdict if s1b_verdict else gverdict},
+        "stage1b": ({"seed_null": SEED_NULL, "n_cells": len(s1b_res),
+                     "cells": s1b_res,
+                     "verdict": s1b_verdict} if s1b_res else None),
         "invariants": {
             "1_fla_guard": guard_ok,
             "2_num_denom_one_forward": True,  # q_t и q_fut — из одного forward-пара (механика probe)
