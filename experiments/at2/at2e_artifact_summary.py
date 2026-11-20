@@ -79,16 +79,22 @@ def _stop_info(a):
 
 
 def _verdict_m2(c):
-    """Зеркало cell_verdict (AT2e.py L1025-1057) с M2 k-окном (р8/р9): unresolved
-    κ блокирует только при k ∈ {1,2,4,8} = K1∪K2; вне окон — report-only.
-    Всё остальное идентично (тот же приоритет, те же гейты). Используется
-    ТОЛЬКО как контрфактуал (р9 §4) — для проверки: на r3 данных должен
-    воспроизвести вердикты всех клеток, кроме c12 (NOT_TESTABLE → PG)."""
+    """Контрфактуал k-скоупа: правило «любой флаг (s_k > 0.5 — решательный ИЛИ
+    шумовой) в окне {1,2,4,8} блокирует» — БЕЗ S_floor (r4) / без окна (r3-данные:
+    в артефакте r3 flags = ВСЕ флаги, т.е. это r3-правило + M2-окно). Всё остальное
+    идентично cell_verdict (тот же приоритет, те же гейты). Используется ТОЛЬКО как
+    контрфактуал (р9 §4): r3 — воспроизводит вердикты всех клеток, кроме c12;
+    r4 — показывает, что даёт S_floor-шумовое разрешение (шумовые флаги в окне
+    больше не блокируют)."""
     v = c["verify"]
     lin = v["linear"]
-    kfl = lin.get("kappa_flags_hi") or lin.get("kappa_flags") or {}
+    kfl = lin.get("kappa_flags") or lin.get("kappa_flags_hi") or {}
     unres = {int(k) for k, f in kfl.items() if f}
-    kappa_ok = not (unres & KAPPA_WINDOW)
+    # r4: шумовые флаги (report-only в актуальном правиле) — в контрфактуале
+    # учитываются наравне с решательными (правило БЕЗ S_floor)
+    noise = v.get("kappa_noise_unresolved_k") or []
+    all_flags = unres | {int(k) for k in noise}
+    kappa_ok = not (all_flags & KAPPA_WINDOW)
     if v["mode"] == "normal":
         l12 = (lin["L1"] is not None and lin["L1"] <= L1_MAX
                and L2_MIN <= lin["L2"] <= L2_MAX)
@@ -217,6 +223,7 @@ def run_summary(d):
         l12 = (lin["L1"] is not None and lin["L1"] <= L1_MAX
                and L2_MIN <= lin["L2"] <= L2_MAX)
         m = c["b0_qt_alo_median"] / c["floor"]["used"]
+        kappa_linfail = bool(c["verify"].get("kappa_blocked", bool(in_win)))  # r4/r3
         rfc[f"c{c['cell_id']}"] = {
             "fail_reason": "L1L2" if not l12 else "kappa",
             # r10 R3: flagged_k — НЕ «unresolved»: без S_floor (r3-артефакт)
@@ -224,8 +231,9 @@ def run_summary(d):
             # останется recovery-целью по genuine-нелинейности — множество
             # целей не меняется. Статус — верхняя граница, не утверждение.
             "flagged_k": sorted(flagged),
+            "kappa_linfail": kappa_linfail,  # r4: решательный в окне (kappa_blocked); r3: любой в окне
             "target_under_old_rule": True,
-            "target_under_new_rule_M2": bool(in_win or not l12),
+            "target_under_new_rule_M2": bool(kappa_linfail or not l12),
             "target_under_new_rule_M2_is_upper_bound": True,
             "primary_margin_median_qt_alo_over_floor": m,
             "recovery_margin_at_a_lo_1e-4": m * RECOVERY_ALO2,
@@ -318,7 +326,16 @@ def run_summary(d):
                     f"c{ci}" for d_, ci, v in needed if v == max_needed],
                 "max_needed_tprime_docs": sorted(
                     {d_ for d_, _, v in needed if v == max_needed}),
-            }}
+            },
+            # ---- r4: правило kappa-гейта + R1-гард (машинная видимость, TZ r6 3.5) ----
+            "kappa_rule": ("r4: решательный s_k > 0.5 И s_k > 3*S_floor,k*floor/max(q_k,floor); "
+                           "блокирует только k ∈ {1,2,4,8} (M2); шумовой — report-only; "
+                           "S_floor,k == 0 → 2*q_quant_k/floor (R1-гард)"
+                           if any("s_floor" in c["verify"] for c in cells_p)
+                           else "r3: флаг s_k > 0.5 (все k) → NOT_TESTABLE"),
+            "n_sfloor_degenerate_cells": sum(
+                1 for c in cells_p
+                if (c["verify"].get("s_floor") or {}).get("degenerate_k"))}
 
 
 def linear_gate_decomp(d):
@@ -348,7 +365,21 @@ def linear_gate_decomp(d):
                              "ok": l2 is not None and L2_MIN <= l2 <= L2_MAX}
         else:
             raise ValueError(f"неизвестный verify.mode: {mode!r} (c{c['cell_id']})")
-        sub["kappa"] = {"flagged_k": fl_k, "ok": not fl_k}
+        # r4 (TZ r6 3.5): kappa-субгейт — решательные/шумовые + k-окно + S_floor
+        # (r3-артефакт: flags = все флаги, S_floor отсутствует — старая форма)
+        if "s_floor" in v:
+            sf = v["s_floor"]
+            sub["kappa"] = {
+                "decisive_k": sorted(int(k) for k, f in kfl.items() if f),
+                "noise_unresolved_k": v.get("kappa_noise_unresolved_k") or [],
+                "blocked_in_window": v.get("kappa_blocked"),
+                "s_floor_per_k": [round(float(x), 6) for x in sf["per_k"]],
+                "s_floor_degenerate_k": sf.get("degenerate_k") or [],
+                "rule": "r6: решательный + k-окно M2 + S_floor",
+                "ok": not v.get("kappa_blocked"),
+            }
+        else:
+            sub["kappa"] = {"flagged_k": fl_k, "ok": not fl_k}
         sub["denom_gate_vstar"] = v["denom_gate_vstar"]
         sub["denom_gate_cell"] = v["denom_gate_cell"]
         sub["companion_ok"] = v["companion_ok"]
@@ -400,9 +431,16 @@ def ascent_table(d):
         a = c["ascent"]
         g, it, conv, g_at = _stop_info(a)
         a2 = c["a_hi"] ** 2
-        # t-подъём: v0 = argmax B0 при t (v0_lambda_K1 из артефакта)
-        gain_t = a["lambda_vstar"] / a["v0_lambda_K1"]
+        # r4: v0_lambda_obj (λ(v0) объекта); r3: v0_lambda_K1
+        lam_v0_t = a.get("v0_lambda_obj", a.get("v0_lambda_K1"))
+        # t-подъём: v0 = argmax B0 при t (λ(v0) из B0-батча)
+        gain_t = a["lambda_vstar"] / lam_v0_t
         lam_1st_t = a["traj"][0]["lambda_K1"] if a["traj"] else None
+        # r4: rel_gn на состоянии стопа (‖g‖/g_scale; r3-артефакт — нет поля)
+        rel_gn_stop = None
+        if conv:
+            rel_gn_stop = (a["v0_recheck"].get("rel_gn") if it == 1
+                           else a["traj"][it - 2].get("rel_gn"))
         s1d = c.get("stage1d")
         if s1d is None:
             row_tp = {"present": False, "gap_1d": None, "near_threshold": None}
@@ -418,7 +456,7 @@ def ascent_table(d):
             # (AT2e.py A_HI_REL=1e-3, hnorm_prime), НЕ a_hi при t (проверено:
             # max_j λ(B0_j;t') == λ(v*_t') по 16 цифр для v*=v0-клеток);
             # r4: v0_lambda_K1 будет сохранён
-            a_p = A_HI_REL * c["hnorm_prime"]
+            a_p = s1d.get("a_prime") or (A_HI_REL * c["hnorm_prime"])  # r4: a_prime из артефакта
             lam_v0_tp = max(_lam_k1(b, a_p, c["eps0"])
                             for b in s1d["probe_b0_tprime"])
             lam_vs_tp = atp["lambda_vstar_tprime"]
@@ -452,15 +490,16 @@ def ascent_table(d):
         rows.append({
             "cell": f"c{c['cell_id']} {c['doc']} L{c['L']} t{c['t']} t'={c['t_prime']}",
             "verdict": c["verdict"],
-            "t_ascent": {"converged": conv, "stop_iter": it, "gnorm": g,
+            "t_ascent": {"converged": conv, "stop": a.get("ascent_stop"),
+                         "stop_iter": it, "gnorm": g, "rel_gn": rel_gn_stop,
                          "gnorm_at": g_at,
                          "a_hi": c["a_hi"], "a_hi2": a2,
                          "gnorm_over_a2": g / a2,
                          "abs_thr_over_a2": 1e-8 / a2},
-            "lambda_v0_t": a["v0_lambda_K1"],
+            "lambda_v0_t": lam_v0_t,
             "lambda_vstar_t": a["lambda_vstar"],
             "gain_t": gain_t,
-            "gain_1st_step_t": (lam_1st_t / a["v0_lambda_K1"]
+            "gain_1st_step_t": (lam_1st_t / lam_v0_t
                                 if lam_1st_t is not None else None),
             "pencil_over_lambda_vstar": float(c["pencil_report"] / a["lambda_vstar"]),
             "tprime_ascent": row_tp,

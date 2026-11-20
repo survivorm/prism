@@ -1,0 +1,38 @@
+[17:58:37] AT2e at2e_smoke_r4: TZ r6 (код r4: κ S_floor+k-окно+R1-гард, backtracking+rel-stop+η-floor, recovery-ветка), script_sha=6a6c9000cf45, smoke=True, resume=False, device=cpu
+[17:58:37] S1: pool sha OK (ded634f7d16c...)
+[17:58:42] S1: jcache L12 sha OK (976079ce1d3c...)
+[17:58:42] S1: fla guard активен
+[17:58:44] model loaded: qwen3_5_text, n_layers=24, vocab=248320, 2.8s
+[17:58:55] baseline wiki: md5=83d92e415bf2 det=True
+[17:58:55] SMOKE PASS: S2_baseline_det 83d92e415bf2
+[17:59:19] floor pre-pass: 2 уникальных (doc,L,t), floor_global=7.540e-13
+[17:59:19] cell 8 (wiki L12 t32): hnorm=2.1614 hnorm'=2.4189 a_lo=6.484e-04 a_hi=2.161e-03
+[18:15:26] cell 8: eps0=5.0271e+00 pencil=3.2223e-01 b0_qt_alo_med=9.558e-08 floor_global=7.540e-13
+[18:16:27] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[18:16:27] cell 8: ascent v0_idx=13 vstar_i=2 lambda_vstar=1.0542e-01 conv=False not_conv=True
+[18:17:07] cell 8: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.014307321130620432
+[18:18:36] cell 8: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 9, '0.01': 8, '0.05': 7} (1s: 3/0) rho_ref_p90=0.012533296837063885 rho_rank=100.0
+[18:20:13] cell 8: pos-spec ratio(v*)=1.0610 p10=4.5963 ratio(v0)=2.2619 screen_ok=True
+[18:26:29] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[18:26:29] cell 8: 1d gap=0.08827867422404788 bound=3.8009e-01 pass=True test_guard=False near=False
+[18:26:29] SMOKE PASS: S3_b0 {'top_orth_max_dev': 2.220446049250313e-15, 'bot_orth_max_dev': 1.0044048925905713e-15, 'gqr_orth_max_dev': 4.440892098500626e-16, 'norm_max_dev': 1.1102230246251565e-16, 'norm_f32_max_dev': 4.847088952431022e-09}
+[18:26:29] SMOKE PASS: S4_eps0 5.027096085132937
+[18:26:29] SMOKE PASS: S4_pencil 0.32223347258468626
+[18:26:29] SMOKE PASS: S3_hnorm_anchor 2.161351023728364
+[18:26:53] SMOKE PASS: S5_vjp_fd {'rel_ov': 0.0019247195376635728, 'rel_cv': 0.00016450046073766486}
+[18:26:53] SMOKE PASS: S6_ascent {'vstar_i': 2, 'eta': [0.2, 0.30000000000000004], 'lambda': [0.061375440446798005, 0.10541692764990757]}
+[18:26:53] SMOKE PASS: S8_random {'K1': {'0.001': 1, '0.01': 1, '0.05': 1}, 'K2': {'0.001': 9, '0.01': 8, '0.05': 7}, 'rank1_K1': 3, 'rank1_K2': 0}
+[18:26:53] SMOKE PASS: S10_kappa {'0': False, '1': False, '2': False, '3': False, '4': False, '5': False, '6': False, '7': False, '8': False}
+[18:26:53] SMOKE PASS: S7_verify {'mode': 'normal', 'linear_ok': True, 'denom_cell': 9.557531171549394e-08}
+[18:26:53] SMOKE PASS: S16a_kappa_decisive {'blocked': True}
+[18:26:53] SMOKE PASS: S16b_kappa_noise {'noise': [0, 1, 2, 3, 4, 5, 6, 7, 8]}
+[18:26:53] SMOKE PASS: S16c_kappa_out_of_window {'flag7': True}
+[18:26:53] SMOKE PASS: S16d_sfloor_r1_guard {'per_k_0': 4.547473543137313e-13}
+[18:27:24] SMOKE PASS: S11_det_subset md5
+[18:27:24] SMOKE PASS: S13_stage1d {'gap': 0.08827867422404788, 'test_guard': False}
+[18:27:34] G-zero L23: max_dz_fut=0.000e+00 gate=True
+[18:27:34] SMOKE PASS: S9_gzero 0.0
+[18:27:34] global verdict: NOT_RESOLVED (primary grid only, r6 §3.13; recovery — exploratory, 0 записей)
+[18:27:34] per-cell: c8(wikiL12t32)=SHORT_HORIZON_ONLY
+[18:27:34] SMOKE PASS: S12_artifact {'gates_keys': ['G_b0_ortho', 'G_denom', 'G_floor', 'G_kappa_r6', 'G_linear', 'G_pos_spec_ref', 'G_vjp_fd', 'S1_sha', 'S1b_pool_fp']}
+[18:27:34] AT2E_SMOKE_DONE
