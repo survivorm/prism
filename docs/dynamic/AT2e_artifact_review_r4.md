@@ -280,3 +280,4 @@ invariants 10/18, below_floor-метка — фикс, cext_ref=null по §6b).
 VERDICT: PASS
 
 ARTIFACT_REVIEW_R4_DONE
+
