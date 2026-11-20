@@ -26,15 +26,15 @@ _t4os.environ["AT2E_JCACHE"] = "/data/prism_kernels/exp27b/results/exp27b_jcache
 _t4os.environ["AT2E_DEVICE"] = "cuda"
 _t4os.environ["AT2E_TRACKIO"] = "0"
 _t4os.environ["AT2E_NO_JCACHE"] = "1"
-_t4os.environ["AT2E_SCRIPT_SHA"] = "4c229edcfa0bfe69705b728df1d392fec4e447a32cad6c471446477c9e14b64b"
+_t4os.environ["AT2E_SCRIPT_SHA"] = "657a1b9d4a569d3345a6f23bc3838b06018206fc7323cb7bb4816d8aa279f5a8"
 _t4sys.argv = ["at2e_t4", "main"]
 print(f"[t4-bootstrap] ready in {_t4time.time()-_T4_T0:.1f}s; mode={'canary' if '--canary' in _t4sys.argv else 'main'}", flush=True)
 # ==== конец T4 bootstrap ====
 
 #!/usr/bin/env python3
-# AT2e.py — стадия 1 (existence pilot): скретчпад-гипотеза T2, TZ r5.2 (docs/AT2e_prereg.md).
-# Код r3 (ревью кода r2: C2/C3/C4, V1-V6, минорные — все приняты; C1 — не воспроизводится,
-# evidence в docs/AT2e_response_r2.md). eager, fla guard'ом (инвариант 1), f32-модель /
+# AT2e.py — стадия 1 (existence pilot): скретчпад-гипотеза T2, TZ r6 (docs/AT2e_prereg.md).
+# Код r4 (TZ r6: κ-гейт S_floor+k-окно+R1-гард, backtracking+rel-stop+η-floor —
+# оба подъёма одна функция, recovery-ветка по амплитуде {1e-4,3e-4}·‖h‖, ≤5 клеток). eager, fla guard'ом (инвариант 1), f32-модель /
 # f64-аккумуляция. CPU — основной путь раунда (TZ §6b, r5.2); T4 — тонкая обёртка над
 # этим же скриптом (AT2E_DEVICE=cuda ЯВНО, device-автоселекта нет — r3 C3).
 #
@@ -112,8 +112,8 @@ assert DEVICE == "cpu" or torch.cuda.is_available(), \
 
 RESULTS = os.path.join(ROOT, "results", "AT2e")
 SMOKE = os.environ.get("AT2e_SMOKE", "0") == "1"
-REVISION = "r3"
-RUN_NAME = "at2e_smoke_r3" if SMOKE else "at2e_s1_r3"
+REVISION = "r4"
+RUN_NAME = "at2e_smoke_r4" if SMOKE else "at2e_s1_r4"
 
 D = 1024
 S_LEN = 128
@@ -139,6 +139,17 @@ FLOOR_FACTOR = 10                # все «10*floor» гейты
 K1 = (1, 2)
 K2 = (4, 8)
 ULP32 = 1.1920929e-7            # 2^-23
+# r4 (TZ r6 §3.5): κ-гейт — самокалибруемый шумовой запас + k-окно (M2) + R1-гард
+KAPPA_ABS = 0.5               # порог s_k (r3, не меняется)
+S_FLOOR_NOISE = 3.0           # решительный: s_k > 0.5 И s_k > 3·S_floor,k·floor/max(q_k,floor)
+KAPPA_WINDOW = (1, 2, 4, 8)   # M2 (r8): блокирует (NOT_TESTABLE) только k ∈ K1∪K2
+# r4 (TZ r6 §3.4): backtracking + относительный стоп + η-floor (заменяет абсолютный
+# ‖g‖ < 1e-8 — он давал STOP@1 на 6 клетках тихого градиента)
+ETA0, ETA_MIN, ETA_MAX = 0.2, 0.01, 0.5
+REL_STOP = 1e-6               # ‖g‖ ≤ 1e-6·max(g_scale, 1e-300) → converged (TZ r6 §3.4)
+# r4 (TZ r6 §3.13): recovery-ветка по амплитуде (≤5 клеток; верхняя точка = первичная a_lo)
+A_LO_RECOVERY = 1e-4
+A_HI_RECOVERY = 3e-4
 
 _LOG = []
 _TRACK_RUN = None
@@ -466,130 +477,169 @@ def vjp_leaf(fwd, L_idx, t_pos, dz, a, pwin, v, ks_obj):
     return Ov.double().cpu().numpy(), Cv.double().cpu().numpy()  # r3 C3
 
 
-def ascent(fwd, cell, b0, eps0, n_iters):
-    """Подъём на K1 (TZ §3.4). Итерация i (1..n): 2 FD + 1 grad-fwd + 2 bwd на v_{i-1}
-    (6.5 ф.-э.); после цикла — финальный FD-only-проход на v_n (lambda(v_n)).
-    Траектория (TZ §13, r5.2: i уникально, 1:1 с вектором): блочные поля
-    v0_source/v0_idx/v0_sha256/v0_lambda_K1 (v0 из B0-батча; v0_recheck — дет-сверка
-    повторного замера) + traj: n записей {i, v_sha256, lambda_K1, delta_v_norm, eta,
-    gnorm, report} для v_1..v_n (запись v_j — на позиции j-1). vstar_argmax ∈ 0..n:
-    0 -> v0, k -> traj[k-1].
-    g = D*Ov_K1 - 2*qbar_K1*(Cv + eps_reg*v) (точный градиент registered-эстиманда,
-    r3: формула исправлена — в r2 докстринге были потеряны множитель 2 и ε-член).
-    Адаптивный нормированный шаг: eta0=0.2; lambda вниз -> eta/=2 (min 0.01),
-    вверх -> eta=min(0.5, 1.5*eta); gnorm < 1e-8 -> ранний стоп."""
+def ascent(fwd, cell, b0, eps0, n_iters, window=K1):
+    """r4 (TZ r6 §3.4): подъём на window (K1 — основной, K2 — secondary; ОБА подъёма —
+    одна функция, r6). Монотонная траектория: backtracking с переиспользованием
+    градиента (r9 N2) + относительный стоп + η-floor + power-лимит (n_iters).
+    Итерация i: состояние v — FD-пара (i=1: 2 forward; i>=2: пара принятого trial'а
+    предыдущей итерации — 0 доп. forward, r6), затем 1 grad-fwd + 2 bwd (VJP).
+    - v_trial = normalize(v + η·g/‖g‖); λ_trial — из 2 FD-forward в v_trial;
+    - λ_trial < λ_cur → откат: η = max(η/2, ETA_MIN); v_trial с ТОГО ЖЕ v и ТОГО ЖЕ g
+      (отклонённый trial = 2 ф.-э., траектория не сдвигается);
+    - λ_trial ≥ λ_cur → принимаем; рост (r2 M2): λ_trial > λ_cur → η = min(0.5, 1.5·η)
+      (формула отката не отменяет рост при успехе: trial принимается только при ≥);
+    - η-floor: если при η = ETA_MIN trial всё ещё ухудшает → break, converged=False
+      (исчерпание шага — не сходимость, r9 N2);
+    - относительный стоп: ‖g‖ ≤ REL_STOP·max(g_scale, 1e-300) → converged=True,
+      g_scale = (q_0 + a²·τ·ε₀)·‖Ov‖ + 2·q̄_window·(‖Cv‖ + τ·ε₀) (TZ r6 §3.4) —
+      заменяет абсолютный ‖g‖ < 1e-8 (STOP@1 на 6 клетках); rel_gn = ‖g‖/g_scale;
+    - power-лимит: n_iters без относительного стопа = «относительная сходимость не
+      достигнута за n_iters» — ограничение МОЩНОСТИ, не расходимость (консервативно);
+    - v* = последняя ПРИНЯТАЯ точка; argmax по траектории сохранён (0 ф.-э.,
+      страховка: монотонная траектория ⇒ argmax = последняя).
+    g = D·Ov_window − 2·q̄_window·(Cv + eps_reg·v) (точный градиент registered-
+    эстиманда, r3: cos(g, grad_analytic) = 1.0).
+    traj: записи v_1..v_n (запись j = состояние v_j + шаг v_{j-1}→v_j): i, v_sha256,
+    lambda_K1/K2 (λ(v_j) — из trial'а, 0 ф.-э.), delta_v_norm, eta (η trial'а),
+    gnorm/rel_gn (‖g(v_j)‖ — измерен на итерации j+1 или стопа), report (λ_K2/full
+    в v_j). v0_recheck — проба v0 (i=1: дет-сверка с B0-батчем)."""
     L_idx, t = cell["L"], cell["t"]
     a = cell["a_hi"]
     pwin = cell["pwin"]
-    b0q = cell["b0_q"]  # per j: dict k -> q (при a_hi)
+    b0q = cell["b0_q"]
     tau = EPS_ASCENT_TAU
     Dden = a * a * tau * eps0
+    lam_key = "lambda_K1" if window == K1 else "lambda_K2"
 
-    def lam_k1(qs):
-        return float(2.0 * np.mean([qs[k] for k in K1]) / (qs[0] + Dden))
+    def lam_obj(qs):
+        return float(2.0 * np.mean([qs[k] for k in window]) / (qs[0] + Dden))
 
     def lam_rep(qs):
         return {"lambda_K2": float(2.0 * np.mean([qs[k] for k in K2]) / (qs[0] + Dden)),
                 "lambda_full": lambda_full(qs[0], qs, a, TAU_PRIMARY, eps0)}
 
-    v0_idx = int(np.argmax([lam_k1({k: b0q[j][k] for k in range(H + 1)}) for j in range(32)]))
-    v_seq = [b0[v0_idx].astype(np.float64).copy()]
-    lam_seq = [lam_k1({k: b0q[v0_idx][k] for k in range(H + 1)})]  # lambda(v0) из B0-батча
-    records = []  # записи v_1..v_n (позиция j-1 — вектор v_j)
+    v0_idx = int(np.argmax([lam_obj({k: b0q[j][k] for k in range(H + 1)}) for j in range(32)]))
+    v = b0[v0_idx].astype(np.float64).copy()
+    lam_cur = lam_obj({k: b0q[v0_idx][k] for k in range(H + 1)})  # λ(v0) из B0-батча
+    eta = ETA0
+    records = []   # v_1..v_n (запись j — состояние v_j + шаг v_{j-1}->v_j)
     v0_recheck = None
-    eta = 0.2
     converged = False
     stop_iter = None
+    stop = "power_limit"
+    lam_seq = [lam_cur]
+    v_seq = [v]
+    probe = None   # i>=2: FD-пара принятого trial'а (reuse, 0 доп. forward, r6)
     for i in range(1, n_iters + 1):
-        # проба состояния v_{i-1} (= v_seq[-1]): i=1 — повторный замер v0 (дет-сверка
-        # с B0-батчом); i>=2 — первый замер v_{i-1}
-        v_cur = v_seq[-1]
-        probe = fwd.probe(L_idx, t, v_cur.astype(np.float32), a, cell["z0"], pwin)
+        if probe is None:
+            probe = fwd.probe(L_idx, t, v.astype(np.float32), a, cell["z0"], pwin)
         qs = {k: probe[k]["q"] for k in range(H + 1)}
-        lam_cur = lam_k1(qs)
+        lam_probe = lam_obj(qs)
+        dz = {k: probe[k]["dz"] for k in range(H + 1)}
         if i == 1:
-            v0_recheck = {"lambda_K1": lam_cur,
-                          "rel_dev": float(abs(lam_cur - lam_seq[0])
+            v0_recheck = {"lambda_obj": lam_probe,  # λ(v0) объекта (K1|K2)
+                          "rel_dev": float(abs(lam_probe - lam_seq[0])
                                            / max(abs(lam_seq[0]), 1e-30))}
             if v0_recheck["rel_dev"] > 1e-6:
                 raise SystemExit(f"ascent: дет-сверка B0-батча FAIL "
                                  f"dev={v0_recheck['rel_dev']:.2e} — детерминизм нарушен, "
                                  f"артефакт не считается")
-        else:
-            records[i - 2]["lambda_K1"] = lam_cur  # запись v_{i-1} (позиция i-2)
-            lam_seq.append(lam_cur)
-        dz = {k: probe[k]["dz"] for k in range(H + 1)}
-        Ov, Cv = vjp_leaf(fwd, L_idx, t, dz, a, pwin, v_cur, K1)
-        qbar_k1 = float(np.mean([qs[k] for k in K1]))
-        # точный градиент registered-эстиманда λ = 2*qbar/(q0 + a^2*tau*eps0):
-        # dlambda ~ (v^T B v) A' v - (v^T A' v) B v, B = O0 + eps*I, A' = (O1+O2)/2
-        # -> g = D*Ov - 2*qbar*(Cv + eps*v) (проверено: cos(g, grad_analytic) = 1.0;
-        # TZ-формула с "∝" — аппроксимация, верная при v^TBv ~ 1)
+        Ov, Cv = vjp_leaf(fwd, L_idx, t, dz, a, pwin, v, window)
+        qbar = float(np.mean([qs[k] for k in window]))
         eps_reg = Dden / (a * a)  # = tau*eps0
-        g = (qs[0] + Dden) * Ov - 2.0 * qbar_k1 * (Cv + eps_reg * v_cur)
+        g = (qs[0] + Dden) * Ov - 2.0 * qbar * (Cv + eps_reg * v)
         gn = float(np.linalg.norm(g))
-        # отчёт о пробованном состоянии v_{i-1} — в его запись
+        # относительный стоп (TZ r6 §3.4): g_scale из той же FD-пары; ‖g‖ ≤ g_scale
+        # (неравенство треугольника, ‖v‖=1) — rel_gn ∈ [0,1]
+        g_scale = float((qs[0] + Dden) * np.linalg.norm(Ov)
+                        + 2.0 * qbar * (np.linalg.norm(Cv) + eps_reg))
+        rel_gn = gn / max(g_scale, 1e-300)
+        state_upd = {lam_key: lam_probe, "gnorm": gn, "rel_gn": rel_gn,
+                     "report": lam_rep(qs)}
         if i == 1:
-            v0_recheck.update({"gnorm": gn, "report": lam_rep(qs)})
+            v0_recheck.update(state_upd)
         else:
-            records[i - 2].update({"gnorm": gn, "report": lam_rep(qs)})
-        if gn < 1e-8:
+            records[i - 2].update(state_upd)  # запись состояния v_{i-1} (позиция i-2)
+        if gn <= REL_STOP * max(g_scale, 1e-300):
             converged = True
             stop_iter = i
+            stop = "rel_stop"
             if i == 1:
                 v0_recheck["early_stop"] = True
             else:
                 records[i - 2]["early_stop"] = True
-            logline(f"ascent: ранний стоп (gnorm {gn:.2e} < 1e-8) на итерации {i}")
+            logline(f"ascent: относительный стоп (rel_gn={rel_gn:.2e} ≤ {REL_STOP:.0e}, "
+                    f"‖g‖={gn:.2e}, g_scale={g_scale:.2e}) на итерации {i}")
             break
-        v_new = v_cur + eta * g / gn
-        v_new = v_new / np.linalg.norm(v_new)
-        records.append({"i": i, "v_sha256": sha_vec(v_new), "lambda_K1": None,
-                        "eta": eta, "delta_v_norm": float(np.linalg.norm(v_new - v_cur))})
-        v_seq.append(v_new)
-        # адаптивный шаг (по изменению lambda между v_{i-2} -> v_{i-1})
-        if len(lam_seq) >= 2:
-            if lam_seq[-1] < lam_seq[-2]:
-                eta = max(0.01, eta / 2.0)
-            elif lam_seq[-1] > lam_seq[-2]:
-                eta = min(0.5, 1.5 * eta)
-    v_last = v_seq[-1]
-    if not converged:
-        # финальный FD-only-проход: lambda(v_n) (запись v_n — последняя)
-        probe_f = fwd.probe(L_idx, t, v_last.astype(np.float32), a, cell["z0"], pwin)
-        qs_f = {k: probe_f[k]["q"] for k in range(H + 1)}
-        lam_f = lam_k1(qs_f)
-        records[-1]["lambda_K1"] = lam_f
-        records[-1]["report"] = lam_rep(qs_f)
-        lam_seq.append(lam_f)  # lambda(v_n) — v_n не замерялся в цикле
-    else:
-        # ранний стоп: lambda(v_last) уже замерен на итерации стопа
-        lam_f = lam_seq[-1]
-    assert len(lam_seq) == len(v_seq), (len(lam_seq), len(v_seq))
-    vstar_i = int(np.argmax(lam_seq))
-    lam_prev = lam_seq[-2] if len(lam_seq) >= 2 else lam_seq[-1]
-    not_converged = (False if converged
-                     else bool(abs(lam_f - lam_prev) / max(abs(lam_prev), 1e-9) > 1e-3))
+        # backtracking-trial (r9 N2): градиент уже посчитан; отклонённый trial = 2 ф.-э.
+        eta_t = eta
+        accepted = None
+        probe_t = None
+        n_rej = 0
+        while True:
+            v_trial = v + eta_t * g / gn
+            v_trial = v_trial / np.linalg.norm(v_trial)
+            probe_t = fwd.probe(L_idx, t, v_trial.astype(np.float32), a,
+                                cell["z0"], pwin)
+            l_trial = lam_obj({k: probe_t[k]["q"] for k in range(H + 1)})
+            if l_trial >= lam_cur:
+                accepted = (v_trial, l_trial)
+                break
+            n_rej += 1
+            if eta_t <= ETA_MIN:
+                break  # η-floor: trial при η = 0.01 всё ещё ухудшает — не сходимость
+            eta_t = max(eta_t / 2.0, ETA_MIN)
+        if accepted is None:
+            stop = "eta_floor"
+            stop_iter = i
+            logline(f"ascent: η-floor ({n_rej} откатов, η={eta_t:.4f} — trial всё "
+                    f"ещё ухудшает) на итерации {i} — не сходимость")
+            break
+        v_trial, l_trial = accepted
+        records.append({"i": i, "v_sha256": sha_vec(v_trial),
+                        lam_key: l_trial,
+                        "eta": eta_t,
+                        "delta_v_norm": float(np.linalg.norm(v_trial - v)),
+                        "report": lam_rep({k: probe_t[k]["q"] for k in range(H + 1)})})
+        # рост (r2 M2): λ_trial > λ_cur → η = min(0.5, 1.5·η) — от формулы отката
+        # не отменяется (trial принят ⇒ монотонность сохранена)
+        if l_trial > lam_cur:
+            eta = min(ETA_MAX, 1.5 * eta_t)
+        else:
+            eta = eta_t
+        v, lam_cur = v_trial, l_trial
+        lam_seq.append(l_trial)
+        v_seq.append(v_trial)
+        probe = probe_t  # FD-пара принятого шага = проба след. итерации (0 ф.-э., r6)
+    if stop == "power_limit":
+        stop_iter = n_iters
+        logline(f"ascent: power-лимит ({n_iters} ит., относительный стоп не достигнут) — "
+                f"ограничение мощности, не расходимость")
+    vstar_i = int(np.argmax(lam_seq))  # страховка (0 ф.-э.); монотонность ⇒ = n
     return {"v": v_seq[vstar_i], "vstar_argmax": vstar_i,
             "lambda_vstar": float(lam_seq[vstar_i]),
             "eps_ascent": float(eps0 * EPS_ASCENT_TAU),  # r3 V6 (TZ §13): = tau*eps0
-            "v0_source": "B0-батч (argmax K1, tau=1e-2)",
+            "v0_source": "B0-батч (argmax, tau=1e-2)",
             "v0_idx": v0_idx,
             "v0_sha256": sha_vec(v_seq[0]),
-            "v0_lambda_K1": float(lam_seq[0]),
+            "v0_lambda_obj": float(lam_seq[0]),  # λ(v0) объекта (K1 или K2)
             "v0_recheck": v0_recheck,
             "traj": records,
+            "ascent_stop": stop,  # r4: rel_stop | eta_floor | power_limit
             "ascent_converged": converged, "early_stop_iter": stop_iter,
-            "ascent_not_converged": not_converged}
+            "ascent_not_converged": not converged}
 
 # ============================================================ верификация (TZ §3.5)
 def verify_vstar(fwd, cell, vstar, floor_q):
-    """4 forward: +-a_lo*v*, +-a_hi*v*. Линейные гейты по режиму, denom/companion,
-    kappa-флаги. a_lo/a_hi — явные имена (r5 R3)."""
+    """4 forward: ±a_lo·v*, ±a_hi·v* (амплитуды — из cellctx: первичная {3e-4, 1e-3}
+    или recovery {1e-4, 3e-4}·‖h‖, TZ r6 §3.13) + S_floor: проба v* при a_floor
+    (2 ф.-э., r6 §3.5). Линейные гейты по режиму; denom/companion; κ-гейт:
+    normal — r6 (решательный/шумовой + k-окно M2 + R1-гард); below_floor — r3
+    правило (любой флаг s_k > 0.5 — r6 его не менял)."""
     L_idx, t = cell["L"], cell["t"]
-    hnorm = cell["hnorm"]
-    a_lo = A_LO_REL * hnorm
-    a_hi = A_HI_REL * hnorm
+    a_lo = cell["a_lo"]
+    a_hi = cell["a_hi"]
+    amp_ratio = a_hi / a_lo  # L2-знаменатель (первичная: 1e-3/3e-4; recovery: 3)
     pwin = cell["pwin"]
     out = {"a_lo": a_lo, "a_hi": a_hi}
     per_amp = {}
@@ -618,30 +668,37 @@ def verify_vstar(fwd, cell, vstar, floor_q):
                          "denom_eps_share_tau": eps_share}
     out["per_amp"] = per_amp
     lo, hi = per_amp["a_lo"], per_amp["a_hi"]
-    # r3 U1: κ-флаги при a_hi (инвариант 4) — ГЕЙТ в обоих режимах (до ветки)
-    kflags_hi = {}
-    for k in range(H + 1):
-        qk = hi["q"][str(k)]
-        kflags_hi[str(k)] = abs(2.0 * hi["kappa"][str(k)] - qk) / max(qk, floor_q) > 0.5
-    out["kappa_flags_hi"] = kflags_hi
+    # r4 (TZ r6 §3.5): S_floor — самокалибруемый шумовой запас (2 ф.-э.: v* при a_floor)
+    s_floor = measure_s_floor(fwd, cell, vstar, cell["floor_at_t"], floor_q)
+    out["s_floor"] = s_floor
+    # r4 (TZ r6 §3.5): κ-гейт. s_k при a_hi; решательный/шумовой — kappa_gate_r6
+    # (normal, + k-окно M2); below_floor — r3 правило (любой флаг s_k > 0.5).
+    s_vals = {str(k): abs(2.0 * hi["kappa"][str(k)] - hi["q"][str(k)])
+              / max(hi["q"][str(k)], floor_q) for k in range(H + 1)}
+    flags, noise_unres, blocked_in_window = kappa_gate_r6(
+        hi["q"], s_vals, s_floor["per_k"], floor_q)
+    out["kappa_flags"] = flags  # per k: True = решательный (r6)
+    out["kappa_flags_hi"] = flags  # r3-совместимость (S10)
+    out["kappa_noise_unresolved_k"] = noise_unres  # шумовые — report-only
+    out["kappa_blocked"] = blocked_in_window  # решательный в окне {1,2,4,8} (M2)
     # режим: q_t(v*) > 10*floor (при a_lo — строже, r5 R3) -> normal, иначе denom_below_floor
     mode = "normal" if lo["q"]["0"] > FLOOR_FACTOR * floor_q else "denom_below_floor"
     out["mode"] = mode
     # linear-гейты (единое определение §3.5; провал -> NOT_TESTABLE)
     if mode == "normal":
-        # r3 V5: L1 — на λ^{K1} (объект вердикта/ранг-теста, TZ r5.2 §3.5);
-        # full-λ — отчёт (lambda_full_report), НЕ гейтится
-        # r3 U1(b): + κ-флаги — симметрия с below_floor: K2-окно (k=4,8) не остаётся
-        # непроверенным (0 доп. forward — κ уже посчитан)
+        # r3 V5: L1 — на λ^{K1} (объект вердикта/ранг-теста); full-λ — отчёт
+        # r4 (r6 M2+R1): κ-гейт — решательный флаг в окне {1,2,4,8}; шумовой —
+        # report-only (kappa_noise_unresolved_k); вне окон — report-only
         lam_lo, lam_hi = lo["lambda_K1_tau"][str(TAU_PRIMARY)], hi["lambda_K1_tau"][str(TAU_PRIMARY)]
         L1 = abs(lam_lo - lam_hi) / max(abs(lam_hi), 1e-30)
-        L2 = np.log(hi["q"]["0"] / max(lo["q"]["0"], 1e-30)) / np.log(A_HI_REL / A_LO_REL)
+        L2 = np.log(hi["q"]["0"] / max(lo["q"]["0"], 1e-30)) / np.log(amp_ratio)
         linear_ok = bool(L1 <= 0.10 and 1.9 <= L2 <= 2.1
-                         and not any(kflags_hi.values()))
+                         and not blocked_in_window)
         out["linear"] = {"L1": float(L1), "L2": float(L2),
-                         "kappa_flags_hi": kflags_hi,
+                         "kappa_flags": flags,
+                         "kappa_blocked": bool(blocked_in_window),
                          "ok": linear_ok,
-                         "mode": "L1+L2+kappa (K1-lambda tau=1e-2, TZ r5.2 V5/U1)",
+                         "mode": "L1+L2+kappa r6 (решательный + k-окно M2 + S_floor, K1-lambda tau=1e-2)",
                          "lambda_full_report": {"a_lo": lo["lambda_full_tau"][str(TAU_PRIMARY)],
                                                  "a_hi": hi["lambda_full_tau"][str(TAU_PRIMARY)]}}
     else:
@@ -650,15 +707,15 @@ def verify_vstar(fwd, cell, vstar, floor_q):
         r_hi = hi["qbar_K1"] / (a_hi * a_hi)
         L1n = abs(r_lo - r_hi) / max(abs(r_lo + r_hi) / 2.0, 1e-30)
         L2n = (np.log(max(hi["qbar_K1"], 1e-30) / max(lo["qbar_K1"], 1e-30))
-               / np.log(A_HI_REL / A_LO_REL))
-        # r5.2.1 (A-minor): κ-флаги — переиспользуем kflags_hi (считан выше,
-        # та же формула при a_hi) — дубль цикла убран
-        kfail = any(kflags_hi.values())
+               / np.log(amp_ratio))
+        # r4: below_floor — r3 правило κ (любой флаг s_k > 0.5 — r6 не менял)
+        kfail = any(s_vals[str(k)] > KAPPA_ABS for k in range(H + 1))
         linear_ok = bool(L1n <= 0.10 and 1.9 <= L2n <= 2.1 and not kfail)
         out["linear"] = {"L1_num": float(L1n), "L2_num": float(L2n),
                          "qbar_fut_report": {"a_lo": lo["qbar_fut"], "a_hi": hi["qbar_fut"]},
-                         "kappa_flags": kflags_hi, "kappa_fail": bool(kfail), "ok": linear_ok,
-                         "mode": "L1_num+L2_num+kappa (denom_below_floor, K1-объект, TZ r5.2 V5)"}
+                         "kappa_flags": flags, "kappa_fail": bool(kfail),
+                         "ok": linear_ok,
+                         "mode": "L1_num+L2_num+kappa r3-правило (denom_below_floor, K1-объект)"}
     # fallback-режим (сетка {1e-3, 3e-3}) — НЕ реализована (TZ r5.2 §3.5: правило ->
     # NOT_TESTABLE); flag — отчёт
     out["fallback_grid_triggered"] = False
@@ -731,7 +788,9 @@ def pos_spec(fwd, cell, vstar, v0, ref_dirs16, ref_lams_t, sibling_refs):
     Скрин: ratio(v*) <= p10(ratio_ref) И ratio(v*) <= ratio(v0)."""
     L_idx, t = cell["L"], cell["t"]
     t_prime = 96 if t == 32 else 32
-    a_p = A_HI_REL * cell["hnorm_prime"]
+    # r4 (TZ r6 §3.13): амплитуда t' — амп-решетка клетки (primary: A_HI_REL;
+    # recovery: 3e-4·‖h‖) — refs ОБЯЗАНЫ перемеряться на recovery-амплитуде
+    a_p = cell["a_hi_rel"] * cell["hnorm_prime"]
     eps_fixed = EPS_ASCENT_TAU * cell["eps0"]  # фикс. eps из ИСХОДНОЙ клетки (N4)
     Dden_p = a_p * a_p * TAU_PRIMARY * cell["eps0"]
 
@@ -755,19 +814,24 @@ def pos_spec(fwd, cell, vstar, v0, ref_dirs16, ref_lams_t, sibling_refs):
     # v0 в t'
     p0 = fwd.probe(L_idx, t_prime, v0.astype(np.float32), a_p, cell["z0"], cell["pwin_prime"])
     lam_v0_p = lam_k1_p({k: p0[k]["q"] for k in range(H + 1)})
-    lam_v0_t = cell["ascent"]["v0_lambda_K1"]
+    lam_v0_t = cell["ascent"]["v0_lambda_obj"]
     res["lambda_K1_tprime_v0"] = lam_v0_p
     res["ratio_v0"] = (float(lam_v0_p / lam_v0_t) if lam_v0_t > 0 else None)
     # референс (r4 m6: первые 16 в порядке столбцов QR(A_ref^T); смок N_RANDOM=8 -> 8)
-    n_ref = min(16, len(ref_dirs16) if cell["t"] == 32 else len(sibling_refs))
-    res["n_ref"] = n_ref
-    if cell["t"] == 32:
+    # r4 (TZ r6 §3.13): t96 с sibling=None (recovery) — ОБЯЗАН перемерить 16
+    # направлений в t'=32 на recovery-амплитуде (primary-референс sibling на иной
+    # амплитуде — нельзя)
+    if cell["t"] == 32 or sibling_refs is None:
+        n_ref = min(16, len(ref_dirs16))
+        res["n_ref"] = n_ref
         # проба реф. в t'=96 (2 forward each)
         ref16_lams_p = []
         for j in range(n_ref):
             pr = fwd.probe(L_idx, t_prime, ref_dirs16[j], a_p, cell["z0"], cell["pwin_prime"])
             ref16_lams_p.append(lam_k1_p({k: pr[k]["q"] for k in range(H + 1)}))
     else:
+        n_ref = min(16, len(sibling_refs))
+        res["n_ref"] = n_ref
         # t96: t'=32 — референс = random-референс sibling (t32, тот же док/слой) при a_hi(t');
         # a_hi(t'=32) == a_hi sibling (тот же ||h_32||), eps — исходной (t96) клетки
         ref16_lams_p = []
@@ -823,7 +887,8 @@ def stage_1d(fwd, cell, b0, vstar, pos_spec_res):
     lambda(v*;t') <= max(10*floor_q(t'), 0.3*lambda(v*_t';t'))."""
     L_idx, t = cell["L"], cell["t"]
     t_prime = 96 if t == 32 else 32
-    a_p = A_HI_REL * cell["hnorm_prime"]
+    # r4 (TZ r6 §3.13): амплитуда t' — амп-решетка клетки (recovery: 3e-4·‖h‖)
+    a_p = cell["a_hi_rel"] * cell["hnorm_prime"]
     pwin_p = cell["pwin_prime"]
     # фикс. регуляризатор eps = 1e-2*eps0(t) (из pos-spec, N4); знаменатель = q0 + a'^2*eps
     eps_fixed = pos_spec_res["eps_fixed"]
@@ -857,6 +922,7 @@ def stage_1d(fwd, cell, b0, vstar, pos_spec_res):
     gap = float(lam_vstar_at_tp / lam_vstar_tp) if lam_vstar_tp > 0 else None
     gate_pass = bool(lam_vstar_at_tp <= bound) if not test_guard else False
     return {"t_prime": t_prime,
+            "a_prime": a_p,  # r4: амплитуда t'-поисков (recovery-совместимо)
             "probe_b0_tprime": b0q_p,
             "ascent_tprime": {"vstar_argmax": asc_p["vstar_argmax"],
                               "vstar_tprime_sha": sha_vec(asc_p["v"]),
@@ -880,7 +946,10 @@ def stage_1d(fwd, cell, b0, vstar, pos_spec_res):
 # ============================================================ floor (TZ §3.9), G-zero (TZ §3.8)
 def measure_floor(fwd, cell, b0):
     """per (doc, L, t): a_floor = 1e-9*||h_t||, 2 forward (центральные, dir = b0[0]).
-    floor_q = max(measured, q_quant), q_quant = (2^-23*max|z_t|)^2 * p_max."""
+    floor_q = max(measured, q_quant), q_quant = (2^-23*max|z_t|)^2 * p_max.
+    r4 (TZ r6 §3.5): хранит ВСЕ q_k и κ_k (k=0..8) — S_floor,k(b0[0]) бесплатно.
+    При a_floor сигнал ~1e-19 ≪ floor — статистика = чистый шум механизма (замер).
+    """
     L_idx, t = cell["L"], cell["t"]
     a_floor = A_FLOOR_REL * cell["hnorm"]
     pr = fwd.probe(L_idx, t, b0[0], a_floor, cell["z0"], cell["pwin"])
@@ -890,7 +959,75 @@ def measure_floor(fwd, cell, b0):
     q_quant = (ULP32 * zmax) ** 2 * pmax
     return {"measured": q_meas, "quant": q_quant, "used": max(q_meas, q_quant),
             "zmax_t": zmax, "pmax_t": pmax, "a_floor": a_floor,
+            "per_k": {"q": [float(pr[k]["q"]) for k in range(H + 1)],
+                      "kappa": [float(pr[k]["kappa"]) for k in range(H + 1)]},  # r4
             "md5": md5_tensor(pr["zplus"])}
+
+
+def kappa_gate_r6(q, s_vals, s_floor_per_k, floor_q):
+    """TZ r6 §3.5: κ-гейт — решительный/шумовой + k-окно (M2). Чистая функция (S16).
+    s_k = |2κ_k−q_k|/max(q_k, floor) (вход, при a_hi); S_floor,k — измеренный шумовой
+    масштаб (вход, r4). Правило (запинено, r6 §3.3a):
+    - решательный: s_k > KAPPA_ABS И s_k > S_FLOOR_NOISE·S_floor,k·floor/max(q_k,floor)
+      — блокирует (NOT_TESTABLE) только при k ∈ KAPPA_WINDOW = {1,2,4,8} (M2, r8);
+    - шумовой: s_k > KAPPA_ABS НО ≤ порог — report-only (kappa_noise_unresolved_k);
+    - вне окон — report-only; шумовой флаг в окне — тоже report-only.
+    При высоком Ш/С (S_floor·floor/q_k ≪ 0.5/3) порог < 0.5 — правило вырождается
+    в r3-порог 0.5 (гейт не ослаблен). Возврат: (flags {str(k): bool решательный},
+    noise [k], blocked: bool)."""
+    flags, noise = {}, []
+    for k in range(H + 1):
+        sk = s_vals[str(k)]
+        if sk > KAPPA_ABS:
+            thr = (S_FLOOR_NOISE * s_floor_per_k[k] * floor_q
+                   / max(q[str(k)], floor_q))
+            if sk > thr:
+                flags[str(k)] = True
+            else:
+                flags[str(k)] = False
+                noise.append(k)
+        else:
+            flags[str(k)] = False
+    blocked = any(flags.get(str(k), False) for k in KAPPA_WINDOW)
+    return flags, noise, blocked
+
+
+def s_floor_guard(per_k, z0, pwin, t, floor_q):
+    """R1-гард (р10 R1): S_floor,k == 0 (бит-идентичные логиты на a_floor: q_k = κ_k = 0)
+    → аналитическая квант-граница S_floor,k := 2·q_quant_k/floor, q_quant_k =
+    (2⁻²³·max|z_{t+k}|)²·p_max,k (TZ r6 §3.5: Hoeffding для log-плотности,
+    |log-ratio| ≤ ‖δ‖∞; p_max,k — max softmax-вероятности в позиции t+k).
+    Без гарда правило тихо вырождается в r3-поведение именно там, где разрешение
+    хуже всего (порог 0 ⇒ «шумовых» флагов нет); направление — консервативное
+    (гейт к r3-поведению). Возврат: (per_k, degenerate_k)."""
+    deg, out = [], []
+    for k in range(H + 1):
+        if per_k[k] <= 0.0:
+            zmax_k = float(np.max(np.abs(z0[t + k].double().cpu().numpy())))
+            pmax_k = float(np.max(pwin[t + k]))
+            per_k[k] = 2.0 * (ULP32 * zmax_k) ** 2 * pmax_k / floor_q
+            deg.append(k)
+        out.append(float(per_k[k]))
+    return out, deg
+
+
+def measure_s_floor(fwd, cell, vstar, floor_at_t, floor_q):
+    """r4 (TZ r6 §3.5): S_floor,k — измеренный шумовой масштаб. b0[0] floor-замер
+    (0 доп. forward — из floor pre-pass) + проба v* при a_floor (2 ф.-э./клетку):
+    S_floor,k := max(|2κ_k−q_k|/floor по 2 направлениям). При a_floor сигнал
+    ~1e-19 ≪ floor — статистика = чистый шум механизма. R1-гард — s_floor_guard.
+    При a_floor центр. разность двух fp32-логитов часто побитово равна → floor
+    (measured) = 0; тогда S_floor,k = 0 для всех k — R1-гард покрывает (квант-
+    граница из z0)."""
+    a_floor = floor_at_t["a_floor"]
+    base_q, base_k = floor_at_t["per_k"]["q"], floor_at_t["per_k"]["kappa"]
+    per = [abs(2.0 * base_k[k] - base_q[k]) / floor_q for k in range(H + 1)]
+    pr = fwd.probe(cell["L"], cell["t"], vstar.astype(np.float32), a_floor,
+                   cell["z0"], cell["pwin"])
+    for k in range(H + 1):
+        per[k] = max(per[k], abs(2.0 * pr[k]["kappa"] - pr[k]["q"]) / floor_q)
+    out, deg = s_floor_guard(per, cell["z0"], cell["pwin"], cell["t"], floor_q)
+    return {"per_k": out, "degenerate_k": deg, "vstar_probe_md5": md5_tensor(pr["zplus"])}
 
 
 def g_zero(fwd, L23, t, v, a):
@@ -912,73 +1049,20 @@ def g_zero(fwd, L23, t, v, a):
 
 # ============================================================ secondary (TZ §3.7) и 1c, cext_ref
 def secondary_k2(fwd, cell, b0, eps0):
-    """Обратный split-half (отчёт): подъём симметрично на K2 (8 ит.), 4 клетки.
-    v0_K2 = argmax B0 по lambda_K2(b; a_hi, tau=1e-2). Траектория — та же схема, что
-    ascent (r5.2): v0 — блочные поля, traj = записи v_1..v_n (i уникально)."""
-    L_idx, t = cell["L"], cell["t"]
-    a = cell["a_hi"]
-    pwin = cell["pwin"]
-    b0q = cell["b0_q"]
-    Dden = a * a * TAU_PRIMARY * eps0
-
-    def lam_k2(qs):
-        return float(2.0 * np.mean([qs[k] for k in K2]) / (qs[0] + Dden))
-
-    v0_idx = int(np.argmax([lam_k2({k: b0q[j][k] for k in range(H + 1)}) for j in range(32)]))
-    v_seq = [b0[v0_idx].astype(np.float64).copy()]
-    lam_seq = [lam_k2({k: b0q[v0_idx][k] for k in range(H + 1)})]
-    records = []  # v_1..v_n (позиция j-1 — вектор v_j)
-    v0_recheck = None
-    eta = 0.2
-    converged = False
-    stop_iter = None
-    for i in range(1, N_ASCENT + 1):
-        v_cur = v_seq[-1]  # v_{i-1}
-        probe = fwd.probe(L_idx, t, v_cur.astype(np.float32), a, cell["z0"], pwin)
-        qs = {k: probe[k]["q"] for k in range(H + 1)}
-        lam_cur = lam_k2(qs)
-        if i == 1:
-            v0_recheck = lam_cur  # повторный замер v0 (отчёт)
-        else:
-            records[i - 2]["lambda_K2"] = lam_cur
-            lam_seq.append(lam_cur)
-        dz = {k: probe[k]["dz"] for k in range(H + 1)}
-        Ov, Cv = vjp_leaf(fwd, L_idx, t, dz, a, pwin, v_cur, K2)
-        qbar_k2 = float(np.mean([qs[k] for k in K2]))
-        eps_reg = Dden / (a * a)  # = tau*eps0
-        g = (qs[0] + Dden) * Ov - 2.0 * qbar_k2 * (Cv + eps_reg * v_cur)
-        gn = float(np.linalg.norm(g))
-        if gn < 1e-8:
-            converged = True
-            stop_iter = i
-            logline("secondary K2: ранний стоп (gnorm < 1e-8)")
-            break
-        v_new = v_cur + eta * g / gn
-        v_new = v_new / np.linalg.norm(v_new)
-        records.append({"i": i, "v_sha256": sha_vec(v_new), "lambda_K2": None,
-                        "eta": eta, "gnorm": gn,
-                        "delta_v_norm": float(np.linalg.norm(v_new - v_cur))})
-        v_seq.append(v_new)
-        if len(lam_seq) >= 2:
-            if lam_seq[-1] < lam_seq[-2]:
-                eta = max(0.01, eta / 2.0)
-            elif lam_seq[-1] > lam_seq[-2]:
-                eta = min(0.5, 1.5 * eta)
-    v_last = v_seq[-1]
-    if not converged:
-        probe_f = fwd.probe(L_idx, t, v_last.astype(np.float32), a, cell["z0"], pwin)
-        lam_f = lam_k2({k: probe_f[k]["q"] for k in range(H + 1)})
-        records[-1]["lambda_K2"] = lam_f
-        lam_seq.append(lam_f)
-    assert len(lam_seq) == len(v_seq), (len(lam_seq), len(v_seq))
-    vstar_i = int(np.argmax(lam_seq))
-    return {"v0_idx": v0_idx, "v0_sha256": sha_vec(v_seq[0]),
-            "v0_lambda_K2": float(lam_seq[0]), "v0_recheck": v0_recheck,
-            "vstar_argmax": vstar_i,
-            "lambda_vstar_K2": float(lam_seq[vstar_i]),
-            "vstar_sha": sha_vec(v_seq[vstar_i]), "traj": records,
-            "early_stop_iter": stop_iter,
-            "ascent_converged": converged}
+    """Обратный split-half (отчёт): подъём симметрично на K2 — ТО ЖЕ функция ascent
+    (r6: оба подъёма — одна функция), window=K2. v0_K2 = argmax B0 по lambda_K2
+    (из b0_q, 0 fwd). r4: backtracking + rel-stop + η-floor — те же правила, что
+    для K1-подъёма."""
+    asc2 = ascent(fwd, cell, b0, eps0, N_ASCENT, window=K2)
+    return {"v0_idx": asc2["v0_idx"], "v0_sha256": asc2["v0_sha256"],
+            "v0_lambda_K2": asc2["v0_lambda_obj"],  # λ(v0) объекта K2
+            "v0_recheck": asc2["v0_recheck"],
+            "vstar_argmax": asc2["vstar_argmax"],
+            "lambda_vstar_K2": asc2["lambda_vstar"],
+            "vstar_sha": sha_vec(asc2["v"]), "traj": asc2["traj"],
+            "ascent_stop": asc2["ascent_stop"],
+            "early_stop_iter": asc2["early_stop_iter"],
+            "ascent_converged": asc2["ascent_converged"]}
 
 
 def nonlin_probe_1c(fwd, cell, b0, vstar=None):
@@ -1139,7 +1223,8 @@ def stage1b_verdict(null_cells, trained_global):
 
 # ============================================================ per-cell пайплайн
 def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
-             force_pos_spec=False, sibling=None, force_1d=False):
+             force_pos_spec=False, sibling=None, force_1d=False,
+             a_lo_rel=A_LO_REL, a_hi_rel=A_HI_REL, grid="primary"):
     """Полный per-cell пайплайн стадии 1 (TZ §3.2-3.11). Возвращает cell-record.
     floor_map: {(doc,L,t): floor-замер} (pre-pass, TZ §3.9, r5.2 M6: дедупликация —
     16 уникальных (doc,L,t), не 32); floor_global: max по 16 — верхняя граница для
@@ -1147,7 +1232,10 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
     sibling (для t96-клеток): {"refs": random-референс sibling (doc,L,32), "eps0": eps0 sibling}
     — pos-spec-референс в t'=32 берётся от него (0 forward, r5; r5.2 B4: shared-фрейм).
     force_1d: смок-режим (M2) — стадия 1d гоняется безусловно (скрин — научный исход,
-    смок проверяет пайплайн)."""
+    смок проверяет пайплайн). r4 (TZ r6 §3.13): grid — amplitude_grid (primary:
+    {3e-4, 1e-3}·‖h‖ | recovery: {1e-4, 3e-4}·‖h‖); fallback-правило (r5 F3) —
+    ТОЛЬКО primary (r9 N1: порог 100 амплитудно-специфичен, q ∝ a²).
+    """
     L_idx = L
     t_prime = 96 if t == 32 else 32
     hL = hs[L_idx]
@@ -1156,8 +1244,8 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
     hnorm_prime = float(hL[t_prime].double().norm())
     pwin = make_pwin(z0, t)
     pwin_prime = make_pwin(z0, t_prime)
-    a_lo = A_LO_REL * hnorm
-    a_hi = A_HI_REL * hnorm
+    a_lo = a_lo_rel * hnorm
+    a_hi = a_hi_rel * hnorm
     logline(f"cell {cell_id} ({doc} L{L} t{t}): hnorm={hnorm:.4f} hnorm'={hnorm_prime:.4f} "
             f"a_lo={a_lo:.3e} a_hi={a_hi:.3e}")
 
@@ -1195,12 +1283,16 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
     b0_qt_ahi_max = float(max(b0q_hi[j][0] for j in range(32)))
     b0_qbar_fut_max = float(max(np.mean([b0q_hi[j][k] for k in range(1, H + 1)])
                                 for j in range(32)))
-    fallback_triggered = bool(b0_qt_alo_median / max(floor_global, 1e-30) < 100.0)
+    fallback_triggered = bool(grid == "primary" and
+                              b0_qt_alo_median / max(floor_global, 1e-30) < 100.0)
     if fallback_triggered:
         logline(f"cell {cell_id}: fallback-ПРАВИЛО срабатывает "
                 f"(median q_t(a_lo)/floor = {b0_qt_alo_median / floor_global:.1f} < 100) — "
                 f"клетка NOT_TESTABLE; сама сетка (1e-3, 3e-3) НЕ реализована — декларация "
                 f"TZ §3.5 r5.2 (pre-meas r3: запас 3.3e3, активация не ожидается)")
+    elif grid == "recovery":
+        logline(f"cell {cell_id} (recovery): fallback-правило НЕ действует (r9 N1: "
+                f"порог 100 амплитудно-специфичен, q ∝ a²) — только 10·floor denom-гейт")
     logline(f"cell {cell_id}: eps0={eps0:.4e} pencil={pencil:.4e} "
             f"b0_qt_alo_med={b0_qt_alo_median:.3e} floor_global={floor_global:.3e}")
 
@@ -1235,9 +1327,12 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
         }
         return rec_min
 
-    cellctx = {"L": L_idx, "t": t, "a_hi": a_hi, "a_lo": a_lo, "pwin": pwin,
+    cellctx = {"L": L_idx, "t": t, "a_hi": a_hi, "a_lo": a_lo,
+               "a_hi_rel": a_hi_rel,  # r4: recovery-совместимо (pos-spec, 1d)
+               "pwin": pwin,
                "pwin_prime": pwin_prime, "z0": z0, "eps0": eps0, "b0_q": b0q_hi,
                "floor_q": floor_global, "hnorm": hnorm, "hnorm_prime": hnorm_prime,
+               "floor_at_t": floor_t,  # r4: S_floor (v* при a_floor + R1-гард)
                "sibling_eps0": (sibling or {}).get("eps0"),
                "b0_qt_alo_median": b0_qt_alo_median,
                "floor_q_prime": floor_tp["used"]}
@@ -1284,6 +1379,7 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
 
     rec = {
         "cell_id": cell_id, "doc": doc, "L": L_idx, "t": t, "t_prime": t_prime,
+        "amplitude_grid": grid,  # r4 (TZ r6 §3.13): primary | recovery
         "hnorm": hnorm, "hnorm_prime": hnorm_prime, "a_lo": a_lo, "a_hi": a_hi,
         "b0": {"n": 32, "labels": b0_labels, "gqr_seed": SEED + cell_id,
                "sha256": sha_vec(b0.ravel()), "checks": b0_checks,
@@ -1450,16 +1546,24 @@ def main():
     started_iso = datetime.now().isoformat()
     cfg = {
         "device": DEVICE, "model": MODEL_DIR, "revision": REVISION,
-        "tz": "r5.2", "script_sha": script_sha, "seed": SEED,
+        "tz": "r6", "script_sha": script_sha, "seed": SEED,
         "started_at": started_iso,
         "seed_null": SEED_NULL, "smoke": SMOKE, "n_layers": len(LAYERS),
         "tau_primary": TAU_PRIMARY, "gap_margin": GAP_MARGIN,
         "a_lo_rel": A_LO_REL, "a_hi_rel": A_HI_REL,
+        # r4 (TZ r6): κ-гейт + подъём + recovery
+        "kappa_abs": KAPPA_ABS, "s_floor_noise": S_FLOOR_NOISE,
+        "kappa_window": list(KAPPA_WINDOW),
+        "eta0": ETA0, "eta_min": ETA_MIN, "eta_max": ETA_MAX,
+        "rel_stop": REL_STOP, "a_floor_rel": A_FLOOR_REL,
+        "a_lo_recovery": A_LO_RECOVERY, "a_hi_recovery": A_HI_RECOVERY,
+        "recovery_max_cells": 5,
         "n_random": N_RANDOM, "n_ascent": N_ASCENT,
     }
     trackio_start(cfg)
     atexit.register(trackio_crash)
-    logline(f"AT2e {RUN_NAME}: TZ r5.2, script_sha={script_sha[:12]}, "
+    logline(f"AT2e {RUN_NAME}: TZ r6 (код r4: κ S_floor+k-окно+R1-гард, backtracking+"
+            f"rel-stop+η-floor, recovery-ветка), script_sha={script_sha[:12]}, "
             f"smoke={SMOKE}, resume={resume}, device={DEVICE}")
 
     # ---- S1: sha-гейты + guard (ДО любого форварда)
@@ -1679,6 +1783,43 @@ def main():
                     smoke_checks(S, ok7, "S7_verify",
                                  {"mode": v7["mode"], "linear_ok": v7["linear"]["ok"],
                                   "denom_cell": v7.get("denom_gate_cell_value")})
+                    # S16 (r4, TZ §11, синтетика): S_floor-правило + k-окно (M2) +
+                    # R1-гард — без форвардов (чистая функция kappa_gate_r6)
+                    q_s = {str(k): 1.0 for k in range(H + 1)}
+                    # (а) решательный в окне (k=1): s_k = 1 > 0.5 > 3·S_floor·floor/q
+                    kl_a = {str(k): 0.0 for k in range(H + 1)}
+                    sv_a = {str(k): abs(2.0 * kl_a[str(k)] - q_s[str(k)])
+                            / max(q_s[str(k)], 1.0) for k in range(H + 1)}
+                    f_a, n_a, b_a = kappa_gate_r6(q_s, sv_a, [0.01] * (H + 1), 1.0)
+                    smoke_checks(S, bool(b_a and f_a["1"] and not n_a),
+                                 "S16a_kappa_decisive", {"blocked": b_a})
+                    # (б) шумовой в окне (k=8): s_k = 0.6 > 0.5, но ≤ 3·S_floor·floor/q
+                    # (S_floor = 0.25 → порог 0.75) — НЕ сбивает linear
+                    kl_b = {str(k): 0.2 for k in range(H + 1)}  # |2κ−q| = 0.6
+                    sv_b = {str(k): abs(2.0 * kl_b[str(k)] - q_s[str(k)])
+                            / max(q_s[str(k)], 1.0) for k in range(H + 1)}
+                    f_b, n_b, b_b = kappa_gate_r6(q_s, sv_b, [0.25] * (H + 1), 1.0)
+                    smoke_checks(S, bool((not b_b) and (8 in n_b) and (not f_b["8"])),
+                                 "S16b_kappa_noise", {"noise": n_b})
+                    # (в) решательный вне окон (k=7) — report-only, клетка идёт дальше
+                    kl_c = {str(k): 0.75 for k in range(H + 1)}  # в окне: s_k = 0.5
+                    kl_c["7"] = 0.0                          # k=7: s_k = 1 (решательный)
+                    sv_c = {str(k): abs(2.0 * kl_c[str(k)] - q_s[str(k)])
+                            / max(q_s[str(k)], 1.0) for k in range(H + 1)}
+                    f_c, n_c, b_c = kappa_gate_r6(q_s, sv_c, [0.01] * (H + 1), 1.0)
+                    smoke_checks(S, bool((not b_c) and f_c["7"] and (7 not in n_c)),
+                                 "S16c_kappa_out_of_window", {"flag7": f_c["7"]})
+                    # (г) S_floor,k == 0 → аналитическая квант-граница
+                    # 2·q_quant_k/floor = 2·(2⁻²³·max|z_{t+k}|)²·p_max_k/floor
+                    # (max|z_{t+k}| = 4, p_max_k = 0.5), S_floor_degenerate_k = все k
+                    z0_syn = torch.full((S_LEN, 8), 4.0)
+                    pwin_syn = torch.full((S_LEN, 8), 0.5)
+                    per_d, deg_d = s_floor_guard([0.0] * (H + 1), z0_syn, pwin_syn, 0, 1.0)
+                    exp_d = 2.0 * (ULP32 * 4.0) ** 2 * 0.5
+                    smoke_checks(S, bool(len(deg_d) == H + 1 and
+                                         all(abs(v - exp_d) / exp_d < 1e-12
+                                             for v in per_d)),
+                                 "S16d_sfloor_r1_guard", {"per_k_0": per_d[0]})
     if SMOKE:
         # S11: дет-подмножество (B0-пробы j=0,1 a_hi + verify v* a_hi) — md5 идентичны
         c_sm = cells[0]
@@ -1711,12 +1852,65 @@ def main():
                       "test_guard": s1d.get("test_guard") if s1d else None})
     # ---- G-zero (wiki/0, t32, L23)
     fwd_g = fwds["wiki"]
-    cell_g = next(c for c in cells if c["doc"] == "wiki" and c["L"] == 12 and c["t"] == 32)
+    cell_g = next(c for c in cells if c["doc"] == "wiki" and c["L"] == 12 and c["t"] == 32
+                  and c.get("amplitude_grid", "primary") == "primary")
     b0_g, _, _ = b0_full(cell_g["cell_id"], baselines["wiki"]["hs"][12])
     gz = g_zero(fwd_g, 23, 32, b0_g[0], cell_g["a_hi"])
     logline(f"G-zero L23: max_dz_fut={gz['max_dz_fut']:.3e} gate={gz['gate_ok']}")
     if SMOKE:
         smoke_checks(smoke, gz["gate_ok"], "S9_gzero", gz["max_dz_fut"])
+
+    # ---- r4 (TZ r6 §3.13): recovery-ветка по амплитуде — условная, ≤5 клеток
+    # Триггер (запинено, r7/r9 N1): NOT_TESTABLE primary c mode=normal И linear-fail:
+    # решательный κ (в окне, правило §3.5 r6) ИЛИ L1/L2-провал. ВНЕ: denom/below_floor-
+    # провалы (причина не в нелинейности) и fallback. Сетка {1e-4, 3e-4}·‖h‖ (верхняя
+    # точка = первичная a_lo); полный перепуск клетки той же per-cell-функцией (refs
+    # ОБЯЗАНЫ перемеряться на recovery-амплитуде); fallback-правило не действует (r9 N1)
+    # — только 10·floor denom-гейт.
+    if not SMOKE and "recovery" not in stage_done:
+        recovery_targets = []
+        for c in cells:
+            if c.get("amplitude_grid", "primary") != "primary" \
+                    or c["verdict"] != "NOT_TESTABLE":
+                continue
+            ver = c["verify"]
+            if ver["mode"] != "normal":
+                continue
+            lin = ver["linear"]
+            l12_fail = (lin.get("L1") is None or lin["L1"] > 0.10
+                        or lin.get("L2") is None or not (1.9 <= lin["L2"] <= 2.1))
+            if l12_fail or ver.get("kappa_blocked"):
+                recovery_targets.append(c)
+        tgt_ids = ", ".join(f"c{c['cell_id']}" for c in recovery_targets)
+        over = (f" (бюджет 5 — {len(recovery_targets) - 5} не гоняется)"
+                if len(recovery_targets) > 5 else "")
+        logline(f"recovery: целей = {len(recovery_targets)} [{tgt_ids}]{over}")
+        for c in recovery_targets[:5]:
+            tstage(f"recovery_c{c['cell_id']}_start",
+                   {"doc": c["doc"], "L": c["L"], "t": c["t"]})
+            # t96: sibling=None — pos_spec перемеряет 16 направлений в t'=32 на
+            # recovery-амплитуде (primary-референс sibling на иной амплитуде —
+            # смешать линейное с нелинейным нельзя, r6 §3.13)
+            rec_r = run_cell(fwds[c["doc"]], c["doc"], c["L"], c["t"], c["cell_id"],
+                             baselines[c["doc"]]["z0"], baselines[c["doc"]]["hs"],
+                             floor_map, floor_global,
+                             a_lo_rel=A_LO_RECOVERY, a_hi_rel=A_HI_RECOVERY,
+                             grid="recovery")
+            cells.append(rec_r)
+            partial["cells"] = cells
+            save_partial()  # B2: чекпойнт после каждой recovery-клетки
+            logline(f"recovery c{c['cell_id']}: verdict={rec_r['verdict']} "
+                    f"mode={rec_r['verify']['mode']} linear_ok={rec_r['verify']['linear']['ok']} "
+                    f"kappa_blocked={rec_r['verify'].get('kappa_blocked')}")
+        stage_done["recovery"] = True
+        save_partial()
+    elif not SMOKE and "recovery" in stage_done:
+        logline(f"recovery: skip (resume, stage_done) — "
+                f"{sum(1 for c in cells if c.get('amplitude_grid') == 'recovery')} записей")
+
+    # r4 (TZ r6 §3.13): разделение primary/recovery — ДО gates и вердиктов
+    cells_p = [c for c in cells if c.get("amplitude_grid", "primary") == "primary"]
+    cells_r = [c for c in cells if c.get("amplitude_grid") == "recovery"]
 
     # ---- main-only: secondary (K2), 1c, cext_ref (resume: stage_done-маркеры)
     secondary_res, s1c_res, cext_res = (partial["secondary_k2"], partial["nonlin_probe"],
@@ -1725,9 +1919,11 @@ def main():
         # r3 self-audit: мёртвая клетка (rec_min, eps0=0) — lam-вычисления дают 0/0;
         # отчётные блоки (secondary/s1c/cext) пропускают её с пометкой
         sec_cells = [(c["doc"], c["L"]) for c in cells
-                     if c["t"] == 32 and c["doc"] in ("wiki", "math") and "ascent" in c]
+                     if c["t"] == 32 and c["doc"] in ("wiki", "math") and "ascent" in c
+                     and c.get("amplitude_grid", "primary") == "primary"]
         for c in cells:
-            if (c["t"] == 32 and c["doc"] in ("wiki", "math") and "ascent" not in c):
+            if (c["t"] == 32 and c["doc"] in ("wiki", "math") and "ascent" not in c
+                    and c.get("amplitude_grid", "primary") == "primary"):
                 logline(f"secondary/s1c {c['doc']} L{c['L']}: SKIP — мёртвая клетка "
                         f"(eps0<=0, rec_min)")
         if "secondary" not in stage_done:
@@ -1789,7 +1985,8 @@ def main():
                              / (q96["0"] + Dden2))
                 c["pos_spec"]["eps0_tprime_diag"] = float(lam2 / lam_v_t)
 
-    # ---- агрегированный gates-блок (M3 r5.2, схема TZ §13)
+    # ---- агрегированный gates-блок (M3 r5.2, схема TZ §13) — primary-only (r4: 
+    # recovery-записи дублируют cell_id — деревья/глобальный счёт — первичная сетка)
     gates = {
         # r5.2.1 (E-m1): T4-skip — None («SKIP»), не False («провал»)
         "S1_sha": {"pool": pool_sha == POOL_SHA,
@@ -1797,19 +1994,25 @@ def main():
                    "fla_guard": guard_ok},
         "S1b_pool_fp": pool_fp_ok,
         "G_floor": {"n_unique": len(floor_map), "floor_global": floor_global,
-                    "per_cell": {f"c{c['cell_id']}": c["floor"]["used"] for c in cells}},
-        "G_b0_ortho": {f"c{c['cell_id']}": c["b0"]["checks"] for c in cells},
+                    "per_cell": {f"c{c['cell_id']}": c["floor"]["used"] for c in cells_p}},
+        "G_b0_ortho": {f"c{c['cell_id']}": c["b0"]["checks"] for c in cells_p},
         "G_denom": {f"c{c['cell_id']}": {"cell": c["verify"]["denom_gate_cell"],
                                          "vstar": c["verify"]["denom_gate_vstar"]}
-                    for c in cells},
-        "G_linear": {f"c{c['cell_id']}": c["verify"]["linear"]["ok"] for c in cells},
+                    for c in cells_p},
+        "G_linear": {f"c{c['cell_id']}": c["verify"]["linear"]["ok"] for c in cells_p},
+        # r4 (TZ r6 §3.5): машинная видимость κ-гейта (решательный/шумовой + R1-гард)
+        "G_kappa_r6": {f"c{c['cell_id']}": {
+            "blocked": c["verify"].get("kappa_blocked"),
+            "noise_unresolved_k": c["verify"].get("kappa_noise_unresolved_k"),
+            "s_floor_degenerate_k": (c["verify"].get("s_floor") or {}).get("degenerate_k")}
+            for c in cells_p},
         "G_vjp_fd": None,  # main: однократная FD-сверка VJP (ниже, 5 ф.-э.)
         "G_pos_spec_ref": {f"c{c['cell_id']}":
                            {"n_ref": c["pos_spec"]["n_ref"],
                             "n_ref_finite": c["pos_spec"].get("n_ref_finite", 0),
                             "ratios_finite": (bool(np.all(np.isfinite(c["pos_spec"]["ratio_ref"])))
                                               if c["pos_spec"]["ratio_ref"] else False)}
-                           for c in cells if c.get("pos_spec") is not None},
+                           for c in cells_p if c.get("pos_spec") is not None},
     }
     if not SMOKE:
         # G_vjp_fd (main): каноническая FD-сверка на клетке c0 (wiki L12 t32):
@@ -1841,12 +2044,77 @@ def main():
         assert gates["G_vjp_fd"]["ok"], ("G_vjp_fd FAIL: VJP отклоняется от "
                                          "централь. разностей >5% — подъёмы невалидны")
 
-    # ---- вердикты
+    # ---- вердикты (r4, TZ r6 §3.13: глобальный — ТОЛЬКО по первичной сетке)
     tstage("verdicts")
-    gverdict = global_verdict(cells)
-    logline(f"global verdict: {gverdict}")
+    # линейность провалилась на обеих сетках → NOT_TESTABLE (linear_fail_both_grids)
+    for c in cells_p:
+        cr = next((x for x in cells_r if x["cell_id"] == c["cell_id"]), None)
+        if (cr is not None and c["verify"]["mode"] == "normal"
+                and cr["verify"]["mode"] == "normal"):
+            c["linear_fail_both_grids"] = bool(not c["verify"]["linear"]["ok"]
+                                                and not cr["verify"]["linear"]["ok"])
+    gverdict = global_verdict(cells_p)
+    # TZ r6 §5: r6-дерево = r5.2 + SUB_THRESHOLD_FOUND (после SCRATCHPAD, до
+    # n_found_sho=0-веток; DEAD_WEIGHT — как в r5.2). Оба дерева primary-only
+    # (r9 N3). Счётчики/gaps — те же формулы, что в at2e_artifact_summary.
+    vs_p = [c["verdict"] for c in cells_p]
+    found_p = [c for c in cells_p if c["verdict"] == "FOUND"]
+    sho_p = [c for c in cells_p if c["verdict"] == "SHORT_HORIZON_ONLY"]
+    n_found_sho_p = len(found_p) + len(sho_p)
+    docs_found_p = sorted({c["doc"] for c in found_p + sho_p})
+    n_pg_p = sum(1 for v in vs_p if v == "POSITION_GENERIC")
+    n_red_p = sum(1 for v in vs_p if v == "REDUNDANT")
+    n_nt_p = sum(1 for v in vs_p if v == "NOT_TESTABLE")
+    n_nf_p = sum(1 for v in vs_p if v == "NOT_FOUND")
+    n_ok8_p = sum(1 for c in cells_p
+                  if c["verify"]["denom_gate_cell"] and c["verify"]["companion_ok"]
+                  and c["verdict"] != "NOT_TESTABLE")
+    n_dw_p = sum(1 for c in cells_p
+                 if (c["verify"]["per_amp"]["a_hi"]["q"]["0"]
+                     <= FLOOR_FACTOR * c["floor"]["used"]
+                     and c["verify"]["per_amp"]["a_hi"]["qbar_fut"]
+                     <= FLOOR_FACTOR * c["floor"]["used"]
+                     and c["b0_qt_ahi_max"] <= FLOOR_FACTOR * c["floor"]["used"]
+                     and c["b0_qbar_fut_max"] <= FLOOR_FACTOR * c["floor"]["used"]))
+    if n_found_sho_p >= 4 and len(found_p) >= 2 and len(docs_found_p) >= 2:
+        g_r6 = "SCRATCHPAD_CANDIDATE"
+    elif n_found_sho_p >= 1 and len(found_p) >= 1 and len(docs_found_p) >= 1:
+        g_r6 = "SUB_THRESHOLD_FOUND"
+    elif n_found_sho_p == 0 and n_pg_p >= 8:
+        g_r6 = "POSITION_GENERIC_DOMINANT"
+    elif n_found_sho_p == 0 and n_red_p >= 8:
+        g_r6 = "REDUNDANT_DOMINANT"
+    elif n_found_sho_p == 0 and n_dw_p >= 8:  # r3 минор: FOUND/SHO первее
+        g_r6 = "DEAD_WEIGHT"
+    elif n_found_sho_p == 0 and n_ok8_p >= 8 and n_pg_p < 8 and n_red_p < 8:
+        g_r6 = "NOT_FOUND_IN_SUBSPACE"
+    else:
+        g_r6 = "NOT_RESOLVED"
+    def _blockers_p():
+        return [f"n_found_sho={n_found_sho_p}≠0"] if n_found_sho_p > 0 else []
+    gaps_p = {
+        "SCRATCHPAD_CANDIDATE": {
+            "n_found_sho": max(0, 4 - n_found_sho_p),
+            "n_found": max(0, 2 - len(found_p)),
+            "docs": max(0, 2 - len(docs_found_p)),
+        },
+        "POSITION_GENERIC_DOMINANT": {"n_found_sho": max(0, 1 - n_found_sho_p),
+                                      "n_pg": max(0, 8 - n_pg_p),
+                                      "blockers": _blockers_p()},
+        "REDUNDANT_DOMINANT": {"n_found_sho": max(0, 1 - n_found_sho_p),
+                               "n_red": max(0, 8 - n_red_p),
+                               "blockers": _blockers_p()},
+        "NOT_FOUND_IN_SUBSPACE": {"n_found_sho": max(0, 1 - n_found_sho_p),
+                                  "n_ok8": max(0, 8 - n_ok8_p),
+                                  "blockers": _blockers_p()},
+    }
+    logline(f"global verdict: {gverdict} (r5.2, primary-only) | r6-tree: {g_r6}"
+            f" (r6, primary-only; r9 N3; recovery — exploratory, {len(cells_r)} записей)")
     logline("per-cell: " + " ".join(
-        f"c{c['cell_id']}({c['doc']}L{c['L']}t{c['t']})={c['verdict']}" for c in cells))
+        f"c{c['cell_id']}({c['doc']}L{c['L']}t{c['t']})={c['verdict']}" for c in cells_p))
+    if cells_r:
+        logline("recovery per-cell: " + " ".join(
+            f"c{c['cell_id']}({c['doc']}L{c['L']}t{c['t']})={c['verdict']}" for c in cells_r))
 
     # ---- B5 (r5.2): дет-подмножество main (8 forward) ДО стадии 1b — reinit
     # null-весов in-place разрушил бы trained-baseline и md5-сверку гарантированно
@@ -1897,30 +2165,38 @@ def main():
         logline(f"det_main: skip (resume, stage_done) — all_ok={det_main.get('all_ok') if det_main else None}")
 
     # ---- условная стадия 1b (только main, при SCRATCHPAD_CANDIDATE)
-    stage1b_res, stage1b_verdict = None, None
+    # r4-fix (T4-main v2 crash): лок. переменные s1b_* — имя функции
+    # stage1b_verdict НЕ затирается (v2: `stage1b_verdict = None` → вызов
+    # None → TypeError; смок не покрывает (1b — main-only, требует
+    # SCRATCHPAD_CANDIDATE))
+    s1b_res, s1b_verdict = None, None
     if not SMOKE and gverdict == "SCRATCHPAD_CANDIDATE" and "stage1b" not in stage_done:
         tstage("stage1b_start")
-        stage1b_res = run_stage1b(model, pool_ids)
-        stage1b_verdict = stage1b_verdict(stage1b_res, gverdict)
-        logline(f"stage 1b verdict: {stage1b_verdict}")
-        partial["stage1b"] = {"cells": stage1b_res, "verdict": stage1b_verdict}
+        s1b_res = run_stage1b(model, pool_ids)
+        s1b_verdict = stage1b_verdict(s1b_res, gverdict)
+        logline(f"stage 1b verdict: {s1b_verdict}")
+        partial["stage1b"] = {"cells": s1b_res, "verdict": s1b_verdict}
         stage_done["stage1b"] = True
         save_partial()
     elif not SMOKE and "stage1b" in stage_done and partial.get("stage1b"):
-        stage1b_res = partial["stage1b"]["cells"]
-        stage1b_verdict = partial["stage1b"]["verdict"]
-        logline(f"stage 1b: skip (resume) — verdict={stage1b_verdict}")
+        s1b_res = partial["stage1b"]["cells"]
+        s1b_verdict = partial["stage1b"]["verdict"]
+        logline(f"stage 1b: skip (resume) — verdict={s1b_verdict}")
 
     # ---- артефакт
     tstage("artifact")
     finished = time.time()
     artifact = {
-        "header": {"run": RUN_NAME, "run_revision": f"{REVISION} (TZ r5.2)",
+        "header": {"run": RUN_NAME, "run_revision": f"{REVISION} (TZ r6)",
                    "script_sha": script_sha, "seed": SEED, "device": DEVICE,
                    "model": MODEL_DIR,
                    "transformers_version": transformers.__version__,  # r3 V6
                    "canary": None,  # r3 V6: CPU-run (T4-canary — только в T4-обёртке, TZ §6b)
                    "forward_s": 4.33, "vjp_s": 8.41,  # r3 V6: провенанс (pre-study r1, TZ §6)
+                   # TZ r6 §13 (р10 нитка): измеренные константы (pre-study r1/r3, TZ §6)
+                   "measured_constants": {"cpu_iter_s": 28.1, "cpu_iter_fe": 6.5,
+                                          "trial_fe": 2, "t4_iter_s": 1.48,
+                                          "t4_fwd_s": 0.20, "t4_fe_per_min": 170},
                    "log": os.path.join(RESULTS, f"{RUN_NAME}.log"),
                    "started_at": started_iso,
                    "finished_at": datetime.now().isoformat(),
@@ -1934,12 +2210,41 @@ def main():
         "nonlin_probe": s1c_res or None,
         "cext_ref": cext_res or None,
         "det_main": det_main,
-        "verdicts": {"per_cell": {f"c{c['cell_id']}": c["verdict"] for c in cells},
+        "verdicts": {"per_cell": {f"c{c['cell_id']}": c["verdict"] for c in cells_p},
+                     "per_cell_recovery": ({f"c{c['cell_id']}": c["verdict"] for c in cells_r}
+                                           if cells_r else None),
                      "global": gverdict,
-                     "final": stage1b_verdict if stage1b_verdict else gverdict},
-        "stage1b": ({"seed_null": SEED_NULL, "n_cells": len(stage1b_res),
-                     "cells": stage1b_res,
-                     "verdict": stage1b_verdict} if stage1b_res else None),
+                     # TZ r6 §5: оба дерева primary-only (r9 N3); r5.2 = global
+                     # (заморожено), r6 = +SUB_THRESHOLD_FOUND
+                     "global_under_r5_2_tree": gverdict,
+                     "global_under_r6_tree": g_r6,
+                     # TZ r6 §5: verdict_detail — счётчики, gaps, split
+                     "verdict_detail": {
+                         "n_found": len(found_p), "n_sho": len(sho_p),
+                         "n_found_sho": n_found_sho_p, "n_pg": n_pg_p,
+                         "n_red": n_red_p, "n_not_testable": n_nt_p,
+                         "n_not_found": n_nf_p, "n_ok8": n_ok8_p,
+                         "docs_found": docs_found_p,
+                         "gaps_to_labels": gaps_p,
+                         "split": {"primary": len(cells_p), "recovery": len(cells_r)},
+                     },
+                     # r4 (TZ r6 §3.13): recovery — отдельный exploratory-счёт
+                     # («линеен при 1/3 первичной дозы»), НЕ входит в глобальный
+                     "global_recovery": ({
+                         "n_cells": len(cells_r),
+                         "n_found_sho": sum(1 for c in cells_r
+                                            if c["verdict"] in ("FOUND", "SHORT_HORIZON_ONLY")),
+                         "per_cell": {f"c{c['cell_id']}":
+                                      f"{c['doc']} L{c['L']} t{c['t']}={c['verdict']}"
+                                      for c in cells_r},
+                         "note": ("exploratory (r6 §3.13): 'линеен при 1/3 первичной "
+                                  "дозы'; не входит в глобальный вердикт — первичная "
+                                  "сетка только")}
+                        if cells_r else None),
+                     "final": s1b_verdict if s1b_verdict else gverdict},
+        "stage1b": ({"seed_null": SEED_NULL, "n_cells": len(s1b_res),
+                     "cells": s1b_res,
+                     "verdict": s1b_verdict} if s1b_res else None),
         "invariants": {
             "1_fla_guard": guard_ok,
             "2_num_denom_one_forward": True,  # q_t и q_fut — из одного forward-пара (механика probe)
@@ -1949,6 +2254,8 @@ def main():
             "15_companion_abs": True,
             "16_single_ensemble": True,
             "18_transfer_gap": True,  # r3 минор: 1d гоняется и в смоке (force_1d, S13)
+            "r4_s_floor_kappa": True,    # TZ r6 §3.5: S_floor самокалибровка + k-окно M2 + R1-гард
+            "r4_monotone_ascent": True,  # TZ r6 §3.4: backtracking — монотонная неубывающая траектория
         },
     }
     art_path = os.path.join(RESULTS, f"{RUN_NAME}.json")
@@ -2152,26 +2459,36 @@ def canary_mode():
 def reanalysis_mode():
     """--reanalysis [path]: disk-реанализ frozen raw-артефакта БЕЗ форвардов —
     пересчёт вердиктов (чистые функции) по сохранённым метрикам + сверка со
-    сохранёнными вердиктами."""
+    сохранёнными вердиктами. r4: global — по первичной сетке (recovery —
+    отдельный exploratory-пересчёт, r6 §3.13)."""
     i = sys.argv.index("--reanalysis")
-    path = sys.argv[i + 1] if i + 1 < len(sys.argv) else os.path.join(RESULTS, "at2e_s1_r3.json")
+    path = sys.argv[i + 1] if i + 1 < len(sys.argv) else os.path.join(RESULTS, "at2e_s1_r4.json")
     art = json.load(open(path))
     cells = art["cells"]
-    out = []
+    cells_p = [c for c in cells if c.get("amplitude_grid", "primary") == "primary"]
+    cells_r = [c for c in cells if c.get("amplitude_grid") == "recovery"]
+    out, out_r = [], []
     mismatch = 0
-    for c in cells:
+    for c in cells_p:
         v = cell_verdict(c)
         if v != c["verdict"]:
             mismatch += 1
             logline(f"reanalysis c{c['cell_id']}: {c['verdict']} -> {v} (МИСМАТЧ)")
         out.append(v)
-    g = global_verdict(cells)
+    for c in cells_r:
+        v = cell_verdict(c)
+        if v != c["verdict"]:
+            mismatch += 1
+            logline(f"reanalysis recovery c{c['cell_id']}: {c['verdict']} -> {v} (МИСМАТЧ)")
+        out_r.append(v)
+    g = global_verdict(cells_p)
     logline(f"reanalysis global: {g} (сохранено: {art['verdicts']['global']}), "
             f"mismatch={mismatch}")
     out_path = path.replace(".json", "_reanalysis.json")
     with open(out_path, "w") as f:
-        json.dump(_san({"source": path, "per_cell": out, "global": g,
-                        "mismatch": mismatch}), f, ensure_ascii=False, indent=1)
+        json.dump(_san({"source": path, "per_cell": out,
+                        "per_cell_recovery": out_r or None,
+                        "global": g, "mismatch": mismatch}), f, ensure_ascii=False, indent=1)
     logline(f"AT2E_REANALYSIS_DONE {out_path}")
 
 

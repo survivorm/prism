@@ -127,7 +127,7 @@ NOT_TESTABLE→SHO (c1: κ k=8 разрешён S_floor как шумовой; c
 
 - [x] main-артефакт: self-review (r4-поля, r6-дерево, recovery, stage1b) —
   выполнено (раздел 4b); внешнее ревью АРТЕФАКТА — **PASS**
-  (`docs/dynamic/AT2e_artifact_review_r4.md`, sha 88b50026, маркер
+  (`docs/dynamic/AT2e_artifact_review_r4.md`, sha 005c36c0, маркер
   ARTIFACT_REVIEW_R4_DONE). §1–4 — внешний ревьюер (все 18 per-cell + global
   + stage1b пересчитаны, 0 расхождений; целостность/схема/контроли ✓); §5–6 —
   финишный проход parent (сводка 13/13 точное совпадение, лог 7/7). MINOR:
