@@ -115,11 +115,13 @@ def measure(name, path, dev):
               f"span8={rec['span']['text'].get('8')} pos_zeros={rec['pos'].get('zeros')}", flush=True)
     if poisoned is not None:
         print(f"  !!! контекст отравлен в {poisoned}: данные модели после этой ячейки не валидны", flush=True)
+    # пропущенные (skipped из-за отравленного контекста) доки не имеют "span"/"pos"
     for s in SPANS:
         for vname in ("text", "shuf"):
-            out["span"][str(s)][vname] = med([d["span"][vname].get(str(s)) for d in out["docs"].values()])
+            out["span"][str(s)][vname] = med(
+                [d.get("span", {}).get(vname, {}).get(str(s)) for d in out["docs"].values()])
     for mode in POS_MODES:
-        out["pos"][mode] = med([d["pos"].get(mode) for d in out["docs"].values()])
+        out["pos"][mode] = med([d.get("pos", {}).get(mode) for d in out["docs"].values()])
         out["pos"].setdefault("_on_shuf", {})[mode] = med(
             [d.get("pos_on_shuf", {}).get(mode) for d in out["docs"].values()])
     free(model)

@@ -683,6 +683,7 @@ def hidden_ctl(model, ids, pos=None, mask=None, dev="cuda"):
         kw["attention_mask"] = mask.to(dev)
     with torch.no_grad():
         o = model(input_ids=inp, output_hidden_states=True, **kw)
+    sync(dev)
     return _stack_hidden(o.hidden_states), o
 
 
