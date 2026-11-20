@@ -415,12 +415,16 @@ def is_cuda_err(e):
 
 
 def _stack_hidden(hs):
-    """hidden_states (кортеж [1,T,D] или [T,D]) -> np.float32 [L+1, T, D]. Без batch-оси:
-    иначе H[l] имеет форму (1,T,D) и все оценки молча получают (0,64)."""
-    arr = np.asarray([h.detach().float().cpu().numpy() for h in hs], dtype=np.float32)
-    if arr.ndim == 4:
-        arr = arr[:, 0]
-    return arr
+    """hidden_states -> np.float32 [L+1, T, D]. Ранго-инвариантно: обычные модели
+    дают [1,T,D] на слой, а OPT-декодер (transformers 5.x) разворачивает batch —
+    послойные состояния [T,D]; mix рангов -> np.asarray падает 'inhomogeneous' (съел opt-350m в S1)."""
+    rows = []
+    for h in hs:
+        a = h.detach().float().cpu().numpy()
+        if a.ndim == 3:
+            a = a[0]
+        rows.append(a)
+    return np.stack(rows, axis=0).astype(np.float32)
 
 
 def hidden_with_pos(model, ids, position_ids=None, dev="cuda"):
@@ -450,7 +454,10 @@ def capture_streams(model, ids, dev="cuda"):
             t = out[0] if isinstance(out, tuple) else out
             if isinstance(t, tuple):
                 t = t[0]
-            hs.append((kind, i, t.detach().float().cpu().numpy()[0]))
+            arr = t.detach().float().cpu().numpy()
+            if arr.ndim == 3:      # batch-ось есть -> снимаем; [T,D] (OPT) оставляем
+                arr = arr[0]
+            hs.append((kind, i, arr))
         return hook
 
     handles = []
@@ -677,6 +684,11 @@ def hidden_ctl(model, ids, pos=None, mask=None, dev="cuda"):
     ids = _as_ids(ids)
     inp = ids.unsqueeze(0).to(dev)
     kw = {}
+    if mask is not None and mask.dim() == 4 and pos is None:
+        # OPT (и подобные) вычисляют position_ids = cumsum(attention_mask):
+        # 4D-маска [1,1,T,T] даёт мусорные индексы -> gather OOB (async-assert на GPU,
+        # IndexError на CPU). Явные arange-позиции отключают вывод из маски.
+        pos = torch.arange(ids.shape[-1])
     if pos is not None:
         kw["position_ids"] = pos.unsqueeze(0).to(dev)
     if mask is not None:
