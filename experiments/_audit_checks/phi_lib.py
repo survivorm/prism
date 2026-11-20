@@ -402,6 +402,18 @@ def _attn_mlp(block):
     return attn, mlp
 
 
+def sync(dev):
+    """Синхронизация GPU: device-side assert'ы асинхронны — без sync ошибка
+    проявляется на СЛЕДУЮЩЕМ вызове и отравляет контекст (съело 3 модели S2 v2)."""
+    if dev and str(dev).startswith("cuda"):
+        torch.cuda.synchronize()
+
+
+def is_cuda_err(e):
+    msg = f"{type(e).__name__}: {e}"
+    return "cuda" in msg.lower() or "cudnn" in msg.lower() or "accelerator" in msg.lower()
+
+
 def _stack_hidden(hs):
     """hidden_states (кортеж [1,T,D] или [T,D]) -> np.float32 [L+1, T, D]. Без batch-оси:
     иначе H[l] имеет форму (1,T,D) и все оценки молча получают (0,64)."""
@@ -420,6 +432,7 @@ def hidden_with_pos(model, ids, position_ids=None, dev="cuda"):
         kw["position_ids"] = position_ids.unsqueeze(0).to(dev)
     with torch.no_grad():
         o = model(input_ids=inp, output_hidden_states=True, **kw)
+    sync(dev)
     return _stack_hidden(o.hidden_states), o
 
 
