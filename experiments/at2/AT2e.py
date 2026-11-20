@@ -959,10 +959,11 @@ def kappa_gate_r6(q, s_vals, s_floor_per_k, floor_q):
     return flags, noise, blocked
 
 
-def s_floor_guard(per_k, z0, t, floor_q):
+def s_floor_guard(per_k, z0, pwin, t, floor_q):
     """R1-гард (р10 R1): S_floor,k == 0 (бит-идентичные логиты на a_floor: q_k = κ_k = 0)
     → аналитическая квант-граница S_floor,k := 2·q_quant_k/floor, q_quant_k =
-    (2⁻²³·max|z_{t+k}|)² (Hoeffding для log-плотности, |log-ratio| ≤ ‖δ‖∞).
+    (2⁻²³·max|z_{t+k}|)²·p_max,k (TZ r6 §3.5: Hoeffding для log-плотности,
+    |log-ratio| ≤ ‖δ‖∞; p_max,k — max softmax-вероятности в позиции t+k).
     Без гарда правило тихо вырождается в r3-поведение именно там, где разрешение
     хуже всего (порог 0 ⇒ «шумовых» флагов нет); направление — консервативное
     (гейт к r3-поведению). Возврат: (per_k, degenerate_k)."""
@@ -970,7 +971,8 @@ def s_floor_guard(per_k, z0, t, floor_q):
     for k in range(H + 1):
         if per_k[k] <= 0.0:
             zmax_k = float(np.max(np.abs(z0[t + k].double().cpu().numpy())))
-            per_k[k] = 2.0 * (ULP32 * zmax_k) ** 2 / floor_q
+            pmax_k = float(np.max(pwin[t + k]))
+            per_k[k] = 2.0 * (ULP32 * zmax_k) ** 2 * pmax_k / floor_q
             deg.append(k)
         out.append(float(per_k[k]))
     return out, deg
@@ -991,7 +993,7 @@ def measure_s_floor(fwd, cell, vstar, floor_at_t, floor_q):
                    cell["z0"], cell["pwin"])
     for k in range(H + 1):
         per[k] = max(per[k], abs(2.0 * pr[k]["kappa"] - pr[k]["q"]) / floor_q)
-    out, deg = s_floor_guard(per, cell["z0"], cell["t"], floor_q)
+    out, deg = s_floor_guard(per, cell["z0"], cell["pwin"], cell["t"], floor_q)
     return {"per_k": out, "degenerate_k": deg, "vstar_probe_md5": md5_tensor(pr["zplus"])}
 
 
@@ -1774,11 +1776,13 @@ def main():
                     f_c, n_c, b_c = kappa_gate_r6(q_s, sv_c, [0.01] * (H + 1), 1.0)
                     smoke_checks(S, bool((not b_c) and f_c["7"] and (7 not in n_c)),
                                  "S16c_kappa_out_of_window", {"flag7": f_c["7"]})
-                    # (г) S_floor,k == 0 → аналитическая квант-граница 2·q_quant_k/floor
-                    # (max|z_{t+k}| = 4 → 2·(2⁻²³·4)²), S_floor_degenerate_k = все k
+                    # (г) S_floor,k == 0 → аналитическая квант-граница
+                    # 2·q_quant_k/floor = 2·(2⁻²³·max|z_{t+k}|)²·p_max_k/floor
+                    # (max|z_{t+k}| = 4, p_max_k = 0.5), S_floor_degenerate_k = все k
                     z0_syn = torch.full((S_LEN, 8), 4.0)
-                    per_d, deg_d = s_floor_guard([0.0] * (H + 1), z0_syn, 0, 1.0)
-                    exp_d = 2.0 * (ULP32 * 4.0) ** 2
+                    pwin_syn = torch.full((S_LEN, 8), 0.5)
+                    per_d, deg_d = s_floor_guard([0.0] * (H + 1), z0_syn, pwin_syn, 0, 1.0)
+                    exp_d = 2.0 * (ULP32 * 4.0) ** 2 * 0.5
                     smoke_checks(S, bool(len(deg_d) == H + 1 and
                                          all(abs(v - exp_d) / exp_d < 1e-12
                                              for v in per_d)),
@@ -2017,8 +2021,62 @@ def main():
             c["linear_fail_both_grids"] = bool(not c["verify"]["linear"]["ok"]
                                                 and not cr["verify"]["linear"]["ok"])
     gverdict = global_verdict(cells_p)
-    logline(f"global verdict: {gverdict} (primary grid only, r6 §3.13; recovery — "
-            f"exploratory, {len(cells_r)} записей)")
+    # TZ r6 §5: r6-дерево = r5.2 + SUB_THRESHOLD_FOUND (после SCRATCHPAD, до
+    # n_found_sho=0-веток; DEAD_WEIGHT — как в r5.2). Оба дерева primary-only
+    # (r9 N3). Счётчики/gaps — те же формулы, что в at2e_artifact_summary.
+    vs_p = [c["verdict"] for c in cells_p]
+    found_p = [c for c in cells_p if c["verdict"] == "FOUND"]
+    sho_p = [c for c in cells_p if c["verdict"] == "SHORT_HORIZON_ONLY"]
+    n_found_sho_p = len(found_p) + len(sho_p)
+    docs_found_p = sorted({c["doc"] for c in found_p + sho_p})
+    n_pg_p = sum(1 for v in vs_p if v == "POSITION_GENERIC")
+    n_red_p = sum(1 for v in vs_p if v == "REDUNDANT")
+    n_nt_p = sum(1 for v in vs_p if v == "NOT_TESTABLE")
+    n_nf_p = sum(1 for v in vs_p if v == "NOT_FOUND")
+    n_ok8_p = sum(1 for c in cells_p
+                  if c["verify"]["denom_gate_cell"] and c["verify"]["companion_ok"]
+                  and c["verdict"] != "NOT_TESTABLE")
+    n_dw_p = sum(1 for c in cells_p
+                 if (c["verify"]["per_amp"]["a_hi"]["q"]["0"]
+                     <= FLOOR_FACTOR * c["floor"]["used"]
+                     and c["verify"]["per_amp"]["a_hi"]["qbar_fut"]
+                     <= FLOOR_FACTOR * c["floor"]["used"]
+                     and c["b0_qt_ahi_max"] <= FLOOR_FACTOR * c["floor"]["used"]
+                     and c["b0_qbar_fut_max"] <= FLOOR_FACTOR * c["floor"]["used"]))
+    if n_found_sho_p >= 4 and len(found_p) >= 2 and len(docs_found_p) >= 2:
+        g_r6 = "SCRATCHPAD_CANDIDATE"
+    elif n_found_sho_p >= 1 and len(found_p) >= 1 and len(docs_found_p) >= 1:
+        g_r6 = "SUB_THRESHOLD_FOUND"
+    elif n_found_sho_p == 0 and n_pg_p >= 8:
+        g_r6 = "POSITION_GENERIC_DOMINANT"
+    elif n_found_sho_p == 0 and n_red_p >= 8:
+        g_r6 = "REDUNDANT_DOMINANT"
+    elif n_found_sho_p == 0 and n_dw_p >= 8:  # r3 минор: FOUND/SHO первее
+        g_r6 = "DEAD_WEIGHT"
+    elif n_found_sho_p == 0 and n_ok8_p >= 8 and n_pg_p < 8 and n_red_p < 8:
+        g_r6 = "NOT_FOUND_IN_SUBSPACE"
+    else:
+        g_r6 = "NOT_RESOLVED"
+    def _blockers_p():
+        return [f"n_found_sho={n_found_sho_p}≠0"] if n_found_sho_p > 0 else []
+    gaps_p = {
+        "SCRATCHPAD_CANDIDATE": {
+            "n_found_sho": max(0, 4 - n_found_sho_p),
+            "n_found": max(0, 2 - len(found_p)),
+            "docs": max(0, 2 - len(docs_found_p)),
+        },
+        "POSITION_GENERIC_DOMINANT": {"n_found_sho": max(0, 1 - n_found_sho_p),
+                                      "n_pg": max(0, 8 - n_pg_p),
+                                      "blockers": _blockers_p()},
+        "REDUNDANT_DOMINANT": {"n_found_sho": max(0, 1 - n_found_sho_p),
+                               "n_red": max(0, 8 - n_red_p),
+                               "blockers": _blockers_p()},
+        "NOT_FOUND_IN_SUBSPACE": {"n_found_sho": max(0, 1 - n_found_sho_p),
+                                  "n_ok8": max(0, 8 - n_ok8_p),
+                                  "blockers": _blockers_p()},
+    }
+    logline(f"global verdict: {gverdict} (r5.2, primary-only) | r6-tree: {g_r6}"
+            f" (r6, primary-only; r9 N3; recovery — exploratory, {len(cells_r)} записей)")
     logline("per-cell: " + " ".join(
         f"c{c['cell_id']}({c['doc']}L{c['L']}t{c['t']})={c['verdict']}" for c in cells_p))
     if cells_r:
@@ -2092,12 +2150,16 @@ def main():
     tstage("artifact")
     finished = time.time()
     artifact = {
-        "header": {"run": RUN_NAME, "run_revision": f"{REVISION} (TZ r5.2)",
+        "header": {"run": RUN_NAME, "run_revision": f"{REVISION} (TZ r6)",
                    "script_sha": script_sha, "seed": SEED, "device": DEVICE,
                    "model": MODEL_DIR,
                    "transformers_version": transformers.__version__,  # r3 V6
                    "canary": None,  # r3 V6: CPU-run (T4-canary — только в T4-обёртке, TZ §6b)
                    "forward_s": 4.33, "vjp_s": 8.41,  # r3 V6: провенанс (pre-study r1, TZ §6)
+                   # TZ r6 §13 (р10 нитка): измеренные константы (pre-study r1/r3, TZ §6)
+                   "measured_constants": {"cpu_iter_s": 28.1, "cpu_iter_fe": 6.5,
+                                          "trial_fe": 2, "t4_iter_s": 1.48,
+                                          "t4_fwd_s": 0.20, "t4_fe_per_min": 170},
                    "log": os.path.join(RESULTS, f"{RUN_NAME}.log"),
                    "started_at": started_iso,
                    "finished_at": datetime.now().isoformat(),
@@ -2115,6 +2177,20 @@ def main():
                      "per_cell_recovery": ({f"c{c['cell_id']}": c["verdict"] for c in cells_r}
                                            if cells_r else None),
                      "global": gverdict,
+                     # TZ r6 §5: оба дерева primary-only (r9 N3); r5.2 = global
+                     # (заморожено), r6 = +SUB_THRESHOLD_FOUND
+                     "global_under_r5_2_tree": gverdict,
+                     "global_under_r6_tree": g_r6,
+                     # TZ r6 §5: verdict_detail — счётчики, gaps, split
+                     "verdict_detail": {
+                         "n_found": len(found_p), "n_sho": len(sho_p),
+                         "n_found_sho": n_found_sho_p, "n_pg": n_pg_p,
+                         "n_red": n_red_p, "n_not_testable": n_nt_p,
+                         "n_not_found": n_nf_p, "n_ok8": n_ok8_p,
+                         "docs_found": docs_found_p,
+                         "gaps_to_labels": gaps_p,
+                         "split": {"primary": len(cells_p), "recovery": len(cells_r)},
+                     },
                      # r4 (TZ r6 §3.13): recovery — отдельный exploratory-счёт
                      # («линеен при 1/3 первичной дозы»), НЕ входит в глобальный
                      "global_recovery": ({

@@ -99,8 +99,9 @@ def _verdict_m2(c):
         l12 = (lin["L1"] is not None and lin["L1"] <= L1_MAX
                and L2_MIN <= lin["L2"] <= L2_MAX)
     else:
-        l12 = (lin["L1_num"] is not None and lin["L1_num"] <= L1_MAX
-               and L2_MIN <= lin["L2_num"] <= L2_MAX)
+        # r4: dead_response (rec_min) — L1_num/L2_num отсутствуют
+        l12 = (lin.get("L1_num") is not None and lin.get("L1_num") <= L1_MAX
+               and L2_MIN <= lin.get("L2_num") <= L2_MAX)
     lin_ok = bool(l12 and kappa_ok)
     s1d = c.get("stage1d")
     if (not lin_ok or not v["denom_gate_cell"] or not v["companion_ok"]
@@ -146,6 +147,14 @@ def run_summary(d):
     n_ok8 = sum(1 for c in cells_p
                 if c["verify"]["denom_gate_cell"] and c["verify"]["companion_ok"]
                 and c["verdict"] != "NOT_TESTABLE")
+    # r4 (TZ r6 §5): r6-дерево включает DEAD_WEIGHT-ветку (как r5.2)
+    n_dw = sum(1 for c in cells_p
+               if (c["verify"]["per_amp"]["a_hi"]["q"]["0"]
+                   <= FLOOR_FACTOR * c["floor"]["used"]
+                   and c["verify"]["per_amp"]["a_hi"]["qbar_fut"]
+                   <= FLOOR_FACTOR * c["floor"]["used"]
+                   and c["b0_qt_ahi_max"] <= FLOOR_FACTOR * c["floor"]["used"]
+                   and c["b0_qbar_fut_max"] <= FLOOR_FACTOR * c["floor"]["used"]))
     n_ps = sum(1 for c in cells_p if c.get("pos_spec"))
     # контрфактуалы до меток §5 (+ blockers — р8: где стоит 0, а есть блокер)
     def _blockers():
@@ -177,6 +186,8 @@ def run_summary(d):
         g_r6 = "POSITION_GENERIC_DOMINANT"
     elif n_found_sho == 0 and n_red >= 8:
         g_r6 = "REDUNDANT_DOMINANT"
+    elif n_found_sho == 0 and n_dw >= 8:  # TZ r6 §5: DEAD_WEIGHT в r6-дереве
+        g_r6 = "DEAD_WEIGHT"
     elif n_found_sho == 0 and n_ok8 >= 8 and n_pg < 8 and n_red < 8:
         g_r6 = "NOT_FOUND_IN_SUBSPACE"
     else:
@@ -191,7 +202,9 @@ def run_summary(d):
             "t_ascent_early_stop_cells": []}
     for c in cells_p:  # r10 R2: primary-only
         s1d = c.get("stage1d")
-        a = c["ascent"]
+        a = c.get("ascent")
+        if a is None:  # мёртвая клетка (rec_min, eps0<=0) — без ascent
+            continue
         if a["ascent_converged"] and len(a["traj"]) == 0:
             mono["t_ascent_early_stop_cells"].append(f"c{c['cell_id']}")
         if s1d is None:
@@ -266,13 +279,19 @@ def run_summary(d):
         a_p = A_HI_REL * c["hnorm_prime"]
         lam_v0_tp = max(_lam_k1(b, a_p, c["eps0"])
                         for b in s1d["probe_b0_tprime"])
-        needed.append((c["doc"], c["cell_id"], s1d["gap"] / GAP_MARGIN))
-        if not (atp["ascent_converged"] and len(atp["traj"]) == 0):
+        # r4: gap=None — мёртвое t' (test_guard); не влезает в margin-счёт
+        if s1d["gap"] is not None:
+            needed.append((c["doc"], c["cell_id"], s1d["gap"] / GAP_MARGIN))
+        if not (atp["ascent_converged"] and len(atp["traj"]) == 0) and lam_v0_tp > 0:
             full_gains.append((c["doc"], c["cell_id"],
                                atp["lambda_vstar_tprime"] / lam_v0_tp))
-    min_full = min(v for _, _, v in full_gains)
-    max_needed = max(v for _, _, v in needed)
-    tpm = min_full / max_needed
+    # r9 п.5: tprime_gain_margin = min(полный gain_tprime) / max(needed)
+    # (gap=None — мёртвое t' (test_guard); empty — нет stage1d-клеток)
+    min_full = (min(v for _, _, v in full_gains) if full_gains else None)
+    max_needed = (max(v for _, _, v in needed) if needed else None)
+    tpm = (min_full / max_needed
+           if (min_full is not None and max_needed)
+           else None)
     return {"per_cell": {f"c{c['cell_id']}": f"{c['doc']} L{c['L']} t{c['t']}={c['verdict']}"
                          for c in cells_p},  # r10 R2: primary-only (r4: ключи-дублики)
             "n_recovery_cells": n_recovery,
@@ -287,7 +306,8 @@ def run_summary(d):
             "gaps_to_labels": gaps,
             "tprime_fix_monotonicity": mono,
             "ascent_not_converged_n": sum(
-                1 for c in cells_p if not c["ascent"]["ascent_converged"]),  # r10 R2
+                1 for c in cells_p if c.get("ascent")
+                and not c["ascent"]["ascent_converged"]),  # r10 R2
             # r3: точные early_stop_iter t'-подъёма не в артефакте (N3);
             # conv=True И n_traj==0 — единственный наблюдаемый след стопа
             "tprime_early_stop_n": sum(
@@ -382,8 +402,9 @@ def linear_gate_decomp(d):
             sub["kappa"] = {"flagged_k": fl_k, "ok": not fl_k}
         sub["denom_gate_vstar"] = v["denom_gate_vstar"]
         sub["denom_gate_cell"] = v["denom_gate_cell"]
-        sub["companion_ok"] = v["companion_ok"]
-        sub["fallback_grid_triggered"] = v["fallback_grid_triggered"]
+        sub["companion_ok"] = v.get("companion_ok", False)
+        # r4: rec_min (мёртвая клетка) — без fallback-поля
+        sub["fallback_grid_triggered"] = v.get("fallback_grid_triggered", False)
         # N2(a): явные скобки; сработавший fallback ВИДИМ в failed (он и есть
         # причина NOT_TESTABLE для c3/c11 по TZ r5.2: fallback-правило -> NOT_TESTABLE)
         failed = []
@@ -402,15 +423,15 @@ def linear_gate_decomp(d):
         # самокалибруемый шумовой запас — r4 (TZ r6 п.4).
         per = v["per_amp"]["a_hi"]
         fq = c["floor"]["used"]
-        stats = {str(k): round(float(abs(2.0 * per["kappa"][str(k)]
+        # r4: rec_min (мёртвая клетка) — per_amp без kappa (замера нет)
+        stats = ({str(k): round(float(abs(2.0 * per["kappa"][str(k)]
                                         - per["q"][str(k)]) / max(per["q"][str(k)], fq)), 4)
-                 for k in range(9)}
+                 for k in range(9)} if "kappa" in per else {})
         # linear_ok_pre_U1: пересчёт ЛИНЕЙНОГО гейта (L1+L2 без κ) — тем же
-        # критерием (mode); клетка всё равно может пасть по denom/fallback
-        if mode == "normal":
-            pre_u1 = bool(l1 <= L1_MAX and L2_MIN <= l2 <= L2_MAX)
-        else:
-            pre_u1 = bool(l1 <= L1_MAX and L2_MIN <= l2 <= L2_MAX)
+        # критерием (mode); клетка всё равно может пасть по denom/fallback.
+        # r4: dead_response — L1/L2 отсутствуют (None)
+        pre_u1 = bool(l1 is not None and l1 <= L1_MAX
+                      and l2 is not None and L2_MIN <= l2 <= L2_MAX)
         out[f"c{c['cell_id']}"] = {
             "cell": f"{c['doc']} L{c['L']} t{c['t']}", "mode": mode,
             "sub_gates": sub, "kappa_stats_per_k": stats,
@@ -427,6 +448,8 @@ def ascent_table(d):
     rows = []
     for c in d["cells"]:
         if c.get("amplitude_grid", "primary") != "primary":  # r10 R2
+            continue
+        if "ascent" not in c:  # r4: rec_min (мёртвая клетка) — без подъёма
             continue
         a = c["ascent"]
         g, it, conv, g_at = _stop_info(a)
