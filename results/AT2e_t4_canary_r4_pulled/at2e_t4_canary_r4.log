@@ -1,0 +1,55 @@
+[{"stream_name":"stderr","time":5.659659667,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":5.659714151,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":6.418326983,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.418355175,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.418360192,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.41836442,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":6.960277967,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.960307592,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.960312063,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.960315678,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":8.284907532,"data":"[t4-bootstrap] start py=3.13.16\n"}
+,{"stream_name":"stderr","time":23.895168994,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":23.895196756,"data":"\n"}
+,{"stream_name":"stderr","time":23.895201521,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":38.757137557,"data":"[t4-bootstrap] ready in 30.5s; mode=canary\n"}
+,{"stream_name":"stdout","time":58.668396442,"data":"[16:37:57] AT2e T4-canary: script_sha=3e6d4a1184b7, device=cuda\n"}
+,{"stream_name":"stdout","time":58.669248384,"data":"[16:37:57] S1: pool sha OK + fla guard (jcache — T4 skip, §6b)\n"}
+,{"stream_name":"stderr","time":58.697032333,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":58.697053867,"data":"\n"}
+,{"stream_name":"stderr","time":58.697059499,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stdout","time":62.246193684,"data":"[16:38:00] model loaded: qwen3_5_text, n_layers=24, vocab=248320, 3.6s\n"}
+,{"stream_name":"stdout","time":66.786764077,"data":"[16:38:05] GPU det (wiki baseline x2): True\n"}
+,{"stream_name":"stdout","time":71.850792697,"data":"[16:38:10] floor pre-pass (wiki, 4 замера): floor_global=9.145e-12\n"}
+,{"stream_name":"stdout","time":71.994012993,"data":"[16:38:10] cell 0 (wiki L11 t32): hnorm=1.7633 hnorm'=2.2548 a_lo=5.290e-04 a_hi=1.763e-03\n"}
+,{"stream_name":"stdout","time":121.836254337,"data":"[16:39:00] cell 0: eps0=7.9732e+00 pencil=2.6566e-01 b0_qt_alo_med=7.039e-08 floor_global=9.145e-12\n"}
+,{"stream_name":"stdout","time":139.971023706,"data":"[16:39:18] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":139.976118699,"data":"[16:39:18] cell 0: ascent v0_idx=14 vstar_i=8 lambda_vstar=1.2272e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":143.64686573,"data":"[16:39:22] cell 0: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.3695969686241012\n"}
+,{"stream_name":"stdout","time":191.602500042,"data":"[16:40:10] cell 0: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.007673355490199516 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":204.363010946,"data":"[16:40:22] cell 0: pos-spec ratio(v*)=0.1015 p10=4.3251 ratio(v0)=2.4736 screen_ok=True\n"}
+,{"stream_name":"stdout","time":241.43400856,"data":"[16:41:00] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":241.435628828,"data":"[16:41:00] cell 0: 1d gap=0.02781747332345026 bound=1.3427e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":241.503348496,"data":"[16:41:00] canary L11: eps0=7.973159401852135 verdict=FOUND ascent=yes\n"}
+,{"stream_name":"stdout","time":241.594096961,"data":"[16:41:00] cell 8 (wiki L12 t32): hnorm=2.1614 hnorm'=2.4189 a_lo=6.484e-04 a_hi=2.161e-03\n"}
+,{"stream_name":"stdout","time":287.672452981,"data":"[16:41:46] cell 8: eps0=5.0259e+00 pencil=3.1949e-01 b0_qt_alo_med=9.491e-08 floor_global=9.145e-12\n"}
+,{"stream_name":"stdout","time":303.551649821,"data":"[16:42:02] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":303.556161145,"data":"[16:42:02] cell 8: ascent v0_idx=13 vstar_i=8 lambda_vstar=2.1856e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":306.978055145,"data":"[16:42:05] cell 8: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.45211004286632134\n"}
+,{"stream_name":"stdout","time":352.808902814,"data":"[16:42:51] cell 8: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.008335619134899127 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":365.134707148,"data":"[16:43:03] cell 8: pos-spec ratio(v*)=0.0536 p10=4.9912 ratio(v0)=2.2607 screen_ok=True\n"}
+,{"stream_name":"stdout","time":404.083245,"data":"[16:43:42] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":404.13229621,"data":"[16:43:42] cell 8: 1d gap=0.01973364441890781 bound=1.7799e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":404.134749493,"data":"[16:43:42] canary L12: eps0=5.025865914826676 verdict=FOUND ascent=yes\n"}
+,{"stream_name":"stdout","time":406.009096362,"data":"[16:43:44] wall: fwd=0.21s vjp(1 grad-fwd + 2 bwd)=0.69s (probe=0.71s)\n"}
+,{"stream_name":"stdout","time":406.010438531,"data":"[16:43:44] canary: vram_peak=4.71GB (\u003c=12: True) det=True cells_ok=True -\u003e PASS\n"}
+,{"stream_name":"stdout","time":406.011272174,"data":"[16:43:44] AT2E_T4_CANARY_DONE\n"}
+,{"stream_name":"stderr","time":412.101391212,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":412.101415152,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":412.23553849,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":412.235564269,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":412.994136575,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":413.078677582,"data":"[NbConvertApp] Writing 209285 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":415.548890982,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":416.618515691,"data":"[NbConvertApp] Writing 944017 bytes to __results__.html\n"}
+]

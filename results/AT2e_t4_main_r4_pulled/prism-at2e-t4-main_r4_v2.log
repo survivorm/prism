@@ -1,0 +1,290 @@
+[{"stream_name":"stderr","time":6.784700088,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":6.78474298,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":7.732929033,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.732986664,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.732992276,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.732996869,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.357782826,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.357838069,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.357841586,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.357844024,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":9.84780624,"data":"[t4-bootstrap] start py=3.13.16\n"}
+,{"stream_name":"stderr","time":25.465145741,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":25.465175023,"data":"\n"}
+,{"stream_name":"stderr","time":25.46517951,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":39.282678865,"data":"[t4-bootstrap] ready in 29.4s; mode=main\n"}
+,{"stream_name":"stdout","time":64.693610519,"data":"[16:57:08] T4-режим: script_sha=3e6d4a1184b7... из env (локальный AT2e.py)\n"}
+,{"stream_name":"stdout","time":64.694632173,"data":"[16:57:08] AT2e at2e_s1_r4: TZ r6 (код r4: κ S_floor+k-окно+R1-гард, backtracking+rel-stop+η-floor, recovery-ветка), script_sha=3e6d4a1184b7, smoke=False, resume=False, device=cuda\n"}
+,{"stream_name":"stdout","time":64.695336862,"data":"[16:57:08] S1: pool sha OK (ded634f7d16c...)\n"}
+,{"stream_name":"stdout","time":64.696049158,"data":"[16:57:08] S1: jcache L12 SKIP (T4: cext_ref — CPU-follow-up, TZ §6b; AT2E_NO_JCACHE=1)\n"}
+,{"stream_name":"stdout","time":64.696863314,"data":"[16:57:08] S1: fla guard активен\n"}
+,{"stream_name":"stderr","time":64.714129119,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":64.714164022,"data":"\n"}
+,{"stream_name":"stderr","time":64.714169418,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stdout","time":68.417015986,"data":"[16:57:11] model loaded: qwen3_5_text, n_layers=24, vocab=248320, 3.7s\n"}
+,{"stream_name":"stdout","time":70.760878257,"data":"[16:57:14] baseline wiki: md5=af9f6341818b det=None\n"}
+,{"stream_name":"stdout","time":71.423816141,"data":"[16:57:14] baseline math: md5=6e5eb671ea35 det=None\n"}
+,{"stream_name":"stdout","time":72.0589571,"data":"[16:57:15] baseline code: md5=4db14b2b5154 det=None\n"}
+,{"stream_name":"stdout","time":72.693225572,"data":"[16:57:16] baseline chat: md5=d008d1a75dfd det=None\n"}
+,{"stream_name":"stdout","time":92.286120155,"data":"[16:57:35] floor pre-pass: 16 уникальных (doc,L,t), floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":92.376531678,"data":"[16:57:35] cell 0 (wiki L11 t32): hnorm=1.7633 hnorm'=2.2548 a_lo=5.290e-04 a_hi=1.763e-03\n"}
+,{"stream_name":"stdout","time":140.999020457,"data":"[16:58:24] cell 0: eps0=7.9732e+00 pencil=2.6566e-01 b0_qt_alo_med=7.039e-08 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":158.92430994,"data":"[16:58:42] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":158.92844462,"data":"[16:58:42] cell 0: ascent v0_idx=14 vstar_i=8 lambda_vstar=1.2272e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":162.288478165,"data":"[16:58:45] cell 0: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.3695969686241012\n"}
+,{"stream_name":"stdout","time":211.159320745,"data":"[16:59:34] cell 0: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.007673355490199516 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":224.127422574,"data":"[16:59:47] cell 0: pos-spec ratio(v*)=0.1015 p10=4.3251 ratio(v0)=2.4736 screen_ok=True\n"}
+,{"stream_name":"stdout","time":267.710830966,"data":"[17:00:31] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":267.710868041,"data":"[17:00:31] cell 0: 1d gap=0.02781747332345026 bound=1.3427e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":267.889920003,"data":"[17:00:31] cell 1 (wiki L11 t96): hnorm=2.2548 hnorm'=1.7633 a_lo=6.764e-04 a_hi=2.255e-03\n"}
+,{"stream_name":"stdout","time":315.94359202,"data":"[17:01:19] cell 1: eps0=9.7430e-01 pencil=2.4243e+00 b0_qt_alo_med=3.545e-08 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":333.017075032,"data":"[17:01:36] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":333.021697151,"data":"[17:01:36] cell 1: ascent v0_idx=24 vstar_i=8 lambda_vstar=4.6851e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":336.225396259,"data":"[17:01:39] cell 1: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.8506267910920156\n"}
+,{"stream_name":"stdout","time":387.399710577,"data":"[17:02:30] cell 1: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 4, '0.01': 6, '0.05': 21} (1s: 3/0) rho_ref_p90=0.05583036203233605 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":389.262550667,"data":"[17:02:32] cell 1: pos-spec ratio(v*)=0.0066 p10=0.0328 ratio(v0)=0.0890 screen_ok=True\n"}
+,{"stream_name":"stdout","time":435.940580242,"data":"[17:03:19] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":435.944794779,"data":"[17:03:19] cell 1: 1d gap=0.02404102505494772 bound=3.8679e-01 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":436.177679787,"data":"[17:03:19] cell 8 (wiki L12 t32): hnorm=2.1614 hnorm'=2.4189 a_lo=6.484e-04 a_hi=2.161e-03\n"}
+,{"stream_name":"stdout","time":487.555595493,"data":"[17:04:10] cell 8: eps0=5.0259e+00 pencil=3.1949e-01 b0_qt_alo_med=9.491e-08 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":505.529451112,"data":"[17:04:28] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":505.533396893,"data":"[17:04:28] cell 8: ascent v0_idx=13 vstar_i=8 lambda_vstar=2.1856e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":509.399517541,"data":"[17:04:32] cell 8: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.45211004286632134\n"}
+,{"stream_name":"stdout","time":557.889875329,"data":"[17:05:21] cell 8: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.008335619134899127 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":570.642966865,"data":"[17:05:34] cell 8: pos-spec ratio(v*)=0.0536 p10=4.9912 ratio(v0)=2.2607 screen_ok=True\n"}
+,{"stream_name":"stdout","time":610.946411532,"data":"[17:06:14] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":611.0036218,"data":"[17:06:14] cell 8: 1d gap=0.01973364441890781 bound=1.7799e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":611.186918666,"data":"[17:06:14] cell 9 (wiki L12 t96): hnorm=2.4189 hnorm'=2.1614 a_lo=7.257e-04 a_hi=2.419e-03\n"}
+,{"stream_name":"stdout","time":665.689746014,"data":"[17:07:09] cell 9: eps0=6.7947e-01 pencil=2.7433e+00 b0_qt_alo_med=3.327e-08 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":682.301301798,"data":"[17:07:25] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":682.302876006,"data":"[17:07:25] cell 9: ascent v0_idx=20 vstar_i=8 lambda_vstar=6.4268e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":686.368794564,"data":"[17:07:29] cell 9: verify mode=normal linear_ok=True denom_v*=True companion=True rho=1.0836987468528003\n"}
+,{"stream_name":"stdout","time":732.809077631,"data":"[17:08:16] cell 9: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 2, '0.05': 7} (1s: 3/1) rho_ref_p90=0.05614718881676019 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":734.174046193,"data":"[17:08:17] cell 9: pos-spec ratio(v*)=0.0025 p10=0.0300 ratio(v0)=0.0315 screen_ok=True\n"}
+,{"stream_name":"stdout","time":779.623714598,"data":"[17:09:02] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":779.62761802,"data":"[17:09:02] cell 9: 1d gap=0.013996031937119945 bound=3.4540e-01 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":779.900758294,"data":"[17:09:03] cell 2 (math L11 t32): hnorm=1.9431 hnorm'=1.8358 a_lo=5.829e-04 a_hi=1.943e-03\n"}
+,{"stream_name":"stdout","time":828.942180843,"data":"[17:09:52] cell 2: eps0=2.9931e+00 pencil=1.8602e+00 b0_qt_alo_med=2.115e-08 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":846.954916149,"data":"[17:10:10] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":846.95639012,"data":"[17:10:10] cell 2: ascent v0_idx=16 vstar_i=8 lambda_vstar=4.6154e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":850.897320173,"data":"[17:10:14] cell 2: verify mode=normal linear_ok=True denom_v*=True companion=True rho=1.8577937095965724\n"}
+,{"stream_name":"stdout","time":896.129238634,"data":"[17:10:59] cell 2: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 3, '0.01': 3, '0.05': 6} (1s: 3/0) rho_ref_p90=0.06703338208395809 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":911.29911934,"data":"[17:11:14] cell 2: pos-spec ratio(v*)=0.0006 p10=0.0140 ratio(v0)=0.0028 screen_ok=True\n"}
+,{"stream_name":"stdout","time":951.229353481,"data":"[17:11:54] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":951.235826218,"data":"[17:11:54] cell 2: 1d gap=0.007700678097164195 bound=1.1375e-01 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":951.507460979,"data":"[17:11:54] cell 3 (math L11 t96): hnorm=1.8358 hnorm'=1.9431 a_lo=5.507e-04 a_hi=1.836e-03\n"}
+,{"stream_name":"stdout","time":1000.853621053,"data":"[17:12:44] cell 3: fallback-ПРАВИЛО срабатывает (median q_t(a_lo)/floor = 1.9 \u003c 100) — клетка NOT_TESTABLE; сама сетка (1e-3, 3e-3) НЕ реализована — декларация TZ §3.5 r5.2 (pre-meas r3: запас 3.3e3, активация не ожидается)\n"}
+,{"stream_name":"stdout","time":1000.855125528,"data":"[17:12:44] cell 3: eps0=1.4926e-03 pencil=3.5157e+01 b0_qt_alo_med=2.522e-11 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":1020.354212345,"data":"[17:13:03] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1020.355497763,"data":"[17:13:03] cell 3: ascent v0_idx=30 vstar_i=8 lambda_vstar=1.6832e+01 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":1024.069884222,"data":"[17:13:07] cell 3: verify mode=denom_below_floor linear_ok=False denom_v*=False companion=True rho=None\n"}
+,{"stream_name":"stdout","time":1070.980428674,"data":"[17:13:54] cell 3: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 3, '0.01': 7, '0.05': 14} (1s: 3/0) rho_ref_p90=1.0389188638452793 rho_rank=None\n"}
+,{"stream_name":"stdout","time":1072.599133606,"data":"[17:13:55] cell 3: pos-spec ratio(v*)=0.0047 p10=0.0121 ratio(v0)=0.0335 screen_ok=True\n"}
+,{"stream_name":"stdout","time":1115.811697534,"data":"[17:14:39] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1115.860795634,"data":"[17:14:39] cell 3: 1d gap=0.014680622291257451 bound=1.6044e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":1116.125804583,"data":"[17:14:39] cell 10 (math L12 t32): hnorm=2.1244 hnorm'=2.0443 a_lo=6.373e-04 a_hi=2.124e-03\n"}
+,{"stream_name":"stdout","time":1162.534527142,"data":"[17:15:25] cell 10: eps0=1.7656e+00 pencil=3.2240e+00 b0_qt_alo_med=1.526e-08 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":1179.636771479,"data":"[17:15:43] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1179.64026802,"data":"[17:15:43] cell 10: ascent v0_idx=16 vstar_i=8 lambda_vstar=2.9720e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":1183.21791158,"data":"[17:15:46] cell 10: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.7806658640229529\n"}
+,{"stream_name":"stdout","time":1228.577777068,"data":"[17:16:31] cell 10: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 31, '0.01': 40, '0.05': 47} (1s: 3/0) rho_ref_p90=0.0798625072568615 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":1243.56560848,"data":"[17:16:46] cell 10: pos-spec ratio(v*)=0.0023 p10=0.0148 ratio(v0)=0.0197 screen_ok=True\n"}
+,{"stream_name":"stdout","time":1283.458669282,"data":"[17:17:26] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1283.465614735,"data":"[17:17:26] cell 10: 1d gap=0.010480123100770277 bound=1.9429e-01 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":1283.767879916,"data":"[17:17:27] cell 11 (math L12 t96): hnorm=2.0443 hnorm'=2.1244 a_lo=6.133e-04 a_hi=2.044e-03\n"}
+,{"stream_name":"stdout","time":1338.020780952,"data":"[17:18:21] cell 11: fallback-ПРАВИЛО срабатывает (median q_t(a_lo)/floor = 3.3 \u003c 100) — клетка NOT_TESTABLE; сама сетка (1e-3, 3e-3) НЕ реализована — декларация TZ §3.5 r5.2 (pre-meas r3: запас 3.3e3, активация не ожидается)\n"}
+,{"stream_name":"stdout","time":1338.024518047,"data":"[17:18:21] cell 11: eps0=1.6573e-03 pencil=2.1563e+01 b0_qt_alo_med=4.423e-11 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":1355.709468541,"data":"[17:18:39] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1355.729349493,"data":"[17:18:39] cell 11: ascent v0_idx=14 vstar_i=8 lambda_vstar=9.6831e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":1359.047204624,"data":"[17:18:42] cell 11: verify mode=denom_below_floor linear_ok=False denom_v*=False companion=True rho=None\n"}
+,{"stream_name":"stdout","time":1405.228797305,"data":"[17:19:28] cell 11: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 2, '0.01': 9, '0.05': 16} (1s: 3/0) rho_ref_p90=0.757927226674075 rho_rank=None\n"}
+,{"stream_name":"stdout","time":1406.319819764,"data":"[17:19:29] cell 11: pos-spec ratio(v*)=0.0017 p10=0.0090 ratio(v0)=0.0093 screen_ok=True\n"}
+,{"stream_name":"stdout","time":1449.996776203,"data":"[17:20:13] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1450.028987125,"data":"[17:20:13] cell 11: 1d gap=0.002870564684097738 bound=1.7475e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":1450.33732753,"data":"[17:20:13] cell 4 (code L11 t32): hnorm=2.2369 hnorm'=2.1576 a_lo=6.711e-04 a_hi=2.237e-03\n"}
+,{"stream_name":"stdout","time":1497.701588697,"data":"[17:21:01] cell 4: eps0=4.4641e-01 pencil=3.8363e+01 b0_qt_alo_med=8.109e-09 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":1514.997043838,"data":"[17:21:18] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1514.998146985,"data":"[17:21:18] cell 4: ascent v0_idx=12 vstar_i=8 lambda_vstar=2.5590e+01 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":1518.263730571,"data":"[17:21:21] cell 4: verify mode=normal linear_ok=True denom_v*=True companion=True rho=10.823494875160161\n"}
+,{"stream_name":"stdout","time":1562.642886652,"data":"[17:22:05] cell 4: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 5} (1s: 3/2) rho_ref_p90=0.49296853617407793 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":1574.395460458,"data":"[17:22:17] cell 4: pos-spec ratio(v*)=0.0309 p10=0.3564 ratio(v0)=0.1793 screen_ok=True\n"}
+,{"stream_name":"stdout","time":1614.283770635,"data":"[17:22:57] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1614.285197683,"data":"[17:22:57] cell 4: 1d gap=0.04852848573785246 bound=4.8918e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":1614.617844197,"data":"[17:22:57] cell 5 (code L11 t96): hnorm=2.1576 hnorm'=2.2369 a_lo=6.473e-04 a_hi=2.158e-03\n"}
+,{"stream_name":"stdout","time":1662.748871296,"data":"[17:23:46] cell 5: eps0=4.1269e-01 pencil=1.2887e+01 b0_qt_alo_med=3.859e-09 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":1679.612535188,"data":"[17:24:02] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1679.616479402,"data":"[17:24:02] cell 5: ascent v0_idx=27 vstar_i=8 lambda_vstar=1.1068e+01 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":1682.835025494,"data":"[17:24:06] cell 5: verify mode=normal linear_ok=True denom_v*=True companion=True rho=3.567791315927855\n"}
+,{"stream_name":"stdout","time":1727.660597884,"data":"[17:24:51] cell 5: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 17, '0.01': 22, '0.05': 35} (1s: 3/0) rho_ref_p90=0.7924101540271712 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":1728.730423597,"data":"[17:24:52] cell 5: pos-spec ratio(v*)=0.0506 p10=0.3131 ratio(v0)=0.2171 screen_ok=True\n"}
+,{"stream_name":"stdout","time":1768.486371381,"data":"[17:25:31] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1768.488417631,"data":"[17:25:31] cell 5: 1d gap=0.020505498012934872 bound=8.1895e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":1768.855413711,"data":"[17:25:32] cell 12 (code L12 t32): hnorm=2.4288 hnorm'=2.3295 a_lo=7.286e-04 a_hi=2.429e-03\n"}
+,{"stream_name":"stdout","time":1819.705902353,"data":"[17:26:23] cell 12: eps0=5.7449e-01 pencil=3.7171e+01 b0_qt_alo_med=1.234e-08 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":1835.681600915,"data":"[17:26:39] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1835.682637387,"data":"[17:26:39] cell 12: ascent v0_idx=14 vstar_i=8 lambda_vstar=5.2705e+01 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":1838.849705588,"data":"[17:26:42] cell 12: verify mode=normal linear_ok=True denom_v*=True companion=True rho=13.228582071882409\n"}
+,{"stream_name":"stdout","time":1883.941785612,"data":"[17:27:27] cell 12: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 23, '0.01': 30, '0.05': 40} (1s: 3/0) rho_ref_p90=0.3018257126458668 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":1897.700025246,"data":"[17:27:41] cell 12: pos-spec ratio(v*)=0.0182 p10=0.3788 ratio(v0)=0.4011 screen_ok=True\n"}
+,{"stream_name":"stdout","time":1936.174254532,"data":"[17:28:19] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1936.175128436,"data":"[17:28:19] cell 12: 1d gap=0.04832427299507099 bound=5.9447e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":1936.568425512,"data":"[17:28:19] cell 13 (code L12 t96): hnorm=2.3295 hnorm'=2.4288 a_lo=6.989e-04 a_hi=2.330e-03\n"}
+,{"stream_name":"stdout","time":1984.150579625,"data":"[17:29:07] cell 13: eps0=2.7884e-01 pencil=1.4527e+01 b0_qt_alo_med=5.318e-09 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":1999.91433128,"data":"[17:29:23] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":1999.922773125,"data":"[17:29:23] cell 13: ascent v0_idx=19 vstar_i=8 lambda_vstar=1.8979e+01 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":2003.369355426,"data":"[17:29:26] cell 13: verify mode=normal linear_ok=False denom_v*=True companion=True rho=4.951920620578416\n"}
+,{"stream_name":"stdout","time":2047.370063708,"data":"[17:30:10] cell 13: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 11, '0.01': 15, '0.05': 23} (1s: 3/0) rho_ref_p90=0.6046690437635925 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":2049.025774492,"data":"[17:30:12] cell 13: pos-spec ratio(v*)=0.0640 p10=0.3206 ratio(v0)=0.6006 screen_ok=True\n"}
+,{"stream_name":"stdout","time":2089.685257456,"data":"[17:30:53] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":2089.720890904,"data":"[17:30:53] cell 13: 1d gap=0.017049678358189116 bound=2.1386e+01 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":2090.097621995,"data":"[17:30:53] cell 6 (chat L11 t32): hnorm=2.1663 hnorm'=2.2701 a_lo=6.499e-04 a_hi=2.166e-03\n"}
+,{"stream_name":"stdout","time":2140.216629247,"data":"[17:31:43] cell 6: eps0=2.5407e-01 pencil=3.7134e+00 b0_qt_alo_med=3.357e-09 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":2157.690186307,"data":"[17:32:01] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":2157.695781168,"data":"[17:32:01] cell 6: ascent v0_idx=28 vstar_i=8 lambda_vstar=3.3866e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":2160.833568988,"data":"[17:32:04] cell 6: verify mode=normal linear_ok=False denom_v*=True companion=True rho=1.9235012805528233\n"}
+,{"stream_name":"stdout","time":2205.509258616,"data":"[17:32:48] cell 6: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 2, '0.05': 3} (1s: 3/1) rho_ref_p90=0.13706178287905924 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":2218.275125218,"data":"[17:33:01] cell 6: pos-spec ratio(v*)=0.0444 p10=0.3133 ratio(v0)=0.3069 screen_ok=True\n"}
+,{"stream_name":"stdout","time":2257.522407846,"data":"[17:33:40] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":2257.522463138,"data":"[17:33:40] cell 6: 1d gap=0.009432233248734233 bound=4.7877e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":2257.971455293,"data":"[17:33:41] cell 7 (chat L11 t96): hnorm=2.2701 hnorm'=2.1663 a_lo=6.810e-04 a_hi=2.270e-03\n"}
+,{"stream_name":"stdout","time":2308.973201473,"data":"[17:34:32] cell 7: eps0=3.5785e-01 pencil=4.6489e+00 b0_qt_alo_med=1.518e-08 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":2326.194459652,"data":"[17:34:49] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":2326.198916488,"data":"[17:34:49] cell 7: ascent v0_idx=23 vstar_i=8 lambda_vstar=1.7819e+01 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":2329.802660362,"data":"[17:34:53] cell 7: verify mode=normal linear_ok=True denom_v*=True companion=True rho=3.111271296932124\n"}
+,{"stream_name":"stdout","time":2373.905247857,"data":"[17:35:37] cell 7: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 13, '0.01': 17, '0.05': 22} (1s: 3/0) rho_ref_p90=0.11046091608641229 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":2375.330347941,"data":"[17:35:38] cell 7: pos-spec ratio(v*)=0.0049 p10=0.1710 ratio(v0)=0.0887 screen_ok=True\n"}
+,{"stream_name":"stdout","time":2414.148683974,"data":"[17:36:17] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":2414.149792208,"data":"[17:36:17] cell 7: 1d gap=0.054716966815343215 bound=4.7720e-01 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":2414.635545109,"data":"[17:36:18] cell 14 (chat L12 t32): hnorm=2.4433 hnorm'=2.5259 a_lo=7.330e-04 a_hi=2.443e-03\n"}
+,{"stream_name":"stdout","time":2464.585569015,"data":"[17:37:07] cell 14: eps0=2.6860e-01 pencil=3.4511e+00 b0_qt_alo_med=4.995e-09 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":2482.074006074,"data":"[17:37:25] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":2482.079500518,"data":"[17:37:25] cell 14: ascent v0_idx=22 vstar_i=8 lambda_vstar=1.7774e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":2485.189262603,"data":"[17:37:28] cell 14: verify mode=normal linear_ok=True denom_v*=True companion=True rho=1.4175931649146747\n"}
+,{"stream_name":"stdout","time":2532.81217691,"data":"[17:38:16] cell 14: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 4} (1s: 3/2) rho_ref_p90=0.14496019590733975 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":2549.258419894,"data":"[17:38:32] cell 14: pos-spec ratio(v*)=0.1129 p10=0.4712 ratio(v0)=0.4421 screen_ok=True\n"}
+,{"stream_name":"stdout","time":2594.120781595,"data":"[17:39:17] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":2594.122271615,"data":"[17:39:17] cell 14: 1d gap=0.010709649625517884 bound=5.6202e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":2594.605472738,"data":"[17:39:17] cell 15 (chat L12 t96): hnorm=2.5259 hnorm'=2.4433 a_lo=7.578e-04 a_hi=2.526e-03\n"}
+,{"stream_name":"stdout","time":2643.179297567,"data":"[17:40:06] cell 15: eps0=4.0173e-01 pencil=3.7749e+00 b0_qt_alo_med=2.563e-08 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":2658.91135184,"data":"[17:40:22] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":2658.915386593,"data":"[17:40:22] cell 15: ascent v0_idx=16 vstar_i=8 lambda_vstar=1.9553e+01 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":2662.845353433,"data":"[17:40:26] cell 15: verify mode=normal linear_ok=True denom_v*=True companion=True rho=3.147518190527873\n"}
+,{"stream_name":"stdout","time":2710.664970631,"data":"[17:41:13] cell 15: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 2, '0.05': 4} (1s: 3/1) rho_ref_p90=0.08920683482927629 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":2712.487131802,"data":"[17:41:15] cell 15: pos-spec ratio(v*)=0.0027 p10=0.3383 ratio(v0)=0.1434 screen_ok=True\n"}
+,{"stream_name":"stdout","time":2752.275926469,"data":"[17:41:55] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":2752.280142245,"data":"[17:41:55] cell 15: 1d gap=0.01036314105481655 bound=1.5175e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":2753.191122905,"data":"[17:41:56] G-zero L23: max_dz_fut=0.000e+00 gate=True\n"}
+,{"stream_name":"stdout","time":2753.193774137,"data":"[17:41:56] recovery: целей = 2 [c13, c6]\n"}
+,{"stream_name":"stdout","time":2753.288625689,"data":"[17:41:56] cell 13 (code L12 t96): hnorm=2.3295 hnorm'=2.4288 a_lo=2.330e-04 a_hi=6.989e-04\n"}
+,{"stream_name":"stdout","time":2801.286475949,"data":"[17:42:44] cell 13 (recovery): fallback-правило НЕ действует (r9 N1: порог 100 амплитудно-специфичен, q ∝ a²) — только 10·floor denom-гейт\n"}
+,{"stream_name":"stdout","time":2801.287811833,"data":"[17:42:44] cell 13: eps0=2.8104e-01 pencil=1.5044e+01 b0_qt_alo_med=5.890e-10 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":2817.815816411,"data":"[17:43:01] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":2817.820545958,"data":"[17:43:01] cell 13: ascent v0_idx=19 vstar_i=8 lambda_vstar=3.9011e+01 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":2821.01531187,"data":"[17:43:04] cell 13: verify mode=normal linear_ok=False denom_v*=True companion=True rho=6.967143456023061\n"}
+,{"stream_name":"stdout","time":2870.275664468,"data":"[17:43:53] cell 13: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 24, '0.01': 21, '0.05': 20} (1s: 3/0) rho_ref_p90=0.6076574413146526 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":2883.840131524,"data":"[17:44:07] cell 13: pos-spec ratio(v*)=0.0597 p10=0.3303 ratio(v0)=0.6463 screen_ok=True\n"}
+,{"stream_name":"stdout","time":2926.289755444,"data":"[17:44:49] ascent: η-floor (2 откатов, η=0.0100 — trial всё ещё ухудшает) на итерации 8 — не сходимость\n"}
+,{"stream_name":"stdout","time":2926.300740308,"data":"[17:44:49] cell 13: 1d gap=0.048104282283569215 bound=1.4517e+01 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":2926.745381637,"data":"[17:44:50] recovery c13: verdict=NOT_TESTABLE mode=normal linear_ok=False kappa_blocked=True\n"}
+,{"stream_name":"stdout","time":2926.840480222,"data":"[17:44:50] cell 6 (chat L11 t32): hnorm=2.1663 hnorm'=2.2701 a_lo=2.166e-04 a_hi=6.499e-04\n"}
+,{"stream_name":"stdout","time":2976.757280265,"data":"[17:45:40] cell 6 (recovery): fallback-правило НЕ действует (r9 N1: порог 100 амплитудно-специфичен, q ∝ a²) — только 10·floor denom-гейт\n"}
+,{"stream_name":"stdout","time":2976.761539277,"data":"[17:45:40] cell 6: eps0=2.5681e-01 pencil=3.8629e+00 b0_qt_alo_med=4.875e-10 floor_global=1.333e-11\n"}
+,{"stream_name":"stdout","time":2993.501472934,"data":"[17:45:56] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":2993.505858186,"data":"[17:45:56] cell 6: ascent v0_idx=28 vstar_i=8 lambda_vstar=3.2623e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":2996.992631879,"data":"[17:46:00] cell 6: verify mode=normal linear_ok=False denom_v*=True companion=True rho=1.3024789021245675\n"}
+,{"stream_name":"stdout","time":3044.066016411,"data":"[17:46:47] cell 6: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 2, '0.01': 3, '0.05': 10} (1s: 3/0) rho_ref_p90=0.15255010401345667 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":3058.208544207,"data":"[17:47:01] cell 6: pos-spec ratio(v*)=0.0429 p10=0.3257 ratio(v0)=0.2265 screen_ok=True\n"}
+,{"stream_name":"stdout","time":3100.660592467,"data":"[17:47:43] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":3100.666657178,"data":"[17:47:44] cell 6: 1d gap=0.009353048058440913 bound=4.4939e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":3101.122955392,"data":"[17:47:44] recovery c6: verdict=NOT_TESTABLE mode=normal linear_ok=False kappa_blocked=False\n"}
+,{"stream_name":"stdout","time":3101.664573664,"data":"[17:47:45] secondary wiki L11: подъём на K2\n"}
+,{"stream_name":"stdout","time":3119.730107563,"data":"[17:48:03] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":3119.844435122,"data":"[17:48:03] secondary wiki L12: подъём на K2\n"}
+,{"stream_name":"stdout","time":3133.543979544,"data":"[17:48:16] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":3133.628953525,"data":"[17:48:16] secondary math L11: подъём на K2\n"}
+,{"stream_name":"stdout","time":3150.785071789,"data":"[17:48:34] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":3150.911309475,"data":"[17:48:34] secondary math L12: подъём на K2\n"}
+,{"stream_name":"stdout","time":3168.204102266,"data":"[17:48:51] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":3298.689707496,"data":"[17:51:02] cext_ref: SKIP — jcache не загружен (T4, TZ §6b: CPU-follow-up)\n"}
+,{"stream_name":"stdout","time":3299.962450038,"data":"[17:51:03] G_vjp_fd: rel_ov=1.110e-02 rel_cv=7.588e-04 ok=True\n"}
+,{"stream_name":"stdout","time":3299.962969726,"data":"[17:51:03] global verdict: SCRATCHPAD_CANDIDATE (r5.2, primary-only) | r6-tree: SCRATCHPAD_CANDIDATE (r6, primary-only; r9 N3; recovery — exploratory, 2 записей)\n"}
+,{"stream_name":"stdout","time":3299.964344044,"data":"[17:51:03] per-cell: c0(wikiL11t32)=FOUND c1(wikiL11t96)=SHORT_HORIZON_ONLY c8(wikiL12t32)=FOUND c9(wikiL12t96)=SHORT_HORIZON_ONLY c2(mathL11t32)=SHORT_HORIZON_ONLY c3(mathL11t96)=NOT_TESTABLE c10(mathL12t32)=SHORT_HORIZON_ONLY c11(mathL12t96)=NOT_TESTABLE c4(codeL11t32)=FOUND c5(codeL11t96)=SHORT_HORIZON_ONLY c12(codeL12t32)=SHORT_HORIZON_ONLY c13(codeL12t96)=NOT_TESTABLE c6(chatL11t32)=NOT_TESTABLE c7(chatL11t96)=SHORT_HORIZON_ONLY c14(chatL12t32)=FOUND c15(chatL12t96)=SHORT_HORIZON_ONLY\n"}
+,{"stream_name":"stdout","time":3299.968486423,"data":"[17:51:03] recovery per-cell: c13(codeL12t96)=NOT_TESTABLE c6(chatL11t32)=NOT_TESTABLE\n"}
+,{"stream_name":"stdout","time":3305.161970862,"data":"[17:51:08] det_main (8 forward): all_ok=True\n"}
+,{"stream_name":"stdout","time":3305.591694671,"data":"[17:51:08] stage 1b: reinit weights (null)\n"}
+,{"stream_name":"stdout","time":3326.738733903,"data":"[17:51:30] null: reinit 320 параметр-тензоров (seed=1234)\n"}
+,{"stream_name":"stdout","time":3339.636630097,"data":"[17:51:42] stage 1b: null floor_global=4.418e-13 (8 замеров)\n"}
+,{"stream_name":"stdout","time":3339.712584211,"data":"[17:51:43] cell 100 (wiki L12 t32): hnorm=176.9634 hnorm'=181.0623 a_lo=5.309e-02 a_hi=1.770e-01\n"}
+,{"stream_name":"stdout","time":3390.660846993,"data":"[17:52:34] cell 100: eps0=2.0628e-04 pencil=1.4193e-01 b0_qt_alo_med=3.213e-07 floor_global=4.418e-13\n"}
+,{"stream_name":"stdout","time":3405.335433072,"data":"[17:52:48] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":3405.337377989,"data":"[17:52:48] cell 100: ascent v0_idx=24 vstar_i=8 lambda_vstar=3.3281e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":3409.253776158,"data":"[17:52:52] cell 100: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.5506944626705952\n"}
+,{"stream_name":"stdout","time":3454.782616911,"data":"[17:53:38] cell 100: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.01804004103763864 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":3467.629198692,"data":"[17:53:50] cell 100: pos-spec ratio(v*)=0.0678 p10=0.7379 ratio(v0)=0.6852 screen_ok=True\n"}
+,{"stream_name":"stdout","time":3504.557174081,"data":"[17:54:27] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":3504.558707208,"data":"[17:54:27] cell 100: 1d gap=0.03860570578004692 bound=1.7522e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":3504.679260897,"data":"[17:54:28] cell 101 (math L12 t32): hnorm=170.6590 hnorm'=172.0475 a_lo=5.120e-02 a_hi=1.707e-01\n"}
+,{"stream_name":"stdout","time":3554.713428296,"data":"[17:55:18] cell 101: eps0=2.1265e-04 pencil=2.2658e-01 b0_qt_alo_med=3.013e-07 floor_global=4.418e-13\n"}
+,{"stream_name":"stdout","time":3569.875441077,"data":"[17:55:33] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":3569.879638057,"data":"[17:55:33] cell 101: ascent v0_idx=19 vstar_i=8 lambda_vstar=7.5923e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":3573.625534441,"data":"[17:55:36] cell 101: verify mode=normal linear_ok=True denom_v*=True companion=True rho=2.048116007572819\n"}
+,{"stream_name":"stdout","time":3622.557615378,"data":"[17:56:25] cell 101: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.02139863973847991 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":3634.625007165,"data":"[17:56:37] cell 101: pos-spec ratio(v*)=0.0433 p10=0.6271 ratio(v0)=0.5690 screen_ok=True\n"}
+,{"stream_name":"stdout","time":3675.112865368,"data":"[17:57:18] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":3675.125640965,"data":"[17:57:18] cell 101: 1d gap=0.10319713261021507 bound=9.5569e-01 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":3675.213799331,"data":"[17:57:18] cell 102 (code L12 t32): hnorm=178.5472 hnorm'=176.2931 a_lo=5.356e-02 a_hi=1.785e-01\n"}
+,{"stream_name":"stdout","time":3729.385600078,"data":"[17:58:12] cell 102: eps0=1.9174e-04 pencil=1.7306e-01 b0_qt_alo_med=2.882e-07 floor_global=4.418e-13\n"}
+,{"stream_name":"stdout","time":3745.315822988,"data":"[17:58:28] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":3745.318499416,"data":"[17:58:28] cell 102: ascent v0_idx=19 vstar_i=8 lambda_vstar=2.8811e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":3748.433552722,"data":"[17:58:31] cell 102: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.45421502572085404\n"}
+,{"stream_name":"stdout","time":3796.048168576,"data":"[17:59:19] cell 102: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.019578234638777635 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":3808.846676388,"data":"[17:59:32] cell 102: pos-spec ratio(v*)=0.0407 p10=0.8064 ratio(v0)=0.7118 screen_ok=True\n"}
+,{"stream_name":"stdout","time":3849.388878133,"data":"[18:00:12] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":3849.389946426,"data":"[18:00:12] cell 102: 1d gap=0.05607244175991256 bound=6.2795e-01 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":3849.527869932,"data":"[18:00:12] cell 103 (chat L12 t32): hnorm=182.5187 hnorm'=176.3283 a_lo=5.476e-02 a_hi=1.825e-01\n"}
+,{"stream_name":"stdout","time":3893.858058487,"data":"[18:00:57] cell 103: eps0=1.7542e-04 pencil=1.8548e-01 b0_qt_alo_med=2.710e-07 floor_global=4.418e-13\n"}
+,{"stream_name":"stdout","time":3908.22444492,"data":"[18:01:11] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":3908.22665812,"data":"[18:01:11] cell 103: ascent v0_idx=13 vstar_i=8 lambda_vstar=4.1568e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":3911.56277968,"data":"[18:01:14] cell 103: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.8264810457102626\n"}
+,{"stream_name":"stdout","time":3953.527145194,"data":"[18:01:56] cell 103: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.018905000870917205 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":3967.59444412,"data":"[18:02:10] cell 103: pos-spec ratio(v*)=0.0225 p10=0.8029 ratio(v0)=0.6805 screen_ok=True\n"}
+,{"stream_name":"stdout","time":4007.355004128,"data":"[18:02:50] ascent: power-лимит (8 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":4007.370204899,"data":"[18:02:50] cell 103: 1d gap=0.007071602661976801 bound=3.9632e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":4007.37137766,"data":"[18:02:50] stage 1b: вердикты ['FOUND', 'FOUND', 'FOUND', 'FOUND']\n"}
+,{"stream_name":"stderr","time":4011.417178584,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":4011.417887118,"data":"  File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":4011.417906048,"data":"    import sys;import papermill as pm;pm.execute_notebook(\"__notebook__.ipynb\",\"__notebook__.ipynb\",progress_bar=False,log_output=True,stdout_file=sys.stdout,stderr_file=sys.stderr,allow_errors=False,timeout=43200)\n"}
+,{"stream_name":"stderr","time":4011.417913351,"data":"                                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":4011.417918408,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 131, in execute_notebook\n"}
+,{"stream_name":"stderr","time":4011.417922857,"data":"    raise_for_execution_errors(nb, output_path)\n"}
+,{"stream_name":"stderr","time":4011.417927463,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":4011.417931392,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 251, in raise_for_execution_errors\n"}
+,{"stream_name":"stderr","time":4011.417946361,"data":"    raise error\n"}
+,{"stream_name":"stderr","time":4011.417949848,"data":"papermill.exceptions.PapermillExecutionError: \n"}
+,{"stream_name":"stderr","time":4011.417952825,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":4011.417956242,"data":"Exception encountered at \"In [1]\":\n"}
+,{"stream_name":"stderr","time":4011.417959407,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":4011.417962634,"data":"TypeError                                 Traceback (most recent call last)\n"}
+,{"stream_name":"stderr","time":4011.417965692,"data":"/tmp/ipykernel_23/216103354.py in \u003ccell line: 0\u003e()\n"}
+,{"stream_name":"stderr","time":4011.417968816,"data":"   2490 \n"}
+,{"stream_name":"stderr","time":4011.417972139,"data":"   2491 if __name__ == \"__main__\":\n"}
+,{"stream_name":"stderr","time":4011.417975712,"data":"-\u003e 2492     main()\n"}
+,{"stream_name":"stderr","time":4011.417978621,"data":"\n"}
+,{"stream_name":"stderr","time":4011.417982056,"data":"/tmp/ipykernel_23/216103354.py in main()\n"}
+,{"stream_name":"stderr","time":4011.417985039,"data":"   2170         tstage(\"stage1b_start\")\n"}
+,{"stream_name":"stderr","time":4011.41798835,"data":"   2171         stage1b_res = run_stage1b(model, pool_ids)\n"}
+,{"stream_name":"stderr","time":4011.417991826,"data":"-\u003e 2172         stage1b_verdict = stage1b_verdict(stage1b_res, gverdict)\n"}
+,{"stream_name":"stderr","time":4011.417994849,"data":"   2173         logline(f\"stage 1b verdict: {stage1b_verdict}\")\n"}
+,{"stream_name":"stderr","time":4011.417997918,"data":"   2174         partial[\"stage1b\"] = {\"cells\": stage1b_res, \"verdict\": stage1b_verdict}\n"}
+,{"stream_name":"stderr","time":4011.418001373,"data":"\n"}
+,{"stream_name":"stderr","time":4011.418004974,"data":"TypeError: 'NoneType' object is not callable\n"}
+,{"stream_name":"stderr","time":4011.418008621,"data":"\n"}
+,{"stream_name":"stderr","time":4013.782933881,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":4013.782978721,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":4013.945474876,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":4013.945508589,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":4014.754066273,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":4014.868057544,"data":"[NbConvertApp] Writing 236406 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":4017.56447481,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":4018.69607203,"data":"[NbConvertApp] Writing 970067 bytes to __results__.html\n"}
+]
