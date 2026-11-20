@@ -24,19 +24,19 @@ bit-идентичны R2-store, max_rel=0) → пул по существу т�
 прокси окружения, не пула; **D2** — лог первого (140-фд) прогона перетёрт
 resume-релаунчем (краш после фазы фd в `shuffle_table`-итерации): n_fwd-факт
 — из стора (140/140 ячеек, `__n_fwd_total__`), wall первого прогона утерян
-(≈4636 s по trackio-provenance, строка утрачена; манифест r1c:
+(≈4636 s по trackio-provenance, строка утрачена; манифест r1d:
 `wall_s=null, wall_source=lost`); стор не перепускался, вердикт пересчитан
 disk-only реанализом того же стора (правило решения не менялось). Машина
-r1/**r1c** (r1b: n_fwd-факт reanalysis из стора — правило «лог/стор»;
-r1c: внешнее ревью результатов, CHANGELOG ниже).
+r1/**r1d** (r1b: n_fwd-факт reanalysis из стора — правило «лог/стор»;
+r1c: внешнее ревью результатов r1; r1d: внешнее ревью r2 — CHANGELOG ниже).
 
 ## Вердикт
 
-**`NO_2B_SPECIFIC_EFFECT`** (claim `6681b81d…`, машина r1/r1c,
-`results/AT8/AT8_2b.json`; r1b-claim `f47a2c46…` сохранён как
-`AT8_2b.r1b.json`; disk-only реанализ того же стора: вердикт и ВСЕ числа
-идентичны r1b/r1c — подтверждено внешним пересчётом из стора,
-ревью §3).
+**`NO_2B_SPECIFIC_EFFECT`** (claim `11ea03ed…`, машина r1/r1d,
+`results/AT8/AT8_2b.json`; r1b-claim `f47a2c46…` и r1c-claim `6681b81d…`
+сохранены как `AT8_2b.r1b.json` / `AT8_2b.r1c.json`; disk-only реанализ того
+же стора: вердикт и ВСЕ числа идентичны r1b/r1c/r1d — подтверждено внешним
+пересчётом из стора, ревью §3).
 
 | Канал | Доза | Наблюдаемая | near (L23) | CI95 (near) | δ (L23) | Гейт |
 |---|---|---|---|---|---|---|
@@ -117,7 +117,7 @@ REP [0.039,0.073] > 0 — локальность эффектов в обоих 
 2. **7 пересчётов** near/far из стора vs claim (E_phr, REP, e_spec1, e_spec2,
    e_null, N_PHR, N_perm) — совпадение до 6 знаков.
 3. **S_cross_store**: bit-identity свежих форвардов с R2-store (0 mismatch,
-   max_rel 0 на n2 и n16) — численный путь воспроизведён (r1c: provenance —
+   max_rel 0 на n2 и n16) — численный путь воспроизведён (r1d: provenance —
    smoke (pre-main), inherited per TZ §10.2 / F6-r6: 1 док × 2 дозы, решение
    зафиксировано ДО main в decision-файле; main не перемеряет).
 4. **Синтетика машины**: `--test-synth` 10/10 (вкл. bag_mode M1-регрессия:
@@ -125,13 +125,18 @@ REP [0.039,0.073] > 0 — локальность эффектов в обоих 
    fires без INT-тега).
 5. **finite-гейт**: все 12 контрастов × 14 док × 2 дозы конечны.
 6. **Вердикт воспроизведим**: `--reanalysis` (disk-only) → все числа
-   идентичны (машина r1c, claim `6681b81d…`; r1b-claim `f47a2c46…` сохранён
-   как `AT8_2b.r1b.json`; отличия r1b→r1c — только провенанс-поля:
-   machine_subrevision, shuffle_table, gates-факты, cross_store.provenance,
-   manifest.prev_claim_sha256/wall), `AT8_2b_REANALYSIS_DONE`.
+   идентичны (машина r1d, claim `11ea03ed…`; r1b-claim `f47a2c46…` и
+   r1c-claim `6681b81d…` сохранены как `AT8_2b.r1b.json` / `AT8_2b.r1c.json`;
+   отличия r1b→r1c — только провенанс-поля: machine_subrevision,
+   shuffle_table, gates-факты, cross_store.provenance,
+   manifest.prev_claim_sha256/wall; отличия r1c→r1d — только
+   machine_subversion), `AT8_2b_REANALYSIS_DONE`.
 7. **Внешнее ревью результатов** (r1, qwen3.8-flash-next): REVISE без
    блокеров, 10 находок — все приняты/реализованы (N1–N10, машина r1c +
-   доки); ответ с возражениями — `docs/AT8_2b_results_review_r1_answers.md`.
+   доки); ответ с возражениями — `docs/AT8_2b_results_review_r1_answers.md`
+   (все три возражения подтверждены r2-пересчётом из стора). (r2, ngenix-llm):
+   **PASS** (0 блокеров, 0 правок, 3 косметики F1–F3 — закрыты машиной r1d
+   + доки); ответ — `docs/AT8_2b_results_review_r2_answers.md`.
 
 ## Чтение
 
@@ -146,19 +151,22 @@ DOSE_FLAT: ни «фраза», ни «повторение» не выделя�
 штрих — AT8_3 (локализация + квази-интеграл), где REP-пограничность
 перепроверяется другой наблюдаемой.
 
-**Артефакты**: claim `results/AT8/AT8_2b.json` (6681b81d…, машина r1/r1c),
-r1b-claim `results/AT8/AT8_2b.r1b.json` (f47a2c46…), манифест
-`results/AT8/AT8_2b_manifest.json` (machine r1/r1c, full_run + D2-нота,
+**Артефакты**: claim `results/AT8/AT8_2b.json` (11ea03ed…, машина r1/r1d),
+r1b-claim `results/AT8/AT8_2b.r1b.json` (f47a2c46…), r1c-claim
+`results/AT8/AT8_2b.r1c.json` (6681b81d…), манифест
+`results/AT8/AT8_2b_manifest.json` (machine r1/r1d, full_run + D2-нота,
 prev_claim_sha256), store `results/AT8/AT8_2b_store.json` (12.1 MB, в
 реестре артефактов sha 4a2328bf…, бэкап /data/prism_backups/at8_2b/),
 series npz (gitignored, sha в манифесте), decision `results/AT8/AT8_2b_decision.json`
 (смок-решение THRESHOLD), смок-store `AT8_2b_store_smoke_r1.json`, лог
 `logs/AT8/AT8_2b_run.log` (resume-часть; D2), лог смока — в сессии
-(`SMOKE_PASS`, 22 фд). Код: `experiments/at8/AT8_2b.py` (1736→1777 стр,
-f03402d→0a34f5b→r1c). TZ: `docs/AT8_2b_TZ.md` v1.6 (63d5a6b0…); раунды
+(`SMOKE_PASS`, 22 фд). Код: `experiments/at8/AT8_2b.py` (1747→1781→1812→1870
+стр, fafae16→f03402d→0a34f5b→r1c/r1d). TZ: `docs/AT8_2b_TZ.md` v1.6 (63d5a6b0…); раунды
 пре-рег-ревью r1–r6 — `docs/AT8_2b_review_r*.md` + answer-файлы; внешнее
 ревью результатов — `docs/AT8_2b_results_review_r1.md` (REVISE) +
-`docs/AT8_2b_results_review_r1_answers.md`.
+`docs/AT8_2b_results_review_r1_answers.md`, r2 —
+`docs/AT8_2b_results_review_r2.md` (PASS) +
+`docs/AT8_2b_results_review_r2_answers.md`.
 
 ## CHANGELOG машины
 
@@ -178,3 +186,18 @@ f03402d→0a34f5b→r1c). TZ: `docs/AT8_2b_TZ.md` v1.6 (63d5a6b0…); раунд
   max_gram9 ≤ 1) в full и reanalysis. Disk-only reanalysis: все числа
   идентичны r1b, вердикт — тот же (`NO_2B_SPECIFIC_EFFECT`); оба вердикта
   в доках (claim r1b сохранён).
+- **r1d** — внешнее ревью результатов, раунд 2
+  (`docs/AT8_2b_results_review_r2.md`, VERDICT: PASS, 0 блокеров, 0
+  правок): все три возражения r1-ответчика подтверждены независимым
+  пересчётом из стора (8/14 — по эффекту, не по нулю; 4.5% —
+  сид-чувствительность, не type-I; SE ≈7–10, не 5.8); самонайденный
+  shuffle_table-баг подтверждён. 3 косметики: F1 — dangling-ссылки на
+  `docs/AT8_2_review.md` (после git mv) в `docs/AT8_2b_TZ.md:4` и
+  `PLAN.md:678` → `docs/AT8_2b_review_r6.md`; F2 — второй манифест-дамп
+  `run_main` (после дописи store/series-sha) без `default=float` →
+  добавлен (fail-loud; текущие артефакты этим путём не писались); F3 —
+  строки кода в доках (1736→1777) не совпадали с коммитами →
+  1747→1781→1812→1870 (fafae16→f03402d→0a34f5b→r1c/r1d). Disk-only
+  reanalysis: diff claim r1c→r1d — только machine_subversion, все числа
+  идентичны r1c, вердикт тот же (`NO_2B_SPECIFIC_EFFECT`); r1c-claim
+  сохранён как `AT8_2b.r1c.json`.

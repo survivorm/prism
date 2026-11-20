@@ -2181,8 +2181,9 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   12 контрастов/ячейку, δ per-контраст на своей наблюдаемой (C1: E_phr →
   norm_delta@n2, REP → cos_raw@n16), G_inside_rep × 2 дозы, 140 форвардов CPU
   (R2-store read-only, S_cross_store bit-identity PASS). **Вердикт:
-  `NO_2B_SPECIFIC_EFFECT`** (машина r1/r1c, claim 6681b81d…; r1b-claim
-  f47a2c46… сохранён как AT8_2b.r1b.json): E_phr n2
+  `NO_2B_SPECIFIC_EFFECT`** (машина r1/r1d, claim 11ea03ed…; r1b-claim
+  f47a2c46… / r1c-claim 6681b81d… сохранены как AT8_2b.r1b.json /
+  AT8_2b.r1c.json): E_phr n2
   (norm_delta) near 0.328, CI95 [0.266, 0.399] < δ_PHR 0.998 — не fires ни на
   одном слое (0.049–0.328 vs 0.136–0.998); REP n16 (cos_raw) near 0.066,
   CI95 [0.050, 0.084] vs δ_REP 0.0508 — CI_low отстаёт на 0.0006 (1.2%) —
@@ -2205,10 +2206,14 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   вердикт пересчитан disk-only реанализом, правило не менялось). Внешнее
   ревью результатов (qwen3.8-flash-next): REVISE без блокеров, 10 находок —
   все реализованы (машина r1c + доки); ответ с возражениями —
-  `docs/AT8_2b_results_review_r1_answers.md`. Отчёт: `docs/AT8_2b_results.md`;
+  `docs/AT8_2b_results_review_r1_answers.md`. Раунд 2 (ngenix-llm/obleth):
+  **PASS** (0 блокеров, 0 правок, 3 косметики F1–F3 — закрыты машиной r1d
+  + доки; все три r1-возражения ответчика подтверждены независимым
+  пересчётом из стора; shuffle_table-баг подтверждён); ответ —
+  `docs/AT8_2b_results_review_r2_answers.md`. Отчёт: `docs/AT8_2b_results.md`;
   код
   `experiments/at8/AT8_2b.py` (синтетика 10/10); артефакты
-  `results/AT8/AT8_2b{,_store,_manifest,_decision,.r1b}.json` + series.npz +
+  `results/AT8/AT8_2b{,_store,_manifest,_decision,.r1b,.r1c}.json` + series.npz +
   `logs/AT8/AT8_2b_run.log` (store в реестре артефактов sha 4a2328bf…)
 
 # Индекс экспериментов и реестр гипотез

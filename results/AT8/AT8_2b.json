@@ -3,7 +3,7 @@
  "tz": "docs/AT8_2b_TZ.md",
  "run_revision": "r1",
  "machine": "r1",
- "machine_subrevision": "r1c",
+ "machine_subrevision": "r1d",
  "mode": "reanalysis",
  "verdict": {
   "value": "NO_2B_SPECIFIC_EFFECT",

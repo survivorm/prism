@@ -154,7 +154,11 @@ MACHINE_REVISION = "r1"
 # N10 — баг: claim.shuffle_table читался из __config__, а таблица живёт в
 #      ТОП-УРОВНЕ стора → в claim всегда {}; исправлено + факты гейтов
 #      S_stimulus/S_shuffle в full и reanalysis.
-MACHINE_SUBREVISION = "r1c"
+# r1d (внешнее ревью результатов, раунд 2, docs/AT8_2b_results_review_r2.md,
+# PASS, 3 косметики F1–F3): F2 — второй манифест-дамп run_main (после
+# добавления store/series-sha) без default=float → добавлен (fail-loud;
+# числовые поля не меняются — disk-only reanalysis, численная идентичность r1c).
+MACHINE_SUBREVISION = "r1d"
 # TZ §10.1: численный путь R2 (провенанс-пин; защита — гейт S_cross_store)
 R2_ENV_PIN = {"attn_impl": "sdpa", "py": "3.12.9", "torch": "2.14.1",
               "omp": "6", "use_cache": "False", "grad_enabled": "False"}
@@ -1626,7 +1630,7 @@ def run_main(mode="full"):
     # sha артефактов (после записи claim)
     manifest["store_file_sha256"] = sha256_file(STORE)
     manifest["series_npz_sha256"] = sha256_file(SERIES)
-    json.dump(manifest, open(MANIFEST, "w"), indent=1)
+    json.dump(manifest, open(MANIFEST, "w"), indent=1, default=float)  # r1d F2
     backup_artifacts()
     v = an["verdict"]
     logline(f"VERDICT: {v['value']} (tags={v['tags']})")

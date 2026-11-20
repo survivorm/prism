@@ -675,7 +675,7 @@
   **m5** — синтетика 10: S1'/S2' той же моделью, малость N_PHR — seed;
   **m6** — δ-хвост caveat; **m7** — union по L23; **SYCL** (указание):
   тяжёлые стадии — iGPU (docs/SYCL.md), S_cross_store обязателен.
-- DONE — **ревью r6** (`docs/AT8_2_review.md` — «Ревью AT8_2b v1.5,
+- DONE — **ревью r6** (`docs/AT8_2b_review_r6.md` — «Ревью AT8_2b v1.5,
   раунд 6», VERDICT: REVISE; р5 закрыто чисто, оба спора r5 приняты,
   reconcile «7 SE»/0.11σ_S — разные объекты; ответы —
   `docs/AT8_2b_review_r6_answers.md`): **все 6 + 4 минора приняты, без
@@ -701,7 +701,7 @@
   прокси-σ (отчёт, не порог), fallback-провенанс legacy-якоря,
   смоук-тотал 22. Main 140 фд не меняется; fallback 252 — только при
   реальном расхождении пути.
-- DONE — скрипт `experiments/at8/AT8_2b.py` (1736 стр, машина 2b v1.6 по TZ v1.6:
+- DONE — скрипт `experiments/at8/AT8_2b.py` (1747 стр, машина 2b v1.6 по TZ v1.6:
   read R2-store read-only + legacy-якорь 4 дозы verbatim + espec1-crosscheck +
   S_cross_store (fresh wiki_0 n2 И n16 `loop` vs store; свежий ряд =
   `cond_series` R2 verbatim round 6; bit-identity округлённых на всём ряду ×
@@ -777,6 +777,20 @@
   REVIEW_R6_DONE + ссылки. **Вывод для AT8_3:** выбор определения δ
   (пуллинг доз vs первичная доза) объявлять заранее + признать низкую
   мощность REP-гейта.
+  - DONE — **внешнее ревью результатов, раунд 2**
+    (`docs/AT8_2b_results_review_r2.md`, ngenix-llm/obleth, 2026-11-21):
+    **VERDICT: PASS** (0 блокеров, 0 правок, 3 косметики F1–F3): N1–N10
+    проверены по одной; все три r1-возражения ответчика подтверждены
+    независимым пересчётом из стора (8/14 — по эффекту, не по нулю; 4.5% —
+    сид-чувствительность, не type-I; SE ≈7–10, не 5.8); shuffle_table-баг
+    подтверждён (в r1b-claim таблица пустая). Ответ —
+    `docs/AT8_2b_results_review_r2_answers.md` (приняты все 3 косметики;
+    зафиксирована опечатка в промте r2 «4 дока» → фактически 14). Реализация:
+    **машина r1d** (F2: второй манифест-дамп + default=float; F1: ссылки
+    TZ:4/PLAN:678 → `docs/AT8_2b_review_r6.md`; F3: строки 1747/1781/1812/1870)
+    + disk-only reanalysis (diff claim r1c→r1d — только machine_subversion,
+    все числа идентичны, вердикт тот же NO_2B_SPECIFIC_EFFECT; r1c-claim
+    сохранён `results/AT8/AT8_2b.r1c.json`; синтетика 10/10).
   - [ ] (8_3-луп) закрыть патч-пункты 1–5 review r3 → потом объединённый
     пре-рег 2b+8_3 (архитектор расписывает).
 - Границы: R2-store read-only (sha пин); R2-вердикт/числа не трогать; пул не
