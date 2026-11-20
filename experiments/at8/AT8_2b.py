@@ -141,7 +141,11 @@ INSIDE_PASS_FRAC = 0.75                 # TZ §10.6: ceil(0.75×14) = 11/14
 MARGIN_N2 = 0.3                         # TZ §10.6: медиана min(m₁,m₂) на n=2
 RUN_REVISION = "r1"
 MACHINE_REVISION = "r1"
-MACHINE_SUBREVISION = "r1"
+# r1b: n_fwd-факт реанализа — из СТОРА (правило машины «лог/стор», r2c),
+# лог — кросс-чек, только когда лог полон; причина: лог первого (140-фд)
+# прогона перетёрт resume-релаунчем (D2), данные полные (140/140 ячеек в
+# сторе), вердикт вычислен один раз (resume-анализ того же стора).
+MACHINE_SUBREVISION = "r1b"
 # TZ §10.1: численный путь R2 (провенанс-пин; защита — гейт S_cross_store)
 R2_ENV_PIN = {"attn_impl": "sdpa", "py": "3.12.9", "torch": "2.14.1",
               "omp": "6", "use_cache": "False", "grad_enabled": "False"}
@@ -824,7 +828,7 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
     doses = list(doses or DOSES)
     cfg = store2b.get("__config__", {})
     fallback = bool(cfg.get("fallback", False))
-    docs = sorted(k for k in store2b if k != "__config__")
+    docs = sorted(k for k in store2b if not k.startswith("__"))
     n_docs = len(docs)
     n_domains = len({store2b[k]["domain"] for k in docs})
     L23 = str(PRIMARY_LAYER)
@@ -1174,7 +1178,7 @@ def _write_artifacts_2b(an, manifest, mode):
                       "вердикте")),
         int_summary=an["summary"]["INT"],
         seam2={k: round(x, 6) for k, x in an["seam2"].items()},
-        shuffle_table=cfg.get("shuffle_table", {}),
+        shuffle_table=cfg.get("__shuffle_table__", cfg.get("shuffle_table", {})),
         seeds=dict(formula="zlib.crc32(f'S{i}|{doc}|{n}') — единый литерал TZ §3",
                    n_seeds=len(SEEDS_112),
                    n_unique=len(set(SEEDS_112)),
@@ -1203,7 +1207,7 @@ def _series_from_stores(store2b, r2store, fallback, doses):
     """M7: npz из обоих сторов (R2 + 2b; в fallback — свежий путь, метка
     source). Полные ряды (не только post-окно)."""
     out = {}
-    docs = sorted(k for k in store2b if k != "__config__")
+    docs = sorted(k for k in store2b if not k.startswith("__"))
     for dn in docs:
         cell_doc = store2b[dn]
         out[f"{dn}__ctrl__n0"] = get_cell(store2b, r2store, dn, None, "ctrl",
@@ -1332,7 +1336,18 @@ def run_main(mode="full"):
         logline("resume: store найден, config fp совпадает")
     store["__config__"] = cfg_fp
 
-    shuffle_table = store.get("shuffle_table", {})
+    shuffle_table = store.get("__shuffle_table__", store.get("shuffle_table", {}))  # миграция r1
+    # n_fwd-факт стора (r1b): существующие ячейки (resume) + новые этого прогона
+    n_fwd_resume = 0
+    for k in [k for k in store if not k.startswith("__")]:
+        for n in DOSES:
+            if f"n{n}" in store[k]:
+                n_fwd_resume += sum(1 for x in store[k][f"n{n}"] if x in COND_NEW)
+                if fallback:
+                    n_fwd_resume += sum(1 for x in store[k][f"n{n}"]
+                                        if x in ("loop", "fillerA", "fillerB"))
+        if fallback and "ctrl" in store[k]:
+            n_fwd_resume += 1
     n_fwd = 0
     for doc in docs:
         nm, ids = doc["name"], doc["ids"]
@@ -1406,9 +1421,12 @@ def run_main(mode="full"):
                    step=int(time.time() - t0))
             json.dump(store, open(STORE, "w"), default=float)
         tstage(tr, t0, f"doc_{nm}")
-    store["shuffle_table"] = shuffle_table
+    store["__shuffle_table__"] = shuffle_table
+    store.pop("shuffle_table", None)  # миграция r1: старый ключ
+    store["__n_fwd_total__"] = n_fwd_resume + n_fwd
     json.dump(store, open(STORE, "w"), default=float)
-    tr.log({"n_fwd": n_fwd, "mode": mode, "fallback": fallback},
+    tr.log({"n_fwd": n_fwd, "n_fwd_resume": n_fwd_resume,
+            "n_fwd_total": n_fwd_resume + n_fwd, "mode": mode, "fallback": fallback},
            step=int(time.time() - t0))
     tstage(tr, t0, "forwards")
 
@@ -1595,21 +1613,28 @@ def reanalysis_main():
     an = analyze_2b(store, r2store,
                     margin_decision=decision.get("margin_decision", "THRESHOLD"),
                     margin_smoke=decision.get("margin_smoke_n2"))
-    # full_run (r2c/r2d-конвенция): лог — source of truth
+    # full_run (r1b): n_fwd-факт — СТОР (правило машины «лог/стор», r2c);
+    # лог — кросс-чек только когда полон (D2: лог первого прогона мог быть
+    # перетёрт resume-релаунчем)
     log_text = open(RUNLOG).read() if os.path.exists(RUNLOG) else None
-    n_fwd_log = len(re.findall(r"\bCE=", log_text)) if log_text is not None else None
+    n_fwd_log_raw = len(re.findall(r"\bCE=", log_text)) if log_text is not None else None
+    n_fwd_log = n_fwd_log_raw if n_fwd_log_raw else None
     fb = an["fallback"]
-    n_fwd_store = sum(
-        sum(1 for k in store[dn][f"n{n}"] if k in COND_NEW)
-        + (sum(1 for k in store[dn][f"n{n}"]
-               if k in ("loop", "fillerA", "fillerB")) if fb else 0)
-        for dn in [k for k in store if k != "__config__"] for n in DOSES)
+    n_fwd_computed = sum(
+        sum(1 for x in store[dn][f"n{n}"] if x in COND_NEW)
+        + (sum(1 for x in store[dn][f"n{n}"]
+               if x in ("loop", "fillerA", "fillerB")) if fb else 0)
+        for dn in [k for k in store if not k.startswith("__")] for n in DOSES)
     if fb:
-        n_fwd_store += sum(1 for dn in [k for k in store if k != "__config__"]
-                           if "ctrl" in store[dn])  # ctrl: 1 на док (fresh)
-    assert n_fwd_log is not None and n_fwd_log == n_fwd_store, (
-        f"n_fwd mismatch: log={n_fwd_log} store={n_fwd_store} "
+        n_fwd_computed += sum(1 for k in [k for k in store if not k.startswith("__")]
+                              if "ctrl" in store[k])  # ctrl: 1 на док (fresh)
+    n_fwd_store = store.get("__n_fwd_total__")
+    assert n_fwd_store is not None and n_fwd_store == n_fwd_computed, (
+        f"n_fwd mismatch: store={n_fwd_store} computed={n_fwd_computed} "
         "(факт, а не ожидание)")
+    if n_fwd_log is not None:
+        assert n_fwd_log == n_fwd_store, (
+            f"n_fwd mismatch: log={n_fwd_log} store={n_fwd_store}")
     full_run = dict(log=RUNLOG,
                     log_sha256=sha256_file(RUNLOG) if log_text else None,
                     n_fwd=n_fwd_store, n_fwd_log=n_fwd_log,
@@ -1620,6 +1645,12 @@ def reanalysis_main():
         if m:
             full_run["wall_s"] = int(m.group(1))
             full_run["wall_source"] = "log"
+    if n_fwd_log is None:
+        full_run["log_note"] = ("D2: лог первого (140-фд) прогона перетёрт "
+                                "resume-релаунчем; факт n_fwd — из стора "
+                                "(правило машины «лог/стор»); данные полные "
+                                "(все 140 ячеек в сторе), вердикт вычислен "
+                                "один раз (resume-анализ того же стора)")
     manifest = dict(
         generated_by="AT8_2b.py --reanalysis", run_revision=RUN_REVISION,
         machine=MACHINE_REVISION, machine_subrevision=MACHINE_SUBREVISION,

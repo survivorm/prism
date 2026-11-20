@@ -1,0 +1,31 @@
+{
+ "decided_at": "2026-11-20T15:31:02.295230+00:00",
+ "s_cross_store": "PASS",
+ "cross_store_report": {
+  "2": {
+   "ok": true,
+   "bit_mismatch": 0,
+   "max_rel_diag": 0.0,
+   "rel_diag_tol": 1e-06,
+   "rel_abs_floor": 5e-07
+  },
+  "16": {
+   "ok": true,
+   "bit_mismatch": 0,
+   "max_rel_diag": 0.0,
+   "rel_diag_tol": 1e-06,
+   "rel_abs_floor": 5e-07
+  }
+ },
+ "margin_smoke_n2": 3.8414604999999997,
+ "margin_decision": "THRESHOLD",
+ "inside_smoke": "2/2",
+ "legacy_delta": {
+  "near": 0.148001,
+  "far": 0.033238,
+  "note": "\u043f\u0440\u043e\u0432\u0435\u0440\u0435\u043d\u043e fail-loud \u0434\u043e \u0441\u043c\u043e\u043a\u0430 (TZ \u00a78)"
+ },
+ "espec1_near_n16": 0.10203,
+ "n_fwd": 0,
+ "mode": "smoke"
+}
