@@ -27,7 +27,7 @@ for st in "${STAGES[@]}"; do
   rc=${PIPESTATUS[0]}
   case $rc in
     0) OK+=("$st") ;;
-    2) SKIP+=("$st") ;;
+    2|3) SKIP+=("$st"); [[ $rc -eq 3 ]] && echo "[$(date +%H:%M:%S)] $st: BUSY — стадия уже идёт на Kaggle, не дублирую" ;;
     *) FAIL+=("$st")
        if [[ $CONT -eq 0 ]]; then echo "[$(date +%H:%M:%S)] стоп на $st (rc=$rc)"; break; fi
        echo "[$(date +%H:%M:%S)] $st упала (rc=$rc) — иду дальше (--continue-on-fail)";;

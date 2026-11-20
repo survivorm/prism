@@ -22,6 +22,7 @@ STAGEFILE=$(ls experiments/_audit_checks/phi_${STAGE}_*.py 2>/dev/null | head -1
 OUTBASE=results/kaggle_out/phi-${STAGE}
 STATUS=results/kaggle_out/CHAIN_STATUS.txt
 mkdir -p results/kaggle_out
+SHA=$(sha256sum "$STAGEFILE" | cut -c1-16)   # провенанс: нужен и для remote-возобновления
 
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 log_status() { echo "$(date +%Y-%m-%dT%H:%M:%S) $STAGE $*" >> "$STATUS"; }
@@ -39,8 +40,28 @@ if [[ -n "$JSON" ]]; then
   fi
 fi
 
-# --- 2. сборка ячейки: библиотека + стадия, провенанс-sha
-SHA=$(sha256sum "$STAGEFILE" | cut -c1-16)
+# --- 1b. remote-возобновление: не пушить заново, если на Kaggle уже есть артефакт ЭТОЙ версии стадии
+REMOTE=$(timeout 120 kaggle kernels status "$REF" 2>&1 | tail -1)
+RSTATE=$(echo "$REMOTE" | grep -oP 'KernelWorkerStatus\.\K[A-Z]+')
+if [[ "$RSTATE" == "RUNNING" || "$RSTATE" == "QUEUED" ]]; then
+  echo "STAGE_BUSY $STAGE (на Kaggle уже идёт $RSTATE) — не пушу второй раз"
+  log_status "BUSY $RSTATE"; exit 3
+fi
+if [[ "$RSTATE" == "COMPLETE" && -z "$JSON" ]]; then
+  TMP=$(mktemp -d)
+  if timeout 600 kaggle kernels output "$REF" -p "$TMP" >/tmp/kphi_repull_${STAGE}.log 2>&1; then
+    RJ=$(ls "$TMP"/results/theory_phi/${STAGE}.json 2>/dev/null | head -1)
+    if [[ -n "$RJ" ]] && "$PRISM_DIR/.venv/bin/python" -c "import json,sys; d=json.load(open('$RJ')); sys.exit(0 if d.get('stage')=='$STAGE' and d.get('stage_sha256_16') in ('$SHA','',None) else 1)" 2>/dev/null; then
+      mkdir -p "$OUTBASE"; cp -r "$TMP"/. "$OUTBASE"/; rm -rf "$TMP"
+      echo "STAGE_ALREADY $STAGE $(sha256sum "$OUTBASE/results/theory_phi/${STAGE}.json" | cut -c1-16) repulled"
+      log_status "ALREADY repulled"; exit 2
+    fi
+    echo "  на Kaggle есть COMPLETE, но артефакт чужой/старый (sha стадии не совпал) — будет новый пуш"
+  fi
+  rm -rf "$TMP"
+fi
+
+# --- 2. сборка ячейки: библиотека + стадия (sha стадии уже посчитан выше)
 KDIR=/tmp/kphi_${STAGE}
 rm -rf "$KDIR"; mkdir -p "$KDIR"
 "$PRISM_DIR/.venv/bin/python" - "$STAGE" "$LIB" "$STAGEFILE" "$KDIR" "$REF" "$SHA" <<'PY' || { echo "сборка не удалась"; exit 1; }
