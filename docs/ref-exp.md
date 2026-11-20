@@ -2161,7 +2161,7 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   (e_spec1+e_spec2)/2; δ из R2-store (anchor 0.1480/0.0332); первичная доза
   n=16; дерево NO_2B / PHRASE / REPETITION / BOTH + _DECAYS/_PERSISTS; внутри
   — парный (4 неравенства, ≥11/14); learnability-parity тег LEARN_ASYMM.
-  Прогон не начат.
+  Прогон выполнен 20.11 (см. ниже, блок AT8_2b в конце карты).
   **Вердикт: r1-машина `LOOP_RESPONSE_DECAYS` → машина r2 `NO_LOOP_SPECIFIC_EFFECT`**
   (flip — артефакт мискалиброванного δ: 0.0823 позиц. vs 0.1480 per-doc той же
   статистики; near(16) 0.1020, CI95 [0.0844, 0.1197] ≤ δ_near). Смысл (формулировка
@@ -2174,6 +2174,31 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   `experiments/at8/AT8_2_R2.py` (run/reanalysis/smoke/test-synth, синтетика 6/6);
   артефакты `results/AT8/AT8_2_R2{,_store,_manifest}.json` + series.npz +
   `logs/AT8/AT8_2_R2_run.log` (trackio at8_2_r2_r1).
+
+  **AT8_2b — прогон r1 (20.11, «Пиши 8_2b, пререг» → 6 раундов пре-рег-ревью →
+  TZ v1.6 → код → смоук → 140 фд):** 2×2 фактор {L1, L2, S1, S2} + {S1p, S2p},
+  12 контрастов/ячейку, δ per-контраст на своей наблюдаемой (C1: E_phr →
+  norm_delta@n2, REP → cos_raw@n16), G_inside_rep × 2 дозы, 140 форвардов CPU
+  (R2-store read-only, S_cross_store bit-identity PASS). **Вердикт:
+  `NO_2B_SPECIFIC_EFFECT`** (машина r1/r1b, claim f47a2c46…): E_phr n2
+  (norm_delta) near 0.328, CI95 [0.266, 0.399] < δ_PHR 0.998 — не fires ни на
+  одном слое (0.049–0.328 vs 0.136–0.998); REP n16 (cos_raw) near 0.066,
+  CI95 [0.050, 0.084] vs δ_REP 0.0508 — CI_low отстаёт на 0.0006 (1.2%) —
+  пограничный null: point-оценка выше δ на всех 5 слоях (ratio 1.17–1.56),
+  первичный гейт не проходит; CALIBRATION_WARN (σ_L/σ_S REP=2.31, чистый
+  якорь (N_PHR,N_perm)=24.14). DOSE_FLAT (i_loop 79.95→84.59, ratio 1.06);
+  LEARN_ASYMM нет (1.287/1.286); INT-тег не fires (CI95 [0.280, 0.412] <
+  0.998); G_inside_rep 14/14 на обеих дозах (smoke-медиана 3.841 → THRESHOLD,
+  main 4.072 — ветка права). Чтение: R2+2b вместе — никакого «эта фраза
+  повторяется» на двух независимых фразах; повторение-как-таковое —
+  некаллиброванный пограничный сигнал (следующий штрих — AT8_3). Отклонения:
+  D1 (окружение-drift: docs_sha256 14/14 DIFF, тексты pool_fps-верифицированы,
+  S_cross_store PASS — пул тот же), D2 (лог первого прогона перетёрт
+  resume-релаунчем: n_fwd-факт из стора 140/140, wall ≈4636 s утрачен;
+  вердикт вычислен один раз). Отчёт: `docs/AT8_2b_results.md`; код
+  `experiments/at8/AT8_2b.py` (синтетика 10/10); артефакты
+  `results/AT8/AT8_2b{,_store,_manifest,_decision}.json` + series.npz +
+  `logs/AT8/AT8_2b_run.log` (store в реестре артефактов sha 4a2328bf…)
 
 # Индекс экспериментов и реестр гипотез
 

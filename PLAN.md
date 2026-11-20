@@ -737,9 +737,22 @@
   (текущий .venv py3.13/torch 2.13 vs R2 py3.12/torch 2.14); тексты
   pool_fps-верифицированы (байт-fp), длины T/cut совпадают, S_cross_store
   PASS — пул по существу тот же, id-хаши — прокси окружения, не пула.
-- DOING — main 140 фд (20.11, запущен 15:42 через ./run_one.sh at8_2b +
-  trackio_run.py, OMP=6, CPU ~45 мин): 14 доков × 5 условий × 2 дозы;
-  решение из decision: THRESHOLD, fallback=False.
+- DONE — main 140 фд (20.11, ./run_one.sh at8_2b + trackio at8_2b_r1, OMP=6,
+  CPU): 14 доков × 5 условий × 2 дозы; решение из decision: THRESHOLD,
+  fallback=False. Краш после фd-фазы (shuffle_table-итерация) → resume
+  (все 140 ячеек в сторе; D2 — лог первого прогона утрачен, n_fwd-факт из
+  стора, wall ≈4636 s). **VERDICT: NO_2B_SPECIFIC_EFFECT** (машина r1/r1b,
+  claim f47a2c46…): E_phr n2 (norm_delta) 0.328 [0.266,0.399] < δ 0.998 —
+  не fires ни на одном слое; REP n16 (cos_raw) 0.066 [0.050,0.084] vs δ
+  0.0508 — CI_low отстаёт на 0.0006 (1.2%), point-оценка выше δ на всех 5
+  слоях (1.17–1.56×) — пограничный null + CALIBRATION_WARN (REP σ_L/σ_S
+  2.31). DOSE_FLAT (79.95→84.59), LEARN_ASYMM нет (1.287/1.286),
+  G_inside_rep 14/14 на обеих дозах (smoke 3.841 → THRESHOLD, main 4.072 —
+  ветка права, F6-r6). Само-аудит: алгебра контрастов PASS, 7 пересчётов
+  из стора = claim (6 знаков), S_cross_store bit-identity, синтетика 10/10,
+  reanalysis disk-only bit-идентичен.
+- DONE — доки: `docs/AT8_2b_results.md` (полные числа + D1/D2 + само-аудит),
+  ref-exp.md (блок AT8_2b в карте AT8_2, «прогон не начат» заменено).
   - [ ] (8_3-луп) закрыть патч-пункты 1–5 review r3 → потом объединённый
     пре-рег 2b+8_3 (архитектор расписывает).
 - Границы: R2-store read-only (sha пин); R2-вердикт/числа не трогать; пул не
