@@ -424,6 +424,14 @@ def _stack_hidden(hs):
         if a.ndim == 3:
             a = a[0]
         rows.append(a)
+    # Неравномерный D: у OPT-350m+ есть project_out — последний вход hidden_states это
+    # выходная проекция (другое пространство), а не residual stream. Оставляем только
+    # входы с D первого (всё остальное — артефакт, не поток состояний).
+    D0 = rows[0].shape[-1]
+    kept = [a for a in rows if a.shape[-1] == D0]
+    if len(kept) < len(rows):
+        print(f"  _stack_hidden: выброшено {len(rows)-len(kept)} вх. с D != {D0} (project_out)", flush=True)
+        rows = kept
     return np.stack(rows, axis=0).astype(np.float32)
 
 

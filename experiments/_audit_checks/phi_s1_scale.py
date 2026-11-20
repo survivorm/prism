@@ -64,18 +64,24 @@ def measure(name, path, fam, dtype_name, dev):
         rec = {"n_tokens": int(len(ids)), "layers": {}}
         for l in L:
             rec["layers"][str(l)] = phi_of_hidden(H[l])
-        # per-token: ‖Δu‖ против CE токена t+1 + контроль-рассинхрон (приращения из shuffle)
+        # shuffle-phi — вне try: не зависит от lens (детерминированный seed: crc32, не hash())
+        import zlib
+        rng = np.random.default_rng(SEED + zlib.crc32(dname.encode()) % 1000)
+        sh = np.concatenate([[ids[0]], rng.permutation(np.array(ids[1:-1])), [ids[-1]]])
+        Hs, _ = hidden_with_pos(model, sh, None, dev)
+        rec["shuf_mid_phi"] = phi_of_hidden(Hs[mid])["phi"]
+        # per-token: ‖Δu‖ против CE токена t+1 + контроль-рассинхрон (приращения из shuffle).
+        # Гвард: у opt-350m+ lm_head живёт в сжатом пространстве (512 vs 1024) —
+        # mid-слойный lens невозможен, метрика честно пропускается.
         try:
+            if Wu is None or Wu.shape[1] != H[mid].shape[-1]:
+                raise RuntimeError(f"lens space mismatch: lm_head {None if Wu is None else tuple(Wu.shape)} vs residual {H[mid].shape[-1]}")
             ce, _ent = lens_layer(H[mid], norm, Wu, ids, dev)
             ce = np.asarray(ce, dtype=float)
             dn = delta_norms(H[mid])
             n = min(len(dn), len(ce) - 1)
             rec["tok"] = {"matched": corr_small(dn[:n], ce[1:n + 1])[0], "n_tok": int(n)}
-            rng = np.random.default_rng(SEED + hash(dname) % 1000)
-            sh = np.concatenate([[ids[0]], rng.permutation(np.array(ids[1:-1])), [ids[-1]]])
-            Hs, _ = hidden_with_pos(model, sh, None, dev)
             rec["tok"]["mismatch"] = corr_small(delta_norms(Hs[mid])[:n], ce[1:n + 1])[0]
-            rec["shuf_mid_phi"] = phi_of_hidden(Hs[mid])["phi"]
         except Exception as e:
             rec["tok_error"] = f"{type(e).__name__}: {e}"
         docs[dname] = rec
