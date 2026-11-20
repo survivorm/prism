@@ -211,73 +211,112 @@ eps0 = 2.063e-4/2.126e-4/1.917e-4/1.754e-4 — выше null-пола (null floo
   находит топ-направление, дискриминируют гейты линейности/denom/κ.
 
 
-## 5. Согласованность со сводкой (финишный проход — parent, 13/13)
+## Финальный проход (5–6)
 
-Финишный проход (§5–6) выполнен parent'ом (внешний ревьюер завершил §1–4,
-таймаут на 30-й минуте до §5–6): независимые пересчёты по тем же критериям
-промта. Все 13 сверок — точное совпадение:
+Разделы 1–4 не тронуты. Ниже — только раздел 5 (сводка), 6 (лог), NOTES, VERDICT, маркер.
+Сверка выполнена json-пересчётом (.venv/bin/python) и grep лога; «СОВПАДЕЛО» — побайтово
+либо в допуске 4 значащих цифр для лога.
 
-1. счётчики: n_found=4 / n_sho=8 / n_found_sho=12 / n_not_testable=4 — пересчёт
-   из 16 primary-вердиктов = run_summary ✓;
-2. per_cell (выборка c0/c1/c13/c6/c15): строки «{doc} L{L} t{t}={verdict}»
-   побайтово = run_summary.per_cell ✓;
-3. ascent_table.lambda_v0_t (c0) = cells[c0].ascent.v0_lambda_obj
-   (0.05984189712861687, точное) ✓;
-4. gap_1d (c0=0.02781747332345026, c7=0.054716966815343215) = stage1d.gap ✓;
-5. tprime_gain_margin = min_full/max_needed (30.064709257139558, diff=0.0)
-   + компоненты (min_full_gain_tprime_cells/docs, max_needed_tprime_cells)
-   = run_summary ✓;
-6. linear_gate_decomp c13: decisive_k=[8], blocked_in_window=true, failed=[kappa]
-   = verify ✓; c6: L2.val=1.7665042586340596, L2.ok=false ✓; c3: mode=
-   denom_below_floor, L1_num.val=0.035633283860121 ✓;
-7. global_under_r6_tree: артефакт = сводка = SCRATCHPAD_CANDIDATE ✓.
+### 5. Согласованность со сводкой (at2e_s1_r4_summary.json)
 
-**NIT-фикс (применён parent'ом, commit с этим файлом)**: в ниже-floor-режиме
-сводка применяла r6 M2-окно (c3/c11: decisive_k=[6,7] вне окна → kappa.ok=true),
-тогда как артефакт (TZ r6 §3.5: below_floor — r3-правило) — linear.kappa_fail=true
-(любой s_k > 0.5). Фикс в at2e_artifact_summary.py: below_floor-ветка теперь
-несёт r3_rule_flagged_k=[6,7]/[7], rule-метку «below_floor: r3-правило»,
-kappa.ok=false и «kappa» в failed — совпадает с артефактом. Регрессия:
-r4-сводка — 8 diff'ов только в c3/c11 kappa-субгейте; r3-артефакт — только
-аддитивные поля.
+Сводка: ключи `artifact, run_summary, linear_gate_decomp, ascent_table` (16 строк).
 
-## 6. Числа в логе (финишный проход — parent, 7/7)
+1. **Счётчики** — `run_summary.n_found/n_sho/n_found_sho/n_not_testable = 4/8/12/4`;
+   пересчёт по `verdicts.per_cell` артефакта (16 primary): FOUND=4, SHO=8, NT=4,
+   FOUND+SHO=12. **СОВПАДЕЛО.**
+2. **`run_summary.per_cell` (16 строк)** — каждая строка `doc Lxx tyy=VERDICT` сверена с
+   клеткой артефакта по `cell_id` (doc, L, t, verdict) и с `verdicts.per_cell`: 16/16
+   идентичны (c0…c15; recovery c13/c6 — отдельно в `global_recovery`). **СОВПАДЕЛО.**
+   (Маппинг — по полю `cell_id`, а не по индексу списка; см. NOTES.)
+3. **`ascent_table.lambda_v0_t` (c0)** = 0.05984189712861687 = `cells[c0].ascent.v0_lambda_obj`
+   побайтово. **СОВПАДЕЛО.**
+4. **`ascent_table gap_1d`** — c0: 0.02781747332345026 = `stage1d.c0.gap` побайтово;
+   c7: 0.054716966815343215 = `stage1d.c7.gap` побайтово. **СОВПАДЕЛО** (обе клетки).
+5. **`run_summary.tprime_gain_margin`** = 30.064709257139558. Компоненты:
+   `min_full_gain_tprime = 5.4834989957861575` (cells=[c7], docs=[chat]),
+   `max_needed_tprime = 0.1823898893844774` (cells=[c7], docs=[chat]). Пересчёт по
+   `ascent_table` (16 primary): min gain_tprime = 5.4834989957861575 (c7),
+   max needed_tprime = 0.1823898893844774 (c7), их частное = 30.064709257139558 —
+   точное совпадение; c7 = chat L11 t96, docs=[chat] корректны. Идентично min по клеткам
+   gain_tprime/needed_tprime (у c7). **СОВПАДЕЛО.**
+6. **`linear_gate_decomp`** (содержит только 4 NT-клетки: c3, c11, c13, c6):
+   - **c13**: `decisive_k=[8]`, `blocked_in_window=true`. Артефакт (primary c13):
+     `verify.linear.kappa_flags` — только k=8 true; k=8 ∈ окне M2 {1,2,4,8};
+     `kappa_blocked=true`, `linear.ok=false`; `kappa_noise_unresolved_k=[]`.
+     L1/L2 decomp (0.006698040334327846 / 2.007049527657084) = primary `verify.linear`
+     побайтово; `failed=["kappa"]` согласовано. `s_floor_per_k` (6 зн. после точки) =
+     primary `verify.s_floor.per_k` по всем 9 k. **СОВПАДЕЛО.**
+   - **c1**: в `linear_gate_decomp` отсутствует (по построению — только NT-клетки);
+     ожидаемое «decisive=[], noise_unresolved_k=[7,8]» проверено по артефакту:
+     `verify.kappa_flags` — все false → decisive=[]; `kappa_noise_unresolved_k=[7,8]`
+     (k=7,8 вне окна → report-only, TZ §3.5 r6 M2); `kappa_blocked=false`,
+     `linear.ok=true` → вердикт SHO не сбивается, согласовано. **СОВПАДЕЛО**
+     (по артефакту; отсутствие c1 в decomp — свойство схемы сводки, см. NOTES).
+   - (бонус) **c6**: decomp L1/L2 = primary c6 побайтово (0.04059137779872316 /
+     1.7665042586340596), `decisive_k=[]`, `blocked_in_window=false`, `failed=["L2"]`
+     (L2=1.7665 ∉ [1.9,2.1]) — согласовано с артефактом и §3.
+7. **`global_under_r6_tree`** — сводка: SCRATCHPAD_CANDIDATE; артефакт
+   `verdicts.global_under_r6_tree` = SCRATCHPAD_CANDIDATE = `verdicts.global` =
+   `global_under_r5_2_tree`. **СОВПАДЕЛО.**
 
-7 grep-сверок лога (at2e_s1_r4.log) с артефактом — все совпали:
-1. floor_global: лог 1.333e-11 = 1.3328599113450012e-11 (округление лога
-   до 4 значащих, rel 1.1e-4) ✓;
-2. baseline wiki: md5=af9f6341818b — префикс det_main.md5.baseline
-   (af9f6341818bb3d6ad4a77e68934dc89) ✓ (лог печатает 12 hex);
-3. eps0 c8: лог 5.0259 = 5.025865914826676 (%g, 4 значащих) ✓;
-4. gap c0: лог 0.02781747332345026 = stage1d.c0.gap (точное) ✓;
-5. «stage 1b verdict: ARCHITECTURE» = stage1b.verdict ✓;
-6. «global verdict: SCRATCHPAD_CANDIDATE (r5.2…) | r6-tree: SCRATCHPAD_CANDIDATE»
-   = verdicts.global_under_r5_2_tree = global_under_r6_tree ✓;
-7. последняя строка лога = «[19:18:30] AT2E_MAIN_DONE» ✓ (md5 лога считается
-   после маркера — цеплянка честна, §1).
+**Вывод §5: 7/7 пунктов — СОВПАДЕЛО, расхождений нет.**
 
-## NOTES (финальные)
+### 6. Числа в логе (at2e_s1_r4.log)
 
-- «log_sha» — md5, а не sha256 (NIT §1): конвенция кода r3–r4, TZ §13 не
-  запиняет алгоритм; предположение промпта «log_sha = sha256(лога)» не
-  соответствует кодовой конвенции.
-- known MINOR (не меняется): stage1b-блок без hnorm/response_floor_check/relative
-  (TZ §13) — отчётные поля, в вердикт не входят (правило ARCHITECTURE —
-  ≥1 null FOUND/SHO, все данные в артефакте); config тоньше TZ §13
-  (cell_ids/pool_sha/H_windows — derivable/в логе); invariants 10/18.
-- c3/c11: κ-субгейт ниже-floor — r3-правило (фикс сводки — §5); вердикт
-  определяется denom-гейтом + fallback независимо от κ.
-- Состав 4 null-клеток stage1b (L12, t=32 per док) — по коду; слой не запинен
-  в TZ §6 (NOTE первого прохода — подтверждено).
-- Детерминизм v2/v3: 16/16 primary + 2/2 recovery клетки bit-идентичны
-  (parent, commit 767a0b2) — fix stage1b не тронул upstream.
+1. **`floor_global=`** (строка 11: `floor pre-pass: 16 уникальных (doc,L,t),
+   floor_global=1.333e-11`) vs `gates.G_floor.floor_global = 1.3328599113450012e-11`
+   → 1.333e-11 в допуске 4 зн. цифр. **СОВПАДЕЛО.**
+2. **`baseline wiki: md5=`** (строка 7: `md5=af9f6341818b`) vs
+   `det_main.md5.baseline = af9f6341818bb3d6ad4a77e68934dc89` → префикс 12 символов
+   идентичен. **СОВПАДЕЛО.**
+3. **`eps0=` клетки c8** (строка 31: `cell 8: eps0=5.0259e+00`) vs
+   `cells[c8].eps0 = 5.025865914826676` → 5.0259e0 (5 зн. цифр), совпадает до 4 зн.
+   **СОВПАДЕЛО.**
+4. **`gap=` c0** (строка 20, первая 1d-строка: `cell 0: 1d gap=0.02781747332345026
+   bound=1.3427e+00 pass=True test_guard=False near=False`) vs
+   `stage1d.c0.gap = 0.02781747332345026` — побайтово (bound=1.3427e+00 — как в §3).
+   **СОВПАДЕЛО.**
+5. **`stage 1b verdict:`** (строка 236: `stage 1b verdict: ARCHITECTURE`) vs
+   `stage1b.verdict = ARCHITECTURE`. **СОВПАДЕЛО.**
+6. **`global verdict:`** (строка 192: `global verdict: SCRATCHPAD_CANDIDATE (r5.2,
+   primary-only) | r6-tree: SCRATCHPAD_CANDIDATE (r6, primary-only; r9 N3; recovery —
+   exploratory, 2 записей)`) vs `verdicts.global = SCRATCHPAD_CANDIDATE` и
+   `verdicts.global_under_r6_tree = SCRATCHPAD_CANDIDATE`. **СОВПАДЕЛО.**
+7. **`AT2E_MAIN_DONE`** — строка 237, последняя строка файла (tail). **СОВПАДЕЛО.**
 
-**Сводка: §1–4 — внешний ревьюер (все 18 per-cell + global + stage1b
-пересчитаны, 0 расхождений); §5–6 — parent (13/13 + 7/7). MAJOR — нет;
-MINOR — 2 known (stage1b-relative, config-тонкость); NIT — 4 (log_sha=md5,
-invariants 10/18, below_floor-метка — фикс, cext_ref=null по §6b).
+**Вывод §6: 7/7 строк — совпадение по значению (4 из 7 — побайтово/префиксом).**
 
-VERDICT: PASS
+### NOTES (финальный проход)
+
+- **NIT (маппинг)**: порядок списка `cells[]` = [0,1,8,9,2,3,10,11,4,5,12,13,6,7,14,15,13,6]
+  (пер-док блоки по doc; последние 2 — recovery). Индекс в списке ≠ `cell_id`; вся сверка
+  (§5–6, и ранее §3) выполнена по полю `cell_id`. Не дефект — только требование к
+  инструменту сверки; в конфиге список `cell_ids` отсутствует (см. MINOR §2).
+- **NIT (схема сводки)**: `linear_gate_decomp` покрывает только 4 NOT_TESTABLE-клетки
+  (c3, c11, c13, c6); c1 (SHO) в нём нет — его «decisive=[], noise_unresolved_k=[7,8]»
+  подтверждается напрямую из `verify` артефакта (п.6§5 выше). В TZ §13 детальный состав
+  `linear_gate_decomp` не задан.
+- **NIT (округление)**: `s_floor_per_k` в decomp округлены до 6 знаков ПОСЛЕ точки
+  (не 6 значащих цифр); при этом c3/c6/c11/c13 (primary) все 9×4 значения совпадают с
+  артефактом. (Проверка c13 шла по primary-клетке: recovery c13 имеет иной `s_floor`,
+  что ожидаемо — другая амплитудная сетка.)
+- **NIT (метка below_floor — исправлен parent'ом во время финального прохода)**:
+  сводка применяла r6 M2-окно в below_floor-режиме (c3/c11: kappa.ok=true), тогда
+  как артефакт (TZ r6 §3.5) — r3-правило (linear.kappa_fail=true). Фикс в
+  at2e_artifact_summary.py: r3_rule_flagged_k=[6,7]/[7], rule-метка «below_floor:
+  r3-правило», kappa.ok=false, «kappa» в failed — совпадает с артефактом; регрессия
+  r3/r4 чистая (ответ r11).
+- `tprime_gain_margin` = min по 16 primary (gain_tprime/needed_tprime); аргмин и
+  max-needed — одна клетка c7 (chat), так что компоненты и маржа внутренне
+  согласованы; «margin» — нижняя граница отношения «выигрыш/необходимость» по t'-оси.
+
+### VERDICT
+
+Разделы 1–4: MAJOR отсутствуют (известные MINOR: пропуск stage1b-блока `relative`/`hnorm`
+блочного, тонкий `config`; NIT: «log_sha»=md5, invariants 10/18, метки режимов c3/c11).
+Разделы 5–6: 14/14 проверок — СОВПАДЕЛО/совпадение, новых MAJOR/MINOR нет (только 4 NIT
+информационного характера).
+
+**VERDICT: PASS**
 
 ARTIFACT_REVIEW_R4_DONE
-
