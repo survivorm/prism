@@ -1,0 +1,200 @@
+#!/usr/bin/env python
+"""phi_report.py — локальный агрегатор стадий конвейера phi (без GPU, без сети).
+
+Читает results/kaggle_out/phi-s*/results/theory_phi/s*.json (что успело скачаться),
+печатает сводку по каждой стадии и пишет docs/dynamic/PHI_STAGES_REPORT.md.
+Ничего не интерпретирует сверх чисел: это сборочный лист для ручного разбора.
+
+Использование: .venv/bin/python tools/phi_report.py [--md PATH]
+"""
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.path.join(ROOT, "results", "kaggle_out")
+STAGES = ["s1", "s2", "s3", "s4", "s5", "s6"]
+TITLES = {
+    "s1": "S1 масштаб/dtype/семейство", "s2": "S2 окно внимания и позиция",
+    "s3": "S3 субслой/локальность/главные компоненты", "s4": "S4 структура текста и периоды",
+    "s5": "S5 корпус 96 доков (док-уровень)", "s6": "S6 свой текст и длина окна",
+}
+
+
+def load(stage):
+    p = os.path.join(BASE, f"phi-{stage}", "results", "theory_phi", f"{stage}.json")
+    if not os.path.exists(p):
+        return None, p
+    try:
+        return json.load(open(p)), p
+    except Exception as e:
+        return {"_broken": f"{type(e).__name__}: {e}"}, p
+
+
+def fnum(x, w=6, p=3):
+    if x is None:
+        return " " * (w - 2) + "--"
+    if isinstance(x, bool):
+        return f"{str(x):>{w}}"
+    try:
+        return f"{x:>{w}.{p}f}"
+    except Exception:
+        return f"{str(x):>{w}}"
+
+
+def sec_s1(d, L):
+    L.append("## S1 — масштаб, семейство, dtype\n")
+    L.append("| модель | параметров, M | слоёв | phi(mid) | shuffle | rand-пол | tok-корр | контроль |")
+    L.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    rows = []
+    for k, r in (d.get("models") or {}).items():
+        rows.append((r.get("n_params", 0), k, r))
+    for _, k, r in sorted(rows):
+        L.append(f"| {k} | {r.get('n_params', 0)/1e6:.1f} | {r.get('n_layers')} | {fnum(r.get('phi_mid'))} | "
+                 f"{fnum(r.get('shuf_mid'))} | {fnum(r.get('rand_mid'))} | {fnum(r.get('tok_matched'),6,2)} | "
+                 f"{fnum(r.get('tok_mismatch'),6,2)} |")
+    bf = [(r["n_params"], r.get("phi_mid")) for r in (d.get("models") or {}).values()
+          if r.get("dtype") == "bf16" and r.get("phi_mid")]
+    if len(bf) >= 4:
+        import math
+        xs = [math.log10(a) for a, _ in bf]
+        ys = [b for _, b in bf]
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        num = sum((a - mx) * (b - my) for a, b in zip(xs, ys))
+        den = math.sqrt(sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys))
+        L.append(f"\ncorr(log параметров, phi) = **{num/den:+.2f}** при n={len(bf)} "
+                 f"(phi от {min(ys):.3f} до {max(ys):.3f}).\n")
+    dts = {}
+    for k, r in (d.get("models") or {}).items():
+        b, _, t = k.partition("@")
+        dts.setdefault(b, {})[t] = r.get("phi_mid")
+    pair = [(b, v) for b, v in dts.items() if len(v) == 2 and None not in v.values()]
+    if pair:
+        L.append("| dtype-контроль | bf16 | fp32 | Δ |\n| --- | --- | --- | --- |")
+        for b, v in pair:
+            L.append(f"| {b} | {v['bf16']:.4f} | {v['fp32']:.4f} | {v['fp32']-v['bf16']:+.4f} |")
+        L.append("")
+
+
+def sec_s2(d, L):
+    L.append("## S2 — окно внимания и позиционные ручки\n")
+    spans = sorted((d.get("span") or {}).items(), key=lambda kv: (kv[0] != "None", int(kv[0] or 0)))
+    L.append("| модель | " + " | ".join(f"span {k}" for k, _ in spans) + " |")
+    L.append("| --- | " + " | ".join("---" for _ in spans) + " |")
+    for name, r in (d.get("models") or {}).items():
+        L.append(f"| {name} | " + " | ".join(fnum((v or {}).get("text")) for _, v in spans) + " |")
+    L.append("\nПозиционные ручки (текст / перемешанный текст):\n")
+    modes = ["arange", "zeros", "reverse", "random", "offset1000"]
+    L.append("| модель | " + " | ".join(modes) + " |  | " + " | ".join(modes) + " |")
+    L.append("| --- | " + " | ".join("---" for _ in modes) + " |  | " + " | ".join("---" for _ in modes) + " |")
+    for name, r in (d.get("models") or {}).items():
+        pos = r.get("pos") or {}
+        sh = pos.get("_on_shuf") or {}
+        L.append(f"| {name} | " + " | ".join(fnum(pos.get(m)) for m in modes) + " |  | "
+                 + " | ".join(fnum(sh.get(m)) for m in modes) + " |")
+    L.append("")
+
+
+def sec_s3(d, L):
+    L.append("## S3 — субслой, локальность внимания, главные компоненты\n")
+    L.append("| модель | corr(локальность, phi) | phi_resid(mid) | phi_attn | phi_mlp | share_attn | share_mlp | PC-абляция k=0/1/3/8/32 |")
+    L.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    for name, r in (d.get("models") or {}).items():
+        mid = str((r.get("n_layers") or 2) // 2)
+        lay = (r.get("layers") or {}).get(mid, {})
+        pcm = (r.get("pc") or {}).get("mid", {})
+        cl = r.get("corr_locality_phi")
+        L.append(f"| {name} | {fnum(cl[0] if isinstance(cl, list) else cl, 7, 2)} | {fnum(lay.get('phi_resid'))} | "
+                 f"{fnum(lay.get('phi_attn'))} | {fnum(lay.get('phi_mlp'))} | {fnum(lay.get('share_attn'),6,2)} | "
+                 f"{fnum(lay.get('share_mlp'),6,2)} | " + "/".join(fnum(pcm.get(str(k)),5) for k in
+                                                                  (0, 1, 3, 8, 32)) + " |")
+    L.append("")
+
+
+def sec_s4(d, L):
+    L.append("## S4 — структура текста (лестница разрушения) и сетка периодов\n")
+    order = ["real"] + [f"chunk{c}" for c in (256, 128, 64, 32, 16, 8, 4, 2, 1)] + ["markov2", "markov1", "unigram"]
+    L.append("| модель | " + " | ".join(order) + " |")
+    L.append("| --- | " + " | ".join("---" for _ in order) + " |")
+    for name, r in (d.get("models") or {}).items():
+        v = r.get("variants") or {}
+        L.append(f"| {name} | " + " | ".join(fnum((v.get(k) or {}).get("phi")) for k in order) + " |")
+    L.append("\nПериоды (мотив длины k повторён) и языки:\n")
+    per = ["2", "3", "4", "5", "8", "16", "32"]
+    L.append("| модель | " + " | ".join(f"k={k}" for k in per) + " | ru | zh | code | json |")
+    L.append("| --- | " + " | ".join("---" for _ in per) + " | --- | --- | --- | --- |")
+    for name, r in (d.get("models") or {}).items():
+        ps = r.get("periods") or {}
+        lg = r.get("langs") or {}
+        L.append(f"| {name} | " + " | ".join(fnum((ps.get(k) or {}).get("phi")) for k in per) + " | "
+                 + " | ".join(fnum((lg.get(k) or {}).get("phi")) for k in ("ru_prose", "zh_prose", "code_py", "json_rows")) + " |")
+    L.append("")
+
+
+def sec_s5(d, L):
+    L.append("## S5 — док-уровень на корпусе (n = 96)\n")
+    co = d.get("corpus") or {}
+    L.append(f"Источник корпуса: `{co.get('source')}`, доков {co.get('n_docs')}.\n")
+    L.append("| модель | n | phi(mid) | crit abs(r) | phi~ce | phi~ent | phi~len | phi~parity | phi~emb_cos | phi~rep1 |")
+    L.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for name, r in (d.get("models") or {}).items():
+        c = r.get("corrs") or {}
+
+        def rr(k):
+            v = c.get(k) or {}
+            return fnum(v.get("r"), 6, 2)
+        L.append(f"| {name} | {r.get('n_docs')} | {fnum(r.get('phi_mid_all'))} | {fnum(r.get('crit_r'),6,2)} | "
+                 f"{rr('phi~ce')} | {rr('phi~ent')} | {rr('phi~len')} | {rr('phi~parity')} | "
+                 f"{rr('phi~emb_cos')} | {rr('phi~rep1')} |")
+    L.append("")
+
+
+def sec_s6(d, L):
+    L.append("## S6 — свой текст и длина окна\n")
+    L.append("| модель | phi на своём тексте | его shuffle | phi на чужом | длины 320/1024/2048 |")
+    L.append("| --- | --- | --- | --- | --- |")
+    for name, r in (d.get("models") or {}).items():
+        ln = r.get("length") or {}
+        L.append(f"| {name} | {fnum(r.get('gen_phi'))} | {fnum(r.get('gen_shuf'))} | {fnum(r.get('corpus_phi'))} | "
+                 + " / ".join(fnum((ln.get(k) or {}).get("phi"), 5) for k in ("320", "1024", "2048")) + " |")
+    L.append("")
+
+
+SEC = {"s1": sec_s1, "s2": sec_s2, "s3": sec_s3, "s4": sec_s4, "s5": sec_s5, "s6": sec_s6}
+
+
+def main():
+    md_path = os.path.join(ROOT, "docs", "dynamic", "PHI_STAGES_REPORT.md")
+    if "--md" in sys.argv:
+        md_path = sys.argv[sys.argv.index("--md") + 1]
+    L = ["# Конвейер phi: сводка стадий (сгенерировано tools/phi_report.py)\n",
+         "Числа — только из артефактов `results/kaggle_out/phi-s*/…/s*.json`; отсутствующая стадия "
+         "означает, что прогон до неё не дошёл.\n"]
+    found = []
+    for st in STAGES:
+        d, p = load(st)
+        print(f"=== {st}: {TITLES[st]} — " + ("нет артефакта" if d is None else
+                                             (f"ОШИБКА ЧТЕНИЯ {d['_broken']}" if "_broken" in d else "есть")))
+        if d is None or "_broken" in d:
+            L.append(f"## {TITLES[st]}\n\nСтадия отсутствует ({p}).\n")
+            continue
+        found.append(st)
+        print(f"    duration={d.get('duration_s')}s models={len(d.get('models') or {})} "
+              f"errors={len(d.get('errors') or {})} truncated={d.get('truncated')} sha={d.get('stage_sha256_16')}")
+        L.append(f"## {TITLES[st]}\n")
+        L.append(f"duration {d.get('duration_s')} с, моделей {len(d.get('models') or {})}, "
+                 f"ошибок {len(d.get('errors') or {})}, truncated={d.get('truncated')}, "
+                 f"sha стадии `{d.get('stage_sha256_16')}`.\n")
+        try:
+            SEC[st](d, L)
+        except Exception as e:
+            L.append(f"\n(сводка по стадии не собралась: {type(e).__name__}: {e})\n")
+    os.makedirs(os.path.dirname(md_path), exist_ok=True)
+    with open(md_path, "w") as f:
+        f.write("\n".join(L) + "\n")
+    print(f"\nстадий с артефактами: {len(found)}/{len(STAGES)} -> {md_path}")
+    return 0 if found else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
