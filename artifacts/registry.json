@@ -100,6 +100,15 @@
    "sha256_16": "78419a69a2edbc76",
    "size": 12802368
   },
+  "results/AT8/AT8_2b_store.json": {
+   "exp": "AT8_2b",
+   "hf_path": null,
+   "hf_revision": null,
+   "local_path": "results/AT8/AT8_2b_store.json",
+   "note": "",
+   "sha256_16": "4a2328bfbae47249",
+   "size": 12129436
+  },
   "results/e50v3_out/qwen35-08b/tokenizer.json": {
    "exp": "E50",
    "hf_path": "E50/tokenizer.json",
@@ -441,6 +450,24 @@
    "note": "Kaggle T4 v2: 5 моделей x 11 доков x 3 варианта (orig/shuf/trunc128) x 5 слоёв, ACF+phi+rho1; контроли dyad/random_tokens/single_token, пол анизотропии",
    "sha256_16": "6b52cb3f705262d4",
    "size": 355081
+  },
+  "results/kaggle_out/phi-cross-model-v3/results/theory_phi/phi_cross_model.json": {
+   "exp": "theory_phi",
+   "hf_path": null,
+   "hf_revision": null,
+   "local_path": "results/kaggle_out/phi-cross-model-v3/results/theory_phi/phi_cross_model.json",
+   "note": "Kaggle v3 (5 моделей): logit-lens CE/энтропия по слоям, per-token ‖Δu‖ vs CE с контролем-рассинхроном, 1/t-тест",
+   "sha256_16": "7b0d47e898b82b28",
+   "size": 543152
+  },
+  "results/kaggle_out/phi-cross-model-v4/results/theory_phi/phi_cross_model.json": {
+   "exp": "theory_phi",
+   "hf_path": null,
+   "hf_revision": null,
+   "local_path": "results/kaggle_out/phi-cross-model-v4/results/theory_phi/phi_cross_model.json",
+   "note": "Kaggle v4 (9 моделей, 218 с): gpt2/opt-125m/pythia-160m/gpt-neo добавлены; спектр анизотропии эмбеддингов (топ-1/топ-16 доля)",
+   "sha256_16": "13f5b79cd2caa006",
+   "size": 991049
   },
   "results/kaggle_out/phi-cross-model/results/theory_phi/phi_cross_model.json": {
    "exp": "theory_phi",

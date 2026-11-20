@@ -120,9 +120,89 @@ SINGLE_TOKEN_DOC = " the" * 300
 DYAD_DOC = " the cat" * 150
 
 
-def unit_delta_acf(H, kmax=10):
-    """ACF приращений единичных состояний: ACF_k = sum_d sum_t x_td x_{t+k,d} / sum_d sum_t x_td^2."""
+def find_final_norm(model):
+    """Финальный LayerNorm/RMSNorm: берём последний, в чьём имени НЕТ номера слоя.
+    Qwen -> model.norm, pythia -> gpt_neox.final_layer_norm, gpt2 -> ln_f. Возвращает (имя, модуль)."""
+    import torch.nn as nn
+    names = ("LayerNorm", "RMSNorm", "T5LayerNorm")
+    cands = [(n, m) for n, m in model.named_modules() if type(m).__name__.endswith(names)]
+    clean = [(n, m) for n, m in cands if not any(ch.isdigit() for ch in n.rsplit(".", 1)[-1])]
+    if clean:
+        return clean[-1]
+    return cands[-1] if cands else (None, None)
+
+
+def unembed_weight(model):
+    out = model.get_output_embeddings()
+    if out is None or not hasattr(out, "weight"):
+        return None
+    return out.weight
+
+
+def lens_layer(h_np, norm, Wu, ids_row, dev, chunk=64):
+    """Logit-lens одного слоя: CE предсказания следующего токена и энтропия, по позициям.
+    Считается чанками по позициям: полные логиты T×V (152k у Qwen3) в fp32 не держим."""
+    T = h_np.shape[0]
+    dt = norm.weight.dtype if norm is not None else torch.float32
+    ce = np.empty(T - 1, dtype=np.float64)
+    ent = np.empty(T - 1, dtype=np.float64)
+    tgt_all = np.asarray(ids_row)
+    with torch.no_grad():
+        for i in range(0, T - 1, chunk):
+            n = min(chunk, T - 1 - i)
+            x = torch.as_tensor(h_np[i:i + n], device=dev).to(dt)
+            if norm is not None:
+                x = norm(x)
+            lp = torch.log_softmax(torch.nn.functional.linear(x, Wu.to(dt)).float(), dim=-1)
+            tgt = torch.as_tensor(tgt_all[i + 1:i + 1 + n], device=dev, dtype=torch.long)
+            ce[i:i + n] = (-lp.gather(1, tgt[:, None]).squeeze(1)).cpu().numpy()
+            ent[i:i + n] = (-(lp.exp() * lp).sum(-1)).cpu().numpy()
+    return ce, ent
+
+
+def _rank(x):
+    r = np.empty(len(x), dtype=np.float64)
+    r[np.argsort(x)] = np.arange(len(x))
+    return r
+
+
+def corr2(a, b):
+    """Пирсон + Спирмен без scipy (тяжёлые хвосты у ‖Δu‖ и CE)."""
+    a = np.asarray(a, dtype=np.float64)
+    b = np.asarray(b, dtype=np.float64)
+    k = np.isfinite(a) & np.isfinite(b)
+    if k.sum() < 12:
+        return None, None
+    a, b = a[k], b[k]
+    p = float(np.corrcoef(a, b)[0, 1])
+    s = float(np.corrcoef(_rank(a), _rank(b))[0, 1])
+    return (p if np.isfinite(p) else None), (s if np.isfinite(s) else None)
+
+
+def corr_small(a, b):
+    """Пирсон для маленького n (слоёв=5, доков=8): гейт n>=12 здесь НЕЛЬЗЯ — он вернул бы None,
+    а None читается как «связи нет». Возвращает (r, n)."""
+    a = np.asarray(a, dtype=np.float64)
+    b = np.asarray(b, dtype=np.float64)
+    k = np.isfinite(a) & np.isfinite(b)
+    n = int(k.sum())
+    if n < 3:
+        return None, n
+    r = float(np.corrcoef(a[k], b[k])[0, 1])
+    return (r if np.isfinite(r) else None), n
+
+
+def delta_norms(H):
+    """‖Δu_t‖ между нормированными состояниями t и t+1 (t=0..T-2), выровнено с CE токена t+1."""
     H = np.asarray(H, dtype=np.float64)
+    U = H / np.maximum(np.linalg.norm(H, axis=1, keepdims=True), 1e-12)
+    D = np.diff(U, axis=0)
+    return np.linalg.norm(D, axis=1)
+
+
+def unit_delta_acf(H, kmax=10, skip=0):
+    """ACF приращений единичных состояний: ACF_k = sum_d sum_t x_td x_{t+k,d} / sum_d sum_t x_td^2."""
+    H = np.asarray(H, dtype=np.float64)[skip:]
     n = H.shape[0]
     if n < kmax + 8:
         return None
@@ -165,6 +245,23 @@ def hidden_of(model, ids):
     return [h[0].float().cpu().numpy() for h in out.hidden_states]
 
 
+def emb_spectrum(model, q=16, max_rows=200000):
+    """Анизотропия эмбеддингов числом: доля дисперсии в топ-1 и топ-q компонентах.
+    Это отдельная величина от среднего косинуса случайной пары (тот зависит и от знака, и от
+    распределения норм), поэтому считаем обе."""
+    W = model.get_input_embeddings().weight
+    with torch.no_grad():
+        X = W.detach().float().cpu()
+        if X.shape[0] > max_rows:
+            X = X[:max_rows]
+        X = X - X.mean(dim=0, keepdim=True)
+        total = float((X * X).sum())
+        sv = torch.svd_lowrank(X, q=q)[1]
+        var = (sv * sv)
+    return {"top1_share": float(var[0] / total), "topq_share": float(var.sum() / total),
+            "q": int(q), "rows": int(X.shape[0]), "dim": int(X.shape[1])}
+
+
 def emb_cos_adjacent(model, ids):
     W = model.get_input_embeddings().weight
     with torch.no_grad():
@@ -188,7 +285,7 @@ def emb_floor(model, n_pairs=4000, seed=SEED):
     return float((Ea * Eb).sum(axis=1).mean())
 
 
-def _one_doc(res, model, tok, dev, dname, ids, L):
+def _one_doc(res, model, tok, dev, dname, ids, L, lens_ctx=None):
     """Один документ: orig / shuffle / усечение до 128. Отдельные try — падение метрики не съедает ACF."""
     if ids.shape[1] < 24:
         print(f"  SKIP {dname}: только {ids.shape[1]} токенов", flush=True)
@@ -199,9 +296,15 @@ def _one_doc(res, model, tok, dev, dname, ids, L):
     ids_sh = torch.cat([ids[:, :1], torch.as_tensor(perm, device=dev)[None, :], ids[:, -1:]], dim=1)
     ids_128 = ids[:, :128]
     rec = {"n_tokens": int(ids.shape[1]), "n_tokens_trunc": int(ids_128.shape[1]), "layers": {}}
+    orig_hs = None
+    shuf_hs = None
     for tag, ii in (("orig", ids), ("shuf", ids_sh), ("trunc", ids_128)):
         try:
             hs = hidden_of(model, ii)
+            if tag == "orig":
+                orig_hs = hs
+            elif tag == "shuf":
+                shuf_hs = hs
             for li in L:
                 a = unit_delta_acf(hs[li])
                 rec["layers"].setdefault(str(li), {})[tag] = {
@@ -217,6 +320,45 @@ def _one_doc(res, model, tok, dev, dname, ids, L):
     except Exception:
         rec["error_emb"] = traceback.format_exc(limit=3)
         print(f"  FAIL emb {dname}: {rec['error_emb'].strip().splitlines()[-1]}", flush=True)
+
+    # --- раунд 3: logit-lens (T18/T19), per-token (T21), 1/t-стационарность (T20) -------------
+    if orig_hs is not None and lens_ctx is not None:
+        norm, Wu, norm_name = lens_ctx
+        row = ids[0].cpu().numpy()
+        rec["lens"], rec["tok"], rec["pos"] = {}, {}, {}
+        for li in L:
+            try:
+                ce, ent = lens_layer(orig_hs[li], norm, Wu, row, dev)
+                dn = delta_norms(orig_hs[li])
+                k = min(len(ce), len(dn))
+                p, s = corr2(dn[:k], ce[:k])
+                # негативный контроль: приращения ИЗ ПЕРЕМЕШАННОГО текста против CE ИСХОДНОГО
+                # (мультимножество приращений и CE сохрано, выравнивание по позиции — рвано).
+                # Если связь настоящая, он должен развалиться до ~0.
+                pm = sm = None
+                if shuf_hs is not None:
+                    dns = delta_norms(shuf_hs[li])
+                    kk = min(len(ce), len(dns))
+                    pm, sm = corr2(dns[:kk], ce[:kk])
+                    ce_s, _ = lens_layer(shuf_hs[li], norm, Wu, ids_sh[0].cpu().numpy(), dev)
+                    k3 = min(len(ce_s), len(dns))
+                    pm_same, _ = corr2(dns[:k3], ce_s[:k3])
+                else:
+                    pm_same = None
+                rec["lens"][str(li)] = {"ce_mean": float(ce.mean()), "ce_med": float(np.median(ce)),
+                                        "ent_mean": float(ent.mean())}
+                q = np.array_split(dn, 4)
+                rec["tok"][str(li)] = {"pearson": p, "spearman": s, "n": int(k),
+                                       "pearson_mismatch": pm, "pearson_shuf_matched": pm_same,
+                                       "dn_mean": float(dn.mean())}
+                rec["pos"][str(li)] = {"dn_q": [float(np.mean(x)) for x in q if len(x)],
+                                       "phi_skip0": fit_phi(unit_delta_acf(orig_hs[li])),
+                                       "phi_skip32": fit_phi(unit_delta_acf(orig_hs[li], skip=32))}
+            except Exception:
+                rec.setdefault("error_lens", {})[str(li)] = traceback.format_exc(limit=3)
+                print(f"  FAIL lens {dname} L{li}: {traceback.format_exc(limit=1).strip().splitlines()[-1]}",
+                      flush=True)
+
     res["docs"][dname] = rec
     o = rec["layers"].get(str(L[-1]), {}).get("orig", {})
     s = rec["layers"].get(str(L[-1]), {}).get("shuf", {})
@@ -257,10 +399,23 @@ def run_model(name, path, tok_name=None, trust_remote_code=False):
         res["emb_floor_random_pair"] = emb_floor(model)
     except Exception:
         res["emb_floor_random_pair"] = None
+    try:
+        res["emb_spectrum"] = emb_spectrum(model)
+    except Exception:
+        res["emb_spectrum"] = None
+        print(f"  FAIL emb_spectrum: {traceback.format_exc(limit=2).strip().splitlines()[-1]}", flush=True)
+    norm_name, norm = find_final_norm(model)
+    Wu = unembed_weight(model)
+    res["norm_name"] = norm_name
+    lens_ctx = (norm, Wu, norm_name) if (norm is not None and Wu is not None) else None
+    if lens_ctx is None:
+        print(f"  ВНИМАНИЕ: logit-lens выключен (norm={norm_name}, unembed={'есть' if Wu is not None else 'нет'})",
+              flush=True)
     for dname, text in docs.items():
         _one_doc(res, model, tok, dev, dname,
-                 tok(text, return_tensors="pt", truncation=True, max_length=MAXLEN)["input_ids"].to(dev), L)
-    _one_doc(res, model, tok, dev, "random_tokens", rand_ids, L)
+                 tok(text, return_tensors="pt", truncation=True, max_length=MAXLEN)["input_ids"].to(dev), L,
+                 lens_ctx)
+    _one_doc(res, model, tok, dev, "random_tokens", rand_ids, L, lens_ctx)
 
     # профиль по глубине + сводка orig/shuf/усечение
     def med(tag):
@@ -280,6 +435,101 @@ def run_model(name, path, tok_name=None, trust_remote_code=False):
         f"L{k}: {v['phi_orig_median']:.3f}->{v['phi_shuf_median']:.3f}"
         for k, v in res["layer_profile"].items() if v["phi_orig_median"] is not None), flush=True)
 
+    # T18 на уровне ДОКУМЕНТА: φ_док против средней CE документа (n=8, поэтому corr_small)
+    real_docs = [k for k in res["docs"] if k not in ("single_token", "dyad", "random_tokens")]
+    try:
+        mid = str(L[len(L) // 2])
+        ph = [res["docs"][d]["layers"][mid]["orig"]["phi"] for d in real_docs
+              if res["docs"][d].get("layers", {}).get(mid, {}).get("orig", {}).get("phi") is not None
+              and res["docs"][d].get("lens", {}).get(mid)]
+        ce = [res["docs"][d]["lens"][mid]["ce_mean"] for d in real_docs
+              if res["docs"][d].get("layers", {}).get(mid, {}).get("orig", {}).get("phi") is not None
+              and res["docs"][d].get("lens", {}).get(mid)]
+        r, n = corr_small(ph, ce)
+        res["doc_phi_vs_ce"] = {"r": r, "n": n, "layer": mid}
+        print(f"  φ_док vs CE_док (L{mid}, n={n}): r = {r:+.2f}"
+              if r is not None else f"  φ_док vs CE_док: n={n}, r=--", flush=True)
+    except Exception:
+        res["doc_phi_vs_ce"] = None
+
+    # --- раунд 3: сводки lens/tok/pos ---------------------------------------------------------
+    real = [k for k in res["docs"] if k not in ("single_token", "dyad", "random_tokens")]
+    prof = {}
+    for li in L:
+        ce = [res["docs"][d]["lens"][str(li)]["ce_mean"] for d in real
+              if res["docs"][d].get("lens", {}).get(str(li))]
+        et = [res["docs"][d]["lens"][str(li)]["ent_mean"] for d in real
+              if res["docs"][d].get("lens", {}).get(str(li))]
+        prof[str(li)] = {"ce_median": float(np.median(ce)) if ce else None,
+                         "ent_median": float(np.median(et)) if et else None}
+    res["lens_profile"] = prof
+    ok = [str(li) for li in L if prof.get(str(li), {}).get("ce_median") is not None]
+    if ok:
+        print("  lens:     " + ", ".join(
+            f"L{k}: CE {prof[k]['ce_median']:.2f} H {prof[k]['ent_median']:.2f}" for k in ok), flush=True)
+        ph = [res["layer_profile"][k]["phi_orig_median"] for k in ok]
+        cev = [prof[k]["ce_median"] for k in ok]
+        etv = [prof[k]["ent_median"] for k in ok]
+        res["lens_vs_phi"] = {"corr_ce": corr_small(cev, ph), "corr_ent": corr_small(etv, ph),
+                              "phi": ph, "ce": cev, "ent": etv}
+        print(f"  через слои (n={res['lens_vs_phi']['corr_ce'][1]}): "
+              f"corr(phi, CE)={res['lens_vs_phi']['corr_ce'][0]}, "
+              f"corr(phi, H)={res['lens_vs_phi']['corr_ent'][0]}", flush=True)
+
+    # T21: связь ‖Δu‖ с трудностью токена — по всем позициям всех доков (n ~ 2500)
+    tsum = {}
+    for li in L:
+        dn, ce = [], []
+        for d in real:
+            r = res["docs"][d]
+            t = r.get("tok", {}).get(str(li))
+            lz = r.get("lens", {}).get(str(li))
+            if t and lz:
+                dn.append(t["dn_mean"])
+                ce.append(lz["ce_mean"])
+        if len(dn) > 3:
+            p, ndoc = corr_small(dn, ce)
+            tmed = [res["docs"][d]["tok"][str(li)]["pearson"] for d in real
+                    if res["docs"][d].get("tok", {}).get(str(li), {}).get("pearson") is not None]
+            smed = [res["docs"][d]["tok"][str(li)]["spearman"] for d in real
+                    if res["docs"][d].get("tok", {}).get(str(li), {}).get("spearman") is not None]
+            tsum[str(li)] = {"doc_corr_pearson": p, "n_docs": ndoc,
+                             "tok_pearson_median": float(np.median(tmed)) if tmed else None,
+                             "tok_spearman_median": float(np.median(smed)) if smed else None}
+            mm = [res["docs"][d]["tok"][str(li)]["pearson_mismatch"] for d in real
+                  if res["docs"][d].get("tok", {}).get(str(li), {}).get("pearson_mismatch") is not None]
+            sm2 = [res["docs"][d]["tok"][str(li)]["pearson_shuf_matched"] for d in real
+                   if res["docs"][d].get("tok", {}).get(str(li), {}).get("pearson_shuf_matched") is not None]
+            tsum[str(li)].update({"tok_mismatch_median": float(np.median(mm)) if mm else None,
+                                  "tok_shuf_matched_median": float(np.median(sm2)) if sm2 else None})
+    res["tok_summary"] = tsum
+    if tsum:
+        print("  ‖Δu‖ vs CE токена: " + ", ".join(
+            f"L{k}: совпало {v['tok_pearson_median']:+.2f} / контроль-рассинхрон "
+            f"{v['tok_mismatch_median']:+.2f} / shuf-vs-shuf {v['tok_shuf_matched_median']:+.2f}"
+            if v["tok_pearson_median"] is not None and v["tok_mismatch_median"] is not None
+            else f"L{k}: --" for k, v in tsum.items()), flush=True)
+
+    # T20: гетероскедастичность 1/t и phi на стационарном хвосте
+    psum = {}
+    for li in L:
+        pairs = [(res["docs"][d]["pos"][str(li)]["phi_skip0"], res["docs"][d]["pos"][str(li)]["phi_skip32"])
+                 for d in real if res["docs"][d].get("pos", {}).get(str(li))]
+        pairs = [(a, b) for a, b in pairs if a is not None and b is not None]
+        q = [res["docs"][d]["pos"][str(li)]["dn_q"] for d in real
+             if res["docs"][d].get("pos", {}).get(str(li))]
+        q = [x for x in q if len(x) == 4]
+        psum[str(li)] = {"phi_skip0": float(np.median([a for a, _ in pairs])) if pairs else None,
+                         "phi_skip32": float(np.median([b for _, b in pairs])) if pairs else None,
+                         "dn_q1_over_q4": float(np.median([x[0] / max(x[3], 1e-12) for x in q])) if q else None,
+                         "n": len(pairs)}
+    res["pos_summary"] = psum
+    if psum:
+        print("  1/t-тест: " + ", ".join(
+            f"L{k}: phi {v['phi_skip0']:.3f}->{v['phi_skip32']:.3f} ‖Δu‖q1/q4 {v['dn_q1_over_q4']:.2f}"
+            for k, v in psum.items() if v["phi_skip0"] is not None and v["dn_q1_over_q4"] is not None),
+            flush=True)
+
     del model
     if dev == "cuda":
         torch.cuda.empty_cache()
@@ -292,6 +542,12 @@ MODELS = [
     ("SmolLM2-1.7B", "HuggingFaceTB/SmolLM2-1.7B-Instruct", None, False),
     ("LFM3-1.7B", "LiquidAI/LFM3-1.7B", None, True),
     ("pythia-410m", "EleutherAI/pythia-410m", None, False),
+    # раунд 4: независимые семейства и РАЗНЫЕ архитектуры норм — проверка T23 на разбросе
+    # анизотропии (гипотеза: знак corr(phi, cos эмбеддингов) переключается полом, а не моделью).
+    ("gpt2-124M", "gpt2", None, False),
+    ("opt-125m", "facebook/opt-125m", None, False),
+    ("pythia-160m", "EleutherAI/pythia-160m", None, False),
+    ("gpt-neo-125M", "EleutherAI/gpt-neo-125M", None, False),
 ]
 
 
@@ -309,6 +565,31 @@ def main():
             allres["skipped"][name] = traceback.format_exc(limit=4)
             print(f"\n### SKIP {name}: {allres['skipped'][name].strip().splitlines()[-1]}", flush=True)
     allres["duration_s"] = round(time.time() - t0, 1)
+
+    # --- сшивка по всем моделям: n = 5 слоёв × M моделей, это уже разрешает настоящий тест корреляции
+    pool = {"phi": [], "ce": [], "ent": [], "phi_key": []}
+    for nm, m in allres["models"].items():
+        lv = m.get("lens_vs_phi")
+        if not lv:
+            continue
+        for ph, ce, ent in zip(lv["phi"], lv["ce"], lv["ent"]):
+            pool["phi"].append(ph); pool["ce"].append(ce); pool["ent"].append(ent)
+            pool["phi_key"].append(nm)
+    r_ce, n_ce = corr_small(pool["ce"], pool["phi"])
+    r_ent, _ = corr_small(pool["ent"], pool["phi"])
+    allres["pooled_lens"] = {"r_phi_ce": r_ce, "r_phi_ent": r_ent, "n": n_ce}
+    print(f"\n=== сшивка по всем моделям (n={n_ce} точек слой×модель): "
+          f"corr(phi, CE)={r_ce}, corr(phi, H)={r_ent}", flush=True)
+    for nm, m in allres["models"].items():
+        d = m.get("doc_phi_vs_ce") or {}
+        t = m.get("tok_summary") or {}
+        mids = list(t.values())
+        print(f"  {nm:14s} φ_док~CE_док r={d.get('r')} (n={d.get('n')}) | per-token медиана "
+              + (f"{np.median([x['tok_pearson_median'] for x in mids if x.get('tok_pearson_median') is not None]):+.2f}"
+                 if any(x.get("tok_pearson_median") is not None for x in mids) else "--")
+              + " | контроль-рассинхрон "
+              + (f"{np.median([x['tok_mismatch_median'] for x in mids if x.get('tok_mismatch_median') is not None]):+.2f}"
+                 if any(x.get("tok_mismatch_median") is not None for x in mids) else "--"), flush=True)
 
     def clean(o):
         if isinstance(o, dict):
