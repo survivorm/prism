@@ -136,6 +136,13 @@ def measure(name, path, dev):
     return out
 
 
+def stage_has_data(out):
+    """Успех S3: хотя бы один слой с phi_resid (субслойная разбивка — суть стадии)."""
+    for m in (out.get("models") or {}).values():
+        if any_num(m.get("layers")):
+            return True
+    return False
+
 def main(stage):
     for name, path in apply_model_override(MODELS):
         if stage.left() < 420:
@@ -155,4 +162,4 @@ def main(stage):
 
 
 stage = Stage(STAGE, MARKER, "PHI_BUDGET_S3", default_budget=6000)
-run_stage(stage, lambda s: (main(s), s.finish()))
+run_stage(stage, main)

@@ -108,6 +108,13 @@ def measure(name, path, dev):
     return out
 
 
+def stage_has_data(out):
+    """Успех S4: лестница вариантов или сетка периодов дали число."""
+    for m in (out.get("models") or {}).values():
+        if any_num(m.get("variants")) or any_num(m.get("periods")):
+            return True
+    return False
+
 def main(stage):
     for name, path in apply_model_override(MODELS):
         if stage.left() < 420:
@@ -128,4 +135,4 @@ def main(stage):
 
 
 stage = Stage(STAGE, MARKER, "PHI_BUDGET_S4", default_budget=5400)
-run_stage(stage, lambda s: (main(s), s.finish()))
+run_stage(stage, main)

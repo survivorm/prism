@@ -25,7 +25,7 @@ LONG_MODELS = {"Qwen3-0.6B", "gpt2-124M", "opt-125m"}
 
 
 def generate(model, tok, prompt_ids, n, dev, temperature=0.0):
-    ids = prompt_ids.unsqueeze(0).to(dev)
+    ids = _as_ids(prompt_ids).unsqueeze(0).to(dev)
     kw = {"max_new_tokens": n, "do_sample": temperature > 0, "pad_token_id": tok.eos_token_id}
     if temperature > 0:
         kw.update({"temperature": temperature, "top_p": 0.95})
@@ -82,6 +82,13 @@ def measure(name, path, dev):
     return out
 
 
+def stage_has_data(out):
+    """Успех S6: хотя бы один генеративный φ (свой текст модели) или φ на длине."""
+    for m in (out.get("models") or {}).values():
+        if m.get("gen_phi") is not None or any_num(m.get("gen")) or any_num(m.get("length")):
+            return True
+    return False
+
 def main(stage):
     for name, path in apply_model_override(MODELS):
         if stage.left() < 360:
@@ -99,4 +106,4 @@ def main(stage):
 
 
 stage = Stage(STAGE, MARKER, "PHI_BUDGET_S6", default_budget=4200)
-run_stage(stage, lambda s: (main(s), s.finish()))
+run_stage(stage, main)

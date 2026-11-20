@@ -295,9 +295,17 @@ def emb_floor(model, n_pairs=4000, seed=SEED):
 
 # ---------------------------------------------------------------- загрузка моделей
 
-def load_model(path, trust_remote_code=False, dtype=None):
+def load_model(path, trust_remote_code=None, dtype=None, dev=None):
+    """Модель ВСЕГДА возвращается на dev (по умолчанию cuda, если есть):
+    без .to(dev) веса остаются на CPU, а forward с cuda-индексами падает
+    (ловушка, съевшая S1: смоук на CPU её не видит). trust_remote_code
+    авто-включается для кастомных репозиториев (LFM3)."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
+    if trust_remote_code is None:
+        trust_remote_code = ("liquidai" in path.lower()) or ("lfm3" in path.lower())
+    if dev is None:
+        dev = "cuda" if torch.cuda.is_available() else "cpu"
     tok = AutoTokenizer.from_pretrained(path, trust_remote_code=trust_remote_code)
     dicty = {"trust_remote_code": trust_remote_code}
     dicty["dtype"] = dtype or (torch.bfloat16 if torch.cuda.is_available() else torch.float32)
@@ -306,6 +314,7 @@ def load_model(path, trust_remote_code=False, dtype=None):
     except TypeError:
         dicty["torch_dtype"] = dicty.pop("dtype")
         model = AutoModelForCausalLM.from_pretrained(path, **dicty).eval()
+    model = model.to(dev).eval()
     return model, tok
 
 
@@ -613,15 +622,41 @@ class Stage:
         return path
 
 
+def any_num(v):
+    """Есть ли в структуре хоть одно число (рекурсивно)."""
+    if isinstance(v, dict):
+        return any(any_num(x) for x in v.values())
+    if isinstance(v, (list, tuple)):
+        return any(any_num(x) for x in v)
+    return isinstance(v, (int, float)) and v == v
+
+
 def run_stage(stage, fn):
-    """Обёртка: любое исключение -> артефакт всё равно есть, маркер FAIL."""
+    """Обёртка: fn(=main) -> report (если есть) -> гейт stage_has_data -> finish.
+    Любое исключение -> артефакт всё равно есть, маркер FAIL.
+    Гейт: ни одна модель не дала числа — это баг, а не результат: маркер FAIL
+    (дыра, съевшая s2/s4 v1: артефакт-пустышка принимался за успех)."""
     try:
         fn(stage)
+        rdf = globals().get("report")
+        if callable(rdf):
+            rdf(stage)
+    except SystemExit:
+        raise
     except Exception:
         traceback.print_exc()
         stage.out.setdefault("errors", {})["fatal"] = traceback.format_exc(limit=5)
         stage.finish(ok=False)
         sys.exit(1)
+    hdf = globals().get("stage_has_data")
+    if hdf is not None:
+        ok = bool(hdf(stage.out))
+        stage.out["data_ok"] = ok
+        if not ok:
+            print("NO_DATA: ни одна модель не дала чисел — баг стадии, не результат", flush=True)
+            stage.finish(ok=False)
+            sys.exit(1)
+    stage.finish()
 
 
 def hidden_ctl(model, ids, pos=None, mask=None, dev="cuda"):

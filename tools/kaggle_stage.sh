@@ -22,41 +22,72 @@ STAGEFILE=$(ls experiments/_audit_checks/phi_${STAGE}_*.py 2>/dev/null | head -1
 OUTBASE=results/kaggle_out/phi-${STAGE}
 STATUS=results/kaggle_out/CHAIN_STATUS.txt
 mkdir -p results/kaggle_out
-SHA=$(sha256sum "$STAGEFILE" | cut -c1-16)   # провенанс: нужен и для remote-возобновления
+[[ -f "$LIB" ]] || { echo "нет $LIB"; exit 1; }
+[[ -n "${STAGEFILE:-}" && -f "$STAGEFILE" ]] || { echo "нет файла стадии phi_${STAGE}_*.py"; exit 1; }
+# провенанс: sha ВСЕЙ сборки (библиотека + стадия). Если lib поменялась —
+# старый COMPLETE на Kaggle чужой, повторный пуш обязан состояться.
+SHA=$(cat "$LIB" "$STAGEFILE" | sha256sum | cut -c1-16)
+
+# has_data: артефакт «сделан», только если хотя бы одна модель содержит число.
+# Сетка из одних null (модели упали поодиночке) — НЕ успех (дыра, съевшая s2/s4).
+HAS_DATA() {
+  "$PRISM_DIR/.venv/bin/python" - "$1" <<'PY'
+import json, sys
+
+def has_num(v):
+    if isinstance(v, dict):
+        return any(has_num(x) for x in v.values())
+    if isinstance(v, (list, tuple)):
+        return any(has_num(x) for x in v)
+    return isinstance(v, (int, float)) and v == v
+
+d = json.load(open(sys.argv[1]))
+if "data_ok" in d:                      # стадия сама знает, что для неё «данные»
+    print(int(bool(d["data_ok"])))
+else:
+    ms = d.get("models") or {}
+    print(sum(1 for m in ms.values() if isinstance(m, dict) and has_num(m)))
+PY
+}
 
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 log_status() { echo "$(date +%Y-%m-%dT%H:%M:%S) $STAGE $*" >> "$STATUS"; }
 
-[[ -f "$LIB" ]] || { echo "нет $LIB"; exit 1; }
-[[ -n "${STAGEFILE:-}" && -f "$STAGEFILE" ]] || { echo "нет файла стадии phi_${STAGE}_*.py"; exit 1; }
-
 # --- 1. уже сделано? (идемпотентность: повторный запуск не жжёт квоту)
+# условия: stage совпал И sha сборки совпал (или старая версия без lib-sha) И есть данные
 JSON=$(ls "$OUTBASE"/results/theory_phi/${STAGE}.json 2>/dev/null | head -1)
 if [[ -n "$JSON" ]]; then
-  if "$PRISM_DIR/.venv/bin/python" -c "import json,sys; d=json.load(open('$JSON')); sys.exit(0 if d.get('stage')=='$STAGE' else 1)" 2>/dev/null; then
-    echo "STAGE_ALREADY $STAGE $(sha256sum "$JSON" | cut -c1-16)"
-    log_status "ALREADY $(sha256sum "$JSON" | cut -c1-16)"
+  ARTSHA=$("$PRISM_DIR/.venv/bin/python" -c "import json;d=json.load(open('$JSON'));print(d.get('stage_sha256_16') or '')" 2>/dev/null)
+  NDATA=$(HAS_DATA "$JSON" 2>/dev/null || echo 0)
+  if [[ "$ARTSHA" == "$SHA" || "$ARTSHA" == "" ]] && [[ "${NDATA:-0}" -gt 0 ]]; then
+    echo "STAGE_ALREADY $STAGE $(sha256sum "$JSON" | cut -c1-16) data_models=$NDATA"
+    log_status "ALREADY $(sha256sum "$JSON" | cut -c1-16) data_models=$NDATA"
     exit 2
   fi
+  echo "  локальный артефакт есть, но не подходит (sha_art=$ARTSHA sha_build=$SHA data_models=${NDATA:-0}) — пересборка"
 fi
 
-# --- 1b. remote-возобновление: не пушить заново, если на Kaggle уже есть артефакт ЭТОЙ версии стадии
+# --- 1b. remote-возобновление: не пушить заново, если на Kaggle уже есть артефакт ЭТОЙ сборки
 REMOTE=$(timeout 120 kaggle kernels status "$REF" 2>&1 | tail -1)
 RSTATE=$(echo "$REMOTE" | grep -oP 'KernelWorkerStatus\.\K[A-Z]+')
-if [[ "$RSTATE" == "RUNNING" || "$RSTATE" == "QUEUED" ]]; then
+if [[ "$RSTATE" == "RUNNING" || "$RSTATE" == "QUEUED" ]] && [[ $DRY -eq 0 ]]; then
   echo "STAGE_BUSY $STAGE (на Kaggle уже идёт $RSTATE) — не пушу второй раз"
   log_status "BUSY $RSTATE"; exit 3
 fi
-if [[ "$RSTATE" == "COMPLETE" && -z "$JSON" ]]; then
+if [[ "$RSTATE" == "COMPLETE" && -z "$JSON" && $DRY -eq 0 ]]; then
   TMP=$(mktemp -d)
   if timeout 600 kaggle kernels output "$REF" -p "$TMP" >/tmp/kphi_repull_${STAGE}.log 2>&1; then
     RJ=$(ls "$TMP"/results/theory_phi/${STAGE}.json 2>/dev/null | head -1)
-    if [[ -n "$RJ" ]] && "$PRISM_DIR/.venv/bin/python" -c "import json,sys; d=json.load(open('$RJ')); sys.exit(0 if d.get('stage')=='$STAGE' and d.get('stage_sha256_16') in ('$SHA','',None) else 1)" 2>/dev/null; then
-      mkdir -p "$OUTBASE"; cp -r "$TMP"/. "$OUTBASE"/; rm -rf "$TMP"
-      echo "STAGE_ALREADY $STAGE $(sha256sum "$OUTBASE/results/theory_phi/${STAGE}.json" | cut -c1-16) repulled"
-      log_status "ALREADY repulled"; exit 2
+    if [[ -n "$RJ" ]]; then
+      RDATA=$(HAS_DATA "$RJ" 2>/dev/null || echo 0)
+      RSHA=$("$PRISM_DIR/.venv/bin/python" -c "import json;d=json.load(open('$RJ'));print(d.get('stage_sha256_16') or '')" 2>/dev/null)
+      if [[ "$RSHA" == "$SHA" || "$RSHA" == "" ]] && [[ "${RDATA:-0}" -gt 0 ]]; then
+        mkdir -p "$OUTBASE"; cp -r "$TMP"/. "$OUTBASE"/; rm -rf "$TMP"
+        echo "STAGE_ALREADY $STAGE $(sha256sum "$OUTBASE/results/theory_phi/${STAGE}.json" | cut -c1-16) repulled data_models=$RDATA"
+        log_status "ALREADY repulled data_models=$RDATA"; exit 2
+      fi
     fi
-    echo "  на Kaggle есть COMPLETE, но артефакт чужой/старый (sha стадии не совпал) — будет новый пуш"
+    echo "  на Kaggle есть COMPLETE, но артефакт чужой/пустой (sha=$RSHA data=${RDATA:-0}) — будет новый пуш"
   fi
   rm -rf "$TMP"
 fi
@@ -125,10 +156,14 @@ while [[ $(date +%s) -lt $DEADLINE ]]; do
 done
 [[ "$NEW" == "COMPLETE" ]] || { log_status "FAIL timeout"; echo "STAGE_FAIL $STAGE timeout"; exit 1; }
 
-# --- 5. output + проверки (артефакт, sha, маркер)
+# --- 5. output (2 попытки: сеть роняет pull, см. s3 v1) + проверки
 rm -rf "$OUTBASE"; mkdir -p "$OUTBASE"
-timeout 600 kaggle kernels output "$REF" -p "$OUTBASE" >/tmp/kphi_pull_${STAGE}.log 2>&1 || \
-  { log_status "FAIL pull"; echo "STAGE_FAIL $STAGE pull"; exit 1; }
+PULLED=0
+for attempt in 1 2; do
+  if timeout 600 kaggle kernels output "$REF" -p "$OUTBASE" >/tmp/kphi_pull_${STAGE}.log 2>&1; then PULLED=1; break; fi
+  say "pull попытка $attempt не прошла: $(tail -2 /tmp/kphi_pull_${STAGE}.log | tr '\n' ' ')"; sleep 60
+done
+[[ $PULLED -eq 1 ]] || { log_status "FAIL pull"; echo "STAGE_FAIL $STAGE pull"; exit 1; }
 JSON=$(ls "$OUTBASE"/results/theory_phi/${STAGE}.json 2>/dev/null | head -1)
 [[ -n "$JSON" ]] || { log_status "FAIL no_json"; echo "STAGE_FAIL $STAGE no_json"; exit 1; }
 MARKER=$(grep -oP 'S[0-9]+_(DONE|FAIL)' "$OUTBASE"/*.log 2>/dev/null | tail -1 | cut -d: -f2)
@@ -143,9 +178,13 @@ sys.exit(0 if ok else 1)
 PY
 ) || { log_status "FAIL json_invalid"; echo "STAGE_FAIL $STAGE json_invalid"; exit 1; }
 SHA_ART=$(sha256sum "$JSON" | cut -c1-16)
+NDATA=$(HAS_DATA "$JSON" 2>/dev/null || echo 0)
+if [[ "${NDATA:-0}" -eq 0 ]]; then
+  log_status "FAIL no_data"; echo "STAGE_FAIL $STAGE no_data (все метрики null — баг, не результат)"; exit 1
+fi
 if [[ "$MARKER" != "${STAGE^^}_DONE" ]]; then
   log_status "FAIL marker=$MARKER"; echo "STAGE_FAIL $STAGE marker=$MARKER"; exit 1
 fi
-log_status "OK $SHA_ART $CHK"
-echo "STAGE_OK $STAGE sha16=$SHA_ART $CHK"
+log_status "OK $SHA_ART $CHK data_models=$NDATA"
+echo "STAGE_OK $STAGE sha16=$SHA_ART $CHK data_models=$NDATA"
 exit 0

@@ -98,6 +98,10 @@ def measure(name, path, fam, dtype_name, dev):
     return res
 
 
+def stage_has_data(out):
+    """Успех S1: хотя бы одна модель дала phi_mid (остальное — провенанс/эмбеддинги)."""
+    return any((m.get("phi_mid") is not None) for m in (out.get("models") or {}).values())
+
 def main(stage):
     models = apply_model_override(MODELS)
     for name, path, fam, dtype_test in models:
@@ -138,4 +142,4 @@ def report(stage):
 
 
 stage = Stage(STAGE, MARKER, "PHI_BUDGET_S1", default_budget=6600)
-run_stage(stage, lambda s: (main(s), report(s), s.finish()))
+run_stage(stage, main)

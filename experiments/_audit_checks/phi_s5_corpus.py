@@ -105,6 +105,10 @@ def measure(name, path, docs, dev):
     return out
 
 
+def stage_has_data(out):
+    """Успех S5: хотя бы одна модель дала phi_mid_all (корпусная статистика)."""
+    return any((m.get("phi_mid_all") is not None) for m in (out.get("models") or {}).values())
+
 def main(stage):
     docs, src = corpus_docs(N_DOCS)
     stage.out["corpus"] = {"source": src, "n_docs": len(docs), "requested": N_DOCS}
@@ -124,4 +128,4 @@ def main(stage):
 
 
 stage = Stage(STAGE, MARKER, "PHI_BUDGET_S5", default_budget=7200)
-run_stage(stage, lambda s: (main(s), s.finish()))
+run_stage(stage, main)
