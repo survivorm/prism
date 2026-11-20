@@ -144,8 +144,17 @@ MACHINE_REVISION = "r1"
 # r1b: n_fwd-факт реанализа — из СТОРА (правило машины «лог/стор», r2c),
 # лог — кросс-чек, только когда лог полон; причина: лог первого (140-фд)
 # прогона перетёрт resume-релаунчем (D2), данные полные (140/140 ячеек в
-# сторе), вердикт вычислен один раз (resume-анализ того же стора).
-MACHINE_SUBREVISION = "r1b"
+# сторе); стор не перепускался, вердикт пересчитан disk-only реанализом
+# того же стора (правило решения не менялось).
+# r1c (внешнее ревью результатов, docs/AT8_2b_results_review_r1.md, REVISE):
+# N1 — wall из лога публикуется только когда лог полный (иначе null/lost);
+# N2 — manifest.prev_claim_sha256 (sha предыдущего claim до перезаписи);
+# N4 — claim.cross_store.provenance (унаследован из смока, TZ §10.2/F6-r6);
+# N8 — default=float на всех dump'ах (claim/manifest/decision);
+# N10 — баг: claim.shuffle_table читался из __config__, а таблица живёт в
+#      ТОП-УРОВНЕ стора → в claim всегда {}; исправлено + факты гейтов
+#      S_stimulus/S_shuffle в full и reanalysis.
+MACHINE_SUBREVISION = "r1c"
 # TZ §10.1: численный путь R2 (провенанс-пин; защита — гейт S_cross_store)
 R2_ENV_PIN = {"attn_impl": "sdpa", "py": "3.12.9", "torch": "2.14.1",
               "omp": "6", "use_cache": "False", "grad_enabled": "False"}
@@ -529,6 +538,29 @@ def stimulus_checks(doc, n, out):
                           max_gram9=max_gram_count(blk),
                           period9=period9)
     return info
+
+def _shuffle_gate_facts(table):
+    """Факты гейтов S_stimulus/S_shuffle из shuffle-таблицы (r1c, N10).
+    S_stimulus (len=T+9n, multiset=L_i) — fail-loud при сборке (new_seqs),
+    таблица несёт факты S_shuffle: period9 + max_gram9."""
+    n_l2 = n_l2p = n_s = n_sn = 0
+    maxg = 0
+    for k, v in table.items():
+        cond = k.split("|")[0]
+        if cond == "L2":
+            n_l2 += 1
+            n_l2p += 1 if v.get("period9") else 0
+        else:
+            n_s += 1
+            n_sn += 0 if v.get("period9") else 1
+            maxg = max(maxg, int(v.get("max_gram9", 0)))
+    s_stim = (f"pass (len=T+9n и multiset=L_i, все {n_l2 + n_s} seqs — "
+              "fail-loud, TZ §10.3-4)")
+    s_shuf = (f"pass (L2 period-9: {n_l2p}/{n_l2}; S/S' не-периодичны: "
+              f"{n_sn}/{n_s}; max_gram9 ≤ {maxg}; таблица — "
+              "claim.shuffle_table)")
+    return s_stim, s_shuf
+
 
 # ----------------------------- контрасты (TZ §7.2) -----------------------------
 
@@ -1035,6 +1067,9 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
         seam2=seam2, summary=summary, legacy=legacy,
         margin_decision=margin_decision, margin_smoke=margin_smoke,
         store_config=cfg, fallback=fallback,
+        # r1c, N10: таблица живёт в ТОП-УРОВНЕ стора (не в __config__)
+        shuffle_table=store2b.get("__shuffle_table__",
+                                  store2b.get("shuffle_table", {})),
     )
     an["verdict"] = compute_verdict_2b(an)
     return an
@@ -1105,6 +1140,15 @@ def cross_store_gate(m, doc, r2store, torch):
 
 def _round_ci(c):
     return {k: (round(x, 6) if isinstance(x, float) else x) for k, x in c.items()}
+
+
+def _cross_store_claim(cs, mode):
+    """claim.cross_store + provenance (r1c, N4): в full/reanalysis решение
+    унаследовано из ПРЕ-MAIN смока (TZ §10.2 / F6-r6), не свежее измерение."""
+    out = dict(cs)
+    out["provenance"] = ("smoke (fresh, pre-main)" if mode == "smoke"
+                         else "smoke (pre-main), inherited per TZ §10.2 / F6-r6")
+    return out
 
 
 def _write_artifacts_2b(an, manifest, mode):
@@ -1178,7 +1222,7 @@ def _write_artifacts_2b(an, manifest, mode):
                       "вердикте")),
         int_summary=an["summary"]["INT"],
         seam2={k: round(x, 6) for k, x in an["seam2"].items()},
-        shuffle_table=cfg.get("__shuffle_table__", cfg.get("shuffle_table", {})),
+        shuffle_table=an.get("shuffle_table", {}),
         seeds=dict(formula="zlib.crc32(f'S{i}|{doc}|{n}') — единый литерал TZ §3",
                    n_seeds=len(SEEDS_112),
                    n_unique=len(set(SEEDS_112)),
@@ -1192,14 +1236,16 @@ def _write_artifacts_2b(an, manifest, mode):
             fwer_bound="[0.025, 0.049] (тесты не независимы — общие доки)",
             family_level="≈ 5% — поправка не нужна (TZ §11, поверхность = "
                          "ровно 2 зафиксированных теста)"),
-        cross_store=cfg.get("cross_store", {}),
+        cross_store=_cross_store_claim(cfg.get("cross_store", {}), mode),
         fallback=bool(an["fallback"]),
         layers=LAYERS, primary_layer=PRIMARY_LAYER,
         gates=an.get("gates_report", {}),
     )
-    json.dump(claim, open(CLAIM, "w"), indent=1)
+    if os.path.exists(CLAIM):  # r1c, N2: sha предыдущего claim до перезаписи
+        manifest["prev_claim_sha256"] = sha256_file(CLAIM)
+    json.dump(claim, open(CLAIM, "w"), indent=1, default=float)
     manifest["claim_sha256"] = sha256_file(CLAIM)
-    json.dump(manifest, open(MANIFEST, "w"), indent=1)
+    json.dump(manifest, open(MANIFEST, "w"), indent=1, default=float)
     logline(f"claim sha256={manifest['claim_sha256'][:16]}")
 
 
@@ -1508,7 +1554,7 @@ def run_main(mode="full"):
             espec1_near_n16=ESPEC1_NEAR_N16,
             n_fwd=n_fwd, mode="smoke",
         )
-        json.dump(decision, open(DECISION, "w"), indent=1)
+        json.dump(decision, open(DECISION, "w"), indent=1, default=float)
         logline(f"  decision written: {DECISION} (fallback={fallback}, "
                 f"decision={margin_decision}, margin_smoke={med2:.3f})")
         logline("SMOKE_PASS" if ok else "SMOKE_FAIL")
@@ -1530,6 +1576,7 @@ def run_main(mode="full"):
     an = analyze_2b(store, r2store, margin_decision=margin_decision,
                     margin_smoke=margin_smoke)
     tstage(tr, t0, "analysis")
+    s_stim, s_shuf = _shuffle_gate_facts(an["shuffle_table"])  # r1c, N10
     an["gates_report"] = dict(
         r2_store_integrity="pass (sha + fingerprint + пул-гейт, TZ §10.1)",
         legacy_delta_anchor=f"pass (4 дозы verbatim: {LEGACY_NEAR_ANCHOR}/"
@@ -1537,9 +1584,7 @@ def run_main(mode="full"):
                             "0.1480/0.0332)",
         espec1_crosscheck=f"pass ({ESPEC1_NEAR_N16} ± {ANCHOR_TOL})",
         s_cross_store=("PASS" if xok else "FAIL → fallback (fresh path)"),
-        s_stimulus="pass (phrase_token_check ×2, multiset-check, L_n=9n, "
-                   "finitem — fail-loud)",
-        s_shuffle="pass (период-9-чек fail-loud + max-9g-таблица в артефакте)",
+        s_stimulus=s_stim, s_shuffle=s_shuf,
         pool_docs_sha256=(f"D1: {pool_sha_diff}/14 DIFF (окружение-drift, "
                           "id-уровень; тексты pool_fps-верифицированы, "
                           "решение — S_cross_store)"
@@ -1640,17 +1685,24 @@ def reanalysis_main():
                     n_fwd=n_fwd_store, n_fwd_log=n_fwd_log,
                     n_fwd_store=n_fwd_store, wall_s=None, wall_source="absent")
     if log_text:
-        m = re.search(r"AT8_2b_DONE verdict=\S+ mode=\S+ \(wall (\d+)s\)",
-                      log_text)
-        if m:
-            full_run["wall_s"] = int(m.group(1))
-            full_run["wall_source"] = "log"
+        if n_fwd_log is not None:  # r1c, N1: wall — только из полного лога
+            m = re.search(r"AT8_2b_DONE verdict=\S+ mode=\S+ \(wall (\d+)s\)",
+                          log_text)
+            if m:
+                full_run["wall_s"] = int(m.group(1))
+                full_run["wall_source"] = "log"
+        else:
+            full_run["wall_source"] = ("lost (D2: лог перетёрт resume-"
+                                       "релаунчем; full-run wall — "
+                                       "trackio-provenance)")
     if n_fwd_log is None:
         full_run["log_note"] = ("D2: лог первого (140-фд) прогона перетёрт "
                                 "resume-релаунчем; факт n_fwd — из стора "
                                 "(правило машины «лог/стор»); данные полные "
-                                "(все 140 ячеек в сторе), вердикт вычислен "
-                                "один раз (resume-анализ того же стора)")
+                                "(все 140 ячеек в сторе); стор не "
+                                "перепускался, вердикт пересчитан disk-only "
+                                "реанализом того же стора (правило решения "
+                                "не менялось)")
     manifest = dict(
         generated_by="AT8_2b.py --reanalysis", run_revision=RUN_REVISION,
         machine=MACHINE_REVISION, machine_subrevision=MACHINE_SUBREVISION,
@@ -1661,11 +1713,13 @@ def reanalysis_main():
         full_run=full_run,
         r2_store_sha256=sha256_file(R2_STORE),
         wall_s=round(time.time() - t0, 1))
+    s_stim, s_shuf = _shuffle_gate_facts(an.get("shuffle_table", {}))  # r1c, N10
     an["gates_report"] = dict(
         r2_store_integrity="pass (reanalysis: sha + fingerprint)",
         legacy_delta_anchor="pass (reanalysis)",
         s_cross_store=("PASS" if not an["fallback"]
-                       else "FAIL → fallback (см. store __config__)"))
+                       else "FAIL → fallback (см. store __config__)"),
+        s_stimulus=s_stim, s_shuffle=s_shuf)
     _write_artifacts_2b(an, manifest, "reanalysis")
     v = an["verdict"]
     logline(f"VERDICT: {v['value']} (tags={v['tags']})")

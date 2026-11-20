@@ -24,14 +24,19 @@ bit-идентичны R2-store, max_rel=0) → пул по существу т�
 прокси окружения, не пула; **D2** — лог первого (140-фд) прогона перетёрт
 resume-релаунчем (краш после фазы фd в `shuffle_table`-итерации): n_fwd-факт
 — из стора (140/140 ячеек, `__n_fwd_total__`), wall первого прогона утерян
-(≈4636 s по trackio-provenance, строка утрачена); вердикт вычислен один раз
-(resume-анализ того же стора). Машина r1/**r1b** (n_fwd-факт reanalysis из
-стора — правило «лог/стор»).
+(≈4636 s по trackio-provenance, строка утрачена; манифест r1c:
+`wall_s=null, wall_source=lost`); стор не перепускался, вердикт пересчитан
+disk-only реанализом того же стора (правило решения не менялось). Машина
+r1/**r1c** (r1b: n_fwd-факт reanalysis из стора — правило «лог/стор»;
+r1c: внешнее ревью результатов, CHANGELOG ниже).
 
 ## Вердикт
 
-**`NO_2B_SPECIFIC_EFFECT`** (claim `f47a2c46…`, машина r1/r1b,
-`results/AT8/AT8_2b.json`; reanalysis disk-only воспроизводит bit-идентично).
+**`NO_2B_SPECIFIC_EFFECT`** (claim `6681b81d…`, машина r1/r1c,
+`results/AT8/AT8_2b.json`; r1b-claim `f47a2c46…` сохранён как
+`AT8_2b.r1b.json`; disk-only реанализ того же стора: вердикт и ВСЕ числа
+идентичны r1b/r1c — подтверждено внешним пересчётом из стора,
+ревью §3).
 
 | Канал | Доза | Наблюдаемая | near (L23) | CI95 (near) | δ (L23) | Гейт |
 |---|---|---|---|---|---|---|
@@ -54,7 +59,25 @@ resume-релаунчем (краш после фазы фd в `shuffle_table`-�
 E_phr — ниже δ на ВСЕХ слоях (тег layer: E_phr=[]). REP — point-оценка выше
 δ на всех 5 слоях (тег layer: REP=[6,12,18,19,23]; ratio 1.17–1.56), но
 первичный CI95-гейт (L23) не проходит: CI_low отстаёт от δ на 0.0006
-(1.2% от δ) — пограничный случай на границе null/эффекта. far-окна
+(1.2% от δ) — пограничный случай на границе null/эффекта.
+
+**Чувствительность REP-канала (внешнее ревью N5, пересчёт из стора):**
+- δ по дозам (пре-рег пуллинг 14×2 = 28 значений): n16-only δ = 0.051632
+  (всё ещё не fires), n2-only δ = 0.043733 (канал fires: CI_low 0.0502 >
+  0.0437) — вердикт держится на пре-рег-определении δ (пуллинг доз); в
+  AT8_3 выбор определения δ объявлять заранее (и признать низкую мощность
+  REP-гейта).
+- Bootstrap-сид-риск: 9/200 сидов doc-bootstrap (B=2000) дают
+  CI_low(REP near, n16) > δ (4.5%); seed-0 CI_low = 0.050189 лежит близко к
+  границе распределения [0.04899, 0.05155].
+- Позиция порога: δ на ≈0.0229 выше среднего null (0.027921) — ≈7–10 SE
+  (28-значный пул / per-doc средние); порог высок относительно нуля
+  (консервативен по позиции), но это не определяет type-I напрямую (4.5% —
+  сид-чувствительность на тех же данных, не type-I).
+- Per-doc: эффект REP выше δ на 8/14 доках (max 0.1369 = 2.7×δ); нуль
+  N_perm — на 2/14: сигнал локализован по докам, не размазан.
+
+far-окна
 затухают у обоих каналов (E_phr far 0.090 [0.068,0.113], REP far 0.012
 [0.010,0.014]; diff-контрасты near−far: E_phr CI95 [0.179,0.304] > 0,
 REP [0.039,0.073] > 0 — локальность эффектов в обоих каналах, даже
@@ -70,6 +93,9 @@ REP [0.039,0.073] > 0 — локальность эффектов в обоих 
   интерпретация — только при нулевом вердикте (как сейчас). Незагрязнённый
   якорь (N_PHR, N_perm — обе стороны нули): 24.14 — сами нули сильно
   различаются по масштабу между наблюдаемыми (norm_delta vs cos_raw).
+  TZ-формулировка «порог анти-консервативен» — про σ_L/σ_S-отношение
+  (вариативность effect- vs null-стороны), не про позицию δ; правка
+  формулировки — TZ v1.7 (ответы N5).
 - **LEARN_ASYMM**: нет (ratio block-CE L2/L1: 1.287 (n2) / 1.286 (n16),
   в (1/3, 3) — фразы одинаково обучаемы).
 - **INT** (отчёт, не вердикт; эвристика без калибровки F5): near n2
@@ -85,18 +111,27 @@ REP [0.039,0.073] > 0 — локальность эффектов в обоих 
 
 ## Само-аудит результата
 
-1. **Алгебра контрастов** (из стора, 14 док × 2 дозы × 2 наблюдаемые):
-   E_phr = e_spec1 − e_spec2 + e_null — PASS (max diff 0).
+1. **Алгебра контрастов** (из стора, 14 док × 2 дозы × 2 наблюдаемые × 5
+   слоёв = 280 рядов): E_phr = e_spec1 − e_spec2 + e_null — PASS
+   (max |diff| ≤ 5e-16, float64 round-off).
 2. **7 пересчётов** near/far из стора vs claim (E_phr, REP, e_spec1, e_spec2,
    e_null, N_PHR, N_perm) — совпадение до 6 знаков.
 3. **S_cross_store**: bit-identity свежих форвардов с R2-store (0 mismatch,
-   max_rel 0 на n2 и n16) — численный путь воспроизведён.
+   max_rel 0 на n2 и n16) — численный путь воспроизведён (r1c: provenance —
+   smoke (pre-main), inherited per TZ §10.2 / F6-r6: 1 док × 2 дозы, решение
+   зафиксировано ДО main в decision-файле; main не перемеряет).
 4. **Синтетика машины**: `--test-synth` 10/10 (вкл. bag_mode M1-регрессия:
    E_phr ≡ N_PHR → НЕ PHRASE_SPECIFIC; адверсарный bag: E_phr = N_PHR×12
    fires без INT-тега).
 5. **finite-гейт**: все 12 контрастов × 14 док × 2 дозы конечны.
-6. **Вердикт воспроизведим**: `--reanalysis` (disk-only) → bit-идентичный
-   claim (f47a2c46…), `AT8_2b_REANALYSIS_DONE`.
+6. **Вердикт воспроизведим**: `--reanalysis` (disk-only) → все числа
+   идентичны (машина r1c, claim `6681b81d…`; r1b-claim `f47a2c46…` сохранён
+   как `AT8_2b.r1b.json`; отличия r1b→r1c — только провенанс-поля:
+   machine_subrevision, shuffle_table, gates-факты, cross_store.provenance,
+   manifest.prev_claim_sha256/wall), `AT8_2b_REANALYSIS_DONE`.
+7. **Внешнее ревью результатов** (r1, qwen3.8-flash-next): REVISE без
+   блокеров, 10 находок — все приняты/реализованы (N1–N10, машина r1c +
+   доки); ответ с возражениями — `docs/AT8_2b_results_review_r1_answers.md`.
 
 ## Чтение
 
@@ -111,13 +146,35 @@ DOSE_FLAT: ни «фраза», ни «повторение» не выделя�
 штрих — AT8_3 (локализация + квази-интеграл), где REP-пограничность
 перепроверяется другой наблюдаемой.
 
-**Артефакты**: claim `results/AT8/AT8_2b.json` (f47a2c46…), манифест
-`results/AT8/AT8_2b_manifest.json` (machine r1/r1b, full_run + D2-нота),
-store `results/AT8/AT8_2b_store.json` (12.1 MB, в реестре артефактов
-sha 4a2328bf…, бэкап /data/prism_backups/at8_2b/), series npz (gitignored,
-sha в манифесте), decision `results/AT8/AT8_2b_decision.json` (смок-решение
-THRESHOLD), смок-store `AT8_2b_store_smoke_r1.json`, лог
+**Артефакты**: claim `results/AT8/AT8_2b.json` (6681b81d…, машина r1/r1c),
+r1b-claim `results/AT8/AT8_2b.r1b.json` (f47a2c46…), манифест
+`results/AT8/AT8_2b_manifest.json` (machine r1/r1c, full_run + D2-нота,
+prev_claim_sha256), store `results/AT8/AT8_2b_store.json` (12.1 MB, в
+реестре артефактов sha 4a2328bf…, бэкап /data/prism_backups/at8_2b/),
+series npz (gitignored, sha в манифесте), decision `results/AT8/AT8_2b_decision.json`
+(смок-решение THRESHOLD), смок-store `AT8_2b_store_smoke_r1.json`, лог
 `logs/AT8/AT8_2b_run.log` (resume-часть; D2), лог смока — в сессии
-(`SMOKE_PASS`, 22 фд). Код: `experiments/at8/AT8_2b.py` (1736 стр,
-f03402d→0a34f5b). TZ: `docs/AT8_2b_TZ.md` v1.6 (63d5a6b0…); раунды ревью
-r1–r6 — `docs/AT8_2b_review_r*.md` + answer-файлы.
+(`SMOKE_PASS`, 22 фд). Код: `experiments/at8/AT8_2b.py` (1736→1777 стр,
+f03402d→0a34f5b→r1c). TZ: `docs/AT8_2b_TZ.md` v1.6 (63d5a6b0…); раунды
+пре-рег-ревью r1–r6 — `docs/AT8_2b_review_r*.md` + answer-файлы; внешнее
+ревью результатов — `docs/AT8_2b_results_review_r1.md` (REVISE) +
+`docs/AT8_2b_results_review_r1_answers.md`.
+
+## CHANGELOG машины
+
+- **r1** — первая машина (TZ v1.6).
+- **r1b** — n_fwd-факт reanalysis — из стора (правило «лог/стор», r2c);
+  причина: D2 (лог перетёрт resume-релаунчем).
+- **r1c** — внешнее ревью результатов
+  (`docs/AT8_2b_results_review_r1.md`, VERDICT: REVISE, 0 блокеров):
+  N1 — `wall_s` из лога публикуется только когда лог полный (иначе
+  null/lost; ранее — wall 14 s релаунча); N2 —
+  `manifest.prev_claim_sha256` (sha предыдущего claim до перезаписи);
+  N4 — `claim.cross_store.provenance` (унаследован из смока, TZ §10.2 / F6-r6);
+  N8 — `default=float` на всех dump'ах (claim/manifest/decision);
+  N10 — баг: `claim.shuffle_table` читался из `__config__`, а таблица живёт
+  в ТОП-УРОВНЕ стора → в claim всегда {}; исправлено + факты гейтов
+  S_stimulus/S_shuffle (L2 period-9 28/28, S/S' не-периодичны 112/112,
+  max_gram9 ≤ 1) в full и reanalysis. Disk-only reanalysis: все числа
+  идентичны r1b, вердикт — тот же (`NO_2B_SPECIFIC_EFFECT`); оба вердикта
+  в доках (claim r1b сохранён).

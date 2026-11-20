@@ -2155,6 +2155,7 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   **AT8_2b пре-рег (TZ v1.0, `docs/AT8_2b_TZ.md`, 17.11):** loop2 =
   `" Three new buses wait near a quiet station."` (9 токенов, ноль пересечения
   с phrase1 кроме «.»); единственное новое условие — 56 форвардов
+  (дизайн v1.0; итог по v1.6 — 140)
   (≈15–20 мин CPU); ctrl/loop1/fillerA/fillerB — read-only из замороженного
   R2-store (sha 78419a69…, fail-loud integrity-гейт); контрасты e_phr =
   loop1−loop2 (null: e_null — два разных НЕ-повторённых блока) и e_rep =
@@ -2180,12 +2181,17 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   12 контрастов/ячейку, δ per-контраст на своей наблюдаемой (C1: E_phr →
   norm_delta@n2, REP → cos_raw@n16), G_inside_rep × 2 дозы, 140 форвардов CPU
   (R2-store read-only, S_cross_store bit-identity PASS). **Вердикт:
-  `NO_2B_SPECIFIC_EFFECT`** (машина r1/r1b, claim f47a2c46…): E_phr n2
+  `NO_2B_SPECIFIC_EFFECT`** (машина r1/r1c, claim 6681b81d…; r1b-claim
+  f47a2c46… сохранён как AT8_2b.r1b.json): E_phr n2
   (norm_delta) near 0.328, CI95 [0.266, 0.399] < δ_PHR 0.998 — не fires ни на
   одном слое (0.049–0.328 vs 0.136–0.998); REP n16 (cos_raw) near 0.066,
   CI95 [0.050, 0.084] vs δ_REP 0.0508 — CI_low отстаёт на 0.0006 (1.2%) —
   пограничный null: point-оценка выше δ на всех 5 слоях (ratio 1.17–1.56),
-  первичный гейт не проходит; CALIBRATION_WARN (σ_L/σ_S REP=2.31, чистый
+  первичный гейт не проходит; чувствительность (внешнее ревью N5): δ с
+  одной дозой — n16-only 0.051632 (не fires) / n2-only 0.043733 (fires) —
+  вердикт держится на пре-рег-пуллинге доз; 4.5% bootstrap-сидов дают
+  CI_low > δ; эффект REP выше δ на 8/14 доках (max 2.7×δ), нуль — 2/14.
+  CALIBRATION_WARN (σ_L/σ_S REP=2.31, чистый
   якорь (N_PHR,N_perm)=24.14). DOSE_FLAT (i_loop 79.95→84.59, ratio 1.06);
   LEARN_ASYMM нет (1.287/1.286); INT-тег не fires (CI95 [0.280, 0.412] <
   0.998); G_inside_rep 14/14 на обеих дозах (smoke-медиана 3.841 → THRESHOLD,
@@ -2194,10 +2200,15 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   некаллиброванный пограничный сигнал (следующий штрих — AT8_3). Отклонения:
   D1 (окружение-drift: docs_sha256 14/14 DIFF, тексты pool_fps-верифицированы,
   S_cross_store PASS — пул тот же), D2 (лог первого прогона перетёрт
-  resume-релаунчем: n_fwd-факт из стора 140/140, wall ≈4636 s утрачен;
-  вердикт вычислен один раз). Отчёт: `docs/AT8_2b_results.md`; код
+  resume-релаунчем: n_fwd-факт из стора 140/140, wall ≈4636 s утрачен —
+  trackio-provenance, манифест wall_s=null/lost; стор не перепускался,
+  вердикт пересчитан disk-only реанализом, правило не менялось). Внешнее
+  ревью результатов (qwen3.8-flash-next): REVISE без блокеров, 10 находок —
+  все реализованы (машина r1c + доки); ответ с возражениями —
+  `docs/AT8_2b_results_review_r1_answers.md`. Отчёт: `docs/AT8_2b_results.md`;
+  код
   `experiments/at8/AT8_2b.py` (синтетика 10/10); артефакты
-  `results/AT8/AT8_2b{,_store,_manifest,_decision}.json` + series.npz +
+  `results/AT8/AT8_2b{,_store,_manifest,_decision,.r1b}.json` + series.npz +
   `logs/AT8/AT8_2b_run.log` (store в реестре артефактов sha 4a2328bf…)
 
 # Индекс экспериментов и реестр гипотез

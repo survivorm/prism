@@ -753,6 +753,30 @@
   reanalysis disk-only bit-идентичен.
 - DONE — доки: `docs/AT8_2b_results.md` (полные числа + D1/D2 + само-аудит),
   ref-exp.md (блок AT8_2b в карте AT8_2, «прогон не начат» заменено).
+- DONE — внешнее ревью результатов (20.11–21.11, qwen3.8-flash-next, промт
+  `docs/dynamic/orch/AT8_2b_results_review_prompt_r1.md`):
+  `docs/AT8_2b_results_review_r1.md` (sha16 ff870483, 11 разделов, пересчёт из
+  стора: 7 пар near/far ≤5e-7, алгебра 280 рядов 4.7e-16, 20 δ per-layer,
+  CI — точным воспроизведением _boot_multi seed 0, G_inside_rep-маржи
+  побитово) — **VERDICT: REVISE, 0 блокеров** (10 находок). Ответ с
+  возражениями — `docs/AT8_2b_results_review_r1_answers.md` (принято всё;
+  спор: N5(v) «type-I ≪ 0.025» не следует, 4.5% — сид-чувствительность, не
+  type-I; «8/14» — по эффекту, не по нулю (2/14); SE — ≈7–10, не 5.8;
+  TZ-ярлык «анти-консервативен» — про σ-ratio, не про позицию δ). Реализация:
+  **машина r1c** (N1 wall_s null/lost только из полного лога; N2
+  manifest.prev_claim_sha256; N4 claim.cross_store.provenance; N8
+  default=float на всех dump'ах; N10 — баг: claim.shuffle_table читался из
+  __config__, а таблица в ТОП-УРОВНЕ стора → в claim {}; исправлено + факты
+  гейтов S_stimulus/S_shuffle в full и reanalysis: L2 period-9 28/28,
+  S/S' не-периодичны 112/112, max_gram9 ≤ 1) + disk-only reanalysis (все
+  числа идентичны r1b, вердикт тот же; r1b-claim сохранён
+  `results/AT8/AT8_2b.r1b.json`); синтетика 10/10; доки (N2/N3/N5/N7/N9,
+  чувствительность REP: δ dose-split n16-only 0.051632 не fires / n2-only
+  0.043733 fires; 4.5% сид-риск; эффект >δ на 8/14 доках, нуль 2/14); N6 —
+  `docs/AT8_2_review.md` → git mv в `docs/AT8_2b_review_r6.md` +
+  REVIEW_R6_DONE + ссылки. **Вывод для AT8_3:** выбор определения δ
+  (пуллинг доз vs первичная доза) объявлять заранее + признать низкую
+  мощность REP-гейта.
   - [ ] (8_3-луп) закрыть патч-пункты 1–5 review r3 → потом объединённый
     пре-рег 2b+8_3 (архитектор расписывает).
 - Границы: R2-store read-only (sha пин); R2-вердикт/числа не трогать; пул не
