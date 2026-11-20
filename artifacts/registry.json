@@ -433,6 +433,24 @@
    "sha256_16": "535c100594d3a36e",
    "size": 1578794007
   },
+  "results/kaggle_out/phi-cross-model-v2/results/theory_phi/phi_cross_model.json": {
+   "exp": "theory_phi",
+   "hf_path": null,
+   "hf_revision": null,
+   "local_path": "results/kaggle_out/phi-cross-model-v2/results/theory_phi/phi_cross_model.json",
+   "note": "Kaggle T4 v2: 5 моделей x 11 доков x 3 варианта (orig/shuf/trunc128) x 5 слоёв, ACF+phi+rho1; контроли dyad/random_tokens/single_token, пол анизотропии",
+   "sha256_16": "6b52cb3f705262d4",
+   "size": 355081
+  },
+  "results/kaggle_out/phi-cross-model/results/theory_phi/phi_cross_model.json": {
+   "exp": "theory_phi",
+   "hf_path": null,
+   "hf_revision": null,
+   "local_path": "results/kaggle_out/phi-cross-model/results/theory_phi/phi_cross_model.json",
+   "note": "Kaggle T4 v1 (первый проход; single_token вырожден у 4/5 — см. v2)",
+   "sha256_16": "8a782c1df02588ac",
+   "size": 195489
+  },
   "results/r52d_q08_int2/exp47b_gen_kinematics.npz": {
    "exp": "",
    "hf_path": "r52d_q08_int2/exp47b_gen_kinematics.npz",
