@@ -13,13 +13,17 @@ S10 показала: phi_decone(m) ≈ phi_base, phi_de32 → пол. Но |cos
 проекции (без вычитания доминирующей компоненты) и потому не страдает от катастрофического сокращения.
 Плюс per-doc разброс, чтобы видеть шум.
 
-Запуск: PRISM_KAGGLE_ROOT=/tmp/kphi_probe .venv/bin/python -u experiments/_audit_checks/phi_s10b_probe.py
+Запуск (правило 7.2, через trackio): ./run_one.sh phi_s10b_probe "python3 experiments/trackio_run.py phi_s10b_probe --rev r1 --seed 1 \
+    --device cpu --model gpt2 -- .venv/bin/python -u experiments/_audit_checks/phi_s10b_probe.py"
 """
 import os, sys, json
 import numpy as np
+os.environ.setdefault("PRISM_KAGGLE_ROOT", "/tmp/phi_local")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from phi_lib import (load_model, tokens_of, phi_of_hidden, capture_streams, blocks_of, TEXTS, MAXLEN, med)
 
+from datetime import datetime, timezone
+_STARTED = datetime.now(timezone.utc).isoformat()
 MODEL = os.environ.get("PROBE_MODEL", "gpt2")
 NDOC = int(os.environ.get("PROBE_NDOC", "5"))
 
@@ -56,7 +60,9 @@ def main():
             "phi_de1": phi_of_hidden(Xc - proj1 + m)["phi"],
             "phi_decone": phi_of_hidden(Hx - np.outer(Hx @ m_hat, m_hat))["phi"],
             "phi_pc1_only": phi_of_hidden(proj1 + m)["phi"],
-            "phi_rest": phi_of_hidden(Xc - proj1 + m)["phi"],
+            # N10: раньше здесь стояло то же выражение, что у phi_de1. Теперь это РАЗНЫЕ величины:
+            # de1 = mean + (Xc - PC1) — как во всех абляциях; rest = (Xc - PC1) без возврата среднего.
+            "phi_rest": phi_of_hidden(Xc - proj1)["phi"],
             "var_pc1": float(S[0] ** 2 / (S ** 2).sum()),
             "cos_m_v1": float(abs(np.dot(m_hat, v1))),
             # гладкость скалярной серии PC1 в уровнях: ACF1, ACF2 (не φ, а факт серии)
@@ -76,7 +82,14 @@ def main():
         print(f"  {k:16s} med={np.median(v):+.3f}  min={min(v):+.3f} max={max(v):+.3f}")
     os.makedirs(os.path.join(os.environ.get("PRISM_KAGGLE_ROOT", "/tmp"), "results", "theory_phi"), exist_ok=True)
     p = os.path.join(os.environ.get("PRISM_KAGGLE_ROOT", "/tmp"), "results", "theory_phi", "s10b_probe.json")
-    json.dump({"model": MODEL, "mid": mid, "rows": rows}, open(p, "w"), indent=1)
+    import hashlib
+    from datetime import datetime, timezone
+    art = {"model": MODEL, "mid": mid, "rows": rows, "ndoc": NDOC, "device": "cpu",
+           "seed_arg": None, "started_at": _STARTED, "finished_at": datetime.now(timezone.utc).isoformat(),
+           "script": os.path.basename(__file__), "status": "ok",
+           "script_sha256_16": hashlib.sha256(open(__file__, "rb").read()).hexdigest()[:16],
+           "env": {k: os.environ.get(k) for k in ("PROBE_NDOC", "PROBE_MODEL", "PRISM_KAGGLE_ROOT")}}
+    json.dump(art, open(p, "w"), indent=1)
     print(f"\nартефакт: {p}")
 
 
