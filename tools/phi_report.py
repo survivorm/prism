@@ -13,11 +13,12 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(ROOT, "results", "kaggle_out")
-STAGES = ["s1", "s2", "s3", "s4", "s5", "s6"]
+STAGES = ["s1", "s2", "s3", "s4", "s5", "s6", "s7"]
 TITLES = {
     "s1": "S1 масштаб/dtype/семейство", "s2": "S2 окно внимания и позиция",
     "s3": "S3 субслой/локальность/главные компоненты", "s4": "S4 структура текста и периоды",
     "s5": "S5 корпус 96 доков (док-уровень)", "s6": "S6 свой текст и длина окна",
+    "s7": "S7 колено кривой span (мелкая сетка 1..24)",
 }
 
 
@@ -165,7 +166,26 @@ def sec_s6(d, L):
     L.append("")
 
 
-SEC = {"s1": sec_s1, "s2": sec_s2, "s3": sec_s3, "s4": sec_s4, "s5": sec_s5, "s6": sec_s6}
+def sec_s7(d, L):
+    L.append("## S7 — колено кривой span (текст-only, mid-слой, span 1..24)\n")
+    L.append("Колонки: φ по span; **knee** = минимальный span, при котором φ ≥ 0.9·max(φ).\n")
+    L.append("| модель | " + " | ".join(str(s) for s in [1,2,3,4,5,6,8,10,12,16,24]) + " | knee | max |")
+    L.append("| --- | " + " | ".join("---" for _ in range(11)) + " | --- | --- |")
+    for name, r in (d.get("models") or {}).items():
+        span = r.get("span") or {}
+        vals = {int(k): v for k, v in span.items() if v is not None}
+        mx = max(vals.values()) if vals else None
+        knee = None
+        for s in sorted(vals):
+            if mx and vals[s] >= 0.9 * mx:
+                knee = s
+                break
+        cells = [fnum(span.get(str(s))) for s in [1,2,3,4,5,6,8,10,12,16,24]]
+        L.append(f"| {name} | " + " | ".join(cells) + f" | {knee if knee else '--'} | {fnum(mx,5)} |")
+    L.append("")
+
+
+SEC = {"s1": sec_s1, "s2": sec_s2, "s3": sec_s3, "s4": sec_s4, "s5": sec_s5, "s6": sec_s6, "s7": sec_s7}
 
 
 def main():
