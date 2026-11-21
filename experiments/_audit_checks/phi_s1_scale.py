@@ -120,9 +120,11 @@ def main(stage):
                 print(f"\n### {key} ({path}) осталось {stage.left()/60:.0f} мин", flush=True)
                 r = measure(name, path, fam, dtype_name, stage.dev)
                 stage.out["models"][key] = r
-                print(f"  params={r['n_params']/1e6:.1f}M L={r['n_layers']} phi_mid={r['phi_mid']:.3f} "
-                      f"shuf={r['shuf_mid']:.3f} rand={r['rand_mid']:.3f} "
-                      f"tok={r['tok_matched']:+.2f}/{r['tok_mismatch']:+.2f}", flush=True)
+                def _f(x, spec=":.3f"):
+                    return format(x, spec) if isinstance(x, (int, float)) else "None"
+                print(f"  params={r['n_params']/1e6:.1f}M L={r['n_layers']} phi_mid={_f(r['phi_mid'])} "
+                      f"shuf={_f(r['shuf_mid'])} rand={_f(r['rand_mid'])} "
+                      f"tok={_f(r['tok_matched'], '+.2f')}/{_f(r['tok_mismatch'], '+.2f')}", flush=True)
             except Exception as e:
                 stage.err(key, e)
 
