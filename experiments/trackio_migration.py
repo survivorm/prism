@@ -87,12 +87,18 @@ T4_RUNS = [
      "T4-canary r3 (код 2137a7f9); PASS, 347 s (из git — kaggle_out перезаписан r4)"),
     ("at2e_t4_main_r3", "results/AT2e_t4_main_pulled/prism-at2e-t4-main_r3.log",
      "T4-main r3 (2137a7f9); NOT_RESOLVED, 2/16 FOUND, 2345 s (из git)"),
-    ("at2e_t4_canary_r4", "results/kaggle_out/at2e-t4-canary/prism-at2e-t4-canary.log",
-     "T4-canary r4 (3e6d4a11 post-fix); PASS, 347 s"),
+    ("at2e_t4_canary_r4", "results/AT2e_t4_canary_r4_pulled/at2e_t4_canary_r4.log",
+     "T4-canary r4 (3e6d4a11 post-fix); PASS, 347 s (канон — pulled: kaggle_out перезаписан r5)"),
     ("at2e_t4_main_r4_v2", "results/AT2e_t4_main_r4_pulled/prism-at2e-t4-main_r4_v2.log",
      "T4-main r4 v2 (3e6d4a11); crash в stage1b (pre-fix код), 4011 s"),
-    ("at2e_t4_main_r4", "results/kaggle_out/at2e-t4-main/prism-at2e-t4-main.log",
-     "T4-main r4 v3 (657a1b9d post-fix); SCRATCHPAD_CANDIDATE/ARCHITECTURE, 3737 s"),
+    ("at2e_t4_main_r4", "results/AT2e_t4_main_r4_pulled/at2e_s1_r4.log",
+     "T4-main r4 v3 (657a1b9d post-fix); SCRATCHPAD_CANDIDATE/ARCHITECTURE, 3737 s (канон — pulled: kaggle_out перезаписан r5)"),
+    # r5 (21.11): TZ r6.1, код r5 (82eedb7c), kernel v4; kaggle_out-копии
+    # перезаписаны r5 — канон = r5-pulled (стабильный путь, в git)
+    ("at2e_t4_canary_r5", "results/AT2e_t4_canary_r5_pulled/at2e_t4_canary.log",
+     "T4-canary r5 (82eedb7c); PASS, VRAM 4.71GB, det (kernel v4)"),
+    ("at2e_t4_main_r5", "results/AT2e_t4_main_r5_pulled/at2e_s1_r5.log",
+     "T4-main r5 (82eedb7c); SCRATCHPAD_CANDIDATE/ARCHITECTURE, 86.2 мин (kernel v4)"),
 ]
 TABLE_RUNS = [
     ("e27b_early", "logs/prismexp27b.log", ""),
@@ -200,6 +206,7 @@ CPU_RUNS = [
     ("at2e_smoke_r2", "results/AT2e/at2e_smoke_r2.log", None, "smoke r2 (TZ r5.2)"),
     ("at2e_smoke_r3", "results/AT2e/at2e_smoke_r3.log", None, "smoke r3 (TZ r5.2.1); ~20 мин CPU"),
     ("at2e_smoke_r4", "results/AT2e/at2e_smoke_r4.log", None, "smoke r4 (TZ r6, код r4 pre-fix); 18/18 PASS"),
+    ("at2e_smoke_r5", "results/AT2e/at2e_smoke_r5.log", None, "smoke r5 (TZ r6.1, код r5 82eedb7c); 21 PASS, AT2E_SMOKE_DONE (v1/v2 — KeyError cell_id / S16e, зафиксированы в delta-ревью)"),
     ("at2e_prestudy_r4_hnorm", "results/AT2e/prestudy_r4/at2e_hnorm_r4.log", None, "pre-study r4: hnorm-якоря"),
     ("at2e_prestudy_r1_jnorm", "results/AT2e/prestudy_r1/at2e_jnorm.log", None, "pre-study r1: J-нормы"),
     ("at2e_prestudy_r1_vjp_fd", "results/AT2e/prestudy_r1/at2e_vjp_fd.log", None, "pre-study r1: VJP-FD сверка"),
@@ -228,13 +235,15 @@ MD5_DUPES = {
     # v1.10 (20.11): AT2e в-run-логи = копии тех же прогонов (канон — kernel JSON-лог;
     # md5 могут различаться — тот же прогон, разные каналы вывода)
     "results/AT2e_t4_canary_pulled/at2e_t4_canary.log": "at2e_t4_canary_r3",
-    "results/AT2e_t4_canary_r4_pulled/at2e_t4_canary_r4.log": "at2e_t4_canary_r4",
-    "results/kaggle_out/at2e-t4-canary/results/AT2e/at2e_t4_canary.log": "at2e_t4_canary_r4",
+    "results/kaggle_out/at2e-t4-canary/results/AT2e/at2e_t4_canary.log": "at2e_t4_canary_r5",
+    "results/kaggle_out/at2e-t4-canary/prism-at2e-t4-canary.log": "at2e_t4_canary_r5",
     "results/AT2e_t4_main_pulled/at2e_s1_r3.log": "at2e_t4_main_r3",
     "results/kaggle_out/at2e-t4-main/results/AT2e/at2e_s1_r3.log": "at2e_t4_main_r3",
-    "results/AT2e_t4_main_r4_pulled/at2e_s1_r4.log": "at2e_t4_main_r4",
     "results/AT2e_t4_main_r4_pulled/prism-at2e-t4-main_r4.log": "at2e_t4_main_r4",
     "results/kaggle_out/at2e-t4-main/results/AT2e/at2e_s1_r4.log": "at2e_t4_main_r4",
+    "results/kaggle_out/at2e-t4-main/prism-at2e-t4-main.log": "at2e_t4_main_r5",
+    "results/kaggle_out/at2e-t4-main/results/AT2e/at2e_s1_r5.log": "at2e_t4_main_r5",
+    "results/AT2e_t4_main_r5_pulled/prism-at2e-t4-main.log": "at2e_t4_main_r5",
 }
 # Исключённые (ТЗ §3.6): путь -> причина. XET_GLOB — два xet-лога (пути с меткой времени).
 EXCLUDED = {

@@ -293,6 +293,13 @@
     "mtime": "2026-11-19",
     "sha256_16": "27495673793ebc8a",
     "note": "T4 canary PASS (VRAM 4.71GB, det, L11+L12 FOUND), kernel v2, code 2137a7f9"
+   },
+   {
+    "bytes": 1150,
+    "file": "AT2e_t4_canary_r5_pulled/at2e_t4_canary.json",
+    "mtime": "2026-11-21",
+    "sha256_16": "18d0ee7c7a9631c2",
+    "note": "T4 canary r5 (PASS, VRAM 4.71GB, det, L11+L12 FOUND), kernel v4, code 82eedb7c (TZ r6.1, код r5)"
    }
   ],
   "main": [
@@ -302,6 +309,13 @@
     "mtime": "2026-11-19",
     "sha256_16": "34836e22b7bfd870",
     "note": "T4 main (39.1 min, 16 клеток, global NOT_RESOLVED), kernel v1, code 2137a7f9"
+   },
+   {
+    "bytes": 4555498,
+    "file": "AT2e_t4_main_r5_pulled/at2e_s1_r5.json",
+    "mtime": "2026-11-21",
+    "sha256_16": "509d7649d88569af",
+    "note": "T4 main r5 (82eedb7c, kernel v4, 86.2 мин): SCRATCHPAD_CANDIDATE/ARCHITECTURE, 4 FOUND (c0/c8/c14/c15), c1 SHO (заявл. правило: A8=0.581>=0.265), c9 NT (двойной порог), c4 NT (L2_below_band, N_ASCENT 16), rel_gn_last 16/16 power_limit"
    }
   ]
  }
