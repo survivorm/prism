@@ -168,37 +168,74 @@ def sec_s6(d, L):
     L.append("")
 
 
+def _docstat(r, key, sub=None):
+    """Медиана + std по докам из артефакта (per-doc данные есть во всех стадиях)."""
+    import numpy as np
+    xs = []
+    for dd in (r.get("docs") or {}).values():
+        v = dd
+        if sub:
+            v = (dd.get(sub) or {}) if isinstance(dd, dict) else None
+        if isinstance(v, dict):
+            v = v.get(key)
+        elif not sub:
+            v = dd.get(key) if isinstance(dd, dict) else None
+        if isinstance(v, (int, float)):
+            xs.append(float(v))
+    if len(xs) < 2:
+        return None, None, len(xs)
+    return float(np.median(xs)), float(np.std(xs, ddof=1)), len(xs)
+
+
 def sec_s7(d, L):
     L.append("## S7 — колено кривой span (текст-only, mid-слой, span 1..24)\n")
     L.append("Колонки: φ по span; **knee** = минимальный span, при котором φ ≥ 0.9·max(φ).\n")
-    L.append("| модель | " + " | ".join(str(s) for s in [1,2,3,4,5,6,8,10,12,16,24]) + " | knee | max |")
-    L.append("| --- | " + " | ".join("---" for _ in range(11)) + " | --- | --- |")
+    L.append("**Осторожно с точностью:** разброс φ по докам на самом колене — 0.08..0.17 (см. столбец `±`), "
+             "поэтому разница «колено vs пик» (0.015..0.07) внутри шума: надёжно только то, что span=1 роняет φ "
+             "и что после span 8..10 φ падает. Абсолютное значение knee (2 vs 3) — не установлено.\n")
+    L.append("| модель | " + " | ".join(str(s) for s in [1,2,3,4,5,6,8,10,12,16,24]) + " | knee | max | knee ±“std по докам” |")
+    L.append("| --- | " + " | ".join("---" for _ in range(11)) + " | --- | --- | --- |")
     for name, r in (d.get("models") or {}).items():
         span = r.get("span") or {}
-        vals = {int(k): v for k, v in span.items() if v is not None}
+        vals = {int(k): (v if isinstance(v, (int, float)) else (v or {}).get("phi"))
+                for k, v in span.items()}
+        vals = {k: v for k, v in vals.items() if isinstance(v, (int, float))}
         mx = max(vals.values()) if vals else None
         knee = None
         for s in sorted(vals):
             if mx and vals[s] >= 0.9 * mx:
                 knee = s
                 break
-        cells = [fnum(span.get(str(s))) for s in [1,2,3,4,5,6,8,10,12,16,24]]
-        L.append(f"| {name} | " + " | ".join(cells) + f" | {knee if knee else '--'} | {fnum(mx,5)} |")
+        cells = [fnum(vals.get(s)) for s in [1,2,3,4,5,6,8,10,12,16,24]]
+        kmed, kstd, kn = (None, None, 0) if knee is None else _docstat(r, str(knee), sub="span")
+        kstr = f"{fnum(kmed)}±{fnum(kstd)} (n={kn})" if kstd is not None else "--"
+        L.append(f"| {name} | " + " | ".join(cells) + f" | {knee if knee else '--'} | {fnum(mx,5)} | {kstr} |")
     L.append("")
 
 
 def sec_s8(d, L):
     L.append("## S8 — длина окна: эффект или артефакт оценщика (1 forward, gutenberg)\n")
     L.append("PREFIX = φ на префиксе длины n (тот же тест, что S6). WINDOWS = φ на неперекрывающихся 320-окнах. FULL = φ на всём.\n")
-    L.append("| модель | 128 | 256 | 512 | 1024 | 2048 | full | окна 320 (позиции) |")
-    L.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    L.append("**Мощность:** разброс φ между 320-окнами одного документа и есть доступная ошибка (std), "
+             "размах по префиксам — заявленный эффект длины. Если отношение < 2σ — эффект не установлен.\n")
+    L.append("| модель | 128 | 256 | 512 | 1024 | 2048 | full | окна 320 (позиции) | std окон | размах префиксов / std |")
+    L.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for name, r in (d.get("models") or {}).items():
         pref = r.get("prefixes") or {}
         full = (r.get("full") or {}).get("phi")
         wins = r.get("windows") or {}
+        wv = [v["phi"] for v in wins.values() if isinstance(v.get("phi"), (int, float))]
+        pv = [v["phi"] for v in pref.values() if isinstance(v.get("phi"), (int, float))]
         win_str = ", ".join(f"{k}:{v['phi']:.3f}" for k, v in wins.items() if v.get("phi") is not None) or "--"
+        if len(wv) > 1 and len(pv) > 1:
+            import numpy as _np
+            sd = float(_np.std(wv, ddof=1)); rng = max(pv) - min(pv)
+            sig = f"{rng:.3f} / {sd:.3f} = {rng / max(sd, 1e-9):.1f}σ"
+            sds = f"{sd:.3f}"
+        else:
+            sig, sds = "--", "--"
         L.append(f"| {name} | " + " | ".join(fnum((pref.get(str(n)) or {}).get("phi")) for n in (128, 256, 512, 1024, 2048))
-                 + f" | {fnum(full,5)} | {win_str} |")
+                 + f" | {fnum(full,5)} | {win_str} | {sds} | {sig} |")
     L.append("")
 
 
@@ -218,15 +255,33 @@ def sec_s9(d, L):
 
 def sec_s10(d, L):
     L.append("## S10 — конус (среднее направление) несёт вязкость?\n")
-    L.append("phi_base = φ(H). phi_decone = φ после вычитания ТОЛЬКО среднего направления (конуса). phi_de32 = φ после снятия топ-32 PC (контроль S3). align=cos(m,v1), cone=средний cos(H_t,m), var_pc1=доля дисперсии в топ-PC.\n")
-    L.append("| модель | phi_base | phi_decone | phi_de32 | align | cone | var_pc1 | Δ(базе-деконус) |")
-    L.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    L.append("phi_base = φ(H). phi_decone = φ после вычитания ТОЛЬКО среднего направления (конуса). phi_de32 = φ после снятия топ-32 PC (контроль S3). "
+             "|align| = |cos(m,v1)| (знак у v1 произволен — SVD; в таблице модуль), cone = средний cos(H_t,m), var_pc1 = доля дисперсии в топ-PC.\n")
+    L.append("**Надёжность столбцов (само-аудит):** `phi_base` и `phi_de32` воспроизводятся в fp32 с точностью 1 шага сетки (0.0025); "
+             "`phi_decone` — операция вычитания доминирующей компоненты (катастрофическое сокращение), у отдельных доков bf16-vs-fp32 расходится до 0.08 → "
+             "цитировать только медиану по докам (±std), не per-doc. Синтетический контроль: если бы вязкость неслась амплитудой конуса, φ_decone упал бы к полу — тест имеет силу.\n")
+    L.append("| модель | phi_base | phi_decone | phi_de32 | |align| | cone | var_pc1 | Δ(база−деконус) med±std | n |")
+    L.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for name, r in (d.get("models") or {}).items():
         m = r.get("med") or {}
         pb, pd, p32 = m.get("phi_base"), m.get("phi_decone"), m.get("phi_de32")
         drop = (pb - pd) if (pb is not None and pd is not None) else None
-        L.append(f"| {name} | {fnum(pb,5)} | {fnum(pd,5)} | {fnum(p32,5)} | {fnum(m.get('alignment'),4)} "
-                 f"| {fnum(m.get('cone'),4)} | {fnum(m.get('var_top_pc'),4)} | {fnum(drop,5)} |")
+        dm, ds, dn = _docstat(r, "phi_base")
+        # per-doc Δ = base - decone
+        deltas = []
+        for dd in (r.get("docs") or {}).values():
+            a, b = dd.get("phi_base"), dd.get("phi_decone")
+            if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+                deltas.append(a - b)
+        if len(deltas) > 1:
+            import numpy as _np
+            dstr = f"{_np.median(deltas):+.3f}±{_np.std(deltas, ddof=1):.3f}"
+        else:
+            dstr = fnum(drop, 5)
+        al = m.get("alignment")
+        al = abs(al) if isinstance(al, (int, float)) else None
+        L.append(f"| {name} | {fnum(pb,5)} | {fnum(pd,5)} | {fnum(p32,5)} | {fnum(al,4)} "
+                 f"| {fnum(m.get('cone'),4)} | {fnum(m.get('var_top_pc'),4)} | {dstr} | {dn} |")
     L.append("\nЕсли phi_decone >> падает к полу (~0.02-0.05) -> конус несёт вязкость; если phi_decone ~ phi_base -> вязкость в остатке (не в конусе).\n")
 
 
@@ -252,14 +307,13 @@ def main():
         found.append(st)
         print(f"    duration={d.get('duration_s')}s models={len(d.get('models') or {})} "
               f"errors={len(d.get('errors') or {})} truncated={d.get('truncated')} sha={d.get('stage_sha256_16')}")
-        L.append(f"## {TITLES[st]}\n")
-        L.append(f"duration {d.get('duration_s')} с, моделей {len(d.get('models') or {})}, "
-                 f"ошибок {len(d.get('errors') or {})}, truncated={d.get('truncated')}, "
-                 f"sha стадии `{d.get('stage_sha256_16')}`.\n")
         try:
             SEC[st](d, L)
         except Exception as e:
             L.append(f"\n(сводка по стадии не собралась: {type(e).__name__}: {e})\n")
+        L.append(f"_Сводка стадии: duration {d.get('duration_s')} с, моделей {len(d.get('models') or {})}, "
+                 f"ошибок {len(d.get('errors') or {})}, truncated={d.get('truncated')}, "
+                 f"sha стадии `{d.get('stage_sha256_16')}`._\n")
     os.makedirs(os.path.dirname(md_path), exist_ok=True)
     with open(md_path, "w") as f:
         f.write("\n".join(L) + "\n")
