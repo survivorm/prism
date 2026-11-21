@@ -78,11 +78,16 @@ def sec_s1(d, L):
 
 def sec_s2(d, L):
     L.append("## S2 — окно внимания и позиционные ручки\n")
-    spans = sorted((d.get("span") or {}).items(), key=lambda kv: (kv[0] != "None", int(kv[0] or 0)))
-    L.append("| модель | " + " | ".join(f"span {k}" for k, _ in spans) + " |")
+    # span живёт per-model (d["models"][name]["span"]), не на топ-уровне
+    all_spans = set()
+    for r in (d.get("models") or {}).values():
+        all_spans.update((r.get("span") or {}).keys())
+    spans = sorted(all_spans, key=lambda k: (k != "None", int(k) if k != "None" else 0))
+    L.append("| модель | " + " | ".join(f"span {k}" for k in spans) + " |")
     L.append("| --- | " + " | ".join("---" for _ in spans) + " |")
     for name, r in (d.get("models") or {}).items():
-        L.append(f"| {name} | " + " | ".join(fnum((v or {}).get("text")) for _, v in spans) + " |")
+        sp = r.get("span") or {}
+        L.append(f"| {name} | " + " | ".join(fnum((sp.get(k) or {}).get("text")) for k in spans) + " |")
     L.append("\nПозиционные ручки (текст / перемешанный текст):\n")
     modes = ["arange", "zeros", "reverse", "random", "offset1000"]
     L.append("| модель | " + " | ".join(modes) + " |  | " + " | ".join(modes) + " |")
