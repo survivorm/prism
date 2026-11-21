@@ -3,7 +3,7 @@
  "tz": "docs/AT8_2b_TZ.md",
  "run_revision": "r1",
  "machine": "r1",
- "machine_subrevision": "r1d",
+ "machine_subrevision": "r1e",
  "mode": "reanalysis",
  "verdict": {
   "value": "NO_2B_SPECIFIC_EFFECT",
@@ -24,7 +24,7 @@
     "union": null
    },
    "dose": "DOSE_FLAT",
-   "CALIBRATION_WARN": "\u03c3_L/\u03c3_S > 1.5: E_phr=0.37 (norm_delta@n2), REP=2.31 (cos_raw@n16) \u2014 \u043f\u043e\u0440\u043e\u0433 \u0430\u043d\u0442\u0438-\u043a\u043e\u043d\u0441\u0435\u0440\u0432\u0430\u0442\u0438\u0432\u0435\u043d (m2'); \u043a\u043e\u043d\u0444\u0430\u0443\u043d\u0434 (F4): \u043f\u0440\u0438 fires \u043e\u0442\u043d\u043e\u0448\u0435\u043d\u0438\u0435 \u0432\u043a\u043b\u044e\u0447\u0430\u0435\u0442 \u0432\u0430\u0440\u0438\u0430\u0446\u0438\u044e \u0440\u0435\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u044d\u0444\u0444\u0435\u043a\u0442\u0430 \u2014 \u0447\u0438\u0441\u0442\u0430\u044f \u0438\u043d\u0442\u0435\u0440\u043f\u0440\u0435\u0442\u0430\u0446\u0438\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u0440\u0438 \u043d\u0443\u043b\u0435\u0432\u043e\u043c \u0432\u0435\u0440\u0434\u0438\u043a\u0442\u0435; \u043d\u0435\u0437\u0430\u0433\u0440\u044f\u0437\u043d\u0451\u043d\u043d\u044b\u0439 \u044f\u043a\u043e\u0440\u044c (N_PHR, N_perm) = 24.14"
+   "CALIBRATION_WARN": "\u03c3_L/\u03c3_S > 1.5: E_phr=0.37 (norm_delta@n2), REP=2.31 (cos_raw@n16) \u2014 \u043f\u043e\u0440\u043e\u0433 \u0430\u043d\u0442\u0438-\u043a\u043e\u043d\u0441\u0435\u0440\u0432\u0430\u0442\u0438\u0432\u0435\u043d (m2'); \u043a\u043e\u043d\u0444\u0430\u0443\u043d\u0434 (F4): \u043f\u0440\u0438 fires \u043e\u0442\u043d\u043e\u0448\u0435\u043d\u0438\u0435 \u0432\u043a\u043b\u044e\u0447\u0430\u0435\u0442 \u0432\u0430\u0440\u0438\u0430\u0446\u0438\u044e \u0440\u0435\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u044d\u0444\u0444\u0435\u043a\u0442\u0430 \u2014 \u0447\u0438\u0441\u0442\u0430\u044f \u0438\u043d\u0442\u0435\u0440\u043f\u0440\u0435\u0442\u0430\u0446\u0438\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u0440\u0438 \u043d\u0443\u043b\u0435\u0432\u043e\u043c \u0432\u0435\u0440\u0434\u0438\u043a\u0442\u0435; \u043d\u0435\u0437\u0430\u0433\u0440\u044f\u0437\u043d\u0451\u043d\u043d\u044b\u0435 \u044f\u043a\u043e\u0440\u044f r1e S2 (\u043e\u0431\u0435 \u0441\u0442\u043e\u0440\u043e\u043d\u044b \u043d\u0443\u043b\u0438, \u043e\u0434\u043d\u0430 \u043d\u0430\u0431\u043b\u044e\u0434\u0430\u0435\u043c\u0430\u044f): norm_delta=1.29, cos_raw=0.42"
   },
   "reasons": [
    "\u043d\u0438 \u043e\u0434\u0438\u043d \u043a\u0430\u043d\u0430\u043b \u043d\u0435 \u043f\u0440\u0435\u0432\u044b\u0448\u0430\u0435\u0442 \u0448\u043a\u0430\u043b\u0443 shuffled-\u043d\u0443\u043b\u0435\u0439: E_phr n2 (norm_delta): CI95(near)=[0.2659, 0.3986] vs \u03b4_PHR=0.9979; REP n16 (cos_raw): CI95(near)=[0.0502, 0.0837] vs \u03b4_REP=0.0508 \u2014 \u041e\u0411\u0410 \u043a\u0430\u043d\u0430\u043b\u0430 \u043f\u0440\u043e\u0442\u0435\u0441\u0442\u0438\u0440\u043e\u0432\u0430\u043d\u044b (M2); \u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0435 \u043d\u0435 \u0434\u043e\u043a\u0430\u0437\u0430\u043d\u043e (\u043a\u043e\u043d\u0432\u0435\u043d\u0446\u0438\u044f r2d-1.5; \u0437\u0430\u0434\u0435\u043a\u043b\u0430\u0440\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0439 \u0438\u0441\u0445\u043e\u0434 \u043f\u0440\u0438 \u0443\u043c\u0435\u0440\u0435\u043d\u043d\u044b\u0445 \u044d\u0444\u0444\u0435\u043a\u0442\u0430\u0445 \u2014 TZ \u00a711)"
@@ -652,10 +652,150 @@
   "sd_ratio_phr_spec": "SD_docs(near_E_phr n2, norm_delta)/SD_docs(near_N_PHR n2, norm_delta) \u2014 m2'",
   "sd_ratio_rep": 2.309615,
   "sd_ratio_rep_spec": "SD_docs(near_REP n16, cos_raw)/SD_docs(near_N_perm n16, cos_raw) \u2014 m2'",
-  "sd_anchor_nullpair": 24.13725,
-  "sd_anchor_spec": "SD(N_PHR)/SD(N_perm) \u2014 \u043d\u0435\u0437\u0430\u0433\u0440\u044f\u0437\u043d\u0451\u043d\u043d\u044b\u0439 \u044f\u043a\u043e\u0440\u044c (\u043e\u0431\u0435 \u0441\u0442\u043e\u0440\u043e\u043d\u044b \u2014 \u043d\u0443\u043b\u0438, F4-r6)",
+  "sd_anchor_norm": 1.286668,
+  "sd_anchor_norm_spec": "SD_docs(near_N_PHR n2, norm_delta)/SD_docs(near_e_null n2, norm_delta) \u2014 \u043d\u0435\u0437\u0430\u0433\u0440\u044f\u0437\u043d\u0451\u043d\u043d\u044b\u0439 \u044f\u043a\u043e\u0440\u044c: \u043e\u0431\u0435 \u0441\u0442\u043e\u0440\u043e\u043d\u044b \u043d\u0443\u043b\u0438, \u043e\u0434\u043d\u0430 \u043d\u0430\u0431\u043b\u044e\u0434\u0430\u0435\u043c\u0430\u044f (r1e S2)",
+  "sd_anchor_cos": 0.415199,
+  "sd_anchor_cos_spec": "SD_docs(near_N_perm n16, cos_raw)/SD_docs(near_e_null n16, cos_raw) \u2014 \u043d\u0435\u0437\u0430\u0433\u0440\u044f\u0437\u043d\u0451\u043d\u043d\u044b\u0439 \u044f\u043a\u043e\u0440\u044c: \u043e\u0431\u0435 \u0441\u0442\u043e\u0440\u043e\u043d\u044b \u043d\u0443\u043b\u0438, \u043e\u0434\u043d\u0430 \u043d\u0430\u0431\u043b\u044e\u0434\u0430\u0435\u043c\u0430\u044f (r1e S2)",
   "warn": true,
   "confound": "F4-r6: \u043f\u0440\u0438 fires \u043e\u0442\u043d\u043e\u0448\u0435\u043d\u0438\u0435 \u0432\u043a\u043b\u044e\u0447\u0430\u0435\u0442 \u0432\u0430\u0440\u0438\u0430\u0446\u0438\u044e \u0440\u0435\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u044d\u0444\u0444\u0435\u043a\u0442\u0430 (\u0433\u0435\u0442\u0435\u0440\u043e\u0433\u0435\u043d\u043d\u043e\u0441\u0442\u044c \u043f\u043e \u0434\u043e\u043a\u0430\u043c); \u0447\u0438\u0441\u0442\u0430\u044f \u0438\u043d\u0442\u0435\u0440\u043f\u0440\u0435\u0442\u0430\u0446\u0438\u044f CALIBRATION_WARN \u2014 \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u0440\u0438 \u043d\u0443\u043b\u0435\u0432\u043e\u043c \u0432\u0435\u0440\u0434\u0438\u043a\u0442\u0435"
+ },
+ "directional_posthoc": {
+  "6": {
+   "e_phr_mean": 0.048714,
+   "e_phr_median": 0.049606,
+   "null_mean": 0.082007,
+   "null_median": 0.066947,
+   "null_p95": 0.135838,
+   "null_p95_dose14": 0.143663,
+   "e_phr_over_delta": 0.3586,
+   "rep_mean": 0.040283,
+   "rep_median": 0.033227,
+   "nperm_mean": 0.015396,
+   "nperm_median": 0.013365,
+   "nperm_p95": 0.034586,
+   "nperm_p95_dose14": 0.036741,
+   "rep_over_delta": 1.1647,
+   "n_rep_above": 6,
+   "n_nperm_above": 2
+  },
+  "12": {
+   "e_phr_mean": 0.06389,
+   "e_phr_median": 0.057757,
+   "null_mean": 0.096301,
+   "null_median": 0.093358,
+   "null_p95": 0.143622,
+   "null_p95_dose14": 0.145133,
+   "e_phr_over_delta": 0.4449,
+   "rep_mean": 0.0448,
+   "rep_median": 0.035763,
+   "nperm_mean": 0.019527,
+   "nperm_median": 0.01753,
+   "nperm_p95": 0.028755,
+   "nperm_p95_dose14": 0.032074,
+   "rep_over_delta": 1.558,
+   "n_rep_above": 9,
+   "n_nperm_above": 2
+  },
+  "18": {
+   "e_phr_mean": 0.153172,
+   "e_phr_median": 0.140764,
+   "null_mean": 0.261275,
+   "null_median": 0.245112,
+   "null_p95": 0.433574,
+   "null_p95_dose14": 0.495554,
+   "e_phr_over_delta": 0.3533,
+   "rep_mean": 0.048955,
+   "rep_median": 0.047571,
+   "nperm_mean": 0.017005,
+   "nperm_median": 0.015959,
+   "nperm_p95": 0.037021,
+   "nperm_p95_dose14": 0.031188,
+   "rep_over_delta": 1.3224,
+   "n_rep_above": 10,
+   "n_nperm_above": 1
+  },
+  "19": {
+   "e_phr_mean": 0.192747,
+   "e_phr_median": 0.198314,
+   "null_mean": 0.331817,
+   "null_median": 0.298126,
+   "null_p95": 0.458221,
+   "null_p95_dose14": 0.532086,
+   "e_phr_over_delta": 0.4206,
+   "rep_mean": 0.048157,
+   "rep_median": 0.04,
+   "nperm_mean": 0.022548,
+   "nperm_median": 0.020875,
+   "nperm_p95": 0.037595,
+   "nperm_p95_dose14": 0.042966,
+   "rep_over_delta": 1.2809,
+   "n_rep_above": 8,
+   "n_nperm_above": 1
+  },
+  "23": {
+   "e_phr_mean": 0.327881,
+   "e_phr_median": 0.272777,
+   "null_mean": 0.623715,
+   "null_median": 0.479041,
+   "null_p95": 0.997854,
+   "null_p95_dose14": 1.179545,
+   "e_phr_over_delta": 0.3286,
+   "rep_mean": 0.066414,
+   "rep_median": 0.051918,
+   "nperm_mean": 0.027921,
+   "nperm_median": 0.026613,
+   "nperm_p95": 0.050784,
+   "nperm_p95_dose14": 0.051632,
+   "rep_over_delta": 1.3078,
+   "n_rep_above": 8,
+   "n_nperm_above": 1
+  },
+  "L23_paired_diff": {
+   "REP_minus_Nperm": {
+    "point": 0.03849339285714286,
+    "ci_low": 0.020090723214285715,
+    "ci_high": 0.05694975267857143,
+    "B": 2000
+   },
+   "E_phr_minus_N_PHR": {
+    "point": -0.2958342857142857,
+    "ci_low": -0.4993661794642858,
+    "ci_high": -0.13701605178571455,
+    "B": 2000
+   },
+   "note": "\u043f\u0430\u0440\u043d\u044b\u0435 per-doc \u0440\u0430\u0437\u043d\u043e\u0441\u0442\u0438 (\u0442\u043e\u0442 \u0436\u0435 \u0434\u043e\u043a: \u044d\u0444\u0444\u0435\u043a\u0442 \u2212 \u043d\u0443\u043b\u044c, L23); CI \u2014 doc-bootstrap B_BOOT, \u0442\u043e\u0442 \u0436\u0435 \u0441\u0438\u0434, \u0447\u0442\u043e \u043f\u0435\u0440\u0432\u0438\u0447\u043d\u044b\u0439 bootstrap"
+  },
+  "L23_counts_vs_pooled_delta": {
+   "REP_n16": [
+    "chat_1",
+    "chat_2",
+    "code_2",
+    "code_3",
+    "math_0",
+    "wiki_0",
+    "wiki_1",
+    "wiki_3"
+   ],
+   "N_perm_n16": [
+    "chat_3"
+   ],
+   "N_perm_28pooled": [
+    [
+     "chat_3",
+     "n16"
+    ],
+    [
+     "code_1",
+     "n2"
+    ]
+   ],
+   "E_phr_n2": [],
+   "N_PHR_n2": [
+    "chat_0",
+    "wiki_1"
+   ]
+  },
+  "note": "post-hoc \u0434\u0438\u0430\u0433\u043d\u043e\u0441\u0442\u0438\u043a\u0430 (r1e S3), \u043d\u0435 \u0433\u0435\u0439\u0442: \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043d\u043e\u0441\u0442\u044c \u2014 \u0432 per-\u0441\u043b\u043e\u0439\u043d\u043e\u0439 \u0441\u043e\u0433\u043b\u0430\u0441\u043e\u0432\u0430\u043d\u043d\u043e\u0441\u0442\u0438 (5/5 \u0441\u043b\u043e\u0451\u0432, \u0432 \u043f\u0440\u043e\u0442\u0438\u0432\u043e\u043f\u043e\u043b\u043e\u0436\u043d\u044b\u0435 \u0441\u0442\u043e\u0440\u043e\u043d\u044b); \u043f\u0430\u0440\u043d\u044b\u0435 per-doc \u0440\u0430\u0437\u043d\u043e\u0441\u0442\u0438 \u2014 \u0441\u043c\u043e\u0442\u0440\u0435\u0442\u044c CI; confirmatory \u2014 \u043f\u0440\u0435-\u0440\u0435\u0433 \u0432 follow-up (AT8_3)"
  },
  "int_summary": {
   "2": {

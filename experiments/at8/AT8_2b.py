@@ -158,7 +158,20 @@ MACHINE_REVISION = "r1"
 # PASS, 3 косметики F1–F3): F2 — второй манифест-дамп run_main (после
 # добавления store/series-sha) без default=float → добавлен (fail-loud;
 # числовые поля не меняются — disk-only reanalysis, численная идентичность r1c).
-MACHINE_SUBREVISION = "r1d"
+# r1e (внешнее ревью результатов, раунд 3, docs/AT8_2b_results_review_r3.md,
+# REVISE; вердикт подтверждён, патч-лист 1–7): S1 — n2-δ строка дозиметрирована
+# (доки); S2 — σ-якорь переспарен на e_null той же наблюдаемой
+# (sd_anchor_norm/sd_anchor_cos; старый SD(N_PHR)/SD(N_perm) мерял единицы,
+# не шум); S3 — направленческая структура как post-hoc диагностика в claim
+# (directional_posthoc: среднее/медиана нуля рядом с p95, per-слой ratios,
+# парные per-doc разности L23 с CI; НЕ гейт, confirmatory — пре-рег AT8_3);
+# S4 — лог: предыдущая сессия сохраняется в .prev + stderr в лог (traceback
+# больше не теряется; D2-рецидив исключён); crash-причина в reanalysis-манифесте
+# (rc=1, не OOM; trackio 4636.2 s); S5 — env-fingerprint в decision +
+# assert в main (расхождение → перемер S_cross_store, 2 фд); S6 — формулировка
+# «один контраст» (доки); S7 — decision: n_fwd_gate; reanalysis-манифест:
+# margin (смок-значение + реализованная 14-доковая медиана) + env-провенанс.
+MACHINE_SUBREVISION = "r1e"
 # TZ §10.1: численный путь R2 (провенанс-пин; защита — гейт S_cross_store)
 R2_ENV_PIN = {"attn_impl": "sdpa", "py": "3.12.9", "torch": "2.14.1",
               "omp": "6", "use_cache": "False", "grad_enabled": "False"}
@@ -698,8 +711,9 @@ def compute_verdict_2b(an):
             f"REP={an['sd_ratio_rep']:.2f} (cos_raw@n16) — порог "
             "анти-консервативен (m2'); конфаунд (F4): при fires отношение "
             "включает вариацию реального эффекта — чистая интерпретация только "
-            f"при нулевом вердикте; незагрязнённый якорь (N_PHR, N_perm) = "
-            f"{an['sd_anchor_nullpair']:.2f}")
+            f"при нулевом вердикте; незагрязнённые якоря r1e S2 (обе стороны "
+            f"нули, одна наблюдаемая): norm_delta={an['sd_anchor_norm']:.2f}, "
+            f"cos_raw={an['sd_anchor_cos']:.2f}")
     # LOW_MARGIN (M2-r5: решение ДО main)
     if an["margin_decision"] == "LOW_MARGIN":
         tags["LOW_MARGIN"] = (
@@ -983,7 +997,13 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
     q_near = [r[9] for r in rows]
     sd_ratio_phr = _sd(e_near) / _sd(p_near)
     sd_ratio_rep = _sd(r_near) / _sd(q_near)
-    sd_anchor_nullpair = _sd(p_near) / _sd(q_near)
+    # r1e S2: незагрязнённые якоря — обе стороны нули на ОДНОЙ наблюдаемой
+    # (старый SD(N_PHR)/SD(N_perm) спаривал разные наблюдаемые — мерял
+    # единицы (~20), не шум; e_null = fillerA − fillerB — тот же класс нулей)
+    en2 = [_near(store2b[dn]["n2"]["e_null"][PHR_OBS][L23]) for dn in docs]
+    en16 = [_near(store2b[dn]["n16"]["e_null"][REP_OBS][L23]) for dn in docs]
+    sd_anchor_norm = _sd(p_near) / _sd(en2)
+    sd_anchor_cos = _sd(q_near) / _sd(en16)
     calib_warn = (np.isfinite(sd_ratio_phr) and sd_ratio_phr > 1.5
                   or np.isfinite(sd_ratio_rep) and sd_ratio_rep > 1.5)
 
@@ -994,6 +1014,60 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
         for L in LAYERS:
             near_layer[name][str(L)] = float(np.mean(
                 [_near(store2b[dn][f"n{n}"][name][obs][str(L)]) for dn in docs]))
+
+    # r1e S3: направленческая структура (post-hoc диагностика, НЕ гейт;
+    # confirmatory — пре-рег в follow-up AT8_3): среднее/медиана нуля рядом
+    # с p95, per-слой ratio effect/δ, парные per-doc разности L23 с CI
+    dirn = {}
+    for L in LAYERS:
+        Ls_ = str(L)
+        ep = [_near(store2b[dn]["n2"]["E_phr"][PHR_OBS][Ls_]) for dn in docs]
+        npl = [_near(store2b[dn]["n2"]["N_PHR"][PHR_OBS][Ls_]) for dn in docs]
+        rp = [_near(store2b[dn]["n16"]["REP"][REP_OBS][Ls_]) for dn in docs]
+        ql = [_near(store2b[dn]["n16"]["N_perm"][REP_OBS][Ls_]) for dn in docs]
+        dPl = dmin_PHR_layer[Ls_]   # δ из claim (28-пул, как в пер-слойной таблице)
+        dRl = dmin_REP_layer[Ls_]
+        dirn[Ls_] = dict(
+            e_phr_mean=round(float(np.mean(ep)), 6),
+            e_phr_median=round(float(np.median(ep)), 6),
+            null_mean=round(float(np.mean(npl)), 6),
+            null_median=round(float(np.median(npl)), 6),
+            null_p95=round(dPl, 6),
+            null_p95_dose14=round(float(np.percentile(npl, 95)), 6),
+            e_phr_over_delta=round(float(np.mean(ep)) / dPl, 4) if dPl > 0 else None,
+            rep_mean=round(float(np.mean(rp)), 6),
+            rep_median=round(float(np.median(rp)), 6),
+            nperm_mean=round(float(np.mean(ql)), 6),
+            nperm_median=round(float(np.median(ql)), 6),
+            nperm_p95=round(dRl, 6),
+            nperm_p95_dose14=round(float(np.percentile(ql, 95)), 6),
+            rep_over_delta=round(float(np.mean(rp)) / dRl, 4) if dRl > 0 else None,
+            n_rep_above=int(np.sum([1 for x in rp if x > dRl])),
+            n_nperm_above=int(np.sum([1 for x in ql if x > dRl])),
+        )
+    ep23 = [_near(store2b[dn]["n2"]["E_phr"][PHR_OBS][L23]) for dn in docs]
+    np23 = [_near(store2b[dn]["n2"]["N_PHR"][PHR_OBS][L23]) for dn in docs]
+    rp23 = [_near(store2b[dn]["n16"]["REP"][REP_OBS][L23]) for dn in docs]
+    qr23 = [_near(store2b[dn]["n16"]["N_perm"][REP_OBS][L23]) for dn in docs]
+    pairs = _boot_multi(np.array([[a - b, c - d]
+                                  for a, b, c, d in zip(rp23, qr23, ep23, np23)]))
+    dirn["L23_paired_diff"] = dict(
+        REP_minus_Nperm=pairs[0], E_phr_minus_N_PHR=pairs[1],
+        note=("парные per-doc разности (тот же док: эффект − нуль, L23); CI — "
+              "doc-bootstrap B_BOOT, тот же сид, что первичный bootstrap"))
+    dirn["L23_counts_vs_pooled_delta"] = dict(
+        REP_n16=[dn for dn, x in zip(docs, rp23) if x > dmin_REP],
+        N_perm_n16=[dn for dn, x in zip(docs, qr23) if x > dmin_REP],
+        N_perm_28pooled=[(dn, f"n{n}") for dn in docs for n in doses
+                         if _near(store2b[dn][f"n{n}"]["N_perm"][REP_OBS][L23])
+                         > dmin_REP],
+        E_phr_n2=[dn for dn, x in zip(docs, ep23) if x > dmin_PHR],
+        N_PHR_n2=[dn for dn, x in zip(docs, np23) if x > dmin_PHR],
+    )
+    dirn["note"] = ("post-hoc диагностика (r1e S3), не гейт: направленность — "
+                    "в per-слойной согласованности (5/5 слоёв, в противоположные "
+                    "стороны); парные per-doc разности — смотреть CI; "
+                    "confirmatory — пре-рег в follow-up (AT8_3)")
 
     # G_inside_legacy (TZ §10.7, диагностика): n=16, L1/L2 < fillerA/fillerB
     legacy_pass = 0
@@ -1066,8 +1140,9 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
         boot=boot, inside=inside, dose_tag=dose_tag,
         i_loop2=i2, i_loop1=i1, ratio=ratio,
         sd_ratio_phr=sd_ratio_phr, sd_ratio_rep=sd_ratio_rep,
-        sd_anchor_nullpair=sd_anchor_nullpair, calib_warn=bool(calib_warn),
-        near_layer=near_layer, inside_legacy_pass=legacy_pass,
+        sd_anchor_norm=sd_anchor_norm, sd_anchor_cos=sd_anchor_cos,
+        calib_warn=bool(calib_warn),
+        near_layer=near_layer, directional_posthoc=dirn, inside_legacy_pass=legacy_pass,
         seam2=seam2, summary=summary, legacy=legacy,
         margin_decision=margin_decision, margin_smoke=margin_smoke,
         store_config=cfg, fallback=fallback,
@@ -1216,14 +1291,22 @@ def _write_artifacts_2b(an, manifest, mode):
             sd_ratio_rep=round(an["sd_ratio_rep"], 6),
             sd_ratio_rep_spec="SD_docs(near_REP n16, cos_raw)/"
                               "SD_docs(near_N_perm n16, cos_raw) — m2'",
-            sd_anchor_nullpair=round(an["sd_anchor_nullpair"], 6),
-            sd_anchor_spec="SD(N_PHR)/SD(N_perm) — незагрязнённый якорь "
-                           "(обе стороны — нули, F4-r6)",
+            sd_anchor_norm=round(an["sd_anchor_norm"], 6),
+            sd_anchor_norm_spec=("SD_docs(near_N_PHR n2, norm_delta)/"
+                                 "SD_docs(near_e_null n2, norm_delta) — "
+                                 "незагрязнённый якорь: обе стороны нули, "
+                                 "одна наблюдаемая (r1e S2)"),
+            sd_anchor_cos=round(an["sd_anchor_cos"], 6),
+            sd_anchor_cos_spec=("SD_docs(near_N_perm n16, cos_raw)/"
+                                "SD_docs(near_e_null n16, cos_raw) — "
+                                "незагрязнённый якорь: обе стороны нули, "
+                                "одна наблюдаемая (r1e S2)"),
             warn=an["calib_warn"],
             confound=("F4-r6: при fires отношение включает вариацию реального "
                       "эффекта (гетерогенность по докам); чистая "
                       "интерпретация CALIBRATION_WARN — только при нулевом "
                       "вердикте")),
+        directional_posthoc=an["directional_posthoc"],
         int_summary=an["summary"]["INT"],
         seam2={k: round(x, 6) for k, x in an["seam2"].items()},
         shuffle_table=an.get("shuffle_table", {}),
@@ -1295,6 +1378,10 @@ def run_main(mode="full"):
     t0 = time.time()
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(os.path.dirname(RUNLOG), exist_ok=True)
+    # r1e S4: лог предыдущей сессии сохраняется в .prev (D2: релаунч
+    # перетирает лог — traceback краша теряется); stderr тоже в лог
+    if os.path.exists(RUNLOG):
+        shutil.copy2(RUNLOG, RUNLOG + ".prev")
     _logf = open(RUNLOG, "w")
 
     class _Tee:
@@ -1303,10 +1390,11 @@ def run_main(mode="full"):
         def flush(self): self.a.flush(); self.b.flush()
 
     sys.stdout = _Tee(sys.__stdout__, _logf)
+    sys.stderr = _Tee(sys.__stderr__, _logf)   # r1e S4: traceback краша в лог
     logline(f"AT8_2b start {datetime.now(timezone.utc).isoformat()} "
              f"py={sys.version.split()[0]} torch={torch.__version__} "
              f"(CPU, 2x2 factor design, run={RUN_REVISION}, "
-             f"machine={MACHINE_REVISION}, mode={mode})")
+             f"machine={MACHINE_REVISION}/{MACHINE_SUBREVISION}, mode={mode})")
     tr, tr_done = init_trackio(t0, os.path.abspath(__file__), mode)
 
     # гейты DO модели (TZ §10.1, §8, §15)
@@ -1340,6 +1428,15 @@ def run_main(mode="full"):
     m = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32).eval()
     attn_impl = getattr(m.config, "_attn_implementation", "unknown")
     logline(f"C8: attn_impl={attn_impl} (fla заглушен None — CPU-fallback)")
+
+    def env_fp(a):
+        """r1e S5: env-fingerprint для assert смок↔main (наследование
+        S_cross_store валидно только в том же окружении)."""
+        return dict(py=sys.version.split()[0], torch=torch.__version__,
+                    transformers=transformers.__version__, attn_impl=a,
+                    dtype="float32",
+                    OMP=os.environ.get("OMP_NUM_THREADS", "?"),
+                    use_cache="False", grad_enabled="False")
     tstage(tr, t0, "model_loaded")
 
     # S_cross_store (TZ §10.2): исполняется СМОУКОМ (+2 фд); main наследует
@@ -1361,6 +1458,26 @@ def run_main(mode="full"):
         xok = not fallback
         logline(f"S_cross_store: решение из смока: "
                 f"{'PASS' if xok else 'FAIL → fallback'}, report={xreport}")
+        # r1e S5: env-assert смок↔main; при расхождении — перемер
+        # S_cross_store (2 фд)
+        prev_env = decision_pre.get("env_fp")
+        if prev_env is None:
+            logline("env-assert (r1e S5): неработоспособен — decision пред-r1e "
+                    "(нет env_fp); решение смока наследуется без перемера")
+        else:
+            cur_env = env_fp(attn_impl)
+            mismatch = {k: (prev_env.get(k), cur_env.get(k))
+                        for k in cur_env if prev_env.get(k) != cur_env.get(k)}
+            if mismatch:
+                logline(f"env-mismatch vs smoke: {mismatch} — перемер "
+                        "S_cross_store (2 фд, r1e S5)")
+                xok, xreport = cross_store_gate(m, docs_all[0], r2store, torch)
+                fallback = not xok
+                logline(f"S_cross_store перемер: "
+                        f"{'PASS' if xok else 'FAIL → fallback'}")
+            else:
+                logline("env-assert (r1e S5): PASS — окружение смок↔main "
+                        "идентично")
     tstage(tr, t0, "cross_store")
 
     # store + resume (config-fingerprint)
@@ -1557,6 +1674,10 @@ def run_main(mode="full"):
                               note="проверено fail-loud до смока (TZ §8)"),
             espec1_near_n16=ESPEC1_NEAR_N16,
             n_fwd=n_fwd, mode="smoke",
+            # r1e S5/S7: env-fingerprint (main ассертит до наследования
+            # S_cross_store) + явные поля маржи и семантики n_fwd
+            env_fp=env_fp(attn_impl),
+            n_fwd_gate=0,
         )
         json.dump(decision, open(DECISION, "w"), indent=1, default=float)
         logline(f"  decision written: {DECISION} (fallback={fallback}, "
@@ -1707,6 +1828,20 @@ def reanalysis_main():
                                 "перепускался, вердикт пересчитан disk-only "
                                 "реанализом того же стора (правило решения "
                                 "не менялось)")
+        full_run["crash_cause"] = (  # r1e S4: причина краша явно (trackio-
+            # fact, не вывод)
+            "rc=1 — Python-исключение, НЕ OOM (OOM дал бы rc=137); "
+            "трейсбек утрачен (D2: лог перетёрт resume-релаунчем; с r1e "
+            "предыдущий лог — в .prev, stderr — в лог); trackio: "
+            "status=crash, 2026-11-20T15:35:36→16:52:54, duration 4636.2 s")
+    # r1e S7/S5: margin и env-провенанс в reanalysis-манифесте (full-run
+    # манифест утрачен релаунчем — D2; decision/лог — источники-факты)
+    run_env_from_log = None
+    if log_text:
+        mp = re.search(r"py=(\S+) torch=(\S+)", log_text.splitlines()[0])
+        if mp:
+            run_env_from_log = dict(py=mp.group(1), torch=mp.group(2),
+                                    source="первая строка лога (resume-прогон)")
     manifest = dict(
         generated_by="AT8_2b.py --reanalysis", run_revision=RUN_REVISION,
         machine=MACHINE_REVISION, machine_subrevision=MACHINE_SUBREVISION,
@@ -1716,6 +1851,23 @@ def reanalysis_main():
         mode="reanalysis", claim_sha256=None,
         full_run=full_run,
         r2_store_sha256=sha256_file(R2_STORE),
+        margin=dict(
+            decision=decision.get("margin_decision"),
+            margin_smoke_n2=decision.get("margin_smoke_n2"),
+            main_median_n2=an["inside"]["2"]["med_min"],
+            n_fwd_gate=decision.get("n_fwd_gate", decision.get("n_fwd")),
+            mode=decision.get("mode"),
+            note=("r1e S7/patch-7: манифест машинно несёт и смок-значение, "
+                  "и реализованную 14-доковую медиану (full-run манифест "
+                  "утрачен релаунчем — D2)")),
+        env_fp_run=dict(
+            decision_env_fp=decision.get("env_fp"),
+            run_env_from_log=run_env_from_log,
+            note=("r1e S5: S_cross_store измерен смоком (2026-11-20T15:30:03, "
+                  "PASS, bit-identity max_rel=0); env-assert неработоспособен "
+                  "на r1 (смок пред-r1e — в decision нет env_fp); идентичность "
+                  "смок↔main: одна сессия + тот же .venv + тот же script_sha "
+                  "969ab797 (trackio) — перемер не выполнялся")),
         wall_s=round(time.time() - t0, 1))
     s_stim, s_shuf = _shuffle_gate_facts(an.get("shuffle_table", {}))  # r1c, N10
     an["gates_report"] = dict(

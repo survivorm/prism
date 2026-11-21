@@ -791,6 +791,29 @@
     + disk-only reanalysis (diff claim r1c→r1d — только machine_subversion,
     все числа идентичны, вердикт тот же NO_2B_SPECIFIC_EFFECT; r1c-claim
     сохранён `results/AT8/AT8_2b.r1c.json`; синтетика 10/10).
+  - DONE — **внешнее ревью результатов, раунд 3**
+    (`docs/AT8_2b_results_review_r3.md`, архитектор, 2026-11-21, sha
+    dc3b2748…; **VERDICT: REVISE** — вердикт подтверждён, dose-matched
+    порог его усиливает; патч-лист 1–7): S1 — n2-δ строка дозиметрирована
+    (dose-matched отставание 2.7%; n2-δ — не альтернативная калибровка);
+    S2 — σ-якорь переспарен на e_null той же наблюдаемой (измерено:
+    1.29 norm_delta / 0.42 cos_raw — не ≈2.3 → excess-вариативность REP —
+    не σ-несопадение); S3 — направленческая структура в claim
+    `directional_posthoc` (post-hoc, не гейт: per-слой mean/median нуля +
+    ratios 0.33–0.44 / 1.1–1.6; парные per-doc разности L23 значимы —
+    обе CI исключают 0); S4 — лог: `.prev`-копия + stderr в лог
+    (D2-рецидив исключён); crash-причина — rc=1, не OOM (trackio 4636.2 s);
+    S5 — env-fingerprint в decision + assert в main (расхождение → перемер
+    S_cross_store 2 фд; r1: смок↔main — одна сессия, тот же script_sha
+    969ab797); S6 — «один контент-контраст», не «две независимые фразы»;
+    S7 — decision `n_fwd_gate`, reanalysis-манифест: margin + env-провенанс
+    машинно. Реализация: **машина r1e** (TZ v1.7; disk-only reanalysis —
+    отличия claim r1d→r1e: machine_subversion + S2-якоря +
+    directional_posthoc, все остальные числа идентичны, вердикт тот же
+    NO_2B_SPECIFIC_EFFECT, claim 0608de98; r1d-claim сохранён
+    `results/AT8/AT8_2b.r1d.json`; синтетика 10/10). Ответ —
+    `docs/AT8_2b_results_review_r3_answers.md` (возражение: MDE ≈ 1.65 из
+    §4 ревью не воспроизводится — 1.054; остальное принято).
   - [ ] (8_3-луп) закрыть патч-пункты 1–5 review r3 → потом объединённый
     пре-рег 2b+8_3 (архитектор расписывает).
 - Границы: R2-store read-only (sha пин); R2-вердикт/числа не трогать; пул не
