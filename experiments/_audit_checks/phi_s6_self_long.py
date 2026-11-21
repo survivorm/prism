@@ -64,15 +64,31 @@ def measure(name, path, dev):
             except Exception as e:
                 out["gen"].setdefault(sname, {})[tag] = {"error": f"{type(e).__name__}: {e}"}
     if name in LONG_MODELS:
-        long_text = TEXTS["prose_river"] + " " + TEXTS["tech_para"] + " " + TEXTS["list_steps"] + " " + \
-                    TEXTS["code_loop"]
-        for n in LENGTHS:
-            try:
-                ids = tokens_of(tok, long_text, n)
-                out["length"][str(n)] = {"phi": phi_of(ids)["phi"], "rho1": phi_of(ids)["rho1"],
-                                         "n_tokens": int(len(ids))}
-            except Exception as e:
-                out["length"][str(n)] = {"error": f"{type(e).__name__}: {e}"}
+        # Длинное окно на РЕАЛЬНОМ длинном документе (v1 склеил 4 встроенных текста = 757 токенов
+        # gpt2 -> "1024/2048" были короче 1024, под-тест невалиден). Теперь: один конкатенированный
+        # корпус, окна = срезы одного потока (тот же документ, разная длина).
+        try:
+            npos = int(getattr(model.config, "n_positions",
+                               getattr(model.config, "max_position_embeddings", 10 ** 9)))
+            cdocs, csrc = corpus_docs(40)
+            long_text = " ".join(t for _, t in cdocs)
+            # окно не длиннее n_positions (gpt2: 1024 — иначе gather OOB в позиционных эмбеддингах, как S2 offset1000)
+            long_ids = tokens_of(tok, long_text, min(2048, npos))
+            out["length_doc"] = {"source": csrc, "n_chars": int(len(long_text)), "n_tokens": int(len(long_ids)),
+                                 "n_positions": npos}
+            for n in LENGTHS:
+                eff = min(n, len(long_ids))
+                if eff < 320:
+                    out["length"][str(n)] = {"skipped": f"документ короче {n} (n_positions={npos})"}
+                    continue
+                sub = long_ids[:eff]
+                try:
+                    res = phi_of(sub)
+                    out["length"][str(n)] = {"phi": res["phi"], "rho1": res["rho1"], "n_tokens": int(len(sub))}
+                except Exception as e:
+                    out["length"][str(n)] = {"error": f"{type(e).__name__}: {e}"}
+        except Exception as e:
+            out["length_error"] = f"{type(e).__name__}: {e}"
     out["gen_phi"] = med([v["phi"]["phi"] for d in out["gen"].values() for v in d.values()
                           if v.get("phi", {}).get("phi") is not None])
     out["gen_shuf"] = med([v["phi"].get("phi_shuf") for d in out["gen"].values() for v in d.values()
