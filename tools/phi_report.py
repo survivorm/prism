@@ -13,13 +13,14 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(ROOT, "results", "kaggle_out")
-STAGES = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"]
+STAGES = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10"]
 TITLES = {
     "s1": "S1 масштаб/dtype/семейство", "s2": "S2 окно внимания и позиция",
     "s3": "S3 субслой/локальность/главные компоненты", "s4": "S4 структура текста и периоды",
     "s5": "S5 корпус 96 доков (док-уровень)", "s6": "S6 свой текст и длина окна",
     "s7": "S7 колено кривой span (мелкая сетка 1..24)",
     "s8": "S8 длина окна: эффект или артефакт оценщика", "s9": "S9 немонотонность PC-абляции",
+    "s10": "S10 конус несёт вязкость?",
 }
 
 
@@ -215,8 +216,22 @@ def sec_s9(d, L):
     L.append("")
 
 
+def sec_s10(d, L):
+    L.append("## S10 — конус (среднее направление) несёт вязкость?\n")
+    L.append("phi_base = φ(H). phi_decone = φ после вычитания ТОЛЬКО среднего направления (конуса). phi_de32 = φ после снятия топ-32 PC (контроль S3). align=cos(m,v1), cone=средний cos(H_t,m), var_pc1=доля дисперсии в топ-PC.\n")
+    L.append("| модель | phi_base | phi_decone | phi_de32 | align | cone | var_pc1 | Δ(базе-деконус) |")
+    L.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    for name, r in (d.get("models") or {}).items():
+        m = r.get("med") or {}
+        pb, pd, p32 = m.get("phi_base"), m.get("phi_decone"), m.get("phi_de32")
+        drop = (pb - pd) if (pb is not None and pd is not None) else None
+        L.append(f"| {name} | {fnum(pb,5)} | {fnum(pd,5)} | {fnum(p32,5)} | {fnum(m.get('alignment'),4)} "
+                 f"| {fnum(m.get('cone'),4)} | {fnum(m.get('var_top_pc'),4)} | {fnum(drop,5)} |")
+    L.append("\nЕсли phi_decone >> падает к полу (~0.02-0.05) -> конус несёт вязкость; если phi_decone ~ phi_base -> вязкость в остатке (не в конусе).\n")
+
+
 SEC = {"s1": sec_s1, "s2": sec_s2, "s3": sec_s3, "s4": sec_s4, "s5": sec_s5, "s6": sec_s6,
-       "s7": sec_s7, "s8": sec_s8, "s9": sec_s9}
+       "s7": sec_s7, "s8": sec_s8, "s9": sec_s9, "s10": sec_s10}
 
 
 def main():
