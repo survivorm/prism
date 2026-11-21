@@ -13,12 +13,13 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(ROOT, "results", "kaggle_out")
-STAGES = ["s1", "s2", "s3", "s4", "s5", "s6", "s7"]
+STAGES = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"]
 TITLES = {
     "s1": "S1 масштаб/dtype/семейство", "s2": "S2 окно внимания и позиция",
     "s3": "S3 субслой/локальность/главные компоненты", "s4": "S4 структура текста и периоды",
     "s5": "S5 корпус 96 доков (док-уровень)", "s6": "S6 свой текст и длина окна",
     "s7": "S7 колено кривой span (мелкая сетка 1..24)",
+    "s8": "S8 длина окна: эффект или артефакт оценщика", "s9": "S9 немонотонность PC-абляции",
 }
 
 
@@ -185,7 +186,37 @@ def sec_s7(d, L):
     L.append("")
 
 
-SEC = {"s1": sec_s1, "s2": sec_s2, "s3": sec_s3, "s4": sec_s4, "s5": sec_s5, "s6": sec_s6, "s7": sec_s7}
+def sec_s8(d, L):
+    L.append("## S8 — длина окна: эффект или артефакт оценщика (1 forward, gutenberg)\n")
+    L.append("PREFIX = φ на префиксе длины n (тот же тест, что S6). WINDOWS = φ на неперекрывающихся 320-окнах. FULL = φ на всём.\n")
+    L.append("| модель | 128 | 256 | 512 | 1024 | 2048 | full | окна 320 (позиции) |")
+    L.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    for name, r in (d.get("models") or {}).items():
+        pref = r.get("prefixes") or {}
+        full = (r.get("full") or {}).get("phi")
+        wins = r.get("windows") or {}
+        win_str = ", ".join(f"{k}:{v['phi']:.3f}" for k, v in wins.items() if v.get("phi") is not None) or "--"
+        L.append(f"| {name} | " + " | ".join(fnum((pref.get(str(n)) or {}).get("phi")) for n in (128, 256, 512, 1024, 2048))
+                 + f" | {fnum(full,5)} | {win_str} |")
+    L.append("")
+
+
+def sec_s9(d, L):
+    L.append("## S9 — немонотонность PC-абляции: тип позиций или размер (mid-слой)\n")
+    L.append("Колонки: φ при снятии топ-k главных компонент. **рост** = φ выше при k=3, чем при k=0/1 (немонотонность).\n")
+    L.append("| модель | k0 | k1 | k3 | k8 | k32 | рост k1->k3 |")
+    L.append("| --- | --- | --- | --- | --- | --- | --- |")
+    for name, r in (d.get("models") or {}).items():
+        pc = r.get("pc") or {}
+        ks = ["0", "1", "3", "8", "32"]
+        vals = [pc.get(k) for k in ks]
+        growth = "да" if (vals[1] is not None and vals[2] is not None and vals[2] > vals[1] + 0.01) else "нет"
+        L.append(f"| {name} | " + " | ".join(fnum(v) for v in vals) + f" | {growth} |")
+    L.append("")
+
+
+SEC = {"s1": sec_s1, "s2": sec_s2, "s3": sec_s3, "s4": sec_s4, "s5": sec_s5, "s6": sec_s6,
+       "s7": sec_s7, "s8": sec_s8, "s9": sec_s9}
 
 
 def main():
