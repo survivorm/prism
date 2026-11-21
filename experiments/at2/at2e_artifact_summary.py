@@ -218,9 +218,9 @@ def run_summary(d):
         elif c["verdict"] == "POSITION_GENERIC" and tp_early:
             mono["pg_upper_bound_gap"].append(f"c{c['cell_id']}")
     mono["property"] = ("t'-фикс монотонен (больше поиска ⇒ gap падает ⇒ "
-                        "pass легче): текущие FOUND/SHO робастны, PG с "
-                        "gain=1.0 имеют gap-верхнюю границу — r3 = нижняя "
-                        "граница кандидатного множества по t'-оси")
+                        "pass легче): r4/r5 — все t'-подъёмы полные (нет PG, нет "
+                        "early-stop) — текущие FOUND/SHO робастны тривиально; "
+                        "tprime_gain_margin — N/A (все gap ≤ GAP_MARGIN, см. флаг)")
     # r9 N1: recovery-цели = клетки с linear-fail (κ или L1/L2) на mode
     # normal; below_floor/denom-провалы (c3/c11) в recovery не входят (р7).
     # M2: внеоконный κ больше не блокирует — c12 перестаёт быть целью.
@@ -292,6 +292,9 @@ def run_summary(d):
     tpm = (min_full / max_needed
            if (min_full is not None and max_needed)
            else None)
+    # r5 (TZ r6.1 (г)-2): max_needed ≤ 1 — все клетки уже t'-pass (gap ≤ GAP_MARGIN);
+    # маржа как ПРАВИЛЬЩИК «флипнут ли» — вакуумна; значение — провенанс
+    tpm_na = bool(max_needed is not None and max_needed <= 1.0)
     return {"per_cell": {f"c{c['cell_id']}": f"{c['doc']} L{c['L']} t{c['t']}={c['verdict']}"
                          for c in cells_p},  # r10 R2: primary-only (r4: ключи-дублики)
             "n_recovery_cells": n_recovery,
@@ -328,11 +331,15 @@ def run_summary(d):
                 "rule": "M2: k ∈ {1,2,4,8} unresolved -> NOT_TESTABLE; "
                         "вне окон -> report-only",
                 "changes": ks_changes,
-                "unchanged_n": len(cells) - len(ks_changes),
+                # r5 (TZ r6.1 (г)-1): баг r4 — len(cells) (18, с recovery) вместо
+                # len(cells_p) (16) давал unchanged_n=17 при counts=16
+                "unchanged_n": len(cells_p) - len(ks_changes),
                 "counts_under_M2": ks_counts,
             },
             # ---- р9 п.5: tprime_gain_margin (2.997 из r7 §2.2 как поле) ----
             "tprime_gain_margin": tpm,
+            # r5 (TZ r6.1 (г)-2): N/A-флаг — все клетки уже t'-pass, предиктора нет
+            "tprime_gain_margin_na": tpm_na,
             "tprime_gain_margin_components": {
                 "min_full_gain_tprime": min_full,
                 # r10 нитка 3: экстраполяция wiki видима машинно, не только
@@ -348,11 +355,18 @@ def run_summary(d):
                     {d_ for d_, _, v in needed if v == max_needed}),
             },
             # ---- r4: правило kappa-гейта + R1-гард (машинная видимость, TZ r6 3.5) ----
-            "kappa_rule": ("r4: решательный s_k > 0.5 И s_k > 3*S_floor,k*floor/max(q_k,floor); "
-                           "блокирует только k ∈ {1,2,4,8} (M2); шумовой — report-only; "
-                           "S_floor,k == 0 → 2*q_quant_k/floor (R1-гард)"
-                           if any("s_floor" in c["verify"] for c in cells_p)
-                           else "r3: флаг s_k > 0.5 (все k) → NOT_TESTABLE"),
+            "kappa_rule": ("r5: решательный s_k > 0.5 И s_k > 3*A_k*floor/max(q_k,floor) "
+                           "И s_k > 3*S_floor,k*floor/max(q_k,floor) (двойной порог: "
+                           "аналитика 18 направлений + эмпирика; расхождение в окне "
+                           "{1,2,4,8} → blocked; S_floor,k == 0 → A_k (R1-гард))"
+                           if any("s_floor" in c["verify"] and
+                                  "analytic_per_k" in (c["verify"].get("s_floor") or {})
+                                  for c in cells_p)
+                           else ("r4: решательный s_k > 0.5 И s_k > 3*S_floor,k*floor/max(q_k,floor); "
+                                 "блокирует только k ∈ {1,2,4,8} (M2); шумовой — report-only; "
+                                 "S_floor,k == 0 → 2*q_quant_k/floor (R1-гард)"
+                                 if any("s_floor" in c["verify"] for c in cells_p)
+                                 else "r3: флаг s_k > 0.5 (все k) → NOT_TESTABLE")),
             "n_sfloor_degenerate_cells": sum(
                 1 for c in cells_p
                 if (c["verify"].get("s_floor") or {}).get("degenerate_k"))}
@@ -405,13 +419,22 @@ def linear_gate_decomp(d):
                     "ok": not (set(dec_k) | set(nois_k)),
                 }
             else:
+                # r5 (TZ r6.1): аналитика — если в артефакте (r4-артефакт — нет поля)
+                ana = sf.get("analytic_per_k")
                 sub["kappa"] = {
                     "decisive_k": dec_k,
                     "noise_unresolved_k": nois_k,
+                    "analytic_disagree_k": sorted(
+                        int(k) for k in (v.get("kappa_analytic_disagree_k") or [])),
                     "blocked_in_window": v.get("kappa_blocked"),
                     "s_floor_per_k": [round(float(x), 6) for x in sf["per_k"]],
+                    # r5: аналитическая граница (все k) — второй порог (TZ r6.1 (б))
+                    **({"s_floor_analytic_per_k": [round(float(x), 6) for x in ana]}
+                       if ana else {}),
                     "s_floor_degenerate_k": sf.get("degenerate_k") or [],
-                    "rule": "r6: решательный + k-окно M2 + S_floor",
+                    "rule": ("r6.1: двойной порог (аналитика+эмпирика), расхождение в "
+                             "окне → blocked" if ana else
+                             "r6: решательный + k-окно M2 + S_floor"),
                     "ok": not v.get("kappa_blocked"),
                 }
         else:
@@ -419,6 +442,9 @@ def linear_gate_decomp(d):
         sub["denom_gate_vstar"] = v["denom_gate_vstar"]
         sub["denom_gate_cell"] = v["denom_gate_cell"]
         sub["companion_ok"] = v.get("companion_ok", False)
+        # r5 (TZ r6.1 (г)): причины провала разведены (L2 < 1 — шум, не нелинейность)
+        if lin.get("fail_cause") is not None:
+            sub["fail_cause"] = lin["fail_cause"]
         # r4: rec_min (мёртвая клетка) — без fallback-поля
         sub["fallback_grid_triggered"] = v.get("fallback_grid_triggered", False)
         # N2(a): явные скобки; сработавший fallback ВИДИМ в failed (он и есть
@@ -480,6 +506,14 @@ def ascent_table(d):
         if conv:
             rel_gn_stop = (a["v0_recheck"].get("rel_gn") if it == 1
                            else a["traj"][it - 2].get("rel_gn"))
+        # r5 (TZ r6.1 (в)): rel_gn_last — для ВСЕХ клеток (power-limit-диагностика;
+        # r4: только при converged ⇒ null у всех 16 power_limit). Последний ИЗМЕРЕННЫЙ
+        # rel_gn: при power-limit запись v_n градиента не получает (нет итерации n+1)
+        # — последний измеренный ‖g(v_{n-1})‖ в traj[-2]; при rel-stop/early-stop —
+        # в последней записи. Ищем последнюю запись с полем rel_gn.
+        rel_gn_last = next((r.get("rel_gn") for r in reversed(a["traj"])
+                            if "rel_gn" in r),
+                          (a.get("v0_recheck") or {}).get("rel_gn"))
         s1d = c.get("stage1d")
         if s1d is None:
             row_tp = {"present": False, "gap_1d": None, "near_threshold": None}
@@ -531,6 +565,7 @@ def ascent_table(d):
             "verdict": c["verdict"],
             "t_ascent": {"converged": conv, "stop": a.get("ascent_stop"),
                          "stop_iter": it, "gnorm": g, "rel_gn": rel_gn_stop,
+                         "rel_gn_last": rel_gn_last,  # r5: все клетки
                          "gnorm_at": g_at,
                          "a_hi": c["a_hi"], "a_hi2": a2,
                          "gnorm_over_a2": g / a2,
