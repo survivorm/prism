@@ -993,3 +993,25 @@
   создаются в рантайме (mkdir), в git не лежат. Остальные 68 замороженных
   G2-записей не трогать (тот же класс, корректно зафиксированы; параллельная
   сессия активно в этих зонах).
+
+## Чистка временных доков (23.11, «почисть временные доки»)
+
+- **DONE:** инвентаризация docs/ + docs/dynamic/ + orch/ по mtime + git-статусу
+  (сегодня 23.11 ~21:00; cutoff 24ч = 22.11 20:55). Правила: (1) все «временные»
+  (ревью/ответки/промты/раунд-сводки/аудиты) старше 24ч — удаляем; (2) на серию
+  не больше 1 ревью + 1 промта — держим самый поздний раунд; (3) свежее
+  (<24ч) не трогаем; (4) models/corr/ — тред параллельной сессии, не трогаем.
+  Удаление 204 файлов (root 72 + dynamic 132). Перед удалением — snapshot-коммит:
+  ~40 untracked + 5 dirty tracked из списка удаления (иначе потеряем — их нет
+  в git-истории). Держим на серию: AT0_2b r3_answers+r3_prompt, AT0_3
+  DELTA_r4fix+prompt, AT0_4 r6_answers, AT0_6 TZ_r4+prompt_r4, AT0_7 TZ_r3+
+  prompt_r3, AT0_8 r1+prereg_r2_prompt+scope, AT2 answers, AT2b r3_answers+
+  results_prompt, AT2c r9_answers, AT3 answers_r1+prereg_prompt+scope,
+  AT8_1 r3_answer+v3_1_prompt, AT8_2 R2_r1_answers+results_r2_prompt,
+  AT8_3 proposal_answers, S10 S10_REVIEW+prompt, gates r2+prompt_r2,
+  sycl_ops delta_v53+prompt, sycl_ws SYCL_DOC_REVIEW+prompt, trackio r4+prompt,
+  rerun SCRIPT_TRIAGE+prompt_v2, batch2+prompt, W8 prompt. НЕТРОНУТО:
+  models/corr/ (тред E-39+), addentum/, свежее <24ч (AT2e_r62×4, TZ_R2B+3
+  промта, AT2d_review, AT8_2b r1+r4+answers), TZs/preregs/results/контент,
+  dirty-файлы параллельной сессии (MARKERS, AT2e_prereg, AT0_2b_prereg,
+  AT3_review_answers_r1 — держим).
