@@ -814,6 +814,32 @@
     `results/AT8/AT8_2b.r1d.json`; синтетика 10/10). Ответ —
     `docs/AT8_2b_results_review_r3_answers.md` (возражение: MDE ≈ 1.65 из
     §4 ревью не воспроизводится — 1.054; остальное принято).
+  - DONE — **внешнее ревью результатов, раунд 4**
+    (`docs/AT8_2b_results_review_r4.md`, 2026-11-21, **VERDICT: REVISE**,
+    вердикт подтверждён и усилен; 0 блокеров). **Мажорное §2 опровергнуто
+    измерением**: «14/14 DIFF» — mismatch ОПРЕДЕЛЕНИЙ хэшей (R2-store
+    записан pre-M4: docs_sha256 = text-hash; M4 id-hash вошёл в R2-скрипт
+    пост-прогона; check_pool сверял id-hash со text-hash), не дрейф
+    токенизатора — свежие text-хеши = R2-store 14/14; свежий 14-doc
+    bit-identity (S_pool_identity) замыкает вопрос «на тех же ли входах».
+    §3 принято: произведения якорей в claim (REP/filler = 0.9589,
+    E_phr/filler = 0.4721) — WARN про тихий нуль, не про шумный REP.
+    §4.1: env-assert — чистая функция + синтетика (11-й сценарий).
+    Реализация: **машина r1f** (check_pool: text-hash 14/14 stop + id-hash
+    в провенанс; S_pool_identity: 14 ctrl-форвардов в смоке + --pool-check
+    артефакт results/AT8/AT8_2b_pool_identity.json; sigma_calib: products;
+    env-assert чистая функция). Ответ —
+    `docs/AT8_2b_results_review_r4_answers.md`. **DONE (21.11):** смок r1f
+    SMOKE_PASS — S_pool_identity 14/14, ВСЕ bit_mismatch=0 (max_rel 0.0):
+    свежие ctrl-форварды бит-идентичны R2-store ctrl (лог
+    `logs/AT8/AT8_2b_smoke_r1f.log`; смок-стор сохранён
+    `AT8_2b_store_smoke_r1f.json`); r1-стор/лог/decision восстановлены
+    бит-в-бит (store 4a2328bf…, лог sha = манифест full_run); --pool-check
+    0 форвардов: text 14/14 + id 14/14
+    (`AT8_2b_pool_identity.json`, `c63c8ff1…`); claim r1f `c5e98ce2…`
+    (disk-only reanalysis того же стора: все числа идентичны r1e, вердикт
+    тот же); r1e-claim восстановлен из git и сохранён (`AT8_2b.r1e.json`,
+    `0608de98…`); TZ v1.8; синтетика 11/11.
   - [ ] (8_3-луп) закрыть патч-пункты 1–5 review r3 → потом объединённый
     пре-рег 2b+8_3 (архитектор расписывает).
 - Границы: R2-store read-only (sha пин); R2-вердикт/числа не трогать; пул не

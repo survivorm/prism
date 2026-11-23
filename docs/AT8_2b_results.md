@@ -33,11 +33,12 @@ CHANGELOG ниже).
 
 ## Вердикт
 
-**`NO_2B_SPECIFIC_EFFECT`** (claim `0608de98…`, машина r1/r1e,
-`results/AT8/AT8_2b.json`; r1b-claim `f47a2c46…`, r1c-claim `6681b81d…`
-и r1d-claim `11ea03ed…` сохранены как `AT8_2b.r1b.json` / `AT8_2b.r1c.json`
-/ `AT8_2b.r1d.json`; disk-only реанализ того же стора: вердикт и ВСЕ
-числа идентичны r1b/r1c/r1d/r1e — подтверждено внешним пересчётом из
+**`NO_2B_SPECIFIC_EFFECT`** (claim `c5e98ce2…`, машина r1/r1f,
+`results/AT8/AT8_2b.json`; r1b-claim `f47a2c46…`, r1c-claim `6681b81d…`,
+r1d-claim `11ea03ed…`, r1e-claim `0608de98…` сохранены как
+`AT8_2b.r1b.json` / `AT8_2b.r1c.json` / `AT8_2b.r1d.json` /
+`AT8_2b.r1e.json`; disk-only реанализ того же стора: вердикт и ВСЕ
+числа идентичны r1b/r1c/r1d/r1e/r1f — подтверждено внешним пересчётом из
 стора, ревью §3).
 
 | Канал | Доза | Наблюдаемая | near (L23) | CI95 (near) | δ (L23) | Гейт |
@@ -120,6 +121,28 @@ pooled δ): эффект REP выше δ на 8/14 доках, нуль N_perm �
 среднее/медиана нуля рядом с p95, ratios, счётчики; L23: парные разности
 с CI, списки доков).
 
+## Входы: пул-идентичность (r1f, r4 §2)
+
+Сверка «на тех же ли входах, на которых считался L1» (S_cross_store
+покрывал только численный путь на 1/14 доков, wiki_0):
+
+- **text-hash 14/14** — свежие текстовые хэши 14 доков = `docs_sha256`
+  R2-store (исторический источник стора) — дрейфа текстов нет (STOP-гейт);
+- **id-hash 14/14** — свежие id-хеши = `docs_sha256` 2b-store (r1-прогон)
+  — дрейфа токенизатора нет (провенанс; R2-store pre-M4 хранит text-hash,
+  id'ы R2 не сохранил);
+- **S_pool_identity (smoke-гейт, машина r1f)**: 14 ctrl-форвардов с
+  bit-identity свежего ctrl-ряда vs R2-store `ctrl` (ce + 5 слоёв ×
+  cos_raw/cos_state/norm_delta, round 6) — 14/14 доков: детерминированная
+  модель + запиненный env ⇒ бит-идентичный форвард ⇒ те же id'ы.
+  **Исполнено (смок r1f, 21.11): 14/14 PASS, все bit_mismatch = 0
+  (max_rel 0.0)** — лог `logs/AT8/AT8_2b_smoke_r1f.log`.
+
+Артефакт: `results/AT8/AT8_2b_pool_identity.json` (`--pool-check`, 0
+форвардов, G6-атомарный). «14/14 DIFF» r1e было mismatch **определений**
+хэшей (check_pool сверял id-hash со text-hash R2-store), не дрейф — см.
+ответы `docs/AT8_2b_results_review_r4_answers.md` §2.
+
 ## Теги и диагностики
 
 - **DOSE_FLAT**: i_loop (block-CE loop-блоков) 79.95 (n2) → 84.59 (n16),
@@ -137,7 +160,15 @@ pooled δ): эффект REP выше δ на 8/14 доках, нуль N_perm �
   парная per-doc разность значима) чтение «суб-пороговый per-doc эффект»
   более обоснованно. TZ-формулировка «порог анти-консервативен» — про
   σ_L/σ_S-отношение (вариативность effect- vs null-стороны), не про
-  позицию δ.
+  позицию δ. **Чтение r1f (r4 §3, произведения якорей в claim):**
+  REP/filler = sd_ratio_rep × sd_anchor_cos = **0.9589 ≈ 1** — REP по
+  разбросу между доками **равен** обычному filler-нулю; его собственный
+  нуль N_perm — в 2.4× тише (0.42): WARN срабатывает **про тихий
+  выбранный нуль**, не про шумный REP ⇒ δ_REP из тихого нуля занижен ⇒
+  пограничное превышение point-оценки **не является свидетельством**
+  (усиливает NO_2B); направленный вывод — только «превышает
+  shuffle-draw-нуль» (поддержано парными per-doc CI), НЕ «превышает
+  filler-вариативность». E_phr/filler = 0.4721 (ниже filler-шкалы).
 - **LEARN_ASYMM**: нет (ratio block-CE L2/L1: 1.287 (n2) / 1.286 (n16),
   в (1/3, 3) — фразы одинаково обучаемы).
 - **INT** (отчёт, не вердикт; эвристика без калибровки F5): near n2
@@ -280,5 +311,27 @@ series npz (gitignored, sha в манифесте), decision `results/AT8/AT8_2b
   манифест несёт margin + env-провенанс машинно. Disk-only reanalysis:
   отличия claim r1d→r1e — machine_subversion + S2-якоря +
   directional_posthoc, все остальные числа идентичны, вердикт тот же
-  (`NO_2B_SPECIFIC_EFFECT`); r1d-claim сохранён как `AT8_2b.r1d.json`;
-  синтетика 10/10.
+  (`NO_2B_SPECIFIC_EFFECT`); r1d-claim сохранён как `AT8_2b.r1d.json`,
+  r1e-claim восстановлен из git и сохранён как `AT8_2b.r1e.json`
+  (пробел: в раунде r1e версионная копия не была сделана); синтетика 10/10.
+- **r1f** — внешнее ревью результатов, раунд 4
+  (`docs/AT8_2b_results_review_r4.md`, VERDICT: REVISE; вердикт
+  подтверждён и усилен, 0 блокеров; ответы —
+  `docs/AT8_2b_results_review_r4_answers.md`): §2 (входы) — «14/14
+  DIFF» было mismatch **определений** хэшей (R2-store pre-M4:
+  docs_sha256 = text-hash; M4 id-hash вошёл в R2-скрипт пост-прогона;
+  check_pool сверял id-hash со text-hash) — свежие text-хеши = R2-store
+  14/14 (дрейфа текстов нет), свежие id-хеши = 2b-store 14/14 (дрейфа
+  токенизатора нет); закрыто S_pool_identity (smoke-гейт: 14 ctrl-фд,
+  bit-identity vs R2-store ctrl, 14/14) + `--pool-check` (disk-only
+  артефакт `AT8_2b_pool_identity.json`, 0 форвардов); 5-строчный id-assert
+  из ревью не исполним как сформулирован (R2-store без id-хэшей) — см.
+  ответы §2. §3 — произведения якорей в claim (REP/filler 0.9589,
+  E_phr/filler 0.4721): WARN — про тихий нуль, не про шумный REP;
+  пограничное превышение δ_REP — не свидетельство; направленный вывод
+  сужен до «превышает shuffle-draw-нуль». §4.1 — env-assert как чистая
+  функция + 11-й синтетический сценарий (mismatch-ветка исполнена). TZ v1.8.
+  Disk-only reanalysis: отличия claim r1e→r1f — machine_subversion +
+  произведения якорей + pool-факты (gates/mанифест), все остальные числа
+  идентичны, вердикт тот же (`NO_2B_SPECIFIC_EFFECT`); r1e-claim сохранён
+  (`AT8_2b.r1e.json`, `0608de98…`), claim r1f `c5e98ce2…`; синтетика 11/11.

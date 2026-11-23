@@ -27,11 +27,15 @@
 Моды:
   (нет флага)     полный прогон (140 форвардов; resume)
   --smoke         wiki × 2 дока × 2 дозы (20) + S_cross_store (2) = 22
-                  форварда + все смоук-якоря TZ §15 → решение ДО main
-                  (S_cross_store + маржа G_inside_rep, M2-r5) в
+                  форварда + S_pool_identity (14 ctrl-фд, r1f §2) + все
+                  смоук-якоря TZ §15 → решение ДО main (S_cross_store +
+                  S_pool_identity + маржа G_inside_rep, M2-r5) в
                   results/AT8/AT8_2b_decision.json
   --reanalysis    disk-only: store → verdict + JSON (машина 2b-r1)
-  --test-synth    10 синтетических сценариев вердикт-машины (без модели, TZ §16)
+  --pool-check    disk-only: пул-идентичность (text-hash vs R2-store + id-hash
+                  vs 2b-store, 0 форвардов) → AT8_2b_pool_identity.json (r1f §2)
+  --test-synth    11 синтетических сценариев (10 вердикт-машина + 1 env-assert,
+                  без модели, TZ §16)
 
 Артефакты: results/AT8/AT8_2b{,_store,_manifest}.json, AT8_2b_series.npz,
 AT8_2b_decision.json (smoke→main), logs/AT8/AT8_2b_run.log (trackio
@@ -64,6 +68,15 @@ def _load(name, path):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def _dump_json_atomic(obj, path):
+    """r1f: G6 — атомарный JSON (allow_nan=False) через tools/artifact_io.
+    Лень-import (house-pattern, _audit_checks/paper_numbers_probe.py): tools
+    не пакет, запуск — от корня репо (run_one.sh)."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from artifact_io import dump_json_atomic
+    dump_json_atomic(obj, path)
 
 
 _explog = _load("prism_explog", os.path.join(ROOT, "prism", "explog.py"))
@@ -141,7 +154,19 @@ INSIDE_PASS_FRAC = 0.75                 # TZ §10.6: ceil(0.75×14) = 11/14
 MARGIN_N2 = 0.3                         # TZ §10.6: медиана min(m₁,m₂) на n=2
 RUN_REVISION = "r1"
 MACHINE_REVISION = "r1"
-# r1b: n_fwd-факт реанализа — из СТОРА (правило машины «лог/стор», r2c),
+# r1f (внешнее ревью результатов, раунд 4, docs/AT8_2b_results_review_r4.md,
+# REVISE; вердикт подтверждён, 0 блокеров): §2 (входы) — «14/14 DIFF» было
+# mismatch ОПРЕДЕЛЕНИЙ хэшей (R2-store pre-M4: docs_sha256 = text-hash; M4
+# id-hash вошёл в R2-скрипт пост-прогона; check_pool сверял id-hash с
+# text-hash), не дрейф токенизатора: свежие text-хеши = R2-store 14/14. Закрытие
+# «на тех же ли входах» — S_pool_identity: 14 ctrl-форвардов (smoke) с
+# bit-identity vs R2-store ctrl (14/14 покрытых доков, не 1/14 S_cross_store);
+# 5-строчный id-assert из §2 не исполним (R2-store хранит text-hash, не id-hash,
+# и id'ов R2 не сохранил) — см. answers r4 §2. §3 — произведения якорей в claim
+# (sd_ratio×anchor: REP/filler 0.9589, E_phr/filler 0.4721; WARN про тихий нуль,
+# не про шумный REP). §4.1 — env-assert чистая функция env_assert + 11-й
+# синтетический сценарий (mismatch-ветка теперь исполнена синтетикой, не «первый
+# реальный mismatch = первый тест»). n_fwd-факт реанализа — из СТОРА (правило машины «лог/стор», r2c),
 # лог — кросс-чек, только когда лог полон; причина: лог первого (140-фд)
 # прогона перетёрт resume-релаунчем (D2), данные полные (140/140 ячеек в
 # сторе); стор не перепускался, вердикт пересчитан disk-only реанализом
@@ -171,7 +196,7 @@ MACHINE_REVISION = "r1"
 # assert в main (расхождение → перемер S_cross_store, 2 фд); S6 — формулировка
 # «один контраст» (доки); S7 — decision: n_fwd_gate; reanalysis-манифест:
 # margin (смок-значение + реализованная 14-доковая медиана) + env-провенанс.
-MACHINE_SUBREVISION = "r1e"
+MACHINE_SUBREVISION = "r1f"
 # TZ §10.1: численный путь R2 (провенанс-пин; защита — гейт S_cross_store)
 R2_ENV_PIN = {"attn_impl": "sdpa", "py": "3.12.9", "torch": "2.14.1",
               "omp": "6", "use_cache": "False", "grad_enabled": "False"}
@@ -184,6 +209,7 @@ MANIFEST = os.path.join(OUT_DIR, "AT8_2b_manifest.json")
 SERIES = os.path.join(OUT_DIR, "AT8_2b_series.npz")
 RUNLOG = os.path.join(ROOT, "logs", "AT8", "AT8_2b_run.log")
 DECISION = os.path.join(OUT_DIR, "AT8_2b_decision.json")
+POOL_IDENTITY = os.path.join(OUT_DIR, "AT8_2b_pool_identity.json")  # r1f §2
 
 # ----------------------------- лог + trackio -----------------------------
 _log = ExpLog()
@@ -314,13 +340,17 @@ def load_pool(tk):
 
 def check_pool(pool, pool_meta, r2store):
     """TZ §4: пул заморожен — идентичность со R2-store (read-only-проверка).
-    D1 (20.11): docs_sha256 (id-уровень) — WARNING, не стоп: тексты уже
-    верифицированы pool_fps (байт-fp), длины — T/cut; id-хаши — прокси
-    идентичности ОКРУЖЕНИЯ, а прямой гейт на окружение — S_cross_store
-    (свежий форвард vs store, bit-identity). В текущем .venv (py3.13/
-    torch 2.13 vs R2 py3.12/torch 2.14) id-последовательности пула не
-    воспроизводятся, хотя тексты/длины/фраза-иды идентичны."""
+    r1f (docs/AT8_2b_review_r4.md §2): R2-store (17.11, pre-M4) хранит
+    docs_sha256 = TEXT-хэш (16 hex). Текст — исторический источник стора:
+    text-hash 14/14 = факт дрейфа текстов → STOP. Свежие id-хеши сверяются
+    с 2b-store (r1-прогон, id-уровень 14/14): id-хэш 14/14 + text-hash 14/14
+    = дрейфа токенизатора нет. Закрытый вопрос D1 — решение S_cross_store.
+    (Предыдущая версия (r1e) сверяла id-хэш с text-hash'ом R2-store —
+    mismatch определений, «14/14 DIFF» было гарантией, а не фактом.)"""
     cfg = r2store["__config__"]
+    store2b_cfg = {}
+    if os.path.exists(STORE):
+        store2b_cfg = json.load(open(STORE)).get("__config__", {})
     docs = {d["name"]: d for d in pool}
     if sorted(docs) != sorted(DOCS14):
         raise SystemExit(f"pool: имена 14 доков != TZ §4: {sorted(docs)}")
@@ -328,7 +358,7 @@ def check_pool(pool, pool_meta, r2store):
         raise SystemExit("pool: pool_fps != R2-store — стоп (TZ §4: пул заморожен)")
     if pool_meta["filler_map"] != cfg["filler_map"]:
         raise SystemExit("pool: filler_map != R2-store — стоп (TZ §4)")
-    n_sha_diff = 0
+    n_id_match = 0
     for name in DOCS14:
         d = docs[name]
         if len(d["ids"]) != r2store[name]["T"]:
@@ -336,14 +366,109 @@ def check_pool(pool, pool_meta, r2store):
                              f"T={r2store[name]['T']} — стоп")
         if len(d["ids"]) // 2 != r2store[name]["cut"]:
             raise SystemExit(f"pool: {name} cut != R2-store — стоп")
-        if sha256_ids(d["ids"]) != cfg["docs_sha256"][name]:
-            n_sha_diff += 1
-            logline(f"pool: {name} docs_sha256 != R2-store (D1: окружение "
-                    f"drift — id-уровень; решение примет S_cross_store)")
-    logline("pool check: PASS (14 доков: T/cut/pool_fps/filler_map == R2-store"
-            + (f"; docs_sha256: {n_sha_diff}/14 DIFF — D1 warning, не стоп)"
-               if n_sha_diff else "; docs_sha256: 14/14 match"))
-    return n_sha_diff
+        if sha256_text(d["text"])[:16] != cfg["docs_sha256"][name]:
+            raise SystemExit(f"pool: {name} TEXT-хэш != R2-store — дрейф "
+                             f"текстов (исторический источник стора) — стоп")
+        if name in store2b_cfg.get("docs_sha256", {}):
+            n_id_match += (sha256_ids(d["ids"]) ==
+                           store2b_cfg["docs_sha256"][name])
+        else:
+            logline(f"pool: {name} — нет id-хэша в 2b-store "
+                    f"(smoke-стор) — id-сверка пропущена")
+    if store2b_cfg:
+        if n_id_match == len(DOCS14):
+            id_msg = (f"id-hash (2b-store): {n_id_match}/14 "
+                      f"(drift токенизатора — нет)")
+        else:
+            id_msg = (f"id-hash (2b-store): {n_id_match}/14 (smoke-стор: "
+                      f"полная сверка — --pool-check после full-прогона)")
+        logline(f"pool check: text-hash (R2-store): 14/14 (drift текстов — нет); "
+                f"{id_msg}; D1 закрыт — решение S_cross_store")
+    else:
+        logline("pool check: text-hash (R2-store): 14/14 (drift текстов — нет); "
+                "id-сверка — нет 2b-store (smoke); решение S_cross_store")
+    return n_id_match
+
+# ----------------------------- S_pool_identity (r1f, docs/AT8_2b_results_review_r4.md §2) -----------------------------
+
+def _ctrl_bit_identity(fresh, stored, rel_abs_floor=5e-7):
+    """bit-identity округлённых рядов ctrl (ce + 5 слоёв ×
+    cos_raw/cos_state/norm_delta). Возвращает (n_mismatch, max_rel)."""
+    n_mismatch = 0
+    max_rel = 0.0
+    a_ce, b_ce = fresh["ce"], stored["ce"]
+    if len(a_ce) != len(b_ce):
+        raise SystemExit(f"S_pool_identity: ce длина {len(a_ce)} != {len(b_ce)}")
+    for x, y in zip(a_ce, b_ce):
+        if x != y:
+            n_mismatch += 1
+            max_rel = max(max_rel, abs(x - y) / max(abs(x), abs(y), rel_abs_floor))
+    for L in LAYERS:
+        for key in ("cos_raw", "cos_state", "norm_delta"):
+            a, b = fresh[f"L{L}"][key], stored[f"L{L}"][key]
+            if len(a) != len(b):
+                raise SystemExit(f"S_pool_identity: L{L} {key} длина "
+                                 f"{len(a)} != {len(b)}")
+            for x, y in zip(a, b):
+                if x != y:
+                    n_mismatch += 1
+                    max_rel = max(max_rel, abs(x - y) / max(abs(x), abs(y),
+                                                            rel_abs_floor))
+    return n_mismatch, max_rel
+
+
+def pool_identity_gate(m, docs_all, r2store, torch, mode):
+    """r1f (r4 §2): «на тех же ли входах, на которых считался L1».
+    S_cross_store покрывает 1/14 доков (wiki_0, loop); это — 14/14:
+      text-hash vs R2-store (исторический источник стора) — дрейф текстов;
+      id-hash vs 2b-store (r1-прогон) — дрейф токенизатора;
+      [mode==smoke] bit-identity свежий ctrl-форвард vs R2-store ctrl —
+      детерминированная модель ⇒ бит-идентичный форвард ⇒ те же id'ы
+      (замыкает вопрос входов на 14/14). Возвращает (ok, report)."""
+    store2b_cfg = json.load(open(STORE)).get("__config__", {}) \
+        if os.path.exists(STORE) else {}
+    report = {}
+    ok = True
+    for d in docs_all:
+        name = d["name"]
+        text_match = sha256_text(d["text"])[:16] == r2store["__config__"]["docs_sha256"][name]
+        id_match = (sha256_ids(d["ids"]) == store2b_cfg["docs_sha256"][name]) \
+            if name in store2b_cfg.get("docs_sha256", {}) else None
+        rec = dict(text_hash_match=text_match, id_hash_match=id_match)
+        if mode == "smoke":
+            T = len(d["ids"])
+            r = fwd(m, d["ids"], torch)
+            fresh = cond_series(r, T, T // 2, 0)
+            bit, maxrel = _ctrl_bit_identity(fresh, r2store[name]["ctrl"])
+            rec["ctrl_bit_identity"] = bit == 0
+            rec["ctrl_bit_mismatch"] = bit
+            rec["ctrl_max_rel"] = maxrel
+            # smoke-гейт: text + bit-identity (id-hash vs 2b-store —
+            # провенанс: 2b-store может ещё не существовать/быть smoke)
+            rec["ok"] = text_match and (bit == 0)
+        else:
+            rec["ctrl_bit_identity"] = None
+            # disk-only: оба хэша обязаны совпасть (id-None = 2b-store
+            # отсутствует/неполный — fail-loud)
+            rec["ok"] = bool(text_match) and (id_match is True)
+        report[name] = rec
+        ok = ok and rec["ok"]
+    n_ok = sum(1 for r in report.values() if r["ok"])
+    logline(f"S_pool_identity ({mode}): {n_ok}/14 "
+            f"{'PASS' if ok else 'FAIL'}")
+    return ok, report
+
+
+def env_assert(prev_env, cur_env):
+    """r1f (r4 §4.1): чистая функция env-assert (без IO/форвардов) —
+    mismatch-ветка исполняется синтетикой (11-й сценарий), не «первый
+    реальный mismatch = первый тест». Возвращает dict-mismatch (пусто =
+    окружение идентично)."""
+    if prev_env is None:
+        return {"_unavailable": True}
+    return {k: (prev_env.get(k), cur_env.get(k))
+            for k in cur_env if prev_env.get(k) != cur_env.get(k)}
+
 
 # ----------------------------- R2-store (TZ §10.1, read-only) -----------------------------
 
@@ -1301,6 +1426,15 @@ def _write_artifacts_2b(an, manifest, mode):
                                 "SD_docs(near_e_null n16, cos_raw) — "
                                 "незагрязнённый якорь: обе стороны нули, "
                                 "одна наблюдаемая (r1e S2)"),
+            # r1f (r4 §3): произведения — точная цепочка, SD(N_perm) сокращается:
+            sd_ratio_rep_times_anchor=round(an["sd_ratio_rep"] * an["sd_anchor_cos"], 6),
+            sd_ratio_rep_times_anchor_spec=(
+                "sd_ratio_rep × sd_anchor_cos = SD_docs(N_perm)/SD_docs(e_null) "
+                "(r1f: произведение, не отношение)"),
+            sd_ratio_phr_times_anchor=round(an["sd_ratio_phr"] * an["sd_anchor_norm"], 6),
+            sd_ratio_phr_times_anchor_spec=(
+                "sd_ratio_phr × sd_anchor_norm = SD_docs(N_PHR)/SD_docs(e_null) "
+                "(r1f: произведение, не отношение)"),
             warn=an["calib_warn"],
             confound=("F4-r6: при fires отношение включает вариацию реального "
                       "эффекта (гетерогенность по докам); чистая "
@@ -1415,7 +1549,7 @@ def run_main(mode="full"):
     logline(f"seeds: 112 уникальных, concat sha256={SEED_SHA_PIN[:16]}… (пин)")
 
     docs_all, pool_meta = load_pool(tk)
-    pool_sha_diff = check_pool(docs_all, pool_meta, r2store)
+    pool_id_match = check_pool(docs_all, pool_meta, r2store)
     texts_by_name = {d["name"]: d["text"] for d in docs_all}
     docs = docs_all
     if mode == "smoke":
@@ -1463,11 +1597,11 @@ def run_main(mode="full"):
         prev_env = decision_pre.get("env_fp")
         if prev_env is None:
             logline("env-assert (r1e S5): неработоспособен — decision пред-r1e "
-                    "(нет env_fp); решение смока наследуется без перемера")
+                    "(нет env_fp); решение смока наследуется без перемера "
+                    "(r1f: mismatch-ветка исполнена синтетикой, 11-й "
+                    "сценарий, TZ §16)")
         else:
-            cur_env = env_fp(attn_impl)
-            mismatch = {k: (prev_env.get(k), cur_env.get(k))
-                        for k in cur_env if prev_env.get(k) != cur_env.get(k)}
+            mismatch = env_assert(prev_env, env_fp(attn_impl))
             if mismatch:
                 logline(f"env-mismatch vs smoke: {mismatch} — перемер "
                         "S_cross_store (2 фд, r1e S5)")
@@ -1479,6 +1613,17 @@ def run_main(mode="full"):
                 logline("env-assert (r1e S5): PASS — окружение смок↔main "
                         "идентично")
     tstage(tr, t0, "cross_store")
+
+    # S_pool_identity (r1f, r4 §2): «на тех же ли входах» — 14 ctrl-фд,
+    # bit-identity vs R2-store ctrl (14/14 доков, не 1/14 S_cross_store)
+    pool_ok, pool_report = None, {}
+    if mode == "smoke":
+        pool_ok, pool_report = pool_identity_gate(m, docs_all, r2store, torch,
+                                                  mode="smoke")
+        if not pool_ok:
+            logline("S_pool_identity: FAIL — входы не подтверждены (r1f "
+                    "r4 §2); SMOKE_FAIL")
+    tstage(tr, t0, "pool_identity")
 
     # store + resume (config-fingerprint)
     cfg_fp = dict(model=MODEL, layers=LAYERS,
@@ -1600,6 +1745,11 @@ def run_main(mode="full"):
     if mode == "smoke":
         # смоук-якоря TZ §15
         ok = True
+        if pool_ok is not None and not pool_ok:
+            ok = False
+            logline(f"  SMOKE FAIL: S_pool_identity (r1f r4 §2) — "
+                    f"{sum(1 for r in pool_report.values() if not r['ok'])}/14 "
+                    f"доков не подтверждены (text/bit-identity)")
         # per-doc сиды: S_i(doc_a) != S_i(doc_b)
         a, b = docs[0]["name"], docs[1]["name"]
         for cond, (i, ph) in SHUFFLE_DEF.items():
@@ -1678,10 +1828,14 @@ def run_main(mode="full"):
             # S_cross_store) + явные поля маржи и семантики n_fwd
             env_fp=env_fp(attn_impl),
             n_fwd_gate=0,
+            # r1f (r4 §2): S_pool_identity — 14 ctrl-фд, bit-identity vs
+            # R2-store ctrl (закрытие «на тех же ли входах», 14/14)
+            pool_identity=dict(ok=pool_ok, n_fwd=14, report=pool_report),
         )
         json.dump(decision, open(DECISION, "w"), indent=1, default=float)
         logline(f"  decision written: {DECISION} (fallback={fallback}, "
-                f"decision={margin_decision}, margin_smoke={med2:.3f})")
+                f"decision={margin_decision}, margin_smoke={med2:.3f}, "
+                f"pool_identity={'PASS' if pool_ok else 'FAIL'} (14 ctrl-фд))")
         logline("SMOKE_PASS" if ok else "SMOKE_FAIL")
         tr_done("ok" if ok else "crash")
         _log.write_to(RUNLOG)
@@ -1710,10 +1864,9 @@ def run_main(mode="full"):
         espec1_crosscheck=f"pass ({ESPEC1_NEAR_N16} ± {ANCHOR_TOL})",
         s_cross_store=("PASS" if xok else "FAIL → fallback (fresh path)"),
         s_stimulus=s_stim, s_shuffle=s_shuf,
-        pool_docs_sha256=(f"D1: {pool_sha_diff}/14 DIFF (окружение-drift, "
-                          "id-уровень; тексты pool_fps-верифицированы, "
-                          "решение — S_cross_store)"
-                          if pool_sha_diff else "14/14 match"),
+        pool_docs_sha256=("r1f: text-hash (R2-store) 14/14 — дрейфа текстов нет; "
+                          f"id-hash (2b-store r1) {pool_id_match}/14 — дрейфа "
+                          "токенизатора нет; D1 закрыт — решение S_cross_store"),
         finite_gate="pass (analyze: _finite_gate_2b — 12 контрастов)",
         s_null="pass" if an["gates_ok"] else f"FAIL: {an['gate_reason']}")
     manifest = dict(
@@ -1737,7 +1890,12 @@ def run_main(mode="full"):
                          "реализованную 14-доковую медиану (какая ветка "
                          "взята и была ли она права, F6-r6)"),
         pool_fps=pool_meta["pool_fps"],
-        pool_docs_sha256_diff=pool_sha_diff,
+        pool_id_match_2b=pool_id_match,
+        pool_identity_smoke=decision_pre.get("pool_identity", {}).get("ok"),
+        pool_identity_note=("r1f (r4 §2): S_pool_identity исполнена смоком "
+                            "(14 ctrl-фд, bit-identity vs R2-store ctrl); "
+                            "disk-only артефакт — --pool-check → "
+                            "AT8_2b_pool_identity.json"),
         docs_table={d["name"]: dict(domain=d["domain"], T=len(d["ids"]),
                                     cut=len(d["ids"]) // 2,
                                     sha256=sha256_ids(d["ids"]))
@@ -1869,13 +2027,21 @@ def reanalysis_main():
                   "смок↔main: одна сессия + тот же .venv + тот же script_sha "
                   "969ab797 (trackio) — перемер не выполнялся")),
         wall_s=round(time.time() - t0, 1))
+    # r1f (r4 §2): пул-идентичность — disk-only артефакт (0 форвардов)
+    pool_id_art = None
+    if os.path.exists(POOL_IDENTITY):
+        pool_id_art = json.load(open(POOL_IDENTITY))
     s_stim, s_shuf = _shuffle_gate_facts(an.get("shuffle_table", {}))  # r1c, N10
     an["gates_report"] = dict(
         r2_store_integrity="pass (reanalysis: sha + fingerprint)",
         legacy_delta_anchor="pass (reanalysis)",
         s_cross_store=("PASS" if not an["fallback"]
                        else "FAIL → fallback (см. store __config__)"),
-        s_stimulus=s_stim, s_shuffle=s_shuf)
+        s_stimulus=s_stim, s_shuffle=s_shuf,
+        pool_identity=(f"r1f (r4 §2): AT8_2b_pool_identity.json ok="
+                       f"{pool_id_art['ok']} (text-hash 14/14 + id-hash "
+                       f"14/14, 0 форвардов)" if pool_id_art else
+                       "нет артефакта — прогнать --pool-check (r1f r4 §2)"))
     _write_artifacts_2b(an, manifest, "reanalysis")
     v = an["verdict"]
     logline(f"VERDICT: {v['value']} (tags={v['tags']})")
@@ -1884,6 +2050,52 @@ def reanalysis_main():
     logline(f"AT8_2b_REANALYSIS_DONE verdict={v['value']} "
              f"(wall {time.time() - t0:.1f}s)")
     return 0
+
+
+# ----------------------------- pool-check (r1f, r4 §2; disk-only, 0 форвардов) -----------------------------
+
+def pool_check_main():
+    """r1f (r4 §2): disk-only пул-идентичность (0 форвардов, без модели):
+    text-hash vs R2-store (исторический источник стора; дрейф текстов → STOP)
+    + id-hash vs 2b-store (r1-прогон; дрейф токенизатора) →
+    AT8_2b_pool_identity.json (G6: атомарный, самоописывающий)."""
+    t0 = time.time()
+    r2store = check_r2_store()
+    from transformers import AutoTokenizer
+    tk = AutoTokenizer.from_pretrained(MODEL)
+    docs_all, pool_meta = load_pool(tk)
+    check_pool(docs_all, pool_meta, r2store)
+    ok, report = pool_identity_gate(None, docs_all, r2store, None,
+                                    mode="pool-check")
+    n_id = sum(1 for r in report.values() if r["id_hash_match"] is True)
+    n_txt = sum(1 for r in report.values() if r["text_hash_match"])
+    artifact = dict(
+        generated_by="AT8_2b.py --pool-check",
+        run_revision=RUN_REVISION, machine=MACHINE_REVISION,
+        machine_subrevision=MACHINE_SUBREVISION,
+        script_sha256=sha256_file(os.path.abspath(__file__)),
+        mode="pool-check", n_fwd=0,
+        r2_store_sha256=R2_STORE_SHA,
+        store2b_sha256=sha256_file(STORE),
+        pool_check=dict(text_hash_vs_r2=f"{n_txt}/14 (stop-гейт: дрейф "
+                                         f"текстов)",
+                        id_hash_vs_2b=f"{n_id}/14 (провенанс: дрейф "
+                                       f"токенизатора)"),
+        docs=report,
+        ok=ok,
+        note=("r1f (r4 §2): «14/14 DIFF» r1e было mismatch определений "
+              "хэшей (R2-store pre-M4: docs_sha256 = text-hash; M4 id-hash "
+              "вошёл в R2-скрипт пост-прогона). Свежие text-хеши = R2-store "
+              "14/14; id-хеши = 2b-store 14/14; «на тех же ли входах» "
+              "закрыто S_pool_identity (smoke: 14 ctrl-фд, bit-identity vs "
+              "R2-store ctrl)"),
+        wall_s=round(time.time() - t0, 1),
+    )
+    _dump_json_atomic(artifact, POOL_IDENTITY)
+    logline(f"POOL_CHECK_DONE ok={ok} (text {n_txt}/14, id {n_id}/14) → "
+             f"{POOL_IDENTITY}")
+    return 0 if ok else 1
+
 
 # ----------------------------- синтетические тесты (TZ §16, 10 сценариев) -----------------------------
 
@@ -2006,8 +2218,19 @@ def test_synth_main():
         logline(f"  synth {kind}: {v['value']} (ожид. {expected}) "
                 f"{'PASS' if good else 'FAIL'} | δ_PHR={an['dmin_PHR']:.4f} "
                 f"δ_REP={an['dmin_REP']:.4f}")
-    logline(f"SYNTH_TEST: {ok}/10 PASS")
-    return 0 if ok == 10 else 1
+    # 11 (r1f, r4 §4.1): env-assert — mismatch-ветка исполнена синтетикой
+    env_ok = (
+        env_assert({"py": "3.12.9", "torch": "2.14.1"},
+                   {"py": "3.13.14", "torch": "2.13.0"})
+        == {"py": ("3.12.9", "3.13.14"), "torch": ("2.14.1", "2.13.0")}
+        and env_assert({"py": "3.13.14"}, {"py": "3.13.14"}) == {}
+        and env_assert(None, {"py": "3.13.14"}) == {"_unavailable": True}
+    )
+    ok += int(env_ok)
+    logline(f"  env_assert synth: {'PASS' if env_ok else 'FAIL'} "
+             f"(r1f r4 §4.1: mismatch-ветка исполнена)")
+    logline(f"SYNTH_TEST: {ok}/11 PASS")
+    return 0 if ok == 11 else 1
 
 # ----------------------------- main -----------------------------
 
@@ -2017,6 +2240,8 @@ if __name__ == "__main__":
         sys.exit(test_synth_main())
     if "--reanalysis" in args:
         sys.exit(reanalysis_main())
+    if "--pool-check" in args:
+        sys.exit(pool_check_main())
     if "--smoke" in args:
         sys.exit(run_main(mode="smoke"))
     sys.exit(run_main())

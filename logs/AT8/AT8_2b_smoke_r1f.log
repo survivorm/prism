@@ -1,0 +1,62 @@
+AT8_2b start 2026-11-23T13:09:27.907303+00:00 py=3.13.14 torch=2.13.0+cu130 (CPU, 2x2 factor design, run=r1, machine=r1/r1f, mode=smoke)
+TRACKIO_UNAVAILABLE (внутренний): ImportError: cannot import name 'httpx' from 'huggingface_hub.utils' (/home/survivor/work/prism/.venv/lib/python3.13/site-packages/huggingface_hub/utils/__init__.py) — тайм-метки ведёт wrapper trackio_run.py
+R2-store integrity: PASS (sha 78419a69a2edbc76…, 14 доков, 4 домена, {'wiki': 4, 'math': 2, 'code': 4, 'chat': 4})
+legacy-δ anchor: PASS (near=0.148001, far=0.033238; TZ-литералы 0.1480/0.0332; 4 дозы × 14 доков = 56 значений)
+e_spec1 cross-check: PASS (0.102030 = R2 near n16)
+phrase-token-check: PASS [561, 523, 668, 381, 5467, 506, 279, 5926, 13]
+phrase-token-check: PASS [14095, 491, 32275, 3655, 3043, 264, 11012, 7803, 13]
+seeds: 112 уникальных, concat sha256=3a98ef6f950a4413… (пин)
+pool: wiki_0 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: wiki_1 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: wiki_2 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: wiki_3 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: math_0 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: math_1 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: code_0 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: code_1 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: code_2 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: code_3 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: chat_0 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: chat_1 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: chat_2 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool: chat_3 — нет id-хэша в 2b-store (smoke-стор) — id-сверка пропущена
+pool check: text-hash (R2-store): 14/14 (drift текстов — нет); id-сверка — нет 2b-store (smoke); решение S_cross_store
+pool: 2 docs / 1 domains (2b: smoke 2 wiki)
+stage: pool_check (1.4s)
+C8: attn_impl=sdpa (fla заглушен None — CPU-fallback)
+stage: model_loaded (2.4s)
+S_cross_store wiki_0 n=2: bit_mismatch=0, max_rel_diag=0.00e+00 PASS
+S_cross_store wiki_0 n=16: bit_mismatch=0, max_rel_diag=0.00e+00 PASS
+stage: cross_store (27.2s)
+S_pool_identity (smoke): 14/14 PASS
+stage: pool_identity (153.7s)
+  wiki_0 n=2 L2: len=413 CE=3.4381 block_CE=4.889
+  wiki_0 n=2 S1: len=413 CE=3.5687 block_CE=8.339
+  wiki_0 n=2 S2: len=413 CE=3.5886 block_CE=8.353
+  wiki_0 n=2 S1p: len=413 CE=3.5475 block_CE=7.654
+  wiki_0 n=2 S2p: len=413 CE=3.5946 block_CE=8.658
+  wiki_0 n=16 L2: len=539 CE=2.6415 block_CE=0.650
+  wiki_0 n=16 S1: len=539 CE=3.4706 block_CE=3.698
+  wiki_0 n=16 S2: len=539 CE=3.5097 block_CE=3.839
+  wiki_0 n=16 S1p: len=539 CE=3.4169 block_CE=3.501
+  wiki_0 n=16 S2p: len=539 CE=3.5812 block_CE=4.123
+stage: doc_wiki_0 (289.8s)
+  wiki_1 n=2 L2: len=272 CE=3.3147 block_CE=4.237
+  wiki_1 n=2 S1: len=272 CE=3.5948 block_CE=8.478
+  wiki_1 n=2 S2: len=272 CE=3.6163 block_CE=8.455
+  wiki_1 n=2 S1p: len=272 CE=3.5653 block_CE=8.287
+  wiki_1 n=2 S2p: len=272 CE=3.6000 block_CE=8.220
+  wiki_1 n=16 L2: len=398 CE=2.2991 block_CE=0.576
+  wiki_1 n=16 S1: len=398 CE=3.3908 block_CE=3.567
+  wiki_1 n=16 S2: len=398 CE=3.4498 block_CE=3.761
+  wiki_1 n=16 S1p: len=398 CE=3.4263 block_CE=3.681
+  wiki_1 n=16 S2p: len=398 CE=3.5408 block_CE=4.017
+stage: doc_wiki_1 (378.1s)
+stage: forwards (378.3s)
+  seeds: S_i(doc_a) != S_i(doc_b) OK; 112 уникальных; concat sha = пин
+  S_shuffle: 16 shas записаны (smoke: 2 дока × 4 i × 2 дозы); период-9-чек PASS (fail-loud); max-9g-таблица в store
+  G_inside_rep(n2): 2/2, margins m1/m2: wiki_0: (4.515,3.464), wiki_1: (5.196,4.218) → median(min)=3.841 → decision=THRESHOLD (ДО main, M2-r5)
+M5 finite-gate: PASS (все ряды конечны, 12 контрастов)
+  δ (smoke, 2 дока × 2 дозы): δ_PHR(norm_delta)=1.0023, δ_REP(cos_raw)=0.0321 — C1 привязка OK
+  decision written: /home/survivor/work/prism/results/AT8/AT8_2b_decision.json (fallback=False, decision=THRESHOLD, margin_smoke=3.841, pool_identity=PASS (14 ctrl-фд))
+SMOKE_PASS

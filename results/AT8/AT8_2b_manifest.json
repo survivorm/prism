@@ -2,12 +2,12 @@
  "generated_by": "AT8_2b.py --reanalysis",
  "run_revision": "r1",
  "machine": "r1",
- "machine_subrevision": "r1e",
- "script_sha256": "a32c182371bb3495d9654a613b9fd83940193bb49182db938c3a0b4bccf50e39",
+ "machine_subrevision": "r1f",
+ "script_sha256": "941e7fdcb8063897d8277efc9143077a7b7703ac4f44c0ab864e2fdb3988e1e2",
  "store_file_sha256": "4a2328bfbae4724997ae4a1b77f7fdf4c9f568384479aa20aab9cc773a45e79b",
  "series_npz_sha256": "38298bac5d893564810daf22250aa1ea2faab1ef8feb2412018b756c5e9f36ca",
  "mode": "reanalysis",
- "claim_sha256": "0608de98e78fb2d310ff7a2a024832d5e04c001d616e393e081034f8e797c246",
+ "claim_sha256": "c5e98ce25b0c2dd80808a5c87fecb17fe8a7364f11888e4364f24c12a2208f6a",
  "full_run": {
   "log": "/home/survivor/work/prism/logs/AT8/AT8_2b_run.log",
   "log_sha256": "33f626674ac3b6aced6b83a436fc24023864adf9bc39fbef01adddc87492d632",
@@ -37,6 +37,6 @@
   },
   "note": "r1e S5: S_cross_store \u0438\u0437\u043c\u0435\u0440\u0435\u043d \u0441\u043c\u043e\u043a\u043e\u043c (2026-11-20T15:30:03, PASS, bit-identity max_rel=0); env-assert \u043d\u0435\u0440\u0430\u0431\u043e\u0442\u043e\u0441\u043f\u043e\u0441\u043e\u0431\u0435\u043d \u043d\u0430 r1 (\u0441\u043c\u043e\u043a \u043f\u0440\u0435\u0434-r1e \u2014 \u0432 decision \u043d\u0435\u0442 env_fp); \u0438\u0434\u0435\u043d\u0442\u0438\u0447\u043d\u043e\u0441\u0442\u044c \u0441\u043c\u043e\u043a\u2194main: \u043e\u0434\u043d\u0430 \u0441\u0435\u0441\u0441\u0438\u044f + \u0442\u043e\u0442 \u0436\u0435 .venv + \u0442\u043e\u0442 \u0436\u0435 script_sha 969ab797 (trackio) \u2014 \u043f\u0435\u0440\u0435\u043c\u0435\u0440 \u043d\u0435 \u0432\u044b\u043f\u043e\u043b\u043d\u044f\u043b\u0441\u044f"
  },
- "wall_s": 0.7,
- "prev_claim_sha256": "ba460a58e4ad9e77f7985269c79a77bbdd3af28b777415fee53c85806003df6e"
+ "wall_s": 0.8,
+ "prev_claim_sha256": "0608de98e78fb2d310ff7a2a024832d5e04c001d616e393e081034f8e797c246"
 }

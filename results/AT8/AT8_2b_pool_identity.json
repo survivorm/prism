@@ -1,0 +1,104 @@
+{
+ "generated_by": "AT8_2b.py --pool-check",
+ "run_revision": "r1",
+ "machine": "r1",
+ "machine_subrevision": "r1f",
+ "script_sha256": "941e7fdcb8063897d8277efc9143077a7b7703ac4f44c0ab864e2fdb3988e1e2",
+ "mode": "pool-check",
+ "n_fwd": 0,
+ "r2_store_sha256": "78419a69a2edbc767248b3a8f9512e1961ea82c154970772c66c35e2a42b16c0",
+ "store2b_sha256": "4a2328bfbae4724997ae4a1b77f7fdf4c9f568384479aa20aab9cc773a45e79b",
+ "pool_check": {
+  "text_hash_vs_r2": "14/14 (stop-гейт: дрейф текстов)",
+  "id_hash_vs_2b": "14/14 (провенанс: дрейф токенизатора)"
+ },
+ "docs": {
+  "wiki_0": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "wiki_1": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "wiki_2": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "wiki_3": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "math_0": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "math_1": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "code_0": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "code_1": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "code_2": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "code_3": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "chat_0": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "chat_1": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "chat_2": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  },
+  "chat_3": {
+   "text_hash_match": true,
+   "id_hash_match": true,
+   "ctrl_bit_identity": null,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "note": "r1f (r4 §2): «14/14 DIFF» r1e было mismatch определений хэшей (R2-store pre-M4: docs_sha256 = text-hash; M4 id-hash вошёл в R2-скрипт пост-прогона). Свежие text-хеши = R2-store 14/14; id-хеши = 2b-store 14/14; «на тех же ли входах» закрыто S_pool_identity (smoke: 14 ctrl-фд, bit-identity vs R2-store ctrl)",
+ "wall_s": 10.3
+}
