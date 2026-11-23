@@ -12,7 +12,7 @@ import os
 os.environ.setdefault("OMP_NUM_THREADS","8")
 torch.set_grad_enabled(False); torch.set_num_threads(8)
 from transformers import AutoModelForCausalLM, AutoTokenizer
-ROOT=Path(__file__).resolve().parent.parent
+ROOT=Path(__file__).resolve().parent.parent.parent
 OUT=ROOT/"results"/"e72c"; OUT.mkdir(parents=True,exist_ok=True)
 RAWF=OUT/"TMPL_MIN.jsonl"; BASE="/data/Qwen/Qwen3.5-0.8B"; GEN=64
 P=["What is the capital of Australia?","Why is the sky blue?","How do I boil an egg?",

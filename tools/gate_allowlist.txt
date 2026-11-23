@@ -11,7 +11,6 @@ G1	experiments/at8/test_at8_2_verdict.py	exec-сценарий машины v3 (
 
 # --- G2: путь от __file__ ведёт в несуществующий каталог (реорг d6ab76b, класс 6)
 # links=K — число DIR_MISSING-ссылок файла на момент ввода гейта; рост -> ALLOWLIST_STALE (RC=1).
-G2	experiments/at0/AT0_3_area.py	links=9	реорг d6ab76b: experiments/<серия>/ + ../results -> experiments/results (нет); чинить аксессором путей
 G2	experiments/at0/AT0_4_mix.py	links=9	реорг d6ab76b: experiments/<серия>/ + ../results -> experiments/results (нет); чинить аксессором путей
 G2	experiments/at0/AT0_4_rebuild_r5.py	links=9	реорг d6ab76b: experiments/<серия>/ + ../results -> experiments/results (нет); чинить аксессором путей
 G2	experiments/at0/AT0_5_gencheck.py	links=8	реорг d6ab76b: experiments/<серия>/ + ../results -> experiments/results (нет); чинить аксессором путей
@@ -80,6 +79,12 @@ G2	experiments/e61_70/exp67_quantolike.py	links=5	реорг d6ab76b: experiment
 G2	experiments/sycl/exp94_q2rank.py	links=1	реорг d6ab76b: experiments/<серия>/ + ../results -> experiments/results (нет); чинить аксессором путей
 G2	experiments/sycl/exp94_s5_dryrecon.py	links=2	реорг d6ab76b: experiments/<серия>/ + ../results -> experiments/results (нет); чинить аксессором путей
 G2	experiments/sycl/exp94_s6_dry0.py	links=7	реорг d6ab76b: experiments/<серия>/ + ../results -> experiments/results (нет); чинить аксессором путей
+G2	experiments/e71_80/exp72c_tmpl_min.py	links=2	ROOT чин 21.11 (.parent +1): остаток — output-каталог results/e72c создаётся в рантайме (mkdir), в git не лежит
+G2	experiments/e71_80/exp77_layermass.py	links=1	ROOT чин 21.11: остаток — output-каталог results/e77 создаётся в рантайме (mkdir), в git не лежит
+G2	experiments/e71_80/exp77b_layermass.py	links=1	ROOT чин 21.11: остаток — output-каталог results/e77 создаётся в рантайме (mkdir), в git не лежит
+G2	experiments/e71_80/exp78_surplus.py	links=2	ROOT чин 21.11: остаток — output-каталог results/e78 создаётся в рантайме (mkdir), в git не лежит
+G2	experiments/e71_80/exp78c_own_surplus.py	links=2	ROOT чин 21.11: остаток — output-каталог results/e78 создаётся в рантайме (mkdir), в git не лежит
+G2	experiments/e81_91/exp7177c_pairladders.py	links=1	ROOT чин 21.11: остаток — output-каталог results/e71 создаётся в рантайме (mkdir), в git не лежит
 
 # --- G6: артефакт не описывает сам себя (классы 3/4)
 G6	results/AT2e/at2e_smoke_r1.json	оборванная запись закоммичена в git (JSONDecodeError); AT2e

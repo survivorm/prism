@@ -978,3 +978,18 @@
 - Границы: не менять prism/field.py, AT0_1..AT0_7, AT8_1-скрипты (AT8_2-скрипты — в этом раунде, по команде user «сведи в 1»); данные (npz, /data) —
   read-only; коммит — явные пути (рабочее дерево общее с параллельной сессией); paper.md не трогать;
   файлы воркеров — CJK/mixed-script гейт до коммита; trackio — config+stages+crash-finish.
+
+## G2: чужие сломанные пути (21.11, «починить чужое»)
+
+- **DONE:** ROOT-глубина 17 файлов (реорг d6ab76b: скрипты на глубине
+  `experiments/<серия>/`, `parent.parent` = `<repo>/experiments`, а не
+  `<repo>`): 16× e71_80/e81_91 (blocked → RC=1) + at0/AT0_3_area.py
+  (stale links=9→8). Фикс: `.parent` +1 (18 строк, вкл. 2×
+  PRISM_CALIB_PIN_DIR в exp76k_mirror/exp79_jlens) + dirname-цепочка ×3 в
+  AT0_3_area.py. Runtime-пути починены реально: results/e64/tpu,
+  data/calib_pins, prism/field.py, .hf_cache — все есть в корне.
+  Allowlist: запись AT0_3_area.py удалена (дефект вылечен); 6 новых записей
+  (links=2/1/1/2/2/1) — остаток = output-каталоги e71/e72c/e77/e78,
+  создаются в рантайме (mkdir), в git не лежат. Остальные 68 замороженных
+  G2-записей не трогать (тот же класс, корректно зафиксированы; параллельная
+  сессия активно в этих зонах).

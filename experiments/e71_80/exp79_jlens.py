@@ -5,20 +5,20 @@
 # Оператор: J_L = E_{doc,pos}[ d logits / d h_L ] — скользящий градиент: h_L
 # перехватывается forward-хуком как leaf, backward от (W·logits_row) при 32
 # случайных ридоутах (JL-скетч), позиции — 16/док × 4 дока (wiki corpus TF,
-# пул E-64 pin). Среднее J по позициям/докам → SVD, top-2 сингular-направления
+# пул E-64 pin). Среднее J по позициям/докам → SVD, top-2 сингуляр-направления
 # в пространстве h (1024) → проецируем в общий базис E-64 (cov corpus∪own) и
 # сравниваем с нашей λ₁-плоскостью (R=16, E-76h-канон).
 # ПРЕ-РЕГ: cos(mean-канон) > 0.5 на ≥2/3 слоёв ⇒ «тот же объект» — переформулировать
 # режим функционально; < 0.3 ⇒ «показалось»; между — не разрешено (записать).
 import ast, json
 import os; os.environ.setdefault("OMP_NUM_THREADS","8")
-os.environ["PRISM_CALIB_PIN_DIR"]=str(__import__("pathlib").Path(__file__).resolve().parent.parent/"data"/"calib_pins")
+os.environ["PRISM_CALIB_PIN_DIR"]=str(__import__("pathlib").Path(__file__).resolve().parent.parent.parent/"data"/"calib_pins")
 from pathlib import Path
 import numpy as np, torch
 torch.set_num_threads(12)
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from prism.calibration import load_calibration_data
-ROOT=Path(__file__).resolve().parent.parent; D=ROOT/"results"/"e64"/"tpu"
+ROOT=Path(__file__).resolve().parent.parent.parent; D=ROOT/"results"/"e64"/"tpu"
 BASE="/data/Qwen/Qwen3.5-0.8B"; LAYERS=[1,11,23]; R=16; NJ=32
 rng=np.random.default_rng(41)
 tk=AutoTokenizer.from_pretrained(BASE)

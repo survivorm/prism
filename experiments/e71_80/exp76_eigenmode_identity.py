@@ -12,7 +12,7 @@
 import ast, json
 from pathlib import Path
 import numpy as np
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 D = ROOT/"results"/"e64"/"tpu"
 LAYERS = [1, 11, 23]
 R = 64

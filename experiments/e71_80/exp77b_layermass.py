@@ -26,7 +26,7 @@ import numpy as np, torch
 torch.set_grad_enabled(False); torch.set_num_threads(8)
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from prism.calibration import load_calibration_data
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 OUT = ROOT/"results"/"e77"; OUT.mkdir(parents=True, exist_ok=True)
 RAW = OUT/"LAYERMASS2_raw.txt"          # v2 — отдельный файл, v1 не трогаем
 BASE = "/data/Qwen/Qwen3.5-0.8B"

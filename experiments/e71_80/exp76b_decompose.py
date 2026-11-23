@@ -11,7 +11,7 @@ import os; os.environ["OPENBLAS_NUM_THREADS"]="4"
 import ast, json
 from pathlib import Path
 import numpy as np
-ROOT=Path(__file__).resolve().parent.parent
+ROOT=Path(__file__).resolve().parent.parent.parent
 D=ROOT/"results"/"e64"/"tpu"; R=64
 def unit_rows(path, layer):
     z=np.load(path); Us=[]

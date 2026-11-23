@@ -13,7 +13,7 @@ import os; os.environ.setdefault("OMP_NUM_THREADS","8")
 import numpy as np, torch, json
 from pathlib import Path
 torch.set_grad_enabled(False)
-ROOT=Path(__file__).resolve().parent.parent; D=ROOT/"results"/"e64"/"tpu"
+ROOT=Path(__file__).resolve().parent.parent.parent; D=ROOT/"results"/"e64"/"tpu"
 R=16; rng=np.random.default_rng(63)
 from transformers import AutoModelForCausalLM
 mm=AutoModelForCausalLM.from_pretrained("/data/Qwen/Qwen3.5-0.8B",dtype=torch.float32,

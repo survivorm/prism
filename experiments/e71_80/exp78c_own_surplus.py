@@ -16,7 +16,7 @@ import os; os.environ.setdefault("OMP_NUM_THREADS","8")
 import numpy as np, torch
 torch.set_grad_enabled(False); torch.set_num_threads(8)
 from transformers import AutoModelForCausalLM
-ROOT=Path(__file__).resolve().parent.parent
+ROOT=Path(__file__).resolve().parent.parent.parent
 OUT=ROOT/"results"/"e78"
 src=open(ROOT/"experiments"/"exp78_surplus.py").read()
 segs={n.name:ast.get_source_segment(src,n) for n in ast.parse(src).body

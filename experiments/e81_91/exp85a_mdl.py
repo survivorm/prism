@@ -13,7 +13,7 @@ L1 (p1-насыщение ⇒ zlib-cost→пол на той же оси), L5 (n
 import json, zlib, numpy as np
 from pathlib import Path
 from transformers import AutoTokenizer
-ROOT=Path(__file__).resolve().parent.parent
+ROOT=Path(__file__).resolve().parent.parent.parent
 OUT=ROOT/"results"/"e85"; OUT.mkdir(parents=True,exist_ok=True)
 tk=AutoTokenizer.from_pretrained("/data/Qwen/Qwen3.5-0.8B")
 pin=json.load(open(ROOT/"data"/"calib_pins"/"wiki___data_Qwen_Qwen3.5_0.8B__n16__min64__max256__plain.json"))

@@ -17,7 +17,7 @@ Null-гейт: та же статистика на случайных t0 (не �
 """
 import json, numpy as np
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent.parent
+ROOT=Path(__file__).resolve().parent.parent.parent
 D=ROOT/"results"/"e64"/"tpu"; OUT=ROOT/"results"/"e82"; OUT.mkdir(parents=True,exist_ok=True)
 RNG=np.random.default_rng(82); sfx="_L23"; KM=24
 zo=np.load(D/"P1_own.npz"); zc=np.load(D/"P2_corpus.npz")

@@ -13,13 +13,13 @@
 # CI или знак противоположен). Иначе — «общая черта потока» / мертво.
 import ast, json
 import os; os.environ.setdefault("OMP_NUM_THREADS","8")
-os.environ["PRISM_CALIB_PIN_DIR"]=str(__import__("pathlib").Path(__file__).resolve().parent.parent/"data"/"calib_pins")
+os.environ["PRISM_CALIB_PIN_DIR"]=str(__import__("pathlib").Path(__file__).resolve().parent.parent.parent/"data"/"calib_pins")
 from pathlib import Path
 import numpy as np, torch
 torch.set_grad_enabled(False); torch.set_num_threads(10)
 from transformers import AutoModelForCausalLM
 from prism.calibration import load_calibration_data
-ROOT=Path(__file__).resolve().parent.parent; D=ROOT/"results"/"e64"/"tpu"
+ROOT=Path(__file__).resolve().parent.parent.parent; D=ROOT/"results"/"e64"/"tpu"
 R=16; L=23
 rng=np.random.default_rng(61)
 src=open(ROOT/"experiments"/"kaggle_e64gpu"/"e64_gpu.py").read()

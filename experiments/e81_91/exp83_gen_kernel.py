@@ -17,7 +17,7 @@ sys.modules["fla"]=False; sys.modules["fla.ops"]=False
 import json, numpy as np, torch
 from pathlib import Path
 from transformers import AutoModelForCausalLM,AutoTokenizer
-ROOT=Path(__file__).resolve().parent.parent
+ROOT=Path(__file__).resolve().parent.parent.parent
 OUT=ROOT/"results"/"e83"; OUT.mkdir(exist_ok=True)
 BASE="/data/Qwen/Qwen3.5-0.8B"; N=384; K=24
 tk=AutoTokenizer.from_pretrained(BASE)

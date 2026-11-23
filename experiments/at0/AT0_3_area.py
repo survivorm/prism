@@ -61,7 +61,7 @@ for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 import numpy as np
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _fspec = importlib.util.spec_from_file_location(
     "prism_field_pinned", os.path.join(ROOT, "prism/field.py"))
 pf = importlib.util.module_from_spec(_fspec)

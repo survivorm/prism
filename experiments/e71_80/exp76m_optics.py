@@ -17,7 +17,7 @@ import numpy as np, torch
 torch.set_grad_enabled(False); torch.set_num_threads(10)
 from pathlib import Path
 from transformers import AutoModelForCausalLM, AutoTokenizer
-ROOT=Path(__file__).resolve().parent.parent; OUT=ROOT/"results"/"e76"
+ROOT=Path(__file__).resolve().parent.parent.parent; OUT=ROOT/"results"/"e76"
 OUT.mkdir(exist_ok=True)
 pin=json.load(open(ROOT/"data"/"calib_pins"/"wiki___data_Qwen_Qwen3.5_0.8B__n16__min64__max256__plain.json"))
 tk=AutoTokenizer.from_pretrained("/data/Qwen/Qwen3.5-0.8B")
