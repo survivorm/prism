@@ -1,706 +1,184 @@
-Принял `AT0_2b_ra_split.py`. Ревью по видимому коду.
+Принял AT0_2b v2/v2.1. Сверил код и артефакт с открытым списком из моего ревью v1.
 
-Короткий вердикт:
-
-- **математическое ядро R/A-split хорошее**: точное разложение, same-t ортогональность, sign-flip null выбран правильно, гейты жёсткие, primary-пул pinned, L1-degrade учитывается.
-- **но текущий `_verdict` ещё не отвечает на вопрос “кто несёт DC плато Δh”**: он смотрит на `frac_dc` и медианы `f_dc` компонент, но **игнорирует вклад компонент в net displacement Δh** и **не проверяет, есть ли DC у самого Δh в этом пуле**.
-- Это может привести к неверному `RADIAL_DC / ANGULAR_DC / MIXED`, даже если все per-component гейты зелёные.
-
-Ниже — по пунктам.
+**Итог: C1–C7/M1–M3 закрыты структурно. Но primary-вердикт `NO_DH_DC` реализуется в 15/15 клетках, и все три carrier-ветки за гейтом недостижимы. Настоящие результаты клетки — в «descriptive»-канале, и их надо поднять.**
 
 ---
 
-# 1. Что сделано правильно
+## 1. Закрыто — с证据
 
-## 1.1. Точное разложение Δh
+| мой v1-пункт | фикс |
+|---|---|
+| **C1** verdict игнорировал вклад в Δh | `contrib_R = share_rad + 0.5·share_cross`, `contrib_A` зеркально; `_carrier_verdict` по contrib + CI |
+| **C2** не проверялся DC у самого Δh | per-cell `p_fdc_dh`/`dc_present_dh`, агрегат `dh_frac_dc`, гейт `> 0.5` |
+| **C3** frac_dc без CI/n_present | `_boot_ci_joint` (совместный bootstrap медиан R/A/ratio, B=199, desync-guard), `n_present`, `absent_frac`, `MIN_PRESENT=5` |
+| **C4** scope null | `null_note`: «mean-direction null, НЕ ACF-matched; не сохраняет ACF/telescoping; не мостить к T0.1/T0.2» |
+| **C5** n_docs считал absent | `n_cells_total` / `n_cells_present` / `{radial,angular}_n_present` |
+| **C6** provenance | `decode_probe_status: "ok"`, `provenance_limited: null` — проба прошла |
+| **C7** hash semantics | `store_sha256` = canonical payload; `{store,claim,manifest}_file_sha256` = sha фактических файлов; конвенция в `meta.hash_convention` |
+| **M1** energy additivity | гейт `|c0(Δh)−c0(R)−c0(A)|/c0(Δh) ≤ 1e-12`, замер **5.28e-16** |
+| **M2** vt_plateau | «DESCRIPTIVE anchor, НЕ часть вердикта» |
 
-Код использует:
-
-```text
-Δh = r̄·Δu + Δr·ū
-R_t = Δr_t·ū_t
-A_t = r̄_t·Δu_t
-```
-
-При средних:
-
-```text
-r̄ = (r_{t+1}+r_t)/2
-ū = (u_{t+1}+u_t)/2
-```
-
-это тождество:
-
-\[
-\Delta h_t
-=
-\frac{r_{t+1}+r_t}{2}(u_{t+1}-u_t)
-+
-(r_{t+1}-r_t)\frac{u_{t+1}+u_t}{2}
-=
-r_{t+1}u_{t+1}-r_tu_t.
-\]
-
-И same-t ортогональность:
-
-\[
-\langle \Delta u_t,\bar u_t\rangle
-=
-\frac12(\|u_{t+1}\|^2-\|u_t\|^2)=0
-\]
-
-при unit `u`.
-
-Гейты:
-
-```python
-closure_rel <= 1e-12
-add_rel <= 1e-12
-orth <= 1e-9
-gram < 1e-10
-```
-
-Это правильный набор.
-
-## 1.2. Sign-flip null для `f_dc` — правильный выбор
-
-Ключевая мысль верная:
-
-```text
-mean(x) инвариантен к любой перестановке строк
-⇒ permutation null для f_dc вырожден
-```
-
-Поэтому他们用 Rademacher sign-flip:
-
-```python
-eps = ±1
-fdc_s = ||Σ eps_t x_t||² / (N² · mean||x_t||²)
-E[fdc_s | null] = 1/N
-```
-
-Это корректная randomization-гипотеза “нет систематического среднего направления”.
-
-Калибровка тоже правильная:
-
-```python
-iid ⇒ median fdc_perm ≈ 1/N
-x + 20 ⇒ p ≤ 1/(B+1)
-```
-
-B=199 ⇒ p_floor=0.005 — соответствует уроку E3.
-
-## 1.3. Global doc_idx
-
-```python
-doc_names = {nm: i for i, nm in enumerate(sorted(docs))}
-seed = SEED_BASE + doc_idx * SEED_STRIDE + s
-```
-
-Это закрывает cross-stratum seed correlation, которую вы уже ловили в AT0_3.
-
-## 1.4. Primary pool pinned
-
-```python
-primary = all_96 − corpus − degen
-assert len(primary) == 37
-```
-
-Это хорошо:
-
-- corpus без токенов исключён;
-- degen исключён;
-- совместимость с AT0_2 проверяется явно.
-
-`all_96` и `loopy` остаются sensitivity/strata.
-
-## 1.5. L1-degrade и component-degenerate guards
-
-```python
-own_w0/own_w4 × L1 → absent
-c0 <= 0 or c0 < 1e-6·scale → component absent
-```
-
-Это诚实но. Не молча считает мусор.
-
-## 1.6. Cross-lags без вердикта
-
-```python
-cross_RA / cross_AR
-```
-
-и note:
-
-```text
-ортогональность G6 — только при равных t
-```
-
-Правильно. Cross-lag не обязан быть нулём.
+Гейты все с запасом: closure 2.45e-15, add 1.78e-16, orth 8.88e-16, gram 6.44e-15. Разложение точное.
 
 ---
 
-# 2. Критические проблемы, влияющие на вердикт
+## 2. F1 — carrier-вердикт недостижим; гейт съедает всё
 
-## C1. `_verdict` игнорирует вклад компонент в net displacement Δh
-
-Текущий verdict:
+`_carrier_verdict` порядок:
 
 ```python
-fr = radial_frac_dc
-fa = angular_frac_dc
-mr = radial_fdc_med
-ma = angular_fdc_med
-
-if fr > 0.5 and fa > 0.5: MIXED
-if fr > 0.5 and mr > 1.1 * ma: RADIAL_DC
-if fa > 0.5 and ma > 1.1 * mr: ANGULAR_DC
-if fr <= 0.5 and fa <= 0.5: NO_DC
-else: INCONCLUSIVE
+n_present < 5        → not_testable
+dh_frac_dc <= 0.5    → NO_DH_DC        # ← здесь всё и останавливается
+sc/sr/sa is None     → not_testable
+sc<-0.5 & sr,sa>0.5  → CANCELLED
+CI_low(contrib)>0.5  → RADIAL/ANGULAR_CARRIER
 ```
 
-Но вопрос клетки:
+Артефакт: **`dh_frac_dc = 0.0` и `p_fdc_dh_med = 1.0` во всех 15 (pool × L)**. Значит `CANCELLED`, `RADIAL_CARRIER`, `ANGULAR_CARRIER` не могут сработать ни разу.
 
-```text
-кто несёт DC плато f_DC(Δh)
+Причина видна в числах. `fdc_dh_med` ≈ 1.06e-5 … 1.89e-5, а sign-flip null `E = 1/N = 1/383 = 2.61e-3`. Наблюдаемое **в 140–250 раз ниже** нуля. Через `r = N·f_dc`:
+
+| клетка | fdc_dh_med | r(Δh) |
+|---|---:|---:|
+| primary L5 | 1.057e-5 | 0.00405 |
+| primary L17 | 1.458e-5 | 0.00559 |
+| all_96 L5 | 1.390e-5 | 0.00532 |
+| all_96 L1 | 1.676e-5 | 0.00642 |
+
+Это согласуется с AT0_1 (`r_h_raw ≈ 0.0047`, `r_du ≈ 0.0048`).净 displacement ≈ 0.5% от полной энергии пути.
+
+Важно: для `Δu` это **теорема** (`r ≤ 4/c0`, c0 ≈ 260 ⇒ r ≤ 0.015). Для `Δh` строгой границы нет — норма растёт, `‖h_N−h_0‖` не ограничено 4. Так что `NO_DH_DC` здесь **эмпирический** результат, а не тождество. Но он робастен в 15/15, и вопрос «кто несёт DC плато Δh» на этих данных **не имеет предмета**.
+
+Вы это уже написали в `interpretation`: «v1-самокоррекция: f_dc(Δh) ≈ 1.5e-5, плато T0.1 — персистентность v_tangent, не DC Δh». Правильно. Не хватает только **декларации достижимости** в стиле AT0_4 P1:
+
+```
+reachability: RADIAL_CARRIER / ANGULAR_CARRIER / CANCELLED недостижимы
+  на текущих данных — dh_frac_dc = 0 в 15/15 (r(Δh) ≈ 0.004–0.006 ≪ 1).
+  Реализован NO_DH_DC. Это scope-коррекция: R/A-split не атрибутирует
+  плато T0.1, потому что плато — в v_tangent, не в mean-drift Δh.
 ```
 
-А `f_dc` компоненты — это **DC-доминированность внутри самой компоненты**, нормированная на её собственную энергию:
+---
 
-\[
-f_{DC}(R)=\frac{\|\bar R\|^2}{\mathbb E\|R_t\|^2},
-\qquad
-f_{DC}(A)=\frac{\|\bar A\|^2}{\mathbb E\|A_t\|^2}.
-\]
+## 3. F2 — настоящий результат: радиальный drift — луповый, угловой — никогда
 
-Это не вклад в:
+Это самое содержательное в артефакте, и оно лежит в `dominance_verdict` (descriptive).
 
-\[
-\Delta h = R + A.
-\]
+**Angular: `frac_dc = 0.0`, `n_dc_present = 0`, `p_fdc_med = 1.0` — во всех пулах и слоях, включая loopy.**
 
-Код считает правильное разложение net displacement:
+**Radial:**
 
-```python
-dR = R.sum(axis=0)
-dA = A.sum(axis=0)
-dH = dh.sum(axis=0)
+| пул / слой | frac_dc | n_dc / n | fdc_med | null_med | отношение | p_med |
+|---|---:|---:|---:|---:|---:|---:|
+| **loopy** | **0.927** | 38/41 | 0.01408 | 0.001716 | **8.2×** | **0.015** |
+| all_96 L11 | 0.558 | 24/43 | 0.008751 | 0.001688 | 5.2× | 0.035 |
+| all_96 L23 | 0.543 | 51/94 | 0.007881 | 0.002001 | 3.9× | 0.0375 |
+| primary L11 | 0.351 | 13/37 | — | — | — | 0.065 |
+| primary L17 | 0.189 | 7/37 | 0.003884 | 0.002121 | 1.8× | 0.155 |
+| primary L5 | 0.108 | 4/37 | 0.003359 | 0.002037 | 1.65× | 0.205 |
 
-share_rad   = ||dR||² / ||dH||²
-share_ang   = ||dA||² / ||dH||²
-share_cross = 2 dR·dA / ||dH||²
-```
+Читается однозначно:
 
-Но `_verdict` их **не использует**.
+> **Направленный дрейф нормы — свойство вырожденных (луповых) документов: 93% клеток, f_dc в 8× выше mean-direction нуля, p=0.015. На чистых доках — 11–35%, f_dc всего 1.6–1.8× нуля, не значимо. Направленный дрейф направления отсутствует везде, включая лупы (0/41).**
 
-Это может дать неверный ответ.
+Это и есть та диссоциация, ради которой строился R/A-split. Она получена — просто через dominance-канал, а не carrier.
 
-Пример:
+Формулировка для статьи: **лупы растут в норме, но не дрейфуют в направлении.** Это нетривиально и согласуется с AT0_4 (`c0` trained выше при том же endpoint-cos) и с AT0_3 (лупы несут периодическую лаговую структуру).
 
-```text
-R: f_dc большой, p значим, но ||ΣR|| маленький
-A: f_dc меньше, но ||ΣA|| огромный
-```
+---
 
-Текущий verdict может сказать `RADIAL_DC`, хотя плато Δh несёт angular.
+## 4. F3 — массивная R/A-компенсация замаскирована гейтом
 
-Ещё хуже: cancellation.
+Медианные shares:
 
-```text
-share_rad = 1.8
-share_ang = 1.6
-share_cross = −2.4
-sum = 1
-```
+| пул / слой | share_rad | share_ang | share_cross | **1 − cross** |
+|---|---:|---:|---:|---:|
+| all_96 L1 | 1.420 | 2.627 | −3.047 | **4.05** |
+| all_96 L11 | 4.846 | 5.950 | −9.953 | **10.95** |
+| all_96 L17 | 1.376 | 2.614 | −3.352 | **4.35** |
+| all_96 L23 | 19.107 | 19.390 | −36.974 | **37.97** |
+| primary L11 | 3.662 | 5.126 | −7.857 | **8.86** |
+| primary L17 | 1.582 | 2.529 | −3.245 | **4.24** |
+| **loopy** | **42.322** | **43.223** | **−86.604** | **87.60** |
 
-Обе компоненты большие, но net displacement мал из-за отрицательного cross. Verdict `MIXED` будет misleading: это не “оба несут”, а “оба почти отменяются”.
+`1 − share_cross = share_rad + share_ang` — во сколько раз суммарная энергия компонентных net-displacement превышает энергию полного net-displacement.
+
+На L23 — **38×**, в лупах — **88×**.
+
+То есть малое `‖ΣΔh‖` достигается **не тем, что обе компоненты малы, а тем, что они огромны и почти антипараллельны**. Это геометрический факт о residual stream, и он не следует из одного `r(Δh) ≈ 0.005`.
+
+Условие `CANCELLED` (`sc < −0.5 ∧ sr > 0.5 ∧ sa > 0.5`) выполняется с запасом 38–88× — но ветка стоит **после** dh-гейта и потому не срабатывает никогда.
+
+**Фикс:** поднять `CANCELLED` (или новый `CANCELLED_GEOMETRY`, без требования DC) **до** dh-гейта, и вместо бинарного порога отчитывать величину компенсации `1 − share_cross` с CI. Тогда каждая клетка даёт информативный вердикт вместо 15 одинаковых `NO_DH_DC`.
+
+---
+
+## 5. F4 — медианные shares нарушают тождество (собственный урок `[L-triple]`)
+
+Per-cell тождество `sr + sa + sc = 1` выполняется (energy-additivity 5.28e-16 это подтверждает). Но **медианы не аддитивны**:
+
+| пул / слой | sr + sa + sc | должно быть |
+|---|---:|---:|
+| all_96 L1 | **1.0000** | 1 ✓ (случайно) |
+| primary L17 | **0.8660** | 1 ✗ |
+| all_96 L23 | **1.5230** | 1 ✗ |
+| **loopy** | **−1.0590** | 1 ✗ |
+
+В loopy сумма медиан **отрицательная** — при том что per-cell она строго 1.
+
+Это ровно болезнь, которую paper.md фиксирует как `[L-triple]`: «медиана отношения и отношение сумм — разные объекты; подстановка медианного `frac_K` со средним `c` даёт фиктивное `s² < 0`». Здесь тот же класс: читатель сложит три медианы, получит −1.06 и решит, что разложение сломано.
+
+Аналогично `median(contrib_R) ≠ median(sr) + median(sc)/2`: all_96 L1 даёт −0.0773 против −0.1036.
 
 **Фикс:**
-
-Verdict должен иметь две оси:
-
-1. **DC dominance внутри компоненты** — текущий `frac_dc / median f_dc`.
-2. **Contribution to Δh net displacement** — `share_rad / share_ang / share_cross`.
-
-Минимум:
-
-```python
-contrib_R = share_rad + 0.5 * share_cross
-contrib_A = share_ang + 0.5 * share_cross
-contrib_R + contrib_A = 1
-```
-
-Это half-cross attribution. Можно также report raw shares.
-
-Итоговый carrier-verdict должен использовать contribution, а не только `f_dc`.
+- отчитывать per-cell identity residual (`max|sr+sa+sc−1|`) как гейт-число;
+- рядом с медианами дать `ratio_of_means`-агрегацию (там тождество замкнётся);
+- в note явно: «медианы компонент не аддитивны; тождество держится per-cell».
 
 ---
 
-## C2. Не проверяется, есть ли DC у самого Δh в этом пуле
+## 6. Мелкое
 
-Код:
+**M1. Median sign-flip null ниже 1/N для radial — ожидаемо, не баг.** `angular_fdc_perm_median_med ≈ 0.00249` ≈ 1/383 ✓, а `radial ≈ 0.0017–0.0021` — на 20–35% ниже. Причина: `E[f_dc_s] = 1/N` точно, но распределение skewed при низком effective rank radial-компоненты ⇒ median < mean. Калибровка в `main` на iid Gaussian (концентрированная) это не ловит, но p считается по эмпирическому распределению — корректно. Стоит одной строкой в note.
 
-```python
-fdc_dh, _, _ = sign_flip_fdc(dh, doc_idx)
-out["fdc_dh"] = fdc_dh
-```
+**M2. Односторонний p не может сообщить «значимо анти-DC».** `p = (#{null ≥ obs}+1)/(B+1)` → при `obs ≪ null` всегда 1.0. Для телескопирующего объекта это как раз интересный режим, но он не выражен. Добавить `p_anti = (#{null ≤ obs}+1)/(B+1)` как descriptive — тогда «в 175 раз ниже нуля» станет числом, а не выводом из `p=1.0`.
 
-`p_fdc` для Δh выбрасывается.
-
-Но вопрос:
-
-```text
-кто несёт DC плато Δh
-```
-
-предполагает, что **Δh DC вообще есть** в данном пуле/слое.
-
-Если в primary-пуле `fdc_dh` не значим или мал, то `RADIAL_DC / ANGULAR_DC` не должен выдаваться. Сейчас `_verdict` может сказать `RADIAL_DC`, даже если сам Δh не DC-present.
-
-**Фикс:**
-
-Сохранять:
-
-```python
-fdc_dh, p_dh, fdc_dh_perm_med = sign_flip_fdc(dh, doc_idx)
-out["p_fdc_dh"] = p_dh
-out["dc_present_dh"] = p_dh < ALPHA
-```
-
-В агрегате:
-
-```python
-dh_frac_dc
-dh_fdc_med
-dh_p_med
-```
-
-И gate:
-
-```text
-if dh_frac_dc <= 0.5 or dh_fdc_med below DELTA_MIN:
-    verdict = NO_DH_DC / not_testable
-```
-
-Иначе carrier-verdict не интерпретируется.
+**M3. `ratio` CI для contrib неустойчив.** `ratio = mr/ma if ma > 0 else nan`. В loopy, где shares ~42 и cross ~−87, contribs могут быть большими и знакопеременными; знаменатель пересекает 0 ⇒ ratio взрывается. Для fdc-ratio (обе положительны) всё нормально — артефакт даёт [138.6, 258.5] и т.п. Для contrib-ratio лучше убрать или отчитывать только при `CI_low(ma) > 0`.
 
 ---
 
-## C3. `frac_dc` и множитель `1.1` — без uncertainty / n_present
+## 7. Что публикуемо
 
-Текущий verdict:
+**Можно:**
 
-```text
-frac_dc > 0.5
-median f_dc > 1.1 × другой
-```
+> R/A-разложение точно (closure 2.4e-15, energy-additivity 5.3e-16). Направленный mean-drift Δh отсутствует во всех 15 pool×layer (`dh_frac_dc = 0`, `r(Δh) ≈ 0.004–0.006` против sign-flip нуля `1/N = 0.0026`). Поэтому плато T0.1 не атрибутируется mean-drift Δh — оно живёт в персистентности v_tangent (`vt_plateau_med ≈ 0.046–0.12`).
+>
+> Диссоциация компонент: **радиальный дрейф значим только в вырожденных документах** (loopy 38/41 = 93%, f_dc 8.2× нуля, p=0.015; primary 11–35%, 1.6–1.8×, не значимо). **Угловой дрейф отсутствует везде, включая лупы (0/41).**
+>
+> Геометрия: малое净 displacement достигается компенсацией двух больших компонент — `share_rad + share_ang` превышает энергию net в **4–11× на L1–L17, 38× на L23, 88× в лупах**.
 
-Проблемы:
+**Нельзя:**
 
-1. `frac_dc` — доля клеток с `p < 0.05`. Это зависит от:
-    - N,
-    - B,
-    - effect size,
-    - числа present components.
-2. `1.1` — arbitrary threshold без CI.
-3. Нет `n_present` в агрегате.
-4. Median ratio может быть >1.1, но CI перекрывается.
-5. Если component absent в части клеток, `frac_dc` считается по оставшимся, но denominator не виден.
-
-В `_pool_stats`:
-
-```python
-vals = [c[nm][key] for c in cells
-        if isinstance(c.get(nm), dict)
-        and not c[nm].get("absent")
-        and key in c[nm]]
-```
-
-Но `n_present` не сохраняется.
-
-Следствие:
-
-```text
-radial_frac_dc = 1.0
-```
-
-может означать:
-
-```text
-1/1 present cell significant
-```
-
-а не 37/37.
-
-**Фикс:**
-
-В агрегат добавить:
-
-```python
-radial_n_present
-angular_n_present
-radial_n_dc_present
-angular_n_dc_present
-```
-
-и CI для:
-
-```python
-median_fdc_R
-median_fdc_A
-median_fdc_R / median_fdc_A
-median contrib_R / contrib_A
-```
-
-Verdict rule должен быть pre-registered с resolution / DELTA_MIN, а не только `1.1`.
+- «RADIAL_CARRIER / ANGULAR_CARRIER не подтвердились» — они недостижимы за гейтом, это не тест;
+- складывать медианные shares (loopy даёт −1.06);
+- мостить `dc_present` к спектральному DC T0.1/T0.2 — null не сохраняет ACF/telescoping;
+- читать `p_fdc = 1.0` как «нет информации» — это «значительно ниже нуля», просто тест односторонний.
 
 ---
 
-## C4. Sign-flip null — это null среднего, не ACF-matched DC null
+## 8. Минимальный патч
 
-Это не баг, но граница интерпретации.
+Всё из store, без пересчёта клеток:
 
-Sign-flip проверяет:
-
-```text
-нет систематического среднего направления при фиксированных ||x_t||
-```
-
-Он не сохраняет:
-
-- autocorrelation,
-- telescoping,
-- bounded-path constraints,
-- lag structure.
-
-Поэтому:
-
-```text
-dc_present = p_signflip < 0.05
-```
-
-нельзя читать как:
-
-```text
-DC-мощность значима относительно stationary process с той же ACF
-```
-
-Это другое утверждение.
-
-Для R/A-split это допустимо, потому что вопрос:
-
-```text
-есть ли направленный mean drift компоненты
-```
-
-Но в тексте надо явно:
-
-```text
-DC presence = sign-flip mean-direction test, not ACF-matched spectral null.
-```
-
-Иначе читатель свяжет это с T0.1/T0.2 spectral DC и получит неверный мост.
+1. **Reachability declaration** в `prereg`: три carrier-ветки недостижимы, реализован NO_DH_DC в 15/15, это scope-коррекция.
+2. **Поднять `CANCELLED` до dh-гейта** + отчитывать `1 − share_cross` с CI как величину компенсации.
+3. **Поднять radial-диссоциацию в primary summary** — это результат клетки, а не descriptive-хвост.
+4. **Per-cell identity residual** как гейт-число + `ratio_of_means` рядом с медианами + note о неаддитивности.
+5. `p_anti` как descriptive; `ratio` CI для contrib — только при положительном знаменателе.
+6. Note про skewed median sign-flip null.
 
 ---
 
-## C5. `n_docs` в `_pool_stats` может считать absent cells
+**Вердикт: v2/v2.1 ACCEPT по всем заявленным фиксам.** Разложение и гейты образцовые, scope null-а объявлен честно, самокоррекция v1 («плато — не DC Δh») верна.
 
-```python
-stat["n_docs"] = len(cells)
-```
-
-Если `cells` включает absent L1 или absent dh_zero, то `n_docs` завышен относительно present measurements.
-
-Для primary это, вероятно, не проблема, потому что own_w0/4 degen исключены. Но для `loopy` / `all_96` L1 absent есть.
-
-**Фикс:**
-
-```python
-stat["n_cells_total"] = len(cells)
-stat["n_cells_present"] = sum(not absent)
-stat["radial_n_present"] = ...
-stat["angular_n_present"] = ...
-```
-
-И не называть это `n_docs`, если это cells per layer.
-
----
-
-## C6. Provenance: decode probe skipped
-
-Код:
-
-```python
-try:
-    dec = a1.decode_probe(...)
-except ImportError:
-    dec = {"skipped": ...}
-```
-
-и note:
-
-```text
-G0-целостность держится на sha256; проба — content-sanity
-```
-
-Это честно, но по серии G0-a decode probe — не просто optional.
-
-Особенно потому что:
-
-- corpus без токенов;
-- own_w0/own_w4 уже были подозрительные;
-- gen tokens используются в primary.
-
-Если decode probe skipped, primary должен быть:
-
-```text
-provenance_limited: content_sanity_skipped
-```
-
-а не просто “G0 sha ok”.
-
-Это не флипает R/A математику, но ограничивает content claims.
-
----
-
-## C7. Store / manifest self-hash semantics
-
-Код:
-
-```python
-store["store_sha256"] = None
-store_b = json.dumps(pf.jclean(store), sort_keys=True).encode()
-store_sha = sha256(store_b)
-store["store_sha256"] = store_sha
-write(store)
-```
-
-То есть `store_sha256` — это hash payload **с полем None**, а не sha фактического файла.
-
-То же для manifest:
-
-```python
-man_b = json.dumps(man, sort_keys=True).encode()
-man["manifest_sha256"] = sha256(man_b)
-write(man)
-```
-
-Это допустимая конвенция, но её надо явно записать:
-
-```text
-store_sha256 = canonical payload hash excluding self-field
-file_sha256 = sha256(actual file)
-```
-
-Иначе verifier, который хеширует файл, получит mismatch.
-
-**Фикс:** добавить `file_sha256` для store/claim/manifest или документировать canonical convention.
-
----
-
-# 3. Что ещё стоит добавить, но это не blocker
-
-## M1. Energy additivity gate
-
-Из same-t orthogonality следует:
-
-\[
-c_0(\Delta h)=c_0(R)+c_0(A).
-\]
-
-Можно добавить дешёвый gate:
-
-```python
-abs(c0_dh - c0_R - c0_A) / c0_dh < 1e-12
-```
-
-Это поймает баг в `ra_split` или нормировке раньше, чем verdict.
-
-## M2. `vt_plateau` anchor не используется в verdict
-
-Код считает:
-
-```python
-vt_plateau = median_t cos(9..32)
-```
-
-Это хороший мост к T0.1, но пока descriptive.
-
-Если клетка называется “кто несёт плато T0.1”, стоит хотя бы gate:
-
-```text
-vt_plateau present / above floor
-```
-
-или явно:
-
-```text
-anchor descriptive, not part of verdict.
-```
-
-## M3. Component degenerate fraction
-
-`COMP_DEGEN_FRAC = 1e-6` — хорошо. Но надо агрегировать:
-
-```python
-radial_absent_frac
-angular_absent_frac
-```
-
-Иначе `frac_dc` по present components может быть survivor-biased.
-
----
-
-# 4. Минимальный патч перед финализацией verdict
-
-Без новых форвардов, из уже посчитанных cells:
-
-## 4.1. Сохранить / агрегировать Δh DC test
-
-В `cell_ra`:
-
-```python
-fdc_dh, p_dh, fdc_dh_perm_med = sign_flip_fdc(dh, doc_idx)
-out["fdc_dh"] = fdc_dh
-out["p_fdc_dh"] = p_dh
-out["fdc_dh_perm_median"] = fdc_dh_perm_med
-out["dc_present_dh"] = p_dh < ALPHA
-```
-
-В `_pool_stats`:
-
-```python
-dh_frac_dc
-dh_fdc_med
-dh_p_med
-```
-
-## 4.2. Aggregates для shares
-
-Уже есть per-cell:
-
-```python
-share_rad, share_ang, share_cross
-```
-
-Добавить:
-
-```python
-contrib_R = share_rad + 0.5 * share_cross
-contrib_A = share_ang + 0.5 * share_cross
-```
-
-Агрегировать median + bootstrap CI.
-
-## 4.3. Новый verdict rule
-
-Разделить:
-
-```text
-dominance_verdict: по frac_dc / f_dc компонент
-carrier_verdict: по contribution to Δh net displacement
-```
-
-Пример carrier rule:
-
-```text
-gate: dh_dc_present
-if contrib_R_CI_low > 0.5 and contrib_R > contrib_A: RADIAL_CARRIER
-elif contrib_A_CI_low > 0.5 and contrib_A > contrib_R: ANGULAR_CARRIER
-elif share_cross < -0.5 and share_rad > 0.5 and share_ang > 0.5: CANCELLED
-elif both contrib CI overlap 0.5: MIXED / INCONCLUSIVE
-else: not_testable
-```
-
-Точные пороги — pre-reg, но принцип: **verdict по вкладу в Δh, не по f_dc компоненты**.
-
-## 4.4. n_present / absent fractions
-
-В каждый pool/layer aggregate:
-
-```python
-n_cells_total
-n_cells_present
-radial_n_present
-angular_n_present
-radial_absent_frac
-angular_absent_frac
-```
-
-## 4.5. Provenance
-
-```python
-decode_probe_status: ok | skipped
-provenance_limited: content_sanity_skipped if skipped
-store_file_sha256
-claim_file_sha256
-manifest_file_sha256
-```
-
----
-
-# 5. Что можно принять уже сейчас
-
-Принять как математически валидный decomposition:
-
-```text
-Δh = R + A exactly
-R ⊥ A at same t
-closure / additivity / orth / gram gates
-sign-flip f_dc null with B=199
-primary verified∩nondeg pool
-L1-degrade handling
-cross-lags descriptive
-```
-
-Принять как descriptive:
-
-```text
-radial/angular f_dc medians
-radial/angular frac_dc
-share_rad / share_ang / share_cross medians
-cross_RA / cross_AR curves
-vt_plateau anchor
-```
-
-Не принимать пока как carrier verdict:
-
-```text
-RADIAL_DC ⇒ плато Δh = рост нормы
-ANGULAR_DC ⇒ плато Δh = когерентный поворот
-MIXED ⇒ оба несут
-NO_DC ⇒ остаток T0.5
-```
-
-Потому что текущий verdict не проверяет:
-
-1. есть ли DC у Δh в этом пуле;
-2. какая компонента вкладывает net displacement;
-3. есть ли cancellation;
-4. сколько present components реально стоит за `frac_dc`.
-
----
-
-# 6. Итоговый вердикт
-
-**AT0_2b как R/A decomposition: PASS.**  
-**AT0_2b как “кто несёт DC плато Δh”: REVISE verdict rule.**
-
-Главные правки:
-
-1. **verdict должен использовать shares / contribution, а не только component f_dc;**
-2. **Δh DC presence должен быть gate;**
-3. **frac_dc требует n_present и CI;**
-4. **sign-flip null назвать mean-direction null, не ACF-matched spectral null;**
-5. **provenance/hash semantics дописать.**
-
-После этого клетка станет действительно разводящей:
-
-```text
-RADIAL_CARRIER  → плато Δh = drift нормы
-ANGULAR_CARRIER → плато Δh = когерентный поворот
-CANCELLED       → обе большие, но net почти ноль
-NO_DH_DC        → нечего разводить
-INCONCLUSIVE    → не разрешено
-```
-
-Сейчас же она честно измеряет R/A, но verdict ещё может ответить не на тот вопрос.
+Но клетка сейчас отчитывает 15 одинаковых `NO_DH_DC` и прячет два настоящих результата в descriptive: **луповая специфичность радиального дрейфа** и **38–88× компенсация R/A**. Оба получены, оба интерпретируемы, оба не требуют новых прогонов — нужно только переставить гейт и поменять агрегацию медиан.

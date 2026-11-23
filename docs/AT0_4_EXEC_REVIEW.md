@@ -1,374 +1,235 @@
-Принял r4. В контексте виден в основном `AT0_4_MIX.json`; `AT0_4_manifest.json`, `AT0_4_rebuild_r4.py`, `AT0_4_EXEC_REVIEW_r4_answers.md`, `AT0_4_mix.py` пришли пустыми. Поэтому **код-фиксы и sha-цепочку я не верифицирую**, но артефакта достаточно, чтобы ревьюить вердикты и числа.
+Принял r6. В контексте видны `AT0_4_EXEC_REVIEW_r6_answers.md` и substantial `AT0_4_MIX.json`; `AT0_4_rebuild_r6.py`, `AT0_4_mix.py`, `AT0_4_manifest.json` пришли пустыми, поэтому код-ассерты и sha-цепочку я не верифицирую напрямую. Но claim + answers достаточны, чтобы закрыть r5-пункты по числам.
 
 Короткий вердикт:
 
-- **r4 закрывает большинство прежних дыр AT0_4**: scope, P4 doc-flags, P3/P5 inference, P1 diagnostics, P2 tied-note, `gnd_filter`, относительные дельты, `endpoint_cos`, c0 trained/random.
-- **самый сильный новый результат — c0 trained/random**, а не `r`: trained path energy систематически выше при том же порядке endpoint-косинусов.
-- **оставшиеся проблемы — в основном wording/consistency**, не арифметика: P2 “trunk_carries” слишком силён относительно relative-дельт; P1 synthetic null показывает, что бэнд не “coherent drift”; c0 headline post-hoc и должен иметь G_nd/clean sensitivity; own_w5 периодичен, но не order-flagged.
+- **r5 mandatory fix закрыт**: identity-string теперь `2(1−cos)/c0`, не `4`.
+- **M1/M2/M5/M6 закрыты**; M4 — pending commit/rm.
+- **Моя опечатка в таблице подтверждена**: обе строки были `R1_S13_real`, не `R2_S13_real`.
+- **Новое/оставшееся — не арифметика, а статистическая маркировка sensitivity**: `no_w2` n=3 и `no_periodic` n=4 имеют bootstrap-CI, которые нельзя читать как 95% inferential; sign-test там не значим.
 - **AT0_4 можно закрывать как own-doc r/DC pilot**, но не как T0.4 corpus/profile.
 
 ---
 
-# 1. Что r4 закрыл
+# 1. Что r6 закрыл
 
-| прежний пункт | состояние в артефакте |
+| r5-пункт | состояние |
 |---|---|
-| C1 scope: own-doc, не corpus/profile | summary явно: own-doc r/DC carrier pilot; ρ̄(k) описательно; corpus T0.4 open |
-| C2 P4 median masks doc-level | `doc_order_provenance`: own_w4 6/6 systematic, own_w0 2/6 partial; связаны с period-1 loop / low c0 |
-| C3 P3/P5 “confirmed” без inference | `descriptive`, sign test p=0.2891, CI, Δmin, n=8 power note |
-| C4 P1 diagnostics | c0_stats, reachable_frac=0, low_motion_docs, synthetic_null, reachability_note |
-| C5 P2 head/embed naming | tied_note: hidden-state r — input-эмбеддинг, не head |
-| C6 gnd per-doc not used | `gnd_filter: true` в P1/P2/P4; n_docs падает до 7/6 |
-| относительные дельты | `median_abs_diff_rel`, `scale_note` в P4 |
-| r decomposition | `endpoint_cos` добавлен; r/r_max = (1−cos)/2 проверяется |
-| c0 trained/random | новый post-hoc блок: median ratio 1.4419, CI [1.2866, 1.6564], 8/8, pairwise 48/48 |
-
-Это хорошо.
+| **mandatory identity factor-2** | `meta.scope`: `r = ‖u_N−u_0‖²/c0 = 2(1−cos)/c0; r/r_max = (1−cos)/2` ✓ |
+| **M1 c0_stats denominator** | `c0_stats / low_motion / reachable_frac` теперь по testable-набору: non-degenerate ∧ gnd-ok. Медианы c0: S11 225.36→272.31, S12 260.09→274.41, S13 259.67→287.43. Verdict vacuous ×3 не изменился. Rebuild независимо пересчитывает c0_stats из store + G_nd. |
+| **M2 clean naming / own_w2** | Добавлен `no_w2` sensitivity: own_w1, own_w3, own_w6; note явно: own_w2 rep16=0.6766 <0.90, sub-90 periodicity, `min_period_90pct` её не видит. |
+| **M5 aggregation_script_sha** | `meta.aggregation_script_sha256 = 281ee287…` присутствует. |
+| **M6 decode backend** | `token_provenance_meta.decode_backend = tokenizers…`; rebuild r6 ассертит bit-identity `token_provenance` — пройден. |
+| **P1 theorem** | `band_meaning`: c0>4 ⇒ r≤4/c0<1, unit-norm path не может иметь белые приращения; готово для T0-аддентума по команде. |
+| **P2/P4 wording** | P2: trunk_carries_absolute_scale, relative modulation 0.10–0.17. P4: absolute null, relative ~0.05–0.4 clean / ~0.77–0.90 degenerate. |
 
 ---
 
-# 2. Главный новый результат: c0, не r
+# 2. Моя опечатка: таблица была R1_S13, не R2_S13
+
+Answers правы:
+
+```text
+c0 = 213.0466  → R1_S13_real.own_w1
+c0 = 12.8351   → R1_S13_real.own_w4
+R2_S13_real: 276.5155 / 13.2489
+```
+
+Я в r5-ревью подписал строки как `R2_S13_real`. Это моя ошибка подписи. Сама identity-проверка от этого не меняется:
+
+```text
+R1_S13 own_w1:
+  r·c0 = 0.0075010106 × 213.046592 ≈ 1.598065
+  2(1−cos) = 2(1−0.200967625) = 1.598065 ✓
+  4(1−cos) = 3.19613 ✗
+
+R1_S13 own_w4:
+  r·c0 = 0.155089706 × 12.8351305 ≈ 1.990597
+  2(1−cos) = 2(1−0.004701689) = 1.990597 ✓
+  4(1−cos) = 3.98119 ✗
+```
+
+И внутреннее противоречие старой строки подтверждено: если бы `r = 4(1−cos)/c0`, то при `r_max=4/c0` получилось бы `r/r_max = 1−cos`, а не `(1−cos)/2`.
+
+---
+
+# 3. Оставшееся: sensitivity CI / significance
+
+## C1. `no_w2` n=3: bootstrap CI — min–max, не 95% inferential
 
 Артефакт:
 
 ```text
-c0 trained/random median ratio = 1.4419
-CI95 [1.2866, 1.6564]
-n=8 paired, 8/8 > 1
-pairwise 48/48 > 1, median 1.5097
-post-hoc, exec-review r4 §8.3, без форвардов
+no_w2:
+  docs = own_w1, own_w3, own_w6
+  ratios ≈ 1.2866, 1.2332, 1.3256
+  median_ratio = 1.2865766
+  boot_ci95 = [1.2332178, 1.3256438]
+  n_positive = 3/3
+  pairwise = 18/18
 ```
 
-Это сильнее, чем P1–P5 по `r`.
+Для n=3 bootstrap median почти всегда принимает одно из трёх исходных значений. 2.5/97.5 percentile попадает в min/max. То есть этот “CI95” фактически min–max.
 
-Почему:
-
-\[
-r=\frac{\|u_N-u_0\|^2}{c_0}
-=\frac{2(1-\cos(u_0,u_N))}{c_0}.
-\]
-
-`endpoint_cos` в артефакте показывает, что на clean-доках trained/random endpoint-косинусы одного порядка, а `c0` систематически выше у trained.
-
-Примеры:
-
-| doc | c0 trained | c0 random median | ratio |
-|---|---:|---:|---:|
-| own_w1 | 324.15 | 251.95 | 1.287 |
-| own_w2 | 324.13 | 229.75 | 1.411 |
-| own_w3 | 321.16 | 260.42 | 1.233 |
-| own_w5 | 391.05 | 193.76 | 2.018 |
-| own_w6 | 363.19 | 273.98 | 1.326 |
-| own_w0 | 23.37 | 14.11 | 1.656 |
-| own_w4 | 19.90 | 12.81 | 1.553 |
-
-То есть trained-траектория имеет больше суммарной энергии шагов при сопоставимом net displacement. Это можно интерпретировать как “trained path more wiggly / more step energy”, но **не как DC-profile carrier**.
-
-Важно: артефакт правильно пишет `post-hoc`. Это не пре-рег-подтверждение. Это сильный описательный результат, который надо вынести в headline pilot’а.
-
----
-
-# 3. Оставшиеся проблемы
-
-## C1. c0 headline: post-hoc + G_nd consistency + pairwise independence
-
-### C1.1. Post-hoc статус должен остаться
-
-Блок честно помечен:
+Но exact sign test:
 
 ```text
-post-hoc (exec-review r4 §8.3), без форвардов
+3/3 positive ⇒ two-sided p = 2/2³ = 0.25
 ```
 
-Это правильно. Но если c0 станет главным результатом, нельзя подавать его как pre-registered confirmatory test.
-
-Формулировка:
-
-> Post-hoc paired c0 comparison: trained step energy exceeds random in 8/8 docs; descriptive, not pre-registered.
-
-### C1.2. Pairwise 48/48 — не 48 независимых наблюдений
-
-`pairwise 48/48 > 1` — это 8 доков × 6 random instances. Инстансы делят doc и trunk/seed structure. Их нельзя использовать как независимый sign test на 48.
-
-Артефакт, кажется, это понимает:
-
-```text
-per-instance — sign test
-```
-
-Хорошо. Но в summary надо явно:
-
-```text
-pairwise 48/48 descriptive; inferential sign test is per-doc / per-instance, not 48 independent trials.
-```
-
-### C1.3. c0 uses all docs, while P1/P2/P4 use gnd_filter
-
-В P1/P2/P4:
-
-```text
-gnd_filter: true
-n_docs = 7 или 6
-```
-
-В c0 trained/random:
-
-```text
-n=8 paired
-```
-
-При этом G_nd per-instance имеет `ok=false` для own_w5 / own_w2 в некоторых инстансах.
-
-Это не обязательно баг: c0 может быть валиден даже если cv_du low. Но consistency требует sensitivity:
-
-```text
-c0 ratio all 8
-c0 ratio clean-only (exclude own_w0/own_w4 period-1 loops)
-c0 ratio G_nd-filtered pairs
-```
-
-По видимым числам clean-only тоже должен быть >1, но это надо отчитать.
-
-Иначе headline “8/8” включает вырожденные low-motion доки, а P-тесты их частично исключают.
-
----
-
-## C2. P2 “trunk_carries” слишком силён на фоне relative-дельт
-
-P2 S11:
-
-```text
-median_abs_diff_r = 0.001299
-median_abs_diff_rel = 0.17365
-verdict = same
-threshold = 0.1
-```
-
-S12:
-
-```text
-median_abs_diff_rel = 0.16268
-```
-
-То есть tied input embedding меняет `r` на **~16–18% относительно**, но абсолютная дельта мала из-за `r ∝ 1/c0`.
-
-Текущий verdict:
-
-```text
-trunk_carries
-```
-
-можно читать как “embed не влияет”. Это неверно.
-
-Правильная формулировка:
-
-> Trunk dominates the absolute r scale; trained tied input embedding produces a nonzero relative modulation (~16–18% median). “same” is absolute-threshold verdict, not zero-effect verdict.
-
-P4 scale_note уже делает это для order. P2 тоже нужен такой note.
-
----
-
-## C3. P1 synthetic null показывает, что бэнд не “coherent drift”
-
-Synthetic null:
-
-```text
-iid_sphere:
-  c0 median 765.96
-  r median 0.002592
-  band_frac 0
-  reachable_frac 0
-
-iid_lowmotion_c0_2:
-  c0 median 2.0
-  r median 1.0017
-  band_frac 1.0
-  reachable_frac 1.0
-
-iid_lowmotion_c0_4:
-  c0 median 4.0
-  r median 0.9955
-  band_frac 1.0
-  reachable_frac 0.585
-
-drift_smooth_walk:
-  c0 median 0.00781
-  r median 191.64
-  band_frac 0
-  reachable_frac 1.0
-```
-
-Это важно.
-
-Бэнд `[0.75, 1.5]` **не является детектором когерентного дрейфа**. Smooth drift даёт `r ≈ 192`, потому что `c0` очень мал, а endpoint displacement конечен.
-
-Бэнд ловит某种 low-motion constructions с `endpoint² ≈ c0`, но не generic drift.
+Не значим на α=0.05.
 
 Следствие:
 
-- P1 на данных vacuous — правильно.
-- Но не надо переименовывать P1 в “coherent_drift” и не надо интерпретировать бэнд как естественную гипотезу.
-- Лучше:
+- `no_w2` — **descriptive robustness**, не confirmatory.
+- CI, исключающий 1, не должен цитироваться как 95% evidence.
+- pairwise 18/18 — descriptive, не 18 независимых наблюдений.
+
+То же для `no_periodic` n=4:
 
 ```text
-P1_r_band_vacuous:
-  r ∈ [0.75,1.5] is an arbitrary ratio window;
-  structurally unreachable on data c0 ~ 260;
-  synthetic null shows it is not a generic drift detector.
+4/4 positive ⇒ two-sided sign p = 2/2⁴ = 0.125
 ```
 
-P1 можно оставить как исторический пре-рег, но не как содержательный тест.
+Тоже не значим.
+
+Полезная иерархия:
+
+| срез | n docs | sign p two-sided | статус |
+|---|---:|---:|---|
+| all_8 | 8 | 0.0078125 | significant |
+| gnd_filtered | 7 | 0.015625 | significant |
+| no_period1 | 6 | 0.03125 | significant |
+| no_periodic | 4 | 0.125 | descriptive |
+| no_w2 | 3 | 0.25 | descriptive |
+
+Это не ослабляет главный результат: направление сохраняется во всех срезах. Но **формальная значимость теряется на самых чистых малых срезах**. Надо явно писать:
+
+> c0 ratio remains >1 through no_w2 (3/3), but the cleanest subsets are small-n descriptive robustness, not independent confirmatory tests.
+
+Иначе `no_w2 CI excludes 1` будет прочитан как stronger evidence, чем есть.
 
 ---
 
-## C4. own_w5: period-13 есть, order_flag absent
+## C2. P1-теорема: формулировка должна быть про net autocorrelation, не обязательно lag-1
 
-`token_provenance` / `doc_order_provenance`:
+Теорема:
 
-```text
-own_w5:
-  min_period_90pct = 13
-  n_uniq = 12
-  max_share = 0.1536
-  order_flag = absent
-  max_abs_diff_r = null
-```
+\[
+r = 1 + 2\sum_{k\ge1}\hat\rho_T(k)
+\]
 
-Это не обязательно ошибка, но требует объяснения.
+и
 
-own_w5 имеет token periodicity, но не low-motion period-1 loop. Возможно, он исключён из P4 live pairs из-за G_nd или относительная дельта мала.
+\[
+c_0>4 \Rightarrow r<1 \Rightarrow \sum_{k\ge1}\hat\rho_T(k)<0.
+\]
 
-Надо разделить:
+Это **отрицательная суммарная автокорреляция**, не автоматически отрицательный lag-1.
 
-```text
-token_periodicity: own_w5 period-13
-order_sensitivity_under_absolute_thr: not flagged / not live
-```
+В аддентум лучше:
 
-Иначе читатель увидит `min_period_90pct=13` и `order_flag=absent` и решит, что детектор противоречив.
+> При c0>4 unit-norm path не может иметь белые приращения; net autocorrelation отрицательна. Lag-1 dip — отдельное измеренное свойство, не прямое следствие одного только r<1.
 
-Также own_w0 interp говорит “single-token mass ≥93%”, а `max_share=0.9296875` — чуть ниже 93%. Мелочь, но лучше “~93%”.
+Сейчас `band_meaning` говорит “анти-персистентность кинематична”. Это допустимо как shorthand, но для T0-аддентума лучше точная формулировка.
 
 ---
 
-## C5. G_nd не фильтрует token-degenerate low-motion доки
+## C3. Sub-90 periodicity: no_w2 убирает own_w2, но надо проверить остальных
 
-G_nd ok=true для own_w0/own_w4 во многих инстансах, потому что cv_du высокий / d_eff низкий, но это не “невырожденный вход”. Token provenance показывает period-1 loop.
+`own_w2` исключён из-за rep16=0.6766. Хорошо.
 
-Это нормально для pilot scope, но headline должен стратифицировать:
+Но `no_w2` оставляет own_w1, own_w3, own_w6. Надо отчитать их rep8/rep16/max_period_agreement, чтобы убедиться, что там нет другой sub-90 periodicity.
+
+Особенно own_w6 decode выглядит как повторяемое product description. Если rep16 тоже высок, “cleanest” может быть ещё уже.
+
+Минимум:
 
 ```text
-clean docs: own_w1, own_w2, own_w3, own_w6, own_w7
-period-1 low-motion: own_w0, own_w4
-periodic non-low-motion: own_w5
+table: doc, min_period_90pct, rep8, rep16, max_period_agreement_1_16
+optional sensitivity: rep16 < 0.2
 ```
 
-Сейчас summary говорит “все flags — вырожденные low-motion”, это верно для P4 flags. Но c0 headline включает все. Нужна clean-only sensitivity.
+Это не обязательно меняет c0-направление, но закрывает слово “clean”.
 
 ---
 
-## C6. Hash-chain / rebuild r4 не видны
+## C4. Retired stores: pending explicit rm
 
-`AT0_4_manifest.json` и `AT0_4_rebuild_r4.py` пустые в контексте.
-
-Артефакт даёт:
+Answers:
 
 ```text
-store.path = store/e852a4bd88c92649.json
-store.sha256 = e852a4bd88c9264954a294f7a194825c85ab34a95dceb3c1fd0f6402e6e4a877
+old store ab8ec0ed… сохранён, untracked — удаление в коммите вместе с e852a4bd… и 4c0a1db2…
 ```
 
-Но я не могу проверить:
+Если файл untracked, `git commit` сам его не удалит. Нужен explicit `rm` / `git clean`-safe step.
+
+Пока не удалён — на диске лежит старый store с другими числами. Это provenance-риск до коммита.
+
+---
+
+## C5. Manifest / rebuild не видны
+
+Answers говорят “цепочка 4/4”, но `AT0_4_manifest.json` и `AT0_4_rebuild_r6.py` в контексте пустые.
+
+Я вижу:
+
+```text
+meta.script_sha256 = f59035c0…
+meta.aggregation_script_sha256 = 281ee287…
+store = 205a5965cf963eff…
+```
+
+Но не могу проверить:
 
 ```text
 manifest.claim_sha256
 manifest.store_sha256
-rebuild r4 asserts
-script_sha256
+rebuild r6 asserts
 ```
 
-Если r4 делал агрегационный rebuild, нужен тот же паттерн, что r3:
-
-- bit-identity старых чисел;
-- expected diff list;
-- independent recompute новых полей;
-- sha chain;
-- old store sha in provenance.
-
-Пока это не видно.
+Если это просто extraction-empty — ок. Если нет, надо приложить manifest/rebuild или вывод self-check.
 
 ---
 
-## C7. Mix permutation sensitivity не видна
+# 4. Что теперь можно публиковать
 
-В артефакте есть paired real/mix, но не видно:
-
-```text
-multiple mix permutations
-shuffle seed sensitivity
-```
-
-Если осталась одна перестановка на док, надо явно:
-
-```text
-mix treatment fixed; no permutation-seed sensitivity.
-```
-
-Это не флипает verdict, но ограничивает P3/P4.
-
----
-
-# 4. Что можно публиковать уже сейчас
-
-## 4.1. c0 trained/random
+## c0 headline
 
 Можно:
 
-> Post-hoc paired comparison on own_w0..7: trained total step energy c0 exceeds random median by 1.44× [CI95 1.29, 1.66], 8/8 docs; pairwise 48/48 descriptive. Endpoint cosine does not show a comparable systematic shift; r variation is largely c0-driven.
+> Post-hoc paired own-doc comparison: trained total step energy c0 exceeds random median by 1.442× [CI95 1.287, 1.656], 8/8 docs; per-instance sign tests 8/8. Direction persists under G_nd filtering (7/7), removing period-1 loops (6/6), removing all ≥90% token-periodic docs (4/4), and removing sub-90 periodic own_w2 (3/3). The cleanest subsets are small-n descriptive robustness, not confirmatory. Endpoint cosine does not show a comparable systematic shift; r variation is largely c0-driven.
 
 Нельзя:
 
-> pre-registered proof of profile carrier.
+> no_w2 proves the clean effect at 95% confidence.
 
-## 4.2. P4
+## P1
 
 Можно:
 
-> Random models show null median absolute order sensitivity under threshold 0.1, but relative sensitivity is ~13–27% on live docs. Systematic absolute flags occur only on degenerate low-motion period-1 docs: own_w4 6/6, own_w0 2/6.
+> P1 is structurally vacuous: c0≈260–287 ⇒ r_max≈0.014–0.031 ≪ 0.75. Synthetic nulls show the r-band is not a coherent-drift detector. Theorem: c0>4 forces r<1 for unit-norm paths, i.e. net negative autocorrelation is kinematic.
 
 Нельзя:
 
-> random models are order-invariant.
+> random weights fail a meaningful drift/orthogonality test.
 
-## 4.3. P3/P5
+## P2
 
 Можно:
 
-> Positive median real-vs-mix r/f_DC difference, descriptive only: sign test p=0.289, CI includes 0; n=8 has power only for unanimity. P5 is algebraic mirror of P3.
+> R1 vs R2 absolute r difference is below 0.1; trunk dominates absolute r scale. Tied input embedding gives nonzero relative modulation: median |Δr|/r ≈ 0.10–0.17. Hidden-state r does not identify lm_head contribution.
 
-Нельзя:
-
-> mix significantly increases DC.
-
-## 4.4. P1
+## P4
 
 Можно:
 
-> P1 is structurally vacuous on this data: c0 median ~260 ⇒ r_max ≪ 1. Synthetic null shows the r-band is not a generic drift detector.
+> Random models show null median absolute order sensitivity under threshold 0.1, but relative sensitivity is ~5–40% on clean docs and ~77–90% on degenerate low-motion docs. Systematic absolute flags occur only on period-1 low-motion docs: own_w4 6/6, own_w0 2/6.
 
-Нельзя:
-
-> random weights fail orthogonal walk / coherent drift.
-
-## 4.5. P2
+## P3/P5
 
 Можно:
 
-> R1 vs R2 absolute r difference is below 0.1; trunk dominates absolute r scale. Tied input embedding still produces ~16–18% relative median modulation. Hidden-state r does not identify lm_head contribution.
-
-Нельзя:
-
-> embed has no effect / head contributes.
+> Positive median real-vs-mix difference, descriptive only: sign p=0.289, CI includes 0; n=8 has power only for unanimity. P5 is algebraic mirror.
 
 ---
 
@@ -376,66 +237,43 @@ mix treatment fixed; no permutation-seed sensitivity.
 
 Без новых форвардов:
 
-1. **c0 sensitivity**
+1. **Sensitivity significance labels**
    ```text
-   all 8
-   clean-only
-   G_nd-filtered pairs
-   ```
-   и явно post-hoc / pairwise not independent.
-
-2. **P2 wording**
-   ```text
-   trunk_carries_absolute_scale
-   tied_embed_relative_modulation ~0.16–0.18
+   no_periodic n=4: sign p=0.125, descriptive
+   no_w2 n=3: sign p=0.25, descriptive
+   boot_ci95 for n≤4: label small-n bootstrap / min–max, not confirmatory 95%
    ```
 
-3. **P1 wording**
+2. **P1 theorem wording**
    ```text
-   P1_r_band_vacuous
-   synthetic drift_smooth_walk misses band ⇒ not coherent-drift detector
+   r<1 ⇒ net negative autocorrelation; lag-1 dip separately measured.
    ```
 
-4. **own_w5 note**
+3. **Sub-90 periodicity table**
    ```text
-   token period-13 present; absolute order flag absent/not live
+   rep8/rep16/max_period_agreement for no_w2 docs
+   optional rep16<0.2 sensitivity
    ```
 
-5. **G_nd stratification**
+4. **Explicit rm retired stores**
    ```text
-   clean / period-1 low-motion / periodic non-low-motion
+   ab8ec0ed…, e852a4bd…, 4c0a1db2…
    ```
 
-6. **Hash chain**
-   прислать manifest/rebuild r4 или подтвердить assert-цепочку.
-
-7. **Mix permutation note**
-   если одна перестановка — declare.
+5. **Manifest/rebuild self-check output**
+   если пусто не из-за extraction.
 
 ---
 
 # 6. Итоговый вердикт
 
-**AT0_4 r4: ACCEPT as own-doc r/DC pilot, with wording/consistency fixes.**
+**AT0_4 r6: ACCEPT as own-doc r/DC pilot.**
 
-Главные закрытия:
+- mandatory identity fix закрыт;
+- M1/M2/M5/M6 закрыты;
+- c0 — сильный post-hoc результат, но sensitivity-иерархия должна быть честно маркирована: all_8/gnd/no_period1 значимы по sign, no_periodic/no_w2 — descriptive;
+- P1 — теорема/вакус, не тест;
+- P2/P4 — с относительными оговорками;
+- T0.4 corpus/profile остаётся open.
 
-- scope honest;
-- P4 doc-level flags + degenerate provenance;
-- P3/P5 downgraded to descriptive with power note;
-- P1 vacuous diagnostics;
-- P2 tied input embedding note;
-- gnd_filter applied;
-- endpoint_cos/c0 decomposition added;
-- c0 trained/random emerged as strong post-hoc signal.
-
-Главные оставшиеся риски:
-
-- c0 headline post-hoc and needs clean/G_nd sensitivity;
-- P2 “trunk_carries” overclaims relative zero-effect;
-- P1 band interpretation unsupported by synthetic null;
-- own_w5 periodicity vs order-flag absence needs note;
-- hash-chain/rebuild r4 not visible.
-
-**T0.4 corpus/profile claim remains open.**  
-AT0_4 не закрывает “кто несёт профиль” и не закрывает corpus real/mix random×trained. Он закрывает более узкий, но полезный вопрос: на own-doc inputs `r` — это 2-DoF сводка endpoint cosine и c0, а c0 даёт систематический trained/random сигнал.
+Главное новое замечание: **не цитировать no_w2 CI как 95% подтверждение**. При n=3 это min–max bootstrap, exact sign p=0.25. Направление c0-сигнала устойчиво, но формальная сила на самых чистых срезах ограничена размером.
