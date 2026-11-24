@@ -17,26 +17,31 @@ N2 — единый критерий verify["mode"], явные скобки, м
      gain_tprime (λ(v*)/λ(v0) — собственный выигрыш подъёма), gain_1st_step,
      needed_tprime = gap/GAP_MARGIN (требуемый множитель: >1 — подъём нужен;
      <1 — уже pass с запасом), pencil/λ(v*) (Rayleigh-Ritz-сертификат),
-     1d gap, ratio_tprime_to_tstar = 1/gap = λ(v*_{t′};t′)/λ(v*;t′)
-     (точно из артефакта; р7 M1: имя/комментарий раньше были инвертированы),
-     stop_iter_tprime (r3: выведено — при conv: n_traj+1, иначе None);
-  4. run_summary: global_under_r6_tree (машинная метка r3 по новому дереву —
-     р8: иначе N1 в новом месте), gaps_to_labels.blockers, и
-     tprime_fix_monotonicity (формальное свойство: t'-фикс монотонен —
-     только добавляет кандидатов; r3 — нижняя граница кандидатного множества);
-  5. r9: recovery_fallback_check (N1: fallback-правило 100 калибровано под
+     n_traj_t (принятые шаги, r6.2), v0_pencil_used (r6.2), 1d gap,
+     ratio_tprime_to_tstar = 1/gap = λ(v*_{t′};t′)/λ(v*;t′), stop_iter_tprime;
+  4. run_summary: global_under_r6_tree (единая функция _global_r6 с
+     контрфактуалами, r6.2), gaps_to_labels.blockers, tprime_fix_monotonicity
+     (t'-фикс монотонен — только добавляет кандидатов); recovery_fallback_check (N1: fallback-правило 100 калибровано под
      первичный a_lo=3e-4; recovery a_lo=1e-4 ⇒ margin/9 — кто бы умер),
-     kappa_scope_counterfactual (р9 §4: пересчёт вердиктов по M2-окну из
-     того же артефакта), tprime_gain_margin (мин полный gain_tprime / макс
+     counterfactuals CF1/CF2 (TZ r6.2 (г): два непротиворечивых правила,
+     disk-only; заменяет r5 kappa_scope_counterfactual — commit-ный
+     не реконструируется), tprime_gain_margin (мин полный gain_tprime / макс
      needed_tprime — 2.997 из r7 как машина-поле);
   6. r10 R2/R3: ВСЕ диагностические циклы (mono, recovery_fallback_check,
-     kappa_scope_counterfactual, tprime_gain_margin, ascent_not_converged_n,
+     counterfactuals, tprime_gain_margin, ascent_not_converged_n,
      tprime_early_stop_n, per_cell, linear_gate_decomp, ascent_table) —
      primary-only (cells_p): r3 no-op, r4 — recovery-записи не попадают в
      поля с primary-семантикой; n_recovery_cells + global_recovery —
      машинная видимость фильтра. unresolved_k → flagged_k (R3: «unresolved»
      — классификация, которой нет без S_floor; статус целей — верхняя
      граница, не утверждение).
+  7. r6.2 (TZ r6.2 (д)): summary-дополнения (disk-only, 0 форвардов):
+     null_stage1b (null-блок: verdict/eps0/ε-share/λ-ratio/q_t/floor per
+     док — headline ARCHITECTURE подкреплён машинно), recovery_block
+     (primary/recovery fail_cause + fallback-диагностика +
+     fallback_applied_to_recovery=false), verify_blocks (verify по ВСЕМ
+     первичным клеткам), kappa_s_per_k_all (per-k s_k по всем клеткам),
+     t_ascent_n_traj (принятые шаги).
 
 Использование:
     python3 experiments/at2/at2e_artifact_summary.py <путь к артефакту.json>
@@ -49,6 +54,7 @@ A_HI_REL = 1e-3           # AT2e.py L97: a_hi = 1e-3*||h_t|| (для t': a_p = 1
 L1_MAX = 0.10             # TZ §3.5: L1 <= 0.10
 L2_MIN, L2_MAX = 1.9, 2.1  # TZ §3.5: 1.9 <= L2 <= 2.1
 KAPPA_ABS = 0.5           # TZ §3.5: flag при |2κ-q|/max(q,floor) > 0.5
+S_FLOOR_NOISE = 3.0       # TZ r6.2 (б): решательный s_k > 0.5 И s_k > 3·S_floor,k·floor/max(q_k,floor)
 FLOOR_FACTOR = 10         # TZ §3.9: denom-гейты 10*floor
 KAPPA_WINDOW = {1, 2, 4, 8}   # M2 (р8): K1∪K2 — только эти k блокируют
 RECOVERY_ALO2 = (1e-4 / 3e-4) ** 2  # r9 N1: (a_lo_recovery/a_lo_primary)² = 1/9
@@ -78,28 +84,82 @@ def _stop_info(a):
     return last[-1]["gnorm"], len(a["traj"]), False, "v_last_measured"
 
 
-def _verdict_m2(c):
-    """Контрфактуал k-скоупа: правило «любой флаг (s_k > 0.5 — решательный ИЛИ
-    шумовой) в окне {1,2,4,8} блокирует» — БЕЗ S_floor (r4) / без окна (r3-данные:
-    в артефакте r3 flags = ВСЕ флаги, т.е. это r3-правило + M2-окно). Всё остальное
-    идентично cell_verdict (тот же приоритет, те же гейты). Используется ТОЛЬКО как
-    контрфактуал (р9 §4): r3 — воспроизводит вердикты всех клеток, кроме c12;
-    r4 — показывает, что даёт S_floor-шумовое разрешение (шумовые флаги в окне
-    больше не блокируют)."""
+def _s_k_of(c):
+    """Per-k s_k при a_hi из артефакта (q_k, κ_k, floor). None — rec_min (нет пробы)."""
+    per = (c["verify"].get("per_amp") or {}).get("a_hi") or {}
+    if "kappa" not in per or "q" not in per:
+        return None
+    fq = c["floor"]["used"]
+    return {k: abs(2.0 * per["kappa"][str(k)] - per["q"][str(k)])
+            / max(per["q"][str(k)], fq) for k in range(9)}
+
+
+def _s_floor_of(c):
+    """Per-k S_floor из артефакта (r4+). None — r3 / rec_min."""
+    sf = c["verify"].get("s_floor") or {}
+    if "per_k" not in sf:
+        return None
+    return [float(x) for x in sf["per_k"]]
+
+
+def _cf_block_r3(c):
+    """CF1 (TZ r6.2 (г)): r3-правило + M2-окно — блок ⟺ ∃k ∈ {1,2,4,8}: s_k > 0.5.
+    «Без S_floor-шумового разрешения». None — s_k недоступно (rec_min)."""
+    s = _s_k_of(c)
+    if s is None:
+        return None
+    return bool(any(s[k] > KAPPA_ABS for k in KAPPA_WINDOW))
+
+
+def _cf_block_emp(c):
+    """CF2 (TZ r6.2 (г)): без аналитической ветки (r4/r6.2-правило на данных стора):
+    блок ⟺ ∃k ∈ окно: s_k > 0.5 И s_k > 3·S_floor,k·floor/max(q_k,floor). None —
+    S_floor недоступно (r3-артефакт). Для r5-стора S_floor — a_floor max-18 (из
+    стора, заведомо завышенный) — исход калиброво-зависим (TZ r6.2 (в))."""
+    s = _s_k_of(c)
+    sf = _s_floor_of(c)
+    if s is None or sf is None:
+        return None
+    per = c["verify"]["per_amp"]["a_hi"]
+    fq = c["floor"]["used"]
+    for k in KAPPA_WINDOW:
+        if s[k] > KAPPA_ABS and s[k] > S_FLOOR_NOISE * sf[k] * fq / max(per["q"][str(k)], fq):
+            return True
+    return False
+
+
+def _global_r6(n_found_sho, n_found, docs, n_pg, n_red, n_dw, n_ok8):
+    """r6-дерево (р7 п.3 + TZ r6 §5) — единая функция для run_summary и
+    контрфактуалов (TZ r6.2 (г): headline под каждым правилом)."""
+    if n_found_sho >= 4 and n_found >= 2 and len(docs) >= 2:
+        return "SCRATCHPAD_CANDIDATE"
+    if n_found_sho >= 1 and n_found >= 1 and len(docs) >= 1:
+        return "SUB_THRESHOLD_FOUND"
+    if n_found_sho == 0 and n_pg >= 8:
+        return "POSITION_GENERIC_DOMINANT"
+    if n_found_sho == 0 and n_red >= 8:
+        return "REDUNDANT_DOMINANT"
+    if n_found_sho == 0 and n_dw >= 8:
+        return "DEAD_WEIGHT"
+    if n_found_sho == 0 and n_ok8 >= 8 and n_pg < 8 and n_red < 8:
+        return "NOT_FOUND_IN_SUBSPACE"
+    return "NOT_RESOLVED"
+
+
+def _verdict_krule(c, block_fn):
+    """r6.2 (TZ r6.2 (г)): вердикт клетки при произвольном κ-блокирующем правиле
+    (disk-only контрфактуал). block_fn(c) -> True/False/None (None — правило не
+    применимо к клетке → κ-гейт считается пройденным, как rec_min-ветка). Всё
+    остальное идентично cell_verdict (тот же приоритет, те же гейты)."""
     v = c["verify"]
     lin = v["linear"]
-    kfl = lin.get("kappa_flags") or lin.get("kappa_flags_hi") or {}
-    unres = {int(k) for k, f in kfl.items() if f}
-    # r4: шумовые флаги (report-only в актуальном правиле) — в контрфактуале
-    # учитываются наравне с решательными (правило БЕЗ S_floor)
-    noise = v.get("kappa_noise_unresolved_k") or []
-    all_flags = unres | {int(k) for k in noise}
-    kappa_ok = not (all_flags & KAPPA_WINDOW)
+    blk = block_fn(c)
+    kappa_ok = not bool(blk) if blk is not None else True
     if v["mode"] == "normal":
         l12 = (lin["L1"] is not None and lin["L1"] <= L1_MAX
                and L2_MIN <= lin["L2"] <= L2_MAX)
     else:
-        # r4: dead_response (rec_min) — L1_num/L2_num отсутствуют
+        # dead_response (rec_min) — L1_num/L2_num отсутствуют
         l12 = (lin.get("L1_num") is not None and lin.get("L1_num") <= L1_MAX
                and L2_MIN <= lin.get("L2_num") <= L2_MAX)
     lin_ok = bool(l12 and kappa_ok)
@@ -126,6 +186,146 @@ def _verdict_m2(c):
             and c["rho_ref_p10"] <= c["rho_rank"] <= c["rho_ref_p90"]):
         return "REDUNDANT"
     return "NOT_FOUND"
+
+
+def _cf_summary(cells_p, block_fn, rule):
+    """Контрфактуал: изменения вердиктов + счётчики + headline под правилом
+    (TZ r6.2 (г): оба контрфактуала публикуются; r6.1-контрфактуал с багом
+    (len(cells)/смешение правил) заменён)."""
+    vs = [_verdict_krule(c, block_fn) for c in cells_p]
+    found = [i for i, x in enumerate(vs) if x == "FOUND"]
+    sho = [i for i, x in enumerate(vs) if x == "SHORT_HORIZON_ONLY"]
+    docs = sorted({cells_p[i]["doc"] for i in found + sho})
+    n_dw = sum(1 for i, c in enumerate(cells_p)
+               if (c["verify"]["per_amp"]["a_hi"]["q"]["0"]
+                   <= FLOOR_FACTOR * c["floor"]["used"]
+                   and c["verify"]["per_amp"]["a_hi"]["qbar_fut"]
+                   <= FLOOR_FACTOR * c["floor"]["used"]
+                   and c["b0_qt_ahi_max"] <= FLOOR_FACTOR * c["floor"]["used"]
+                   and c["b0_qbar_fut_max"] <= FLOOR_FACTOR * c["floor"]["used"]))
+    n_ok8 = sum(1 for i, c in enumerate(cells_p)
+                if c["verify"]["denom_gate_cell"] and c["verify"]["companion_ok"]
+                and vs[i] != "NOT_TESTABLE")
+    changes = {}
+    for i, c in enumerate(cells_p):
+        if vs[i] != c["verdict"]:
+            changes[f"c{c['cell_id']}"] = {"old": c["verdict"], "new": vs[i]}
+    counts = {
+        "n_found": len(found),
+        "n_sho": len(sho),
+        "n_not_testable": sum(1 for x in vs if x == "NOT_TESTABLE"),
+        "n_pg": sum(1 for x in vs if x == "POSITION_GENERIC"),
+        "n_red": sum(1 for x in vs if x == "REDUNDANT"),
+    }
+    return {
+        "rule": rule,
+        "changes": changes,
+        "unchanged_n": len(cells_p) - len(changes),  # r5-баг len(cells) устранён
+        "counts": counts,
+        "n_found_sho": len(found) + len(sho),
+        "docs_found": docs,
+        "headline": _global_r6(len(found) + len(sho), len(found), docs,
+                               counts["n_pg"], counts["n_red"], n_dw, n_ok8),
+    }
+
+
+def _null_stage1b_block(d):
+    """TZ r6.2 (д-1): null-блок (stage1b) — per null-клетка: verdict, eps0,
+    ε-share τ=0.01 a_hi (null vs trained по тому же (doc, L12, t32)), λ_K1
+    (trained/null), q_t/floor (response-floor: отклик null НЕ в шумовом поле),
+    stage1b-verdict + seed_null. Headline ARCHITECTURE подкреплён машинно."""
+    s1b = d.get("stage1b")
+    if not s1b or "cells" not in s1b:
+        return None
+    trained = {c["doc"]: c for c in d["cells"]
+               if c.get("amplitude_grid", "primary") == "primary"
+               and c["L"] == 12 and c["t"] == 32}
+    out = {"seed_null": s1b.get("seed_null"), "n_cells": s1b.get("n_cells"),
+           "stage1b_verdict": s1b.get("verdict"),
+           "final": d["verdicts"].get("final"), "cells": {}}
+    for c in s1b["cells"]:
+        per = c["verify"]["per_amp"]["a_hi"]
+        tr = trained.get(c["doc"])
+        tr_per = tr["verify"]["per_amp"]["a_hi"] if tr else None
+        lam_n = per["lambda_K1_tau"]["0.01"]
+        out["cells"][c["doc"]] = {
+            "cell_id": c["cell_id"],
+            "verdict": c["verdict"],
+            "mode": c["verify"]["mode"],
+            "eps0": c["eps0"],
+            "eps_share_tau01_a_hi": per["denom_eps_share_tau"]["0.01"],
+            "eps_share_trained": (tr_per["denom_eps_share_tau"]["0.01"]
+                                  if tr_per else None),
+            "lambda_K1_trained": (tr_per["lambda_K1_tau"]["0.01"]
+                                  if tr_per else None),
+            "lambda_K1_null": lam_n,
+            "lambda_ratio_trained_vs_null": (tr_per["lambda_K1_tau"]["0.01"] / lam_n
+                                             if tr_per and lam_n > 0 else None),
+            "q_t_over_floor": per["q"]["0"] / c["floor"]["used"],
+        }
+    return out
+
+
+def _recovery_block(d):
+    """TZ r6.2 (д-2): recovery-блок — per клетка: primary fail_cause, recovery
+    fail_cause/L1/L2, would_trigger_fallback_100 (диагностика),
+    fallback_applied_to_recovery = False (r9 N1: fallback-правило только
+    первичная сетка — c4/c13 (67.6/44.3 < 100) убиты были бы арифметикой без
+    фикса; их NT — genuine-линейные/κ-провалы recovery-сетки)."""
+    cells = d["cells"]
+    prim = {c["cell_id"]: c for c in cells
+            if c.get("amplitude_grid", "primary") == "primary"}
+    recs = [c for c in cells if c.get("amplitude_grid") == "recovery"]
+    if not recs:
+        return None
+    out = {"fallback_applied_to_recovery": False,  # r9 N1: константа правила
+           "cells": {}}
+    for c in recs:
+        p = prim.get(c["cell_id"])
+        pl = p["verify"]["linear"] if p else {}
+        rl = c["verify"]["linear"]
+        margin = c["b0_qt_alo_median"] / c["floor"]["used"]
+        out["cells"][f"c{c['cell_id']}"] = {
+            "doc": c["doc"],
+            "primary_verdict": p["verdict"] if p else None,
+            "primary_fail_cause": pl.get("fail_cause"),
+            "recovery_verdict": c["verdict"],
+            "recovery_mode": c["verify"]["mode"],
+            "recovery_fail_cause": rl.get("fail_cause"),
+            "recovery_linear_ok": rl.get("ok"),
+            "recovery_L1": rl.get("L1", rl.get("L1_num")),
+            "recovery_L2": rl.get("L2", rl.get("L2_num")),
+            "recovery_margin_median_qt_alo_over_floor": margin,
+            "would_trigger_fallback_100_at_recovery":
+                bool(margin < FALLBACK_TOL),
+        }
+    return out
+
+
+def _verify_blocks(cells_p):
+    """TZ r6.2 (д-3): verify (linear + κ-поля) по ВСЕМ первичным клеткам
+    (r5-сводка имела их только в linear_gate_decomp по NT-клеткам — c1 явно)."""
+    out = {}
+    for c in cells_p:
+        v = c["verify"]
+        lin = v["linear"]
+        kfl = lin.get("kappa_flags") or lin.get("kappa_flags_hi") or {}
+        out[f"c{c['cell_id']}"] = {
+            "mode": v["mode"],
+            "linear_ok": lin.get("ok"),
+            "L1": lin.get("L1", lin.get("L1_num")),
+            "L2": lin.get("L2", lin.get("L2_num")),
+            "kappa_blocked": v.get("kappa_blocked"),
+            "kappa_decisive_k": sorted(int(k) for k, f in kfl.items() if f),
+            "kappa_noise_unresolved_k": v.get("kappa_noise_unresolved_k") or [],
+            "fail_cause": lin.get("fail_cause"),
+            "denom_gate_vstar": v["denom_gate_vstar"],
+            "denom_gate_cell": v["denom_gate_cell"],
+            "companion_ok": v.get("companion_ok"),
+            "rho": v.get("rho"),
+            "s_floor_mode": (v.get("s_floor") or {}).get("mode"),
+        }
+    return out
 
 
 def run_summary(d):
@@ -175,23 +375,8 @@ def run_summary(d):
                                   "n_ok8": max(0, 8 - n_ok8),
                                   "blockers": _blockers()},
     }
-    # р6-дерево (р7 п.3): + SUB_THRESHOLD_FOUND (n_found_sho>=1, n_found>=1,
-    # docs>=1) перед старыми ветками; r3 по нему — вычисляется машинно,
-    # не из прозы (р8: иначе N1 в новом месте)
-    if n_found_sho >= 4 and len(found) >= 2 and len(docs_found) >= 2:
-        g_r6 = "SCRATCHPAD_CANDIDATE"
-    elif n_found_sho >= 1 and len(found) >= 1 and len(docs_found) >= 1:
-        g_r6 = "SUB_THRESHOLD_FOUND"
-    elif n_found_sho == 0 and n_pg >= 8:
-        g_r6 = "POSITION_GENERIC_DOMINANT"
-    elif n_found_sho == 0 and n_red >= 8:
-        g_r6 = "REDUNDANT_DOMINANT"
-    elif n_found_sho == 0 and n_dw >= 8:  # TZ r6 §5: DEAD_WEIGHT в r6-дереве
-        g_r6 = "DEAD_WEIGHT"
-    elif n_found_sho == 0 and n_ok8 >= 8 and n_pg < 8 and n_red < 8:
-        g_r6 = "NOT_FOUND_IN_SUBSPACE"
-    else:
-        g_r6 = "NOT_RESOLVED"
+    # р6-дерево (р7 п.3; TZ r6.2 (г) — единая функция с контрфактуалами)
+    g_r6 = _global_r6(n_found_sho, len(found), docs_found, n_pg, n_red, n_dw, n_ok8)
     # т'-фикс монотонен (р8 §3): больше поиска в t' ⇒ λ(v*_t')↑ ⇒ gap↓ ⇒
     # pass легче. Кандидаты, у которых t'-подъём полный (траектория
     # не изменится после фикса) ИЛИ уже pass с gain=1.0 — робастны;
@@ -218,8 +403,9 @@ def run_summary(d):
         elif c["verdict"] == "POSITION_GENERIC" and tp_early:
             mono["pg_upper_bound_gap"].append(f"c{c['cell_id']}")
     mono["property"] = ("t'-фикс монотонен (больше поиска ⇒ gap падает ⇒ "
-                        "pass легче): r4/r5 — все t'-подъёмы полные (нет PG, нет "
-                        "early-stop) — текущие FOUND/SHO робастны тривиально; "
+                        "pass легче): t'-подъёмы — бюджет исчерпан, принятых "
+                        "n_traj (backtracking; не «полные» 16); нет PG, нет "
+                        "early-stop — текущие FOUND/SHO робастны тривиально; "
                         "tprime_gain_margin — N/A (все gap ≤ GAP_MARGIN, см. флаг)")
     # r9 N1: recovery-цели = клетки с linear-fail (κ или L1/L2) на mode
     # normal; below_floor/denom-провалы (c3/c11) в recovery не входят (р7).
@@ -253,22 +439,28 @@ def run_summary(d):
             "would_trigger_fallback_100_at_recovery":
                 bool(m * RECOVERY_ALO2 < FALLBACK_TOL),
         }
-    # р9 §4: контрфактуал M2 — пересчёт вердиктов из того же артефакта;
-    # сверка: _verdict_m2 должен воспроизвести вердикт каждой клетки, кроме
-    # тех, что реально меняются (r3: только c12)
-    ks_changes = {}
-    for c in cells_p:  # r10 R2: primary-only
-        v_m2 = _verdict_m2(c)
-        if v_m2 != c["verdict"]:
-            ks_changes[f"c{c['cell_id']}"] = {"old": c["verdict"], "new": v_m2}
-    # счётчики под M2-правилом (р9 §4: n_pg 4→5, n_nt 7→6, headline не меняет)
-    ks_m2 = [_verdict_m2(c) for c in cells_p]
-    ks_counts = {
-        "n_pg": sum(1 for v in ks_m2 if v == "POSITION_GENERIC"),
-        "n_nt": sum(1 for v in ks_m2 if v == "NOT_TESTABLE"),
-        "n_found": sum(1 for v in ks_m2 if v == "FOUND"),
-        "n_sho": sum(1 for v in ks_m2 if v == "SHORT_HORIZON_ONLY"),
-    }
+    # TZ r6.2 (г): два непротиворечивых контрфактуала (disk-only, из сохранённых
+    # s_k/S_floor) — заменяют r5 kappa_scope_counterfactual (commit-ный
+    # «c1 SHO→NT, c9 NT→FOUND, unchanged_n=14» не реконструируется ни из
+    # заявленного правила, ни из одного однородного: реализация _verdict_m2
+    # переиспользовала r6.1-классификацию (decisive∪noise) и молча отбрасывала
+    # disagree-k — TZ r6.2 (г), ответка на третье ревью §3).
+    cf1 = _cf_summary(cells_p, _cf_block_r3,
+                      "CF1 (r3-правило + M2-окно; без S_floor-шумового разрешения): "
+                      "блок ⟺ ∃k ∈ {1,2,4,8}: s_k > 0.5")
+    cf2 = _cf_summary(cells_p, _cf_block_emp,
+                      "CF2 (без аналитической ветки; r4/r6.2-правило на данных стора): "
+                      "блок ⟺ ∃k ∈ окно: s_k > 0.5 И s_k > 3·S_floor,k·floor/max(q_k,floor)")
+    # r3-артефакт: S_floor нет → CF2 не применим (rec_min-клетки не имеют s_floor —
+    # учитываем клетки с пробой)
+    cf2_applicable = any(_s_floor_of(c) is not None for c in cells_p
+                         if _s_k_of(c) is not None)
+    if not cf2_applicable:
+        cf2 = {"rule": cf2["rule"], "applicable": False,
+               "note": "S_floor отсутствует в артефакте (r3)"}
+    else:
+        cf2["applicable"] = True
+    cf1["applicable"] = any(_s_k_of(c) is not None for c in cells_p)
     # р9 п.5: tprime_gain_margin = min(полный gain_tprime) / max(needed)
     full_gains, needed = [], []  # (doc, cell_id, value) — r10 нитка 3: docs
     for c in cells_p:  # r10 R2: primary-only
@@ -326,16 +518,9 @@ def run_summary(d):
             # правило — только первичная сетка; на recovery — только
             # 10·floor denom-гейт. Поле — машинная видимость (р9 п.4).
             "recovery_fallback_check": rfc,
-            # ---- р9 §4: контрфактуал k-скоупа как ФАКТ ----
-            "kappa_scope_counterfactual": {
-                "rule": "M2: k ∈ {1,2,4,8} unresolved -> NOT_TESTABLE; "
-                        "вне окон -> report-only",
-                "changes": ks_changes,
-                # r5 (TZ r6.1 (г)-1): баг r4 — len(cells) (18, с recovery) вместо
-                # len(cells_p) (16) давал unchanged_n=17 при counts=16
-                "unchanged_n": len(cells_p) - len(ks_changes),
-                "counts_under_M2": ks_counts,
-            },
+            # ---- TZ r6.2 (г): контрфактуалы CF1/CF2 (заменяют r5
+            # kappa_scope_counterfactual — commit-ный не реконструируется) ----
+            "counterfactuals": {"CF1": cf1, "CF2": cf2},
             # ---- р9 п.5: tprime_gain_margin (2.997 из r7 §2.2 как поле) ----
             "tprime_gain_margin": tpm,
             # r5 (TZ r6.1 (г)-2): N/A-флаг — все клетки уже t'-pass, предиктора нет
@@ -354,22 +539,56 @@ def run_summary(d):
                 "max_needed_tprime_docs": sorted(
                     {d_ for d_, _, v in needed if v == max_needed}),
             },
-            # ---- r4: правило kappa-гейта + R1-гард (машинная видимость, TZ r6 3.5) ----
-            "kappa_rule": ("r5: решательный s_k > 0.5 И s_k > 3*A_k*floor/max(q_k,floor) "
-                           "И s_k > 3*S_floor,k*floor/max(q_k,floor) (двойной порог: "
-                           "аналитика 18 направлений + эмпирика; расхождение в окне "
-                           "{1,2,4,8} → blocked; S_floor,k == 0 → A_k (R1-гард))"
-                           if any("s_floor" in c["verify"] and
-                                  "analytic_per_k" in (c["verify"].get("s_floor") or {})
-                                  for c in cells_p)
-                           else ("r4: решательный s_k > 0.5 И s_k > 3*S_floor,k*floor/max(q_k,floor); "
-                                 "блокирует только k ∈ {1,2,4,8} (M2); шумовой — report-only; "
-                                 "S_floor,k == 0 → 2*q_quant_k/floor (R1-гард)"
-                                 if any("s_floor" in c["verify"] for c in cells_p)
-                                 else "r3: флаг s_k > 0.5 (все k) → NOT_TESTABLE")),
+            # ---- TZ r6.2 (б): правило κ-гейта (машинная видимость) ----
+            "kappa_rule": (
+                ("r6.2: эмпирика первична: решательный s_k > 0.5 И "
+                 "s_k > 3·S_floor,k·floor/max(q_k,floor) (S_floor = ± асимметрия "
+                 "на a_hi, 0 форвардов); внутриоконный решательный (k ∈ {1,2,4,8}) → "
+                 "blocked; шумовой — report-only; degenerate (асимметрия бит-0) → "
+                 "A'_k = 5·(ULP32·zmax_k)²·pmax_k/floor; below_floor — r3-правило "
+                 "(любой s_k > 0.5); аналитика — диагностик (s_over_a_prime, "
+                 "analytic_bound_violated_k)"
+                 if any((c["verify"].get("s_floor") or {}).get("mode") == "asym_hi"
+                        for c in cells_p)
+                 else ("r5: решательный s_k > 0.5 И s_k > 3*A_k*floor/max(q_k,floor) "
+                       "И s_k > 3*S_floor,k*floor/max(q_k,floor) (двойной порог: "
+                       "аналитика 18 направлений + эмпирика; расхождение в окне "
+                       "{1,2,4,8} → blocked; S_floor,k == 0 → A_k (R1-гард))"
+                       if any("s_floor" in c["verify"] and
+                              "analytic_per_k" in (c["verify"].get("s_floor") or {})
+                              for c in cells_p)
+                       else ("r4: решательный s_k > 0.5 И s_k > 3*S_floor,k*floor/max(q_k,floor); "
+                             "блокирует только k ∈ {1,2,4,8} (M2); шумовой — report-only; "
+                             "S_floor,k == 0 → 2*q_quant_k/floor (R1-гард)"
+                             if any("s_floor" in c["verify"] for c in cells_p)
+                             else "r3: флаг s_k > 0.5 (все k) → NOT_TESTABLE")))),
             "n_sfloor_degenerate_cells": sum(
                 1 for c in cells_p
-                if (c["verify"].get("s_floor") or {}).get("degenerate_k"))}
+                if (c["verify"].get("s_floor") or {}).get("degenerate_k")),
+            # ---- TZ r6.2 (д): summary-дополнения (disk-only, 0 форвардов) ----
+            # (д-1) null-блок (stage1b): per null-клетка — verdict, eps0, ε-share
+            # τ=0.01 a_hi (null vs trained по тому же (doc, L12, t32)), λ_K1 ratio,
+            # q_t/floor (response-floor: отклик null НЕ в шумовом поле)
+            "null_stage1b": _null_stage1b_block(d),
+            # (д-2) recovery-блок: per клетка — primary/recovery fail_cause, L1/L2,
+            # fallback-диагностика; fallback_applied_to_recovery = False (r9 N1:
+            # fallback-правило только первичная сетка — c4/c13 recovery-NT —
+            # genuine-провалы, не арифметика)
+            "recovery_block": _recovery_block(d),
+            # (д-3) verify (linear + κ-поля) по ВСЕМ первичным клеткам (r5:
+            # только NT-клетки в linear_gate_decomp — c1 явно)
+            "verify_blocks": _verify_blocks(cells_p),
+            # (д-6) per-k s_k — по ВСЕМ первичным клеткам (не только NT)
+            "kappa_s_per_k_all": {
+                f"c{c['cell_id']}": {str(k): round(s[k], 4) for k in range(9)}
+                for c in cells_p if (s := _s_k_of(c)) is not None},
+            # (д-4) t-подъёмы: принятые шаги (n_traj_t в ascent_table; текст —
+            # «бюджет исчерпан, принятых n_traj», не «полные»)
+            "t_ascent_n_traj": {
+                f"c{c['cell_id']}": (len(c["ascent"]["traj"])
+                                     if c.get("ascent") else None)
+                for c in cells_p},
+        }
 
 
 def linear_gate_decomp(d):
@@ -405,6 +624,12 @@ def linear_gate_decomp(d):
             sf = v["s_floor"]
             dec_k = sorted(int(k) for k, f in kfl.items() if f)
             nois_k = sorted(int(k) for k in (v.get("kappa_noise_unresolved_k") or []))
+            # r6.2: шумовой в окне (НЕ блокирует; метка для реанализа/CF1);
+            # r5-артефакт: расхождение порогов (аналитика+эмпирика)
+            nw_k = sorted(int(k) for k in
+                          (v.get("kappa_noise_window_k")
+                           or v.get("kappa_analytic_disagree_k") or []))
+            ana = sf.get("analytic_per_k")
             if mode == "denom_below_floor":
                 # TZ r6 §3.5: below_floor-режим — r3-правило (ЛЮБОЙ флаг s_k > 0.5),
                 # r6 k-окно НЕ применяется (артефакт: linear.kappa_fail = any-флаг)
@@ -414,27 +639,45 @@ def linear_gate_decomp(d):
                     "r3_rule_flagged_k": sorted(set(dec_k) | set(nois_k)),
                     "blocked_in_window": v.get("kappa_blocked"),
                     "s_floor_per_k": [round(float(x), 6) for x in sf["per_k"]],
-                    "s_floor_degenerate_k": sf.get("degenerate_k") or [],
-                    "rule": "below_floor: r3-правило (любой s_k > 0.5); r6 k-окно НЕ применяется",
-                    "ok": not (set(dec_k) | set(nois_k)),
-                }
-            else:
-                # r5 (TZ r6.1): аналитика — если в артефакте (r4-артефакт — нет поля)
-                ana = sf.get("analytic_per_k")
-                sub["kappa"] = {
-                    "decisive_k": dec_k,
-                    "noise_unresolved_k": nois_k,
-                    "analytic_disagree_k": sorted(
-                        int(k) for k in (v.get("kappa_analytic_disagree_k") or [])),
-                    "blocked_in_window": v.get("kappa_blocked"),
-                    "s_floor_per_k": [round(float(x), 6) for x in sf["per_k"]],
-                    # r5: аналитическая граница (все k) — второй порог (TZ r6.1 (б))
+                    # TZ r6.2 (д-5): A'_k для below_floor-клеток (уже в артефакте)
                     **({"s_floor_analytic_per_k": [round(float(x), 6) for x in ana]}
                        if ana else {}),
                     "s_floor_degenerate_k": sf.get("degenerate_k") or [],
-                    "rule": ("r6.1: двойной порог (аналитика+эмпирика), расхождение в "
-                             "окне → blocked" if ana else
-                             "r6: решательный + k-окно M2 + S_floor"),
+                    "rule": ("below_floor: r3-правило (любой s_k > 0.5); k-окно НЕ "
+                             "применяется; fail_cause = kappa_r3_rule (r6.2-фикс)"
+                             if sf.get("mode") == "asym_hi" else
+                             "below_floor: r3-правило (любой s_k > 0.5); k-окно НЕ применяется"),
+                    "ok": not (set(dec_k) | set(nois_k)),
+                }
+            else:
+                sub["kappa"] = {
+                    "decisive_k": dec_k,
+                    "noise_unresolved_k": nois_k,
+                    # r6.2: шумовой в окне (не блокирует); r5: расхождение порогов
+                    **({"noise_window_k": nw_k} if v.get("kappa_noise_window_k") is not None
+                       else {"analytic_disagree_k": nw_k}),
+                    "blocked_in_window": v.get("kappa_blocked"),
+                    "s_floor_per_k": [round(float(x), 6) for x in sf["per_k"]],
+                    # r6.2: A'_k (5·) — диагностик (s_over_a_prime_per_k);
+                    # r5: A_k (2·) — второй порог
+                    **({"s_floor_analytic_per_k": [round(float(x), 6) for x in ana]}
+                       if ana else {}),
+                    **({"s_over_a_prime_per_k": [
+                        round(float(x), 4) if x is not None else None
+                        for x in v.get("s_over_a_prime_per_k") or []]}
+                       if v.get("s_over_a_prime_per_k") else {}),
+                    **({"analytic_bound_violated_k":
+                        list(v.get("analytic_bound_violated_k") or [])}
+                       if v.get("analytic_bound_violated_k") is not None else {}),
+                    "s_floor_degenerate_k": sf.get("degenerate_k") or [],
+                    "rule": (
+                        "r6.2: эмпирика первична (решательный s_k > 0.5 И "
+                        "s_k > 3·S_floor,k·floor/max(q_k,floor); S_floor = ± асимметрия "
+                        "на a_hi); шумовой в окне — НЕ блокирует; аналитика — "
+                        "диагностик" if sf.get("mode") == "asym_hi" else
+                        ("r6.1: двойной порог (аналитика+эмпирика), расхождение в "
+                         "окне → blocked" if ana else
+                         "r6: решательный + k-окно M2 + S_floor")),
                     "ok": not v.get("kappa_blocked"),
                 }
         else:
@@ -566,6 +809,10 @@ def ascent_table(d):
             "t_ascent": {"converged": conv, "stop": a.get("ascent_stop"),
                          "stop_iter": it, "gnorm": g, "rel_gn": rel_gn_stop,
                          "rel_gn_last": rel_gn_last,  # r5: все клетки
+                         # r6.2 (д-4): принятые шаги (backtracking; не итерации)
+                         "n_traj_t": len(a["traj"]),
+                         # r6.2 (а): pencil v0 (33-й кандидат) — использовался?
+                         "v0_pencil_used": a.get("v0_pencil_used"),
                          "gnorm_at": g_at,
                          "a_hi": c["a_hi"], "a_hi2": a2,
                          "gnorm_over_a2": g / a2,

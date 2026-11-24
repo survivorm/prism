@@ -83,8 +83,10 @@ assert DEVICE == "cpu" or torch.cuda.is_available(), \
 
 RESULTS = os.path.join(ROOT, "results", "AT2e")
 SMOKE = os.environ.get("AT2e_SMOKE", "0") == "1"
-REVISION = "r5"
-RUN_NAME = "at2e_smoke_r5" if SMOKE else "at2e_s1_r5"
+REVISION = "r6"
+RUN_NAME = "at2e_smoke_r6" if SMOKE else "at2e_s1_r6"
+MACHINE = "r6.2"          # AGENTS p.10: machine + machine_subrevision в claim и манифестах
+MACHINE_SUBREV = "r6"     # код r6 = машина r6.2 (pencil v0 меняет ascent ⇒ прогон, не реанализ)
 
 D = 1024
 S_LEN = 128
@@ -113,12 +115,9 @@ ULP32 = 1.1920929e-7            # 2^-23
 # r4 (TZ r6 §3.5): κ-гейт — самокалибруемый шумовой запас + k-окно (M2) + R1-гард
 # r5 (TZ r6.1 (b)): κ-гейт — двойной порог (аналитическая граница + эмпирика)
 KAPPA_ABS = 0.5               # порог s_k (r3, не меняется)
-S_FLOOR_NOISE = 3.0           # решительный: s_k > 0.5 И s_k > 3·S_floor,k·floor/max(q_k,floor)
+S_FLOOR_NOISE = 3.0           # r6.2: решательный: s_k > 0.5 И s_k > 3·S_floor,k·floor/max(q_k,floor)
+                              # (эмпирика первична; аналитика — диагностик, TZ r6.2 (б))
 KAPPA_WINDOW = (1, 2, 4, 8)   # M2 (r8): блокирует (NOT_TESTABLE) только k ∈ K1∪K2
-# r5 (TZ r6.1 (а)): S_floor — 18 направлений (b0[0] 0 ф.-э. + v* 2 ф.-э. + 16 gQR × 2 ф.-э.)
-SEED_SFL = SEED + 9000        # детерминированные gQR-направления S_floor (не конфликтует:
-                              # ref_seed ≤ SEED+1102, SEED_NULL=1234 — заявлено в TZ r6.1 (д))
-N_SF_DIRS = 4 if SMOKE else 16
 # r4 (TZ r6 §3.4): backtracking + относительный стоп + η-floor (заменяет абсолютный
 # ‖g‖ < 1e-8 — он давал STOP@1 на 6 клетках тихого градиента)
 ETA0, ETA_MIN, ETA_MAX = 0.2, 0.01, 0.5
@@ -319,9 +318,13 @@ class Fwd:
                 h.remove()
             return z
 
-    def probe(self, L_idx, t_pos, v, a, z0, pwin):
+    def probe(self, L_idx, t_pos, v, a, z0, pwin, onesided=False):
         """Центральные разности в направлении v (np f32 unit), амплитуда a.
-        Возвращает: dz_k (k=0..H) f64 numpy (V,), q_k, kappa_k, zplus (для det/отчётов)."""
+        Возвращает: dz_k (k=0..H) f64 numpy (V,), q_k, kappa_k, zplus (для det/отчётов).
+        r6.2 (TZ r6.2 (в)): onesided=True — дополнительно one-sided формы (z⁺/z⁻/z⁰
+        уже на руках, 0 доп. форвардов): kappa_minus_k = KL(softmax(z⁻)‖p),
+        q_plus_one_k = P-форма (z⁺−z⁰), q_minus_one_k = P-форма (z⁻−z⁰) — для
+        ± асимметрии S_floor r6.2 (для чисто линейного отклика асимметрия = 0)."""
         d = torch.as_tensor(np.asarray(a * v, dtype=np.float32), device=DEVICE)
         zp = self.fwd(L_idx, t_pos, d)
         zm = self.fwd(L_idx, t_pos, -d)
@@ -335,7 +338,16 @@ class Fwd:
             lp = torch.log(torch.as_tensor(p, dtype=torch.float64).clamp(min=1e-30))
             sp = torch.softmax(zp[s].double(), dim=0).cpu()
             kl = float((sp * (torch.log(sp.clamp(min=1e-30)) - lp)).sum())
-            out[k] = {"dz": dz, "q": q, "kappa": kl}
+            e = {"dz": dz, "q": q, "kappa": kl}
+            if onesided:
+                sm = torch.softmax(zm[s].double(), dim=0).cpu()
+                klm = float((sm * (torch.log(sm.clamp(min=1e-30)) - lp)).sum())
+                dp = zp[s].double().cpu().numpy() - z0[s].double().cpu().numpy()
+                dm = zm[s].double().cpu().numpy() - z0[s].double().cpu().numpy()
+                e["kappa_minus"] = klm
+                e["q_plus_one"] = float(p @ (dp * dp) - (p @ dp) ** 2)
+                e["q_minus_one"] = float(p @ (dm * dm) - (p @ dm) ** 2)
+            out[k] = e
         out["zplus"] = zp
         return out
 
@@ -408,13 +420,38 @@ def matrices_from_Z(Z, pwin, t_pos, a):
     return C, O1, O2
 
 
+def _sym_transform(C, G):
+    """Cholesky-трансформация обобщённой задачи: M = L^{-1} C L^{-T} (сходна
+    G^{-1/2} C G^{-1/2}; собственные значения = обобщённые корни C x = λ G x).
+    r6.2: общий для eigvalsh/eigh-путей (pencil v0, TZ r6.2 (а)).
+    Возврат: (Lc, sym(M))."""
+    Lc = np.linalg.cholesky(G + 1e-12 * np.eye(G.shape[0]))
+    M = np.linalg.solve(Lc, C @ np.linalg.inv(Lc.T))
+    return Lc, (M + M.T) / 2.0
+
+
 def _sym_gen_eig(C, G):
     """Собственные обобщённой задачи C x = lambda G x (G = L L^T, Cholesky):
     симметричная трансформация M = L^{-1} C L^{-T} (сходна обобщённым корням).
     Проверено численно vs eigh-based G^{-1/2} C G^{-1/2} (dev < 1e-8)."""
-    Lc = np.linalg.cholesky(G + 1e-12 * np.eye(G.shape[0]))
-    M = np.linalg.solve(Lc, C @ np.linalg.inv(Lc.T))
-    return np.linalg.eigvalsh((M + M.T) / 2.0)
+    _, M = _sym_transform(C, G)
+    return np.linalg.eigvalsh(M)
+
+
+def pencil_v0(O1, C, G, eps, b0_f64):
+    """r6.2 (TZ r6.2 (а)): топ-обобщённый собственный вектор пучка
+    (S_O^{K1}, S_C + εG) → 33-й v0-кандидат в span(B0); 0 форвардов (матрицы из
+    B0-батча). x = B0 @ Lc^{-T} u, где u — топ-вектор sym(Lc^{-1}·S_O·Lc^{-T}),
+    Lc = cholesky(S_C + εG): O1 x = λ (S_C+εG) x (обобщённая задача; проверено:
+    xᵀO1x/xᵀ(S_C+εG)x = λ = pencil_report — тот же transform, eigh vs eigvalsh).
+    Возврат: (v0_pencil (1024,) f64 unit, топ-корень λ)."""
+    Lc, M = _sym_transform(O1, C + eps * G)
+    w, U = np.linalg.eigh(M)
+    x = np.linalg.solve(Lc.T, U[:, -1])
+    # координаты x — в 32-пространстве СТРОК B0 (C/O1/G — (32,32), Z (32,V)):
+    # v = Σ_j x_j·b0_j = x @ B0 (x — вектор-столбец координат)
+    v = x @ b0_f64
+    return v / np.linalg.norm(v), float(w[-1])
 
 
 def eps0_generalized(C, G):
@@ -453,10 +490,13 @@ def vjp_leaf(fwd, L_idx, t_pos, dz, a, pwin, v, ks_obj):
     return Ov.double().cpu().numpy(), Cv.double().cpu().numpy()  # r3 C3
 
 
-def ascent(fwd, cell, b0, eps0, n_iters, window=K1):
+def ascent(fwd, cell, b0, eps0, n_iters, window=K1, pencil_vec=None, pencil_val=None):
     """r4 (TZ r6 §3.4): подъём на window (K1 — основной, K2 — secondary; ОБА подъёма —
     одна функция, r6). Монотонная траектория: backtracking с переиспользованием
     градиента (r9 N2) + относительный стоп + η-floor + power-лимит (n_iters).
+    r6.2 (TZ r6.2 (а)): pencil_vec/pencil_val — 33-й v0-кандидат (топ-обобщённый
+    собственный вектор пучка, 0 форвардов) наравне с 32 столбцами B0 в argmax
+    (тот же целевой λ^{K1}); ascent_below_pencil — гейт λ(v*) ≥ pencil.
     Итерация i: состояние v — FD-пара (i=1: 2 forward; i>=2: пара принятого trial'а
     предыдущей итерации — 0 доп. forward, r6), затем 1 grad-fwd + 2 bwd (VJP).
     - v_trial = normalize(v + η·g/‖g‖); λ_trial — из 2 FD-forward в v_trial;
@@ -494,9 +534,17 @@ def ascent(fwd, cell, b0, eps0, n_iters, window=K1):
         return {"lambda_K2": float(2.0 * np.mean([qs[k] for k in K2]) / (qs[0] + Dden)),
                 "lambda_full": lambda_full(qs[0], qs, a, TAU_PRIMARY, eps0)}
 
-    v0_idx = int(np.argmax([lam_obj({k: b0q[j][k] for k in range(H + 1)}) for j in range(32)]))
-    v = b0[v0_idx].astype(np.float64).copy()
-    lam_cur = lam_obj({k: b0q[v0_idx][k] for k in range(H + 1)})  # λ(v0) из B0-батча
+    cand_lam = [lam_obj({k: b0q[j][k] for k in range(H + 1)}) for j in range(32)]
+    cand_vec = [b0[j] for j in range(32)]
+    if pencil_val is not None and pencil_vec is not None:
+        # r6.2 (TZ r6.2 (а)): 33-й кандидат — pencil v0 (значение из матриц B0-батча,
+        # 0 форвардов; цель — та же λ^{K1})
+        cand_lam.append(float(pencil_val))
+        cand_vec.append(np.asarray(pencil_vec, dtype=np.float64))
+    v0_idx = int(np.argmax(cand_lam))
+    v = cand_vec[v0_idx].copy()
+    lam_cur = cand_lam[v0_idx]  # λ(v0) из B0-батча / pencil
+    v0_pencil_used = bool(pencil_val is not None and v0_idx == 32)
     eta = ETA0
     records = []   # v_1..v_n (запись j — состояние v_j + шаг v_{j-1}->v_j)
     v0_recheck = None
@@ -513,13 +561,26 @@ def ascent(fwd, cell, b0, eps0, n_iters, window=K1):
         lam_probe = lam_obj(qs)
         dz = {k: probe[k]["dz"] for k in range(H + 1)}
         if i == 1:
-            v0_recheck = {"lambda_obj": lam_probe,  # λ(v0) объекта (K1|K2)
-                          "rel_dev": float(abs(lam_probe - lam_seq[0])
-                                           / max(abs(lam_seq[0]), 1e-30))}
-            if v0_recheck["rel_dev"] > 1e-6:
-                raise SystemExit(f"ascent: дет-сверка B0-батча FAIL "
-                                 f"dev={v0_recheck['rel_dev']:.2e} — детерминизм нарушен, "
-                                 f"артефакт не считается")
+            gap = float(abs(lam_probe - lam_seq[0]) / max(abs(lam_seq[0]), 1e-30))
+            if v0_pencil_used:
+                # r6.2: pencil v0 — строгой дет-сверки НЕТ: сертификат (собственный
+                # корень квадратичной формы на B0-данных) и свежеизмеренный λ
+                # отличаются нелинейностью модели по v (НЕ детерминизмом) —
+                # report-only; детерминизм форвардов покрывают S11 md5 (b0j0/b0j1 +
+                # verify_a_hi — та же пробная механика).
+                v0_recheck = {"lambda_obj": lam_probe,
+                              "rel_dev": gap,
+                              "note": "pencil v0: gap измерения vs сертификата "
+                                      "(report-only, не дет-сверка)"}
+                logline(f"ascent: pencil v0: измер. λ={lam_probe:.6e} vs сертификат "
+                        f"{lam_seq[0]:.6e} (gap={gap:.2e}, report-only)")
+            else:
+                v0_recheck = {"lambda_obj": lam_probe,  # λ(v0) объекта (K1|K2)
+                              "rel_dev": gap}
+                if v0_recheck["rel_dev"] > 1e-6:
+                    raise SystemExit(f"ascent: дет-сверка B0-батча FAIL "
+                                     f"dev={v0_recheck['rel_dev']:.2e} — детерминизм нарушен, "
+                                     f"артефакт не считается")
         Ov, Cv = vjp_leaf(fwd, L_idx, t, dz, a, pwin, v, window)
         qbar = float(np.mean([qs[k] for k in window]))
         eps_reg = Dden / (a * a)  # = tau*eps0
@@ -592,11 +653,18 @@ def ascent(fwd, cell, b0, eps0, n_iters, window=K1):
         logline(f"ascent: power-лимит ({n_iters} ит., относительный стоп не достигнут) — "
                 f"ограничение мощности, не расходимость")
     vstar_i = int(np.argmax(lam_seq))  # страховка (0 ф.-э.); монотонность ⇒ = n
+    lam_vstar = float(lam_seq[vstar_i])
     return {"v": v_seq[vstar_i], "vstar_argmax": vstar_i,
-            "lambda_vstar": float(lam_seq[vstar_i]),
+            "lambda_vstar": lam_vstar,
             "eps_ascent": float(eps0 * EPS_ASCENT_TAU),  # r3 V6 (TZ §13): = tau*eps0
-            "v0_source": "B0-батч (argmax, tau=1e-2)",
+            "v0_source": ("pencil v0 (33-й кандидат, r6.2)" if v0_pencil_used
+                          else "B0-батч (argmax, tau=1e-2)"),
             "v0_idx": v0_idx,
+            "v0_pencil_used": v0_pencil_used,
+            # r6.2 (TZ r6.2 (а)): гейт λ(v*) ≥ pencil (по построению недостижимо —
+            # подъём стартует с лучшего кандидата и монотонен; проверяется явно)
+            "ascent_below_pencil": (bool(lam_vstar < pencil_val - 1e-9 * max(1.0, pencil_val))
+                                    if pencil_val is not None else None),
             "v0_sha256": sha_vec(v_seq[0]),
             "v0_lambda_obj": float(lam_seq[0]),  # λ(v0) объекта (K1 или K2)
             "v0_recheck": v0_recheck,
@@ -606,12 +674,15 @@ def ascent(fwd, cell, b0, eps0, n_iters, window=K1):
             "ascent_not_converged": not converged}
 
 # ============================================================ верификация (TZ §3.5)
-def _linear_fail_cause(L1, L2, ok, kappa_blocked):
-    """r5 (TZ r6.1 (г)): причины провала линейного гейта разведены. L2 < 1 — q не
-    ∝ a²: аддитивный офсет (шум/округление порядка сотен floor) — ниже
+def _linear_fail_cause(L1, L2, ok, kappa_blocked, kfail=False):
+    """r5 (TZ r6.1 (г)) + r6.2 (б): причины провала линейного гейта разведены. L2 < 1 —
+    q не ∝ a²: аддитивный офсет (шум/округление порядка сотен floor) — ниже
     разрешения, НЕ нелинейность (r4 c6 recovery: L2=0.813 vs primary 1.767 —
-    разные причины под одной меткой linear_fail_both_grids). Возврат: str или None."""
-    if ok and not kappa_blocked:
+    разные причины под одной меткой linear_fail_both_grids). r6.2: kappa_blocked —
+    решательный в окне (метка kappa_decisive_window); kfail — below_floor r3-правило
+    (метка kappa_r3_rule) — баг-фикс: в r5 fail_cause был null при L1/L2-pass +
+    kfail (c3/c11). Возврат: str или None."""
+    if ok and not kappa_blocked and not kfail:
         return None
     causes = []
     if L1 > 0.10:
@@ -621,15 +692,18 @@ def _linear_fail_cause(L1, L2, ok, kappa_blocked):
     elif L2 > 2.1:
         causes.append("L2_above_band")
     if kappa_blocked:
-        causes.append("kappa_blocked_window")
+        causes.append("kappa_decisive_window")
+    if kfail:
+        causes.append("kappa_r3_rule")
     return "+".join(causes) if causes else None
 
 def verify_vstar(fwd, cell, vstar, floor_q):
     """4 forward: ±a_lo·v*, ±a_hi·v* (амплитуды — из cellctx: первичная {3e-4, 1e-3}
-    или recovery {1e-4, 3e-4}·‖h‖, TZ r6 §3.13) + S_floor: проба v* при a_floor
-    (2 ф.-э., r6 §3.5). Линейные гейты по режиму; denom/companion; κ-гейт:
-    normal — r6 (решательный/шумовой + k-окно M2 + R1-гард); below_floor — r3
-    правило (любой флаг s_k > 0.5 — r6 его не менял)."""
+    или recovery {1e-4, 3e-4}·‖h‖, TZ r6 §3.13) + S_floor r6.2: ± асимметрия из
+    a_hi-проб (0 доп. форвардов, TZ r6.2 (в)). Линейные гейты по режиму;
+    denom/companion; κ-гейт: normal — r6.2 (эмпирика первична + k-окно M2 +
+    degenerate-гард); below_floor — r3 правило (любой флаг s_k > 0.5 — r6.2 его
+    не менял; fail_cause-фикс: kappa_r3_rule)."""
     L_idx, t = cell["L"], cell["t"]
     a_lo = cell["a_lo"]
     a_hi = cell["a_hi"]
@@ -639,7 +713,8 @@ def verify_vstar(fwd, cell, vstar, floor_q):
     per_amp = {}
     md5s = {}
     for name, a in (("a_lo", a_lo), ("a_hi", a_hi)):
-        probe = fwd.probe(L_idx, t, vstar.astype(np.float32), a, cell["z0"], pwin)
+        probe = fwd.probe(L_idx, t, vstar.astype(np.float32), a, cell["z0"], pwin,
+                          onesided=True)  # r6.2 (в): one-sided формы для ± асимметрии
         md5s[f"verify_{name}"] = md5_tensor(probe["zplus"])
         qs = {k: probe[k]["q"] for k in range(H + 1)}
         kappa = {k: probe[k]["kappa"] for k in range(H + 1)}
@@ -656,26 +731,42 @@ def verify_vstar(fwd, cell, vstar, floor_q):
                      / (qs[0] + a * a * tau * cell["eps0"]) for tau in TAUS}
         per_amp[name] = {"q": {str(k): qs[k] for k in range(H + 1)},
                          "kappa": {str(k): kappa[k] for k in range(H + 1)},
+                         # r6.2 (в): per-k компоненты ± форм (z-векторы не
+                         # сохраняются — размер; этого достаточно для disk-only
+                         # реанализа S_floor)
+                         "kappa_minus": {str(k): probe[k]["kappa_minus"]
+                                         for k in range(H + 1)},
+                         "q_plus_one": {str(k): probe[k]["q_plus_one"]
+                                        for k in range(H + 1)},
+                         "q_minus_one": {str(k): probe[k]["q_minus_one"]
+                                         for k in range(H + 1)},
                          "lambda_full_tau": lams, "lambda_K1_tau": lams_k1,
                          "lambda_K2_tau": lams_k2,
                          "qbar_fut": qbar_fut, "qbar_K1": qbar_k1,
                          "denom_eps_share_tau": eps_share}
     out["per_amp"] = per_amp
     lo, hi = per_amp["a_lo"], per_amp["a_hi"]
-    # r5 (TZ r6.1 (а),(б)): S_floor — max по 18 направлениям + аналитика (все k)
-    s_floor = measure_s_floor(fwd, cell, vstar, cell["floor_at_t"], floor_q)
+    # r6.2 (TZ r6.2 (в)): S_floor — ± асимметрия на a_hi (0 доп. форвардов)
+    s_floor = measure_s_floor(hi, cell, floor_q)
     out["s_floor"] = s_floor
-    # r5 (TZ r6.1 (б)): κ-гейт — двойной порог (аналитика + эмпирика). s_k при
-    # a_hi; below_floor — r3 правило (любой флаг s_k > 0.5 — r6.1 его не менял).
+    # r6.2 (TZ r6.2 (б)): κ-гейт — эмпирика первична. s_k при a_hi;
+    # below_floor — r3 правило (любой флаг s_k > 0.5 — r6.2 не менял).
     s_vals = {str(k): abs(2.0 * hi["kappa"][str(k)] - hi["q"][str(k)])
               / max(hi["q"][str(k)], floor_q) for k in range(H + 1)}
-    flags, noise_unres, blocked_in_window, disagree_k = kappa_gate_r61(
-        hi["q"], s_vals, s_floor["per_k"], s_floor["analytic_per_k"], floor_q)
-    out["kappa_flags"] = flags  # per k: True = решательный (r6.1)
+    flags, noise_unres, blocked_in_window, noise_window = kappa_gate_r62(
+        hi["q"], s_vals, s_floor["per_k"], floor_q)
+    out["kappa_flags"] = flags  # per k: True = решательный (r6.2)
     out["kappa_flags_hi"] = flags  # r3-совместимость (S10)
     out["kappa_noise_unresolved_k"] = noise_unres  # шумовые — report-only
-    out["kappa_analytic_disagree_k"] = disagree_k  # r5: расхождение порогов — report-only
-    out["kappa_blocked"] = blocked_in_window  # r6.1: решательный в окне ИЛИ расхождение в окне
+    out["kappa_noise_window_k"] = noise_window  # r6.2: шумовой в окне (НЕ блокирует;
+                                                 # метка для реанализа/CF1)
+    out["kappa_blocked"] = blocked_in_window  # r6.2: решательный в окне
+    # r6.2 (б): аналитика — отчётный диагностик (НЕ порог): S/A' + флаг нарушения
+    a_prime = s_floor["analytic_per_k"]
+    out["s_over_a_prime_per_k"] = [float(s / ap) if ap > 0.0 else None
+                                   for s, ap in zip(s_floor["per_k"], a_prime)]
+    out["analytic_bound_violated_k"] = [k for k in range(H + 1)
+                                        if s_floor["per_k"][k] > a_prime[k]]
     # режим: q_t(v*) > 10*floor (при a_lo — строже, r5 R3) -> normal, иначе denom_below_floor
     mode = "normal" if lo["q"]["0"] > FLOOR_FACTOR * floor_q else "denom_below_floor"
     out["mode"] = mode
@@ -697,7 +788,7 @@ def verify_vstar(fwd, cell, vstar, floor_q):
                          # шумовое доминирование/ниже разрешения, НЕ нелинейность)
                          "fail_cause": _linear_fail_cause(
                              float(L1), float(L2), linear_ok, bool(blocked_in_window)),
-                         "mode": "L1+L2+kappa r6.1 (двойной порог: аналитика+эмпирика, K1-lambda tau=1e-2)",
+                         "mode": "L1+L2+kappa r6.2 (эмпирика первична, K1-lambda tau=1e-2)",
                          "lambda_full_report": {"a_lo": lo["lambda_full_tau"][str(TAU_PRIMARY)],
                                                  "a_hi": hi["lambda_full_tau"][str(TAU_PRIMARY)]}}
     else:
@@ -715,7 +806,8 @@ def verify_vstar(fwd, cell, vstar, floor_q):
                          "kappa_flags": flags, "kappa_fail": bool(kfail),
                          "ok": linear_ok,
                          "fail_cause": _linear_fail_cause(
-                             float(L1n), float(L2n), linear_ok, False),  # r5
+                             float(L1n), float(L2n), linear_ok, False,
+                             kfail=bool(kfail)),  # r6.2: фикс null (c3/c11)
                          "mode": "L1_num+L2_num+kappa r3-правило (denom_below_floor, K1-объект)"}
     # fallback-режим (сетка {1e-3, 3e-3}) — НЕ реализована (TZ r5.2 §3.5: правило ->
     # NOT_TESTABLE); flag — отчёт
@@ -965,21 +1057,21 @@ def measure_floor(fwd, cell, b0):
             "md5": md5_tensor(pr["zplus"])}
 
 
-def kappa_gate_r61(q, s_vals, s_floor_per_k, analytic_per_k, floor_q):
-    """TZ r6.1 (б): κ-гейт — двойной порог (аналитическая граница + эмпирика).
+def kappa_gate_r62(q, s_vals, s_floor_per_k, floor_q):
+    """TZ r6.2 (б): κ-гейт — эмпирика первична, аналитика — диагностик (двойной
+    порог r6.1 и ветка «расхождение → blocked» отменяются — машина r6.2; r6.1
+    заморожен в доках, не меняется задним числом).
     Чистая функция (S16). s_k = |2κ_k−q_k|/max(q_k, floor) (вход, при a_hi).
-    A_k — аналитическая квант-граница 2·(ULP32·zmax_k)²·pmax_k/floor (вход, все k,
-    TZ r6.1 (б)); S_floor,k — измеренный шумовой масштаб по 18 направлениям
-    (вход, r5). Правило:
-    - решательный: s_k > KAPPA_ABS И s_k > S_FLOOR_NOISE·A_k·floor/max(q_k,floor)
-      И s_k > S_FLOOR_NOISE·S_floor,k·floor/max(q_k,floor) (ОБА порога);
-    - расхождение (один порог пройден, другой — нет): внутриоконное k ∈
-      KAPPA_WINDOW → blocked (NOT_TESTABLE); внеоконное → report-only
-      (kappa_analytic_disagree_k); решательным НЕ считается (консервативно);
-    - оба порога не пройдены — шумовой (kappa_noise_unresolved_k, report-only).
+    S_floor,k — шумовой масштаб из ± асимметрии на a_hi (вход, r6.2 (в)). Правило:
+    - решательный (доказательство нелинейности): s_k > KAPPA_ABS И
+      s_k > S_FLOOR_NOISE·S_floor,k·floor/max(q_k,floor) — ТОЛЬКО эмпирика;
+    - внутриоконный решательный k ∈ KAPPA_WINDOW → blocked (NOT_TESTABLE);
+    - шумовой (s_k > 0.5, s_k ≤ thr_S) — report-only (kappa_noise_unresolved_k);
+      внутриоконный шумовой → kappa_noise_window_k (НЕ блокирует; метка для
+      реанализа/CF1); нижеоконный — report-only.
     Возврат: (flags {str(k): bool решательный}, noise [k], blocked: bool,
-    disagree [k])."""
-    flags, noise, disagree = {}, [], []
+    noise_window [k])."""
+    flags, noise, noise_window = {}, [], []
     blocked = False
     for k in range(H + 1):
         sk = s_vals[str(k)]
@@ -987,85 +1079,65 @@ def kappa_gate_r61(q, s_vals, s_floor_per_k, analytic_per_k, floor_q):
             flags[str(k)] = False
             continue
         den = max(q[str(k)], floor_q)
-        thr_a = S_FLOOR_NOISE * analytic_per_k[k] * floor_q / den
         thr_e = S_FLOOR_NOISE * s_floor_per_k[k] * floor_q / den
-        pass_a, pass_e = sk > thr_a, sk > thr_e
-        if pass_a and pass_e:
+        if sk > thr_e:
             flags[str(k)] = True
             if k in KAPPA_WINDOW:  # r6-семантика: решательный в окне → blocked
                 blocked = True
-        elif pass_a != pass_e:
-            flags[str(k)] = False  # расхождение — НЕ решательный (консервативно)
-            disagree.append(k)
-            if k in KAPPA_WINDOW:
-                blocked = True
-        else:  # оба не пройдены — шумовой
+        else:  # шумовой — report-only
             flags[str(k)] = False
             noise.append(k)
-    return flags, noise, blocked, disagree
+            if k in KAPPA_WINDOW:
+                noise_window.append(k)
+    return flags, noise, blocked, noise_window
 
 def _analytic_s_floor(z0, pwin, t, floor_q):
-    """r5 (TZ r6.1 (б)): аналитическая квант-граница A_k = 2·(ULP32·zmax_k)²·pmax_k/floor
-    для ВСЕХ k (r4: только при S_floor,k == 0 — R1-гард). Чистая, 0 forward:
-    zmax_k = max|z_{t+k}|, pmax_k = max softmax-вероятности в позиции t+k
-    (Hoeffding для log-плотности, TZ r6 §3.5: |log-ratio| ≤ ‖δ‖∞)."""
+    """r6.2 (TZ r6.2 (б)): поправленная аналитическая квант-граница
+    A'_k = 5·(ULP32·zmax_k)²·pmax_k/floor = 2.5·A_k(r6.1) для ВСЕХ k. Чистая,
+    0 forward: zmax_k = max|z_{t+k}|, pmax_k = max softmax-вероятности в позиции
+    t+k (Hoeffding для log-плотности, TZ r6 §3.5: |log-ratio| ≤ ‖δ‖∞).
+    Множитель 5 (против 2 в r6.1): κ — one-sided (Δz⁺ = z⁺−z⁰, ошибка разности
+    ~2ε_z), q — central ((z⁺−z⁻)/2, ~ε_z): |2κ−q| ≲ 2·(½·(2ε_z)²·pmax_k) +
+    ε_z²·pmax_k = 5ε_z²·pmax_k. ε_z := ULP32·zmax_k — per-logit (запинуто).
+    Статус в r6.2 — диагностик (НЕ порог): analytic_bound_violated_k, S/A'."""
     out = []
     for k in range(H + 1):
         zmax_k = float(np.max(np.abs(z0[t + k].double().cpu().numpy())))
         pmax_k = float(np.max(pwin[t + k]))
-        out.append(2.0 * (ULP32 * zmax_k) ** 2 * pmax_k / floor_q)
+        out.append(5.0 * (ULP32 * zmax_k) ** 2 * pmax_k / floor_q)
     return out
 
 
-def s_floor_guard(per_k, analytic_per_k, deg):
-    """R1-гард (р10 R1; r5: аналитика уже вычислена для всех k): S_floor,k == 0
-    (бит-идентичные логиты на a_floor по всем направлениях: q_k = κ_k = 0) →
-    S_floor,k := A_k (аналитическая квант-граница). Без гарда правило тихо
-    вырождается в r3-поведение именно там, где разрешение хуже всего; направление
-    — консервативное (гейт к r3-поведению). Возврат: out (per_k)."""
-    out = []
-    for k in range(H + 1):
-        if per_k[k] <= 0.0:
-            per_k[k] = analytic_per_k[k]
-            deg.append(k)
-        out.append(float(per_k[k]))
-    return out
-
-def measure_s_floor(fwd, cell, vstar, floor_at_t, floor_q):
-    """r5 (TZ r6.1 (а),(б)): S_floor,k — измеренный шумовой масштаб. Max по
-    (2 + N_SF_DIRS) направлениям при a_floor: b0[0] (0 доп. forward — из floor
-    pre-pass) + v* (2 ф.-э.) + N_SF_DIRS gQR-направлений (детерминированные:
-    gqr_directions(N_SF_DIRS, cell_id, SEED_SFL); 2 ф.-э./направление; r4: 2
-    направления — max-2-пробы стохастической величины зависел от «везения»).
-    При a_floor сигнал ~1e-19 ≪ floor — статистика = чистый шум механизма.
-    Аналитическая граница A_k — для всех k (TZ r6.1 (б), 0 forward). R1-гард —
-    s_floor_guard. При a_floor центр. разность двух fp32-логитов часто побитово
-    равна → floor (measured) = 0; тогда S_floor,k = 0 для всех k — R1-гард
-    покрывает (квант-граница из z0)."""
-    a_floor = floor_at_t["a_floor"]
-    base_q, base_k = floor_at_t["per_k"]["q"], floor_at_t["per_k"]["kappa"]
-    per = [abs(2.0 * base_k[k] - base_q[k]) / floor_q for k in range(H + 1)]
-    pr = fwd.probe(cell["L"], cell["t"], vstar.astype(np.float32), a_floor,
-                   cell["z0"], cell["pwin"])
-    for k in range(H + 1):
-        per[k] = max(per[k], abs(2.0 * pr[k]["kappa"] - pr[k]["q"]) / floor_q)
-    # r5: N_SF_DIRS gQR-направлений при a_floor (2 ф.-э./направление)
-    dirs = gqr_directions(N_SF_DIRS, cell["cell_id"], SEED_SFL)
-    probe_md5s = [md5_tensor(pr["zplus"])]
-    for j in range(N_SF_DIRS):
-        pj = fwd.probe(cell["L"], cell["t"], dirs[j].astype(np.float32), a_floor,
-                       cell["z0"], cell["pwin"])
-        probe_md5s.append(md5_tensor(pj["zplus"]))
-        for k in range(H + 1):
-            per[k] = max(per[k], abs(2.0 * pj[k]["kappa"] - pj[k]["q"]) / floor_q)
+def measure_s_floor(hi, cell, floor_q):
+    """r6.2 (TZ r6.2 (в)): S_floor,k = ± асимметрия на a_hi из verify-пробы
+    (z⁺/z⁻/z⁰ уже на руках — 0 доп. форвардов):
+    S'_k = |2·(κ⁺_k−κ⁻_k) − (q⁺_one,k − q⁻_one,k)| / max(q_k, floor).
+    Для чисто линейного отклика (z⁺−z⁰ = −(z⁻−z⁰)) q⁺_one = q⁻_one, κ⁺ = κ⁻ ⇒
+    асимметрия = 0; остаток = нелинейность + шум при a_hi (нелинейность гейтится
+    L1/L2 отдельно ⇒ при их прохождении остаток — преимущественно шум).
+    a_floor-прогон 18 направлений исключён (−576 ф.-э./прогон; a_floor = 1e-9·‖h‖
+    — sub-ULP, разреженное возмущение, НЕ «уменьшенная копия рабочего замера»).
+    R1 degenerate-гард (редеплоирован): асимметрия бит-идентично 0 (все k) →
+    S_floor,k := A'_k + флаг S_floor_degenerate_k (направление консервативное)."""
+    S = [abs(2.0 * (hi["kappa"][str(k)] - hi["kappa_minus"][str(k)])
+             - (hi["q_plus_one"][str(k)] - hi["q_minus_one"][str(k)]))
+         / max(hi["q"][str(k)], floor_q) for k in range(H + 1)]
+    kappa_asym = [abs(hi["kappa"][str(k)] - hi["kappa_minus"][str(k)])
+                  / max(hi["q"][str(k)], floor_q) for k in range(H + 1)]
+    qone_asym = [abs(hi["q_plus_one"][str(k)] - hi["q_minus_one"][str(k)])
+                 / max(hi["q"][str(k)], floor_q) for k in range(H + 1)]
     analytic = _analytic_s_floor(cell["z0"], cell["pwin"], cell["t"], floor_q)
     deg = []
-    out = s_floor_guard(per, analytic, deg)
-    return {"per_k": out, "degenerate_k": deg,
-            "vstar_probe_md5": probe_md5s[0],
-            "probe_md5s": probe_md5s,  # r5: [v*] + N_SF_DIRS gQR (провенанс)
-            "analytic_per_k": analytic,  # r5 (TZ r6.1 (б)): все k, 0 forward
-            "n_dirs": 2 + N_SF_DIRS}
+    if all(s == 0.0 for s in S):  # бит-идентично 0 — degenerate-гард
+        S = list(analytic)
+        deg = list(range(H + 1))
+        mode = "degenerate"
+    else:
+        mode = "asym_hi"
+    return {"per_k": [float(s) for s in S], "degenerate_k": deg, "mode": mode,
+            "kappa_asym_per_k": [float(x) for x in kappa_asym],
+            "qone_asym_per_k": [float(x) for x in qone_asym],
+            "analytic_per_k": analytic}  # r6.2: A'_k (5·); r6.1-значения (2·) — в доках
 
 
 def g_zero(fwd, L23, t, v, a):
@@ -1315,6 +1387,15 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
     G = (b0.astype(np.float64) @ b0.astype(np.float64).T)
     eps0 = eps0_generalized(C_hi, G)
     pencil = pencil_report(O1_hi, C_hi, G, TAU_PRIMARY * eps0)
+    # r6.2 (TZ r6.2 (а)): pencil v0 — 33-й v0-кандидат (0 форвардов: матрицы из
+    # B0-батча). λ(pencil v0) = pencil_report (тот же transform; assert — сверка).
+    v0_pencil, pencil_val = pencil_v0(O1_hi, C_hi, G, TAU_PRIMARY * eps0,
+                                      b0.astype(np.float64))
+    assert abs(pencil_val - pencil) <= 1e-9 * max(1.0, abs(pencil)), \
+        (f"pencil v0: λ={pencil_val:.6e} != pencil_report={pencil:.6e} — "
+         f"bug трансформации (одна матрица)")
+    logline(f"cell {cell_id}: pencil v0 λ={pencil_val:.6e} (pencil_report="
+            f"{pencil:.6e}, |Δ|={abs(pencil_val - pencil):.2e})")
     b0_qt_alo_median = float(np.median([b0q_lo[j][0] for j in range(32)]))
     b0_qt_alo_max = float(max(b0q_lo[j][0] for j in range(32)))
     # DEAD_WEIGHT-термины (r5.2: по тексту §5 — ВСЕ v ∈ B0 ∪ {v*}, при a_hi):
@@ -1346,6 +1427,7 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
                    "sha256": sha_vec(b0.ravel()), "checks": b0_checks},
             "floor": {"at_t": floor_t, "at_t_prime": floor_tp, "used": floor_global},
             "eps0": eps0, "pencil_report": pencil,
+            "pencil_v0": None,  # M5 early-exit: подъём (и pencil v0) не выполняется
             "b0_q_hi": b0q_hi, "b0_q_lo": b0q_lo,
             "G_conds": float(np.max(np.linalg.eigvalsh(G)) / np.min(np.linalg.eigvalsh(G))),
             "b0_qt_alo_median": b0_qt_alo_median, "b0_qt_alo_max": b0_qt_alo_max,
@@ -1371,14 +1453,14 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
                "pwin": pwin,
                "pwin_prime": pwin_prime, "z0": z0, "eps0": eps0, "b0_q": b0q_hi,
                "floor_q": floor_global, "hnorm": hnorm, "hnorm_prime": hnorm_prime,
-               "floor_at_t": floor_t,  # r4: S_floor (v* при a_floor + R1-гард)
                "sibling_eps0": (sibling or {}).get("eps0"),
                "b0_qt_alo_median": b0_qt_alo_median,
                "floor_q_prime": floor_tp["used"]}
 
     # подъём
     tstage(f"cell{cell_id}_ascent")
-    asc = ascent(fwd, cellctx, b0, eps0, N_ASCENT)
+    asc = ascent(fwd, cellctx, b0, eps0, N_ASCENT,
+                 pencil_vec=v0_pencil, pencil_val=pencil_val)
     cellctx["ascent"] = asc
     logline(f"cell {cell_id}: ascent v0_idx={asc['v0_idx']} vstar_i={asc['vstar_argmax']} "
             f"lambda_vstar={asc['lambda_vstar']:.4e} conv={asc['ascent_converged']} "
@@ -1433,6 +1515,10 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
                            for j in range(32)]},
         "floor": {"at_t": floor_t, "at_t_prime": floor_tp, "used": floor_global},
         "eps0": eps0, "pencil_report": pencil,
+        "pencil_v0": {"value": float(pencil_val),
+                      "sha256": sha_vec(v0_pencil),
+                      "ascent_used": bool(asc["v0_pencil_used"]),
+                      "ascent_below_pencil": asc["ascent_below_pencil"]},
         "b0_q_hi": b0q_hi, "b0_q_lo": b0q_lo,
         "G_conds": float(np.max(np.linalg.eigvalsh(G)) / np.min(np.linalg.eigvalsh(G))),
         "ascent": asc, "verify": ver,
@@ -1455,9 +1541,11 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
     if eligible:
         tstage(f"cell{cell_id}_pos_spec")
         sib_refs = (sibling or {}).get("refs") if t == 96 else None
-        rec["pos_spec"] = pos_spec(fwd, cellctx, asc["v"], b0[asc["v0_idx"]],
+        # r6.2 (а): v0 — кандидат argmax; pencil v0 (v0_idx=32) — НЕ столбец B0
+        v0_sel = v0_pencil if asc["v0_pencil_used"] else b0[asc["v0_idx"]]
+        rec["pos_spec"] = pos_spec(fwd, cellctx, asc["v"], v0_sel,
                                    ref_dirs[:16], refs, sib_refs)
-        rec["pos_spec"]["v0_sha"] = sha_vec(b0[asc["v0_idx"]].astype(np.float64))
+        rec["pos_spec"]["v0_sha"] = sha_vec(np.asarray(v0_sel, dtype=np.float64))
         ps = rec["pos_spec"]
         # r3 C4: None-safe форматтер (M5-guard'ы дают None при мёртвом отклике)
         _f = lambda x: "None" if x is None else f"{x:.4f}"
@@ -1585,7 +1673,8 @@ def main():
     started_iso = datetime.now().isoformat()
     cfg = {
         "device": DEVICE, "model": MODEL_DIR, "revision": REVISION,
-        "tz": "r6", "script_sha": script_sha, "seed": SEED,
+        "tz": "r6.2", "machine": MACHINE, "machine_subrevision": MACHINE_SUBREV,
+        "script_sha": script_sha, "seed": SEED,
         "started_at": started_iso,
         "seed_null": SEED_NULL, "smoke": SMOKE, "n_layers": len(LAYERS),
         "tau_primary": TAU_PRIMARY, "gap_margin": GAP_MARGIN,
@@ -1601,9 +1690,11 @@ def main():
     }
     trackio_start(cfg)
     atexit.register(trackio_crash)
-    logline(f"AT2e {RUN_NAME}: TZ r6.1 (код r5: S_floor 18 направлений + двойной "
-            f"κ-порог (аналитика+эмпирика), N_ASCENT 16, rel_gn_last, мелочи r12), "
-            f"script_sha={script_sha[:12]}, "
+    logline(f"AT2e {RUN_NAME}: TZ r6.2 (код r6: pencil v0 (33-й кандидат), "
+            f"κ-гейт эмпирика первична (двойной порог r6.1 отменён), S_floor = "
+            f"± асимметрия на a_hi (a_floor-прогон 18 направлений исключён), "
+            f"A'_k = 5·(ULP32·zmax)²·pmax/floor, fail_cause-разводка + kappa_r3_rule-"
+            f"фикс), machine={MACHINE}/{MACHINE_SUBREV}, script_sha={script_sha[:12]}, "
             f"smoke={SMOKE}, resume={resume}, device={DEVICE}")
 
     # ---- S1: sha-гейты + guard (ДО любого форварда)
@@ -1823,82 +1914,86 @@ def main():
                     smoke_checks(S, ok7, "S7_verify",
                                  {"mode": v7["mode"], "linear_ok": v7["linear"]["ok"],
                                   "denom_cell": v7.get("denom_gate_cell_value")})
-                    # S16 (r5, TZ r6.1, синтетика): κ-гейт двойной порог (аналитика +
-                    # эмпирика) + k-окно (M2) + R1-гард — без форвардов (чистая
-                    # функция kappa_gate_r61). q_s = 1, floor = 1 ⇒ max(q,floor) = 1.
+                    # S16 (r6.2, TZ r6.2 (б),(в), синтетика): κ-гейт — эмпирика
+                    # первична + k-окно (M2) + degenerate-гард — без форвардов
+                    # (чистые функции kappa_gate_r62/measure_s_floor).
+                    # q_s = 1, floor = 1 ⇒ max(q,floor) = 1.
                     q_s = {str(k): 1.0 for k in range(H + 1)}
-                    # (а) решательный в окне (k=1): s_k = 1 > 0.5 И > обоих порогов
-                    # (аналитика = эмпирика = 0.01 → пороги 0.03)
+                    # (а) решательный в окне (k=1): s_k = 1 > 0.5 И > эмпирич.
+                    # порога (S_floor = 0.01 → порог 0.03)
                     kl_a = {str(k): 0.0 for k in range(H + 1)}
                     sv_a = {str(k): abs(2.0 * kl_a[str(k)] - q_s[str(k)])
                             / max(q_s[str(k)], 1.0) for k in range(H + 1)}
-                    f_a, n_a, b_a, d_a = kappa_gate_r61(
-                        q_s, sv_a, [0.01] * (H + 1), [0.01] * (H + 1), 1.0)
-                    smoke_checks(S, bool(b_a and f_a["1"] and not n_a and not d_a),
+                    f_a, n_a, b_a, nw_a = kappa_gate_r62(
+                        q_s, sv_a, [0.01] * (H + 1), 1.0)
+                    smoke_checks(S, bool(b_a and f_a["1"] and not n_a and not nw_a),
                                  "S16a_kappa_decisive", {"blocked": b_a})
-                    # (б) шумовой в окне (k=8): s_k = 0.6 > 0.5, но НЕ выше ОБОИХ
-                    # порогов (аналитика = эмпирика = 0.25 → пороги 0.75) — НЕ блокирует
+                    # (б) шумовой в окне (k=8): s_k = 0.6 > 0.5, но НЕ выше
+                    # эмпирич. порога (S_floor = 0.25 → порог 0.75) — НЕ блокирует,
+                    # метка kappa_noise_window
                     kl_b = {str(k): 0.2 for k in range(H + 1)}  # |2κ−q| = 0.6
                     sv_b = {str(k): abs(2.0 * kl_b[str(k)] - q_s[str(k)])
                             / max(q_s[str(k)], 1.0) for k in range(H + 1)}
-                    f_b, n_b, b_b, d_b = kappa_gate_r61(
-                        q_s, sv_b, [0.25] * (H + 1), [0.25] * (H + 1), 1.0)
-                    smoke_checks(S, bool((not b_b) and (8 in n_b) and (not f_b["8"])
-                                         and not d_b),
-                                 "S16b_kappa_noise", {"noise": n_b})
+                    f_b, n_b, b_b, nw_b = kappa_gate_r62(
+                        q_s, sv_b, [0.25] * (H + 1), 1.0)
+                    smoke_checks(S, bool((not b_b) and (8 in n_b) and (8 in nw_b)
+                                         and (not f_b["8"])),
+                                 "S16b_kappa_noise_window", {"noise": n_b,
+                                                             "noise_window": nw_b})
                     # (в) решательный вне окон (k=7) — report-only, клетка идёт дальше
                     kl_c = {str(k): 0.75 for k in range(H + 1)}  # в окне: s_k = 0.5
                     kl_c["7"] = 0.0                          # k=7: s_k = 1 (решательный)
                     sv_c = {str(k): abs(2.0 * kl_c[str(k)] - q_s[str(k)])
                             / max(q_s[str(k)], 1.0) for k in range(H + 1)}
-                    f_c, n_c, b_c, d_c = kappa_gate_r61(
-                        q_s, sv_c, [0.01] * (H + 1), [0.01] * (H + 1), 1.0)
+                    f_c, n_c, b_c, nw_c = kappa_gate_r62(
+                        q_s, sv_c, [0.01] * (H + 1), 1.0)
                     smoke_checks(S, bool((not b_c) and f_c["7"] and (7 not in n_c)
-                                         and not d_c),
+                                         and not nw_c),
                                  "S16c_kappa_out_of_window", {"flag7": f_c["7"]})
-                    # (г) r5: расхождение порогов — один пройден, другой нет:
-                    #    (г1) внутриоконное (k=8: s=0.6; эмпирич. порог
-                    #    3·0.25 = 0.75 — не пройден, аналитич. порог
-                    #    3·0.01 = 0.03 — пройден) → blocked (NOT_TESTABLE);
-                    #    (г2) внеоконное (k=7: аналогично, 7 ∉ {1,2,4,8}) →
-                    #    report-only (disagree), не блокирует;
-                    #    остальные k — шумовые (оба порога 0.75 не пройдены) —
-                    #    чтобы сценарий был точечным, не по всем k
-                    kl_g = {str(k): 0.2 for k in range(H + 1)}  # |2κ−q| = 0.6 все k
-                    sv_g = {str(k): abs(2.0 * kl_g[str(k)] - q_s[str(k)])
-                            / max(q_s[str(k)], 1.0) for k in range(H + 1)}
-                    ana_g1 = [0.25] * (H + 1); ana_g1[8] = 0.01  # k=8: аналит. порог 0.03
-                    f_g1, n_g1, b_g1, d_g1 = kappa_gate_r61(
-                        q_s, sv_g, [0.25] * (H + 1), ana_g1, 1.0)
-                    smoke_checks(S, bool(b_g1 and (8 in d_g1) and (7 not in d_g1)
-                                         and (7 in n_g1) and not f_g1["8"]),
-                                 "S16d_disagree_in_window", {"blocked": b_g1,
-                                                             "disagree": d_g1})
-                    ana_g2 = [0.25] * (H + 1); ana_g2[7] = 0.01  # k=7: аналит. порог 0.03
-                    f_g2, n_g2, b_g2, d_g2 = kappa_gate_r61(
-                        q_s, sv_g, [0.25] * (H + 1), ana_g2, 1.0)
-                    smoke_checks(S, bool((not b_g2) and (7 in d_g2)
-                                         and (8 not in d_g2) and (8 in n_g2)
-                                         and not f_g2["7"]),
-                                 "S16e_disagree_out_of_window", {"disagree": d_g2})
-                    # (д) S_floor,k == 0 → аналитическая квант-граница
-                    # A_k = 2·(ULP32·max|z_{t+k}|)²·p_max_k/floor (TZ r6.1 (б));
+                    # (г) решательный + шумовой в окне одновременно: решательный
+                    # доминирует (blocked), шумовые — только метки;
+                    # (д) всеk шумовые в окне → НЕ блокирует (ветка r6.1
+                    # «расхождение → blocked» отменена в r6.2)
+                    kl_de = {str(k): 0.2 for k in range(H + 1)}  # |2κ−q| = 0.6 все k
+                    sv_de = {str(k): abs(2.0 * kl_de[str(k)] - q_s[str(k)])
+                             / max(q_s[str(k)], 1.0) for k in range(H + 1)}
+                    sfl_d = [0.25] * (H + 1); sfl_d[1] = 0.01  # k=1: порог 0.03
+                    f_d, n_d, b_d, nw_d = kappa_gate_r62(q_s, sv_de, sfl_d, 1.0)
+                    smoke_checks(S, bool(b_d and f_d["1"] and (1 not in nw_d)
+                                         and sorted(nw_d) == [2, 4, 8]
+                                         and sorted(n_d) == [0, 2, 3, 4, 5, 6, 7, 8]),
+                                 "S16d_decisive_plus_noise", {"blocked": b_d})
+                    sfl_e = [0.25] * (H + 1)  # все: порог 0.75
+                    f_e, n_e, b_e, nw_e = kappa_gate_r62(q_s, sv_de, sfl_e, 1.0)
+                    smoke_checks(S, bool((not b_e) and sorted(nw_e) == [1, 2, 4, 8]
+                                         and not any(f_e.values())),
+                                 "S16e_noise_window_no_block", {"noise_window": nw_e})
+                    # (е) A'_k = 5·(ULP32·max|z_{t+k}|)²·p_max_k/floor (TZ r6.2 (б));
                     # zmax = 4, pmax = 0.5, floor = 1, t = 0. SИНТЕТИКА — того же
                     # типа, что production: pwin — dict {s: np.array} (make_pwin),
                     # z0 — torch (cell["z0"])
                     z0_syn = torch.full((S_LEN, 8), 4.0)
                     pwin_syn = {s: np.full(8, 0.5) for s in range(S_LEN)}
                     ana_syn = _analytic_s_floor(z0_syn, pwin_syn, 0, 1.0)
-                    exp_d = 2.0 * (ULP32 * 4.0) ** 2 * 0.5
+                    exp_d = 5.0 * (ULP32 * 4.0) ** 2 * 0.5
                     smoke_checks(S, bool(all(abs(v - exp_d) / exp_d < 1e-12
                                              for v in ana_syn)),
                                  "S16f_analytic", {"per_k_0": ana_syn[0]})
-                    deg_d = []
-                    per_d = s_floor_guard([0.0] * (H + 1), ana_syn, deg_d)
-                    smoke_checks(S, bool(len(deg_d) == H + 1 and
-                                         all(abs(v - exp_d) / exp_d < 1e-12
-                                             for v in per_d)),
-                                 "S16g_sfloor_r1_guard", {"per_k_0": per_d[0]})
+                    # (ж) R1 degenerate-гард: ± асимметрия бит-идентично 0 →
+                    # S_floor = A'_k + флаг (measure_s_floor — чистая функция)
+                    cell_syn = {"z0": z0_syn, "pwin": pwin_syn, "t": 0}
+                    hi_syn = {"q": {str(k): 1.0 for k in range(H + 1)},
+                              "kappa": {str(k): 0.0 for k in range(H + 1)},
+                              "kappa_minus": {str(k): 0.0 for k in range(H + 1)},
+                              "q_plus_one": {str(k): 0.0 for k in range(H + 1)},
+                              "q_minus_one": {str(k): 0.0 for k in range(H + 1)}}
+                    sfl_g = measure_s_floor(hi_syn, cell_syn, 1.0)
+                    smoke_checks(S, bool(len(sfl_g["degenerate_k"]) == H + 1
+                                         and sfl_g["mode"] == "degenerate"
+                                         and all(abs(v - exp_d) / exp_d < 1e-12
+                                                 for v in sfl_g["per_k"])),
+                                 "S16g_sfloor_degenerate",
+                                 {"per_k_0": sfl_g["per_k"][0]})
     if SMOKE:
         # S11: дет-подмножество (B0-пробы j=0,1 a_hi + verify v* a_hi) — md5 идентичны
         c_sm = cells[0]
@@ -2266,7 +2361,8 @@ def main():
     tstage("artifact")
     finished = time.time()
     artifact = {
-        "header": {"run": RUN_NAME, "run_revision": f"{REVISION} (TZ r6.1)",
+        "header": {"run": RUN_NAME, "run_revision": f"{REVISION} (TZ r6.2)",
+                   "machine": MACHINE, "machine_subrevision": MACHINE_SUBREV,
                    "script_sha": script_sha, "seed": SEED, "device": DEVICE,
                    "model": MODEL_DIR,
                    "transformers_version": transformers.__version__,  # r3 V6
@@ -2275,7 +2371,9 @@ def main():
                    # TZ r6 §13 (р10 нитка): измеренные константы (pre-study r1/r3, TZ §6)
                    "measured_constants": {"cpu_iter_s": 28.1, "cpu_iter_fe": 6.5,
                                           "trial_fe": 2, "t4_iter_s": 1.48,
-                                          "t4_fwd_s": 0.20, "t4_fe_per_min": 170},
+                                          "t4_fwd_s": 0.20, "t4_fe_per_min": 170,
+                                          # r6.2 (ж): r5-измеренный темп: 9926 ф.-э. / 86.17 мин
+                                          "t4_fe_per_min_r5": 115.2},
                    "log": os.path.join(RESULTS, f"{RUN_NAME}.log"),
                    "started_at": started_iso,
                    "finished_at": datetime.now().isoformat(),
@@ -2390,6 +2488,7 @@ def main():
         json.dump(_san(artifact), f, ensure_ascii=False, indent=1)
     # manifest — отдельный файл: sha256 финального артефакта
     manifest = {"script_sha": script_sha,
+                "machine": MACHINE, "machine_subrevision": MACHINE_SUBREV,
                 "log_sha": artifact["header"]["log_md5"],
                 "artifact_sha": sha256_file(art_path),
                 "trackio_run": RUN_NAME,

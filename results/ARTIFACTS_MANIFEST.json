@@ -316,6 +316,13 @@
     "mtime": "2026-11-21",
     "sha256_16": "509d7649d88569af",
     "note": "T4 main r5 (82eedb7c, kernel v4, 86.2 мин): SCRATCHPAD_CANDIDATE/ARCHITECTURE, 4 FOUND (c0/c8/c14/c15), c1 SHO (заявл. правило: A8=0.581>=0.265), c9 NT (двойной порог), c4 NT (L2_below_band, N_ASCENT 16), rel_gn_last 16/16 power_limit"
+   },
+   {
+    "bytes": 4732433,
+    "file": "AT2e_t4_main_r6_pulled/at2e_s1_r6.json",
+    "mtime": "2026-11-24",
+    "sha256_16": "def89af952d8851f",
+    "note": "T4 main r6 (9aa0f332, kernel v5, machine r6.2/r6): ARCHITECTURE, 7 FOUND (c0/c8/c2/c10/c6/c7/c15) + 3 SHO (c9/c5/c13) + 6 NT; pencil v0 (33-й кандидат, v0_idx=32 у всех); c9 NT→SHO (аналитическая ветка отменена, s8=0.494<=0.5); c1 SHO→NT (s8=0.918, S_floor,8~0 — решательный); fail_cause-разводка + recovery fail_cause"
    }
   ]
  }

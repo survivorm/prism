@@ -1,0 +1,10 @@
+{
+ "script_sha": "9aa0f33239d24d8b1c0d9c88d68cd46f9fbd04024daccd937a58b826154b5665",
+ "machine": "r6.2",
+ "machine_subrevision": "r6",
+ "log_sha": "14ed3fb64e6d76c879e8acdcddaf9cd5",
+ "artifact_sha": "def89af952d8851fd1221d86b54307c749655a0ad5d5dcc9d5735dbe79399faf",
+ "trackio_run": "at2e_s1_r6",
+ "started_at": "2026-11-24T07:42:54.752634",
+ "finished_at": "2026-11-24T09:02:41.068642"
+}

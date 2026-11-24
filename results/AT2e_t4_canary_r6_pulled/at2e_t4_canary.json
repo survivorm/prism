@@ -1,0 +1,53 @@
+{
+ "header": {
+  "run": "at2e_t4_canary",
+  "script_sha": "9aa0f33239d24d8b1c0d9c88d68cd46f9fbd04024daccd937a58b826154b5665",
+  "device": "cuda",
+  "model": "/data/Qwen/Qwen3.5-0.8B",
+  "started_at": "2026-11-23T21:20:41.498777",
+  "finished_at": "2026-11-23T21:27:45.016488",
+  "duration_s": 423.5,
+  "vram_peak_gb": 4.711,
+  "vram_after_baselines_gb": 3.433,
+  "fwd_s": 0.209,
+  "vjp_s": 0.681,
+  "status": "ok"
+ },
+ "config": {
+  "device": "cuda",
+  "model": "/data/Qwen/Qwen3.5-0.8B",
+  "revision": "r6",
+  "tz": "r5.2 (canary)",
+  "script_sha": "9aa0f33239d24d8b1c0d9c88d68cd46f9fbd04024daccd937a58b826154b5665",
+  "seed": 0,
+  "started_at": "2026-11-23T21:20:41.498777",
+  "canary": true
+ },
+ "gates": {
+  "vram_peak_le_12gb": true,
+  "gpu_det": true,
+  "both_cells_ascent": true
+ },
+ "cells": [
+  {
+   "cell_id": 0,
+   "L": 11,
+   "verdict": "FOUND",
+   "eps0": 7.973159401852135,
+   "ascent": {
+    "vstar_argmax": 16,
+    "lambda_vstar": 2.0713838621809666
+   }
+  },
+  {
+   "cell_id": 8,
+   "L": 12,
+   "verdict": "FOUND",
+   "eps0": 5.025865914826676,
+   "ascent": {
+    "vstar_argmax": 16,
+    "lambda_vstar": 2.327075802455621
+   }
+  }
+ ]
+}
