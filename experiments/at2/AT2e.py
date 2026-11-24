@@ -116,7 +116,7 @@ ULP32 = 1.1920929e-7            # 2^-23
 # r4 (TZ r6 §3.5): κ-гейт — самокалибруемый шумовой запас + k-окно (M2) + R1-гард
 # r5 (TZ r6.1 (b)): κ-гейт — двойной порог (аналитическая граница + эмпирика)
 KAPPA_ABS = 0.5               # порог s_k (r3, не меняется)
-R_D_SYS = 6.75                # TZ r6.3 (к): решательный порог r_D = D_hi/D_lo — геом. середина
+R_D_SYS = 6.75                # TZ r6.3 (а): решательный порог r_D = D_hi/D_lo — геом. середина
                               # теоретических полос: шум ≤4.1 (измерено), a² ≈ (10/3)² = 11.1,
                               # a³ ≈ (10/3)³ = 37.04; sqrt(4.1·11.1) = 6.75
                               # (S_FLOOR_NOISE·S_floor отменён: S_floor структурно не шумовая
@@ -811,14 +811,14 @@ def verify_vstar(fwd, cell, vstar, floor_q):
     # r6.2 (TZ r6.2 (в)): S_floor — ± асимметрия на a_hi (0 доп. форвардов)
     s_floor = measure_s_floor(hi, cell, floor_q)
     out["s_floor"] = s_floor
-    # r6.3 (к): D_k(a) = |2κ_k(a) − q_k(a)| на обеих амплитудах — a-scale дискриминатор
+    # r6.3 (а): D_k(a) = |2κ_k(a) − q_k(a)| на обеих амплитудах — a-scale дискриминатор
     # (0 доп. форвардов: per_amp обе сохранены). s_k — тот же, что r6.2 (при a_hi).
     D_lo = {str(k): abs(2.0 * lo["kappa"][str(k)] - lo["q"][str(k)]) for k in range(H + 1)}
     D_hi = {str(k): abs(2.0 * hi["kappa"][str(k)] - hi["q"][str(k)]) for k in range(H + 1)}
     s_vals = {str(k): D_hi[str(k)] / max(hi["q"][str(k)], floor_q) for k in range(H + 1)}
     flags, noise_unres, blocked_in_window, noise_window = kappa_gate_r63(
         D_lo, D_hi, s_vals, floor_q)
-    out["D_lo"] = D_lo   # r6.3 (к): report (disk-only реанализ; 0 доп. форвардов)
+    out["D_lo"] = D_lo   # r6.3 (а): report (disk-only реанализ; 0 доп. форвардов)
     out["D_hi"] = D_hi
     out["r_d_per_k"] = {str(k): D_hi[str(k)] / max(D_lo[str(k)], floor_q)
                          for k in range(H + 1)}  # a-scale дискриминатор per k
@@ -828,7 +828,7 @@ def verify_vstar(fwd, cell, vstar, floor_q):
     out["kappa_noise_window_k"] = noise_window  # r6.2: шумовой в окне (НЕ блокирует;
                                                  # метка для реанализа/CF1)
     out["kappa_blocked"] = blocked_in_window  # r6.3: решательный в окне
-    # r6.3 (д): аналитическая граница — ПРАВИЛЬНОЕ сравнение (аудит §4): абсолютная
+    # r6.3 (а): аналитическая граница — ПРАВИЛЬНОЕ сравнение (аудит §4): абсолютная
     # асимметрия D_hi,k vs абсолютная ULP-граница 5·(ULP32·zmax_k)²
     # (r6.2 сравнивал S_floor (относ. O(δ³)) с A' (абс./floor) — единицы несовместимы,
     # диагностик всегда пуст; ⟺ D_hi/floor vs A'). Статус — диагностик (НЕ порог).
@@ -1184,7 +1184,7 @@ def measure_floor(fwd, cell, b0):
 
 
 def kappa_gate_r63(D_lo, D_hi, s_vals_hi, floor_q):
-    """TZ r6.3 (к): κ-гейт — a-scale дискриминатор природы асимметрии (D_hi/D_lo).
+    """TZ r6.3 (а): κ-гейт — a-scale дискриминатор природы асимметрии (D_hi/D_lo).
     S_floor структурно НЕ шумовая шкала s_k (въедливый аудит r6 §4): член
     2a³Cov_p(u,w) сокращается тождественно в ± асимметрии, и в малом-δ режиме
     (q_k у пола) S_floor ≡ O(δ³) ≈ 0 ⇒ 3·S_floor ≈ 0 ⇒ гейт вырождается в s_k>0.5

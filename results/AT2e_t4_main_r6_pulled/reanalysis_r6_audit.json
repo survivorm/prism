@@ -293,7 +293,8 @@
    "ratio_ref_p10": 4.325072171320583,
    "ratio_ref_min": 2.6580271974887233,
    "screen_ok": true,
-   "rho_full": 0.6555481051915335
+   "rho_full": 0.6555481051915335,
+   "verdict_new": "FOUND"
   },
   {
    "cell_id": 1,
@@ -590,7 +591,8 @@
    "ratio_ref_p10": 0.03276849878352309,
    "ratio_ref_min": 0.015489465133067336,
    "screen_ok": true,
-   "rho_full": 2.299291909297144
+   "rho_full": 2.299291909297144,
+   "verdict_new": "FOUND"
   },
   {
    "cell_id": 8,
@@ -885,7 +887,8 @@
    "ratio_ref_p10": 4.991244399049002,
    "ratio_ref_min": 3.697091520736528,
    "screen_ok": true,
-   "rho_full": 0.5949152115558951
+   "rho_full": 0.5949152115558951,
+   "verdict_new": "FOUND"
   },
   {
    "cell_id": 9,
@@ -1180,7 +1183,8 @@
    "ratio_ref_p10": 0.029963605938319635,
    "ratio_ref_min": 0.02163845784651748,
    "screen_ok": true,
-   "rho_full": 2.3103212564284696
+   "rho_full": 2.3103212564284696,
+   "verdict_new": "SHORT_HORIZON_ONLY"
   },
   {
    "cell_id": 2,
@@ -1473,7 +1477,8 @@
    "ratio_ref_p10": 0.014017947114581732,
    "ratio_ref_min": 0.004675579386340462,
    "screen_ok": true,
-   "rho_full": 3.8801576293016944
+   "rho_full": 3.8801576293016944,
+   "verdict_new": "FOUND"
   },
   {
    "cell_id": 3,
@@ -1721,7 +1726,8 @@
    "ratio_ref_p10": 0.012082916130068918,
    "ratio_ref_min": 0.0035295057370684424,
    "screen_ok": true,
-   "rho_full": null
+   "rho_full": null,
+   "verdict_new": "NOT_TESTABLE"
   },
   {
    "cell_id": 10,
@@ -2015,7 +2021,8 @@
    "ratio_ref_p10": 0.01481320911076859,
    "ratio_ref_min": 0.006792275412685629,
    "screen_ok": true,
-   "rho_full": 3.1213801893562922
+   "rho_full": 3.1213801893562922,
+   "verdict_new": "FOUND"
   },
   {
    "cell_id": 11,
@@ -2289,7 +2296,8 @@
    "ratio_ref_p10": 0.008969339199486495,
    "ratio_ref_min": 0.00560982612315332,
    "screen_ok": true,
-   "rho_full": null
+   "rho_full": null,
+   "verdict_new": "NOT_TESTABLE"
   },
   {
    "cell_id": 4,
@@ -2548,7 +2556,8 @@
    "ratio_ref_p10": 0.35642741702196984,
    "ratio_ref_min": 0.11023229668909379,
    "screen_ok": true,
-   "rho_full": 18.993062893078456
+   "rho_full": 18.993062893078456,
+   "verdict_new": "FOUND"
   },
   {
    "cell_id": 5,
@@ -2842,7 +2851,8 @@
    "ratio_ref_p10": 0.3131094601062503,
    "ratio_ref_min": 0.17110790323237585,
    "screen_ok": true,
-   "rho_full": 19.336404941530724
+   "rho_full": 19.336404941530724,
+   "verdict_new": "SHORT_HORIZON_ONLY"
   },
   {
    "cell_id": 12,
@@ -3138,7 +3148,8 @@
    "ratio_ref_p10": 0.37883092084387804,
    "ratio_ref_min": 0.26970049680675023,
    "screen_ok": true,
-   "rho_full": 20.672252430342954
+   "rho_full": 20.672252430342954,
+   "verdict_new": "SHORT_HORIZON_ONLY"
   },
   {
    "cell_id": 13,
@@ -3431,7 +3442,8 @@
    "ratio_ref_p10": 0.3206081650416272,
    "ratio_ref_min": 0.1676257849446473,
    "screen_ok": true,
-   "rho_full": 12.485663389515667
+   "rho_full": 12.485663389515667,
+   "verdict_new": "SHORT_HORIZON_ONLY"
   },
   {
    "cell_id": 6,
@@ -3725,7 +3737,8 @@
    "ratio_ref_p10": 0.3132525221084166,
    "ratio_ref_min": 0.12461242747521273,
    "screen_ok": true,
-   "rho_full": 6.280654531731407
+   "rho_full": 6.280654531731407,
+   "verdict_new": "FOUND"
   },
   {
    "cell_id": 7,
@@ -4020,7 +4033,8 @@
    "ratio_ref_p10": 0.1710279862582123,
    "ratio_ref_min": 0.10407697856988245,
    "screen_ok": true,
-   "rho_full": 5.423215830276507
+   "rho_full": 5.423215830276507,
+   "verdict_new": "FOUND"
   },
   {
    "cell_id": 14,
@@ -4318,7 +4332,8 @@
    "ratio_ref_p10": 0.47117290884400603,
    "ratio_ref_min": 0.1978610291863521,
    "screen_ok": true,
-   "rho_full": 9.03205290865552
+   "rho_full": 9.03205290865552,
+   "verdict_new": "NOT_TESTABLE"
   },
   {
    "cell_id": 15,
@@ -4613,7 +4628,8 @@
    "ratio_ref_p10": 0.33825946906500814,
    "ratio_ref_min": 0.3048087206292961,
    "screen_ok": true,
-   "rho_full": 6.38160716761064
+   "rho_full": 6.38160716761064,
+   "verdict_new": "FOUND"
   }
  ],
  "A": {
@@ -4643,6 +4659,14 @@
    3,
    11,
    14
+  ],
+  "found_sho_median": 0.4984269320468306,
+  "found_sho_range": [
+   0.25073481612042003,
+   0.9667600649531417
+  ],
+  "counterfactual_B0max_no_ascent_pass": [
+   9
   ]
  },
  "kappa_new_blocked": [
@@ -4780,5 +4804,29 @@
     4
    ]
   }
- ]
+ ],
+ "verdicts_new": {
+  "counts": "{'FOUND': 9, 'SHORT_HORIZON_ONLY': 4, 'NOT_TESTABLE': 3}",
+  "per_cell": {
+   "0": "FOUND",
+   "1": "FOUND",
+   "8": "FOUND",
+   "9": "SHORT_HORIZON_ONLY",
+   "2": "FOUND",
+   "3": "NOT_TESTABLE",
+   "10": "FOUND",
+   "11": "NOT_TESTABLE",
+   "4": "FOUND",
+   "5": "SHORT_HORIZON_ONLY",
+   "12": "SHORT_HORIZON_ONLY",
+   "13": "SHORT_HORIZON_ONLY",
+   "6": "FOUND",
+   "7": "FOUND",
+   "14": "NOT_TESTABLE",
+   "15": "FOUND"
+  },
+  "global_r6_tree": "SCRATCHPAD_CANDIDATE",
+  "stage1b": "ARCHITECTURE (null 4/4 FOUND vs trained 3/4: c12->SHO; rate 1.0 >= 0.75)",
+  "note": "verdict_new = disk-only \u043f\u0435\u0440\u0435\u0441\u0447\u0451\u0442 \u0447\u0435\u0440\u0435\u0437 \u0444\u0430\u043a\u0442\u0438\u0447\u0435\u0441\u043a\u043e\u0435 \u0434\u0435\u0440\u0435\u0432\u043e cell_verdict (experiments/at2/AT2e.py r6.3) \u0441 new-\u03ba; verdict (\u0441\u0442\u0430\u0440\u043e\u0435 \u043f\u043e\u043b\u0435) \u2014 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u044b\u0439 r6.2"
+ }
 }
