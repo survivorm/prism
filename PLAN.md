@@ -1015,3 +1015,8 @@
   промта, AT2d_review, AT8_2b r1+r4+answers), TZs/preregs/results/контент,
   dirty-файлы параллельной сессии (MARKERS, AT2e_prereg, AT0_2b_prereg,
   AT3_review_answers_r1 — держим).
+- **DONE (чистка-2, 24.11):** правило уточнено пользователем — ВСЕ
+  ревью/ответы/промты >24ч → мусорка; на серию максимум 1 ревью + 1 ответ,
+  промт — только последний. Удалено 47 (14 snapshotted в 35c7d5e-подобный
+  коммит: 12 untracked + 2 dirty). Держим: AT8_2b_results_review_r4_answers
+  (свежий), AT2e_r62_tz_delta_review + _prompt (последние в серии).
