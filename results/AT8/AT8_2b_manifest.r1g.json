@@ -1,0 +1,43 @@
+{
+  "generated_by": "AT8_2b.py --reanalysis",
+  "run_revision": "r1",
+  "machine": "r1",
+  "machine_subrevision": "r1g",
+  "script_sha256": "f58c6ade52f6814fe5a632b9549d1a2f95c78f2a71847557405262b1e5ce98bd",
+  "store_file_sha256": "4a2328bfbae4724997ae4a1b77f7fdf4c9f568384479aa20aab9cc773a45e79b",
+  "series_npz_sha256": "38298bac5d893564810daf22250aa1ea2faab1ef8feb2412018b756c5e9f36ca",
+  "mode": "reanalysis",
+  "claim_sha256": "233b6dc06ccbe7b3857749498888488019e3e04c796dcb86affd12c08da26e41",
+  "full_run": {
+    "log": "/home/survivor/work/prism/logs/AT8/AT8_2b_run.log",
+    "log_sha256": "33f626674ac3b6aced6b83a436fc24023864adf9bc39fbef01adddc87492d632",
+    "n_fwd": 140,
+    "n_fwd_log": null,
+    "n_fwd_store": 140,
+    "wall_s": null,
+    "wall_source": "lost (D2: лог перетёрт resume-релаунчем; full-run wall — trackio-provenance)",
+    "log_note": "D2: лог первого (140-фд) прогона перетёрт resume-релаунчем; факт n_fwd — из стора (правило машины «лог/стор»); данные полные (все 140 ячеек в сторе); стор не перепускался, вердикт пересчитан disk-only реанализом того же стора (правило решения не менялось)",
+    "crash_cause": "rc=1 — Python-исключение, НЕ OOM (OOM дал бы rc=137); трейсбек утрачен (D2: лог перетёрт resume-релаунчем; с r1e предыдущий лог — в .prev, stderr — в лог); trackio: status=crash, 2026-11-20T15:35:36→16:52:54, duration 4636.2 s"
+  },
+  "r2_store_sha256": "78419a69a2edbc767248b3a8f9512e1961ea82c154970772c66c35e2a42b16c0",
+  "margin": {
+    "decision": "THRESHOLD",
+    "margin_smoke_n2": 3.8414604999999997,
+    "main_median_n2": 4.071914,
+    "n_fwd_gate": 0,
+    "mode": "smoke",
+    "note": "r1e S7/patch-7: манифест машинно несёт и смок-значение, и реализованную 14-доковую медиану (full-run манифест утрачен релаунчем — D2)"
+  },
+  "env_fp_run": {
+    "decision_env_fp": null,
+    "run_env_from_log": {
+      "py": "3.13.14",
+      "torch": "2.13.0+cu130",
+      "source": "первая строка лога (resume-прогон)"
+    },
+    "note": "r1e S5: S_cross_store измерен смоком (2026-11-20T15:30:03, PASS, bit-identity max_rel=0); env-assert неработоспособен на r1 (смок пред-r1e — в decision нет env_fp); идентичность смок↔main: одна сессия + тот же .venv + тот же script_sha 969ab797 (trackio) — перемер не выполнялся"
+  },
+  "wall_s": 1.6,
+  "prev_claim_sha256": "c5e98ce25b0c2dd80808a5c87fecb17fe8a7364f11888e4364f24c12a2208f6a",
+  "note_prev_claim": "aacca58d — невалидный промежуточный claim r1g (баг exchange-test, исправлен в том же раунде); prev = последний валидный опубликованный (r1f)"
+}

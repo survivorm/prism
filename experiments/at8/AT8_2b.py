@@ -34,7 +34,8 @@
   --reanalysis    disk-only: store → verdict + JSON (машина 2b-r1)
   --pool-check    disk-only: пул-идентичность (text-hash vs R2-store + id-hash
                   vs 2b-store, 0 форвардов) → AT8_2b_pool_identity.json (r1f §2)
-  --test-synth    11 синтетических сценариев (10 вердикт-машина + 1 env-assert,
+  --test-synth    12 синтетических сценариев (10 вердикт-машина + 1 env-assert
+                  + 1 type-I/power на реальной гетерогенности r6 C6,
                   без модели, TZ §16)
 
 Артефакты: results/AT8/AT8_2b{,_store,_manifest}.json, AT8_2b_series.npz,
@@ -46,6 +47,7 @@ prism/__init__ тянет matplotlib, которого нет в runtime-окр�
 """
 
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -149,7 +151,9 @@ CONTRASTS = ["E_phr", "REP", "INT", "PHR_main", "N_PHR", "N_perm",
              "e_rep_legacy"]
 
 SEED = 0
-B_BOOT = 2000
+B_BOOT = 200000                # r6 (review C2): 2000 → 2e5 (MC-шум CI_low
+                                # при B=2000 = 4.25e-4 (200 сидов) — того же
+                                # порядка, что маржа решения 7.4e-4)
 INSIDE_PASS_FRAC = 0.75                 # TZ §10.6: ceil(0.75×14) = 11/14
 MARGIN_N2 = 0.3                         # TZ §10.6: медиана min(m₁,m₂) на n=2
 RUN_REVISION = "r1"
@@ -196,7 +200,30 @@ MACHINE_REVISION = "r1"
 # assert в main (расхождение → перемер S_cross_store, 2 фд); S6 — формулировка
 # «один контраст» (доки); S7 — decision: n_fwd_gate; reanalysis-манифест:
 # margin (смок-значение + реализованная 14-доковая медиана) + env-провенанс.
-MACHINE_SUBREVISION = "r1f"
+# r1g (внешнее ревью результатов, раунд 6, docs/AT8_2b_review.md; статься
+# не меняет — оба вердикта публикуются, p.10; перепуска НЕТ, disk-only
+# reanalysis того же frozen-стора):
+# C1 — обменный sharp-null тест (exploratory, не гейт) в claim:
+#     series-level 36 перемаркировок (REP) / 9 (E_phr) на док, MC 20000,
+#     seed 0; 0 форвардов. Под H₀ условия {L1,S1,S1'} и {L2,S2,S2'}
+#     обменяемы. Факт на сторе: REP p(≥)=0.00005, E_phr p(≤)=0.00075.
+#     Причина первичной слабости гейта: сравнение среднего (узкий CI) с
+#     хвостом per-doc распределения (широкий) — разные функционалы;
+#     power при наблюдаемом эффекте ≈ ½, type-I ≈ 0.
+# C2 — B_BOOT 2000 → 2e5 + basic-bootstrap (sensitivity, отражённый CI).
+# C3 — первичный δ DOSE-MATCHED (14 per-doc значений нуля на СВОЕЙ дозе:
+#     δ_PHR — n2, δ_REP — n16, TZ §9): обоснование пулинга TZ §8 было на
+#     R2 e_null, не на новых N_PHR/N_perm (обновление: для обоих контрастов
+#     pooled δ < dose-matched δ — анти-консервативно); pooled-28 —
+#     provenance (значения r1f). Per-dose p95-отношения на СВОИХ нулях.
+# C4 — paired_diff_p95 (exploratory, не гейт): бутстрап разности
+#     mean_docs(near_C) − p95_docs(null) одними доками (учёт неопределённости
+#     δ и пара́тности).
+# C6 — сценарий 12 синтетики: независимые draw'ы на нулевой шкале с реальной
+#     гетерогенностью (CV≈0.5), 200 сидов, assert type-I ≤ 5/200 + power
+#     при эффекте наблюдаемого масштаба (×2.38).
+# TZ §10.1: численный путь R2 (провенанс-пин; защита — гейт S_cross_store)
+MACHINE_SUBREVISION = "r1g"
 # TZ §10.1: численный путь R2 (провенанс-пин; защита — гейт S_cross_store)
 R2_ENV_PIN = {"attn_impl": "sdpa", "py": "3.12.9", "torch": "2.14.1",
               "omp": "6", "use_cache": "False", "grad_enabled": "False"}
@@ -771,25 +798,106 @@ def _dose_tag_2b(i_loop):
     return "DOSE_FLAT" if r <= 2.0 else "DOSE_MONOTONIC"
 
 
-def _boot_multi(a2col):
+def _boot_multi(a2col, b_boot=None):
     """doc-bootstrap CI95 ВСЕХ колонок ОДНИМИ доками (TZ §12, пара́тность
-    r2d-2.5): один rng-поток (seed 0), B=2000; на каждом шаге один набор
-    индексов для всех колонок. Эквивалентен R2-_boot (по-колонки, тот же
-    поток)."""
+    r2d-2.5): один rng-поток (seed 0), B=B_BOOT (r6 C2: 2e5); на каждом
+    шаге один набор индексов для всех колонок. Векторизовано (r6): один
+    rng-блок (B, n) — та же последовательность индексов, что в цикле.
+    basic-CI (r6 C2, sensitivity): отражённый 2·point − перцентиль."""
     a = np.asarray(a2col, dtype="float64")
     n, nc = a.shape
+    B = int(b_boot or B_BOOT)
     rng = np.random.default_rng(seed=SEED)
-    boots = np.empty((B_BOOT, nc))
-    for b in range(B_BOOT):
-        idx = rng.integers(0, n, size=n)
-        boots[b] = a[idx].mean(axis=0)
+    idx = rng.integers(0, n, size=(B, n))
+    boots = a[idx].mean(axis=1)
     out = {}
     for j in range(nc):
-        out[j] = dict(point=float(a[:, j].mean()),
-                      ci_low=float(np.percentile(boots[:, j], 2.5)),
-                      ci_high=float(np.percentile(boots[:, j], 97.5)),
-                      B=B_BOOT)
+        point = float(a[:, j].mean())
+        cl = float(np.percentile(boots[:, j], 2.5))
+        ch = float(np.percentile(boots[:, j], 97.5))
+        out[j] = dict(point=point, ci_low=cl, ci_high=ch, B=B,
+                      basic_ci_low=2.0 * point - ch,
+                      basic_ci_high=2.0 * point - cl)
     return out
+
+# ----------------------------- обменный тест (r6, review C1) -----------------------------
+
+
+PERM3 = list(itertools.permutations(range(3)))
+
+
+def exchangeability_test(store2b, r2store, docs, fallback):
+    """r6 (review C1): sharp-null обменный тест — EXPLORATORY, не гейт
+    (правило решения не меняется; confirmatory — пре-рег AT8_3). Под H₀
+    «порядок не важен» условия {L1,S1,S1'} и {L2,S2,S2'} обменяемы внутри
+    фразы: REP — 36 перемаркировок (3!×3!) на док, E_phr — 9 (3×3: одна
+    пара «условие фразы1 × условие фразы2»); T = mean_docs(near(REP′) −
+    near(Nperm′)) / mean_docs(near(пары)); нуль — MC независимых
+    перемаркировок по докам (20000, seed 0). Series-level: near —
+    нелинеен по сериям, пересчёт контраста под каждой перемаркировкой.
+    0 форвардов; ни σ_L≈σ_S, ни пулинга доз, ни δ — по построению."""
+    L23 = str(PRIMARY_LAYER)
+    n_mc = 20000
+
+    def post_c(dn, n, c, obs):
+        cell = (get_cell(store2b, r2store, dn, n, "L1", fallback)
+                if c == "L1" else store2b[dn][f"n{n}"][c])
+        return np.asarray(post_series(cell, store2b[dn]["cut"], 9 * n,
+                                      obs)[L23], dtype="float64")
+
+    # REP (n16, cos_raw): 36
+    T36 = np.empty((len(docs), 36))
+    for di, dn in enumerate(docs):
+        A_ = [post_c(dn, REP_DOSE, c, REP_OBS) for c in ("L1", "S1", "S1p")]
+        B_ = [post_c(dn, REP_DOSE, c, REP_OBS) for c in ("L2", "S2", "S2p")]
+        for i, pa in enumerate(PERM3):
+            l1, s1, s1p = A_[pa[0]], A_[pa[1]], A_[pa[2]]
+            for j, pb in enumerate(PERM3):
+                l2, s2, s2p = B_[pb[0]], B_[pb[1]], B_[pb[2]]
+                T36[di, i * 6 + j] = (_near((l1 + l2 - s1 - s2) / 2.0)
+                                      - _near((s1 + s2 - s1p - s2p) / 2.0))
+    obs36 = float(T36[:, 0].mean())
+    rng = np.random.default_rng(SEED)
+    idx36 = rng.integers(0, 36, (n_mc, len(docs)))
+    # null[r, d] = T36[d, idx36[r, d]] — per-doc случайная перемаркировка,
+    # T — среднее по докам (shape-assert: T36[:, idx].mean(1) даёт (14, 14))
+    null36 = T36[np.arange(len(docs))[None, :], idx36].mean(1)
+    assert null36.shape == (n_mc,)
+    pdoc36 = [float((1 + (T36[di] >= T36[di, 0]).sum()) / 37)
+              for di in range(len(docs))]
+    # E_phr (n2, norm_delta): 9 пар (loop1 − loop2); (S1p−S2p) = N_PHR —
+    # одна из 9
+    T9 = np.empty((len(docs), 9))
+    for di, dn in enumerate(docs):
+        A_ = [post_c(dn, PHR_DOSE, c, PHR_OBS) for c in ("L1", "S1", "S1p")]
+        B_ = [post_c(dn, PHR_DOSE, c, PHR_OBS) for c in ("L2", "S2", "S2p")]
+        for i in range(3):
+            for j in range(3):
+                T9[di, i * 3 + j] = _near(A_[i] - B_[j])
+    obs9 = float(T9[:, 0].mean())
+    idx9 = rng.integers(0, 9, (n_mc, len(docs)))
+    null9 = T9[np.arange(len(docs))[None, :], idx9].mean(1)
+    assert null9.shape == (n_mc,)
+    return dict(
+        rep=dict(n_relabelings=36, n_mc=n_mc, seed=SEED, dose=REP_DOSE,
+                 obs=REP_OBS, T_obs=obs36,
+                 p_ge=float((1 + (null36 >= obs36).sum()) / (n_mc + 1)),
+                 null_mean=float(null36.mean()), null_sd=float(null36.std()),
+                 null_max=float(null36.max()),
+                 per_doc_p_exact=[round(x, 4) for x in pdoc36],
+                 n_per_doc_le_005=int(sum(x <= 0.05 for x in pdoc36))),
+        e_phr=dict(n_relabelings=9, n_mc=n_mc, seed=SEED, dose=PHR_DOSE,
+                   obs=PHR_OBS, T_obs=obs9,
+                   p_ge=float((1 + (null9 >= obs9).sum()) / (n_mc + 1)),
+                   p_le=float((1 + (null9 <= obs9).sum()) / (n_mc + 1)),
+                   null_mean=float(null9.mean()),
+                   null_sd=float(null9.std()),
+                   null_min=float(null9.min()),
+                   null_max=float(null9.max())),
+        note=("r6 (review C1): sharp-null обменный тест — EXPLORATORY, не "
+              "гейт (правило решения не меняется); 0 форвардов; confirmatory — "
+              "пре-рег AT8_3 (TZ v1.4)"))
+
 
 # ----------------------------- вердикт-машина (TZ §11, порядок жёсткий) -----------------------------
 
@@ -1018,10 +1126,11 @@ def _finite_derived(an, path=""):
 
 
 def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
-               margin_smoke=None):
-    """store → δ (C1: на своей наблюдаемой) + сводки + гейты + bootstrap +
-    вердикт. r2store=None — синтетика (legacy-якорь и L1 с диска не нужны —
-    условия в самом store)."""
+               margin_smoke=None, b_boot=None):
+    """store → δ (C1: на своей наблюдаемой; r6 C3: dose-matched) + сводки +
+    гейты + bootstrap + вердикт. r2store=None — синтетика (legacy-якорь и
+    L1 с диска не нужны — условия в самом store). b_boot — переопределение
+    B для синтетических прогонов (r6: сценарий 12)."""
     doses = list(doses or DOSES)
     cfg = store2b.get("__config__", {})
     fallback = bool(cfg.get("fallback", False))
@@ -1032,27 +1141,60 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
     _finite_gate_2b(store2b, r2store, docs, doses, fallback)
 
     # δ per-layer (TZ §8, F3): δ_PHR — N_PHR на norm_delta; δ_REP — N_perm на
-    # cos_raw; 95th pct 28 per-doc значений (14 док × 2 дозы)
+    # cos_raw. r6 (review C3): ПЕРВИЧНЫЙ δ — DOSE-MATCHED (14 per-doc
+    # значений нуля на СВОЕЙ дозе: δ_PHR — n2, δ_REP — n16, TZ §9): обоснование
+    # пулинга TZ §8 (0.1526/0.1328, 1.1590/1.5668) было для R2 e_null, не для
+    # новых N_PHR/N_perm — кросс-дозный пулинг не был валидирован на них и для
+    # обоих контрастов анти-консервативен (pooled δ < dose-matched δ: REP
+    # 0.050784 < 0.051632; PHR 0.997854 < 1.179545). pooled-28 — provenance
+    # (значения r1f).
     dmin_PHR_layer, dmin_far_PHR_layer = {}, {}
     dmin_REP_layer, dmin_far_REP_layer = {}, {}
+    dmin_PHR_pooled_layer, dmin_far_PHR_pooled_layer = {}, {}
+    dmin_REP_pooled_layer, dmin_far_REP_pooled_layer = {}, {}
     for L in LAYERS:
         Ls = str(L)
-        nn_p, fn_p, nn_r, fn_r = [], [], [], []
+        nn_p2, fn_p2 = [], []          # N_PHR @ n2 (δ_PHR dose-matched)
+        nn_r16, fn_r16 = [], []        # N_perm @ n16 (δ_REP dose-matched)
+        nn_p, fn_p, nn_r, fn_r = [], [], [], []   # pooled 28 (provenance)
         for dn in docs:
-            for n in doses:
-                c = store2b[dn][f"n{n}"]
+            c2 = store2b[dn][f"n{PHR_DOSE}"]
+            c16 = store2b[dn][f"n{REP_DOSE}"]
+            nn_p2.append(_near(c2["N_PHR"][PHR_OBS][Ls]))
+            fn_p2.append(_far(c2["N_PHR"][PHR_OBS][Ls]))
+            nn_r16.append(_near(c16["N_perm"][REP_OBS][Ls]))
+            fn_r16.append(_far(c16["N_perm"][REP_OBS][Ls]))
+            for c in (c2, c16):
                 nn_p.append(_near(c["N_PHR"][PHR_OBS][Ls]))
                 fn_p.append(_far(c["N_PHR"][PHR_OBS][Ls]))
                 nn_r.append(_near(c["N_perm"][REP_OBS][Ls]))
                 fn_r.append(_far(c["N_perm"][REP_OBS][Ls]))
-        dmin_PHR_layer[Ls] = float(np.percentile(nn_p, 95))
-        dmin_far_PHR_layer[Ls] = float(np.percentile(fn_p, 95))
-        dmin_REP_layer[Ls] = float(np.percentile(nn_r, 95))
-        dmin_far_REP_layer[Ls] = float(np.percentile(fn_r, 95))
+        dmin_PHR_layer[Ls] = float(np.percentile(nn_p2, 95))
+        dmin_far_PHR_layer[Ls] = float(np.percentile(fn_p2, 95))
+        dmin_REP_layer[Ls] = float(np.percentile(nn_r16, 95))
+        dmin_far_REP_layer[Ls] = float(np.percentile(fn_r16, 95))
+        dmin_PHR_pooled_layer[Ls] = float(np.percentile(nn_p, 95))
+        dmin_far_PHR_pooled_layer[Ls] = float(np.percentile(fn_p, 95))
+        dmin_REP_pooled_layer[Ls] = float(np.percentile(nn_r, 95))
+        dmin_far_REP_pooled_layer[Ls] = float(np.percentile(fn_r, 95))
     dmin_PHR = dmin_PHR_layer[L23]
     dmin_far_PHR = dmin_far_PHR_layer[L23]
     dmin_REP = dmin_REP_layer[L23]
     dmin_far_REP = dmin_far_REP_layer[L23]
+    dmin_PHR_pooled = dmin_PHR_pooled_layer[L23]
+    dmin_far_PHR_pooled = dmin_far_PHR_pooled_layer[L23]
+    dmin_REP_pooled = dmin_REP_pooled_layer[L23]
+    dmin_far_REP_pooled = dmin_far_REP_pooled_layer[L23]
+    # r6 (review C3): per-dose p95-отношения на СВОИХ нулях (near, L23) —
+    # проверка ratio<1.5 TZ §8 теперь на новых нулях (старая таблица — R2 e_null)
+    _np2 = [_near(store2b[dn][f"n{PHR_DOSE}"]["N_PHR"][PHR_OBS][L23]) for dn in docs]
+    _qp2 = [_near(store2b[dn][f"n{PHR_DOSE}"]["N_perm"][REP_OBS][L23]) for dn in docs]
+    _np16 = [_near(store2b[dn][f"n{REP_DOSE}"]["N_PHR"][PHR_OBS][L23]) for dn in docs]
+    _qp16 = [_near(store2b[dn][f"n{REP_DOSE}"]["N_perm"][REP_OBS][L23]) for dn in docs]
+    dose_p95_ratios = dict(
+        n2=float(np.percentile(_np2, 95) / np.percentile(_qp2, 95)),
+        n16=float(np.percentile(_np16, 95) / np.percentile(_qp16, 95)),
+        spec="p95(N_PHR)/p95(N_perm), near L23, на нулях своей дозы (r6 C3)")
     # S_null (TZ §10.8)
     gates_ok = all(np.isfinite(x) and x > 0 for x in
                    (dmin_PHR, dmin_far_PHR, dmin_REP, dmin_far_REP))
@@ -1063,9 +1205,10 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
                        f"δ_far_REP={dmin_far_REP:.6g}) — NOT_RESOLVED (TZ §10.8)")
         logline(f"  S_null: FAIL — {gate_reason}")
     else:
-        logline(f"δ: PHR(norm_delta) near={dmin_PHR:.4f} far={dmin_far_PHR:.4f} | "
-                f"REP(cos_raw) near={dmin_REP:.4f} far={dmin_far_REP:.4f} "
-                f"(28 per-doc значений)")
+        logline(f"δ (dose-matched, r6 C3): PHR(norm_delta@n2) "
+                f"near={dmin_PHR:.4f} far={dmin_far_PHR:.4f} | "
+                f"REP(cos_raw@n16) near={dmin_REP:.4f} far={dmin_far_REP:.4f} "
+                f"| pooled28 (r1f): {dmin_PHR_pooled:.4f} / {dmin_REP_pooled:.4f}")
 
     # bootstrap (TZ §12): ОДНИ доки на все контрасты (пара́тность r2d-2.5)
     rows = []
@@ -1086,8 +1229,8 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
                 "REP_near_n16", "REP_far_n16", "REP_diff_n16",
                 "INT_near_n2", "N_PHR_near_n2", "N_PHR_far_n2",
                 "N_perm_near_n16", "N_perm_far_n16"]
-    boot = {name: c for name, c in zip(COLNAMES,
-                                       _boot_multi(np.array(rows)).values())}
+    boot = {name: c for name, c in zip(
+        COLNAMES, _boot_multi(np.array(rows), b_boot=b_boot).values())}
     # координаты (m4/G14) — в claim: BOOT_COORDS
     assert set(boot) == set(COLNAMES)
 
@@ -1197,11 +1340,35 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
     rp23 = [_near(store2b[dn]["n16"]["REP"][REP_OBS][L23]) for dn in docs]
     qr23 = [_near(store2b[dn]["n16"]["N_perm"][REP_OBS][L23]) for dn in docs]
     pairs = _boot_multi(np.array([[a - b, c - d]
-                                  for a, b, c, d in zip(rp23, qr23, ep23, np23)]))
+                                  for a, b, c, d in zip(rp23, qr23, ep23, np23)]),
+                        b_boot=b_boot)
     dirn["L23_paired_diff"] = dict(
         REP_minus_Nperm=pairs[0], E_phr_minus_N_PHR=pairs[1],
         note=("парные per-doc разности (тот же док: эффект − нуль, L23); CI — "
               "doc-bootstrap B_BOOT, тот же сид, что первичный bootstrap"))
+
+    # r6 (review C4): когерентная версия гейта — бутстрап разности
+    # mean_docs(near_C) − p95_docs(null на своей дозе) ОДНИМИ доками (учёт
+    # неопределённости δ и пара́тности). EXPLORATORY (не гейт; правило решения
+    # не меняется), confirmatory — AT8_3
+    def _paired_diff_p95(eff, nul):
+        e = np.asarray(eff, dtype="float64")
+        nu = np.asarray(nul, dtype="float64")
+        B = int(b_boot or B_BOOT)
+        rng = np.random.default_rng(SEED)
+        idx = rng.integers(0, len(docs), size=(B, len(docs)))
+        D = e[idx].mean(1) - np.percentile(nu[idx], 95, axis=1)
+        return dict(point=float(e.mean() - np.percentile(nu, 95)),
+                    ci_low=float(np.percentile(D, 2.5)),
+                    ci_high=float(np.percentile(D, 97.5)), B=B,
+                    gate_ci_low_gt_0=bool(np.percentile(D, 2.5) > 0.0))
+    paired_diff_p95 = dict(
+        E_phr_n2=_paired_diff_p95(ep23, np23),
+        REP_n16=_paired_diff_p95(rp23, qr23),
+        note=("r6 (review C4): бутстрап разности mean(near_C) − p95_dose(null) "
+              "одними доками; EXPLORATORY, не гейт; confirmatory — пре-рег AT8_3"))
+    # r6 (review C1): обменный sharp-null тест (exploratory, не гейт; 0 форвардов)
+    exchange = exchangeability_test(store2b, r2store, docs, fallback)
     dirn["L23_counts_vs_pooled_delta"] = dict(
         REP_n16=[dn for dn, x in zip(docs, rp23) if x > dmin_REP],
         N_perm_n16=[dn for dn, x in zip(docs, qr23) if x > dmin_REP],
@@ -1283,6 +1450,14 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
         dmin_REP=dmin_REP, dmin_far_REP=dmin_far_REP,
         dmin_PHR_layer=dmin_PHR_layer, dmin_far_PHR_layer=dmin_far_PHR_layer,
         dmin_REP_layer=dmin_REP_layer, dmin_far_REP_layer=dmin_far_REP_layer,
+        dmin_PHR_pooled=dmin_PHR_pooled, dmin_far_PHR_pooled=dmin_far_PHR_pooled,
+        dmin_REP_pooled=dmin_REP_pooled, dmin_far_REP_pooled=dmin_far_REP_pooled,
+        dmin_PHR_pooled_layer=dmin_PHR_pooled_layer,
+        dmin_far_PHR_pooled_layer=dmin_far_PHR_pooled_layer,
+        dmin_REP_pooled_layer=dmin_REP_pooled_layer,
+        dmin_far_REP_pooled_layer=dmin_far_REP_pooled_layer,
+        dose_p95_ratios=dose_p95_ratios,
+        paired_diff_p95=paired_diff_p95, exchangeability=exchange,
         gates_ok=gates_ok, gate_reason=gate_reason,
         boot=boot, inside=inside, dose_tag=dose_tag,
         i_loop2=i2, i_loop1=i1, ratio=ratio,
@@ -1404,19 +1579,46 @@ def _write_artifacts_2b(an, manifest, mode):
             PHR=dict(near_L23=round(an["dmin_PHR"], 6),
                      far_L23=round(an["dmin_far_PHR"], 6),
                      obs=PHR_OBS,
+                     dose_matched="n2 (14 per-doc значений нуля, r6 C3)",
+                     pooled28_near_L23=round(an["dmin_PHR_pooled"], 6),
+                     pooled28_far_L23=round(an["dmin_far_PHR_pooled"], 6),
                      near_by_layer={k: round(x, 6)
                                    for k, x in an["dmin_PHR_layer"].items()},
                      far_by_layer={k: round(x, 6)
-                                   for k, x in an["dmin_far_PHR_layer"].items()}),
+                                   for k, x in an["dmin_far_PHR_layer"].items()},
+                     pooled28_near_by_layer={k: round(x, 6)
+                                             for k, x in an["dmin_PHR_pooled_layer"].items()},
+                     pooled28_far_by_layer={k: round(x, 6)
+                                            for k, x in an["dmin_far_PHR_pooled_layer"].items()}),
             REP=dict(near_L23=round(an["dmin_REP"], 6),
                      far_L23=round(an["dmin_far_REP"], 6),
                      obs=REP_OBS,
+                     dose_matched="n16 (14 per-doc значений нуля, r6 C3)",
+                     pooled28_near_L23=round(an["dmin_REP_pooled"], 6),
+                     pooled28_far_L23=round(an["dmin_far_REP_pooled"], 6),
                      near_by_layer={k: round(x, 6)
                                    for k, x in an["dmin_REP_layer"].items()},
                      far_by_layer={k: round(x, 6)
-                                   for k, x in an["dmin_far_REP_layer"].items()}),
-            note="95th pct 28 per-doc значений (14 док × 2 дозы); δ_PHR — на "
-                 "norm_delta (N_PHR), δ_REP — на cos_raw (N_perm) (TZ §8, C1)"),
+                                   for k, x in an["dmin_far_REP_layer"].items()},
+                     pooled28_near_by_layer={k: round(x, 6)
+                                             for k, x in an["dmin_REP_pooled_layer"].items()},
+                     pooled28_far_by_layer={k: round(x, 6)
+                                            for k, x in an["dmin_far_REP_pooled_layer"].items()}),
+            note=("r6 (review C3): ПЕРВИЧНЫЙ δ — dose-matched (95th pct 14 "
+                  "per-doc значений нуля на своей дозе; δ_PHR — norm_delta "
+                  "(N_PHR) @n2, δ_REP — cos_raw (N_perm) @n16, TZ §8/§9). "
+                  "Обоснование пулинга TZ §8 было для R2 e_null, не для новых "
+                  "нули; pooled28 — provenance (значения r1f: 0.997854 / "
+                  "0.050784)")),
+        dose_p95_ratios=an["dose_p95_ratios"],
+        paired_diff_p95={k: ({x: (round(v, 6) if isinstance(v, float) else v)
+                              for x, v in c.items()}
+                             if isinstance(c, dict) else c)
+                         for k, c in an["paired_diff_p95"].items()},
+        exchangeability={k: (v if not isinstance(v, dict) else
+                             {x: (round(y, 6) if isinstance(y, float) else y)
+                              for x, y in v.items()})
+                         for k, v in an["exchangeability"].items()},
         legacy_delta=an["legacy"],
         summary=an["summary"],
         bootstrap={k: _round_ci(c) for k, c in an["boot"].items()},
@@ -2148,7 +2350,7 @@ def _scale(arr, near_f, far_f):
     return [x * near_f for x in arr[:16]] + arr[16:48] + [x * far_f for x in arr[48:64]]
 
 
-def _synth_store_2b(kind, n_docs=14):
+def _synth_store_2b(kind, n_docs=14, seed=0):
     """Синтетический 2b-store (TZ §16). Профили — на primary-наблюдаемых
     (E_phr: norm_delta@n2, REP: cos_raw@n16); null-шкала — N_PHR/N_perm
     (δ через тот же пайплайн). Нормальные сценарии: primary-контраст =
@@ -2156,8 +2358,12 @@ def _synth_store_2b(kind, n_docs=14):
     сильные — ×4 (near 2.0 ≫ δ ≈ 0.58).
     Scenario 7 (bag): E_phr ≡ N_PHR (одна шкала — тест не срабатывает, M1);
     10 (adversarial_bag): E_phr = N_PHR × 12 (≫ шкалы, INT ≈ 0);
-    8 (interact_only): INT = N_PHR × 4, E_phr ≡ N_PHR."""
-    rng = np.random.default_rng(0)
+    8 (interact_only): INT = N_PHR × 4, E_phr ≡ N_PHR.
+    r6 (review C6): null_hetero / mod_effect — независимые draw'ы на
+    нулевой шкале с реальной гетерогенностью (CV≈0.5, как у N_perm/N_PHR
+    r1f: CV 0.53/0.57); mod_effect — эффект масштаба наблюдаемого (×2.38 =
+    REP-среднее/N_perm-среднее, 0.066414/0.027921)."""
+    rng = np.random.default_rng(seed)
     store = {"__config__": dict(
         n_dose=DOSES, fallback=True,
         domain_of={f"syn_{i}": "syn" for i in range(n_docs)},
@@ -2193,25 +2399,44 @@ def _synth_store_2b(kind, n_docs=14):
             nperm_n16 = _mk_null_arr(rng)   # N_perm @ n16
             null = {(2, "N_PHR"): nphr_n2, (16, "N_PHR"): nphr_n16,
                     (2, "N_perm"): nperm_n2, (16, "N_perm"): nperm_n16}
-            # primary-контрасты по сценарию: (dose, C) → преобразование null
-            strong = lambda arr: _scale(arr, 4.0, 4.0)      # persists: far ×4
-            decays = lambda arr: _scale(arr, 4.0, 0.75)     # decays: far ×0.75
-            null2, null16 = null[(2, "N_PHR")], null[(16, "N_PHR")]
-            prof = {
-                "no_effect": {(2, "E_phr"): list(null2),
-                              (16, "REP"): list(null16)},
-                "bag_mode": {(2, "E_phr"): list(null2)},
-                "adversarial_bag": {(2, "E_phr"): [x * 12.0 for x in null2]},
-                "phr_decays": {(2, "E_phr"): decays(null2)},
-                "phr_persists": {(2, "E_phr"): strong(null2)},
-                "rep_decays": {(16, "REP"): decays(null16)},
-                "rep_persists": {(16, "REP"): strong(null16)},
-                "both": {(2, "E_phr"): decays(null2),
-                         (16, "REP"): decays(null16)},
-                "interact_only": {(2, "E_phr"): list(null2),
-                                  (2, "INT"): strong(null2)},
-                "insensitive": {},
-            }[kind]
+            if kind in ("null_hetero", "mod_effect"):
+                # r6 (C6): реальная гетерогенность — per-доковый масштаб
+                # (Gamma shape=4: mean 1, CV 0.5); контраст — независимый
+                # draw той же шкалы (sharp-null: эффект — один из нулей)
+                g2 = float(rng.gamma(4.0, 0.25))
+                g16 = float(rng.gamma(4.0, 0.25))
+                h2 = float(rng.gamma(4.0, 0.25))
+                h16 = float(rng.gamma(4.0, 0.25))
+                null[(2, "N_PHR")] = _scale(nphr_n2, g2, g2)
+                null[(16, "N_PHR")] = _scale(nphr_n16, g16, g16)
+                null[(2, "N_perm")] = _scale(nperm_n2, g2, g2)
+                null[(16, "N_perm")] = _scale(nperm_n16, g16, g16)
+                null2, null16 = null[(2, "N_PHR")], null[(16, "N_PHR")]
+                K = 1.0 if kind == "null_hetero" else 2.38
+                prof = {
+                    (2, "E_phr"): _scale(list(nphr_n2), h2 * K, h2 * K),
+                    (16, "REP"): _scale(list(nperm_n16), h16 * K, h16 * K),
+                }
+            else:
+                # primary-контрасты по сценарию: (dose, C) → преобразование null
+                strong = lambda arr: _scale(arr, 4.0, 4.0)      # persists: far ×4
+                decays = lambda arr: _scale(arr, 4.0, 0.75)     # decays: far ×0.75
+                null2, null16 = null[(2, "N_PHR")], null[(16, "N_PHR")]
+                prof = {
+                    "no_effect": {(2, "E_phr"): list(null2),
+                                  (16, "REP"): list(null16)},
+                    "bag_mode": {(2, "E_phr"): list(null2)},
+                    "adversarial_bag": {(2, "E_phr"): [x * 12.0 for x in null2]},
+                    "phr_decays": {(2, "E_phr"): decays(null2)},
+                    "phr_persists": {(2, "E_phr"): strong(null2)},
+                    "rep_decays": {(16, "REP"): decays(null16)},
+                    "rep_persists": {(16, "REP"): strong(null16)},
+                    "both": {(2, "E_phr"): decays(null2),
+                             (16, "REP"): decays(null16)},
+                    "interact_only": {(2, "E_phr"): list(null2),
+                                      (2, "INT"): strong(null2)},
+                    "insensitive": {},
+                }[kind]
             for C in CONTRASTS:
                 null_arr = (null2 if C in ("E_phr", "INT", "N_PHR")
                             else null16)
@@ -2266,8 +2491,30 @@ def test_synth_main():
     ok += int(env_ok)
     logline(f"  env_assert synth: {'PASS' if env_ok else 'FAIL'} "
              f"(r1f r4 §4.1: mismatch-ветка исполнена)")
-    logline(f"SYNTH_TEST: {ok}/11 PASS")
-    return 0 if ok == 11 else 1
+    # 12 (r6, review C6): реальная гетерогенность (CV≈0.5) — независимые
+    # draw'ы на нулевой шкале: эмпирический type-I (200 сидов, assert ≤ 5/200
+    # = 0.025) + power при эффекте наблюдаемого масштаба (×2.38, отчёт).
+    # b_boot=2000: оценка type-I нечувствительна к B (маржа H0 ≈ μ·(1.77−0.74) ≫
+    # MC-шум CI 4e-4·μ при B=2000).
+    F = ("PHRASE_SPECIFIC_DECAYS", "PHRASE_SPECIFIC_PERSISTS",
+         "REPETITION_SPECIFIC_DECAYS", "REPETITION_SPECIFIC_PERSISTS",
+         "BOTH_SPECIFIC")
+    fires0, fires1 = 0, 0
+    for s in range(200):
+        an_h = analyze_2b(_synth_store_2b("null_hetero", seed=s), None,
+                          margin_decision="THRESHOLD", b_boot=2000)
+        fires0 += int(an_h["verdict"]["value"] in F)
+    for s in range(200):
+        an_m = analyze_2b(_synth_store_2b("mod_effect", seed=s), None,
+                          margin_decision="THRESHOLD", b_boot=2000)
+        fires1 += int(an_m["verdict"]["value"] in F)
+    t1_ok = fires0 <= 5
+    ok += int(t1_ok)
+    logline(f"  synth12 (r6 C6): type-I {fires0}/200 "
+            f"({'PASS' if t1_ok else 'FAIL'}; assert ≤ 5/200) | "
+            f"power@×2.38 (наблюдаемый масштаб) = {fires1 / 200:.3f} (отчёт)")
+    logline(f"SYNTH_TEST: {ok}/12 PASS")
+    return 0 if ok == 12 else 1
 
 # ----------------------------- main -----------------------------
 
