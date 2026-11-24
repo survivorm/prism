@@ -1127,7 +1127,16 @@ def stage_1d(fwd, cell, b0, vstar, pos_spec_res):
     rgs = [r["rel_gn"] for r in asc_p["traj"] if "rel_gn" in r]
     return {"t_prime": t_prime,
             "a_prime": a_p,  # r4: амплитуда t'-поисков (recovery-совместимо)
+            # r6.4 (prep, отступление r6.3 MAJOR-1): C_p/O1_p (32×32) — матрицы
+            # pencil'а при t' (из Zp = dz B0(t')-батча; raw dz — 2.4MB/клетка, не
+            # влезает в артефакт). С b0 (saved) + eps_fixed (pos_spec) 33-й кандидат
+            # пересчитывается disk-only: G_p = b0@b0ᵀ; pencil_v0(O1_p, C_p, G_p,
+            # eps_fixed, b0). (В r6.3-прогоне 33-й кандидат вычислялся, но ни dz ни
+            # матрицы в артефакт не записаны — A3-верификация r6.3 — по логам 16/16;
+            # с r6.4 — disk-only.)
             "probe_b0_tprime": b0q_p,
+            "probe_b0_tprime_C": C_p.tolist(),
+            "probe_b0_tprime_O1": O1_p.tolist(),
             "ascent_tprime": {"vstar_argmax": asc_p["vstar_argmax"],
                               "vstar_tprime_sha": sha_vec(asc_p["v"]),
                               "lambda_vstar_tprime": lam_vstar_tp,
@@ -1137,7 +1146,16 @@ def stage_1d(fwd, cell, b0, vstar, pos_spec_res):
                               "rel_gn_last": (float(rgs[-1]) if rgs else None),
                               "ascent_stop": asc_p["ascent_stop"],
                               "ascent_not_converged": asc_p["ascent_not_converged"],
-                              "ascent_converged": asc_p["ascent_converged"]},
+                              "ascent_converged": asc_p["ascent_converged"],
+                              # r6.4 (prep): v0-поля t'-подъёма (симметрия с t-подъёмом;
+                              # r6.3 их не сохранял — MAJOR-1)
+                              "v0_idx": asc_p.get("v0_idx"),
+                              "v0_pencil_used": asc_p.get("v0_pencil_used"),
+                              "pencil_v0": (v0_pencil_p.tolist()
+                                            if v0_pencil_p is not None else None),
+                              "pencil_val": (float(pencil_val_p)
+                                             if pencil_val_p is not None else None),
+                              "v0_recheck": asc_p.get("v0_recheck")},
             "b0max_lam_tprime": b0max_lam_tp,  # r6.3 (д): λ(B0max;t′) — база A
             "gain_tprime": gain_tprime,         # λ(v*_t′;t′)/λ(B0max;t′)
             "A_transfer": A_transfer,          # A = gap·gain_t′ (отчёт, не гейт)
@@ -2113,7 +2131,7 @@ def main():
                     smoke_checks(S, ok7, "S7_verify",
                                  {"mode": v7["mode"], "linear_ok": v7["linear"]["ok"],
                                   "denom_cell": v7.get("denom_gate_cell_value")})
-                    # S16 (r6.3, TZ r6.3 (к), синтетика): κ-гейт — a-scale
+                    # S16 (r6.3, TZ r6.3 (а), синтетика): κ-гейт — a-scale
                     # дискриминатор r_D = D_hi/D_lo + k-окно (M2) — без форвардов
                     # (чистая функция kappa_gate_r63). Теоретические полосы:
                     # шум ≤4.1, a² ≈ 11.1, a³ ≈ 37.04; порог R_D_SYS = 6.75.
@@ -2159,9 +2177,10 @@ def main():
                     smoke_checks(S, bool((not b_e) and sorted(nw_e) == [1, 2, 4, 8]
                                          and not any(f_e.values())),
                                  "S16e_noise_window_no_block", {"noise_window": nw_e})
-                    # (е) r6.3 (к) REGRESSION (сценарий r6 c1 k8): q у пола,
-                    # s_hi = 0.92 > 0.5, r_D = 1.18 → шум → НЕ blocked (r6.2-гейт
-                    # блокировал: 3·S_floor ≈ 0 ⇒ s>0.5 → ложный NOT_TESTABLE).
+                    # (е) r6.3 (а) REGRESSION (сценарий r6 c1 k8: артефакт s_hi=0.918,
+                    # r_D=1.18; синтетика того же класса: s_hi=0.70>0.5, r_D=1.18):
+                    # шум → НЕ blocked (r6.2-гейт блокировал: 3·S_floor ≈ 0 ⇒ s>0.5 →
+                    # ложный NOT_TESTABLE).
                     q_f = {str(k): 1.3e-11 for k in range(H + 1)}  # floor = 1e-11
                     f_r1, n_r1, b_r1, nw_r1 = kappa_gate_r63(
                         {str(k): 7.7e-11 for k in range(H + 1)},
@@ -2172,9 +2191,10 @@ def main():
                                          and 8 in n_r1),
                                  "S16h_floor_noise_no_block",
                                  {"blocked": b_r1, "noise_window": nw_r1})
-                    # (ж) r6.3 (к) REGRESSION (сценарий r6 c14 k4): a²-систематика,
-                    # q ≫ floor, s_hi = 1.83 > 0.5, r_D = 18.6 ≥ 6.75 → blocked
-                    # (c14 — единственная «истинная» κ-блока в r6; гейт её держит)
+                    # (ж) r6.3 (а) REGRESSION (сценарий r6 c14 k4: артефакт s_hi=1.831,
+                    # r_D=18.6; синтетика того же класса: s_hi=2.42>0.5, r_D=18.6):
+                    # a²-систематика → blocked (c14 — единственная «истинная» κ-блока в r6;
+                    # гейт её держит)
                     q_j = {str(k): 3.3e-10 for k in range(H + 1)}
                     f_r2, n_r2, b_r2, nw_r2 = kappa_gate_r63(
                         {str(k): 4.3e-11 for k in range(H + 1)},
@@ -2666,7 +2686,7 @@ def main():
                                          # исключён в r6.2+ (S_floor = ± асимметрия на a_hi)
             "r5_kappa_dual_threshold": False,  # TZ r6.1 (б) ЗАМОРОЖЕН: двойной порог отменён
                                                # в r6.2 (эмпирика первична); r6.3 (к) — a-scale r_D
-            "r6_kappa_rdisc": True,       # TZ r6.3 (к): решательный = s_hi>0.5 И r_D>=6.75
+            "r6_kappa_rdisc": True,       # TZ r6.3 (а): решательный = s_hi>0.5 И r_D>=6.75
             "r5_nascent_16": True,         # TZ r6.1 (в): N_ASCENT 8 → 16
             "r4_monotone_ascent": True,  # TZ r6 §3.4: backtracking — монотонная неубывающая траектория
         },

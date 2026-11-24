@@ -1,26 +1,26 @@
 {
  "header": {
   "run": "at2e_t4_canary",
-  "script_sha": "82eedb7c961db8af39b3bc49ff21dba97f36ee431bbdcf1bee38b91817a42927",
+  "script_sha": "206bdd5c183c64ded801d9f0aa51a1533db9c24803fdf9c2c9d4be10a943dd57",
   "device": "cuda",
   "model": "/data/Qwen/Qwen3.5-0.8B",
-  "started_at": "2026-11-21T14:16:10.882958",
-  "finished_at": "2026-11-21T14:23:23.789152",
-  "duration_s": 432.9,
+  "started_at": "2026-11-24T19:59:46.703372",
+  "finished_at": "2026-11-24T20:07:15.498564",
+  "duration_s": 448.8,
   "vram_peak_gb": 4.711,
   "vram_after_baselines_gb": 3.433,
-  "fwd_s": 0.186,
-  "vjp_s": 0.65,
+  "fwd_s": 0.213,
+  "vjp_s": 0.755,
   "status": "ok"
  },
  "config": {
   "device": "cuda",
   "model": "/data/Qwen/Qwen3.5-0.8B",
-  "revision": "r5",
-  "tz": "r5.2 (canary)",
-  "script_sha": "82eedb7c961db8af39b3bc49ff21dba97f36ee431bbdcf1bee38b91817a42927",
+  "revision": "r6.3",
+  "tz": "r6.3 (canary)",
+  "script_sha": "206bdd5c183c64ded801d9f0aa51a1533db9c24803fdf9c2c9d4be10a943dd57",
   "seed": 0,
-  "started_at": "2026-11-21T14:16:10.882958",
+  "started_at": "2026-11-24T19:59:46.703372",
   "canary": true
  },
  "gates": {
@@ -36,7 +36,7 @@
    "eps0": 7.973159401852135,
    "ascent": {
     "vstar_argmax": 16,
-    "lambda_vstar": 1.68008450137518
+    "lambda_vstar": 2.0713838621809666
    }
   },
   {
@@ -46,7 +46,7 @@
    "eps0": 5.025865914826676,
    "ascent": {
     "vstar_argmax": 16,
-    "lambda_vstar": 2.9131296132191977
+    "lambda_vstar": 2.327075802455621
    }
   }
  ]

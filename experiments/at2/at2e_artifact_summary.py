@@ -423,10 +423,18 @@ def run_summary(d):
             mono["robust_found_sho"].append(f"c{c['cell_id']}")
         elif c["verdict"] == "POSITION_GENERIC" and tp_early:
             mono["pg_upper_bound_gap"].append(f"c{c['cell_id']}")
-    mono["property"] = ("t'-фикс монотонен (больше поиска ⇒ gap падает ⇒ "
-                        "pass легче): t'-подъёмы — бюджет исчерпан, принятых "
-                        "n_traj (backtracking; не «полные» 16); нет PG, нет "
-                        "early-stop — текущие FOUND/SHO робастны тривиально; "
+    # r6.3 (д): property — data-driven (устаревший шаблон «бюджет исчерпан» —
+    # MINOR-2 ревью артефакта r6.3: для r6.3 неверно у 6 клеток — eta_floor)
+    _tp_conv = sum(1 for c in cells_p if c.get("stage1d") and
+                   c["stage1d"]["ascent_tprime"]["ascent_converged"])
+    _tp_eta = [f"c{c['cell_id']}" for c in cells_p if c.get("stage1d") and
+               c["stage1d"]["ascent_tprime"]["ascent_stop"] == "eta_floor"]
+    mono["property"] = ("t'-фикс монотонен (больше поиска ⇒ gap падает ⇒ pass легче): "
+                        f"t'-подъёмы: {_tp_conv}/{len(cells_p)} converged, "
+                        f"eta_floor-стоп: {len(_tp_eta)} ("
+                        + ",".join(_tp_eta) + "); "
+                        "robust_found_sho — по списку (нет PG, нет early-stop в"
+                        " генераторном смысле: rel-stop на i=1 — 0 случаев); "
                         "tprime_gain_margin — N/A (все gap ≤ GAP_MARGIN, см. флаг)")
     # r9 N1: recovery-цели = клетки с linear-fail (κ или L1/L2) на mode
     # normal; below_floor/denom-провалы (c3/c11) в recovery не входят (р7).

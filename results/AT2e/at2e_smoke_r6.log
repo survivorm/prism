@@ -1,16 +1,7 @@
-* Trackio project initialized: prism
-* Trackio metrics logged to: /home/survivor/work/prism/.trackio
-* View dashboard by running in your terminal:
-[1m[38;5;208mtrackio show --project "prism"[0m
-* or by running in Python: trackio.show(project="prism")
-* psutil detected, enabling automatic CPU/system metrics logging
-* Created new run: at2e_smoke_r6_3
 [20:11:02] AT2e at2e_smoke_r6_3: TZ r6.3 (код r6.3: въедливый аудит r6 — A1 κ-гейт относительный (без floor/den), A2 подъём от измерения, A3 pencil в stage_1d + gap_null, A4 q_quant/A' без p_max, B2 qfut_pct, B3 top_dz/proj_self, B1 permutation-null + subset-matched, A5 гигиена), machine=r6.3/r6.3, script_sha=9a23f4bc203c, smoke=True, resume=False, device=cpu
 [20:11:02] S1: pool sha OK (ded634f7d16c...)
 [20:11:08] S1: jcache L12 sha OK (976079ce1d3c...)
 [20:11:08] S1: fla guard активен
-[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
-Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:01<05:45,  1.08s/it]Loading weights:  54%|█████▍    | 173/320 [00:01<00:00, 200.91it/s]Loading weights:  85%|████████▌ | 273/320 [00:02<00:00, 141.23it/s]Loading weights: 100%|██████████| 320/320 [00:02<00:00, 132.17it/s]
 [20:11:15] model loaded: qwen3_5_text, n_layers=24, vocab=248320, 7.0s
 [20:12:03] baseline wiki: md5=83d92e415bf2 det=True
 [20:12:03] SMOKE PASS: S2_baseline_det 83d92e415bf2
@@ -55,6 +46,3 @@
 [20:42:28] per-cell: c8(wikiL12t32)=FOUND
 [20:42:28] SMOKE PASS: S12_artifact {'gates_keys': ['G_b0_ortho', 'G_denom', 'G_floor', 'G_kappa_r6', 'G_linear', 'G_pos_spec_ref', 'G_vjp_fd', 'S1_sha', 'S1b_pool_fp']}
 [20:42:28] AT2E_SMOKE_DONE
-* Run finished. Uploading logs to Trackio (please wait...)
-* Run finished. Uploading logs to Trackio (please wait...)
-RUN_RC=0

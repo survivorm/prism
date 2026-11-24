@@ -1,0 +1,289 @@
+[20:28:29] T4-режим: script_sha=206bdd5c183c... из env (локальный AT2e.py)
+[20:28:29] AT2e at2e_s1_r6_3: TZ r6.3 (код r6.3: въедливый аудит r6 — A1 κ-гейт относительный (без floor/den), A2 подъём от измерения, A3 pencil в stage_1d + gap_null, A4 q_quant/A' без p_max, B2 qfut_pct, B3 top_dz/proj_self, B1 permutation-null + subset-matched, A5 гигиена), machine=r6.3/r6.3, script_sha=206bdd5c183c, smoke=False, resume=False, device=cuda
+[20:28:29] S1: pool sha OK (ded634f7d16c...)
+[20:28:29] S1: jcache L12 SKIP (T4: cext_ref — CPU-follow-up, TZ §6b; AT2E_NO_JCACHE=1)
+[20:28:29] S1: fla guard активен
+[20:28:33] model loaded: qwen3_5_text, n_layers=24, vocab=248320, 3.6s
+[20:28:35] baseline wiki: md5=af9f6341818b det=None
+[20:28:35] baseline math: md5=6e5eb671ea35 det=None
+[20:28:36] baseline code: md5=4db14b2b5154 det=None
+[20:28:37] baseline chat: md5=d008d1a75dfd det=None
+[20:28:56] floor pre-pass: 16 уникальных (doc,L,t), floor_global=1.333e-11
+[20:28:56] cell 0 (wiki L11 t32): hnorm=1.7633 hnorm'=2.2548 a_lo=5.290e-04 a_hi=1.763e-03
+[20:29:44] cell 0: pencil v0 λ=2.656617e-01 (pencil_report=2.656617e-01, |Δ|=5.55e-17)
+[20:29:44] cell 0: eps0=7.9732e+00 pencil=2.6566e-01 b0_qt_alo_med=7.039e-08 floor_global=1.333e-11
+[20:29:45] ascent: pencil v0: измер. λ=2.594534e-01 vs сертификат 2.656617e-01 (gap=2.34e-02, report-only)
+[20:30:17] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[20:30:17] cell 0: ascent v0_idx=32 vstar_i=16 lambda_vstar=2.0714e+00 conv=False not_conv=True
+[20:30:20] cell 0: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.6555481051915335
+[20:31:12] cell 0: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.007673355490199516 rho_rank=100.0
+[20:31:23] cell 0: pos-spec ratio(v*)=0.0469 p10=4.3251 ratio(v0)=0.4460 screen_ok=True
+[20:31:46] ascent: pencil v0: измер. λ=1.093925e+00 vs сертификат 1.092353e+00 (gap=1.44e-03, report-only)
+[20:32:16] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[20:32:16] cell 0: 1d gap=0.013055652627822793 bound=2.2330e+00 pass=True test_guard=False near=False
+[20:32:16] cell 1 (wiki L11 t96): hnorm=2.2548 hnorm'=1.7633 a_lo=6.764e-04 a_hi=2.255e-03
+[20:33:05] cell 1: pencil v0 λ=2.424302e+00 (pencil_report=2.424302e+00, |Δ|=1.78e-15)
+[20:33:05] cell 1: eps0=9.7430e-01 pencil=2.4243e+00 b0_qt_alo_med=3.545e-08 floor_global=1.333e-11
+[20:33:05] ascent: pencil v0: измер. λ=2.418857e+00 vs сертификат 2.424302e+00 (gap=2.25e-03, report-only)
+[20:33:36] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[20:33:36] cell 1: ascent v0_idx=32 vstar_i=16 lambda_vstar=1.2257e+01 conv=False not_conv=True
+[20:33:40] cell 1: verify mode=normal linear_ok=True denom_v*=True companion=True rho=2.299291909297144
+[20:34:30] cell 1: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.05583036203233605 rho_rank=100.0
+[20:34:31] cell 1: pos-spec ratio(v*)=0.0021 p10=0.0328 ratio(v0)=0.0139 screen_ok=True
+[20:34:59] ascent: pencil v0: измер. λ=9.926314e-01 vs сертификат 1.031339e+00 (gap=3.75e-02, report-only)
+[20:35:34] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[20:35:34] cell 1: 1d gap=0.01137714320105799 bound=6.9253e-01 pass=True test_guard=False near=False
+[20:35:34] cell 8 (wiki L12 t32): hnorm=2.1614 hnorm'=2.4189 a_lo=6.484e-04 a_hi=2.161e-03
+[20:36:28] cell 8: pencil v0 λ=3.194933e-01 (pencil_report=3.194933e-01, |Δ|=2.22e-16)
+[20:36:28] cell 8: eps0=5.0259e+00 pencil=3.1949e-01 b0_qt_alo_med=9.491e-08 floor_global=1.333e-11
+[20:36:29] ascent: pencil v0: измер. λ=3.267445e-01 vs сертификат 3.194933e-01 (gap=2.27e-02, report-only)
+[20:37:00] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[20:37:00] cell 8: ascent v0_idx=32 vstar_i=16 lambda_vstar=2.3271e+00 conv=False not_conv=True
+[20:37:04] cell 8: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.5949152115558951
+[20:37:52] cell 8: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.008335619134899127 rho_rank=100.0
+[20:38:05] cell 8: pos-spec ratio(v*)=0.0722 p10=4.9912 ratio(v0)=0.4323 screen_ok=True
+[20:38:30] ascent: pencil v0: измер. λ=1.265087e+00 vs сертификат 1.268986e+00 (gap=3.07e-03, report-only)
+[20:39:01] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[20:39:01] cell 8: 1d gap=0.020308364025051512 bound=2.4824e+00 pass=True test_guard=False near=False
+[20:39:02] cell 9 (wiki L12 t96): hnorm=2.4189 hnorm'=2.1614 a_lo=7.257e-04 a_hi=2.419e-03
+[20:39:48] cell 9: pencil v0 λ=2.743271e+00 (pencil_report=2.743271e+00, |Δ|=1.33e-15)
+[20:39:48] cell 9: eps0=6.7947e-01 pencil=2.7433e+00 b0_qt_alo_med=3.327e-08 floor_global=1.333e-11
+[20:39:49] ascent: pencil v0: измер. λ=2.726870e+00 vs сертификат 2.743271e+00 (gap=5.98e-03, report-only)
+[20:40:21] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[20:40:21] cell 9: ascent v0_idx=32 vstar_i=16 lambda_vstar=1.1236e+01 conv=False not_conv=True
+[20:40:24] cell 9: verify mode=normal linear_ok=True denom_v*=True companion=True rho=2.3103212564284696
+[20:41:10] cell 9: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 2, '0.05': 10} (1s: 3/1) rho_ref_p90=0.05614718881676019 rho_rank=100.0
+[20:41:11] cell 9: pos-spec ratio(v*)=0.0016 p10=0.0300 ratio(v0)=0.0078 screen_ok=True
+[20:41:36] ascent: pencil v0: измер. λ=5.498150e-01 vs сертификат 5.451131e-01 (gap=8.63e-03, report-only)
+[20:42:08] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[20:42:08] cell 9: 1d gap=0.006857417054681399 bound=7.7995e-01 pass=True test_guard=False near=False
+[20:42:08] cell 2 (math L11 t32): hnorm=1.9431 hnorm'=1.8358 a_lo=5.829e-04 a_hi=1.943e-03
+[20:42:58] cell 2: pencil v0 λ=1.860188e+00 (pencil_report=1.860188e+00, |Δ|=8.88e-16)
+[20:42:58] cell 2: eps0=2.9931e+00 pencil=1.8602e+00 b0_qt_alo_med=2.115e-08 floor_global=1.333e-11
+[20:42:59] ascent: pencil v0: измер. λ=1.863703e+00 vs сертификат 1.860188e+00 (gap=1.89e-03, report-only)
+[20:43:32] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[20:43:32] cell 2: ascent v0_idx=32 vstar_i=16 lambda_vstar=9.0481e+00 conv=False not_conv=True
+[20:43:34] cell 2: verify mode=normal linear_ok=True denom_v*=True companion=True rho=3.8801576293016944
+[20:44:17] cell 2: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 2, '0.01': 1, '0.05': 1} (1s: 3/2) rho_ref_p90=0.06703338208395809 rho_rank=100.0
+[20:44:29] cell 2: pos-spec ratio(v*)=0.0005 p10=0.0140 ratio(v0)=0.0006 screen_ok=True
+[20:44:52] ascent: pencil v0: измер. λ=1.624873e-02 vs сертификат 1.641339e-02 (gap=1.00e-02, report-only)
+[20:45:09] ascent: η-floor (3 откатов, η=0.0100 — trial всё ещё ухудшает) на итерации 8 — не сходимость
+[20:45:09] cell 2: 1d gap=0.012676015622448788 bound=1.1475e-01 pass=True test_guard=False near=False
+[20:45:09] cell 3 (math L11 t96): hnorm=1.8358 hnorm'=1.9431 a_lo=5.507e-04 a_hi=1.836e-03
+[20:45:54] cell 3: pencil v0 λ=3.515738e+01 (pencil_report=3.515738e+01, |Δ|=7.11e-15)
+[20:45:54] cell 3: fallback-ПРАВИЛО срабатывает (median q_t(a_lo)/floor = 1.9 < 100) — клетка NOT_TESTABLE; сама сетка (1e-3, 3e-3) НЕ реализована — декларация TZ §3.5 r5.2 (pre-meas r3: запас 3.3e3, активация не ожидается)
+[20:45:54] cell 3: eps0=1.4926e-03 pencil=3.5157e+01 b0_qt_alo_med=2.522e-11 floor_global=1.333e-11
+[20:45:55] ascent: pencil v0: измер. λ=3.478816e+01 vs сертификат 3.515738e+01 (gap=1.05e-02, report-only)
+[20:46:02] ascent: η-floor (2 откатов, η=0.0100 — trial всё ещё ухудшает) на итерации 3 — не сходимость
+[20:46:02] cell 3: ascent v0_idx=32 vstar_i=2 lambda_vstar=4.7288e+01 conv=False not_conv=True
+[20:46:06] cell 3: verify mode=denom_below_floor linear_ok=False denom_v*=False companion=True rho=None
+[20:46:55] cell 3: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 2, '0.01': 5, '0.05': 9} (1s: 3/0) rho_ref_p90=1.0389188638452793 rho_rank=None
+[20:46:56] cell 3: pos-spec ratio(v*)=0.0002 p10=0.0121 ratio(v0)=0.0003 screen_ok=True
+[20:47:20] ascent: pencil v0: измер. λ=1.016373e+02 vs сертификат 1.411207e+02 (gap=2.80e-01, report-only)
+[20:47:25] ascent: η-floor (6 откатов, η=0.0100 — trial всё ещё ухудшает) на итерации 1 — не сходимость
+[20:47:25] cell 3: 1d gap=7.880626560726427e-05 bound=3.0491e+01 pass=True test_guard=False near=False
+[20:47:25] cell 10 (math L12 t32): hnorm=2.1244 hnorm'=2.0443 a_lo=6.373e-04 a_hi=2.124e-03
+[20:48:14] cell 10: pencil v0 λ=3.223992e+00 (pencil_report=3.223992e+00, |Δ|=8.88e-16)
+[20:48:14] cell 10: eps0=1.7656e+00 pencil=3.2240e+00 b0_qt_alo_med=1.526e-08 floor_global=1.333e-11
+[20:48:14] ascent: pencil v0: измер. λ=3.238390e+00 vs сертификат 3.223992e+00 (gap=4.47e-03, report-only)
+[20:48:48] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[20:48:48] cell 10: ascent v0_idx=32 vstar_i=16 lambda_vstar=6.6626e+00 conv=False not_conv=True
+[20:48:52] cell 10: verify mode=normal linear_ok=True denom_v*=True companion=True rho=3.1213801893562922
+[20:49:35] cell 10: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.0798625072568615 rho_rank=100.0
+[20:49:48] cell 10: pos-spec ratio(v*)=0.0007 p10=0.0148 ratio(v0)=0.0010 screen_ok=True
+[20:50:11] ascent: pencil v0: измер. λ=3.137924e-02 vs сертификат 3.125873e-02 (gap=3.86e-03, report-only)
+[20:50:34] ascent: η-floor (2 откатов, η=0.0100 — trial всё ещё ухудшает) на итерации 13 — не сходимость
+[20:50:34] cell 10: 1d gap=0.006546523411959825 bound=2.1215e-01 pass=True test_guard=False near=False
+[20:50:35] cell 11 (math L12 t96): hnorm=2.0443 hnorm'=2.1244 a_lo=6.133e-04 a_hi=2.044e-03
+[20:51:25] cell 11: pencil v0 λ=2.156258e+01 (pencil_report=2.156258e+01, |Δ|=2.13e-14)
+[20:51:25] cell 11: fallback-ПРАВИЛО срабатывает (median q_t(a_lo)/floor = 3.3 < 100) — клетка NOT_TESTABLE; сама сетка (1e-3, 3e-3) НЕ реализована — декларация TZ §3.5 r5.2 (pre-meas r3: запас 3.3e3, активация не ожидается)
+[20:51:25] cell 11: eps0=1.6573e-03 pencil=2.1563e+01 b0_qt_alo_med=4.423e-11 floor_global=1.333e-11
+[20:51:26] ascent: pencil v0: измер. λ=2.143801e+01 vs сертификат 2.156258e+01 (gap=5.78e-03, report-only)
+[20:51:52] ascent: η-floor (2 откатов, η=0.0100 — trial всё ещё ухудшает) на итерации 12 — не сходимость
+[20:51:52] cell 11: ascent v0_idx=32 vstar_i=11 lambda_vstar=4.7896e+01 conv=False not_conv=True
+[20:51:55] cell 11: verify mode=denom_below_floor linear_ok=False denom_v*=False companion=True rho=None
+[20:52:41] cell 11: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.757927226674075 rho_rank=None
+[20:52:43] cell 11: pos-spec ratio(v*)=0.0000 p10=0.0090 ratio(v0)=0.0000 screen_ok=True
+[20:53:06] ascent: pencil v0: измер. λ=7.268376e+01 vs сертификат 7.462318e+01 (gap=2.60e-02, report-only)
+[20:53:11] ascent: η-floor (6 откатов, η=0.0100 — trial всё ещё ухудшает) на итерации 1 — не сходимость
+[20:53:11] cell 11: 1d gap=1.2786389593455601e-05 bound=2.1805e+01 pass=True test_guard=False near=False
+[20:53:11] cell 4 (code L11 t32): hnorm=2.2369 hnorm'=2.1576 a_lo=6.711e-04 a_hi=2.237e-03
+[20:54:01] cell 4: pencil v0 λ=3.836334e+01 (pencil_report=3.836334e+01, |Δ|=1.42e-14)
+[20:54:01] cell 4: eps0=4.4641e-01 pencil=3.8363e+01 b0_qt_alo_med=8.109e-09 floor_global=1.333e-11
+[20:54:01] ascent: pencil v0: измер. λ=3.856351e+01 vs сертификат 3.836334e+01 (gap=5.22e-03, report-only)
+[20:54:13] ascent: η-floor (2 откатов, η=0.0100 — trial всё ещё ухудшает) на итерации 5 — не сходимость
+[20:54:13] cell 4: ascent v0_idx=32 vstar_i=4 lambda_vstar=6.4058e+01 conv=False not_conv=True
+[20:54:17] cell 4: verify mode=normal linear_ok=True denom_v*=True companion=True rho=18.993062893078456
+[20:55:08] cell 4: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 5} (1s: 3/2) rho_ref_p90=0.49296853617407793 rho_rank=100.0
+[20:55:24] cell 4: pos-spec ratio(v*)=0.0169 p10=0.3564 ratio(v0)=0.0257 screen_ok=True
+[20:55:51] ascent: pencil v0: измер. λ=1.372417e+01 vs сертификат 1.369219e+01 (gap=2.34e-03, report-only)
+[20:56:23] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[20:56:23] cell 4: 1d gap=0.02288980172310881 bound=1.4206e+01 pass=True test_guard=False near=False
+[20:56:24] cell 5 (code L11 t96): hnorm=2.1576 hnorm'=2.2369 a_lo=6.473e-04 a_hi=2.158e-03
+[20:57:11] cell 5: pencil v0 λ=1.288661e+01 (pencil_report=1.288661e+01, |Δ|=0.00e+00)
+[20:57:11] cell 5: eps0=4.1269e-01 pencil=1.2887e+01 b0_qt_alo_med=3.859e-09 floor_global=1.333e-11
+[20:57:11] ascent: pencil v0: измер. λ=1.293922e+01 vs сертификат 1.288661e+01 (gap=4.08e-03, report-only)
+[20:57:42] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[20:57:42] cell 5: ascent v0_idx=32 vstar_i=16 lambda_vstar=5.1267e+01 conv=False not_conv=True
+[20:57:45] cell 5: verify mode=normal linear_ok=True denom_v*=True companion=True rho=19.336404941530724
+[20:58:32] cell 5: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 5, '0.01': 5, '0.05': 11} (1s: 3/0) rho_ref_p90=0.7924101540271712 rho_rank=100.0
+[20:58:33] cell 5: pos-spec ratio(v*)=0.0331 p10=0.3131 ratio(v0)=0.1160 screen_ok=True
+[20:58:57] ascent: pencil v0: измер. λ=3.734916e+01 vs сертификат 3.730467e+01 (gap=1.19e-03, report-only)
+[20:59:10] ascent: η-floor (2 откатов, η=0.0100 — trial всё ещё ухудшает) на итерации 5 — не сходимость
+[20:59:10] cell 5: 1d gap=0.037023918029344585 bound=1.3764e+01 pass=True test_guard=False near=False
+[20:59:10] cell 12 (code L12 t32): hnorm=2.4288 hnorm'=2.3295 a_lo=7.286e-04 a_hi=2.429e-03
+[20:59:58] cell 12: pencil v0 λ=3.717143e+01 (pencil_report=3.717143e+01, |Δ|=2.84e-14)
+[20:59:58] cell 12: eps0=5.7449e-01 pencil=3.7171e+01 b0_qt_alo_med=1.234e-08 floor_global=1.333e-11
+[20:59:59] ascent: pencil v0: измер. λ=3.719751e+01 vs сертификат 3.717143e+01 (gap=7.02e-04, report-only)
+[21:00:34] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:00:34] cell 12: ascent v0_idx=32 vstar_i=16 lambda_vstar=5.5504e+01 conv=False not_conv=True
+[21:00:37] cell 12: verify mode=normal linear_ok=True denom_v*=True companion=True rho=20.672252430342954
+[21:01:23] cell 12: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 5, '0.05': 11} (1s: 3/1) rho_ref_p90=0.3018257126458668 rho_rank=100.0
+[21:01:36] cell 12: pos-spec ratio(v*)=0.0181 p10=0.3788 ratio(v0)=0.0294 screen_ok=True
+[21:02:01] ascent: pencil v0: измер. λ=1.130292e+01 vs сертификат 1.126994e+01 (gap=2.93e-03, report-only)
+[21:02:31] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:02:31] cell 12: 1d gap=0.022817865033802814 bound=1.3210e+01 pass=True test_guard=False near=False
+[21:02:32] cell 13 (code L12 t96): hnorm=2.3295 hnorm'=2.4288 a_lo=6.989e-04 a_hi=2.330e-03
+[21:03:21] cell 13: pencil v0 λ=1.452670e+01 (pencil_report=1.452670e+01, |Δ|=1.42e-14)
+[21:03:21] cell 13: eps0=2.7884e-01 pencil=1.4527e+01 b0_qt_alo_med=5.318e-09 floor_global=1.333e-11
+[21:03:22] ascent: pencil v0: измер. λ=1.469910e+01 vs сертификат 1.452670e+01 (gap=1.19e-02, report-only)
+[21:03:55] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:03:55] cell 13: ascent v0_idx=32 vstar_i=16 lambda_vstar=5.3494e+01 conv=False not_conv=True
+[21:03:58] cell 13: verify mode=normal linear_ok=True denom_v*=True companion=True rho=12.485663389515667
+[21:04:46] cell 13: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 6, '0.01': 6, '0.05': 8} (1s: 3/0) rho_ref_p90=0.6046690437635925 rho_rank=100.0
+[21:04:48] cell 13: pos-spec ratio(v*)=0.0346 p10=0.3206 ratio(v0)=0.0921 screen_ok=True
+[21:05:15] ascent: pencil v0: измер. λ=6.126297e+01 vs сертификат 6.121025e+01 (gap=8.61e-04, report-only)
+[21:05:23] ascent: η-floor (2 откатов, η=0.0100 — trial всё ещё ухудшает) на итерации 3 — не сходимость
+[21:05:23] cell 13: 1d gap=0.02676634429152035 bound=2.0723e+01 pass=True test_guard=False near=False
+[21:05:23] cell 6 (chat L11 t32): hnorm=2.1663 hnorm'=2.2701 a_lo=6.499e-04 a_hi=2.166e-03
+[21:06:11] cell 6: pencil v0 λ=3.713386e+00 (pencil_report=3.713386e+00, |Δ|=4.88e-15)
+[21:06:11] cell 6: eps0=2.5407e-01 pencil=3.7134e+00 b0_qt_alo_med=3.357e-09 floor_global=1.333e-11
+[21:06:12] ascent: pencil v0: измер. λ=3.696592e+00 vs сертификат 3.713386e+00 (gap=4.52e-03, report-only)
+[21:06:46] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:06:46] cell 6: ascent v0_idx=32 vstar_i=16 lambda_vstar=9.1661e+00 conv=False not_conv=True
+[21:06:49] cell 6: verify mode=normal linear_ok=True denom_v*=True companion=True rho=6.280654531731407
+[21:07:34] cell 6: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 2} (1s: 3/2) rho_ref_p90=0.13706178287905924 rho_rank=100.0
+[21:07:51] cell 6: pos-spec ratio(v*)=0.0337 p10=0.3133 ratio(v0)=0.0700 screen_ok=True
+[21:08:17] ascent: pencil v0: измер. λ=4.406461e+00 vs сертификат 4.393234e+00 (gap=3.01e-03, report-only)
+[21:08:50] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:08:50] cell 6: 1d gap=0.013593363023977493 bound=6.8260e+00 pass=True test_guard=False near=False
+[21:08:51] cell 7 (chat L11 t96): hnorm=2.2701 hnorm'=2.1663 a_lo=6.810e-04 a_hi=2.270e-03
+[21:09:43] cell 7: pencil v0 λ=4.648936e+00 (pencil_report=4.648936e+00, |Δ|=8.88e-16)
+[21:09:43] cell 7: eps0=3.5785e-01 pencil=4.6489e+00 b0_qt_alo_med=1.518e-08 floor_global=1.333e-11
+[21:09:43] ascent: pencil v0: измер. λ=4.687413e+00 vs сертификат 4.648936e+00 (gap=8.28e-03, report-only)
+[21:10:17] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:10:17] cell 7: ascent v0_idx=32 vstar_i=16 lambda_vstar=2.2396e+01 conv=False not_conv=True
+[21:10:20] cell 7: verify mode=normal linear_ok=True denom_v*=True companion=True rho=5.423215830276507
+[21:11:05] cell 7: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 2} (1s: 3/2) rho_ref_p90=0.11046091608641229 rho_rank=100.0
+[21:11:06] cell 7: pos-spec ratio(v*)=0.0065 p10=0.1710 ratio(v0)=0.0241 screen_ok=True
+[21:11:32] ascent: pencil v0: измер. λ=1.762812e+00 vs сертификат 1.765868e+00 (gap=1.73e-03, report-only)
+[21:12:05] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:12:05] cell 7: 1d gap=0.01197069648994345 bound=3.6234e+00 pass=True test_guard=False near=False
+[21:12:05] cell 14 (chat L12 t32): hnorm=2.4433 hnorm'=2.5259 a_lo=7.330e-04 a_hi=2.443e-03
+[21:12:55] cell 14: pencil v0 λ=3.451115e+00 (pencil_report=3.451115e+00, |Δ|=2.66e-15)
+[21:12:55] cell 14: eps0=2.6860e-01 pencil=3.4511e+00 b0_qt_alo_med=4.995e-09 floor_global=1.333e-11
+[21:12:56] ascent: pencil v0: измер. λ=3.399406e+00 vs сертификат 3.451115e+00 (gap=1.50e-02, report-only)
+[21:13:31] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:13:31] cell 14: ascent v0_idx=32 vstar_i=16 lambda_vstar=1.5936e+01 conv=False not_conv=True
+[21:13:34] cell 14: verify mode=normal linear_ok=False denom_v*=True companion=True rho=9.03205290865552
+[21:14:22] cell 14: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.14496019590733975 rho_rank=100.0
+[21:14:33] cell 14: pos-spec ratio(v*)=0.0058 p10=0.4712 ratio(v0)=0.0283 screen_ok=True
+[21:14:59] ascent: pencil v0: измер. λ=3.847901e+00 vs сертификат 3.863800e+00 (gap=4.11e-03, report-only)
+[21:15:31] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:15:31] cell 14: 1d gap=0.005359525754243091 bound=5.1485e+00 pass=True test_guard=False near=False
+[21:15:31] cell 15 (chat L12 t96): hnorm=2.5259 hnorm'=2.4433 a_lo=7.578e-04 a_hi=2.526e-03
+[21:16:17] cell 15: pencil v0 λ=3.774908e+00 (pencil_report=3.774908e+00, |Δ|=2.22e-15)
+[21:16:17] cell 15: eps0=4.0173e-01 pencil=3.7749e+00 b0_qt_alo_med=2.563e-08 floor_global=1.333e-11
+[21:16:18] ascent: pencil v0: измер. λ=3.772680e+00 vs сертификат 3.774908e+00 (gap=5.90e-04, report-only)
+[21:16:49] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:16:49] cell 15: ascent v0_idx=32 vstar_i=16 lambda_vstar=2.7849e+01 conv=False not_conv=True
+[21:16:52] cell 15: verify mode=normal linear_ok=True denom_v*=True companion=True rho=6.38160716761064
+[21:17:40] cell 15: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 6} (1s: 3/2) rho_ref_p90=0.08920683482927629 rho_rank=100.0
+[21:17:42] cell 15: pos-spec ratio(v*)=0.0064 p10=0.3383 ratio(v0)=0.0558 screen_ok=True
+[21:18:08] ascent: pencil v0: измер. λ=2.149500e+00 vs сертификат 2.210458e+00 (gap=2.76e-02, report-only)
+[21:18:37] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:18:37] cell 15: 1d gap=0.019458321675134647 bound=2.7675e+00 pass=True test_guard=False near=False
+[21:18:38] G-zero L23: max_dz_fut=0.000e+00 gate=True
+[21:18:38] recovery: целей = 1 [c14]
+[21:18:38] cell 14 (chat L12 t32): hnorm=2.4433 hnorm'=2.5259 a_lo=2.443e-04 a_hi=7.330e-04
+[21:19:24] cell 14: pencil v0 λ=3.395824e+00 (pencil_report=3.395824e+00, |Δ|=0.00e+00)
+[21:19:24] cell 14 (recovery): fallback-правило НЕ действует (r9 N1: порог 100 амплитудно-специфичен, q ∝ a²) — только 10·floor denom-гейт
+[21:19:24] cell 14: eps0=2.7085e-01 pencil=3.3958e+00 b0_qt_alo_med=6.636e-10 floor_global=1.333e-11
+[21:19:25] ascent: pencil v0: измер. λ=3.430807e+00 vs сертификат 3.395824e+00 (gap=1.03e-02, report-only)
+[21:19:52] ascent: η-floor (2 откатов, η=0.0100 — trial всё ещё ухудшает) на итерации 14 — не сходимость
+[21:19:52] cell 14: ascent v0_idx=32 vstar_i=13 lambda_vstar=7.5578e+00 conv=False not_conv=True
+[21:19:55] cell 14: verify mode=denom_below_floor linear_ok=False denom_v*=False companion=True rho=None
+[21:20:40] cell 14: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 4} (1s: 3/2) rho_ref_p90=0.1452652884025673 rho_rank=None
+[21:20:52] cell 14: pos-spec ratio(v*)=0.0136 p10=0.4616 ratio(v0)=0.0314 screen_ok=True
+[21:21:15] ascent: pencil v0: измер. λ=3.671097e+00 vs сертификат 3.865751e+00 (gap=5.04e-02, report-only)
+[21:21:46] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:21:46] cell 14: 1d gap=0.0047171758791530035 bound=6.5132e+00 pass=True test_guard=False near=False
+[21:21:47] recovery c14: verdict=NOT_TESTABLE mode=denom_below_floor linear_ok=False kappa_blocked=False
+[21:21:47] secondary wiki L11: подъём на K2
+[21:22:19] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:22:19] secondary wiki L12: подъём на K2
+[21:22:48] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:22:48] secondary math L11: подъём на K2
+[21:23:20] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:23:20] secondary math L12: подъём на K2
+[21:23:51] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:25:56] cext_ref: SKIP — jcache не загружен (T4, TZ §6b: CPU-follow-up)
+[21:25:57] G_vjp_fd: rel_ov=1.110e-02 rel_cv=7.588e-04 ok=True
+[21:25:57] global verdict: SCRATCHPAD_CANDIDATE (r5.2, primary-only) | r6-tree: SCRATCHPAD_CANDIDATE (r6, primary-only; r9 N3; recovery — exploratory, 1 записей)
+[21:25:57] per-cell: c0(wikiL11t32)=FOUND c1(wikiL11t96)=FOUND c8(wikiL12t32)=FOUND c9(wikiL12t96)=SHORT_HORIZON_ONLY c2(mathL11t32)=FOUND c3(mathL11t96)=NOT_TESTABLE c10(mathL12t32)=FOUND c11(mathL12t96)=NOT_TESTABLE c4(codeL11t32)=FOUND c5(codeL11t96)=SHORT_HORIZON_ONLY c12(codeL12t32)=SHORT_HORIZON_ONLY c13(codeL12t96)=SHORT_HORIZON_ONLY c6(chatL11t32)=FOUND c7(chatL11t96)=FOUND c14(chatL12t32)=NOT_TESTABLE c15(chatL12t96)=FOUND
+[21:25:57] recovery per-cell: c14(chatL12t32)=NOT_TESTABLE
+[21:26:03] det_main (8 forward): all_ok=True
+[21:26:03] stage 1b: reinit weights (null)
+[21:26:38] null: permutation 320 параметр-тензоров (seed=1234, r6.3 content-matched, CPU-perm+chunked-device)
+[21:26:51] stage 1b: null floor_global=4.220e-12 (8 замеров)
+[21:26:51] cell 100 (wiki L12 t32): hnorm=13.8707 hnorm'=15.3795 a_lo=4.161e-03 a_hi=1.387e-02
+[21:27:38] cell 100: pencil v0 λ=1.755312e+00 (pencil_report=1.755312e+00, |Δ|=4.44e-16)
+[21:27:38] cell 100: eps0=1.7791e-01 pencil=1.7553e+00 b0_qt_alo_med=1.245e-06 floor_global=4.220e-12
+[21:27:39] ascent: pencil v0: измер. λ=1.754748e+00 vs сертификат 1.755312e+00 (gap=3.21e-04, report-only)
+[21:28:07] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:28:07] cell 100: ascent v0_idx=32 vstar_i=16 lambda_vstar=2.0193e+01 conv=False not_conv=True
+[21:28:10] cell 100: verify mode=normal linear_ok=True denom_v*=True companion=True rho=5.471001225552149
+[21:29:02] cell 100: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.3179525638977635 rho_rank=100.0
+[21:29:15] cell 100: pos-spec ratio(v*)=0.0363 p10=0.7790 ratio(v0)=0.3355 screen_ok=True
+[21:29:45] ascent: pencil v0: измер. λ=1.666774e+00 vs сертификат 1.665970e+00 (gap=4.83e-04, report-only)
+[21:30:13] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:30:13] cell 100: 1d gap=0.05447818501297076 bound=4.0331e+00 pass=True test_guard=False near=False
+[21:30:13] cell 101 (math L12 t32): hnorm=14.3409 hnorm'=14.4873 a_lo=4.302e-03 a_hi=1.434e-02
+[21:31:05] cell 101: pencil v0 λ=2.485260e+00 (pencil_report=2.485260e+00, |Δ|=4.44e-16)
+[21:31:05] cell 101: eps0=2.0850e-01 pencil=2.4853e+00 b0_qt_alo_med=1.308e-06 floor_global=4.220e-12
+[21:31:06] ascent: pencil v0: измер. λ=2.485078e+00 vs сертификат 2.485260e+00 (gap=7.30e-05, report-only)
+[21:31:34] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:31:34] cell 101: ascent v0_idx=32 vstar_i=16 lambda_vstar=3.0033e+01 conv=False not_conv=True
+[21:31:37] cell 101: verify mode=normal linear_ok=True denom_v*=True companion=True rho=6.2456041386001875
+[21:32:22] cell 101: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.3093671582259218 rho_rank=100.0
+[21:32:36] cell 101: pos-spec ratio(v*)=0.0209 p10=0.7592 ratio(v0)=0.2794 screen_ok=True
+[21:33:02] ascent: pencil v0: измер. λ=2.501755e+00 vs сертификат 2.501374e+00 (gap=1.53e-04, report-only)
+[21:33:31] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:33:31] cell 101: 1d gap=0.005477984930329009 bound=3.4310e+01 pass=True test_guard=False near=False
+[21:33:31] cell 102 (code L12 t32): hnorm=14.5178 hnorm'=14.7002 a_lo=4.355e-03 a_hi=1.452e-02
+[21:34:23] cell 102: pencil v0 λ=2.786708e+00 (pencil_report=2.786708e+00, |Δ|=8.88e-16)
+[21:34:23] cell 102: eps0=2.9777e-01 pencil=2.7867e+00 b0_qt_alo_med=1.284e-06 floor_global=4.220e-12
+[21:34:24] ascent: pencil v0: измер. λ=2.786274e+00 vs сертификат 2.786708e+00 (gap=1.56e-04, report-only)
+[21:34:53] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:34:53] cell 102: ascent v0_idx=32 vstar_i=16 lambda_vstar=1.6036e+01 conv=False not_conv=True
+[21:34:56] cell 102: verify mode=normal linear_ok=True denom_v*=True companion=True rho=3.9546751225498245
+[21:35:48] cell 102: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.3623219465354447 rho_rank=100.0
+[21:36:03] cell 102: pos-spec ratio(v*)=0.0297 p10=0.5737 ratio(v0)=0.1785 screen_ok=True
+[21:36:28] ascent: pencil v0: измер. λ=2.057134e+00 vs сертификат 2.057720e+00 (gap=2.85e-04, report-only)
+[21:36:57] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:36:58] cell 102: 1d gap=0.012503864205759939 bound=1.1422e+01 pass=True test_guard=False near=False
+[21:36:58] cell 103 (chat L12 t32): hnorm=14.5611 hnorm'=14.2401 a_lo=4.368e-03 a_hi=1.456e-02
+[21:37:52] cell 103: pencil v0 λ=2.604496e+00 (pencil_report=2.604496e+00, |Δ|=8.88e-16)
+[21:37:52] cell 103: eps0=1.4105e-01 pencil=2.6045e+00 b0_qt_alo_med=1.107e-06 floor_global=4.220e-12
+[21:37:53] ascent: pencil v0: измер. λ=2.604101e+00 vs сертификат 2.604496e+00 (gap=1.52e-04, report-only)
+[21:38:21] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:38:21] cell 103: ascent v0_idx=32 vstar_i=16 lambda_vstar=4.5559e+01 conv=False not_conv=True
+[21:38:24] cell 103: verify mode=normal linear_ok=True denom_v*=True companion=True rho=7.235796564736515
+[21:39:11] cell 103: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.3237837599561566 rho_rank=100.0
+[21:39:23] cell 103: pos-spec ratio(v*)=0.0173 p10=0.9040 ratio(v0)=0.3109 screen_ok=True
+[21:39:48] ascent: pencil v0: измер. λ=1.720921e+00 vs сертификат 1.721038e+00 (gap=6.84e-05, report-only)
+[21:40:18] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[21:40:18] cell 103: 1d gap=0.021971461043553964 bound=1.0734e+01 pass=True test_guard=False near=False
+[21:40:18] stage 1b: вердикты ['FOUND', 'FOUND', 'FOUND', 'FOUND']
+[21:40:18] stage 1b verdict: ARCHITECTURE
+[21:40:20] AT2E_MAIN_DONE

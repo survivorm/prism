@@ -1,123 +1,248 @@
-# TZ r6.3 DIFF-ревью (повторный чек после MINOR-фиксов)
+# TZ r6.3 DIFF-ревью — независимая внешняя проверка (повторный чек после MINOR-фиксов)
 
-**Статус протокола (честно):** внешний ревьюер НЕ смог быть запущен — VPN-туннель ngenix
-умер (100% packet loss, 24.11 ~21:20); headless-воркер (job 205650, model ngenix-llm:low)
-завис на первом API-вызове (0 CPU за 37 мин, убит). Это diff-проверка выполнена **само-
-аудитом** по тому же чек-листу (`AT2e_r63_tz_diff_review_prompt.md`), с пересчётами на диске
-(0 запусков модели). Внешний ревьюер перезапущен при восстановлении сети ДО T4-прогона
-(проверка перед коммитом).
+**Статус (честно):** это — внешний независимый diff-ревью (первый, кто реально исполнился;
+предыдущий внешний запуск умер на VPN, в целевом файле лежал self-audit за commit 9b0ba76 —
+он заменён этим файлом, его контент в git-истории). Проверено по чек-листу
+`AT2e_r63_tz_diff_review_prompt.md` с полным диск-пересчётом (`.venv/bin/python`, 0 запусков
+модели). Пересчёт вердиктов — exec ТОЧНЫХ фрагментов кода (`cell_verdict`,
+`global_verdict_r6` из `experiments/at2/AT2e.py`), не копий.
 
-**Как проверял.** Чтение блока r6.3 в `docs/AT2e_prereg.md` + `experiments/at2/AT2e.py`
-(r6.3-рабочее дерево, commit 68141a1) + `results/AT2e_t4_main_r6_pulled/at2e_s1_r6.json`
-(sha def89af9) + `reanalysis_r6_audit.json` + `docs/AT2e_review_response.md` (R1–R6) +
-`results/AT2e/at2e_smoke_r6.log` (смок r63b, 20.11–20.42). Пересчёты — `.venv/bin/python`.
+**Как проверял.** Чтение блока r6.3 в `docs/AT2e_prereg.md` (L243–355) + `experiments/at2/AT2e.py`
+(HEAD 8a27f3e, sha 206bdd5c183c) + `experiments/at2/at2e_artifact_summary.py` (sha bb890a89) +
+`docs/AT2e_review_response.md` (sha a24f160f) + r6-артефакт `results/AT2e_t4_main_r6_pulled/at2e_s1_r6.json`
+(sha def89af952d88, machine r6.2/r6, 16 primary + 4 recovery + 4 null) +
+`reanalysis_r6_audit.json` (sha 34af4160) + смок-логи `results/AT2e/at2e_smoke_r6{,_3}.log` +
+пред. полное ревью `docs/dynamic/AT2e_r63_tz_review.md` (sha 0225d25c, VERDICT: REVISE, 9 MINOR).
+Ключевая провенанс-сверка: смок script_sha=9a23f4bc203c == sha `git show 68141a1:experiments/at2/AT2e.py`
+(т.е. S16 исполнен ровно на закоммиченном r6.3-коде); текущее дерево отличается от него
+только 5 строками комментариев (9b0ba76, NIT-1-фикс) — поведение идентично.
 
-## 1. MINOR-фиксы предыдущего ревью — 6/6 применены
+## 1. MINOR-фиксы предыдущего ревью — по пунктам
 
-- **MINOR-1 (`_finite_derived`)**: реализован — `AT2e.py` L164 (`_finite_derived(o, path, out)`,
-  fail-loud, дот-путь), вызов в дампе L2677 (`artifact["audit_nonfinite"] = _finite_derived(artifact)`). ✓
-- **MINOR-2 (смета (н))**: единая база — wall 79.8 мин (4786.3 s из лога); «≈ 80 мин main +
-  canary ~10 ≈ 90»; объяснение расхождения 62.3+936/115=70.4 vs wall (overhead null/trackio). ✓
-- **MINOR-3/4/5/6 (cited-числа (м))**: S_floor 1e-6…9.9e-3 (max c2 k1 — пересчитано: 0.009923);
-  rel_dev main 5.9e-4…2.3e-2; margin 0.0001…0.3887; measured>quant 13/16; floor_global Δ ≤ +0.021%;
-  gap_null p50 = 0.545…3.404 (пересчитано по TZ-формуле из артефакта: min 0.545 c5, max 3.404 c10). ✓
-- **MINOR-7 (тело TZ §3.10 + комментарий)**: B4-декларация «фильтр, не свидетельство» +
-  «Граница вывода» (eff-N≈8) добавлены в §3.10 (3 совпадения); константа R_D_SYS (S_FLOOR_NOISE
-  удалён из гейта — только note L122), комментарий «TZ r6.3 (а)». ✓
-- **MINOR-8 (Fisher)**: (к) — «rate-сравнение (null_rate ≥ trained_rate); Fisher exact — опция,
-  не машина (p_one-sided = 0.214, декоративен)». ✓
+| # | Фикс | Статус |
+|---|---|---|
+| MINOR-1 | `_finite_derived` в AT2e.py + вызов в дамп | ✓ применён: L164 (fail-loud, дот-путь, dict/list/float), вызов L2677 `artifact["audit_nonfinite"] = _finite_derived(artifact)` |
+| MINOR-2 | (н) — одна непротиворечивая смета | ✓ применён в TZ: единая база — wall 79.8 мин (4786.3 s), компоненты 70.4 ≠ wall объяснены (overhead null/trackio), «≈ 80 мин main + canary ~10 ≈ 90 мин». Остаток — NIT-3 (~91 в ответке R6) |
+| MINOR-3 | (м) gap_null p50 = 0.545…3.404 | ✓ пересчёт: 0.5455 (c5) … 3.4042 (c10) — по TZ-формуле из сохранённых `b0_q_hi`/`probe_b0_tprime`/`eps_fixed`, 16/16 клеток |
+| MINOR-4 | (м) rel_dev main, margin | ✓ в (м) (5.9e-4…2.3e-2; 0.0001…0.3887 — пересчёт: rel_dev 5.901e-4…2.337e-2, margin 0.000106…0.388652). НО (б) не обновлён — MINOR-2 (находки) |
+| MINOR-5 | (м) measured>quant 13/16 + floor_global Δ | ✗/частично: floor_global Δ ≤ +0.021% ✓ (пересчёт: +0.020%), но «13/16» не воспроизводится — факт по старому quant 11/16 — MINOR-1 (находки) |
+| MINOR-6 | (м) S_floor max 9.9e-3 (c2 k1) | ✓ пересчёт: max 9.9233e-3 (c2 k1) по 144 значениям; по окну {1,2,4,8}: 1.2216e-6…9.9233e-3 (читается «1e-6…9.9e-3» корректно для окна); 3·max = 0.0298 < 0.5 |
+| MINOR-7 | §3.10 B4-декларация + «граница вывода» + комментарий константы | ✓ применён: §3.10 (L788–795) содержит и «фильтр, не свидетельство», и «Граница вывода (r6.3 (и)…) eff-N ≈ 8»; константа R_D_SYS (L119–123) — актуальный комментарий (S_FLOOR_NOISE отмечен отменённым), S_FLOOR_NOISE из гейта удалён (в AT2e.py только комментарий) |
+| MINOR-8 | (к) Fisher → rate-сравнение | ✓ применён: «rate-сравнение (null_rate ≥ trained_rate на тех же 4 клетках L12,t32) — не «≥1/4 vs ≥4/16»; Fisher exact — опция, не машина (p_one-sided = 0.214, декоративен)»; код `stage1b_verdict` (L1484–1512) — ровно rate-сравнение |
+
+Итог: 6/6 пунктов закрыты в TZ/коде; два из cited-чисел (м) имеют оговорки (MINOR-1/MINOR-2
+находок), ни одна не меняет формул/вердиктов.
 
 ## 2. Новый (а) κ r_D-дискриминатор
 
-**TZ↔код — идентично.** TZ: «решательный ⟺ s_hi,k > 0.5 И r_D,k = D_hi,k/max(D_lo,k, floor_q)
-≥ 6.75, D_k(a) = |2κ_k(a)−q_k(a)|». Код `kappa_gate_r63` (L1186): `r_d = D_hi[k]/max(D_lo[k],
-floor_q)`; `sk > KAPPA_ABS and r_d >= R_D_SYS` → flags; внутриоконный решательный → blocked.
-Wiring в `verify_vstar` (L816–819): D_lo/D_hi из сохранённых `per_amp.a_lo/a_hi` (0 доп.
-форвардов), `s_vals = D_hi/max(q_hi, floor)` — тот же s_k, что r6.2. S_FLOOR_NOISE из гейта
-удалён (S_floor — report-only). Аналитический диагностик — PРАВИЛЬНОЕ сравнение:
-`d_over_bound = D_hi/(A'_k·floor)` (абс. vs абс.). ✓
+### 2.1 TZ ↔ код — идентично
 
-**Теоретические полосы — численно:** (a_hi/a_lo) = 10/3; (10/3)² = 11.111 (a²); (10/3)³ = 37.04
-(a³); 6.75 = sqrt(4.1 × 11.111) = sqrt(45.556) = 6.7495 ≈ 6.75 (геом. середина шум/a²). ✓
+TZ: «решательный ⟺ s_hi,k > 0.5 И r_D,k = D_hi,k/max(D_lo,k, floor_q) ≥ R_D_SYS = 6.75,
+D_k(a) = |2κ_k(a)−q_k(a)| на обеих амплитудах (0 доп. форвардов)». Код:
+`kappa_gate_r63` (L1186–1224) — `r_d = D_hi/max(D_lo, floor_q); sk > KAPPA_ABS and r_d >= R_D_SYS`
+→ flag; решательный в KAPPA_WINDOW {1,2,4,8} → blocked; шумовой (s>0.5, r_D<6.75) →
+report-only; s ≤ 0.5 → никогда флаг. Вызов в `verify_vstar` (L814–824): D_lo/D_hi из
+сохранённых `per_amp.a_lo/a_hi` (κ/q центральной формы обеих амплитуд — 0 доп. форвардов),
+`s_vals = D_hi/max(q_hi, floor)` — тот же s_k, что r6.2; floor_q = **floor_global**
+(вызов L1647 `verify_vstar(fwd, cellctx, asc["v"], floor_global)`). S_FLOOR_NOISE из гейта
+удалён ✓. Аналитический диагностик — правильное сравнение: `analytic_bound_violated_k`:
+`D_hi/floor > A'_k`, `d_over_bound_per_k = D_hi/(A'_k·floor)` (абс. vs абс.) ✓;
+A'_k = 5·(ULP32·zmax_k)²/floor БЕЗ p_max (`_analytic_s_floor`, L1225–1236) ✓.
+`at2e_artifact_summary.py::_cf_block_r63` — та же формула, `fq = c["floor"]["used"]`
+(= floor_global) — согласовано с машиной ✓.
 
-**S16a–k (смок r63b, 20:41:58) — 11/11 PASS:** a_kappa_decisive (blocked), b_kappa_noise_window
-(noise 0–8, window 1,2,4,8), c_kappa_out_of_window (flag7), d_decisive_plus_noise (blocked),
-e_noise_window_no_block, h_floor_noise_no_block (q≫floor: noise_window, blocked=False —
-r6-регрессия, слепое пятно S16 закрыто), i_a2_in_window_block (blocked), j_dlo_zero_edge
-(blocked — floor-гард), k_subthreshold_no_flag (s=0.4 < 0.5 → не флаг), f_analytic
-(A'[0] = 5·(ULP32·4)²/floor=1 → 1.1369e-12 ✓), g_sfloor_degenerate (A' + флаг). ✓
+**Теоретические полосы — численно:** (10/3)² = 11.111 (a²); (10/3)³ = 37.037 (a³);
+sqrt(4.1 × 11.111) = sqrt(45.556) = 6.7495 ≈ 6.75 (геом. середина шум/a²) ✓.
 
-**r6-реанализ — r_D пересчитано по артефакту (floor = cell.floor.at_t.used):**
+### 2.2 S16a–k — исполнены в смоке, 11/11 PASS
 
-| клетка | D_lo | D_hi | r_D (пересчёт) | r_D (реанализ) | s_hi | класс |
+Смок r6.3 (at2e_smoke_r6_3, 20:11–20:42, CPU, script_sha 9a23f4bc203c = файл 68141a1; лог
+`results/AT2e/at2e_smoke_r6.log` — копия лога прогона + trackio-баннер/RUN_RC=0 — NIT-4):
+S16a_kappa_decisive {blocked:True} · S16b_kappa_noise_window {noise_window:[1,2,4,8]} ·
+S16c_kappa_out_of_window {flag7:True} (a³=37, вне окна — не блокирует) · S16d_kappa_a2_syst
+{blocked:True} (r_D=11.1) · S16e_noise_window_no_block · S16h_floor_noise_no_block
+{blocked:False} (регрессия c1-k8: r_D=1.18) · S16i_a2_in_window_block {blocked:True}
+(регрессия c14-k4: r_D=18.6) · S16j_dlo_zero_edge {blocked:True} (floor-гард) ·
+S16k_subthreshold_no_flag {blocked:False} (s=0.4) · S16f_analytic {1.13687e-12 = 5·(ULP32·4)²} ·
+S16g_sfloor_degenerate {A' + флаг, все 9 k}. Все обещания TZ (c1-k8 не блокирует, c14-k4
+блокирует, a²/a³-синтетика, D_lo=0 edge) — покрыты ✓.
+
+### 2.3 r6-реанализ — пересчёт r_D по артефакту (floor = floor["used"] = floor_global = 1.3328599e-11)
+
+Пересчитано ВСЕ 128 (клетка,k) par: D_lo/D_hi/s_hi из артефакта совпадают с
+`reanalysis_r6_audit.json` ровно (128/128). Cited-клетки:
+
+| клетка | D_lo | D_hi | s_hi | r_D (пересчёт) | r_D (реанализ) | класс (р6.3-правило) |
 |---|---|---|---|---|---|---|
-| c1 k8 | 6.515e-11 | 7.702e-11 | 1.1822 | 1.18 | 0.9180 | шум → снята |
-| c4 k8 | 8.491e-10 | 9.031e-10 | 1.0636 | 1.06 | 0.6515 | шум → снята |
-| c12 k8 | 4.291e-10 | 3.157e-10 | 0.7358 | 0.74 | 0.5530 | шум → снята |
-| c14 k4 | 4.316e-11 | 8.037e-10 | 18.6222 | 18.6 | 1.8312 | a² → держится |
-| c9 k8 | 7.725e-13 | 2.406e-11 | 4.9448 | 4.94* | 0.4944 | шум (s<0.5, не флаг) |
+| c1 k8 | 6.5153e-11 | 7.7021e-11 | 0.9180 | **1.1822** | 1.1822 | шум → снята ✓ (TZ: 1.18) |
+| c4 k8 | 8.4910e-10 | 9.0311e-10 | 0.6515 | **1.0636** | 1.0636 | шум → снята ✓ (TZ: 1.06) |
+| c12 k8 | 4.2910e-10 | 3.1574e-10 | 0.5530 | **0.7358** | 0.7358 | шум → снята ✓ (TZ: 0.74) |
+| c14 k4 | 4.3160e-11 | 8.0374e-10 | 1.8312 | **18.6222** | 18.6222 | a² → держится ✓ (TZ: 18.6) |
+| c9 k8 | 7.7250e-13 | 2.4059e-11 | 0.4944 | **1.8051** | 31.1449 | под-порог (s<0.5 — не флаг) |
 
-*Коррекция к ответке: «c9 r_D=31.1 (a³-класс)» было D_hi/D_lo БЕЗ floor-гарда (floor c9 =
-4.9e-12 > D_lo 7.7e-13); под r6.3-правилом r_D = 4.94 (шумовой класс). Вывод не меняется
-(s₈ = 0.4944 < 0.5 → не флаг; c9 остаётся SHO). Исправлено в ответке.
+c1 k8 и c14 k4 — пересчёт совпал с TZ и с реанализом (D_lo > floor ⇒ гард не активен).
+**c9 k8 — расхождение, см. MAJOR-1:** в реанализ-файле r_D = 31.1449 = D_hi/D_lo БЕЗ floor-
+гарда (все 128 строк файла — без гарда), тогда как исполняемое r6.3-правило (kappa_gate_r63
+с floor_global) даёт 1.8051. Само-аудит утверждал «r_D (реанализ) = 4.94» — это ЛОЖЬ
+(файл содержит 31.1449); 4.94 (ответка R3, «floor c9 = 4.9e-12») — D_hi/floor cell-local,
+который машина тоже не использует (машина — floor_global). Вердикт при этом не меняется ни
+при каком варианте floor: s_hi = 0.4944 < 0.5 → не флаг; blocked-множество = {c14}
+одинаково для guarded/unguarded/local-floor (проверено: в окне s>0.5 только c1/c4/c12 k8 и
+c14 k4, у всех D_lo > floor_global).
 
-**Вердикты — пересчитаны через ФАКТИЧЕСКОЕ дерево** `cell_verdict` (experiments/at2/AT2e.py,
-чистая функция) с new-κ (linear.ok = L1≤0.10 ∧ 1.9≤L2≤2.1 ∧ ¬blocked_new):
-
-- c1: NT→**FOUND** (L1=0.0058, L2=2.0026 — оба в пределах; rank/1d пройдены в r6-прогоне);
-- c4: NT→**FOUND** (L1=0.0277, L2=1.9508);
-- c12: NT→**SHORT_HORIZON_ONLY** (rank1_k2 < 2);
-- c14: **NT** (r_D=18.62 — a²-систематика, истинная κ-блока);
-- c3/c11: NT (denom_below_floor — q0(a_lo) = 0.1×floor, гейт не тронут);
-- итог: **9 FOUND + 4 SHO + 3 NT** (записано в reanalysis_r6_audit.json: verdicts_new);
-- global r6-tree: **SCRATCHPAD_CANDIDATE**;
-- stage1b: null-клетки c100–103 — под new-κ **не блокируются** (нет s>0.5 в окне у всех 4)
-  → null 4/4 FOUND; trained 3/4 (c12 → SHO); rate 1.0 ≥ 0.75 → **ARCHITECTURE** сохраняется.
-
-**Опаска, проверена:** recovery-клетки в артефакте имеют ТЕ ЖЕ cell_id, что primary
-(1/4/12/14) — при диск-реанализе по cell_id первичные/реcovery-клетки путаются. Пересчёт
-выполнен по primary (amplitude_grid='primary') только; в reanalysis-файле verdicts_new
-записаны для primary.
+**Вердикты — пересчитаны через exec фактического `cell_verdict` (r6.3) с new-κ
+(linear.ok = L1≤0.10 ∧ 1.9≤L2≤2.1 ∧ ¬blocked_new; below_floor — r3-правило без изменений):**
+16/16 клеток совпали с `verdicts_new` в реанализ-файле: **9 FOUND + 4 SHORT_HORIZON_ONLY +
+3 NOT_TESTABLE** (c1, c4 → FOUND; c12 → SHO; c14 NT — a²-блока; c3/c11 NT — denom_below_floor,
+гейт κ их не трогал). `global_verdict_r6` (exec) = SCRATCHPAD_CANDIDATE = реанализ = stored
+global_under_r6_tree ✓. stage1b: null 4/4 FOUND (у null-клеток нет s>0.5 в окне — проверено)
+vs trained 3/4 (c12 → SHO; c14 NT) → rate 1.0 ≥ 0.75 → **ARCHITECTURE** = stored final ✓.
+Recovery-записи делят cell_id с primary (1/4/12/14) — учтено: пересчёт primary-only
+(amplitude_grid='primary'), как и в реанализ-файле ✓.
 
 ## 3. (в) не-нейтральность A3 — сверено
 
-TZ: median gain t(pencil) = 4.04 vs t′(B0max) = 24.88 (6.2×); проекция P=1.3: c6 0.011→0.20,
-c2 0.013→0.15, c13 0.024→0.18, c10 0.007→0.13; «0 флипов» на r6.3 НЕ переносится.
-Ответка R1 — таблица 10/10, те же числа (A-таблица 10/10 совпала с въедливым аудитором:
-c0 0.441, c8 0.597, c9 0.251, c2 0.967, c10 0.341, c5 0.396, c13 0.852, c6 0.645, c7 0.498,
-c15 0.543). ✓
+- **median gain t(pencil) = 4.04 / t′(B0max) = 24.88 — ПРОВЕРЕНО ровно:** пересчёт по
+  артефакту (16 клеток): gain_t median = 4.0371 (1.345…7.797), gain_tprime median = 24.8793
+  (8.526…78.790), ratio мед. = 6.163 ≈ 6.2×. TZ (в) и ответка R1 (таблица) — идентичные
+  числа ✓.
+- **Проекция P=1.3 (c6 0.011→0.20, c2 0.013→0.15, c13 0.024→0.18, c10 0.007→0.13)** — TZ и R1
+  совпадают ✓ (это проекция, не замер; наивный per-cell gain-рассчёт даёт 0.26/0.199/0.23/0.165
+  — TZ-числа консервативнее; обе стороны цитируют одно и то же).
+- «0 флипов по A3» снято, tprime_fix_monotonicity-пересчёт после прогона — в TZ (в) и R1 ✓.
+- Код (в): dz сохраняется в `probe_b0_tprime` (Zp[k][j] = pr[k]["dz"], 0 доп. форвардов),
+  pencil v0(t′) = 33-й кандидат (pencil_v0(O1_p, C_p, G_p, eps_fixed), тот же eps_fixed),
+  gap_null — report-only (p10/p50, не гейт) — L1065–1104 ✓.
 
-## 4. (м) — сверено с reanalysis-файлом
+## 4. (м) — сверка с реанализ-файлом и пересчётом
 
-- gap_null p50 = 0.545…3.404 ✓ (пересчёт, п.1);
-- A (r6 FOUND/SHO, 10 кл.): range [0.2507, 0.9668] ≈ [0.25, 0.97], median 0.5205 ≈ 0.52 ✓;
-- контрфактуал A ≤ 0.3: **только c9** (0.2507) ✓;
-- 9F+4SHO+3NT ✓ (пересчёт, п.2).
+- **gap_null p50 = 0.545…3.404** ✓ (пересчёт, п.1; min c5 0.5455, max c10 3.4042; все 16 > 0.3).
+- **A (r6 FOUND/SHO): [0.25, 0.97], медиана 0.52** — частично: A пересчитано 16/16, совпало
+  с реанализом до 1e-9; range [0.2507, 0.9668] — для ОБОИХ наборов (старых 10 и новых 13);
+  медиана 0.5206 — только для старого (r6.2) 10-клеточного набора; у нового 13-клеточного
+  (9F+4SHO) медиана = 0.4984 (реанализ: found_sho_median = 0.4984) — NIT-6.
+- **Контрфактуал A ≤ 0.3 — только c9 (0.2507)** ✓ (и в новом, и в старом наборе;
+  реанализ: counterfactual_B0max_no_ascent_pass = [9]).
+- **9F+4SHO+3NT** ✓ (пересчёт, п.2.3).
+- S_floor / rel_dev / margin / floor_global Δ — см. п.1 (MINOR-3/4/6 ✓, MINOR-5 оговорка).
+- «Гейт в r6.3 не меняется (нет пререга на новую маржу); A — рядом с gap, 0 ф.-э.» ✓ (TZ (м);
+  код: A_transfer/b0max_lam_tprime/gain_tprime + gap_null в summary, L859–862; 1d-гейт —
+  прежний `max(10·floor_q′, 0.3·λ(v*_t′))`).
 
-## 5. Контрактность TZ↔код
+## 5. Контрактность TZ-блок r6.3 ↔ код
 
-Каждая «r6.3:»-декларация блока в коде: (а) r_D — kappa_gate_r63/verify_vstar ✓; (б) A2 —
-lam_cur=lam_probe + v0_recheck.certificate ✓; (в) A3 — dz в probe_b0_tprime + pencil 33-й +
-gap_null report ✓; (г) q_quant без p_max + A' ✓; (е) b3-поля ✓; (ж) _finite_derived ✓;
-(к) permutation-null (CPU-perm + chunked copy) + rate-сравнение ✓; (л) machine r6.3 +
-RUN_NAME at2e_s1_r6_3 + invariants r5_sfloor_18dirs=False, r5_kappa_dual_threshold=False,
-r6_kappa_rdisc=True ✓; (н) смета ✓.
+Каждая «r6.3:»-декларация найдена в коде (AT2e.py, HEAD):
+- (а) r_D — `kappa_gate_r63` + verify_vstar ✓ (п.2.1);
+- (б) подъём — `lam_cur = lam_probe; lam_seq[0] = lam_probe` (L613–615),
+  `v0_recheck.certificate` report-only (L603–610), `ascent_below_pencil` = монотонность
+  λ(v*) ≥ λ_measured(v0) (L703–706) ✓;
+- (в) — п.3 ✓;
+- (г) q_quant = ULP32²·(p@z_t²) без p_max (measure_floor L1161–1185) + A'_k = 5·(ULP·zmax)²/floor
+  без p_max (L1225–1236) ✓;
+- (д) B2 — qfut_pct/lam_gain/lam_v0_over_ref (L1717–1728) ✓;
+- (е) B3 — top_dz (top-5)/argmax_flip/proj_self/proj_next per k per амплитуда
+  (verify_vstar, L771–789) ✓;
+- (ж) A5 — все 6: `_finite_derived` ✓ (L164/L2677), `_linear_fail_cause` → `linear_nan`
+  (L724–727), `q = max(0.0, …)` (L368), hook tensor/tuple (L323–332), S6_ascent
+  `eta_floor`-исход (L2093–2095), `--reanalysis tree=r5.2|r6` + дефолт последний артефакт
+  (L2877–2913) + resume-dedup по recovery-id (L2275–2309) ✓;
+- (з) cext_ref `C = J(diag(p)−ppᵀ)Jᵀ` (L1347: `np.diag(P128) - np.outer(P128, P128)`) ✓;
+- (и) §3.10-тело — п.1 (MINOR-7) ✓;
+- (к) permutation-null `p.copy_(p.flatten()[randperm].reshape(shape))` — CPU-perm (numpy,
+  один RandomState(SEED_NULL)) + chunked-device-copy (пик <40MB, L269–300) + rate-сравнение
+  в `stage1b_verdict` ✓; fail-loud на resume-ветку без данных (L2587) ✓;
+- (л) machine r6.3 + machine_subrevision r6.3 + TZ r6.3 (config L1872–1875),
+  RUN_NAME = at2e_s1_r6_3 / at2e_smoke_r6_3 (L87), invariants: r5_sfloor_18dirs=False,
+  r5_kappa_dual_threshold=False, r6_kappa_rdisc=True (L2662–2669), SEED=0/SEED_NULL=1234
+  (L98–99) ✓; r6-стор не тронут (machine r6.2, sha def89af9, invariants заморожены) ✓;
+- (н) смета — п.1 (MINOR-2) ✓.
+
+Смок-провенанс: manifest at2e_smoke_r6_3 — script_sha 9a23f4bc203c (== 68141a1), machine
+r6.3/r6.3, 20:11:01→20:42:28 — совпадает с логом ✓.
 
 ## Находки
 
-- **NIT-1:** в `kappa_gate_r63` docstring и 3 комментария было «TZ r6.3 (к)» вместо «(а)»
-  — исправлено в том же прогоне (commit после этого файла).
-- **NIT-2:** c9 r_D=31.1 в ответке → 4.94 (floor-гард) — исправлено.
-- **NIT-3:** reanalysis_r6_audit.json содержал только СТАРЫЕ verdict (carry-over из артефакта);
-  verdicts_new (9F+4SHO+3NT + global + stage1b) добавлены в файл — claim из TZ/ответки теперь
-  провенанс-подкреплён диском.
-- **ПРОЦЕСС (не находка, декларация):** внешний diff-ревьюер не запущен (VPN down).
-  Перезапуск — при восстановлении сети, ДО T4-canary; если сеть не восстановится — решение
-  оператора (self-check + canary как дополнительная валидация T4-пути).
+- **MAJOR-1 (реанализ-артефакт ≠ исполняемая машина + невоспроизводимость):**
+  `reanalysis_r6_audit.json` (sha 34af4160): колонка `per_k.r_D` = D_hi/D_lo **без floor-гарда**
+  (128/128 строк; у исполняемого r6.3-правила — D_hi/max(D_lo, floor_q), floor_q=floor_global):
+  c9 k8: 31.1449 (файл, class="a3") vs 1.8051 (машина, под-порог). При этом решение-колонки
+  файла (`new_block`, `verdicts_new`, 9F+4SHO+3NT) — СОВЕРШЕННО ВЕРНЫ (пересчёт через exec
+  cell_verdict: 16/16) и соответствуют машинному правилу — файл смешивает машинное правило
+  (решения) и безгардовый ratio (диагностика) без явной метки. Три значения c9 k8 r_D
+  циркулируют: 31.14 (файл/промпт, «a³-класс»), 4.94 (ответка R3 + self-audit, cell-local
+  floor 4.9e-12), 1.8051 (исполняемая машина, floor_global). Само-аудит-утверждение
+  «r_D (реанализ) = 4.94*» — ложно (файл: 31.1449). Генератор reanalysis_r6_audit.json НЕ
+  закоммичен (one-off) → файл не регенерируется из закоммиченного кода (AGENTS п.10:
+  «числа провенанса — факт из источника с assert», «claim самообъясняющий»). Влияние на
+  вердикты: НУЛЕВОЕ (s_hi=0.4944 < 0.5 → c9 не флаг ни при каком floor; blocked={c14} при
+  любом варианте — проверено). **Фикс:** перегенерировать per_k-таблицу формулой машины
+  (kappa_gate_r63) ИЛИ переименовать колонку в «r_D_unguarded» + добавить колонку с гардом;
+  закоммитить генератор; в доках (ответка R3, self-audit-следы) — машинное значение 1.8051
+  (класс: под-порог; 31.14 — только как raw ratio с меткой).
+- **MINOR-1 (TZ (м): «measured>quant 13/16» не воспроизводится):** факт по сохранённому
+  (r6.2) quant: 11/16 (quant-доминируют c3, c11, c5, c13, c14; у c3/c11 measured < quant на
+  ~4.5 порядков — 9.0e-15/2.2e-15 vs 1.3329e-11). «13/16» — счёт пред. ревью, который неявно
+  выкинул c3/c11 (two math t96 below-floor); по новому (r6.3) quant пересчёт из стора
+  невозможен (E_p[z²] не сохранён) — гарантированно 6/16 (c0/c1/c8/c9/c2/c10), c4/c12/c6/c7/
+  c15 — неопределённо. Носущее заключение НЕТРОНУТО: floor_global = 1.33286e-11 = quant(c3)
+  = quant(c11), новый верх ≤ 1.33286e-11/0.9998 = 1.3331e-11 → Δ ≤ +0.020% ≤ +0.021% ✓;
+  A4 0-флипов держится (локальный floor c14 может измениться до +194% собственной величины —
+  ≪ floor_global, 1d-знаменатель c14 (t′) measured-доминируемый, не меняется). **Фикс:**
+  поправить (м) на «measured > old quant: 11/16 (c3/c11/c5/c13/c14 quant-доминируют); новый
+  quant не пересчитывается из стора — граница 1/pmax».
+- **MINOR-2 (TZ (б) — старые MINOR-4-числа):** (б) всё ещё гласит «r6-влияние ≤ rel_dev
+  (1.9e-4..2.3e-2); margin ratio_v0−ratio_vstar у всех 7 FOUND 0.011..0.388», тогда как (м)
+  (после MINOR-4-фикса) — «rel_dev main 5.9e-4…2.3e-2; margin 0.0001…0.3887». Факт: main
+  rel_dev 5.901e-4…2.337e-2; margin min 0.000106 (c2), max 0.388652 (c0) — расхождение
+  min-margin 100×. Внутреннее противоречие одного документа (та же величина в (б) и (м) —
+  разные числа). Заключение «0 флипов» при этом ВЕРНО (пересчёт: сдвиг ≤ ratio_v0·rel_dev;
+  худший c2: 1.2e-6 ≪ 1.06e-4). **Фикс:** синхронизировать (б) с (м).
+- **NIT-1 (остаток NIT-1 пред. ревью):** 4 «TZ r6.3 (к)»-подписи в κ-гейт-контексте не
+  переименованы в (а): L2116 (S16-блок), L2162/L2175 (S16h/S16i REGRESSION), L2669
+  (invariant r6_kappa_rdisc). Фикс 9b0ba76 задел 5 других мест (L119/L814/L821/L831/L1187) —
+  self-audit-«исправлено» не полное.
+- **NIT-2 (S16h/S16i комментарии):** «s_hi = 0.92 > 0.5» / «s_hi = 1.83 > 0.5» — числа
+  АРТЕФАКТА (c1 k8: 0.9180, c14 k4: 1.8312), но синтетические входы D/q дают s_hi = 0.70 /
+  2.42. r_D совпадает (1.18/18.6), класс сценария сохранён; комментарий цитирует артефакт
+  над синтетикой.
+- **NIT-3 (ответка R6): «Tier 1 (T4, ~91 мин)»** не обновлено после MINOR-2 (TZ (н) ≈ 90,
+  план-раздел ответки «~85–90 мин T4» — согласованы; 91 — остаток старой сметы 81+10).
+- **NIT-4 (смок-лог):** `results/AT2e/at2e_smoke_r6.log` (цитируется TZ/промптом) — копия
+  лога фактического прогона at2e_smoke_r6_3 (run name at2e_smoke_r6_3); .log-копия
+  закоммичена (9b0ba76), а .json/.manifest-копии (at2e_smoke_r6.*) — untracked. S16a-k 11/11
+  есть в обоих; провенанс-цепочка (script_sha → 68141a1) цела.
+- **NIT-5 (TZ (м), набор для медианы A):** «r6 FOUND/SHO: A ∈ [0.25, 0.97], медиана 0.52» —
+  0.52 (0.5206) — медиана СТАРОГО (r6.2) 10-набора; у нового 13-набора (9F+4SHO) медиана
+  0.4984 (реанализ: found_sho_median 0.4984). Range [0.2507, 0.9668] и «только c9»
+  (A≤0.3) — для обоих наборов; следующее предложение «из 10 FOUND/SHO» дисамбигуирует в
+  пользу старого набора, но после «9F+4SHO+3NT» читается как новый. Указать набор явно.
+- **NIT-6 (промпт-сокращение S16):** «S16a-c шум (не блокирует), S16d-g a² (блокирует)» —
+  фактическая разбивка иная: a=decisive (блокирует), b=шум, c=a³ вне окна, d=a² в окне
+  (блокирует), e=все-шум, f=A', g=degenerate, h=c1-k8, i=c14-k4, j=D_lo=0, k=sub-threshold.
+  TZ-обещания (c1-k8/c14-k4/a²/a³/D_lo=0) — все покрыты; неточность — только в промпт-
+  сокращении, не в TZ/коде.
 
-MAJOR/BLOCKER: **нет.** Формулы (а)–(г) — идентичны коду; robustness-числа — пересчитаны
-по диску; провенанс — корректен.
+**Сверено и подтверждено без замечаний:** TZ↔код (а) — идентично; полосы 4.1/11.111/37.037/
+6.75 — численно; S16 11/11 (смок на закоммиченном 68141a1-скрипте); cited r_D c1/c4/c12/c14;
+9F+4SHO+3NT + SCRATCHPAD_CANDIDATE + ARCHITECTURE (exec cell_verdict/global_verdict_r6,
+16/16); (в) 4.04/24.88/6.2× — ровно, TZ=R1; (м) gap_null 0.5455…3.4042, A 16/16, контрфактуал
+только c9; (к) rate-сравнение + permutation-null + λ_K1 wiki/math 3.39/2.33, 12.54/6.66;
+(л) machine/RUN_NAME/invariants/сиды; (б)/(г)/(д)/(е)/(ж)/(з) — все в коде; summary
+(kappa_rule-деспатч по машине артефакта, A_transfer/b0max_lam_tprime/gain_tprime/gap_null,
+_cf_block_r63 с floor["used"]=floor_global); recovery-dedup primary-only учтён.
 
-## VERDICT: PASS (self-audit; внешний ревьюер — при восстановлении VPN)
+## Итог
+
+Ядро r6.3 (формула (а), S16, вердикты 9F+4SHO+3NT, (в)/(м)-числа, контракты) — ПОДТВЕРЖДЕНО
+по диску; ни одна находка не меняет формулы/вердикт. Лёгкая ревизия ДО T4-прогона (тексты +
+реанализ-артефакт + его генератор; перепуск модели НЕ требуется):
+(1) MAJOR-1 — перегенерировать/переименовать per_k r_D в reanalysis_r6_audit.json по
+формуле машины + закоммитить генератор + единое число c9 (1.8051, под-порог);
+(2) MINOR-1 — (м) «measured>quant» → 11/16 (old quant) + «новый quant не пересчитывается
+из стора»; (3) MINOR-2 — (б) синхронизировать с (м) (rel_dev 5.9e-4…2.3e-2, margin
+0.0001…0.3887); (4) по желанию — NIT-1…6 (комментарные подписи (к)→(а), S16-комментарии,
+~91→~90 в R6, явный набор для медианы A). После — повторный diff-чек только этих правок.
+
+## VERDICT: REVISE
 
 AT2E_R63_TZ_DIFF_REVIEW_DONE
