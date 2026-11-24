@@ -2,7 +2,7 @@
 """AT0_9 — лаг-корреляция «та же величина на ±1 слое» / «между кадрами» + поиск аттрактора.
 
 Пре-рег: docs/dynamic/TZ_AT0_9_attractor.md (правила PERSIST/LAYER_LOCAL, FRAME_PERSIST,
-WELL/NEUTRAL/EXPANDING — зафиксированы ДО прогона). Disk-only: ноль форвардов.
+MEAN_REVERTING/NEUTRAL/EXPANDING, ред. r2 — зафиксированы ДО прогона). Disk-only: ноль форвардов.
 
 Запуск (только так):
   setsid nohup ./run_one.sh at0_9 "python3 experiments/trackio_run.py at0_9_lag_attractor \
@@ -16,7 +16,8 @@ WELL/NEUTRAL/EXPANDING — зафиксированы ДО прогона). Disk
 3. каскад: все скаляры — float(), None допускается только как «не определено»;
 4. артефакт — dump_json_atomic(obj, path) (allow_nan внутри), не stdout;
 5. ключи слоёв обязаны совпадать — assert, иначе intersection + флаг;
-6. контроли (обратное время, случайные пары, бутстрап) печатаются ПЕРВЫМИ.
+6. контроли (случайные пары, синтетическое восстановление, бутстрап) печатаются ПЕРВЫМИ
+   (контроль «обратное время» снят в r2 — гауссов VAR(1) обратим во времени).
 """
 import os, sys, json, time, hashlib
 import numpy as np

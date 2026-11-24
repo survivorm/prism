@@ -1,0 +1,54 @@
+{
+ "experiment": "AT0_10",
+ "machine": "AT0_10-line",
+ "machine_subrevision": "r3",
+ "prereg": "docs/dynamic/TZ_AT0_10_phase.md",
+ "prereg_journal": "r3",
+ "strength_min": 0.01,
+ "b_null": 200,
+ "window": [
+  8,
+  20
+ ],
+ "rule": "PERIOD_LINE: T_loc_obs > null p99 И T_loc_obs >= 0.01; иначе NO_LINE",
+ "inherited_r2_verdicts": {
+  "12": "PERIOD_LINE",
+  "18": "PERIOD_LINE",
+  "6": "PERIOD_LINE"
+ },
+ "per_layer": {
+  "12": {
+   "T_loc_obs": 0.0008407462958387145,
+   "p_obs": 14,
+   "null_Tloc_p50": 0.0033649007132348476,
+   "null_Tloc_p99": 0.007540855228659588,
+   "rho1": 0.3570469420724409,
+   "verdict": "NO_LINE",
+   "curve_source": "results/_audit_checks/at0_10_line.json (r1)"
+  },
+  "18": {
+   "T_loc_obs": 0.002130835352469277,
+   "p_obs": 14,
+   "null_Tloc_p50": 0.003496385950390131,
+   "null_Tloc_p99": 0.006886953732610255,
+   "rho1": 0.33872264040759,
+   "verdict": "NO_LINE",
+   "curve_source": "results/_audit_checks/at0_10_line.json (r1)"
+  },
+  "6": {
+   "T_loc_obs": 0.0014400687608690423,
+   "p_obs": 19,
+   "null_Tloc_p50": 0.002455116154663724,
+   "null_Tloc_p99": 0.005750212218684298,
+   "rho1": 0.24766394274160794,
+   "verdict": "NO_LINE",
+   "curve_source": "results/_audit_checks/at0_10_line.json (r1)"
+  }
+ },
+ "caveats": [
+  "r2-вердикт (line-машина r1, PERIOD_LINE на L18) сохранён как был — машина r1 не валидирована (T=max по окну у спада сидит на краю окна, line_ratio=inf при базе <= 0)",
+  "T_loc <= 0 у монотонного спада — NO_LINE по построению",
+  "порог 0.01 = амплитуда демпфированной VAR-13-линии (0.7^13); ниже — не «линия»"
+ ],
+ "marker": "AT0_10_LINE_R3_DONE"
+}

@@ -1,0 +1,2238 @@
+{
+ "experiment": "AT0_10",
+ "machine": "AT0_10-phase",
+ "machine_subrevision": "r1",
+ "prereg": "docs/dynamic/TZ_AT0_10_phase.md",
+ "seed": 10,
+ "ndim": 8,
+ "period_window": [
+  8.0,
+  20.0
+ ],
+ "mod_window": [
+  0.3,
+  1.5
+ ],
+ "arg_min": 0.05,
+ "model": "Qwen/Qwen3.5-0.8B",
+ "caches": {
+  "6": {
+   "file": "/data/stage/jc_a/exp27b_jcache_L6.pt",
+   "sha256": "6d6b8ce784a2ad01a10112309aad7a74f13413d14636aad1a00652575f605dd2",
+   "bytes": 2171728461,
+   "domains": [
+    "wiki",
+    "math",
+    "code",
+    "chat"
+   ],
+   "n_keys": 4096,
+   "n_docs": 32,
+   "n_docs_used": 32,
+   "n_docs_skipped_short": 0,
+   "params_raw": true,
+   "secs": 3.4
+  },
+  "12": {
+   "file": "/data/stage/jc_a/exp27b_jcache_L12.pt",
+   "sha256": "976079ce1d3c84c7016a236683f86f5fee1ce6571ff6edd53cf4f6f9ac228a24",
+   "bytes": 2171736723,
+   "domains": [
+    "wiki",
+    "math",
+    "code",
+    "chat"
+   ],
+   "n_keys": 4096,
+   "n_docs": 32,
+   "n_docs_used": 32,
+   "n_docs_skipped_short": 0,
+   "params_raw": true,
+   "secs": 5.5
+  },
+  "18": {
+   "file": "/data/stage/jc_a/exp27b_jcache_L18.pt",
+   "sha256": "e2a03bc36b199695018171d0f0eab92ee139be83d0f0792a558cefa15f852d63",
+   "bytes": 2171736723,
+   "domains": [
+    "wiki",
+    "math",
+    "code",
+    "chat"
+   ],
+   "n_keys": 4096,
+   "n_docs": 32,
+   "n_docs_used": 32,
+   "n_docs_skipped_short": 0,
+   "params_raw": true,
+   "secs": 3.6
+  }
+ },
+ "per_layer": {
+  "6": {
+   "per_doc": {
+    "chat:0": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.940693188301809,
+      "dom_mod": 0.8913743083100099,
+      "dom_period": 37.63746446015359,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.22229088053537524,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9275746628917596,
+      "dom_mod": 0.5864573217719684,
+      "dom_period": 35.637385267801065,
+      "in_window": false
+     }
+    },
+    "chat:1": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 1.2211366312531535,
+      "dom_mod": 0.8166067137044609,
+      "dom_period": 43.90565724975274,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2976684537358456,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7862768762708148,
+      "dom_mod": 0.4925648373630783,
+      "dom_period": 17.006094579601807,
+      "in_window": true
+     }
+    },
+    "chat:2": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.8660575201860491,
+      "dom_mod": 0.8660575201860491,
+      "dom_period": 20.433547667843552,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2795813067720754,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8038730668963623,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     }
+    },
+    "chat:3": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.8876302177784561,
+      "dom_mod": 0.8107568487585171,
+      "dom_period": 15.487065388377957,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.3572466874918458,
+      "dom_mod": 0.35724668749184574,
+      "dom_period": 4.095585768758157,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.78028859595349,
+      "dom_mod": 0.6206289542297282,
+      "dom_period": 27.667772126356805,
+      "in_window": false
+     }
+    },
+    "chat:4": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 1.333810607722605,
+      "dom_mod": 0.8113223764745822,
+      "dom_period": 18.74226260984634,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.2880880428932625,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.725319232222152,
+      "dom_mod": 0.4256213154377635,
+      "dom_period": 20.392507692157693,
+      "in_window": false
+     }
+    },
+    "chat:5": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 1.027645895062203,
+      "dom_mod": 0.7362510929571675,
+      "dom_period": 23.687937961094995,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.19979824711091898,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8381293661451126,
+      "dom_mod": 0.6315500038293669,
+      "dom_period": 48.78860714267727,
+      "in_window": false
+     }
+    },
+    "chat:6": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 1.3547955148414084,
+      "dom_mod": 0.6839613341413773,
+      "dom_period": 32.005338441356976,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2161652819944253,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8032952036905263,
+      "dom_mod": 0.681304153886916,
+      "dom_period": 31.508513310717177,
+      "in_window": false
+     }
+    },
+    "chat:7": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.931622881042111,
+      "dom_mod": 0.6835986469374759,
+      "dom_period": 8.382376044464742,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.34346772028471195,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7483555830275855,
+      "dom_mod": 0.6134457265619548,
+      "dom_period": 51.06036953440851,
+      "in_window": false
+     }
+    },
+    "code:0": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.8780278872538633,
+      "dom_mod": 0.8780278872538632,
+      "dom_period": 17.635569807042813,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.2681336552856194,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7097196875753311,
+      "dom_mod": 0.6736275611715967,
+      "dom_period": 82.61938096542791,
+      "in_window": false
+     }
+    },
+    "code:1": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.9665929469258634,
+      "dom_mod": 0.7831370431552591,
+      "dom_period": 110.17574957045014,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.22437226373335872,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7798779438861917,
+      "dom_mod": 0.5560049936203614,
+      "dom_period": 28.768216030758502,
+      "in_window": false
+     }
+    },
+    "code:2": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 1.0247318588347882,
+      "dom_mod": 0.6604539240374041,
+      "dom_period": 12.927692045603344,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.33899663855059337,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8747189208840322,
+      "dom_mod": 0.6211740643737894,
+      "dom_period": 26.712108232753184,
+      "in_window": false
+     }
+    },
+    "code:3": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.8759819496632021,
+      "dom_mod": 0.7989668370832641,
+      "dom_period": 56.92779465999481,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2692360112412293,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.831629378187094,
+      "dom_mod": 0.4055167436978759,
+      "dom_period": 37.10438972751612,
+      "in_window": false
+     }
+    },
+    "code:4": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.978858927188796,
+      "dom_mod": 0.978858927188796,
+      "dom_period": 24.759490168643783,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.18459918101265838,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7650712572410374,
+      "dom_mod": 0.5015322370101886,
+      "dom_period": 22.762641972568293,
+      "in_window": false
+     }
+    },
+    "code:5": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 1.3035145909371464,
+      "dom_mod": 0.8306520163504248,
+      "dom_period": 23.948866016407862,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2433752088262819,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8181333069213287,
+      "dom_mod": 0.7017862899499921,
+      "dom_period": 41.34101329684454,
+      "in_window": false
+     }
+    },
+    "code:6": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.923953532702263,
+      "dom_mod": 0.923953532702263,
+      "dom_period": 26.526643379002863,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.26562763863650046,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8113503982254452,
+      "dom_mod": 0.4913217687737395,
+      "dom_period": 11.595410687781612,
+      "in_window": true
+     }
+    },
+    "code:7": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.8937666449378405,
+      "dom_mod": 0.8937666449378406,
+      "dom_period": 73.39342796101049,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.3384831816425474,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8350204022470501,
+      "dom_mod": 0.6777279014728049,
+      "dom_period": 84.74026694363197,
+      "in_window": false
+     }
+    },
+    "math:0": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.8721685765839605,
+      "dom_mod": 0.8165512531291598,
+      "dom_period": 15.019784911243487,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.2560578249812923,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8168025251867138,
+      "dom_mod": 0.5520417031432797,
+      "dom_period": 86.31654314249997,
+      "in_window": false
+     }
+    },
+    "math:1": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9142083891976189,
+      "dom_mod": 0.856060573146771,
+      "dom_period": 24.902373424905054,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.20519723832776518,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9360093954667333,
+      "dom_mod": 0.5308956767116357,
+      "dom_period": 54.72465828161047,
+      "in_window": false
+     }
+    },
+    "math:2": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.880564311843557,
+      "dom_mod": 0.8805643118435571,
+      "dom_period": 106.29767202093944,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2350452027984662,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8698425937885889,
+      "dom_mod": 0.5414731569483117,
+      "dom_period": 38.26804956939573,
+      "in_window": false
+     }
+    },
+    "math:3": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9440249494464835,
+      "dom_mod": 0.6981616217015152,
+      "dom_period": 21.48631676504161,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.25684923645210617,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8869591928110618,
+      "dom_mod": 0.6618776580936796,
+      "dom_period": 31.090797948200052,
+      "in_window": false
+     }
+    },
+    "math:4": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 1.1402280721673568,
+      "dom_mod": 1.140228072167357,
+      "dom_period": 53.34793581745591,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.24456095579147352,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9528277052013419,
+      "dom_mod": 0.7209914435871857,
+      "dom_period": 113.57420607141303,
+      "in_window": false
+     }
+    },
+    "math:5": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 1.6582764382013413,
+      "dom_mod": 0.7019506832790814,
+      "dom_period": 36.580238772201234,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.26578491927254544,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9114248101139237,
+      "dom_mod": 0.44160278840594175,
+      "dom_period": 18.91848119731762,
+      "in_window": true
+     }
+    },
+    "math:6": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 1.204588161515248,
+      "dom_mod": 1.204588161515248,
+      "dom_period": 69.16707988003523,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.23169161219861695,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8516763943984536,
+      "dom_mod": 0.7532598106171017,
+      "dom_period": 55.59996804849535,
+      "in_window": false
+     }
+    },
+    "math:7": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.8277901773867922,
+      "dom_mod": 0.8277901773867922,
+      "dom_period": 24.28637124393946,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.24736145409388496,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9157746883713619,
+      "dom_mod": 0.6680535290604437,
+      "dom_period": 33.97816839250064,
+      "in_window": false
+     }
+    },
+    "wiki:0": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.9307887168252599,
+      "dom_mod": 0.9307887168252599,
+      "dom_period": 21.872174979213117,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2529770503029244,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8529413065623463,
+      "dom_mod": 0.5604666947120119,
+      "dom_period": 37.74436108253302,
+      "in_window": false
+     }
+    },
+    "wiki:1": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 1.0217736486660987,
+      "dom_mod": 1.0217736486660987,
+      "dom_period": 26.25460381409439,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2580435672980542,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.6917096500001695,
+      "dom_mod": 0.6917096500001695,
+      "dom_period": 54.15892786689181,
+      "in_window": false
+     }
+    },
+    "wiki:2": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.8697044334630766,
+      "dom_mod": 0.8697044334630766,
+      "dom_period": 24.114110182833127,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.32892669698136573,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7516809139960468,
+      "dom_mod": 0.7516809139960468,
+      "dom_period": 63.24797688072436,
+      "in_window": false
+     }
+    },
+    "wiki:3": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 1.2033643520148902,
+      "dom_mod": 0.7631979225136436,
+      "dom_period": 113.44064467095727,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.27279169017159927,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7990612038800766,
+      "dom_mod": 0.5524368233629978,
+      "dom_period": 36.40117407972657,
+      "in_window": false
+     }
+    },
+    "wiki:4": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.9826878947809572,
+      "dom_mod": 0.9826878947809572,
+      "dom_period": 94.52570115151518,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2968018735684201,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8208674111636597,
+      "dom_mod": 0.625883023279249,
+      "dom_period": 44.98258918929615,
+      "in_window": false
+     }
+    },
+    "wiki:5": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 1.1736894142929015,
+      "dom_mod": 0.622119794792485,
+      "dom_period": 35.714827142568794,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.28122054728955614,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.6800524913188108,
+      "dom_mod": 0.6673681300839835,
+      "dom_period": 41.324457772671394,
+      "in_window": false
+     }
+    },
+    "wiki:6": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.9368898980328997,
+      "dom_mod": 0.7393923062938627,
+      "dom_period": 17.76806838810487,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.2869059809893263,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.839369152238371,
+      "dom_mod": 0.4907542267580749,
+      "dom_period": 25.608191078638477,
+      "in_window": false
+     }
+    },
+    "wiki:7": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.8821172078094929,
+      "dom_mod": 0.735058759339648,
+      "dom_period": 41.67668411203007,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.26308823123558545,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8130258284510805,
+      "dom_mod": 0.6014658051678881,
+      "dom_period": 49.27764694330851,
+      "in_window": false
+     }
+    }
+   },
+   "n_docs": 32,
+   "frac_period_8_20_real": 0.21875,
+   "frac_period_8_20_shuf": 0.0,
+   "frac_period_8_20_phase": 0.09375,
+   "excess": 0.21875,
+   "cv_period": 0.7374912617462728,
+   "n_docs_with_period_real": 32,
+   "median_rho_real": 0.9423590688741463,
+   "rho_floor": 0.264357934936043,
+   "median_rho_phase": 0.8174679160540212,
+   "verdict": "NO_PHASE"
+  },
+  "12": {
+   "per_doc": {
+    "chat:0": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.9412599619531404,
+      "dom_mod": 0.5745794546991665,
+      "dom_period": 6.033545901233794,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.29889665629015577,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9320585419349546,
+      "dom_mod": 0.6863301054971481,
+      "dom_period": 60.57184163289389,
+      "in_window": false
+     }
+    },
+    "chat:1": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 1.006712328360218,
+      "dom_mod": 0.8226668617830615,
+      "dom_period": 25.870617702191794,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.21593182851975432,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7518900255787837,
+      "dom_mod": 0.6541933251134413,
+      "dom_period": 22.623519969358224,
+      "in_window": false
+     }
+    },
+    "chat:2": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.9135012532163981,
+      "dom_mod": 0.6018205299821028,
+      "dom_period": 19.767789312682698,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.24013931152334106,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7656595415794868,
+      "dom_mod": 0.6598518114716977,
+      "dom_period": 36.49327155272833,
+      "in_window": false
+     }
+    },
+    "chat:3": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.9007978414249661,
+      "dom_mod": 0.7348348718026686,
+      "dom_period": 35.65695206975472,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2733479339701744,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.759258634244929,
+      "dom_mod": 0.6573386126953449,
+      "dom_period": 103.3379679090646,
+      "in_window": false
+     }
+    },
+    "chat:4": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.904199522528803,
+      "dom_mod": 0.7357941467378377,
+      "dom_period": 17.67195386753437,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.314660652512509,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7769588714826478,
+      "dom_mod": 0.6312214060007325,
+      "dom_period": 45.827354941866176,
+      "in_window": false
+     }
+    },
+    "chat:5": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.871265917221759,
+      "dom_mod": 0.7649651829187304,
+      "dom_period": 27.57025670238097,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.221052129502347,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8654785779694435,
+      "dom_mod": 0.7644780147282166,
+      "dom_period": 51.19068735749764,
+      "in_window": false
+     }
+    },
+    "chat:6": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.8769458394478673,
+      "dom_mod": 0.7002849406107462,
+      "dom_period": 17.092107845928506,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.1918182319098666,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.809721357006693,
+      "dom_mod": 0.5874744123798777,
+      "dom_period": 47.0582819378961,
+      "in_window": false
+     }
+    },
+    "chat:7": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.955581279572992,
+      "dom_mod": 0.6493038912313724,
+      "dom_period": 12.66514677731204,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.3072471706003705,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.903248590530138,
+      "dom_mod": 0.5225189693641444,
+      "dom_period": 22.693941984221663,
+      "in_window": false
+     }
+    },
+    "code:0": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.8362385991357955,
+      "dom_mod": 0.7602234914075907,
+      "dom_period": 50.90951277624502,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2481387919322879,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7476059448627045,
+      "dom_mod": 0.7476059448627044,
+      "dom_period": 92.25342554792724,
+      "in_window": false
+     }
+    },
+    "code:1": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.8821752279710493,
+      "dom_mod": 0.6356341166794279,
+      "dom_period": 22.48901667514131,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.29074497412751965,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7613964813504855,
+      "dom_mod": 0.573501861663005,
+      "dom_period": 39.39358343631206,
+      "in_window": false
+     }
+    },
+    "code:2": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.8921642101415844,
+      "dom_mod": 0.8921642101415844,
+      "dom_period": 73.00555383397683,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2725006440269871,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8631157099824717,
+      "dom_mod": 0.6855109639585002,
+      "dom_period": 123.7267114920845,
+      "in_window": false
+     }
+    },
+    "code:3": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.9033968701618128,
+      "dom_mod": 0.7198359099683618,
+      "dom_period": 22.31318099033142,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.24921781434066406,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8585056442997434,
+      "dom_mod": 0.6898078168422069,
+      "dom_period": 41.829420062590295,
+      "in_window": false
+     }
+    },
+    "code:4": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.86367170588883,
+      "dom_mod": 0.7866628670430633,
+      "dom_period": 83.66226882673062,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2856113344112155,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7618747586816523,
+      "dom_mod": 0.7246207215725833,
+      "dom_period": 61.55321433185019,
+      "in_window": false
+     }
+    },
+    "code:5": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.9250021320457766,
+      "dom_mod": 0.836829518289648,
+      "dom_period": 13.932897172687788,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.247522971437025,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8242728813016188,
+      "dom_mod": 0.8242728813016189,
+      "dom_period": 103.35053011319759,
+      "in_window": false
+     }
+    },
+    "code:6": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.8958354931000885,
+      "dom_mod": 0.6843613199289156,
+      "dom_period": 58.02748111676247,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.23291648809509136,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8276538089169695,
+      "dom_mod": 0.6349471344778375,
+      "dom_period": 34.918806310640306,
+      "in_window": false
+     }
+    },
+    "code:7": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.9019190492426334,
+      "dom_mod": 0.7110497967454993,
+      "dom_period": 25.91140794899057,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.22871324147570454,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7722999378284721,
+      "dom_mod": 0.6607370600844675,
+      "dom_period": 20.300306576788024,
+      "in_window": false
+     }
+    },
+    "math:0": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9137300178314172,
+      "dom_mod": 0.8073766743828302,
+      "dom_period": 19.74010173907709,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.2281109608634996,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8422079822159932,
+      "dom_mod": 0.7553035230380758,
+      "dom_period": 45.96226788182873,
+      "in_window": false
+     }
+    },
+    "math:1": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9703336276369742,
+      "dom_mod": 0.7876978599007087,
+      "dom_period": 48.30322792584775,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.22010654527014253,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9448246378786063,
+      "dom_mod": 0.7582673873104425,
+      "dom_period": 94.59366153465378,
+      "in_window": false
+     }
+    },
+    "math:2": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9239078694057226,
+      "dom_mod": 0.7159485776957335,
+      "dom_period": 39.43743799163832,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.26628648057971416,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9368636790700575,
+      "dom_mod": 0.5898523577406588,
+      "dom_period": 56.10250115997452,
+      "in_window": false
+     }
+    },
+    "math:3": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9459965108060482,
+      "dom_mod": 0.8302876314091773,
+      "dom_period": 34.31611973352955,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.35800405744735814,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9189591200905003,
+      "dom_mod": 0.6327199141753527,
+      "dom_period": 48.7389434199705,
+      "in_window": false
+     }
+    },
+    "math:4": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.955040475567505,
+      "dom_mod": 0.7717051319115884,
+      "dom_period": 29.378967966175306,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2728598778369082,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9528201115360143,
+      "dom_mod": 0.6692436360069163,
+      "dom_period": 90.6953349839528,
+      "in_window": false
+     }
+    },
+    "math:5": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9348907147915317,
+      "dom_mod": 0.663468945804161,
+      "dom_period": 101.20997423036673,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2572686752541917,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8526421769987368,
+      "dom_mod": 0.6551224396177465,
+      "dom_period": 85.52037716360375,
+      "in_window": false
+     }
+    },
+    "math:6": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9385017931914053,
+      "dom_mod": 0.7663467379445014,
+      "dom_period": 20.730414484282363,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2467296838908279,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8371893947393041,
+      "dom_mod": 0.8142799669114388,
+      "dom_period": 60.53703398200977,
+      "in_window": false
+     }
+    },
+    "math:7": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9610179661728563,
+      "dom_mod": 0.711712026075747,
+      "dom_period": 7.822243572006791,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2980437264697758,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9404269035927736,
+      "dom_mod": 0.7245344211571922,
+      "dom_period": 24.490575171262282,
+      "in_window": false
+     }
+    },
+    "wiki:0": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.881269448365417,
+      "dom_mod": 0.5995340913037306,
+      "dom_period": 9.010550008169995,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.3567615216908227,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9012096487935564,
+      "dom_mod": 0.7150073560945871,
+      "dom_period": 46.70177878198716,
+      "in_window": false
+     }
+    },
+    "wiki:1": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.9165477053740234,
+      "dom_mod": 0.6435152383592236,
+      "dom_period": 20.155415856896095,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.21625725047615393,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7681765323269754,
+      "dom_mod": 0.49008683463386193,
+      "dom_period": 16.16888068148555,
+      "in_window": true
+     }
+    },
+    "wiki:2": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.8935796792558596,
+      "dom_mod": 0.7339503112816923,
+      "dom_period": 43.24320826969612,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.24851628903729114,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7611540772678578,
+      "dom_mod": 0.7611540772678578,
+      "dom_period": 110.05759364955131,
+      "in_window": false
+     }
+    },
+    "wiki:3": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.8631232800707844,
+      "dom_mod": 0.6090476172449807,
+      "dom_period": 4.7753145355502005,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.3657844744284733,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.6636842064086199,
+      "dom_mod": 0.6254041589062684,
+      "dom_period": 52.17739390311969,
+      "in_window": false
+     }
+    },
+    "wiki:4": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.8878066903069315,
+      "dom_mod": 0.8878066903069315,
+      "dom_period": 113.88263405294897,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.22642391854423904,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7955004579084124,
+      "dom_mod": 0.6910407214235869,
+      "dom_period": 118.6197691457975,
+      "in_window": false
+     }
+    },
+    "wiki:5": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.9071453416788331,
+      "dom_mod": 0.6981049465154217,
+      "dom_period": 14.874817805385513,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.28172465646073697,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7644993320448342,
+      "dom_mod": 0.5144333114722364,
+      "dom_period": 37.34665430845349,
+      "in_window": false
+     }
+    },
+    "wiki:6": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.9230146729155149,
+      "dom_mod": 0.7539649496108031,
+      "dom_period": 38.177223034107925,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2740267189743296,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8286346726552353,
+      "dom_mod": 0.3090791003788357,
+      "dom_period": 21.826293925346235,
+      "in_window": false
+     }
+    },
+    "wiki:7": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.9039667380498292,
+      "dom_mod": 0.7363996721138417,
+      "dom_period": 38.91400227887473,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2174075933312964,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7872692286191619,
+      "dom_mod": 0.40642228567224536,
+      "dom_period": 19.04208798110991,
+      "in_window": true
+     }
+    }
+   },
+   "n_docs": 32,
+   "frac_period_8_20_real": 0.25,
+   "frac_period_8_20_shuf": 0.0,
+   "frac_period_8_20_phase": 0.0625,
+   "excess": 0.25,
+   "cv_period": 0.7663888377519084,
+   "n_docs_with_period_real": 32,
+   "median_rho_real": 0.9056724321038181,
+   "rho_floor": 0.2532432447974279,
+   "median_rho_phase": 0.8259633451092941,
+   "verdict": "PHASE_DOC_SPECIFIC"
+  },
+  "18": {
+   "per_doc": {
+    "chat:0": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.9376960321586676,
+      "dom_mod": 0.8661541973327463,
+      "dom_period": 102.08711798151609,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.3229647987669154,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9081762077218279,
+      "dom_mod": 0.6211910776619155,
+      "dom_period": 57.72465537752846,
+      "in_window": false
+     }
+    },
+    "chat:1": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.8871800660472844,
+      "dom_mod": 0.7930143882222087,
+      "dom_period": 36.504159105831796,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2908425100338055,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7800070666839053,
+      "dom_mod": 0.7800070666839053,
+      "dom_period": 85.45707323426997,
+      "in_window": false
+     }
+    },
+    "chat:2": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.9042193100490776,
+      "dom_mod": 0.4086752906850532,
+      "dom_period": 5.4379457668673865,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.25446569058569785,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8605693304423337,
+      "dom_mod": 0.6706504298463221,
+      "dom_period": 49.73509155201101,
+      "in_window": false
+     }
+    },
+    "chat:3": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.903664594007327,
+      "dom_mod": 0.48357762757889605,
+      "dom_period": 5.85022087841779,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2950331284989678,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8571352923870362,
+      "dom_mod": 0.4765175718775317,
+      "dom_period": 108.59874520370555,
+      "in_window": false
+     }
+    },
+    "chat:4": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.8558637506999094,
+      "dom_mod": 0.7808383490201365,
+      "dom_period": 38.69389693430392,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2789824103126652,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.6871132134885801,
+      "dom_mod": 0.4354208344304015,
+      "dom_period": 18.34143024178103,
+      "in_window": true
+     }
+    },
+    "chat:5": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.8761621936525138,
+      "dom_mod": 0.7215645698168826,
+      "dom_period": 29.72831202519699,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2746495072152517,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8357632304519095,
+      "dom_mod": 0.7039389970097902,
+      "dom_period": 37.748428448473824,
+      "in_window": false
+     }
+    },
+    "chat:6": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.8904235071644292,
+      "dom_mod": 0.699254146038031,
+      "dom_period": 18.325753566432976,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.19899123036915167,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8279557914993925,
+      "dom_mod": 0.5148108054630739,
+      "dom_period": 79.59034794521992,
+      "in_window": false
+     }
+    },
+    "chat:7": {
+     "dom": "chat",
+     "skipped": null,
+     "real": {
+      "rho": 0.9356380910036802,
+      "dom_mod": 0.7924505403086342,
+      "dom_period": 110.27018093440019,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.3067501058165934,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8932613141533409,
+      "dom_mod": 0.454669251955935,
+      "dom_period": 14.254897514743424,
+      "in_window": true
+     }
+    },
+    "code:0": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.8468045401080275,
+      "dom_mod": 0.8468045401080274,
+      "dom_period": 123.81614377955025,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2267036893181305,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7746479814119243,
+      "dom_mod": 0.7746479814119243,
+      "dom_period": 89.73956793393154,
+      "in_window": false
+     }
+    },
+    "code:1": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.9015056873933371,
+      "dom_mod": 0.45120245044932944,
+      "dom_period": 19.816303863254852,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.2845104605588369,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7762800997872029,
+      "dom_mod": 0.6725879158534757,
+      "dom_period": 47.082562911200974,
+      "in_window": false
+     }
+    },
+    "code:2": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.94110051910884,
+      "dom_mod": 0.6992533208059635,
+      "dom_period": 27.82328159010902,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.29146651441013893,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8136794513735519,
+      "dom_mod": 0.8136794513735519,
+      "dom_period": 84.23146318528572,
+      "in_window": false
+     }
+    },
+    "code:3": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.9234951713727215,
+      "dom_mod": 0.6713276639275363,
+      "dom_period": 23.781723061221882,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.24358891463539392,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8358634340322256,
+      "dom_mod": 0.5910471368873306,
+      "dom_period": 50.61288207136327,
+      "in_window": false
+     }
+    },
+    "code:4": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.8834194056120311,
+      "dom_mod": 0.5781922603999666,
+      "dom_period": 5.921969978927925,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.3128284536030744,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7919301098504689,
+      "dom_mod": 0.5383594809926767,
+      "dom_period": 42.7527660065014,
+      "in_window": false
+     }
+    },
+    "code:5": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.8972505940166454,
+      "dom_mod": 0.7000051933670198,
+      "dom_period": 11.448055183674839,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.38430122897155905,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.676258584633556,
+      "dom_mod": 0.4630907486809356,
+      "dom_period": 27.017632113299353,
+      "in_window": false
+     }
+    },
+    "code:6": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.9176704794050148,
+      "dom_mod": 0.8331217625462021,
+      "dom_period": 56.200218652341384,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.26796972057793167,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8561309671242588,
+      "dom_mod": 0.7770050966509291,
+      "dom_period": 107.25366405380903,
+      "in_window": false
+     }
+    },
+    "code:7": {
+     "dom": "code",
+     "skipped": null,
+     "real": {
+      "rho": 0.9047494858242494,
+      "dom_mod": 0.6575302610741808,
+      "dom_period": 10.877810562474197,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.26790830010432315,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8412541814858833,
+      "dom_mod": 0.658145583032044,
+      "dom_period": 62.087722938208834,
+      "in_window": false
+     }
+    },
+    "math:0": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9062472870062601,
+      "dom_mod": 0.8154868993820749,
+      "dom_period": 18.807233602390227,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.21281989615398814,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8624165392997694,
+      "dom_mod": 0.7101865417896219,
+      "dom_period": 34.07847820200769,
+      "in_window": false
+     }
+    },
+    "math:1": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9786068477757514,
+      "dom_mod": 0.6979632718316265,
+      "dom_period": 22.17829175173349,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.28925726507204763,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9291246617799385,
+      "dom_mod": 0.6249036246122207,
+      "dom_period": 28.468889863673887,
+      "in_window": false
+     }
+    },
+    "math:2": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9280589164431404,
+      "dom_mod": 0.4822568773892665,
+      "dom_period": 5.823018851763598,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.3075418062542838,
+      "dom_mod": 0.30754180625428384,
+      "dom_period": 4.198996857915806,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9153135782266512,
+      "dom_mod": 0.30709721714386556,
+      "dom_period": 11.552072593061604,
+      "in_window": true
+     }
+    },
+    "math:3": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9592528300722745,
+      "dom_mod": 0.6512933818723387,
+      "dom_period": 5.868725982818985,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.23438184453081842,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9188813962644513,
+      "dom_mod": 0.5678340612171947,
+      "dom_period": 62.39792615648684,
+      "in_window": false
+     }
+    },
+    "math:4": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9551968016901726,
+      "dom_mod": 0.7624225342743264,
+      "dom_period": 20.89970026924721,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.24408616075796735,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9420681504462208,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     }
+    },
+    "math:5": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9543970877420708,
+      "dom_mod": 0.7264963163745088,
+      "dom_period": 26.970161278846547,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.19308857879175143,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9412666131510973,
+      "dom_mod": 0.7498606790673423,
+      "dom_period": 71.97610190973428,
+      "in_window": false
+     }
+    },
+    "math:6": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9498193011492713,
+      "dom_mod": 0.6794584513699892,
+      "dom_period": 19.099591760950563,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.3628182176039809,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.874226128908665,
+      "dom_mod": 0.4675645937997737,
+      "dom_period": 80.05616688013752,
+      "in_window": false
+     }
+    },
+    "math:7": {
+     "dom": "math",
+     "skipped": null,
+     "real": {
+      "rho": 0.9528567149347591,
+      "dom_mod": 0.7505844709408959,
+      "dom_period": 7.494786584573267,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.27813048162872334,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.9207298288327396,
+      "dom_mod": 0.6253452444968522,
+      "dom_period": 24.880658825493033,
+      "in_window": false
+     }
+    },
+    "wiki:0": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.8921278949424921,
+      "dom_mod": 0.7001371409728628,
+      "dom_period": 67.84764107094456,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.28880093080424646,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7968301614505215,
+      "dom_mod": 0.6490338267995612,
+      "dom_period": 56.68195321234805,
+      "in_window": false
+     }
+    },
+    "wiki:1": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.8056769739321168,
+      "dom_mod": 0.8056769739321168,
+      "dom_period": 118.87360034734907,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.32241242713142565,
+      "dom_mod": 0.3224124271314256,
+      "dom_period": 2.620425624685299,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.6050361887953062,
+      "dom_mod": 0.6050361887953061,
+      "dom_period": 49.2609327916764,
+      "in_window": false
+     }
+    },
+    "wiki:2": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.9245219518795953,
+      "dom_mod": 0.6948030023739428,
+      "dom_period": 38.08302979804181,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2626480669058177,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7563907788173038,
+      "dom_mod": 0.6528397615092705,
+      "dom_period": 65.19262116968511,
+      "in_window": false
+     }
+    },
+    "wiki:3": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.8690285591537918,
+      "dom_mod": 0.4568958708776697,
+      "dom_period": 7.702838054585754,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2577871090305392,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.8442229618567245,
+      "dom_mod": 0.47456634889607163,
+      "dom_period": 16.68881364310075,
+      "in_window": true
+     }
+    },
+    "wiki:4": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.8979702187913258,
+      "dom_mod": 0.5673610699555076,
+      "dom_period": 14.835082513867494,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.24637927606614593,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7767825382911417,
+      "dom_mod": 0.6549908122093219,
+      "dom_period": 37.62280785012229,
+      "in_window": false
+     }
+    },
+    "wiki:5": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.8911533311851887,
+      "dom_mod": 0.5501815361818105,
+      "dom_period": 11.394552737584974,
+      "in_window": true
+     },
+     "shuf": {
+      "rho": 0.2291599820286275,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7451616395176944,
+      "dom_mod": 0.6534941485854341,
+      "dom_period": 36.89406493663217,
+      "in_window": false
+     }
+    },
+    "wiki:6": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.9400385057220838,
+      "dom_mod": 0.7360404115003955,
+      "dom_period": 36.47339753454101,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.24530695473764452,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7794010735971536,
+      "dom_mod": 0.49038313163346103,
+      "dom_period": 28.565388167741816,
+      "in_window": false
+     }
+    },
+    "wiki:7": {
+     "dom": "wiki",
+     "skipped": null,
+     "real": {
+      "rho": 0.8963358243492996,
+      "dom_mod": 0.7129293313886249,
+      "dom_period": 46.344182898866464,
+      "in_window": false
+     },
+     "shuf": {
+      "rho": 0.2575074458556227,
+      "dom_mod": null,
+      "dom_period": null,
+      "in_window": false
+     },
+     "phase": {
+      "rho": 0.7798602522157063,
+      "dom_mod": 0.49408475448062206,
+      "dom_period": 23.102308218420962,
+      "in_window": false
+     }
+    }
+   },
+   "n_docs": 32,
+   "frac_period_8_20_real": 0.25,
+   "frac_period_8_20_shuf": 0.0,
+   "frac_period_8_20_phase": 0.125,
+   "excess": 0.25,
+   "cv_period": 0.9837829971412592,
+   "n_docs_with_period_real": 32,
+   "median_rho_real": 0.9044843979366635,
+   "rho_floor": 0.2713096138965917,
+   "median_rho_phase": 0.8358133322420676,
+   "verdict": "PHASE_DOC_SPECIFIC"
+  }
+ },
+ "caveats": [
+  "127 пар на фит: период из 8-мерного VAR(1) зашумлён — вывод по доле доков и excess, не по одиночным значениям",
+  "phase-контроль — проверка метода (линейный VAR видит только вторые моменты), не нуль-гипотеза: сохранение периода — ОЖИДАНИЕ",
+  "PCA-8 — линейная редукция; нелинейные циклы не видны линейному VAR и фазовому контролю",
+  "ответ — про векторное поле h, не про скаляры (AT0_9 блок B: скалярное поле белошумное вдоль позиций)",
+  "jc_a несёт params_raw; все три слоя — один файл (кросс-файловости нет)"
+ ],
+ "marker": "AT0_10_DONE"
+}
