@@ -19,6 +19,24 @@
    "c14": "chat L12 t32=NOT_TESTABLE",
    "c15": "chat L12 t96=FOUND"
   },
+  "rho_no_flagged_k": {
+   "c0": 0.6555481051915335,
+   "c1": 3.064797848005864,
+   "c8": 0.5949152115558951,
+   "c9": 2.3103212564284696,
+   "c2": 4.429449393429422,
+   "c3": null,
+   "c10": 3.5659195766068676,
+   "c11": null,
+   "c4": 25.30839387924384,
+   "c5": 22.085997409947474,
+   "c12": 23.62069180602301,
+   "c13": 12.485663389515667,
+   "c6": 6.280654531731407,
+   "c7": 5.423215830276506,
+   "c14": 11.96058655697146,
+   "c15": 6.38160716761064
+  },
   "n_recovery_cells": 4,
   "global": "SCRATCHPAD_CANDIDATE",
   "final": "ARCHITECTURE",
@@ -1299,6 +1317,10 @@
     "ratio_tprime_to_tstar": 69.46903853666909,
     "needed_tprime": 0.04798300658175714,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 0.22054361456612154,
+    "A_transfer": 0.4406269857154474,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.014394901974527141,
     "near_threshold": false
    }
@@ -1340,6 +1362,10 @@
     "ratio_tprime_to_tstar": 70.0168669922835,
     "needed_tprime": 0.047607576238746833,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 0.08602220896035688,
+    "A_transfer": 0.30530893620928934,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.01428227287162405,
     "near_threshold": false
    }
@@ -1381,6 +1407,10 @@
     "ratio_tprime_to_tstar": 53.60117158268776,
     "needed_tprime": 0.06218769543481288,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 0.28145919934554675,
+    "A_transfer": 0.5970563679582491,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.018656308630443864,
     "near_threshold": false
    }
@@ -1422,6 +1452,10 @@
     "ratio_tprime_to_tstar": 107.68320130296232,
     "needed_tprime": 0.03095499848630183,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 0.0711039371548765,
+    "A_transfer": 0.25073481612042003,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.009286499545890548,
     "near_threshold": false
    }
@@ -1463,6 +1497,10 @@
     "ratio_tprime_to_tstar": 78.89125285945714,
     "needed_tprime": 0.04225225500311912,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 0.0050152380992403624,
+    "A_transfer": 0.9667600649531416,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.012675676500935736,
     "near_threshold": false
    }
@@ -1504,6 +1542,10 @@
     "ratio_tprime_to_tstar": 667.7082221171228,
     "needed_tprime": 0.004992200519508704,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 0.43449815740320874,
+    "A_transfer": 0.018434264392158204,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.001497660155852611,
     "near_threshold": false
    }
@@ -1545,6 +1587,10 @@
     "ratio_tprime_to_tstar": 151.78453709370348,
     "needed_tprime": 0.021960954634499534,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 0.013580568352286796,
+    "A_transfer": 0.34089230740587756,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.00658828639034986,
     "near_threshold": false
    }
@@ -1586,6 +1632,10 @@
     "ratio_tprime_to_tstar": 7748.337851758633,
     "needed_tprime": 0.00043019979214984407,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 0.3819835679879082,
+    "A_transfer": 0.0024329917377203135,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.00012905993764495322,
     "near_threshold": false
    }
@@ -1627,6 +1677,10 @@
     "ratio_tprime_to_tstar": 25.65303213664655,
     "needed_tprime": 0.1299391555578146,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 2.8017229814136893,
+    "A_transfer": 0.38687807200646496,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.03898174666734438,
     "near_threshold": false
    }
@@ -1668,6 +1722,10 @@
     "ratio_tprime_to_tstar": 21.531846765893373,
     "needed_tprime": 0.15480944897923765,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 4.290001986875398,
+    "A_transfer": 0.3959566839298171,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.04644283469377129,
     "near_threshold": false
    }
@@ -1709,6 +1767,10 @@
     "ratio_tprime_to_tstar": 28.645702568533082,
     "needed_tprime": 0.11636416755213241,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 1.3198877921065553,
+    "A_transfer": 0.761221807221187,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.03490925026563972,
     "near_threshold": false
    }
@@ -1750,6 +1812,10 @@
     "ratio_tprime_to_tstar": 41.57771802021916,
     "needed_tprime": 0.08017114675972213,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 2.169023185658656,
+    "A_transfer": 0.8524210049128228,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.024051344027916637,
     "near_threshold": false
    }
@@ -1791,6 +1857,10 @@
     "ratio_tprime_to_tstar": 87.2106410734696,
     "needed_tprime": 0.038221635482821474,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 0.4795663703688033,
+    "A_transfer": 0.6449489077041417,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.011466490644846441,
     "near_threshold": false
    }
@@ -1832,6 +1902,10 @@
     "ratio_tprime_to_tstar": 19.731051321827476,
     "needed_tprime": 0.1689384553800148,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 0.2900797836041734,
+    "A_transfer": 0.4984269320468306,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.050681536614004444,
     "near_threshold": false
    }
@@ -1873,6 +1947,10 @@
     "ratio_tprime_to_tstar": 322.6003361307291,
     "needed_tprime": 0.010332702604446601,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 0.37659709186882606,
+    "A_transfer": 0.24423471612301872,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.0030998107813339803,
     "near_threshold": false
    }
@@ -1914,6 +1992,10 @@
     "ratio_tprime_to_tstar": 41.931306409103584,
     "needed_tprime": 0.07949509850257475,
     "stop_iter_tprime": null,
+    "b0max_lam_tprime": 0.33072568662564683,
+    "A_transfer": 0.5427603866864205,
+    "gap_null": null,
+    "rel_gn_last_tprime": null,
     "gap_1d": 0.023848529550772424,
     "near_threshold": false
    }

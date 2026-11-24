@@ -55,6 +55,7 @@ L1_MAX = 0.10             # TZ §3.5: L1 <= 0.10
 L2_MIN, L2_MAX = 1.9, 2.1  # TZ §3.5: 1.9 <= L2 <= 2.1
 KAPPA_ABS = 0.5           # TZ §3.5: flag при |2κ-q|/max(q,floor) > 0.5
 S_FLOOR_NOISE = 3.0       # TZ r6.2 (б): решательный s_k > 0.5 И s_k > 3·S_floor,k·floor/max(q_k,floor)
+R_D_SYS = 6.75            # TZ r6.3 (к): a-scale порог (геом. середина полос 4.1/11.1)
 FLOOR_FACTOR = 10         # TZ §3.9: denom-гейты 10*floor
 KAPPA_WINDOW = {1, 2, 4, 8}   # M2 (р8): K1∪K2 — только эти k блокируют
 RECOVERY_ALO2 = (1e-4 / 3e-4) ** 2  # r9 N1: (a_lo_recovery/a_lo_primary)² = 1/9
@@ -124,6 +125,26 @@ def _cf_block_emp(c):
     fq = c["floor"]["used"]
     for k in KAPPA_WINDOW:
         if s[k] > KAPPA_ABS and s[k] > S_FLOOR_NOISE * sf[k] * fq / max(per["q"][str(k)], fq):
+            return True
+    return False
+
+
+def _cf_block_r63(c):
+    """CF2 r6.3 (TZ r6.3 (к)): a-scale дискриминатор — блок ⟺ ∃k ∈ окно:
+    s_hi,k > 0.5 И r_D,k = D_hi/k/max(D_lo,k, floor) >= 6.75. D_k(a) = |2κ_k(a)−q_k(a)|
+    из per_amp обеих амплитуд (0 доп. форвардов). S_floor не используется (структурно
+    не шумовая шкала s_k — въедливый аудит r6 §4). None — per_amp неполно (r3)."""
+    per_amp = c["verify"].get("per_amp") or {}
+    lo, hi = per_amp.get("a_lo") or {}, per_amp.get("a_hi") or {}
+    if "kappa" not in hi or "q" not in hi or "kappa" not in lo or "q" not in lo:
+        return None
+    fq = c["floor"]["used"]
+    for k in KAPPA_WINDOW:
+        D_lo = abs(2.0 * lo["kappa"][str(k)] - lo["q"][str(k)])
+        D_hi = abs(2.0 * hi["kappa"][str(k)] - hi["q"][str(k)])
+        s_hi = D_hi / max(hi["q"][str(k)], fq)
+        r_d = D_hi / max(D_lo, fq)
+        if s_hi > KAPPA_ABS and r_d >= R_D_SYS:
             return True
     return False
 
@@ -448,13 +469,20 @@ def run_summary(d):
     cf1 = _cf_summary(cells_p, _cf_block_r3,
                       "CF1 (r3-правило + M2-окно; без S_floor-шумового разрешения): "
                       "блок ⟺ ∃k ∈ {1,2,4,8}: s_k > 0.5")
-    cf2 = _cf_summary(cells_p, _cf_block_emp,
-                      "CF2 (без аналитической ветки; r4/r6.2-правило на данных стора): "
-                      "блок ⟺ ∃k ∈ окно: s_k > 0.5 И s_k > 3·S_floor,k·floor/max(q_k,floor)")
-    # r3-артефакт: S_floor нет → CF2 не применим (rec_min-клетки не имеют s_floor —
-    # учитываем клетки с пробой)
-    cf2_applicable = any(_s_floor_of(c) is not None for c in cells_p
-                         if _s_k_of(c) is not None)
+    # r6.3 (к): CF2 — правило МАШИНЫ артефакта: r6.3-стор (verify.r_d_per_k) →
+    # a-scale r_D; r6 и старше → замороженное r6.2-правило (не задним числом)
+    is_r63 = any((c["verify"].get("r_d_per_k") is not None) for c in cells_p)
+    if is_r63:
+        cf2 = _cf_summary(cells_p, _cf_block_r63,
+                          "CF2 (r6.3-правило, a-scale дискриминатор): блок ⟺ ∃k ∈ окно: "
+                          "s_hi > 0.5 И r_D = D_hi/max(D_lo,floor) >= 6.75")
+        cf2_applicable = any(_cf_block_r63(c) is not None for c in cells_p)
+    else:
+        cf2 = _cf_summary(cells_p, _cf_block_emp,
+                          "CF2 (без аналитической ветки; r4/r6.2-правило на данных стора): "
+                          "блок ⟺ ∃k ∈ окно: s_k > 0.5 И s_k > 3·S_floor,k·floor/max(q_k,floor)")
+        cf2_applicable = any(_s_floor_of(c) is not None for c in cells_p
+                             if _s_k_of(c) is not None)
     if not cf2_applicable:
         cf2 = {"rule": cf2["rule"], "applicable": False,
                "note": "S_floor отсутствует в артефакте (r3)"}
@@ -489,6 +517,20 @@ def run_summary(d):
     tpm_na = bool(max_needed is not None and max_needed <= 1.0)
     return {"per_cell": {f"c{c['cell_id']}": f"{c['doc']} L{c['L']} t{c['t']}={c['verdict']}"
                          for c in cells_p},  # r10 R2: primary-only (r4: ключи-дублики)
+            # r6.3 (д): устойчивость сигнатуры (аудит §7c): ρ без κ-флагнутых k —
+            # окно защищает λ_K1/λ_K2, но НЕ ρ (k=7-хотспот: s₇>0.5 у 7/16, вне окна,
+            # но входит в ρ)
+            "rho_no_flagged_k": {
+                f"c{c['cell_id']}": (
+                    (sum(c["verify"]["per_amp"]["a_hi"]["q"][str(k)]
+                         for k in range(1, 9)
+                         if not c["verify"].get("kappa_flags", {}).get(str(k), False))
+                     / max(1, 8 - sum(1 for k in range(1, 9)
+                                     if c["verify"].get("kappa_flags", {}).get(str(k), False)))
+                     / c["verify"]["per_amp"]["a_hi"]["q"]["0"])
+                    if c["verify"].get("kappa_flags") and c["verify"].get("denom_gate_vstar")
+                    else None)
+                for c in cells_p},
             "n_recovery_cells": n_recovery,
             "global": d["verdicts"]["global"], "final": d["verdicts"]["final"],
             # r9 N3: recovery-исход — отдельный exploratory-счёт (r4)
@@ -541,7 +583,16 @@ def run_summary(d):
             },
             # ---- TZ r6.2 (б): правило κ-гейта (машинная видимость) ----
             "kappa_rule": (
-                ("r6.2: эмпирика первична: решательный s_k > 0.5 И "
+                ("r6.3: a-scale дискриминатор: решательный = s_hi,k > 0.5 И "
+                 "r_D,k = D_hi,max(D_lo,k,floor) >= 6.75 (D_k(a) = |2κ_k(a)−q_k(a)|, "
+                 "обе амплитуды, 0 форвардов; полосы: шум ≤4.1, a²≈11.1, a³≈37); "
+                 "S_floor — report-only (структурно не шумовая шкала s_k — въедливый "
+                 "аудит r6 §4); внутриоконный решательный (k ∈ {1,2,4,8}) → blocked; "
+                 "шумовой — report-only; below_floor — r3-правило (заморожен); "
+                 "аналитика — диагностик (d_over_bound_per_k: D_hi/floor vs A'_k — "
+                 "правильные единицы; s_over_a_prime — legacy)"
+                 if any(c["verify"].get("r_d_per_k") is not None for c in cells_p)
+                 else ("r6.2: эмпирика первична: решательный s_k > 0.5 И "
                  "s_k > 3·S_floor,k·floor/max(q_k,floor) (S_floor = ± асимметрия "
                  "на a_hi, 0 форвардов); внутриоконный решательный (k ∈ {1,2,4,8}) → "
                  "blocked; шумовой — report-only; degenerate (асимметрия бит-0) → "
@@ -561,7 +612,7 @@ def run_summary(d):
                              "блокирует только k ∈ {1,2,4,8} (M2); шумовой — report-only; "
                              "S_floor,k == 0 → 2*q_quant_k/floor (R1-гард)"
                              if any("s_floor" in c["verify"] for c in cells_p)
-                             else "r3: флаг s_k > 0.5 (все k) → NOT_TESTABLE")))),
+                             else "r3: флаг s_k > 0.5 (все k) → NOT_TESTABLE"))))),
             "n_sfloor_degenerate_cells": sum(
                 1 for c in cells_p
                 if (c["verify"].get("s_floor") or {}).get("degenerate_k")),
@@ -798,8 +849,18 @@ def ascent_table(d):
                 # с запасом (c15: 0.513 = уже pass, c0: 0.064 = pass с запасом)
                 "needed_tprime": (gap / GAP_MARGIN if gap else None),
                 # r8: выведено бесплатно (N3-часть): conv=True ⇒ записей
-                # i−1 ⇒ stop_iter = n_traj+1 (0→1, 7→8); не-conv → None
-                "stop_iter_tprime": (n + 1 if tp_conv else None),
+                # i−1 ⇒ stop_iter = n_traj+1 (0→1, 7→8); не-conv → None.
+                # r6.3 (д): в r6.3-сторе — точный early_stop_iter (аудит §6.7:
+                # len(traj) = early_stop_iter−1: c3 2→3, c11 11→12, c4 4→5)
+                "stop_iter_tprime": (atp["early_stop_iter"] if atp.get("early_stop_iter") is not None
+                                    else (n + 1 if tp_conv else None)),
+                # r6.3 (д): A-разложение (аудит §2): A = λ(v*;t′)/λ(B0max;t′) —
+                # перенос v* относительно НЕОПТИМИЗИРОВАННОГО B0-максимума; gap = A/gain
+                "b0max_lam_tprime": s1d.get("b0max_lam_tprime", lam_v0_tp),
+                "A_transfer": (s1d.get("A_transfer") if s1d.get("A_transfer") is not None
+                               else (gap * lam_vs_tp / lam_v0_tp if gap else None)),
+                "gap_null": s1d.get("gap_null"),  # p10/p50 — report-диагностик (не гейт)
+                "rel_gn_last_tprime": atp.get("rel_gn_last"),
                 "gap_1d": gap,
                 "near_threshold": s1d.get("near_threshold_flag"),
             }
