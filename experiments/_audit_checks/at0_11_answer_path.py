@@ -27,7 +27,7 @@ import torch
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 from tools.artifact_io import dump_json_atomic  # noqa: E402
-from prism.nulls_and_stats import spearman, permutation_test  # noqa: E402
+from prism.nulls_and_stats import spearman  # noqa: E402
 
 JC = {6: "/data/stage/jc_a/exp27b_jcache_L6.pt",
       12: "/data/stage/jc_a/exp27b_jcache_L12.pt",
@@ -259,7 +259,7 @@ def main():
     C_pooled = float(np.mean(B_C))
     C_null_arr = np.asarray(B_C_null, dtype=np.float64)
     rho_null_arr = np.asarray(B_rho_null, dtype=np.float64)
-    p_rho = float(permutation_test(rho_pooled, rho_null_arr, "greater"))
+    p_rho = float(np.mean(np.abs(rho_null_arr) >= abs(rho_pooled)))  # TZ §3: доля |ρ_null| >= |ρ_obs| (двусторонний)
     vB = ("APPROACH_END" if (C_pooled > float(np.percentile(C_null_arr, 99))
                              and rho_pooled > 0 and p_rho < 0.05)
           else "RECEDING_END" if (C_pooled < float(np.percentile(C_null_arr, 1))
