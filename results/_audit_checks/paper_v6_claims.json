@@ -1,0 +1,23 @@
+{
+ "version": "v6.0",
+ "lines": 840,
+ "markers": {
+  "v5": {
+   "И": 34,
+   "О": 5,
+   "Г": 1
+  },
+  "v6": {
+   "И": 18,
+   "О": 10,
+   "Г": 1
+  }
+ },
+ "numbers": {
+  "v5": 669,
+  "kept_in_v6": 156,
+  "moved_to_refexp_text": 399,
+  "artifact_only": 114
+ },
+ "artifact_only_note": "114 чисел: 100% найдены в results/*.json; source of truth — артефакт, текст ref-exp не обязан дублировать"
+}

@@ -1,0 +1,46 @@
+{
+ "meta": {
+  "script_sha256": "5e7780ed173ba299bfea29849f68c0d6107b2e9fba43af725730fd64a24c1b4c",
+  "caches": [
+   "/data/stage/jc_a/exp27b_jcache_L18.pt",
+   "/data/stage/jc_b/exp27b_jcache_L19.pt"
+  ],
+  "model_embeddings": "/home/survivor/.cache/huggingface/hub/models--Qwen--Qwen3.5-0.8B",
+  "n_positions": 256,
+  "n_docs": 2,
+  "K": 128,
+  "D": 1024,
+  "layers": [
+   18,
+   19
+  ],
+  "pair_note": "кросс-слойная пара L18↔L19 одной модели: тест взвешивания, не величины моста",
+  "seed": 0,
+  "n_boot": 2000,
+  "row_cos_std_median": 0.016669110395014286,
+  "weight_std_median": 0.053957799449563026,
+  "started_at": "2026-11-24T16:00:06+00:00",
+  "git_head": "cb225b9"
+ },
+ "arms": {
+  "real": 0.9225769476033747,
+  "probs_shuffled": 0.9358211122453213,
+  "uniform": 0.9356521740555763
+ },
+ "contrasts": {
+  "probs_shuffled": {
+   "delta": 0.013244164641946554,
+   "se": 0.002573184845164133,
+   "t_over_se": 5.146993099557821
+  },
+  "uniform": {
+   "delta": 0.013075226452201605,
+   "se": 0.002326052349292777,
+   "t_over_se": 5.621209022306421
+  }
+ },
+ "weighted_path_alive": true,
+ "rule": "путь жив, если |Δ| >= 3·SE хотя бы в одном контрасте (бутстрап по докам)",
+ "finished_at": "2026-11-24T16:08:06+00:00",
+ "status": "ok"
+}
