@@ -992,6 +992,28 @@ def _finite_gate_2b(store2b, r2store, docs, doses, fallback):
                                              f"L{L} {obs} содержит NaN/Inf")
     logline("M5 finite-gate: PASS (все ряды конечны, 12 контрастов)")
 
+
+def _finite_derived(an, path=""):
+    """r5-§6: конечность производных (ratio/CI/percentile/пустые) — в конце
+    analyze с локализованной ошибкой, а не ValueError на дампе
+    (allow_nan=False). М5 покрывает 12 контрастов (ряды), это — остальное."""
+    for k, v in an.items():
+        p = f"{path}.{k}" if path else str(k)
+        if isinstance(v, dict):
+            _finite_derived(v, p)
+        elif isinstance(v, (list, tuple)):
+            for i, x in enumerate(v):
+                if isinstance(x, dict):
+                    _finite_derived(x, f"{p}[{i}]")
+                elif isinstance(x, (int, float)) and not isinstance(x, bool):
+                    if not np.isfinite(x):
+                        raise SystemExit(
+                            f"derived-finiteness: {p}[{i}] = {x!r} — не конечен")
+        elif isinstance(v, (int, float)) and not isinstance(v, bool):
+            if not np.isfinite(v):
+                raise SystemExit(f"derived-finiteness: {p} = {v!r} — не конечен")
+
+
 # ----------------------------- анализ (TZ §8, §11 + машина 2b) -----------------------------
 
 
@@ -1276,6 +1298,7 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
                                   store2b.get("shuffle_table", {})),
     )
     an["verdict"] = compute_verdict_2b(an)
+    _finite_derived(an)
     return an
 
 # ----------------------------- S_cross_store (TZ §10.2) -----------------------------
@@ -1578,6 +1601,7 @@ def run_main(mode="full"):
     # main; n_fwd main = 140 без гейта)
     if mode == "smoke":
         xok, xreport = cross_store_gate(m, docs_all[0], r2store, torch)
+        x_ran = True  # r5-§6: n_fwd_gate — факт гейтовых фд этого прогона
         fallback = not xok
         if fallback:
             logline("S_cross_store: FAIL — fallback (TZ §10.2, F3-r6): перегон "
@@ -1620,6 +1644,17 @@ def run_main(mode="full"):
     if mode == "smoke":
         pool_ok, pool_report = pool_identity_gate(m, docs_all, r2store, torch,
                                                   mode="smoke")
+        # r5-§7: per-doc bit-identity отчёт смока — G6-артефакт (r1f: отчёт
+        # был только в decision-записи, она не персистировалась — ответы r5)
+        _dump_json_atomic(
+            dict(generated_by="AT8_2b.py --smoke", run_revision=RUN_REVISION,
+                 machine=MACHINE_REVISION, machine_subrevision=MACHINE_SUBREVISION,
+                 script_sha256=sha256_file(os.path.abspath(__file__)),
+                 mode="smoke", n_fwd=14, r2_store_sha256=R2_STORE_SHA,
+                 ok=pool_ok, report=pool_report,
+                 note="S_pool_identity (smoke): per-doc text-hash + "
+                      "ctrl bit-identity vs R2-store (14 ctrl-фд)"),
+            os.path.join(OUT_DIR, "AT8_2b_pool_identity_smoke.json"))
         if not pool_ok:
             logline("S_pool_identity: FAIL — входы не подтверждены (r1f "
                     "r4 §2); SMOKE_FAIL")
@@ -1824,15 +1859,17 @@ def run_main(mode="full"):
                               note="проверено fail-loud до смока (TZ §8)"),
             espec1_near_n16=ESPEC1_NEAR_N16,
             n_fwd=n_fwd, mode="smoke",
-            # r1e S5/S7: env-fingerprint (main ассертит до наследования
-            # S_cross_store) + явные поля маржи и семантики n_fwd
+            # r1e S5/S7 + r5-§6: env-fingerprint (main ассертит до
+            # наследования S_cross_store) + явные поля маржи и семантики n_fwd
+            # (n_fwd_gate — гейтовые фд смока: S_pool_identity 14 ctrl +
+            # S_cross_store 2; дизайн-фд не входят; TZ §10.2)
             env_fp=env_fp(attn_impl),
-            n_fwd_gate=0,
+            n_fwd_gate=(14 if pool_ok is not None else 0) + (2 if x_ran else 0),
             # r1f (r4 §2): S_pool_identity — 14 ctrl-фд, bit-identity vs
             # R2-store ctrl (закрытие «на тех же ли входах», 14/14)
             pool_identity=dict(ok=pool_ok, n_fwd=14, report=pool_report),
         )
-        json.dump(decision, open(DECISION, "w"), indent=1, default=float)
+        _dump_json_atomic(decision, DECISION)
         logline(f"  decision written: {DECISION} (fallback={fallback}, "
                 f"decision={margin_decision}, margin_smoke={med2:.3f}, "
                 f"pool_identity={'PASS' if pool_ok else 'FAIL'} (14 ctrl-фд))")

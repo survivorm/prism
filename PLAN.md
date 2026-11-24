@@ -1034,18 +1034,21 @@
   - R1f-smoke: S_pool_identity 14/14 PASS (лог, 153.7с); per-doc max_rel
     НЕ персистирован (r1f-решение утёрто — decision.json на диске = r1-контент,
     mtime 11-23 16:22:54; механизм не установлен) → новый D + фикс-персист.
-- **DOING:** §5 расчёт p95(e_null) vs δ_REP (disk-only).
-- **NEXT:**
-  - results.md: headline + второй момент (0.4721×/0.3669×, post-hoc метка).
-  - AT8_3_TZ: v1.3 — confirmatory-паттерны (1-й REP > N_perm, 2-й двухмоментный;
-    вариативностная часть post-hoc = exploratory в AT8_3).
-  - код: finite-чек производных в конце analyze_2b; n_fwd_gate = факт
-    (14 ctrl + 2 cross_store, не 0); decision через _dump_json_atomic;
-    per-doc bit-identity-отчёт смока → G6-артефакт AT8_2b_pool_identity_smoke.json.
-  - TZ: строка семантики n_fwd_gate.
-  - AGENTS.md: чек-лист п.11 — комментарий с причиной без замера.
-  - Ответка docs/AT8_2b_results_review_r5_answers.md (по пунктам, §7 — числа).
-  - gate_all + CJK/смешанный-скрипт scan + коммит (явные пути).
+- **DONE (правки r5):** §5: p95(14 per-doc near e_null, cos_raw, n16, L23)
+  = 0.132818 = 2.62×δ_REP (28-значная 0.153337 = 3.02×; sanity p95 N_perm =
+  0.050784 = claim точно) — утверждение ревьюера подтверждено числом.
+  Код: _finite_derived (конец analyze, рекурсивно, path-ошибка; проверено на
+  синтетике + реальном сторе — claim r1f воспроизводится в полный точный);
+  n_fwd_gate = факт (14+2, x_ran-флаг); decision через _dump_json_atomic;
+  per-doc bit-identity-отчёт смока → AT8_2b_pool_identity_smoke.json (G6).
+  Docs: results.md headline (двухмоментная, post-hoc метка); AT8_3_TZ v1.3
+  §12.1 (2 confirmatory-паттерна); TZ n_fwd_gate-семантика; AGENTS п.11
+  (комментарий-причина только с замером); ответка r5_answers (по пунктам +
+  D-r5: r1f decision-write не персистирован — механизм не установлен,
+  фикс атомарностью + артефактом; перепуска нет).
+  G6 gate_all rc=1 — ЧУЖОЙ файл параллельной сессии
+  results/AT2e/at2e_smoke_r1.json (JSONDecodeError); в мой коммит не входит.
+- **NEXT:** коммит (явные пути) + отчёт пользователю.
 - **Границы:** store frozen (не перепускать), claim r1f c5e98ce2 не трогать,
   правило решения не менять (n_fwd_gate — информационное поле, не вход
   решения → без субревизии машины), paper.md не трогаем.

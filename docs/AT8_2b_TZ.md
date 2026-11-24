@@ -763,8 +763,13 @@ primary.
   reanalysis-манифест)**, **pool-блок (r1f: pool_id_match_2b — id-хэши
   vs 2b-store; pool_identity_smoke — результат S_pool_identity из
   decision, §10.9)**. Decision (`AT8_2b_decision.json`): **env_fp +
-  n_fwd_gate (r1e S5/S7) + pool_identity (r1f: ok + report 14 доков +
-  n_fwd=14)** — поля маржи и входов машинно, не прозой.
+  n_fwd_gate + pool_identity (ok + report 14 доков + n_fwd=14)** — поля
+  маржи и входов машинно, не прозой. **`n_fwd_gate` (r5, 24.11) —
+  информационное поле (не вход решения): число гейтовых форвардов СМОКА
+  этого прогона — S_pool_identity (14 ctrl) + S_cross_store (2);
+  дизайн-форварды (22) не входят. Значения 0 в r1e/r1f-артефактах —
+  legacy: поле введено r1e без счётчика (р1f-смок фактически сделал
+  14+2 гейтовых фд, но записал 0); с р1f-машины счёт — факт.**
 - `results/AT8/AT8_2b_pool_identity.json` (r1f, r4 §2; `--pool-check`,
   0 форвардов, G6-атомарный): пул-идентичность — text-hash vs R2-store
   (14/14, stop-гейт) + id-hash vs 2b-store (14/14, провенанс) + per-док
