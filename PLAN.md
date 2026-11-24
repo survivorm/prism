@@ -1020,3 +1020,32 @@
   промт — только последний. Удалено 47 (14 snapshotted в 35c7d5e-подобный
   коммит: 12 untracked + 2 dirty). Держим: AT8_2b_results_review_r4_answers
   (свежий), AT2e_r62_tz_delta_review + _prompt (последние в серии).
+
+## AT8_2b: ревью r5 (docs/AT8_2b_review.md, 24.11, VERDICT: PASS) — правки
+- **DONE:** прочитано ревью r5 (PASS; 2 ошибки ревьюера сняты им же;
+  содержательное — двухмоментная гомогенизация). Факт-проверка:
+  - `sd_ratio_phr_times_anchor` = SD_docs(near_E_phr)/SD_docs(near_e_null)
+    (L23, n2, norm_delta) — производные §4 верны (это именно отношение SD).
+  - CI: claim.bootstrap.E_phr_near_n2 = [0.26586, 0.398612], B=2000 —
+    совпадает с r3-ответкой; [0.271, 0.386] из r3-ревью — неверное чтение
+    (не расхождение).
+  - δ_REP = dmin_REP = p95 28 per-doc N_perm (cos_raw, L23) = 0.050784 —
+    сравнение §5 = p95 per-doc near e_null (cos_raw, L23) vs 0.050784.
+  - R1f-smoke: S_pool_identity 14/14 PASS (лог, 153.7с); per-doc max_rel
+    НЕ персистирован (r1f-решение утёрто — decision.json на диске = r1-контент,
+    mtime 11-23 16:22:54; механизм не установлен) → новый D + фикс-персист.
+- **DOING:** §5 расчёт p95(e_null) vs δ_REP (disk-only).
+- **NEXT:**
+  - results.md: headline + второй момент (0.4721×/0.3669×, post-hoc метка).
+  - AT8_3_TZ: v1.3 — confirmatory-паттерны (1-й REP > N_perm, 2-й двухмоментный;
+    вариативностная часть post-hoc = exploratory в AT8_3).
+  - код: finite-чек производных в конце analyze_2b; n_fwd_gate = факт
+    (14 ctrl + 2 cross_store, не 0); decision через _dump_json_atomic;
+    per-doc bit-identity-отчёт смока → G6-артефакт AT8_2b_pool_identity_smoke.json.
+  - TZ: строка семантики n_fwd_gate.
+  - AGENTS.md: чек-лист п.11 — комментарий с причиной без замера.
+  - Ответка docs/AT8_2b_results_review_r5_answers.md (по пунктам, §7 — числа).
+  - gate_all + CJK/смешанный-скрипт scan + коммит (явные пути).
+- **Границы:** store frozen (не перепускать), claim r1f c5e98ce2 не трогать,
+  правило решения не менять (n_fwd_gate — информационное поле, не вход
+  решения → без субревизии машины), paper.md не трогаем.
