@@ -144,10 +144,10 @@ def main():
             H = h_series(cks[L], dom, si)         # [S, D]
             z_probe = H @ W                       # [S, V]
             lse_p = np.logaddexp.reduce(z_probe, axis=1)
-            m_p = np.exp(z_probe[:, y_np] - lse_p)
+            m_p = np.exp(z_probe[np.arange(S), y_np] - lse_p)
             z_raw = H @ ET_np                      # [S, V]
             lse_r = np.logaddexp.reduce(z_raw, axis=1)
-            m_r = np.exp(z_raw[:, y_np] - lse_r)
+            m_r = np.exp(z_raw[np.arange(S), y_np] - lse_r)
             CEp[L].extend(-np.log(np.clip(m_p, 1e-30, None)))
             CEr[L].extend(-np.log(np.clip(m_r, 1e-30, None)))
         print(f"# L{L}: done ({time.time() - t0:.0f}s)", flush=True)
@@ -168,7 +168,7 @@ def main():
                 H = h_series(cks[L], dom, si)
                 zc = H @ Wc
                 lsec = np.logaddexp.reduce(zc, axis=1)
-                mc = np.exp(zc[:, y_np] - lsec)
+                mc = np.exp(zc[np.arange(S), y_np] - lsec)
                 ces.append(float(-np.log(np.clip(mc, 1e-30, None)).mean()))
             crossdoc_ce[L] = ces
             # R2 out-of-doc: на знаменателе тест-доков (X_23 тест-доков, их среднее)
@@ -223,7 +223,7 @@ def main():
     print(f"A: {vA} | B: {vB}", flush=True)
 
     payload = {
-        "experiment": "AT0_11b", "machine": "AT0_11b", "machine_subrevision": "r1",
+        "experiment": "AT0_11b", "machine": "AT0_11b", "machine_subrevision": "r2",
         "prereg": "docs/dynamic/TZ_AT0_11b_tuned_lens.md",
         "status": "ok", "n_docs": nd, "layers": LAYERS,
         "seeds": {"pipeline_control": 3},

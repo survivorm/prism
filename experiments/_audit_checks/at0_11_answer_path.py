@@ -129,6 +129,7 @@ def main():
     ranks_p127 = {L: [] for L in LAYERS}
     ce_all = []
     ssq_row127 = []                                  # (P(127)_d)^2.mean() по докам — для std null A
+    m23_by_doc = []                                  # m_23(p) — вероятность истинного токена (пре-рег B/D)
     rngA = np.random.default_rng(11)
 
     for doc_idx, (dom, si, ids) in enumerate(docs):
@@ -136,6 +137,7 @@ def main():
         y_t = torch.from_numpy(y_np)
         p_vec = np.arange(S, dtype=np.float64)
         dkey = f"{dom}:{si}"
+        m_23 = None
         for L in LAYERS:
             H = h_series(cks[L], dom, si)         # [128, 1024]
             Z = (torch.from_numpy(H) @ E.T).numpy()  # [128, V] f32
@@ -151,6 +153,7 @@ def main():
             if L == 23:
                 ce = -np.log(np.clip(m, 1e-30, None))
                 ce_all.append(ce)
+                m_23 = m
                 P127 = np.exp(Z[127, :] - lse[127])
                 ssq_row127.append(float((P127 ** 2).sum()) / V)
             A_m[L].append(float(m[-1]))
@@ -171,21 +174,24 @@ def main():
         d23 = np.linalg.norm(H23 - H23.mean(axis=0, keepdims=True), axis=1)
         # --- перестановки: одна последовательность pi на док (B/C/D) ---
         rng_d = np.random.default_rng(1100 + doc_idx)
-        m23 = mass_pool[23][dkey]
+        mass23 = mass_pool[23][dkey]
         shuf_b = np.empty((B, S), dtype=np.float32)
         for b in range(B):
             pi = rng_d.permutation(S)
-            shuf_b[b] = m23[pi]
-            m_lab = m[pi]                          # P(p)[y(pi(p))] — та же Z, метки переставлены
-            rho_p = spearman(m_lab, p_vec)
-            B_rho_null.append(0.0 if rho_p is None else rho_p)
-            B_C_null.append(float(m_lab[120:128].mean() - m_lab[0:8].mean()))
-            D_null.append(abs(spearman(m23, d23[pi]) or 0.0))
+            shuf_b[b] = mass23[pi]
+            if m_23 is not None:
+                m_lab = m_23[pi]                  # P(p)[y(pi(p))] — та же Z, метки переставлены (пре-рег)
+                rho_p = spearman(m_lab, p_vec)
+                B_rho_null.append(0.0 if rho_p is None else rho_p)
+                B_C_null.append(float(m_lab[120:128].mean() - m_lab[0:8].mean()))
+                D_null.append(abs(spearman(m_23, d23[pi]) or 0.0))
         mass23_shuf.append(shuf_b)
-        # наблюдаемые B/D
-        B_rho.append(0.0 if spearman(m23, p_vec) is None else float(spearman(m23, p_vec)))
-        B_C.append(float(m23[120:128].mean() - m23[0:8].mean()))
-        D_rho.append(0.0 if spearman(m23, d23) is None else float(spearman(m23, d23)))
+        # наблюдаемые B/D — по m_23 (пре-рег), НЕ по mass128 (р1-дефект исправлен в r2)
+        if m_23 is not None:
+            B_rho.append(0.0 if spearman(m_23, p_vec) is None else float(spearman(m_23, p_vec)))
+            B_C.append(float(m_23[120:128].mean() - m_23[0:8].mean()))
+            D_rho.append(0.0 if spearman(m_23, d23) is None else float(spearman(m_23, d23)))
+        m23_by_doc.append(None if m_23 is None else [float(x) for x in m_23])
         print(f"# doc {doc_idx} {dkey} done ({time.time() - t0:.0f}s)", flush=True)
 
     # ---------- C: пул-ACF mass128 (obs и null) ----------
@@ -303,7 +309,7 @@ def main():
     print(f"A: {vA} | E: median CE={E_out['median']:.3f}", flush=True)
 
     payload = {
-        "experiment": "AT0_11", "machine": "AT0_11", "machine_subrevision": "r1",
+        "experiment": "AT0_11", "machine": "AT0_11", "machine_subrevision": "r2",
         "prereg": "docs/dynamic/TZ_AT0_11_answer_path.md",
         "status": "ok", "n_docs": nd, "layers": LAYERS, "B": B,
         "seeds": {"nullA": 11, "permutations": "1100+doc_idx", "pipeline_control": 3},
@@ -315,6 +321,7 @@ def main():
                     "C_null_p1": float(np.percentile(C_null_arr, 1)),
                     "per_doc_rho": [float(x) for x in B_rho], "per_doc_C": [float(x) for x in B_C],
                     "per_domain": per_domain, "verdict": vB,
+                    "observable": "m_23(p) — вероятность истинного токена (пре-рег; r1 ошибочно mass128)",
                     "rule": "APPROACH_END: C > p99(C_null) И rho > 0 И permut p < 0.05"},
         "block_C": {"acf_L23_obs": {str(k): float(v) for k, v in C_acf_obs[23].items()},
                     "acf_obs_per_layer": {str(L): {str(k): float(v) for k, v in c.items()}
@@ -324,13 +331,17 @@ def main():
         "block_D": {"rho_pooled": rho_D_pooled, "per_doc": [float(x) for x in D_rho],
                     "null_p99_abs": float(np.percentile(D_null_arr, 99)),
                     "sign_match": sign_ok, "verdict": vD,
+                    "observable": "m_23(p) vs d_23(p) (пре-рег; r1 ошибочно mass128)",
                     "rule": "DISTANCE_CORRELATED: |rho| > p99(|null|) И sign в >= 24/32 доках",
                     "confound": "D не разделяет «отклонение -> уверенность» и общий причинник"},
         "block_E": E_out,
         "block_F": F_out,
+        "m23_by_doc": m23_by_doc,
         "verdicts": verdicts,
         "duration_s": float(time.time() - t0),
         "caveats": [
+            "r1-исполнение (маш. r1): наблюдаемые B/D ошибочно по mass128 (нули — по m_23) — "
+            "вердикты B/D r1 недействительны; r2 — по пре-рег m_23 (правила не менялись)",
             "prefill (чтение), не generation: «траектория решения» в generation — отдельно",
             "истинный токен = continuation текста (не QA), кроме math-домена",
             "P128-инвариантность по слоям — по дизайну (readout L23); mass128_l — новый наблюдаемый"],
