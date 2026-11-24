@@ -3,7 +3,7 @@
  "tz": "docs/AT8_2b_TZ.md",
  "run_revision": "r1",
  "machine": "r1",
- "machine_subrevision": "r1g",
+ "machine_subrevision": "r1h",
  "mode": "reanalysis",
  "verdict": {
   "value": "NO_2B_SPECIFIC_EFFECT",
@@ -24,10 +24,10 @@
     "union": null
    },
    "dose": "DOSE_FLAT",
-   "CALIBRATION_WARN": "\u03c3_L/\u03c3_S > 1.5: E_phr=0.37 (norm_delta@n2), REP=2.31 (cos_raw@n16) \u2014 \u043f\u043e\u0440\u043e\u0433 \u0430\u043d\u0442\u0438-\u043a\u043e\u043d\u0441\u0435\u0440\u0432\u0430\u0442\u0438\u0432\u0435\u043d (m2'); \u043a\u043e\u043d\u0444\u0430\u0443\u043d\u0434 (F4): \u043f\u0440\u0438 fires \u043e\u0442\u043d\u043e\u0448\u0435\u043d\u0438\u0435 \u0432\u043a\u043b\u044e\u0447\u0430\u0435\u0442 \u0432\u0430\u0440\u0438\u0430\u0446\u0438\u044e \u0440\u0435\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u044d\u0444\u0444\u0435\u043a\u0442\u0430 \u2014 \u0447\u0438\u0441\u0442\u0430\u044f \u0438\u043d\u0442\u0435\u0440\u043f\u0440\u0435\u0442\u0430\u0446\u0438\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u0440\u0438 \u043d\u0443\u043b\u0435\u0432\u043e\u043c \u0432\u0435\u0440\u0434\u0438\u043a\u0442\u0435; \u043d\u0435\u0437\u0430\u0433\u0440\u044f\u0437\u043d\u0451\u043d\u043d\u044b\u0435 \u044f\u043a\u043e\u0440\u044f r1e S2 (\u043e\u0431\u0435 \u0441\u0442\u043e\u0440\u043e\u043d\u044b \u043d\u0443\u043b\u0438, \u043e\u0434\u043d\u0430 \u043d\u0430\u0431\u043b\u044e\u0434\u0430\u0435\u043c\u0430\u044f): norm_delta=1.29, cos_raw=0.42"
+   "CALIBRATION_WARN": "σ_L/σ_S > 1.5: E_phr=0.37 (norm_delta@n2), REP=2.31 (cos_raw@n16) — порог анти-консервативен (m2'); конфаунд (F4): при fires отношение включает вариацию реального эффекта — чистая интерпретация только при нулевом вердикте; незагрязнённые якоря r1e S2 (обе стороны нули, одна наблюдаемая): norm_delta=1.29, cos_raw=0.42"
   },
   "reasons": [
-   "\u043d\u0438 \u043e\u0434\u0438\u043d \u043a\u0430\u043d\u0430\u043b \u043d\u0435 \u043f\u0440\u0435\u0432\u044b\u0448\u0430\u0435\u0442 \u0448\u043a\u0430\u043b\u0443 shuffled-\u043d\u0443\u043b\u0435\u0439: E_phr n2 (norm_delta): CI95(near)=[0.2669, 0.3986] vs \u03b4_PHR=1.1795; REP n16 (cos_raw): CI95(near)=[0.0500, 0.0845] vs \u03b4_REP=0.0516 \u2014 \u041e\u0411\u0410 \u043a\u0430\u043d\u0430\u043b\u0430 \u043f\u0440\u043e\u0442\u0435\u0441\u0442\u0438\u0440\u043e\u0432\u0430\u043d\u044b (M2); \u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0435 \u043d\u0435 \u0434\u043e\u043a\u0430\u0437\u0430\u043d\u043e (\u043a\u043e\u043d\u0432\u0435\u043d\u0446\u0438\u044f r2d-1.5; \u0437\u0430\u0434\u0435\u043a\u043b\u0430\u0440\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0439 \u0438\u0441\u0445\u043e\u0434 \u043f\u0440\u0438 \u0443\u043c\u0435\u0440\u0435\u043d\u043d\u044b\u0445 \u044d\u0444\u0444\u0435\u043a\u0442\u0430\u0445 \u2014 TZ \u00a711)"
+   "ни один канал не превышает шкалу shuffled-нулей: E_phr n2 (norm_delta): CI95(near)=[0.2669, 0.3986] vs δ_PHR=1.1795; REP n16 (cos_raw): CI95(near)=[0.0500, 0.0845] vs δ_REP=0.0516 — ОБА канала протестированы (M2); отсутствие не доказано (конвенция r2d-1.5; задекларированный исход при умеренных эффектах — TZ §11)"
   ],
   "diagnostics": {
    "n_docs": 14,
@@ -39,7 +39,7 @@
   }
  },
  "r2_store_sha256": "78419a69a2edbc767248b3a8f9512e1961ea82c154970772c66c35e2a42b16c0",
- "pool_rule": "R2-store (read-only, sha-\u043f\u0438\u043d TZ \u00a710.1): 14 \u0434\u043e\u043a\u043e\u0432, 4 \u0434\u043e\u043c\u0435\u043d\u0430, >=2 \u0434\u043e\u043a\u0430 \u043d\u0430 \u0434\u043e\u043c\u0435\u043d; \u043f\u0443\u043b \u043d\u0435 \u043f\u0435\u0440\u0435\u0441\u043e\u0431\u0438\u0440\u0430\u0435\u0442\u0441\u044f (TZ \u00a74)",
+ "pool_rule": "R2-store (read-only, sha-пин TZ §10.1): 14 доков, 4 домена, >=2 дока на домен; пул не пересобирается (TZ §4)",
  "pool_per_domain": {
   "chat": 4,
   "code": 4,
@@ -127,14 +127,14 @@
  "obs_bind": {
   "E_phr": "norm_delta",
   "REP": "cos_raw",
-  "note": "C1: \u03b4 \u0438 \u0441\u0432\u043e\u0434\u043a\u0438 \u2014 \u0442\u043e\u043b\u044c\u043a\u043e \u043d\u0430 \u043d\u0430\u0431\u043b\u044e\u0434\u0430\u0435\u043c\u043e\u0439 \u0441\u0432\u043e\u0435\u0433\u043e \u043a\u043e\u043d\u0442\u0440\u0430\u0441\u0442\u0430; INT/\u0434\u0438\u0430\u0433\u043d\u043e\u0441\u0442\u0438\u043a\u0430 \u2014 \u043e\u0431\u0435"
+  "note": "C1: δ и сводки — только на наблюдаемой своего контраста; INT/диагностика — обе"
  },
  "delta_min": {
   "PHR": {
    "near_L23": 1.179545,
    "far_L23": 0.14561,
    "obs": "norm_delta",
-   "dose_matched": "n2 (14 per-doc \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0439 \u043d\u0443\u043b\u044f, r6 C3)",
+   "dose_matched": "n2 (14 per-doc значений нуля, r6 C3)",
    "pooled28_near_L23": 0.997854,
    "pooled28_far_L23": 0.150557,
    "near_by_layer": {
@@ -170,7 +170,7 @@
    "near_L23": 0.051632,
    "far_L23": 0.006909,
    "obs": "cos_raw",
-   "dose_matched": "n16 (14 per-doc \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0439 \u043d\u0443\u043b\u044f, r6 C3)",
+   "dose_matched": "n16 (14 per-doc значений нуля, r6 C3)",
    "pooled28_near_L23": 0.050784,
    "pooled28_far_L23": 0.008605,
    "near_by_layer": {
@@ -202,12 +202,12 @@
     "23": 0.008605
    }
   },
-  "note": "r6 (review C3): \u041f\u0415\u0420\u0412\u0418\u0427\u041d\u042b\u0419 \u03b4 \u2014 dose-matched (95th pct 14 per-doc \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0439 \u043d\u0443\u043b\u044f \u043d\u0430 \u0441\u0432\u043e\u0435\u0439 \u0434\u043e\u0437\u0435; \u03b4_PHR \u2014 norm_delta (N_PHR) @n2, \u03b4_REP \u2014 cos_raw (N_perm) @n16, TZ \u00a78/\u00a79). \u041e\u0431\u043e\u0441\u043d\u043e\u0432\u0430\u043d\u0438\u0435 \u043f\u0443\u043b\u0438\u043d\u0433\u0430 TZ \u00a78 \u0431\u044b\u043b\u043e \u0434\u043b\u044f R2 e_null, \u043d\u0435 \u0434\u043b\u044f \u043d\u043e\u0432\u044b\u0445 \u043d\u0443\u043b\u0438; pooled28 \u2014 provenance (\u0437\u043d\u0430\u0447\u0435\u043d\u0438\u044f r1f: 0.997854 / 0.050784)"
+  "note": "r6 (review C3): ПЕРВИЧНЫЙ δ — dose-matched (95th pct 14 per-doc значений нуля на своей дозе; δ_PHR — norm_delta (N_PHR) @n2, δ_REP — cos_raw (N_perm) @n16, TZ §8/§9). Обоснование пулинга TZ §8 было для R2 e_null, не для новых нули; pooled28 — provenance (значения r1f: 0.997854 / 0.050784)"
  },
  "dose_p95_ratios": {
   "n2": 26.971274227063425,
   "n16": 16.566826225183778,
-  "spec": "p95(N_PHR)/p95(N_perm), near L23, \u043d\u0430 \u043d\u0443\u043b\u044f\u0445 \u0441\u0432\u043e\u0435\u0439 \u0434\u043e\u0437\u044b (r6 C3)"
+  "spec": "p95(N_PHR)/p95(N_perm), near L23, на нулях своей дозы (r6 C3)"
  },
  "paired_diff_p95": {
   "E_phr_n2": {
@@ -215,6 +215,8 @@
    "ci_low": -1.219776,
    "ci_high": -0.434216,
    "B": 200000,
+   "basic_ci_low": -1.269113,
+   "basic_ci_high": -0.483553,
    "gate_ci_low_gt_0": false
   },
   "REP_n16": {
@@ -222,9 +224,11 @@
    "ci_low": -0.008754,
    "ci_high": 0.042664,
    "B": 200000,
+   "basic_ci_low": -0.0131,
+   "basic_ci_high": 0.038318,
    "gate_ci_low_gt_0": false
   },
-  "note": "r6 (review C4): \u0431\u0443\u0442\u0441\u0442\u0440\u0430\u043f \u0440\u0430\u0437\u043d\u043e\u0441\u0442\u0438 mean(near_C) \u2212 p95_dose(null) \u043e\u0434\u043d\u0438\u043c\u0438 \u0434\u043e\u043a\u0430\u043c\u0438; EXPLORATORY, \u043d\u0435 \u0433\u0435\u0439\u0442; confirmatory \u2014 \u043f\u0440\u0435-\u0440\u0435\u0433 AT8_3"
+  "note": "r6 (review C4): бутстрап разности mean(near_C) − p95_dose(null) одними доками; EXPLORATORY, не гейт; confirmatory — пре-рег AT8_3. r7 (#2/#7): объект — mean(near_C) против p95-хвоста нуля, НЕ парная разность средних (она — L23_paired_diff, остаётся значимой: разные нули, не противоречие); CI не центрирован (бутстрап-p95 при n=14 занижает квантиль) — basic-CI рядом"
  },
  "exchangeability": {
   "rep": {
@@ -254,7 +258,14 @@
     0.1892,
     0.1351
    ],
-   "n_per_doc_le_005": 0
+   "per_doc_min_p": 0.0541,
+   "n_per_doc_le_005": 0,
+   "per_doc_sign": {
+    "n_pos": 12,
+    "n_docs": 14,
+    "p_one_sided": 0.00647,
+    "note": "r7 (#1): разрешённый per-doc слой — sign-test; под sharp-null ровно 18/36 положительных T на док (анти-инволюция L1↔S1p/L2↔S2p ⇒ T→−T; 36 значений уникальны на док) ⇒ P(знак>0) = 1/2; per-doc точный слой при α=0.05 недостижим по построению (min p = 2/37)"
+   }
   },
   "e_phr": {
    "n_relabelings": 9,
@@ -268,9 +279,10 @@
    "null_mean": 0.7154,
    "null_sd": 0.077343,
    "null_min": 0.376189,
-   "null_max": 1.045849
+   "null_max": 1.045849,
+   "per_doc_min_p": 0.2
   },
-  "note": "r6 (review C1): sharp-null \u043e\u0431\u043c\u0435\u043d\u043d\u044b\u0439 \u0442\u0435\u0441\u0442 \u2014 EXPLORATORY, \u043d\u0435 \u0433\u0435\u0439\u0442 (\u043f\u0440\u0430\u0432\u0438\u043b\u043e \u0440\u0435\u0448\u0435\u043d\u0438\u044f \u043d\u0435 \u043c\u0435\u043d\u044f\u0435\u0442\u0441\u044f); 0 \u0444\u043e\u0440\u0432\u0430\u0440\u0434\u043e\u0432; confirmatory \u2014 \u043f\u0440\u0435-\u0440\u0435\u0433 AT8_3 (TZ v1.4)"
+  "note": "r6 (review C1): sharp-null обменный тест — EXPLORATORY, не гейт (правило решения не меняется); 0 форвардов; confirmatory — пре-рег AT8_3 (TZ v1.4); r7 (#1): per-doc слой — min p = 2/37 (REP) / 2/10 (E_phr), α=0.05 недостижимо; per-doc-сигнал — sign-test"
  },
  "legacy_delta": {
   "near": 0.148001,
@@ -286,7 +298,7 @@
    16
   ],
   "ok": true,
-  "source": "R2-store (disk, read-only; fallback: \u043c\u0435\u0442\u043a\u0430 'store')"
+  "source": "R2-store (disk, read-only; fallback: метка 'store')"
  },
  "summary": {
   "E_phr": {
@@ -769,23 +781,23 @@
  "learnability": {
   "ratio_n2": 1.28661,
   "ratio_n16": 1.285552,
-  "note": "\u0434\u043e\u043a-\u043c\u0435\u0434\u0438\u0430\u043d\u044b block-CE_L2/block-CE_L1 (TZ \u00a79); LEARN_ASYMM_N2 \u2014 \u043d\u0435\u043a\u0430\u043b\u0438\u0431\u0440\u043e\u0432\u0430\u043d\u043d\u0430\u044f \u044d\u0432\u0440\u0438\u0441\u0442\u0438\u043a\u0430 (F1)"
+  "note": "док-медианы block-CE_L2/block-CE_L1 (TZ §9); LEARN_ASYMM_N2 — некалиброванная эвристика (F1)"
  },
  "sigma_calib": {
   "sd_ratio_phr": 0.366883,
-  "sd_ratio_phr_spec": "SD_docs(near_E_phr n2, norm_delta)/SD_docs(near_N_PHR n2, norm_delta) \u2014 m2'",
+  "sd_ratio_phr_spec": "SD_docs(near_E_phr n2, norm_delta)/SD_docs(near_N_PHR n2, norm_delta) — m2'",
   "sd_ratio_rep": 2.309615,
-  "sd_ratio_rep_spec": "SD_docs(near_REP n16, cos_raw)/SD_docs(near_N_perm n16, cos_raw) \u2014 m2'",
+  "sd_ratio_rep_spec": "SD_docs(near_REP n16, cos_raw)/SD_docs(near_N_perm n16, cos_raw) — m2'",
   "sd_anchor_norm": 1.286668,
-  "sd_anchor_norm_spec": "SD_docs(near_N_PHR n2, norm_delta)/SD_docs(near_e_null n2, norm_delta) \u2014 \u043d\u0435\u0437\u0430\u0433\u0440\u044f\u0437\u043d\u0451\u043d\u043d\u044b\u0439 \u044f\u043a\u043e\u0440\u044c: \u043e\u0431\u0435 \u0441\u0442\u043e\u0440\u043e\u043d\u044b \u043d\u0443\u043b\u0438, \u043e\u0434\u043d\u0430 \u043d\u0430\u0431\u043b\u044e\u0434\u0430\u0435\u043c\u0430\u044f (r1e S2)",
+  "sd_anchor_norm_spec": "SD_docs(near_N_PHR n2, norm_delta)/SD_docs(near_e_null n2, norm_delta) — незагрязнённый якорь: обе стороны нули, одна наблюдаемая (r1e S2)",
   "sd_anchor_cos": 0.415199,
-  "sd_anchor_cos_spec": "SD_docs(near_N_perm n16, cos_raw)/SD_docs(near_e_null n16, cos_raw) \u2014 \u043d\u0435\u0437\u0430\u0433\u0440\u044f\u0437\u043d\u0451\u043d\u043d\u044b\u0439 \u044f\u043a\u043e\u0440\u044c: \u043e\u0431\u0435 \u0441\u0442\u043e\u0440\u043e\u043d\u044b \u043d\u0443\u043b\u0438, \u043e\u0434\u043d\u0430 \u043d\u0430\u0431\u043b\u044e\u0434\u0430\u0435\u043c\u0430\u044f (r1e S2)",
+  "sd_anchor_cos_spec": "SD_docs(near_N_perm n16, cos_raw)/SD_docs(near_e_null n16, cos_raw) — незагрязнённый якорь: обе стороны нули, одна наблюдаемая (r1e S2)",
   "sd_ratio_rep_times_anchor": 0.95895,
-  "sd_ratio_rep_times_anchor_spec": "sd_ratio_rep \u00d7 sd_anchor_cos = SD_docs(N_perm)/SD_docs(e_null) (r1f: \u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u0435, \u043d\u0435 \u043e\u0442\u043d\u043e\u0448\u0435\u043d\u0438\u0435)",
+  "sd_ratio_rep_times_anchor_spec": "sd_ratio_rep × sd_anchor_cos = SD_docs(N_perm)/SD_docs(e_null) (r1f: произведение, не отношение)",
   "sd_ratio_phr_times_anchor": 0.472057,
-  "sd_ratio_phr_times_anchor_spec": "sd_ratio_phr \u00d7 sd_anchor_norm = SD_docs(N_PHR)/SD_docs(e_null) (r1f: \u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u0435, \u043d\u0435 \u043e\u0442\u043d\u043e\u0448\u0435\u043d\u0438\u0435)",
+  "sd_ratio_phr_times_anchor_spec": "sd_ratio_phr × sd_anchor_norm = SD_docs(N_PHR)/SD_docs(e_null) (r1f: произведение, не отношение)",
   "warn": true,
-  "confound": "F4-r6: \u043f\u0440\u0438 fires \u043e\u0442\u043d\u043e\u0448\u0435\u043d\u0438\u0435 \u0432\u043a\u043b\u044e\u0447\u0430\u0435\u0442 \u0432\u0430\u0440\u0438\u0430\u0446\u0438\u044e \u0440\u0435\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u044d\u0444\u0444\u0435\u043a\u0442\u0430 (\u0433\u0435\u0442\u0435\u0440\u043e\u0433\u0435\u043d\u043d\u043e\u0441\u0442\u044c \u043f\u043e \u0434\u043e\u043a\u0430\u043c); \u0447\u0438\u0441\u0442\u0430\u044f \u0438\u043d\u0442\u0435\u0440\u043f\u0440\u0435\u0442\u0430\u0446\u0438\u044f CALIBRATION_WARN \u2014 \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u0440\u0438 \u043d\u0443\u043b\u0435\u0432\u043e\u043c \u0432\u0435\u0440\u0434\u0438\u043a\u0442\u0435"
+  "confound": "F4-r6: при fires отношение включает вариацию реального эффекта (гетерогенность по докам); чистая интерпретация CALIBRATION_WARN — только при нулевом вердикте"
  },
  "directional_posthoc": {
   "6": {
@@ -895,9 +907,9 @@
     "basic_ci_low": -0.45887658392857134,
     "basic_ci_high": -0.10294226339285717
    },
-   "note": "\u043f\u0430\u0440\u043d\u044b\u0435 per-doc \u0440\u0430\u0437\u043d\u043e\u0441\u0442\u0438 (\u0442\u043e\u0442 \u0436\u0435 \u0434\u043e\u043a: \u044d\u0444\u0444\u0435\u043a\u0442 \u2212 \u043d\u0443\u043b\u044c, L23); CI \u2014 doc-bootstrap B_BOOT, \u0442\u043e\u0442 \u0436\u0435 \u0441\u0438\u0434, \u0447\u0442\u043e \u043f\u0435\u0440\u0432\u0438\u0447\u043d\u044b\u0439 bootstrap"
+   "note": "парные per-doc разности (тот же док: эффект − нуль, L23); CI — doc-bootstrap B_BOOT, тот же сид, что первичный bootstrap"
   },
-  "L23_counts_vs_pooled_delta": {
+  "L23_counts_vs_delta_dose_matched": {
    "REP_n16": [
     "chat_1",
     "chat_2",
@@ -910,6 +922,22 @@
    "N_perm_n16": [
     "chat_3"
    ],
+   "E_phr_n2": [],
+   "N_PHR_n2": [
+    "chat_0"
+   ]
+  },
+  "L23_counts_vs_pooled28_delta": {
+   "REP_n16": [
+    "chat_1",
+    "chat_2",
+    "code_2",
+    "code_3",
+    "math_0",
+    "wiki_0",
+    "wiki_1",
+    "wiki_3"
+   ],
    "N_perm_28pooled": [
     [
      "chat_3",
@@ -921,11 +949,19 @@
     ]
    ],
    "E_phr_n2": [],
-   "N_PHR_n2": [
-    "chat_0"
-   ]
+   "N_PHR_28pooled": [
+    [
+     "chat_0",
+     "n2"
+    ],
+    [
+     "wiki_1",
+     "n2"
+    ]
+   ],
+   "note": "pooled28 δ — provenance r1f (r6 C3: пул не первичен)"
   },
-  "note": "post-hoc \u0434\u0438\u0430\u0433\u043d\u043e\u0441\u0442\u0438\u043a\u0430 (r1e S3), \u043d\u0435 \u0433\u0435\u0439\u0442: \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043d\u043e\u0441\u0442\u044c \u2014 \u0432 per-\u0441\u043b\u043e\u0439\u043d\u043e\u0439 \u0441\u043e\u0433\u043b\u0430\u0441\u043e\u0432\u0430\u043d\u043d\u043e\u0441\u0442\u0438 (5/5 \u0441\u043b\u043e\u0451\u0432, \u0432 \u043f\u0440\u043e\u0442\u0438\u0432\u043e\u043f\u043e\u043b\u043e\u0436\u043d\u044b\u0435 \u0441\u0442\u043e\u0440\u043e\u043d\u044b); \u043f\u0430\u0440\u043d\u044b\u0435 per-doc \u0440\u0430\u0437\u043d\u043e\u0441\u0442\u0438 \u2014 \u0441\u043c\u043e\u0442\u0440\u0435\u0442\u044c CI; confirmatory \u2014 \u043f\u0440\u0435-\u0440\u0435\u0433 \u0432 follow-up (AT8_3)"
+  "note": "post-hoc диагностика (r1e S3), не гейт: направленность — в per-слойной согласованности (5/5 слоёв, в противоположные стороны); парные per-doc разности — смотреть CI; confirmatory — пре-рег в follow-up (AT8_3)"
  },
  "int_summary": {
   "2": {
@@ -1657,7 +1693,7 @@
   }
  },
  "seeds": {
-  "formula": "zlib.crc32(f'S{i}|{doc}|{n}') \u2014 \u0435\u0434\u0438\u043d\u044b\u0439 \u043b\u0438\u0442\u0435\u0440\u0430\u043b TZ \u00a73",
+  "formula": "zlib.crc32(f'S{i}|{doc}|{n}') — единый литерал TZ §3",
   "n_seeds": 112,
   "n_unique": 112,
   "concat_sha256": "3a98ef6f950a44134ceab378798fe0deeab7bbd06f1b7776ebb5960cb3e20692",
@@ -1668,8 +1704,8 @@
   "n_tests": 2,
   "alpha_per_test": 0.025,
   "fwer_independent": 0.0494,
-  "fwer_bound": "[0.025, 0.049] (\u0442\u0435\u0441\u0442\u044b \u043d\u0435 \u043d\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043c\u044b \u2014 \u043e\u0431\u0449\u0438\u0435 \u0434\u043e\u043a\u0438)",
-  "family_level": "\u2248 5% \u2014 \u043f\u043e\u043f\u0440\u0430\u0432\u043a\u0430 \u043d\u0435 \u043d\u0443\u0436\u043d\u0430 (TZ \u00a711, \u043f\u043e\u0432\u0435\u0440\u0445\u043d\u043e\u0441\u0442\u044c = \u0440\u043e\u0432\u043d\u043e 2 \u0437\u0430\u0444\u0438\u043a\u0441\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0445 \u0442\u0435\u0441\u0442\u0430)"
+  "fwer_bound": "≤ 0.0494 (независимость); фактический не идентифицируем (тесты не независимы — общие доки) и много меньше (type-I ≈ 0 — сценарий 12: 1/200)",
+  "family_level": "≈ 5% — поправка не нужна (TZ §11, поверхность = ровно 2 зафиксированных теста)"
  },
  "cross_store": {
   "2": {
@@ -1686,7 +1722,7 @@
    "rel_diag_tol": 1e-06,
    "rel_abs_floor": 5e-07
   },
-  "provenance": "smoke (pre-main), inherited per TZ \u00a710.2 / F6-r6"
+  "provenance": "smoke (pre-main), inherited per TZ §10.2 / F6-r6"
  },
  "fallback": false,
  "layers": [
@@ -1701,8 +1737,8 @@
   "r2_store_integrity": "pass (reanalysis: sha + fingerprint)",
   "legacy_delta_anchor": "pass (reanalysis)",
   "s_cross_store": "PASS",
-  "s_stimulus": "pass (len=T+9n \u0438 multiset=L_i, \u0432\u0441\u0435 140 seqs \u2014 fail-loud, TZ \u00a710.3-4)",
-  "s_shuffle": "pass (L2 period-9: 28/28; S/S' \u043d\u0435-\u043f\u0435\u0440\u0438\u043e\u0434\u0438\u0447\u043d\u044b: 112/112; max_gram9 \u2264 1; \u0442\u0430\u0431\u043b\u0438\u0446\u0430 \u2014 claim.shuffle_table)",
-  "pool_identity": "r1f (r4 \u00a72): AT8_2b_pool_identity.json ok=True (text-hash 14/14 + id-hash 14/14, 0 \u0444\u043e\u0440\u0432\u0430\u0440\u0434\u043e\u0432)"
+  "s_stimulus": "pass (len=T+9n и multiset=L_i, все 140 seqs — fail-loud, TZ §10.3-4)",
+  "s_shuffle": "pass (L2 period-9: 28/28; S/S' не-периодичны: 112/112; max_gram9 ≤ 1; таблица — claim.shuffle_table)",
+  "pool_identity": "r1f (r4 §2): AT8_2b_pool_identity.json ok=True (text-hash 14/14 + id-hash 14/14, 0 форвардов)"
  }
 }

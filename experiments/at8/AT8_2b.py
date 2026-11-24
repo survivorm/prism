@@ -83,6 +83,9 @@ def _dump_json_atomic(obj, path):
 
 _explog = _load("prism_explog", os.path.join(ROOT, "prism", "explog.py"))
 ExpLog = _explog.ExpLog  # привилегия 16.11 (общий логгер)
+_nstats = _load("prism_nulls_and_stats",
+                os.path.join(ROOT, "prism", "nulls_and_stats.py"))
+binom_sf = _nstats.binom_sf  # привилегия 16.11 (точный биномиальный SF)
 # TZ §12 (r2d-2.5): CI95 всех колонок ОДНИМИ индексами доков — многоколонный
 # парный бутстреп (_boot_multi ниже); одиноколонный shared paired_bootstrap
 # здесь не применим (он ресэмплирует колонки независимо).
@@ -220,10 +223,20 @@ MACHINE_REVISION = "r1"
 #     mean_docs(near_C) − p95_docs(null) одними доками (учёт неопределённости
 #     δ и пара́тности).
 # C6 — сценарий 12 синтетики: независимые draw'ы на нулевой шкале с реальной
-#     гетерогенностью (CV≈0.5), 200 сидов, assert type-I ≤ 5/200 + power
-#     при эффекте наблюдаемого масштаба (×2.38).
+#     гетерогенностью (CV≈0.5), 200 сидов, точный биномиальный assert type-I
+#     (r7 #8: P(X ≥ fires0 | 200, 0.025) > 0.01 — fires0 <= 5 отвергал бы
+#     корректно калиброванную машину в ~38% прогонов) + power при эффекте
+#     наблюдаемого масштаба (×2.38).
+# r7 (review r1g, 24.11): #1 per-doc слой обменного теста — декларация
+#     разрешения (min p = 2/37, 2/10 — α=0.05 недостижимо по +1 в формуле
+#     точного p) + sign-test (12/14, p = 0.0065; калибровка: ровно 18/36
+#     положительных T на док — анти-инволюция L1↔S1p/L2↔S2p ⇒ T→−T);
+#     #3 fwer_bound-текст; #5 переименование L23_counts_vs_*_delta
+#     (dose-matched) + pooled28-сверка против pooled28 δ; #7 basic-CI для
+#     paired_diff_p95; #10 атомарные claim/manifest; #11 синтетика — null
+#     своей дозы; #12 n_mc масштабируется под b_boot.
 # TZ §10.1: численный путь R2 (провенанс-пин; защита — гейт S_cross_store)
-MACHINE_SUBREVISION = "r1g"
+MACHINE_SUBREVISION = "r1h"
 # TZ §10.1: численный путь R2 (провенанс-пин; защита — гейт S_cross_store)
 R2_ENV_PIN = {"attn_impl": "sdpa", "py": "3.12.9", "torch": "2.14.1",
               "omp": "6", "use_cache": "False", "grad_enabled": "False"}
@@ -826,18 +839,18 @@ def _boot_multi(a2col, b_boot=None):
 PERM3 = list(itertools.permutations(range(3)))
 
 
-def exchangeability_test(store2b, r2store, docs, fallback):
+def exchangeability_test(store2b, r2store, docs, fallback, n_mc=20000):
     """r6 (review C1): sharp-null обменный тест — EXPLORATORY, не гейт
     (правило решения не меняется; confirmatory — пре-рег AT8_3). Под H₀
     «порядок не важен» условия {L1,S1,S1'} и {L2,S2,S2'} обменяемы внутри
     фразы: REP — 36 перемаркировок (3!×3!) на док, E_phr — 9 (3×3: одна
     пара «условие фразы1 × условие фразы2»); T = mean_docs(near(REP′) −
     near(Nperm′)) / mean_docs(near(пары)); нуль — MC независимых
-    перемаркировок по докам (20000, seed 0). Series-level: near —
+    перемаркировок по докам (n_mc, seed 0; r7 #12: синтетика b_boot < 1e5 →
+    n_mc = 2000). Series-level: near —
     нелинеен по сериям, пересчёт контраста под каждой перемаркировкой.
     0 форвардов; ни σ_L≈σ_S, ни пулинга доз, ни δ — по построению."""
     L23 = str(PRIMARY_LAYER)
-    n_mc = 20000
 
     def post_c(dn, n, c, obs):
         cell = (get_cell(store2b, r2store, dn, n, "L1", fallback)
@@ -863,8 +876,16 @@ def exchangeability_test(store2b, r2store, docs, fallback):
     # T — среднее по докам (shape-assert: T36[:, idx].mean(1) даёт (14, 14))
     null36 = T36[np.arange(len(docs))[None, :], idx36].mean(1)
     assert null36.shape == (n_mc,)
+    # r7 (#1): per-doc точный p = (1+count)/37, count ≥ 1 (наблюдение
+    # считается) ⇒ min p = 2/37 = 0.0541 > 0.05 — per-doc слой при α=0.05
+    # недостижим ПО СТРОЕНИЮ (σ-инволюции нет: 36 значений уникальны на док,
+    # проверено brute-force 720×720; реальная структура — анти-инволюция
+    # L1↔S1p/L2↔S2p ⇒ T→−T, ровно 18/36 положительных на док ⇒ sign-test
+    # с p=1/2 калиброван).
     pdoc36 = [float((1 + (T36[di] >= T36[di, 0]).sum()) / 37)
               for di in range(len(docs))]
+    n_pos = int((T36[:, 0] > 0).sum())
+    sign_p = float(binom_sf(n_pos, len(docs), 0.5))  # P(X ≥ n_pos), односторонний
     # E_phr (n2, norm_delta): 9 пар (loop1 − loop2); (S1p−S2p) = N_PHR —
     # одна из 9
     T9 = np.empty((len(docs), 9))
@@ -885,7 +906,17 @@ def exchangeability_test(store2b, r2store, docs, fallback):
                  null_mean=float(null36.mean()), null_sd=float(null36.std()),
                  null_max=float(null36.max()),
                  per_doc_p_exact=[round(x, 4) for x in pdoc36],
-                 n_per_doc_le_005=int(sum(x <= 0.05 for x in pdoc36))),
+                 per_doc_min_p=round(2 / 37, 4),
+                 n_per_doc_le_005=int(sum(x <= 0.05 for x in pdoc36)),
+                 per_doc_sign=dict(
+                     n_pos=n_pos, n_docs=len(docs),
+                     p_one_sided=round(sign_p, 6),
+                     note=("r7 (#1): разрешённый per-doc слой — sign-test; "
+                           "под sharp-null ровно 18/36 положительных T на "
+                           "док (анти-инволюция L1↔S1p/L2↔S2p ⇒ T→−T; 36 "
+                           "значений уникальны на док) ⇒ P(знак>0) = 1/2; "
+                           "per-doc точный слой при α=0.05 недостижим по "
+                           "построению (min p = 2/37)"))),
         e_phr=dict(n_relabelings=9, n_mc=n_mc, seed=SEED, dose=PHR_DOSE,
                    obs=PHR_OBS, T_obs=obs9,
                    p_ge=float((1 + (null9 >= obs9).sum()) / (n_mc + 1)),
@@ -893,10 +924,13 @@ def exchangeability_test(store2b, r2store, docs, fallback):
                    null_mean=float(null9.mean()),
                    null_sd=float(null9.std()),
                    null_min=float(null9.min()),
-                   null_max=float(null9.max())),
+                   null_max=float(null9.max()),
+                   per_doc_min_p=0.2),
         note=("r6 (review C1): sharp-null обменный тест — EXPLORATORY, не "
               "гейт (правило решения не меняется); 0 форвардов; confirmatory — "
-              "пре-рег AT8_3 (TZ v1.4)"))
+              "пре-рег AT8_3 (TZ v1.4); r7 (#1): per-doc слой — min p = "
+              "2/37 (REP) / 2/10 (E_phr), α=0.05 недостижимо; per-doc-сигнал — "
+              "sign-test"))
 
 
 # ----------------------------- вердикт-машина (TZ §11, порядок жёсткий) -----------------------------
@@ -1315,7 +1349,7 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
         npl = [_near(store2b[dn]["n2"]["N_PHR"][PHR_OBS][Ls_]) for dn in docs]
         rp = [_near(store2b[dn]["n16"]["REP"][REP_OBS][Ls_]) for dn in docs]
         ql = [_near(store2b[dn]["n16"]["N_perm"][REP_OBS][Ls_]) for dn in docs]
-        dPl = dmin_PHR_layer[Ls_]   # δ из claim (28-пул, как в пер-слойной таблице)
+        dPl = dmin_PHR_layer[Ls_]   # δ dose-matched (14 per-doc, r6 C3)
         dRl = dmin_REP_layer[Ls_]
         dirn[Ls_] = dict(
             e_phr_mean=round(float(np.mean(ep)), 6),
@@ -1358,25 +1392,51 @@ def analyze_2b(store2b, r2store, doses=None, margin_decision="THRESHOLD",
         rng = np.random.default_rng(SEED)
         idx = rng.integers(0, len(docs), size=(B, len(docs)))
         D = e[idx].mean(1) - np.percentile(nu[idx], 95, axis=1)
-        return dict(point=float(e.mean() - np.percentile(nu, 95)),
+        point = float(e.mean() - np.percentile(nu, 95))
+        return dict(point=point,
                     ci_low=float(np.percentile(D, 2.5)),
                     ci_high=float(np.percentile(D, 97.5)), B=B,
+                    # r7 (#7): basic-CI (отражённый) — смещение бутстрап-p95
+                    # при n=14 (точка ниже центра CI) видно из сравнения
+                    basic_ci_low=2.0 * point - float(np.percentile(D, 97.5)),
+                    basic_ci_high=2.0 * point - float(np.percentile(D, 2.5)),
                     gate_ci_low_gt_0=bool(np.percentile(D, 2.5) > 0.0))
     paired_diff_p95 = dict(
         E_phr_n2=_paired_diff_p95(ep23, np23),
         REP_n16=_paired_diff_p95(rp23, qr23),
         note=("r6 (review C4): бутстрап разности mean(near_C) − p95_dose(null) "
-              "одними доками; EXPLORATORY, не гейт; confirmatory — пре-рег AT8_3"))
-    # r6 (review C1): обменный sharp-null тест (exploratory, не гейт; 0 форвардов)
-    exchange = exchangeability_test(store2b, r2store, docs, fallback)
-    dirn["L23_counts_vs_pooled_delta"] = dict(
+              "одними доками; EXPLORATORY, не гейт; confirmatory — пре-рег "
+              "AT8_3. r7 (#2/#7): объект — mean(near_C) против p95-хвоста "
+              "нуля, НЕ парная разность средних (она — L23_paired_diff, "
+              "остаётся значимой: разные нули, не противоречие); CI не "
+              "центрирован (бутстрап-p95 при n=14 занижает квантиль) — "
+              "basic-CI рядом"))
+    # r6 (review C1): обменный sharp-null тест (exploratory, не гейт; 0
+    # форвардов). r7 (#12): n_mc под b_boot (синтетика b_boot=2000 → 2000;
+    # реальный прогон B_BOOT=2e5 → 20000, без изменений)
+    n_mc = 20000 if (b_boot or B_BOOT) >= 100000 else 2000
+    exchange = exchangeability_test(store2b, r2store, docs, fallback,
+                                    n_mc=n_mc)
+    # r7 (#5): поле против DOSE-MATCHED δ (r6 C3) — имя ..._vs_pooled_delta
+    # устарело; pooled28-сверка — отдельное поле против pooled28 δ
+    # (провенанс r1f; раньше N_perm_28pooled сравнивал n2-значения с n16-δ —
+    # ровно тот dose-mismatch, что запрещён r1e S1)
+    dirn["L23_counts_vs_delta_dose_matched"] = dict(
         REP_n16=[dn for dn, x in zip(docs, rp23) if x > dmin_REP],
         N_perm_n16=[dn for dn, x in zip(docs, qr23) if x > dmin_REP],
-        N_perm_28pooled=[(dn, f"n{n}") for dn in docs for n in doses
-                         if _near(store2b[dn][f"n{n}"]["N_perm"][REP_OBS][L23])
-                         > dmin_REP],
         E_phr_n2=[dn for dn, x in zip(docs, ep23) if x > dmin_PHR],
         N_PHR_n2=[dn for dn, x in zip(docs, np23) if x > dmin_PHR],
+    )
+    dirn["L23_counts_vs_pooled28_delta"] = dict(
+        REP_n16=[dn for dn, x in zip(docs, rp23) if x > dmin_REP_pooled],
+        N_perm_28pooled=[(dn, f"n{n}") for dn in docs for n in doses
+                         if _near(store2b[dn][f"n{n}"]["N_perm"][REP_OBS][L23])
+                         > dmin_REP_pooled],
+        E_phr_n2=[dn for dn, x in zip(docs, ep23) if x > dmin_PHR_pooled],
+        N_PHR_28pooled=[(dn, f"n{n}") for dn in docs for n in doses
+                        if _near(store2b[dn][f"n{n}"]["N_PHR"][PHR_OBS][L23])
+                        > dmin_PHR_pooled],
+        note="pooled28 δ — provenance r1f (r6 C3: пул не первичен)",
     )
     dirn["note"] = ("post-hoc диагностика (r1e S3), не гейт: направленность — "
                     "в per-слойной согласованности (5/5 слоёв, в противоположные "
@@ -1679,7 +1739,9 @@ def _write_artifacts_2b(an, manifest, mode):
             n_tests=2,
             alpha_per_test=0.025,
             fwer_independent=round(1 - 0.975 ** 2, 4),
-            fwer_bound="[0.025, 0.049] (тесты не независимы — общие доки)",
+            fwer_bound=("≤ 0.0494 (независимость); фактический не "
+                        "идентифицируем (тесты не независимы — общие доки) "
+                        "и много меньше (type-I ≈ 0 — сценарий 12: 1/200)"),
             family_level="≈ 5% — поправка не нужна (TZ §11, поверхность = "
                          "ровно 2 зафиксированных теста)"),
         cross_store=_cross_store_claim(cfg.get("cross_store", {}), mode),
@@ -1689,9 +1751,10 @@ def _write_artifacts_2b(an, manifest, mode):
     )
     if os.path.exists(CLAIM):  # r1c, N2: sha предыдущего claim до перезаписи
         manifest["prev_claim_sha256"] = sha256_file(CLAIM)
-    json.dump(claim, open(CLAIM, "w"), indent=1, default=float)
+    # r7 (#10): claim/manifest — атомарно (как decision/pool_identity)
+    _dump_json_atomic(claim, CLAIM)
     manifest["claim_sha256"] = sha256_file(CLAIM)
-    json.dump(manifest, open(MANIFEST, "w"), indent=1, default=float)
+    _dump_json_atomic(manifest, MANIFEST)
     logline(f"claim sha256={manifest['claim_sha256'][:16]}")
 
 
@@ -2438,8 +2501,12 @@ def _synth_store_2b(kind, n_docs=14, seed=0):
                     "insensitive": {},
                 }[kind]
             for C in CONTRASTS:
-                null_arr = (null2 if C in ("E_phr", "INT", "N_PHR")
-                            else null16)
+                # r7 (#11): null-массив СВОЕЙ дозы (было: N_PHR@n16 ← null2,
+                # N_perm@n2 ← null16 — dose-mismatch; первичные пути
+                # δ_PHR@n2 / δ_REP@n16 не задеты)
+                null_arr = (null[(n, "N_PHR")]
+                            if C in ("E_phr", "INT", "N_PHR")
+                            else null[(n, "N_perm")])
                 arr = prof.get((n, C), list(null_arr))
                 cell[C] = {obs: {str(L): list(arr) for L in LAYERS}
                            for obs in OBS_LIST}
@@ -2508,10 +2575,17 @@ def test_synth_main():
         an_m = analyze_2b(_synth_store_2b("mod_effect", seed=s), None,
                           margin_decision="THRESHOLD", b_boot=2000)
         fires1 += int(an_m["verdict"]["value"] in F)
-    t1_ok = fires0 <= 5
+    # r7 (#8): точный биномиальный тест вместо fires0 <= 5 — последний
+    # отвергал бы корректно калиброванную машину (type-I ровно 0.025) в
+    # ~38% прогонов (P(X ≤ 5 | 200, 0.025) = 0.616 точно; Пуассон λ=5:
+    # 0.62); fail только при значимом превышении уровня 0.025 (tail ≤ 0.01;
+    # под номинальной калибровкой P(FAIL) = P(X ≥ 12) = 0.0048)
+    t1_tail = float(binom_sf(fires0, 200, 0.025))
+    t1_ok = t1_tail > 0.01
     ok += int(t1_ok)
     logline(f"  synth12 (r6 C6): type-I {fires0}/200 "
-            f"({'PASS' if t1_ok else 'FAIL'}; assert ≤ 5/200) | "
+            f"({'PASS' if t1_ok else 'FAIL'}; точный тест: P(X ≥ fires0 | "
+            f"200, 0.025) = {t1_tail:.5f} > 0.01) | "
             f"power@×2.38 (наблюдаемый масштаб) = {fires1 / 200:.3f} (отчёт)")
     logline(f"SYNTH_TEST: {ok}/12 PASS")
     return 0 if ok == 12 else 1
