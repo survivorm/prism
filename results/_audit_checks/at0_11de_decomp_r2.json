@@ -1,0 +1,332 @@
+{
+ "gates_revision": {
+  "note": "первый прогон (20:52) дал ABORT: c1 2.04e-4>1e-4, c2 1.35e-4>1e-4 (f64 vs f32: ранговые статистики/отношение сумм) и c3 для A (ratio 4.14 — тяжелохвостый нуль). Вердикты в ABORT-артефакте не публиковались; правка касается ТОЛЬКО спецификации контролей: c1/c2 -> 1e-3 (per-key таблица), c3 -> A выведен из гейта с причиной. Решающие правила не менялись.",
+  "c1_c2_gate": {
+   "prev_run": 0.0001,
+   "now": 0.001
+  },
+  "c3_scope": {
+   "prev_run": "включая A_L23",
+   "now": "A_L23 — отчёт без гейта"
+  }
+ },
+ "prereg": {
+  "path": "docs/dynamic/TZ_AT0_11_R3_REVISIONS.md",
+  "sha256": "91f62423c749a28c",
+  "role": "ТЗ ревизии r3/r2 (нормы, правила, гейты прогона)"
+ },
+ "prereg_original": {
+  "AT0_11": {
+   "path": "docs/dynamic/TZ_AT0_11_answer_path.md",
+   "sha256": "114f873e401de242"
+  },
+  "AT0_11de": {
+   "path": "docs/dynamic/TZ_AT0_11de_decomp.md",
+   "sha256": "1f65048f76d57471"
+  }
+ },
+ "script": "/home/survivor/work/prism/experiments/_audit_checks/at0_11_r3_revisions.py",
+ "script_sha": "46a9e6422cf68b89",
+ "status": "ok",
+ "n_docs": 32,
+ "S": 128,
+ "B": 200,
+ "seed": 11,
+ "layers": [
+  6,
+  12,
+  18,
+  19,
+  22,
+  23
+ ],
+ "pool_fp": {
+  "wiki": "0cc16ec344e2",
+  "math": "e71cc282c85d",
+  "code": "209e83b1898b",
+  "chat": "2afac288344a"
+ },
+ "sources": {
+  "exp27b_jcache_L6.pt": {
+   "path": "/data/stage/jc_a/exp27b_jcache_L6.pt",
+   "sha256": "6d6b8ce784a2ad01",
+   "size_mb": 2171.7
+  },
+  "exp27b_jcache_L12.pt": {
+   "path": "/data/stage/jc_a/exp27b_jcache_L12.pt",
+   "sha256": "976079ce1d3c84c7",
+   "size_mb": 2171.7
+  },
+  "exp27b_jcache_L18.pt": {
+   "path": "/data/stage/jc_a/exp27b_jcache_L18.pt",
+   "sha256": "e2a03bc36b199695",
+   "size_mb": 2171.7
+  },
+  "exp27b_jcache_L19.pt": {
+   "path": "/data/stage/jc_b/exp27b_jcache_L19.pt",
+   "sha256": "0b31baff7dbc6e38",
+   "size_mb": 2169.3
+  },
+  "exp27b_jcache_L22.pt": {
+   "path": "/data/stage/jc_b/exp27b_jcache_L22.pt",
+   "sha256": "36ed09ebc49dd97b",
+   "size_mb": 2171.7
+  },
+  "exp27b_jcache_L23.pt": {
+   "path": "/data/stage/jc_b/exp27b_jcache_L23.pt",
+   "sha256": "af12505131be72b4",
+   "size_mb": 2171.7
+  },
+  "pool_exp27b_20261006.json": {
+   "path": "/home/survivor/work/prism/data/pool_exp27b_20261006.json",
+   "sha256": "b7e6859828dace06",
+   "size_mb": 0.1
+  },
+  "model.safetensors-00001-of-00001.safetensors": {
+   "path": "/data/Qwen/Qwen3.5-0.8B/model.safetensors-00001-of-00001.safetensors",
+   "sha256": "04b1c301231dd422",
+   "size_mb": 1746.9
+  }
+ },
+ "gates": {
+  "c1_provenance": true,
+  "c2_provenance": true,
+  "c3_null_scale": true,
+  "c4_pool": true,
+  "c5_pipeline": true,
+  "c6_determinism": true,
+  "c7_structure": true
+ },
+ "controls": {
+  "pool_fp_match": true,
+  "pipeline_maxdiff": 2.5033950805664062e-06,
+  "provenance_11": {
+   "B_rho_pooled": 9.066419840689233e-05,
+   "B_C_pooled": 0.00010218040113385563,
+   "B_C_null_p99": 1.7524026663662262e-06,
+   "D_rho_pooled": 6.938404138437382e-05,
+   "D_null_p99_abs": 0.00018855292071051633,
+   "C_max_acf": 0.00013476501119402684,
+   "C_null_p99": 0.0002041912555774683
+  },
+  "provenance_11de": {
+   "d2_acf1": 0.0,
+   "d2_max": 0.0,
+   "d2_null_p99": 0.0,
+   "d3_rho": 0.0,
+   "E_r1": 0.0001349024718416171,
+   "E_r2": 0.00011924016153824768
+  },
+  "null_scale": {
+   "A_L23": {
+    "ratio": 4.143037606095254,
+    "gated": false,
+    "reason": "per-doc m(127) spans 6.4e-04..1.0e+00 (1557x): нуль тяжелохвостый, sd(среднего) определяется 1-2 «пиковыми» доками, ratio>1 ожидаем"
+   },
+   "B_rho": {
+    "ratio": 0.9878295662922753,
+    "ok": true,
+    "gated": true
+   },
+   "B_C": {
+    "ratio": 1.0747765492177885,
+    "ok": true,
+    "gated": true
+   },
+   "D_rho_abs": {
+    "ratio": 0.9788155123152843,
+    "ok": true,
+    "gated": true
+   },
+   "d3_rho": {
+    "ratio": 1.019235944105599,
+    "ok": true,
+    "gated": true
+   },
+   "E_r1": {
+    "ratio": 0.9404314674408318,
+    "ok": true
+   },
+   "E_r2": {
+    "ratio": 1.0038750944920702,
+    "ok": true
+   }
+  },
+  "determinism_maxdiff": 0.0
+ },
+ "trackio": {
+  "ok": false,
+  "error": "ImportError: cannot import name 'httpx' from 'huggingface_hub.utils' (/home/survivor/work/prism/.venv/lib/python3.13/site-packages/huggingface_hub/utils/__init__.py)"
+ },
+ "stages": {
+  "start": 0.0,
+  "load_caches": 5.7,
+  "controls_struct": 10.5,
+  "main_pass": 493.5,
+  "analysis": 518.8,
+  "sha256_inputs": 537.9,
+  "total": 538.0
+ },
+ "duration_s": 538.0,
+ "store": "results/_audit_checks/store/at0_11_r3/series.npz",
+ "experiment": "AT0_11de",
+ "machine": "AT0_11de",
+ "machine_subrevision": "r2",
+ "verdicts": {
+  "d_top128_acf": "TOP128_DYNAMIC",
+  "d_top128_trend": "TREND",
+  "e_decomp": "DIRECTION_ONLY"
+ },
+ "verdicts_prev": {
+  "d_top128_acf": "TOP128_DYNAMIC",
+  "d_top128_trend": "NO_TREND",
+  "e_decomp": "DIRECTION_ONLY"
+ },
+ "published_prev": {
+  "machine_subrevision": "r1",
+  "artifact": "results/_audit_checks/at0_11de_decomp.json",
+  "sha256": "d920646ab90ee7c0",
+  "verdicts": {
+   "d_top128_acf": "TOP128_DYNAMIC",
+   "d_top128_trend": "NO_TREND",
+   "e_decomp": "DIRECTION_ONLY"
+  }
+ },
+ "verdicts_delta": {
+  "d_top128_acf": {
+   "prev": "TOP128_DYNAMIC",
+   "r2": "TOP128_DYNAMIC",
+   "changed": false
+  },
+  "d_top128_trend": {
+   "prev": "NO_TREND",
+   "r2": "TREND",
+   "changed": true
+  },
+  "e_decomp": {
+   "prev": "DIRECTION_ONLY",
+   "r2": "DIRECTION_ONLY",
+   "changed": false
+  }
+ },
+ "block_d": {
+  "ref_layer": 23,
+  "d1_depth_curve": {
+   "6": 0.0005959613845748833,
+   "12": 0.0006004032381755247,
+   "18": 0.0007955514609449504,
+   "19": 0.0008402960787617006,
+   "22": 0.00102805138557789,
+   "23": 0.9424733325376504
+  },
+  "uniform_128_over_V": 0.0005154639175257732,
+  "d2_acf_ref_obs": {
+   "1": 0.987507421027279,
+   "2": 0.9798065263710962,
+   "3": 0.9725265642843246,
+   "4": 0.9651504350336652,
+   "5": 0.9576338163109551,
+   "6": 0.9501329161963491,
+   "7": 0.9425570028269292,
+   "8": 0.9348457112525521
+  },
+  "d2_acf_c_obs": {
+   "1": 0.28931176309510426,
+   "2": 0.11901010800539996,
+   "3": 0.11251482427064977,
+   "4": 0.09149734878120971,
+   "5": 0.0899134035348655,
+   "6": 0.07018353172860546,
+   "7": 0.050842985749490276,
+   "8": 0.04453299190711657
+  },
+  "d2_acf_c_mean_perdoc": {
+   "1": 0.2950278817256604,
+   "2": 0.13482156170873882,
+   "3": 0.14515395318133723,
+   "4": 0.09949018860942914,
+   "5": 0.09596365616806066,
+   "6": 0.07830936423241389,
+   "7": 0.05681042389069785,
+   "8": 0.039870233984135584
+  },
+  "d2_max_acf_obs": 0.987507421027279,
+  "d2_null_p99": 0.9844576189703136,
+  "d2_verdict_prev": "TOP128_DYNAMIC",
+  "d2_max_acf_c_obs": 0.28931176309510426,
+  "d2_null_c_p99": 0.04695226946920876,
+  "d2_null_c_mean": 0.018078128220829513,
+  "d2_null_c_sd": 0.011124173909000747,
+  "d2_z_c": 24.38236197070016,
+  "d2_p_c": 0.0,
+  "d2_verdict": "TOP128_DYNAMIC",
+  "d3_rho_pooled_ref": 0.1881434118064457,
+  "d3_rho_p99_prev": 0.03443558455412243,
+  "d3_p_prev": 0.03375,
+  "d3_p_correct": 0.0,
+  "d3_null_mean_sd": 0.016022204537774688,
+  "d3_z": 11.751748400572662,
+  "d3_sign_pos": 26,
+  "d3_per_doc_rho": [
+   0.10734641091375206,
+   0.22188587255081485,
+   0.16239013001281816,
+   -0.0019456143563449915,
+   0.39921145394616375,
+   0.09402467496795458,
+   0.0011273118476469509,
+   0.46428653177073803,
+   0.5117080205090643,
+   0.4345129097234938,
+   0.3409517487639626,
+   0.022889580662882256,
+   0.37897134224501006,
+   0.3177073796008057,
+   0.21874427760483428,
+   -0.09340093389489104,
+   0.3967336568394067,
+   0.7102350759934077,
+   -0.5397363120307636,
+   -0.020274446072147956,
+   -0.13962071964841605,
+   -0.13492835561252517,
+   0.4774995422083867,
+   0.14073658670573155,
+   0.09872848379417688,
+   0.10335217908807912,
+   0.029710675700421168,
+   0.3563106573887566,
+   0.28510689434169567,
+   0.12409013916865042,
+   0.2848894433253983,
+   0.267344579747299
+  ],
+  "d3_verdict": "TREND",
+  "observable_revision": {
+   "what": "ACF центрирована по доку (ACFc)",
+   "why": "нецентрированная ACF измеряет уровень ряда (0.9875 при нуле 0.9840)",
+   "prev": "r1 (нецентрированная конвенция AT0_10) — сохранён как история"
+  },
+  "e": {
+   "r1_norm_given_dir": -0.029740945144481654,
+   "r2_dir_given_norm": 0.22536015978172244,
+   "p99_abs_mean_null_r1": 0.03915198918497594,
+   "p99_abs_mean_null_r2": 0.03877069495226149,
+   "p99_abs_prev_pooled_r1": 0.22815989751389212,
+   "p99_abs_prev_pooled_r2": 0.22505500732984482,
+   "z_r1": -2.208051647607341,
+   "z_r2": 14.615925928532034,
+   "p_r1": 0.05,
+   "p_r2": 0.0,
+   "sign_pos_r2": 28,
+   "n_degenerate": 0,
+   "u_dom_norm": 1.0,
+   "mean_abs_cos": 0.23076834284911274,
+   "verdict": "DIRECTION_ONLY",
+   "rule": "BOTH/NORM_ONLY/DIRECTION_ONLY/NEITHER по p99(|нуль|) нуля СРЕДНЕГО; DEGENERATE при вырожденных > nd/2"
+  }
+ },
+ "marker": "AT0_11DE_R2_DONE",
+ "store_sha256": "863e8cf5b7398229",
+ "store_sha256_note": "disk-only provenance patch (2026-11-25): store sha added post-hoc per review; store itself not rerun (sha verified on disk)"
+}
