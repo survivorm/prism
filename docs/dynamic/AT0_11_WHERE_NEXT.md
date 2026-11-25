@@ -13,8 +13,11 @@ AT0_11 (logit-lens с диска).
 > D → **NO_LINK** (правило: гейт знаков 22/32<24/32; слабая связь z=+4.6 в note),
 > AT0_11de d2 → TOP128_DYNAMIC (центр. ACF 0.2893, z=+24.4), d3 → **TREND** (ρ=+0.1881,
 > z=+11.7, 26/32), E → DIRECTION_ONLY (r₂=+0.2254, z=+14.6, 28/32).
-> Не выполнены: r3 для AT0_11c (нужен forward). AT0_11b r3 — выполнен (out-of-doc,
-> disk-only): A→**PROBE_MONOTONE**, B→**PROBE_BETTER** (gap₁₂_o2d=7.2727).
+> Все r3-ревизии закрыты (2026-11-25): AT0_11 (APPROACH_END/TREND/…), AT0_11b
+> (PROBE_MONOTONE/PROBE_BETTER out-of-doc, gap₁₂_o2d=7.2727), AT0_11de (TREND/…),
+> **AT0_11c (disk-only из реанализа): A NO_ANCHOR_END→ANCHOR_GROWTH, B LOCALITY_TREND,
+> C STATIONARY_ENTROPY→CONCENTRATING**. Follow-up (не закрыто): per-doc стор рядов
+> внимания AT0_11c (нужен forward, §11.3 аудита).
 > Критерий остановки в конце файла («все prefill-инструменты отрицательны») **ОТМЕНЁН**.
 
 ## Что уже исключено (не искать повторно)
@@ -157,8 +160,8 @@ generation: префикс (задача) → генерация решения 
 
 ~~AT0_11b (tuned lens)~~ → выполнено (PROBE_DEPTH ⚠ → **PROBE_MONOTONE**; PROBE_BETTER
 ⚠ → **PROBE_BETTER** out-of-doc, gap₁₂_o2d=7.2727 — ревизия r3).
-~~AT0_11c (attention)~~ → выполнено (NO_ANCHOR_END ⚠ → **ANCHOR_GROWTH**;
-LOCALITY_TREND ✓; STATIONARY_ENTROPY ⚠ → **CONCENTRATING**). ~~AT0_11d+e~~ → выполнено
+~~AT0_11c (attention)~~ → выполнено (NO_ANCHOR_END ⚠ → **ANCHOR_GROWTH**; LOCALITY_TREND ✓;
+STATIONARY_ENTROPY ⚠ → **CONCENTRATING** — ревизия r3, disk-only из реанализа). ~~AT0_11d+e~~ → выполнено
 (TOP128_DYNAMIC ✓ (центр. ACF 0.289); NO_TREND ⚠ → **TREND**; DIRECTION_ONLY ✓ сильно).
 Далее: AT0_11f (math, disk-only) → AT0_12 (генерация).
 

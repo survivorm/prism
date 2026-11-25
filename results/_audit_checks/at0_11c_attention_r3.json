@@ -1,0 +1,255 @@
+{
+ "experiment": "AT0_11c",
+ "machine": "AT0_11c",
+ "machine_subrevision": "r3",
+ "prereg": {
+  "path": "docs/dynamic/TZ_AT0_11c_R3_REDERIVE.md",
+  "sha256": "9185c4e5a3ab2540",
+  "role": "ТЗ ревизии r3 (disk-only формализация)"
+ },
+ "prereg_original": {
+  "path": "docs/dynamic/TZ_AT0_11c_attention.md",
+  "sha256": "13609cef308f0e07"
+ },
+ "status": "ok",
+ "nd": 32,
+ "B": 200,
+ "fa_layers": [
+  3,
+  7,
+  11,
+  15,
+  19,
+  23
+ ],
+ "controls": {
+  "c1_reanalysis": {
+   "rean_sha256": "dc68d56854b0521d",
+   "rean_sha_expected": "dc68d56854b0521d",
+   "rean_sha_ok": true,
+   "rean_status": "ok",
+   "rean_nd": 32,
+   "rean_B": 200,
+   "rean_layers": [
+    3,
+    7,
+    11,
+    15,
+    19,
+    23
+   ],
+   "blocks_present": {
+    "F23_A_R_trend": true,
+    "F23_B_rho_Aprev": true,
+    "F23_C_Hnorm_trend": true,
+    "F23_D_recency_trend": true
+   }
+  },
+  "c2_r2": {
+   "prev_sha256": "2c51427418995ffa",
+   "prev_sha_expected": "2c51427418995ffa",
+   "prev_sha_ok": true,
+   "prev_verdicts": {
+    "A_anchoring": "NO_ANCHOR_END",
+    "B_locality": "LOCALITY_TREND",
+    "C_entropy": "STATIONARY_ENTROPY"
+   },
+   "prev_verdicts_ok": true
+  },
+  "c3_structure": {
+   "A_R_end_mean": true,
+   "A_trend": true,
+   "A_z": true,
+   "B_rho": true,
+   "B_p99": true,
+   "B_p_correct": true,
+   "C_hnorm": true,
+   "C_z_hnorm": true,
+   "C_recency": true,
+   "C_z_rec": true
+  },
+  "c4_consistency": {
+   "R_end_gt1_le_32": true,
+   "sign_pos_le_32": true,
+   "p_correct_in_01": true
+  },
+  "gates": {
+   "c1_reanalysis": true,
+   "c2_r2": true,
+   "c3_structure": true,
+   "c4_consistency": true
+  }
+ },
+ "block_A": {
+  "per_layer": {
+   "F3": {
+    "trend": -0.065038,
+    "z": -4.38,
+    "sign_pos": 12,
+    "nd": 32,
+    "R_end_mean": 0.972,
+    "R_end_gt1": 11
+   },
+   "F7": {
+    "trend": 0.744555,
+    "z": 47.81,
+    "sign_pos": 32,
+    "nd": 32,
+    "R_end_mean": 9.828,
+    "R_end_gt1": 32
+   },
+   "F11": {
+    "trend": 0.65243,
+    "z": 41.42,
+    "sign_pos": 32,
+    "nd": 32,
+    "R_end_mean": 14.55,
+    "R_end_gt1": 32
+   },
+   "F15": {
+    "trend": 0.576253,
+    "z": 37.83,
+    "sign_pos": 31,
+    "nd": 32,
+    "R_end_mean": 16.194,
+    "R_end_gt1": 32
+   },
+   "F19": {
+    "trend": 0.125155,
+    "z": 9.15,
+    "sign_pos": 20,
+    "nd": 32,
+    "R_end_mean": 1.961,
+    "R_end_gt1": 23
+   },
+   "F23": {
+    "trend": 0.16827,
+    "z": 12.01,
+    "sign_pos": 24,
+    "nd": 32,
+    "R_end_mean": 1.865,
+    "R_end_gt1": 23
+   }
+  },
+  "verdict_prev": "NO_ANCHOR_END",
+  "verdict": "ANCHOR_GROWTH",
+  "rule": "ANCHOR_GROWTH: R_end_mean(F23)>1 И trend(F23)>0 И |z|>=3; иначе NO_ANCHOR_GROWTH (observable R(p)=A_start(p)*(p+1), перепредставленность key-0 vs uniform)",
+  "F23": {
+   "R_end_mean": 1.865,
+   "trend": 0.16827,
+   "z": 12.01,
+   "sign_pos": 24,
+   "R_end_gt1": 23
+  }
+ },
+ "block_B": {
+  "rho_pooled_F23": -0.406044,
+  "null_mean_p99_abs": 0.037557,
+  "p_correct": 0.0,
+  "z": -25.75,
+  "sign_pos": 0,
+  "verdict_prev": "LOCALITY_TREND",
+  "verdict": "LOCALITY_TREND",
+  "rule": "LOCALITY_TREND: |rho(F23)|>null_mean_p99_abs И p_correct<0.05; иначе STATIONARY_LOCALITY (observable тот же что r2, нуль — среднего, D1-фикс)"
+ },
+ "block_C": {
+  "per_layer": {
+   "F3": {
+    "Hnorm_trend": -0.294214,
+    "z_hnorm": -18.61,
+    "recency_trend": 0.717871,
+    "z_rec": 46.87
+   },
+   "F7": {
+    "Hnorm_trend": -0.242283,
+    "z_hnorm": -15.94,
+    "recency_trend": 0.771229,
+    "z_rec": 50.81
+   },
+   "F11": {
+    "Hnorm_trend": -0.189963,
+    "z_hnorm": -12.78,
+    "recency_trend": 0.69073,
+    "z_rec": 45.03
+   },
+   "F15": {
+    "Hnorm_trend": -0.14197,
+    "z_hnorm": -8.74,
+    "recency_trend": 0.631853,
+    "z_rec": 39.11
+   },
+   "F19": {
+    "Hnorm_trend": -0.287826,
+    "z_hnorm": -18.54,
+    "recency_trend": 0.475256,
+    "z_rec": 31.07
+   },
+   "F23": {
+    "Hnorm_trend": -0.39959,
+    "z_hnorm": -25.72,
+    "recency_trend": 0.858844,
+    "z_rec": 56.7
+   }
+  },
+  "verdict_prev": "STATIONARY_ENTROPY",
+  "verdict": "CONCENTRATING",
+  "rule": "CONCENTRATING: (H_norm_trend(F23)<0 И |z|>=3) И (recency_trend(F23)>0 И |z|>=3); иначе STATIONARY_ENTROPY (H_norm=H_full/ln(p+1), recency=A_last*(p+1)/min(p+1,8))",
+  "F23": {
+   "Hnorm_trend": -0.39959,
+   "z_hnorm": -25.72,
+   "recency_trend": 0.858844,
+   "z_rec": 56.7
+  }
+ },
+ "verdicts": {
+  "A_anchoring": "ANCHOR_GROWTH",
+  "B_locality": "LOCALITY_TREND",
+  "C_entropy": "CONCENTRATING"
+ },
+ "published_prev": {
+  "machine_subrevision": "r2",
+  "artifact": "results/_audit_checks/at0_11c_attention.json",
+  "sha256": "2c51427418995ffa",
+  "verdicts": {
+   "A_anchoring": "NO_ANCHOR_END",
+   "B_locality": "LOCALITY_TREND",
+   "C_entropy": "STATIONARY_ENTROPY"
+  }
+ },
+ "verdicts_delta": {
+  "A_anchoring": [
+   "NO_ANCHOR_END",
+   "ANCHOR_GROWTH"
+  ],
+  "B_locality": [
+   "LOCALITY_TREND",
+   "LOCALITY_TREND"
+  ],
+  "C_entropy": [
+   "STATIONARY_ENTROPY",
+   "CONCENTRATING"
+  ]
+ },
+ "sources": {
+  "reanalysis": {
+   "path": "results/_audit_checks/at0_11c_audit_reanalysis.json",
+   "sha256": "dc68d56854b0521d"
+  },
+  "prev_r2": {
+   "path": "results/_audit_checks/at0_11c_attention.json",
+   "sha256": "2c51427418995ffa"
+  },
+  "script": {
+   "path": "experiments/_audit_checks/at0_11c_r3_rederive.py",
+   "sha256": "5d196ef5ec082de8"
+  }
+ },
+ "note": "disk-only формализация из at0_11c_audit_reanalysis.json (forward уже выполнен реанализом, sha dc68d56854b0521d); per-doc стор рядов внимания — follow-up с forward (открытый вопрос §11.3 аудита), не часть этого прогона",
+ "trackio": {
+  "ok": false,
+  "error": "ImportError(\"cannot import name 'httpx' from 'huggingface_hub.utils' (/home/survivor/work/prism/.venv/lib/python3.13/site-packages/huggingface_hub/utils/__init__.py)\")"
+ },
+ "duration_s": 0.2,
+ "script_sha256": "5d196ef5ec082de8",
+ "marker": "AT0_11C_R3_DONE"
+}

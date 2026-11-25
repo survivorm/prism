@@ -1,5 +1,13 @@
 # TZ AT0_11c: куда модель смотрит — attention по позициям префилла (пре-рег)
 
+> **Действующая ревизия — r3** (disk-only из аудиторского реанализа, 2026-11-25).
+> Артефакт: `results/_audit_checks/at0_11c_attention_r3.json` (sha 4c8cc1aeb8f383fc),
+> ТЗ ревизии: `docs/dynamic/TZ_AT0_11c_R3_REDERIVE.md`. Действующие вердикты (F23):
+> A **ANCHOR_GROWTH**, B **LOCALITY_TREND**, C **CONCENTRATING**. Опубликованный r2
+> (NO_ANCHOR_END / LOCALITY_TREND / STATIONARY_ENTROPY) сохранён как история. См.
+> `docs/dynamic/AT0_10_11_METHOD_AUDIT.md` §6/§7/§13 (блок 3). Per-doc стор рядов —
+> follow-up с forward (открытый вопрос §11.3).
+
 Дата: 2026-11-24. Машина: AT0_11c, subrevision r2 (исходная r1 — в журнале; FIX'ы
 ревью TZ r1→r2, до прогона; см. журнал r2).
 Связь: **Пометка аудита 2026-11-25** (`docs/dynamic/AT0_10_11_METHOD_AUDIT.md`): вердикты AT0_11 в этой строке — публикованные

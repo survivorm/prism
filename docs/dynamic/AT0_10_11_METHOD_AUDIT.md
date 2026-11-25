@@ -177,6 +177,8 @@ F11/F15). Правило было односторонним (`> p99` без |·
 равномерного и относительный вес растёт по позиции: это классический attention-sink,
 усиливающийся с длиной контекста. Корректный вердикт — **ANCHOR_GROWTH**, а не
 `NO_ANCHOR_END` (последний — утверждение о падении сырой доли).
+**Формализовано в r3 (2026-11-25):** артефакт `at0_11c_attention_r3.json` (F23:
+R_end_mean=1.865, trend=+0.1683, z=+12.0, R_end>1 в 23/32) ⇒ `ANCHOR_GROWTH` (см. §13, блок 3).
 
 ## 7. Дефект D6: AT0_11c блок C — измерена не та величина
 
@@ -201,6 +203,8 @@ F11/F15). Правило было односторонним (`> p99` без |·
 относительная recency (`Rl = A_last·(p+1)/min(p+1,8)`, 1 = равномерно) — **растёт в 32/32
 доков**. Внимание с длиной контекста относительно концентрируется (sink на первый токен +
 recency), а не смазывается. Корректный вердикт — **CONCENTRATING**.
+**Формализовано в r3 (2026-11-25):** артефакт `at0_11c_attention_r3.json` (F23:
+H_norm_trend=−0.3996 z=−25.7, recency_trend=+0.8588 z=+56.7) ⇒ `CONCENTRATING` (см. §13, блок 3).
 
 **Провенанс (C5).** Пересчёт воспроизводит опубликованные величины AT0_11c r2
 (`C_start_pooled`, `C_H_pooled` и per-doc ряды по всем 6 слоям, `rho_pooled_F23`) с
@@ -245,7 +249,7 @@ recency), а не смазывается. Корректный вердикт �
 |---|---|---|---|
 | AT0_11 | r3 ✅ (2026-11-25) | B (ρ, контраст) и D на нуле среднего, подписанный D-нуль; C — центрированная ACF | `at0_11_answer_path_r3.json` |
 | AT0_11b | r3 ✅ (2026-11-25) | вердикты A/B по out-of-doc CEp: A→`PROBE_MONOTONE`, B→`PROBE_BETTER` (gap₁₂_o2d=7.2727) | `at0_11b_tuned_lens_r3.json` |
-| AT0_11c | r3 ⏳ (нужен forward) | A→`ANCHOR_GROWTH`, C→`CONCENTRATING`, B — прежний вердикт с новой шкалой | `at0_11c_audit_reanalysis.json` |
+| AT0_11c | r3 ✅ (2026-11-25, disk-only) | A→`ANCHOR_GROWTH`, C→`CONCENTRATING`, B→`LOCALITY_TREND` (нуль среднего) | `at0_11c_attention_r3.json` (из `at0_11c_audit_reanalysis.json`; per-doc стор — follow-up) |
 | AT0_11de | r2 ✅ (2026-11-25) | d2 — центрированная ACF, d3 — нуль среднего, E — нуль среднего | `at0_11de_decomp_r2.json` |
 | AT0_10-line | — | r1 остаётся как опубликованный (ложноположительный), действующий — r3 | `at0_10_line*.json` |
 
@@ -305,7 +309,26 @@ c4 пул 4/4; c5 пайплайн 2.5e-06 ≤ 1e-05; c6 детерминизм 
 вердикты в ABORT-артефакте не публиковались, правка коснулась только спецификации контролей
 (C1/C2 → 1e-3 per-key таблица; C3 → A выведен из гейта с причиной). Решающие правила не
 менялись.
-Открытые: r3 для AT0_11c (см. §10). AT0_11b r3 закрыт (ниже, блок 2).
+Открытые: per-doc стор рядов внимания AT0_11c (forward, §11.3) — follow-up. Все r3-ревизии
+(AT0_11, AT0_11b, AT0_11c, AT0_11de) закрыты (блоки 1–3 ниже).
+
+### Блок 3. AT0_11c r3 (2026-11-25, disk-only из аудиторского реанализа)
+
+ТЗ: `docs/dynamic/TZ_AT0_11c_R3_REDERIVE.md` (sha 9185c4e5a3ab2540), ревью ТЗ —
+`docs/dynamic/AT0_11C_R3_REVIEW_TZ.md` (ИТОГ_TZ: PASS, FIX: нет).
+Скрипт: `experiments/_audit_checks/at0_11c_r3_rederive.py` (sha 5d196ef5ec082de8).
+
+| Артефакт | sha[:16] | Вердикты (prev r2 → r3, F23) |
+|---|---|---|
+| `results/_audit_checks/at0_11c_attention_r3.json` | 4c8cc1aeb8f383fc | **A: NO_ANCHOR_END → ANCHOR_GROWTH** (R(p)=A_start·(p+1): R_end_mean(F23)=1.865>1, trend=+0.1683, z=+12.0, R_end>1 в 23/32; F7–F15 10–16×); **B: LOCALITY_TREND → LOCALITY_TREND** (ρ=−0.4060, p99 нуля ср. 0.0376, p=0.0; без изменений, нуль среднего); **C: STATIONARY_ENTROPY → CONCENTRATING** (H_norm_trend(F23)=−0.3996 z=−25.7, recency_trend=+0.8588 z=+56.7) |
+
+Артефакт-основа: `at0_11c_audit_reanalysis.json` (sha dc68d56854b0521d) — forward уже
+выполнен реанализом; r3 — ТОЛЬКО disk-only формализация вердиктов (ноль forward).
+Контроли (`gates` 4/4): c1 провенанс реанализа (sha + status/nd/B/layers); c2 провенанс r2
+(sha + verdicts); c3 структура (все величины правил конечны); c4 согласованность.
+Решающие правила — новые a priori на правильных наблюдаемых (§6/§7); per-doc стор рядов
+внимания — follow-up с forward (открытый вопрос §11.3). Внешнее ревью артефакта —
+`docs/dynamic/AT0_11C_R3_REVIEW_ARTIFACT.md` (ИТОГ_ART: PASS, 6/6 OK, FIX: нет).
 
 ### Блок 2. AT0_11b r3 (2026-11-25, disk-only, ноль forward)
 
