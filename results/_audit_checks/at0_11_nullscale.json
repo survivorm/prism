@@ -1,0 +1,88 @@
+{
+ "B rho(m23,p) pooled": {
+  "obs": 0.159272,
+  "null_perdoc_sd": 0.08786,
+  "null_perdoc_p99_abs": 0.220584,
+  "null_mean_sd": 0.015342,
+  "null_mean_p99_abs": 0.035678,
+  "p_as_published": 0.071563,
+  "p_correct": 0.0,
+  "z": 10.38
+ },
+ "B C[end-start] pooled": {
+  "obs": 0.257896,
+  "null_perdoc_sd": 0.175771,
+  "null_perdoc_p99_abs": 0.457058,
+  "null_mean_sd": 0.033229,
+  "null_mean_p99_abs": 0.090482,
+  "p_as_published": 0.142656,
+  "p_correct": 0.0,
+  "z": 7.76
+ },
+ "D rho(m23,d23) pooled [abs-null как в артефакте]": {
+  "obs": 0.068828,
+  "null_perdoc_sd": 0.054292,
+  "null_perdoc_p99_abs": 0.223581,
+  "null_mean_sd": 0.009379,
+  "null_mean_p99_abs": 0.093475,
+  "p_as_published": 0.444688,
+  "p_correct": 0.61,
+  "z": 7.34
+ },
+ "D rho(m23,d23) pooled [signed-null]": {
+  "obs": 0.068828,
+  "null_perdoc_sd": 0.090101,
+  "null_perdoc_p99_abs": 0.223581,
+  "null_mean_sd": 0.015208,
+  "null_mean_p99_abs": 0.043851,
+  "p_as_published": 0.444688,
+  "p_correct": 0.0,
+  "z": 4.53
+ },
+ "E r1 (norm|dir)": {
+  "obs": -0.029606,
+  "null_perdoc_sd": 0.087969,
+  "null_perdoc_p99_abs": 0.226795,
+  "null_mean_sd": 0.017281,
+  "null_mean_p99_abs": 0.040622,
+  "p_as_published": 0.729375,
+  "p_correct": 0.085,
+  "z": -1.71
+ },
+ "E r2 (dir|norm)": {
+  "obs": 0.225241,
+  "null_perdoc_sd": 0.088636,
+  "null_perdoc_p99_abs": 0.22581,
+  "null_mean_sd": 0.016593,
+  "null_mean_p99_abs": 0.036584,
+  "p_as_published": 0.010469,
+  "p_correct": 0.0,
+  "z": 13.57
+ },
+ "_meta": {
+  "marker": "AT0_11_NULLSCALE_DONE",
+  "nd": 32,
+  "B": 200,
+  "validation_maxdiff": {
+   "B_rho": 0.0,
+   "B_C": 4.848698154091835e-08,
+   "D_rho": 0.0,
+   "E_r1": 0.0,
+   "E_r2": 0.0
+  },
+  "signs_pos": {
+   "B": 25,
+   "D": 22,
+   "E_r2": 28,
+   "E_r1": 10
+  },
+  "published": {
+   "B_p_permut": 0.0356194344633651,
+   "C_null_p99": 0.41745138168334994,
+   "D_null_p99_abs": 0.22358050265519136,
+   "E_r1_p99": 0.22812943311852127,
+   "E_r2_p99": 0.22456360122425761
+  },
+  "finished_at": "2026-11-25T16:13:39"
+ }
+}
