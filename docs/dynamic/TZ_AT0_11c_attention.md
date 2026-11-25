@@ -1,6 +1,7 @@
 # TZ AT0_11c: куда модель смотрит — attention по позициям префилла (пре-рег)
 
-Дата: 2026-11-24. Машина: AT0_11c, subrevision r1.
+Дата: 2026-11-24. Машина: AT0_11c, subrevision r2 (исходная r1 — в журнале; FIX'ы
+ревью TZ r1→r2, до прогона; см. журнал r2).
 Связь: AT0_11 (raw lens: DEPTH_GRADIENT, STATIONARY_END, BASIS_STATIONARY, NO_LINK),
 AT0_11b (tuned lens: PROBE_DEPTH + PROBE_BETTER). Мемо: AT0_11_WHERE_NEXT.md, кандидат 2.
 
@@ -93,9 +94,9 @@ AT0_11/AT0_11b показали: уверенность в истинном пр
 - Forward: ~13 с/док (проверено) → 32 дока ≈ 7–8 мин. Eager-attention: 6×8×128×128
   f32 ≈ 3.1 MB/док.
 - Пик RAM: модель f32 ~3.0 ГБ + ~0.5 ГБ буферов → **~4 ГБ** (гейт run_one.sh 10 ГБ).
-- Trackio: run `at0_11c_attention_r1`, seed 11, device cpu, model Qwen/Qwen3.5-0.8B.
+- Trackio: run `at0_11c_attention_r2`, seed 11, device cpu, model Qwen/Qwen3.5-0.8B.
 - Артефакт: `results/_audit_checks/at0_11c_attention.json`
-  (machine AT0_11c, machine_subrevision r1, dump_json_atomic), маркер **AT0_11C_DONE**.
+  (machine AT0_11c, machine_subrevision r2, dump_json_atomic), маркер **AT0_11C_DONE**.
 - Смоук: `AT11C_MAXDOCS=2 AT11C_FALAYERS=0,5` (F3 и F23) → статус SMOKE, без вердиктов.
 
 ## Журнал правил
@@ -111,3 +112,10 @@ AT0_11/AT0_11b показали: уверенность в истинном пр
   фиксированная поддержка = ключи 0..7 (ренорм), окна END=[120,127] / START_C=[8,15]
   (в обоих окнах ровно 8 ключей). Наблюдаемые A_prev и блок B — не менялись;
   правила вердиктов (p99, двусторонний p) — не менялись. Машина r1→r2 до прогона.
+- **Re-check (2026-11-24, ngenix-llm, docs/dynamic/TZ_AT0_11C_REVIEW_R2.md, маркер
+  AT0_11C_TZ_RECHECK_DONE):** пункты a–d OK; е) FIX — шапка/§6/docstring ещё r1,
+  код пишет r2. Применено: шапка → «subrevision r2», §6 trackio run → at0_11c_attention_r2,
+  0 совпадений в TZ и скрипте (только метки, статистика/правила не тронуты).
+  machine_subrevision → r2. Грейп-верификация закрытия (исполнитель): `subversion
+  r1|attention_r1` — 0 совпадений в TZ и скрипте; метки только, статистика/правила
+  не тронуты. Луп закрыт (a–d OK по ревью, е) применён).

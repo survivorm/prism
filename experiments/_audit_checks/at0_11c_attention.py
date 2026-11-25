@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """AT0_11c — «Куда модель смотрит»: attention по позициям префилла.
 
-Пре-рег: docs/dynamic/TZ_AT0_11c_attention.md (r1).
+Пре-рег: docs/dynamic/TZ_AT0_11c_attention.md (r2; исходная r1 — в журнале TZ).
 Данные: data/pool_exp27b_20261006.json (32 дока, первые 128 токенов) +
 модель /data/Qwen/Qwen3.5-0.8B (f32, eager) — forward с output_attentions.
 Гибрид: attention есть только в 6 full-attention блоках (0-индексы 3/7/11/15/19/23);
@@ -9,7 +9,7 @@ out.attentions возвращает ровно 6 матриц по порядк�
 
 Запуск (только так):
   setsid nohup ./run_one.sh at0_11c "python3 experiments/trackio_run.py at0_11c_attention \
-      --rev r1 --seed 11 --device cpu --model Qwen/Qwen3.5-0.8B -- \
+      --rev r2 --seed 11 --device cpu --model Qwen/Qwen3.5-0.8B -- \
       .venv/bin/python -u experiments/_audit_checks/at0_11c_attention.py" < /dev/null &
 
 Само-аудит (AGENTS.md):
