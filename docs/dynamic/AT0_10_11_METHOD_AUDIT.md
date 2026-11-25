@@ -45,7 +45,7 @@
 | AT0_11de d2 (ACF) | `TOP128_DYNAMIC` | **TOP128_DYNAMIC** (усилен) | нецентр. 0.9875 (нуль sd 0.0002) → центр. **0.2893** (нуль sd 0.0187, p99 0.0470, z=+15.9) | `at0_11de_acf.json` |
 | AT0_11de d3 (тренд) | `NO_TREND` | **TREND** | ρ=+0.1881, нуль среднего sd 0.0160, z=+11.7, p 0.0000 (p_pub_proc 0.0339, литерально 0.03375); 26/32 | там же |
 | AT0_11de E (декомпозиция) | `DIRECTION_ONLY` | **DIRECTION_ONLY** (сильно, не «на границе») | r₂=+0.2252, sd 0.0166, z=+13.6, p 0.0000 (p_pub_proc 0.0105), 28/32; r₁=−0.0296, z=−1.7 | `at0_11_nullscale.json` |
-| AT0_11b (tuned lens) | `PROBE_DEPTH`/`PROBE_BETTER` | **PROBE_MONOTONE** (сборка по глубине) | кросс-док CEp 5.5024/5.1355/3.6701/3.4276/2.7577/2.3935 — все 5 разностей >0; R²_out(L6)=0.0081 vs in-sample 0.7221 | `at0_11b_tuned_lens.json` (сам артефакт) |
+| AT0_11b (tuned lens) | `PROBE_DEPTH`/`PROBE_BETTER` | **PROBE_MONOTONE** + **PROBE_BETTER** (r3, out-of-doc) | кросс-док CEp 5.5024/5.1355/3.6701/3.4276/2.7577/2.3935 — все 5 разностей >0; R²_out(L6)=0.0081 vs in-sample 0.7221; gap₁₂_o2d=7.2727 (in-sample 9.0568) | `at0_11b_tuned_lens_r3.json` |
 | AT0_11c A (заземление) | `NO_ANCHOR_END` | **ANCHOR_GROWTH** | uniform-база −0.2374; R=A_start(p+1): тренд +0.168…+0.745 (z +9.2…+47.8), R_end 1.9×…16.2× uniform, R_end>1 в 32/32 (F7–F15) | `at0_11c_audit_reanalysis.json` |
 | AT0_11c B (локальность) | `LOCALITY_TREND` | **LOCALITY_TREND** | ρ=−0.4060, z=−25.8 (опубликовано p=0), воспроизведено 1:1 | там же |
 | AT0_11c C (энтропия) | `STATIONARY_ENTROPY` | **CONCENTRATING** | H/ln(p+1): ρ=−0.3996 (F23)…−0.1420 (F15), z −8.7…−25.7, 0/32…11/32; recency Rl +0.4753…+0.8588, z +31…+57, 32/32 | там же |
@@ -145,8 +145,12 @@ out-of-doc **5.5024**.
 out-of-doc числах **выполняется** (единственный «провал» L18→L19 = −0.0306 есть только в
 переобученной in-sample версии) ⇒ вердикт «сборка по глубине присутствует». Вывод мемо
 «ответ уже линейно доступен с L6, не сборка по глубине» противоречит собственным числам
-артефакта. Открыто: `PROBE_BETTER` (gap₁₂ = 9.0568 в r2 — это не «на грани»: разрыв CEp raw vs tuned
-на L12; в r1-invalid было 1.308) пересчитать на out-of-doc базе — in-sample разрыв мало что говорит.
+артефакта. **Закрыто (r3, 2026-11-25):** `gap₁₂` пересчитан на out-of-doc базе —
+`gap₁₂_o2d = 7.2727` (raw_o2d(L12)=12.4082 без фитa − tuned_o2d(L12)=5.1355, fit-28/тест-4,
+тот же holdout что r2); in-sample было 9.0568 (отношение o2d/in = 0.803). `PROBE_BETTER`
+выполняется и out-of-doc (7.27 > 0.2) — смена readout честно даёт. Вердикты r3:
+A `PROBE_DEPTH`→`PROBE_MONOTONE`, B `PROBE_BETTER`→`PROBE_BETTER` (артефакт
+`at0_11b_tuned_lens_r3.json`, см. §13).
 
 ## 6. Дефект D5: AT0_11c блок A — механическая дилюция + одностороннее правило
 
@@ -240,7 +244,7 @@ recency), а не смазывается. Корректный вердикт �
 | Машина | Новая ревизия | Что пересчитывается | Артефакт-основа |
 |---|---|---|---|
 | AT0_11 | r3 ✅ (2026-11-25) | B (ρ, контраст) и D на нуле среднего, подписанный D-нуль; C — центрированная ACF | `at0_11_answer_path_r3.json` |
-| AT0_11b | r3 ⏳ | вердикты A/B по out-of-doc CEp (`PROBE_MONOTONE`, gap₁₂=9.0568 пересчитать out-of-doc) | `at0_11b_tuned_lens.json` (блок `block_D_crossdoc`) |
+| AT0_11b | r3 ✅ (2026-11-25) | вердикты A/B по out-of-doc CEp: A→`PROBE_MONOTONE`, B→`PROBE_BETTER` (gap₁₂_o2d=7.2727) | `at0_11b_tuned_lens_r3.json` |
 | AT0_11c | r3 ⏳ (нужен forward) | A→`ANCHOR_GROWTH`, C→`CONCENTRATING`, B — прежний вердикт с новой шкалой | `at0_11c_audit_reanalysis.json` |
 | AT0_11de | r2 ✅ (2026-11-25) | d2 — центрированная ACF, d3 — нуль среднего, E — нуль среднего | `at0_11de_decomp_r2.json` |
 | AT0_10-line | — | r1 остаётся как опубликованный (ложноположительный), действующий — r3 | `at0_10_line*.json` |
@@ -249,7 +253,8 @@ recency), а не смазывается. Корректный вердикт �
 
 ## 11. Открытые вопросы
 
-1. `PROBE_BETTER` для AT0_11b: gap₁₂ пересчитать на out-of-doc (в артефакте только in-sample).
+1. ~~`PROBE_BETTER` для AT0_11b: gap₁₂ пересчитать на out-of-doc~~ **закрыто (r3)**:
+   `gap₁₂_o2d = 7.2727`, `PROBE_BETTER` выполняется out-of-doc (`at0_11b_tuned_lens_r3.json`).
 2. AT0_11 блок A: `top1_frac` — доля позиций с argmax = истинный токен (не масса), и его нуль
    (`m_null_p99` по 200 случайным токенам) имеет тот же дефект масштаба; на вердикт
    `DEPTH_GRADIENT` не влияет (эффект огромный), но правило привести к D1.
@@ -300,7 +305,26 @@ c4 пул 4/4; c5 пайплайн 2.5e-06 ≤ 1e-05; c6 детерминизм 
 вердикты в ABORT-артефакте не публиковались, правка коснулась только спецификации контролей
 (C1/C2 → 1e-3 per-key таблица; C3 → A выведен из гейта с причиной). Решающие правила не
 менялись.
-Открытые: r3 для AT0_11b и AT0_11c (см. §10).
+Открытые: r3 для AT0_11c (см. §10). AT0_11b r3 закрыт (ниже, блок 2).
+
+### Блок 2. AT0_11b r3 (2026-11-25, disk-only, ноль forward)
+
+ТЗ: `docs/dynamic/TZ_AT0_11b_R3_OUTOFDOC.md` (sha 2e1a82fe600297de), ревью ТЗ —
+`docs/dynamic/AT0_11B_R3_REVIEW_TZ.md` (раунд 1 REVISE, 2 FIX внесены; раунд 2 PASS).
+Скрипт: `experiments/_audit_checks/at0_11b_r3_outofdoc.py` (sha e9a9c68ac0c13cc6).
+
+| Артефакт | sha[:16] | Вердикты (prev r2 in-sample → r3 out-of-doc) |
+|---|---|---|
+| `results/_audit_checks/at0_11b_tuned_lens_r3.json` | bd5be9391c8059eb | **A: PROBE_DEPTH → PROBE_MONOTONE** (все 5 diffs_o2d > 0: 0.367/1.465/0.242/0.670/0.364); **B: PROBE_BETTER → PROBE_BETTER** (gap₁₂_o2d = 7.2727 > 0.2; in-sample было 9.0568, o2d/in = 0.803) |
+| Стор | 133f8cda6e3fcf6d | `results/_audit_checks/store/at0_11b_r3/series.npz` (raw_cep [6,32], cep_insample [6,32], cep_o2d_holdout [6,4], raw_o2d_holdout [6,4], docs, holdout, layers) — 3.1 КБ, на диске (npz gitignored), повтор без forward |
+
+Контроли (`gates` 4/4): c1 пул 4/4; c2 пайплайн 2.5e-06 ≤ 1e-5; c3 провенанс r2
+max\|diff\| = 8.64e-07 ≤ 1e-4 (in-sample CEp/CEr/gap/R2 и out-of-doc CEp/R2
+воспроизведены в точности); c4 структура (rank 1024 × 6, in-sample и out-of-doc).
+Решающие правила не менялись — изменена только числовая база in-sample → out-of-doc.
+Провенанс: raw lens = тождественный readout `h@E^T` (без фитa, disk-only); tuned =
+`T_l^T E^T` (lstsq). Внешнее ревью артефакта — `docs/dynamic/AT0_11B_R3_REVIEW_ARTIFACT.md`
+(ИТОГ_ART: PASS, 6/6 OK, FIX: нет).
 
 **Внешнее ревью артефактов** — `docs/dynamic/AT0_11_R3_REVIEW_ARTIFACT.md`
 (ИТОГ_ART: REVISE, 5/6 OK, 1 FAIL: отсутствовал `store_sha256`). FIX внесён: (а) скрипт теперь

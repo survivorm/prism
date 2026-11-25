@@ -1,5 +1,11 @@
 # TZ AT0_11b — «Семантическая траектория»: tuned-lens (линейный проб) с диска
 
+> **Действующая ревизия — r3** (out-of-doc, disk-only, 2026-11-25). Артефакт:
+> `results/_audit_checks/at0_11b_tuned_lens_r3.json` (sha bd5be9391c8059eb), ТЗ ревизии:
+> `docs/dynamic/TZ_AT0_11b_R3_OUTOFDOC.md`. Действующие вердикты: A `PROBE_MONOTONE`,
+> B `PROBE_BETTER` (gap₁₂_o2d=7.2727). Опубликованный r2 (in-sample: PROBE_DEPTH / PROBE_BETTER)
+> сохранён как история. См. `docs/dynamic/AT0_10_11_METHOD_AUDIT.md` §5/§13.
+
 **Машина:** AT0_11b, ревизия r1. **Исполнитель:** одна модель, один скрипт, один прогон.
 **Данные:** disk-only — те же кэши E-27b (jc_a L6/L12/L18, jc_b L19/L22/L23) +
 `data/pool_exp27b_20261006.json` + таблица эмбеддингов E (safetensors, 1.0 ГБ f32).

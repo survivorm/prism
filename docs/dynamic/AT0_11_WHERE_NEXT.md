@@ -13,7 +13,8 @@ AT0_11 (logit-lens с диска).
 > D → **NO_LINK** (правило: гейт знаков 22/32<24/32; слабая связь z=+4.6 в note),
 > AT0_11de d2 → TOP128_DYNAMIC (центр. ACF 0.2893, z=+24.4), d3 → **TREND** (ρ=+0.1881,
 > z=+11.7, 26/32), E → DIRECTION_ONLY (r₂=+0.2254, z=+14.6, 28/32).
-> Не выполнены: r3 для AT0_11b (out-of-doc) и AT0_11c (нужен forward).
+> Не выполнены: r3 для AT0_11c (нужен forward). AT0_11b r3 — выполнен (out-of-doc,
+> disk-only): A→**PROBE_MONOTONE**, B→**PROBE_BETTER** (gap₁₂_o2d=7.2727).
 > Критерий остановки в конце файла («все prefill-инструменты отрицательны») **ОТМЕНЁН**.
 
 ## Что уже исключено (не искать повторно)
@@ -70,6 +71,11 @@ in-sample CEp(L6)=3.4182, out-of-doc **5.5024**. Out-of-doc CEp строго п�
 (5.50/5.14/3.67/3.43/2.76/2.39) ⇒ пре-рег правило даёт **PROBE_MONOTONE** = сборка по
 глубине ПРИСУТСТВУЕТ. Действующий вердикт — `PROBE_MONOTONE`; `PROBE_BETTER` (gap₁₂=1.308)
 требует пересчёта на out-of-doc базе (открытый вопрос).
+✅ **РЕВИЗИЯ r3 (2026-11-25, disk-only):** out-of-doc пересчёт закрыл вопрос —
+`gap₁₂_o2d = 7.2727` (raw_o2d(L12)=12.4082 без фитa − tuned_o2d(L12)=5.1355, fit-28/тест-4),
+in-sample было 9.0568 (o2d/in=0.803) ⇒ **PROBE_BETTER выполняется и out-of-doc** (смена
+readout честно даёт). Действующие вердикты: A `PROBE_MONOTONE`, B `PROBE_BETTER`
+(артефакт `at0_11b_tuned_lens_r3.json`).
 
 ### 2. Attention — AT0_11c (**выполнен, r2, ревью REVISE→FIX внесён**)
 Единственный инструмент, который показывает **куда модель смотрит на каждой позиции**.
@@ -149,7 +155,8 @@ generation: префикс (задача) → генерация решения 
 
 ## Рекомендованный порядок
 
-~~AT0_11b (tuned lens)~~ → выполнено (PROBE_DEPTH ⚠ → **PROBE_MONOTONE** по аудиту).
+~~AT0_11b (tuned lens)~~ → выполнено (PROBE_DEPTH ⚠ → **PROBE_MONOTONE**; PROBE_BETTER
+⚠ → **PROBE_BETTER** out-of-doc, gap₁₂_o2d=7.2727 — ревизия r3).
 ~~AT0_11c (attention)~~ → выполнено (NO_ANCHOR_END ⚠ → **ANCHOR_GROWTH**;
 LOCALITY_TREND ✓; STATIONARY_ENTROPY ⚠ → **CONCENTRATING**). ~~AT0_11d+e~~ → выполнено
 (TOP128_DYNAMIC ✓ (центр. ACF 0.289); NO_TREND ⚠ → **TREND**; DIRECTION_ONLY ✓ сильно).
