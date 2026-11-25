@@ -1,0 +1,98 @@
+{
+ "machine": "AT0_11c",
+ "machine_subrevision": "r2",
+ "status": "SMOKE",
+ "nd": 2,
+ "B": 200,
+ "windows": {
+  "END": [
+   120,
+   128
+  ],
+  "START_A": [
+   1,
+   8
+  ],
+  "START_C": [
+   8,
+   16
+  ]
+ },
+ "fa_layers": [
+  "F3",
+  "F23"
+ ],
+ "n_heads": 8,
+ "controls": {
+  "C1_pipeline_min_cos": 0.9999997615814209,
+  "C2_pool_ok": true,
+  "C3_rowsum_max": 2.384185791015625e-07,
+  "C3_causal_max": 0.0,
+  "C4_structure_ok": true,
+  "C5_entropy_min": 0.0,
+  "C5_entropy_max": 1.908216953277588,
+  "C5_mean_H_F23": 1.5078415521420538
+ },
+ "block_A_anchoring": {
+  "F3": {
+   "C_start_pooled": -0.214574,
+   "null_p99": 0.143094,
+   "per_doc": [
+    -0.160981,
+    -0.268167
+   ]
+  },
+  "F23": {
+   "C_start_pooled": -0.218728,
+   "null_p99": 0.1594,
+   "per_doc": [
+    -0.204184,
+    -0.233272
+   ]
+  }
+ },
+ "block_B_locality": {
+  "rho_pooled_F23": -0.334085,
+  "null_p99_abs": 0.211181,
+  "p_twosided": 0.0,
+  "per_doc_rho": [
+   -0.369226,
+   -0.298944
+  ],
+  "rho_pooled_F3_report": -0.184713
+ },
+ "block_C_entropy": {
+  "F3": {
+   "C_H_pooled": -0.10055,
+   "null_p99": 0.273142,
+   "per_doc": [
+    0.018739,
+    -0.219839
+   ]
+  },
+  "F23": {
+   "C_H_pooled": -0.04131,
+   "null_p99": 0.283887,
+   "per_doc": [
+    -0.111191,
+    0.02857
+   ]
+  }
+ },
+ "block_D_by_domain_report_only": {
+  "chat": {
+   "C_start_F23": -0.218728,
+   "rho_F23": -0.334085,
+   "n_docs": 2
+  }
+ },
+ "verdicts": {},
+ "duration_s": 16.7,
+ "caveats": [
+  "6 FA-слоёв (гибрид: 18 linear-слоёв без attention); градиент — по 6 точкам",
+  "prefill (первые 128 токенов), не генерация",
+  "D — отчёт только (без вердикта)",
+  "A/B/C вердикты — на F23 (последний блок = место readout, AT0_11 A)"
+ ],
+ "marker": "AT0_11C_SMOKE_DONE"
+}
