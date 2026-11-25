@@ -1,34 +1,40 @@
-[09:59:42] AT2e T4-canary: script_sha=655b8f7bd30f, device=cuda
-[09:59:42] S1: pool sha OK + fla guard (jcache — T4 skip, §6b)
-[09:59:46] model loaded: qwen3_5_text, n_layers=24, vocab=248320, 3.7s
-[09:59:51] GPU det (wiki baseline x2): True
-[09:59:56] floor pre-pass (wiki, 4 замера): floor_global=9.145e-12
-[09:59:56] cell 0 (wiki L11 t32): hnorm=1.7633 hnorm'=2.2548 a_lo=5.290e-04 a_hi=1.763e-03
-[10:00:42] cell 0: pencil v0 λ=2.656617e-01 (pencil_report=2.656617e-01, |Δ|=5.55e-17)
-[10:00:42] cell 0: eps0=7.9732e+00 pencil=2.6566e-01 b0_qt_alo_med=7.039e-08 floor_global=9.145e-12
-[10:00:43] ascent: pencil v0: измер. λ=2.594534e-01 vs сертификат 2.656617e-01 (gap=2.34e-02, report-only)
-[10:01:14] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
-[10:01:14] cell 0: ascent v0_idx=32 vstar_i=16 lambda_vstar=2.0714e+00 conv=False not_conv=True
-[10:01:16] cell 0: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.6555481051915335
-[10:02:02] cell 0: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.007673355490199516 rho_rank=100.0
-[10:02:15] cell 0: pos-spec ratio(v*)=0.0469 p10=4.3251 ratio(v0)=0.4460 screen_ok=True
-[10:02:40] ascent: pencil v0: измер. λ=1.093925e+00 vs сертификат 1.092353e+00 (gap=1.44e-03, report-only)
-[10:03:09] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
-[10:03:09] cell 0: 1d gap=0.013055652627822793 bound=2.2330e+00 pass=True test_guard=False near=False
-[10:03:09] canary L11: eps0=7.973159401852135 verdict=FOUND ascent=yes
-[10:03:09] cell 8 (wiki L12 t32): hnorm=2.1614 hnorm'=2.4189 a_lo=6.484e-04 a_hi=2.161e-03
-[10:04:03] cell 8: pencil v0 λ=3.194933e-01 (pencil_report=3.194933e-01, |Δ|=2.22e-16)
-[10:04:03] cell 8: eps0=5.0259e+00 pencil=3.1949e-01 b0_qt_alo_med=9.491e-08 floor_global=9.145e-12
-[10:04:03] ascent: pencil v0: измер. λ=3.267445e-01 vs сертификат 3.194933e-01 (gap=2.27e-02, report-only)
-[10:04:33] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
-[10:04:33] cell 8: ascent v0_idx=32 vstar_i=16 lambda_vstar=2.3271e+00 conv=False not_conv=True
-[10:04:36] cell 8: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.5949152115558951
-[10:05:21] cell 8: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.008335619134899127 rho_rank=100.0
-[10:05:33] cell 8: pos-spec ratio(v*)=0.0722 p10=4.9912 ratio(v0)=0.4323 screen_ok=True
-[10:05:58] ascent: pencil v0: измер. λ=1.265087e+00 vs сертификат 1.268986e+00 (gap=3.07e-03, report-only)
-[10:06:29] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
-[10:06:29] cell 8: 1d gap=0.020308364025051512 bound=2.4824e+00 pass=True test_guard=False near=False
-[10:06:29] canary L12: eps0=5.025865914826676 verdict=FOUND ascent=yes
-[10:06:30] wall: fwd=0.19s vjp(1 grad-fwd + 2 bwd)=0.68s (probe=0.61s)
-[10:06:30] canary: vram_peak=4.71GB (<=12: True) det=True cells_ok=True -> PASS
-[10:06:30] AT2E_T4_CANARY_DONE
+[19:12:55] AT2e T4-canary: script_sha=a6378c5145cc, device=cuda
+[19:12:55] S1: pool sha OK + fla guard (jcache — T4 skip, §6b)
+[19:12:59] model loaded: qwen3_5_text, n_layers=24, vocab=248320, 4.0s
+[19:13:04] GPU det (wiki baseline x2): True
+[19:13:09] floor pre-pass (wiki, 4 замера): floor_global=9.145e-12
+[19:13:09] cell 0 (wiki L11 t32): hnorm=1.7633 hnorm'=2.2548 a_lo=5.290e-04 a_hi=1.763e-03
+[19:14:00] cell 0: pencil v0 λ=2.656617e-01 (pencil_report=2.656617e-01, |Δ|=5.55e-17)
+[19:14:00] cell 0: eps0=7.9732e+00 pencil=2.6566e-01 b0_qt_alo_med=7.039e-08 floor_global=9.145e-12
+[19:14:01] ascent: pencil v0: измер. λ=2.594534e-01 vs сертификат 2.656617e-01 (gap=2.34e-02, report-only)
+[19:14:34] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[19:14:34] cell 0: ascent v0_idx=32 vstar_i=16 lambda_vstar=2.0714e+00 conv=False not_conv=True
+[19:14:38] cell 0: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.6555481051915335
+[19:15:25] cell 0: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.007673355490199516 rho_rank=100.0
+[19:15:40] cell 0: pos-spec ratio(v*)=0.0469 p10=4.3251 ratio(v0)=0.4460 screen_ok=True
+[19:16:07] ascent: pencil v0: измер. λ=1.093925e+00 vs сертификат 1.092353e+00 (gap=1.44e-03, report-only)
+[19:16:37] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[19:17:10] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[19:17:42] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[19:18:14] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[19:18:14] cell 0: 1d gap=0.013055652627822793 bound=2.2330e+00 pass=True test_guard=False near=False
+[19:18:14] canary L11: eps0=7.973159401852135 verdict=FOUND ascent=yes
+[19:18:14] cell 8 (wiki L12 t32): hnorm=2.1614 hnorm'=2.4189 a_lo=6.484e-04 a_hi=2.161e-03
+[19:19:05] cell 8: pencil v0 λ=5.661582e-01 (pencil_report=5.661582e-01, |Δ|=1.11e-16)
+[19:19:05] cell 8: eps0=4.9308e+00 pencil=5.6616e-01 b0_qt_alo_med=9.704e-08 floor_global=9.145e-12
+[19:19:06] ascent: pencil v0: измер. λ=5.818988e-01 vs сертификат 5.661582e-01 (gap=2.78e-02, report-only)
+[19:19:36] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[19:19:36] cell 8: ascent v0_idx=32 vstar_i=16 lambda_vstar=1.9846e+00 conv=False not_conv=True
+[19:19:39] cell 8: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.530602390701738
+[19:20:28] cell 8: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.008335619134899127 rho_rank=100.0
+[19:20:40] cell 8: pos-spec ratio(v*)=0.0693 p10=5.0026 ratio(v0)=0.2121 screen_ok=True
+[19:21:04] ascent: pencil v0: измер. λ=1.065269e+00 vs сертификат 1.070605e+00 (gap=4.98e-03, report-only)
+[19:21:34] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[19:22:07] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[19:22:37] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[19:23:08] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[19:23:08] cell 8: 1d gap=0.01699755341792573 bound=2.4268e+00 pass=True test_guard=False near=False
+[19:23:08] canary L12: eps0=4.9308463959910664 verdict=FOUND ascent=yes
+[19:23:10] wall: fwd=0.19s vjp(1 grad-fwd + 2 bwd)=0.70s (probe=0.71s)
+[19:23:10] canary: vram_peak=4.71GB (<=12: True) det=True cells_ok=True -> PASS
+[19:23:10] AT2E_T4_CANARY_DONE

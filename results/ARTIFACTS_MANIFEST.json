@@ -323,6 +323,13 @@
     "mtime": "2026-11-24",
     "sha256_16": "def89af952d8851f",
     "note": "T4 main r6 (9aa0f332, kernel v5, machine r6.2/r6): ARCHITECTURE, 7 FOUND (c0/c8/c2/c10/c6/c7/c15) + 3 SHO (c9/c5/c13) + 6 NT; pencil v0 (33-й кандидат, v0_idx=32 у всех); c9 NT→SHO (аналитическая ветка отменена, s8=0.494<=0.5); c1 SHO→NT (s8=0.918, S_floor,8~0 — решательный); fail_cause-разводка + recovery fail_cause"
+   },
+   {
+    "bytes": 9266788,
+    "file": "AT2e_t4_main_r65_pulled/at2e_s1_r6_5.json",
+    "mtime": "2026-11-26",
+    "sha256_16": "f4099e0c3bc576e6",
+    "note": "T4 main r6.5 (machine r6.5/r6.5, kernel v8, code a6378c51): SCRATCHPAD_CANDIDATE/ARCHITECTURE, 10F+4SHO+2NT; gQR per (doc,L) re-якорение (B0(t)=B0(t')); Sham-FPR A_Q=0.0 for all 20 cells (H1 not confirmed); cos_gate_r65=0.2487 (n=60); qfut 14/14; pos_robustness 0/20; 5 flips vs r6.4 (c9/c13/c14->F, c10/c7->SHO, gQR-base only); wall 95.8 min"
    }
   ]
  }

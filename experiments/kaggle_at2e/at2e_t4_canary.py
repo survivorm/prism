@@ -26,7 +26,7 @@ _t4os.environ["AT2E_JCACHE"] = "/data/prism_kernels/exp27b/results/exp27b_jcache
 _t4os.environ["AT2E_DEVICE"] = "cuda"
 _t4os.environ["AT2E_TRACKIO"] = "0"
 _t4os.environ["AT2E_NO_JCACHE"] = "1"
-_t4os.environ["AT2E_SCRIPT_SHA"] = "206bdd5c183c64ded801d9f0aa51a1533db9c24803fdf9c2c9d4be10a943dd57"
+_t4os.environ["AT2E_SCRIPT_SHA"] = "a6378c5145ccb99c5612302a6cf77cd097b3a1290deba4652168fdfaed275662"
 _t4sys.argv = ["at2e_t4", "--canary"]
 print(f"[t4-bootstrap] ready in {_t4time.time()-_T4_T0:.1f}s; mode={'canary' if '--canary' in _t4sys.argv else 'main'}", flush=True)
 # ==== конец T4 bootstrap ====
@@ -85,6 +85,7 @@ os.environ["OPENBLAS_NUM_THREADS"] = "4"
 import time
 import json
 import hashlib
+import base64  # r6.4 (в): b0-векторы (32×1024 f32 → b64) в артефакт (TZ §2 инвариант 11)
 import atexit
 from datetime import datetime
 
@@ -116,11 +117,16 @@ assert DEVICE == "cpu" or torch.cuda.is_available(), \
 
 RESULTS = os.path.join(ROOT, "results", "AT2e")
 SMOKE = os.environ.get("AT2e_SMOKE", "0") == "1"
-REVISION = "r6.3"
-RUN_NAME = "at2e_smoke_r6_3" if SMOKE else "at2e_s1_r6_3"  # r6.3: своё имя — не перезаписать r6-артефакт (аудит §6.1)
-MACHINE = "r6.3"          # AGENTS p.10: machine + machine_subrevision в claim и манифестах
-MACHINE_SUBREV = "r6.3"   # код r6.3 = машина r6.3 (въедливый аудит r6: A1-A4/B1-B5 фиксы)
-TZ_LABEL = "r6.3"
+REVISION = "r6.5"
+RUN_NAME = "at2e_smoke_r6_5" if SMOKE else "at2e_s1_r6_5"  # r6.5: своё имя — не перезаписать r6.4-артефакт (TZ r6.5 (е))
+MACHINE = "r6.5"           # AGENTS p.10: machine + machine_subrevision в claim и манифестах
+MACHINE_SUBREV = "r6.5"   # код r6.5 = машина r6.5 (gQR per (doc,L) re-якорение + Sham-FPR report + qfut report;
+                          # verdict-машина = r6.3/r6.4: 0.3-гейт — драйвер, Sham/qfut — report-only)
+TZ_LABEL = "r6.5"
+
+# TZ r6.4 (а): позиция-робастность (principal angles). cos = |v*(t)ᵀv*(t′)|;
+# gate 0.95 (18.19°) — PROVISIONAL до r6.5-Sham-калибровки углового шума (m6).
+COS_GATE = 0.95
 
 D = 1024
 S_LEN = 128
@@ -140,6 +146,9 @@ PROBE_AMPS_REL = (3e-3, 1e-2)   # 1c nonlinearity (report-only)
 EPS_ASCENT_TAU = 1e-2            # eps_ascent = 1e-2 * eps0 (r2 B2)
 N_RANDOM = 8 if SMOKE else 64
 N_ASCENT = 2 if SMOKE else 16  # r5 (TZ r6.1 (в)): 8 → 16 (r4: все 16 подъёмов power_limit)
+# TZ r6.5 (б): Sham-асцент (FPR-калибровка) — 3 Sham-подъёма per клетка при t′,
+# каждый n_iters = N_ASCENT (16 в main, 2 в смок). report-only (не драйвер).
+N_SHAM = 3
 GAP_MARGIN = 0.3                 # r5 R1 препрегистр. маржа (модель/якорь: TZ §3.11)
 GAP_NEAR = 0.5                   # near-threshold полоса (0.3, 0.5]
 FLOOR_FACTOR = 10                # все «10*floor» гейты
@@ -437,20 +446,32 @@ def b0_construct(hL):
     return top8, bot8, vh
 
 
-def gqr_directions(n, cell_id, seed=SEED):
-    """n gQR-направлений: столбцы QR(A^T), A = RandomState(seed+cell_id).standard_normal(n, D)."""
-    A = np.random.RandomState(seed + cell_id).standard_normal((n, D))
+def gqr_seed_for(doc, L, cell_id):
+    """TZ r6.5 (а): gQR per (doc, L) для trained (B0(t)=B0(t')); null (cell_id>=100) —
+    отдельный namespace (SEED_NULL + doc_idx*2 + L_idx), t-пары нет."""
+    di, li = DOCS.index(doc), LAYERS.index(L)
+    if cell_id >= 100:  # null (stage1b)
+        return SEED_NULL + di * 2 + li
+    return SEED + di * 2 + li  # trained: per (doc, L)
+
+
+def gqr_directions(n, gqr_seed):
+    """n gQR-направлений: столбцы QR(A^T), A = RandomState(gqr_seed).standard_normal(n, D).
+    TZ r6.5 (а): gqr_seed — per (doc, L) (gqr_seed_for), НЕ per cell_id."""
+    A = np.random.RandomState(gqr_seed).standard_normal((n, D))
     q = np.linalg.qr(A.T)[0]  # (D, n) unit-ортонормальные столбцы
     return q.T  # (n, D)
 
 
-def b0_full(cell_id, hL):
+def b0_full(doc, L, cell_id, hL):
+    gqr_seed = gqr_seed_for(doc, L, cell_id)  # TZ r6.5 (а): per (doc, L)
     top8, bot8, _ = b0_construct(hL)
-    gqr = gqr_directions(16, cell_id)
+    gqr = gqr_directions(16, gqr_seed)
     b0_f64 = np.vstack([top8, bot8, gqr])
     b0_f64 = b0_f64 / np.linalg.norm(b0_f64, axis=1, keepdims=True)
     b0 = b0_f64.astype(np.float32)  # пробы/матрицы — в f32-направлениях (registered)
-    labels = (["top_pca"] * 8 + ["sample_null_space"] * 8 + ["gqr_cellseed"] * 16)
+    gqr_label = "gqr_null" if cell_id >= 100 else "gqr_docL"  # TZ r6.5 (а)
+    labels = (["top_pca"] * 8 + ["sample_null_space"] * 8 + [gqr_label] * 16)
     g_top = float(np.abs(top8 @ top8.T - np.eye(8)).max())
     g_bot = float(np.abs(bot8 @ bot8.T - np.eye(8)).max())
     g_gqr = float(np.abs(gqr @ gqr.T - np.eye(16)).max())
@@ -460,7 +481,7 @@ def b0_full(cell_id, hL):
     checks = {"top_orth_max_dev": g_top, "bot_orth_max_dev": g_bot,
               "gqr_orth_max_dev": g_gqr, "norm_max_dev": nrm,
               "norm_f32_max_dev": nrm_f32}
-    return b0, checks, labels
+    return b0, checks, labels, gqr_seed
 
 
 def matrices_from_Z(Z, pwin, t_pos, a):
@@ -555,7 +576,8 @@ def vjp_leaf(fwd, L_idx, t_pos, dz, a, pwin, v, ks_obj):
     return Ov.double().cpu().numpy(), Cv.double().cpu().numpy()  # r3 C3
 
 
-def ascent(fwd, cell, b0, eps0, n_iters, window=K1, pencil_vec=None, pencil_val=None):
+def ascent(fwd, cell, b0, eps0, n_iters, window=K1, pencil_vec=None, pencil_val=None,
+           start_idx=None):
     """r4 (TZ r6 §3.4): подъём на window (K1 — основной, K2 — secondary; ОБА подъёма —
     одна функция, r6). Монотонная траектория: backtracking с переиспользованием
     градиента (r9 N2) + относительный стоп + η-floor + power-лимит (n_iters).
@@ -601,12 +623,17 @@ def ascent(fwd, cell, b0, eps0, n_iters, window=K1, pencil_vec=None, pencil_val=
 
     cand_lam = [lam_obj({k: b0q[j][k] for k in range(H + 1)}) for j in range(32)]
     cand_vec = [b0[j] for j in range(32)]
-    if pencil_val is not None and pencil_vec is not None:
-        # r6.2 (TZ r6.2 (а)): 33-й кандидат — pencil v0 (значение из матриц B0-батча,
-        # 0 форвардов; цель — та же λ^{K1})
-        cand_lam.append(float(pencil_val))
-        cand_vec.append(np.asarray(pencil_vec, dtype=np.float64))
-    v0_idx = int(np.argmax(cand_lam))
+    if start_idx is not None:
+        # TZ r6.5 (б): Sham-подъём — фиксированный старт = заданный столбец B0
+        # (НЕ pencil, НЕ argmax); pencil-кандидат не добавляется.
+        v0_idx = int(start_idx)
+    else:
+        if pencil_val is not None and pencil_vec is not None:
+            # r6.2 (TZ r6.2 (а)): 33-й кандидат — pencil v0 (значение из матриц B0-батча,
+            # 0 форвардов; цель — та же λ^{K1})
+            cand_lam.append(float(pencil_val))
+            cand_vec.append(np.asarray(pencil_vec, dtype=np.float64))
+        v0_idx = int(np.argmax(cand_lam))
     v = cand_vec[v0_idx].copy()
     lam_cur = cand_lam[v0_idx]  # λ(v0) из B0-батча / pencil
     v0_pencil_used = bool(pencil_val is not None and v0_idx == 32)
@@ -728,6 +755,9 @@ def ascent(fwd, cell, b0, eps0, n_iters, window=K1, pencil_vec=None, pencil_val=
     lam_vstar = float(lam_seq[vstar_i])
     return {"v": v_seq[vstar_i], "vstar_argmax": vstar_i,
             "lambda_vstar": lam_vstar,
+            "cand_lam": list(cand_lam),  # r6.4 (в): 33 λ кандидатов (32 изм. B0-пробы +
+            # 1 pencil-сертификат), определяющий старт i=1 (argmax → v0_idx); disk-
+            # верификация + r6.5-Sham (m1)
             "eps_ascent": float(eps0 * EPS_ASCENT_TAU),  # r3 V6 (TZ §13): = tau*eps0
             "v0_source": ("pencil v0 (33-й кандидат, r6.2)" if v0_pencil_used
                           else "B0-батч (argmax, tau=1e-2)"),
@@ -1084,7 +1114,33 @@ def pos_spec(fwd, cell, vstar, v0, ref_dirs16, ref_lams_t, sibling_refs):
     return res
 
 # ============================================================ стадия 1d: transfer-gap (TZ §3.11, r5 R1)
-def stage_1d(fwd, cell, b0, vstar, pos_spec_res):
+def sham_ascents(fwd, cell_p, b0, eps0, vstar_t, lam_tp, v0_idx_real, b0max_lam_tp,
+                 b0_labels, n_sham, n_iters):
+    """TZ r6.5 (б): Sham-подъёмы (FPR-калибровка A + углового шума) при t'.
+    Старты = top-n_sham B0-направлений по lam_tp (32 B0-λ при t'), исключив
+    v0_idx_real (если он B0, т.е. < 32): v0_idx<32 → ранги 2,3,4; v0_idx=32
+    (pencil) → ранги 1,2,3 (ровно n_sham=3). Каждый — полный ascent (n_iters)
+    с фиксированным стартом = заданный столбец B0 (НЕ pencil, НЕ argmax).
+    Report-only (не драйвер вердиктов, r6.5)."""
+    order = sorted(range(32), key=lambda j: -float(lam_tp[j]))
+    pool = [j for j in order if not (v0_idx_real < 32 and j == v0_idx_real)]
+    starts = pool[:n_sham]
+    out = []
+    for j in starts:
+        asc = ascent(fwd, cell_p, b0, eps0, n_iters, start_idx=int(j))
+        lam = float(asc["lambda_vstar"])
+        A_sham = (lam / float(b0max_lam_tp)) if (b0max_lam_tp and b0max_lam_tp > 0) else None
+        cos_sham = abs(float(np.dot(np.asarray(vstar_t, dtype=np.float64),
+                                    np.asarray(asc["v"], dtype=np.float64))))
+        out.append({"start_idx": int(j), "start_label": b0_labels[j],
+                    "lambda_vstar": lam, "v": [float(x) for x in asc["v"]],
+                    "ascent_stop": asc["ascent_stop"],
+                    "vstar_argmax": int(asc["vstar_argmax"]),
+                    "A_sham": A_sham, "cos_sham": cos_sham})
+    return out
+
+
+def stage_1d(fwd, cell, b0, vstar, pos_spec_res, b0_labels=None):
     """Независимый подъём в t' (B0(t')-проба 32x2 + 8 ит.) + гейт
     lambda(v*;t') <= max(10*floor_q(t'), 0.3*lambda(v*_t';t'))."""
     L_idx, t = cell["L"], cell["t"]
@@ -1158,9 +1214,35 @@ def stage_1d(fwd, cell, b0, vstar, pos_spec_res):
     # r6.3 (д): rel_gn(i)-профиль (аудит §6.10: power-лимит = итерационный кап при
     # НЕзатухающем градиенте, rel_gn ~ 0.4–0.85 на всех 16 ит.) — report-only
     rgs = [r["rel_gn"] for r in asc_p["traj"] if "rel_gn" in r]
+    # TZ r6.5 (б): Sham-асцент (FPR-калибровка A + углового шума) — report-only.
+    # A_real = A_transfer (λ(v*;t′)/λ(B0max;t′)); cos_real = |v*(t)·v*(t′)|.
+    # A_Q = 100·#{A_sham < A_real}/3 (M3: A_Q≥75 ⇔ strict-max, FPR(H₀)=0.25).
+    cos_real = abs(float(np.dot(np.asarray(vstar, dtype=np.float64),
+                                np.asarray(asc_p["v"], dtype=np.float64))))
+    sham_asc = sham_ascents(fwd, cell_p, b0, cell["eps0"], vstar, lam_tp,
+                            asc_p["v0_idx"], b0max_lam_tp,
+                            (b0_labels or ("top_pca" * 8 + "sample_null_space" * 8
+                                            + "gqr" * 16)),
+                            N_SHAM, N_ASCENT)
+    sham_A = [s["A_sham"] for s in sham_asc]
+    sham_cos = [s["cos_sham"] for s in sham_asc]
+    A_Q = (100.0 * sum(1 for a in sham_A
+                       if a is not None and A_transfer is not None and a < A_transfer)
+           / N_SHAM if A_transfer is not None else None)
+    cos_Q = 100.0 * sum(1 for c in sham_cos if c is not None and c < cos_real) / N_SHAM
+    real_tprime_no_steps = bool(len(asc_p["traj"]) == 0)  # m2: c3/c11 (A_real = старт)
     return {"t_prime": t_prime,
             "a_prime": a_p,  # r4: амплитуда t'-поисков (recovery-совместимо)
+            # r6.4 (prep, отступление r6.3 MAJOR-1): C_p/O1_p (32×32) — матрицы
+            # pencil'а при t' (из Zp = dz B0(t')-батча; raw dz — 2.4MB/клетка, не
+            # влезает в артефакт). С b0 (saved) + eps_fixed (pos_spec) 33-й кандидат
+            # пересчитывается disk-only: G_p = b0@b0ᵀ; pencil_v0(O1_p, C_p, G_p,
+            # eps_fixed, b0). (В r6.3-прогоне 33-й кандидат вычислялся, но ни dz ни
+            # матрицы в артефакт не записаны — A3-верификация r6.3 — по логам 16/16;
+            # с r6.4 — disk-only.)
             "probe_b0_tprime": b0q_p,
+            "probe_b0_tprime_C": C_p.tolist(),
+            "probe_b0_tprime_O1": O1_p.tolist(),
             "ascent_tprime": {"vstar_argmax": asc_p["vstar_argmax"],
                               "vstar_tprime_sha": sha_vec(asc_p["v"]),
                               "lambda_vstar_tprime": lam_vstar_tp,
@@ -1170,7 +1252,38 @@ def stage_1d(fwd, cell, b0, vstar, pos_spec_res):
                               "rel_gn_last": (float(rgs[-1]) if rgs else None),
                               "ascent_stop": asc_p["ascent_stop"],
                               "ascent_not_converged": asc_p["ascent_not_converged"],
-                              "ascent_converged": asc_p["ascent_converged"]},
+                              "ascent_converged": asc_p["ascent_converged"],
+                              # r6.4 (prep): v0-поля t'-подъёма (симметрия с t-подъёмом;
+                              # r6.3 их не сохранял — MAJOR-1)
+                              "v0_idx": asc_p.get("v0_idx"),
+                              "v0_pencil_used": asc_p.get("v0_pencil_used"),
+                              "pencil_v0": (v0_pencil_p.tolist()
+                                            if v0_pencil_p is not None else None),
+                              "pencil_val": (float(pencil_val_p)
+                                             if pencil_val_p is not None else None),
+                              "v0_recheck": asc_p.get("v0_recheck"),
+                              "cand_lam_tprime": asc_p.get("cand_lam"),  # r6.4 (в): 32 изм.
+                              # B0(t′)-пробы + 1 pencil-сертификат (m1)
+                              # TZ r6.4 (а): позиция-робастность (principal angles).
+                              # cos = |v*(t)ᵀv*(t′)| из v*(t) (vstar — ascent.v) и v*(t′)
+                              # (asc_p["v"]); оба unit; знак-гейдж — модуль. Gate 0.95 —
+                              # PROVISIONAL до r6.5-Sham (m6). Исход «v*(t′) не сдвинулся»
+                              # (нет принятых шагов, в т.ч. eta_floor i=1): cos против
+                              # СТАРТА; интерпретация — «выровнено с лучшим t′-кандидатом»
+                              # (m5). Ревью артефакта r6.4 MINOR-1: флаг = «нет принятых
+                              # шагов» (len(traj)==0), НЕ «rel-stop на i=1» (r6.4-прогон —
+                              # старая семантика, артефакт заморожен; фикс — r6.5).
+                              "pos_robustness": {
+                                  "cos": abs(float(np.dot(
+                                      np.asarray(vstar, dtype=np.float64),
+                                      np.asarray(asc_p["v"], dtype=np.float64)))),
+                                  "cos_gate": COS_GATE,
+                                  "pass": bool(abs(float(np.dot(
+                                      np.asarray(vstar, dtype=np.float64),
+                                      np.asarray(asc_p["v"], dtype=np.float64))))
+                                      >= COS_GATE),
+                                  "vstar_tprime_is_start": bool(len(asc_p["traj"]) == 0),
+                                  "gate_status": "PROVISIONAL до r6.5-Sham-калибровки (m6)"}},
             "b0max_lam_tprime": b0max_lam_tp,  # r6.3 (д): λ(B0max;t′) — база A
             "gain_tprime": gain_tprime,         # λ(v*_t′;t′)/λ(B0max;t′)
             "A_transfer": A_transfer,          # A = gap·gain_t′ (отчёт, не гейт)
@@ -1187,7 +1300,21 @@ def stage_1d(fwd, cell, b0, vstar, pos_spec_res):
             "near_threshold_flag": bool(gap is not None and GAP_MARGIN < gap <= GAP_NEAR),
             "test_guard": test_guard,
             "testable": bool(lam_vstar_tp > FLOOR_FACTOR * floor_p),
-            "vstar_tprime": asc_p["v"].tolist()}
+            "vstar_tprime": asc_p["v"].tolist(),
+            # TZ r6.5 (б): Sham-асцент (FPR-калибровка A + углового шума) — report-only
+            "sham_fpr": {
+                "n_sham": N_SHAM,
+                "rule": ("top-3 B0 по cand_lam_tprime, исключив v0_idx (<32); "
+                         "n_iters=N_ASCENT; старт = заданный B0 (не pencil/argmax)"),
+                "ascents": sham_asc,
+                "A_real": A_transfer,
+                "cos_real": cos_real,
+                "A_Q": A_Q,
+                "cos_Q": cos_Q,
+                "would_be_1d_pass_sham": (bool(A_Q >= 75)
+                                          if A_Q is not None else None),
+                "real_tprime_no_steps": real_tprime_no_steps,
+                "status": "report-only (r6.5); драйвером — r6.6 (св. пререг)"}}
 
 
 # ============================================================ floor (TZ §3.9), G-zero (TZ §3.8)
@@ -1571,7 +1698,7 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
 
     # B0 + floor (pre-pass, TZ §3.9, r5.2 M6: 16 уникальных (doc,L,t)-замеров; гейты —
     # floor_global = max по 16 (r3 M3); стадия 1d — floor per (doc,L,t') (§3.11.5))
-    b0, b0_checks, b0_labels = b0_full(cell_id, hL)
+    b0, b0_checks, b0_labels, b0_gqr_seed = b0_full(doc, L_idx, cell_id, hL)
     floor_t = floor_map[(doc, L_idx, t)]
     floor_tp = floor_map[(doc, L_idx, t_prime)]
     if (not b0_checks["gqr_orth_max_dev"] < 1e-9
@@ -1633,8 +1760,13 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
         rec_min = {
             "cell_id": cell_id, "doc": doc, "L": L_idx, "t": t, "t_prime": t_prime,
             "hnorm": hnorm, "hnorm_prime": hnorm_prime, "a_lo": a_lo, "a_hi": a_hi,
-            "b0": {"n": 32, "labels": b0_labels, "gqr_seed": SEED + cell_id,
-                   "sha256": sha_vec(b0.ravel()), "checks": b0_checks},
+            "b0": {"n": 32, "labels": b0_labels, "gqr_seed": b0_gqr_seed,
+                   "sha256": sha_vec(b0.ravel()), "checks": b0_checks,
+                   # r6.4 (в) / TZ §2 инвариант 11: b0-векторы (32×1024 f32 → b64,
+                   # ~171KB) — canonical f32 (registered); disk-only: G_p = b0@b0ᵀ,
+                   # pencil (λ/x/v0) — bit-exact пересчёт (ревью TZ r6.4 MAJOR-1)
+                   "vecs_b64": base64.b64encode(
+                       np.ascontiguousarray(b0, dtype=np.float32).tobytes()).decode()},
             "floor": {"at_t": floor_t, "at_t_prime": floor_tp, "used": floor_global},
             "eps0": eps0, "pencil_report": pencil,
             "pencil_v0": None,  # M5 early-exit: подъём (и pencil v0) не выполняется
@@ -1712,8 +1844,13 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
         "cell_id": cell_id, "doc": doc, "L": L_idx, "t": t, "t_prime": t_prime,
         "amplitude_grid": grid,  # r4 (TZ r6 §3.13): primary | recovery
         "hnorm": hnorm, "hnorm_prime": hnorm_prime, "a_lo": a_lo, "a_hi": a_hi,
-        "b0": {"n": 32, "labels": b0_labels, "gqr_seed": SEED + cell_id,
+        "b0": {"n": 32, "labels": b0_labels, "gqr_seed": b0_gqr_seed,
                "sha256": sha_vec(b0.ravel()), "checks": b0_checks,
+               # r6.4 (в) / TZ §2 инвариант 11: b0-векторы (32×1024 f32 → b64,
+               # ~171KB) — canonical f32 (registered); disk-only: G_p = b0@b0ᵀ,
+               # pencil (λ/x/v0) — bit-exact пересчёт (ревью TZ r6.4 MAJOR-1)
+               "vecs_b64": base64.b64encode(
+                   np.ascontiguousarray(b0, dtype=np.float32).tobytes()).decode(),
                # r3 V6 (TZ §13): per direction — λ per τ per окно (из b0_q_hi, 0 fwd)
                "per_dir": [{"j": j, "label": b0_labels[j],
                             "K1": {str(tau): float(2.0 * np.mean([b0q_hi[j][k] for k in K1])
@@ -1789,7 +1926,7 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
         rec["scratchpad_signature"] = signature
         if (ps["screen_ok"] and (signature or force_pos_spec)) or force_1d:
             tstage(f"cell{cell_id}_stage1d")
-            rec["stage1d"] = stage_1d(fwd, cellctx, b0, asc["v"], ps)
+            rec["stage1d"] = stage_1d(fwd, cellctx, b0, asc["v"], ps, b0_labels)
             g = rec["stage1d"]
             logline(f"cell {cell_id}: 1d gap={g['gap']} bound={g['gate']['bound']:.4e} "
                     f"pass={g['gate']['pass']} test_guard={g['test_guard']} "
@@ -1816,7 +1953,7 @@ def run_stage1b(model, pool_ids):
         fwd = Fwd(model, ids_t, torch.ones((1, S_LEN), dtype=torch.long).to(DEVICE))
         z0, hs = fwd.baseline()
         cid = 100 + di
-        b0, _, _ = b0_full(cid, hs[12])
+        b0, _, _, _ = b0_full(doc, 12, cid, hs[12])
         for t in (32, 96):
             ctx = {"L": 12, "t": t, "hnorm": float(hs[12][t].double().norm()),
                    "z0": z0, "pwin": make_pwin(z0, t)}
@@ -1920,10 +2057,12 @@ def main():
     }
     trackio_start(cfg)
     atexit.register(trackio_crash)
-    logline(f"AT2e {RUN_NAME}: TZ r6.3 (код r6.3: въедливый аудит r6 — A1 κ-гейт относительный "
-            f"(без floor/den), A2 подъём от измерения, A3 pencil в stage_1d + gap_null, "
-            f"A4 q_quant/A' без p_max, B2 qfut_pct, B3 top_dz/proj_self, B1 permutation-null + "
-            f"subset-matched, A5 гигиена), machine={MACHINE}/{MACHINE_SUBREV}, "
+    logline(f"AT2e {RUN_NAME}: TZ {TZ_LABEL} (код {REVISION}: gQR per (doc, L) re-якорение "
+            f"(B0(t)=B0(t′); null — SEED_NULL namespace) + Sham-асцент FPR-калибровка "
+            f"(A_Q/cos_Q/cos_gate_r65, report-only) + qfut co-диагностик (report-only); "
+            f"verdict-машина = r6.3/r6.4 (0.3-гейт — драйвер, не меняется); κ r_D + "
+            f"permutation-null + A3-pencil + pos_robustness — как в r6.3/r6.4), "
+            f"machine={MACHINE}/{MACHINE_SUBREV}, "
             f"script_sha={script_sha[:12]}, smoke={SMOKE}, resume={resume}, device={DEVICE}")
 
     # ---- S1: sha-гейты + guard (ДО любого форварда)
@@ -2029,7 +2168,7 @@ def main():
             z0 = baselines[doc]["z0"]
             hs = baselines[doc]["hs"]
             for L in layers_run:
-                b0_f, _, _ = b0_full(LAYERS.index(L) * 8 + DOCS.index(doc) * 2, hs[L])
+                b0_f, _, _, _ = b0_full(doc, L, 0, hs[L])
                 for t in (32, 96):
                     ctx = {"L": L, "t": t, "hnorm": float(hs[L][t].double().norm()),
                            "z0": z0, "pwin": make_pwin(z0, t)}
@@ -2146,7 +2285,7 @@ def main():
                     smoke_checks(S, ok7, "S7_verify",
                                  {"mode": v7["mode"], "linear_ok": v7["linear"]["ok"],
                                   "denom_cell": v7.get("denom_gate_cell_value")})
-                    # S16 (r6.3, TZ r6.3 (к), синтетика): κ-гейт — a-scale
+                    # S16 (r6.3, TZ r6.3 (а), синтетика): κ-гейт — a-scale
                     # дискриминатор r_D = D_hi/D_lo + k-окно (M2) — без форвардов
                     # (чистая функция kappa_gate_r63). Теоретические полосы:
                     # шум ≤4.1, a² ≈ 11.1, a³ ≈ 37.04; порог R_D_SYS = 6.75.
@@ -2192,9 +2331,10 @@ def main():
                     smoke_checks(S, bool((not b_e) and sorted(nw_e) == [1, 2, 4, 8]
                                          and not any(f_e.values())),
                                  "S16e_noise_window_no_block", {"noise_window": nw_e})
-                    # (е) r6.3 (к) REGRESSION (сценарий r6 c1 k8): q у пола,
-                    # s_hi = 0.92 > 0.5, r_D = 1.18 → шум → НЕ blocked (r6.2-гейт
-                    # блокировал: 3·S_floor ≈ 0 ⇒ s>0.5 → ложный NOT_TESTABLE).
+                    # (е) r6.3 (а) REGRESSION (сценарий r6 c1 k8: артефакт s_hi=0.918,
+                    # r_D=1.18; синтетика того же класса: s_hi=0.70>0.5, r_D=1.18):
+                    # шум → НЕ blocked (r6.2-гейт блокировал: 3·S_floor ≈ 0 ⇒ s>0.5 →
+                    # ложный NOT_TESTABLE).
                     q_f = {str(k): 1.3e-11 for k in range(H + 1)}  # floor = 1e-11
                     f_r1, n_r1, b_r1, nw_r1 = kappa_gate_r63(
                         {str(k): 7.7e-11 for k in range(H + 1)},
@@ -2205,9 +2345,10 @@ def main():
                                          and 8 in n_r1),
                                  "S16h_floor_noise_no_block",
                                  {"blocked": b_r1, "noise_window": nw_r1})
-                    # (ж) r6.3 (к) REGRESSION (сценарий r6 c14 k4): a²-систематика,
-                    # q ≫ floor, s_hi = 1.83 > 0.5, r_D = 18.6 ≥ 6.75 → blocked
-                    # (c14 — единственная «истинная» κ-блока в r6; гейт её держит)
+                    # (ж) r6.3 (а) REGRESSION (сценарий r6 c14 k4: артефакт s_hi=1.831,
+                    # r_D=18.6; синтетика того же класса: s_hi=2.42>0.5, r_D=18.6):
+                    # a²-систематика → blocked (c14 — единственная «истинная» κ-блока в r6;
+                    # гейт её держит)
                     q_j = {str(k): 3.3e-10 for k in range(H + 1)}
                     f_r2, n_r2, b_r2, nw_r2 = kappa_gate_r63(
                         {str(k): 4.3e-11 for k in range(H + 1)},
@@ -2259,7 +2400,7 @@ def main():
         c_sm = cells[0]
         fwd_sm = fwds["wiki"]
         z0_sm = baselines["wiki"]["z0"]
-        b0_sm, _, _ = b0_full(c_sm["cell_id"], baselines["wiki"]["hs"][12])
+        b0_sm, _, _, _ = b0_full("wiki", 12, c_sm["cell_id"], baselines["wiki"]["hs"][12])
         pwin_sm = make_pwin(z0_sm, 32)
         ok11 = "det_md5" in c_sm and "ascent" in c_sm
         if ok11:
@@ -2284,11 +2425,40 @@ def main():
         smoke_checks(smoke, ok13, "S13_stage1d",
                      {"gap": s1d.get("gap") if s1d else None,
                       "test_guard": s1d.get("test_guard") if s1d else None})
+        # S14_r65: TZ r6.5 — gQR per (doc,L) + Sham-FPR + qfut (report-only)
+        # (1) gQR seed: smoke-клетка wiki L12 t32 → doc_idx=0, L_idx=1 → seed=1 (0..7)
+        # (2) Sham: 3 ascents, конечные λ/v/A_sham/cos_sham; A_Q/cos_Q вычислены
+        # (3) qfut_pct вычислен; (4) cos_gate_r65 (p90 cos_sham) конечен
+        ok14a = (c_sm["b0"]["gqr_seed"] == 0 + DOCS.index("wiki") * 2
+                 + LAYERS.index(12)  # = 1
+                 and 0 <= c_sm["b0"]["gqr_seed"] <= 7)
+        sham_blk = (s1d or {}).get("sham_fpr")
+        ok14b = (sham_blk is not None and sham_blk["n_sham"] == N_SHAM
+                 and len(sham_blk["ascents"]) == N_SHAM
+                 and all(np.isfinite(a["lambda_vstar"]) and np.isfinite(a["cos_sham"])
+                         and a["A_sham"] is not None and len(a["v"]) == D
+                         for a in sham_blk["ascents"])
+                 and sham_blk["A_Q"] is not None and sham_blk["cos_Q"] is not None
+                 and np.isfinite(sham_blk["cos_real"]))
+        ok14c = ((c_sm.get("b2") or {}).get("qfut_pct") is not None)
+        cos_sham_sm = [a["cos_sham"] for a in sham_blk["ascents"]] if sham_blk else []
+        cos_gate_sm = (float(np.percentile(cos_sham_sm, 90)) if cos_sham_sm else None)
+        ok14d = cos_gate_sm is not None and np.isfinite(cos_gate_sm)
+        smoke_checks(smoke, ok14a, "S14_r65_gqr_docL",
+                     {"gqr_seed": c_sm["b0"]["gqr_seed"], "labels0": c_sm["b0"]["labels"][16]})
+        smoke_checks(smoke, ok14b, "S14_r65_sham",
+                     {"A_Q": sham_blk["A_Q"] if sham_blk else None,
+                      "cos_Q": sham_blk["cos_Q"] if sham_blk else None,
+                      "starts": [a["start_idx"] for a in sham_blk["ascents"]] if sham_blk else []})
+        smoke_checks(smoke, ok14c, "S14_r65_qfut",
+                     {"qfut_pct": (c_sm.get("b2") or {}).get("qfut_pct")})
+        smoke_checks(smoke, ok14d, "S14_r65_cosgate",
+                     {"cos_gate_smoke": cos_gate_sm})
     # ---- G-zero (wiki/0, t32, L23)
     fwd_g = fwds["wiki"]
     cell_g = next(c for c in cells if c["doc"] == "wiki" and c["L"] == 12 and c["t"] == 32
                   and c.get("amplitude_grid", "primary") == "primary")
-    b0_g, _, _ = b0_full(cell_g["cell_id"], baselines["wiki"]["hs"][12])
+    b0_g, _, _, _ = b0_full("wiki", 12, cell_g["cell_id"], baselines["wiki"]["hs"][12])
     gz = g_zero(fwd_g, 23, 32, b0_g[0], cell_g["a_hi"])
     logline(f"G-zero L23: max_dz_fut={gz['max_dz_fut']:.3e} gate={gz['gate_ok']}")
     if SMOKE:
@@ -2374,7 +2544,7 @@ def main():
                 c = next(x for x in cells if x["doc"] == doc and x["L"] == L and x["t"] == 32)
                 fwd_c = fwds[doc]
                 pwin = make_pwin(baselines[doc]["z0"], 32)
-                b0_c, _, _ = b0_full(c["cell_id"], baselines[doc]["hs"][L])
+                b0_c, _, _, _ = b0_full(doc, L, c["cell_id"], baselines[doc]["hs"][L])
                 logline(f"secondary {doc} L{L}: подъём на K2")
                 sec_ctx = {"L": L, "t": 32, "a_hi": c["a_hi"], "pwin": pwin,
                            "z0": baselines[doc]["z0"], "eps0": c["eps0"],
@@ -2389,7 +2559,7 @@ def main():
                 pwin = make_pwin(baselines[doc]["z0"], 32)
                 ctx1c = {"L": L, "t": 32, "a_hi": c["a_hi"], "pwin": pwin,
                          "z0": baselines[doc]["z0"], "hnorm": c["hnorm"]}
-                b0_c, _, _ = b0_full(c["cell_id"], baselines[doc]["hs"][L])
+                b0_c, _, _, _ = b0_full(doc, L, c["cell_id"], baselines[doc]["hs"][L])
                 # r3 U2: v* из ascent (resume: list из JSON -> ndarray)
                 vstar_c = np.asarray(c["ascent"]["v"], dtype=np.float64)
                 s1c_res[f"{doc}_L{L}_t32"] = nonlin_probe_1c(fwd_c, ctx1c, b0_c, vstar_c)
@@ -2567,7 +2737,7 @@ def main():
             fwd0 = fwds[doc0]
             z0r, hs0 = fwd0.baseline()
             md5 = {"baseline": md5_tensor(z0r)}
-            b0_c, _, _ = b0_full(c0["cell_id"], hs0[12])
+            b0_c, _, _, _ = b0_full(doc0, 12, c0["cell_id"], hs0[12])
             pwin0 = make_pwin(baselines[doc0]["z0"], 32)
             for j in (0, 1):
                 pr = fwd0.probe(12, 32, b0_c[j], c0["a_hi"], baselines[doc0]["z0"], pwin0)
@@ -2619,6 +2789,40 @@ def main():
         # ранее сценарий молча давал s1b_verdict=None в артефакт.
         raise SystemExit("stage1b: stage_done='stage1b' без данных в partial — "
                          "коррупция чекпоинта, артефакт не считается")
+
+    # ---- TZ r6.5: Sham-FPR + qfut агрегаты (report-only)
+    all_recs = list(cells) + (s1b_res if s1b_res else [])
+    cos_sham_all = []
+    for c in all_recs:
+        s1d = c.get("stage1d")
+        if s1d and "sham_fpr" in s1d:
+            for s in s1d["sham_fpr"]["ascents"]:
+                if s.get("cos_sham") is not None:
+                    cos_sham_all.append(s["cos_sham"])
+    cos_gate_r65 = (float(np.percentile(cos_sham_all, 90)) if cos_sham_all else None)
+    # qfut co-диагностик: primary FOUND/SHO с qfut_pct >= 50 (would-be co-гейт)
+    cells_p_all = [c for c in cells if c.get("amplitude_grid", "primary") == "primary"]
+    qfut_found_sho = [c for c in cells_p_all
+                      if c["verdict"] in ("FOUND", "SHORT_HORIZON_ONLY")]
+    qfut_pass = [c for c in qfut_found_sho
+                 if (c.get("b2") or {}).get("qfut_pct") is not None
+                 and c["b2"]["qfut_pct"] >= 50]
+    r6_5_diag = {
+        "cos_gate_r65": cos_gate_r65,
+        "cos_sham_n": len(cos_sham_all),
+        "cos_sham_note": ("p90 всех cos_sham (слабый пилот, m3: ~63 коррелированные "
+                          "выборки; r6.6 — bootstrap-CI, не точка); r6.5-пасс — по 0.95"),
+        "qfut": {
+            "rule": "qfut_pct >= 50 (AND с 1d-гейтом) — would-be co-гейт (report-only)",
+            "n_primary_found_sho": len(qfut_found_sho),
+            "n_qfut_pass": len(qfut_pass),
+            "cells": {f"c{c['cell_id']}": (c.get("b2") or {}).get("qfut_pct")
+                      for c in qfut_found_sho},
+            "note": "report-only (r6.5); драйвером — след. ревизия",
+        },
+    }
+    logline(f"r6.5: cos_gate_r65={cos_gate_r65} (n={len(cos_sham_all)}); "
+            f"qfut pass={len(qfut_pass)}/{len(qfut_found_sho)}")
 
     # ---- артефакт
     tstage("artifact")
@@ -2685,6 +2889,8 @@ def main():
         "stage1b": ({"seed_null": SEED_NULL, "n_cells": len(s1b_res),
                      "cells": s1b_res,
                      "verdict": s1b_verdict} if s1b_res else None),
+        # TZ r6.5 (б/в): Sham-FPR + qfut агрегаты (report-only)
+        "r6_5": r6_5_diag,
         "invariants": {
             "1_fla_guard": guard_ok,
             "2_num_denom_one_forward": True,  # q_t и q_fut — из одного forward-пара (механика probe)
@@ -2699,7 +2905,15 @@ def main():
                                          # исключён в r6.2+ (S_floor = ± асимметрия на a_hi)
             "r5_kappa_dual_threshold": False,  # TZ r6.1 (б) ЗАМОРОЖЕН: двойной порог отменён
                                                # в r6.2 (эмпирика первична); r6.3 (к) — a-scale r_D
-            "r6_kappa_rdisc": True,       # TZ r6.3 (к): решательный = s_hi>0.5 И r_D>=6.75
+            "r6_kappa_rdisc": True,       # TZ r6.3 (а): решательный = s_hi>0.5 И r_D>=6.75
+            "r6_4_pos_robustness": True,  # TZ r6.4 (а): pos_robustness (principal
+                                          # angles) + effort_test — report-поля;
+                                          # 0.3-гейт — драйвер вердиктов (как в r6.3)
+            "r6_5_gqr_docL": True,          # TZ r6.5 (а): gQR per (doc, L) — re-якорение
+            # (B0(t)=B0(t')); null — SEED_NULL namespace (1235..1241)
+            "r6_5_sham_fpr": True,          # TZ r6.5 (б): Sham-асцент FPR-калибровка
+            # (A_Q/cos_Q/cos_gate_r65) + qfut co-диагностик (в) — report-only;
+            # verdict-машина = r6.3/r6.4 (0.3-гейт — драйвер, не меняется)
             "r5_nascent_16": True,         # TZ r6.1 (в): N_ASCENT 8 → 16
             "r4_monotone_ascent": True,  # TZ r6 §3.4: backtracking — монотонная неубывающая траектория
         },
@@ -2712,7 +2926,7 @@ def main():
     log_path = os.path.join(RESULTS, f"{RUN_NAME}.log")
     # предварительный dump (S12 проверяет его парсингом)
     with open(art_path, "w") as f:
-        json.dump(_san(artifact), f, ensure_ascii=False, indent=1)
+        json.dump(_san(artifact), f, ensure_ascii=False, separators=(",", ":"))  # r6.4: компактный (indent=1 = 10MB > git-порога)
     # S12: артефакт валиден — парсинг + покрытие схемы (r5.2 M3: gates-блок на месте)
     if SMOKE:
         try:
@@ -2755,7 +2969,7 @@ def main():
     if SMOKE:
         artifact["smoke"] = smoke
     with open(art_path, "w") as f:
-        json.dump(_san(artifact), f, ensure_ascii=False, indent=1)
+        json.dump(_san(artifact), f, ensure_ascii=False, separators=(",", ":"))  # r6.4: компактный (indent=1 = 10MB > git-порога)
     # manifest — отдельный файл: sha256 финального артефакта
     manifest = {"script_sha": script_sha,
                 "machine": MACHINE, "machine_subrevision": MACHINE_SUBREV,
@@ -2826,7 +3040,7 @@ def canary_mode():
     floor_map = {}
     z0w, hsw = baselines["wiki"]["z0"], baselines["wiki"]["hs"]
     for li, L in enumerate(LAYERS):
-        b0_f, _, _ = b0_full(li * 8, hsw[L])
+        b0_f, _, _, _ = b0_full("wiki", L, 0, hsw[L])
         for t in (32, 96):
             ctx = {"L": L, "t": t, "hnorm": float(hsw[L][t].double().cpu().norm()),
                    "z0": z0w, "pwin": make_pwin(z0w, t)}
@@ -2850,7 +3064,7 @@ def canary_mode():
     fwds["wiki"].baseline(need_hidden=False)
     fwds["wiki"].baseline(need_hidden=False)
     fwd_s = (time.time() - t0) / 2.0
-    b0_c, _, _ = b0_full(8, hsw[12])
+    b0_c, _, _, _ = b0_full("wiki", 12, 0, hsw[12])
     a_c = 1e-3 * float(hsw[12][32].double().cpu().norm())
     t0 = time.time()
     pr_c = fwds["wiki"].probe(12, 32, b0_c[0], a_c, z0w, make_pwin(z0w, 32))
@@ -2888,7 +3102,7 @@ def canary_mode():
     art_path = os.path.join(RESULTS, "at2e_t4_canary.json")
     os.makedirs(RESULTS, exist_ok=True)
     with open(art_path, "w") as f:
-        json.dump(_san(artifact), f, ensure_ascii=False, indent=1)
+        json.dump(_san(artifact), f, ensure_ascii=False, separators=(",", ":"))  # r6.4: компактный (indent=1 = 10MB > git-порога)
     logline(f"canary: vram_peak={vram_peak:.2f}GB (<=12: {ok_vram}) det={ok_det} "
             f"cells_ok={ok_cells} -> {'PASS' if canary_ok else 'FAIL'}")
     if canary_ok:
