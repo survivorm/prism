@@ -2,14 +2,17 @@
 
 Дата: 2026-11-24. Машина: AT0_11c, subrevision r2 (исходная r1 — в журнале; FIX'ы
 ревью TZ r1→r2, до прогона; см. журнал r2).
-Связь: AT0_11 (raw lens: DEPTH_GRADIENT, STATIONARY_END, BASIS_STATIONARY, NO_LINK),
+Связь: **Пометка аудита 2026-11-25** (`docs/dynamic/AT0_10_11_METHOD_AUDIT.md`): вердикты AT0_11 в этой строке — публикованные
+(B STATIONARY_END → по аудиту **APPROACH_END**, z=+10.4; C BASIS_STATIONARY → динамика
+есть, центр. ACF(1)=0.289; D NO_LINK → **WEAK_LINK**, z=+4.5).
+Публикованные вердикты: AT0_11 (raw lens: DEPTH_GRADIENT, STATIONARY_END, BASIS_STATIONARY, NO_LINK),
 AT0_11b (tuned lens: PROBE_DEPTH + PROBE_BETTER). Мемо: AT0_11_WHERE_NEXT.md, кандидат 2.
 
 ## 0. Вопрос
 
 AT0_11/AT0_11b показали: уверенность в истинном продолжении читается в последнем блоке
 (L23), а семантически ответ линейно доступен с L6; «прихода к концу» по вероятностям
-нет (B: STATIONARY_END). Attention — единственный инструмент, показывающий КУДА модель
+нет (B: STATIONARY_END ⚠ по аудиту — APPROACH_END). Attention — единственный инструмент, показывающий КУДА модель
 смотрит на каждой позиции префилла. Гипотезы (a priori):
 - H1 (anchoring): в конце префилла модель «заземляется» на начало документа
   (вопрос/контекст-якорь) — A_start(p) выше в окне [120,127], чем в [0,7].
