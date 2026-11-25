@@ -48,6 +48,7 @@ N2 — единый критерий verify["mode"], явные скобки, м
 """
 import json
 import sys
+import numpy as np  # TZ r6.4 (а): pos_robustness (dot произведение сохранённых векторов)
 
 GAP_MARGIN = 0.3          # TZ §3.11: 1d pass при gap = λ(v*;t')/λ(v*_t';t') <= 0.3
 A_HI_REL = 1e-3           # AT2e.py L97: a_hi = 1e-3*||h_t|| (для t': a_p = 1e-3*||h_t'||)
@@ -647,7 +648,97 @@ def run_summary(d):
                 f"c{c['cell_id']}": (len(c["ascent"]["traj"])
                                      if c.get("ascent") else None)
                 for c in cells_p},
+            # ---- TZ r6.4 (а)/(б): 1d-переделка (disk-only, 0 ф.-э.) ----
+            # (а) pos_robustness: cos = |v*(t)ᵀv*(t′)| из сохранённых векторов
+            # (ascent.v + stage1d.vstar_tprime — оба в артефакте r6.3+);
+            # gate 0.95 (18.19°) — PROVISIONAL до r6.5-Sham-калибровки (m6);
+            # скоуп: все 21 запись со stage1d (16 primary + 1 recovery + 4 null);
+            # клеймы — 13 primary FOUND/SHO (m3/m4)
+            "pos_robustness": _pos_robustness_block(d),
+            # (б) effort_test: gap < gap_null.p50 (matched-effort B0-пара без
+            # подъёма); ожидаемый исход 21/21 True — подтверждение, не
+            # дискриминатор (min p10 0.132 > max gap 0.037, m7)
+            "effort_test": _effort_test_block(d),
         }
+
+
+def _all_stage1d_records(d):
+    """TZ r6.4 m4: все записи со stage1d — 16 primary + 1 recovery + 4 null
+    (stage1b.cells). Возврат: [(tag, cell), ...] (tag: c{id} / null c{id} / rec c{id})."""
+    out = []
+    for c in d["cells"]:
+        tag = (f"rec c{c['cell_id']}" if c.get("amplitude_grid") == "recovery"
+               else f"c{c['cell_id']}")
+        out.append((tag, c))
+    for c in (d.get("stage1b", {}) or {}).get("cells", []) or []:
+        out.append((f"null c{c['cell_id']}", c))
+    return out
+
+
+def _pos_robustness_block(d):
+    """TZ r6.4 (а): cos = |v*(t)ᵀv*(t′)| (unit-векторы, знак-гейдж модуль) из
+    сохранённых ascent.v + stage1d.vstar_tprime. Gate 0.95 (18.19°) — PROVISIONAL
+    до r6.5-Sham-калибровки углового шума (m6). Клеймы: primary trained
+    stage1-pass (FOUND/SHO) — «позиционно-робастное/зависимое направление»; eta_floor
+    i=1 (нет принятых шагов) — «выровнено с лучшим t′-кандидатом» (m5)."""
+    COS_GATE = 0.95
+    per_rec, claims = {}, []
+    for tag, c in _all_stage1d_records(d):
+        s1d = c.get("stage1d")
+        asc = c.get("ascent")
+        if s1d is None or asc is None or asc.get("v") is None or s1d.get("vstar_tprime") is None:
+            continue  # M5-early-exit — поле ОТСУТСТВУЕТ (не null, m4)
+        cos = abs(float(np.dot(np.array(asc["v"], dtype=np.float64),
+                               np.array(s1d["vstar_tprime"], dtype=np.float64))))
+        atp = s1d["ascent_tprime"]
+        # Ревью артефакта r6.4 MINOR-1: «нет принятых шагов» (v* = старт) —
+        # len(traj)==0 (в т.ч. eta_floor i=1: c3/c11), не «rel-stop на i=1»
+        start_only = bool(len(atp.get("traj", [])) == 0)
+        per_rec[tag] = {"cos": round(cos, 6), "pass": bool(cos >= COS_GATE),
+                        "vstar_tprime_is_start": start_only}
+        if c.get("amplitude_grid", "primary") == "primary" and \
+                c["verdict"] in ("FOUND", "SHORT_HORIZON_ONLY") and \
+                not tag.startswith(("null", "rec")):
+            claims.append({"cell": tag, "cos": round(cos, 6),
+                           "pass": bool(cos >= COS_GATE),
+                           "interpretation": ("выровнено с лучшим t′-кандидатом"
+                                              if start_only else "направление подъёма")})
+    n_pass = sum(1 for r in claims if r["pass"])
+    return {"cos_gate": COS_GATE,
+            "gate_status": "PROVISIONAL до r6.5-Sham-калибровки (m6)",
+            "per_record": per_rec,
+            "claims_primary_found_sho": {"n": len(claims), "n_pass": n_pass,
+                                         "cells": claims},
+            "property": ("pos_robustness — principal angle между v*(t) и v*(t′) "
+                         "(независимые подъёмы); pass = |cos| ≥ 0.95 (18.19°); "
+                         "PROVISIONAL: t′-подъёмы r6.3-машины — power_limit/eta_floor "
+                         "при незатухающем градиенте — v*(t′) не сошедшееся «бассейн-» "
+                         "направление; до r6.5-Sham интерпретация pass/fail provisional")}
+
+
+def _effort_test_block(d):
+    """TZ r6.4 (б): ascent_reduced_gap = gap < gap_null.p50 (matched-effort B0-пара
+    без подъёма; те же λ-отношения, один eps_fixed). Ожидаемый исход: все True —
+    подтверждение, не дискриминатор (m7)."""
+    per_rec = {}
+    for tag, c in _all_stage1d_records(d):
+        s1d = c.get("stage1d")
+        if s1d is None or s1d.get("gap") is None or s1d.get("gap_null") is None:
+            continue
+        gn = s1d["gap_null"]
+        p50 = gn.get("p50")
+        if p50 is None:
+            continue
+        per_rec[tag] = {"gap": s1d["gap"], "gap_null_p50": p50,
+                        "gap_null_p10": gn.get("p10"),
+                        "ascent_reduced_gap": bool(s1d["gap"] < p50)}
+    n_true = sum(1 for r in per_rec.values() if r["ascent_reduced_gap"])
+    return {"rule": "gap < gap_null.p50 (медиана null: оптимизированный перенос "
+            "лучше половины неоптимизированных; p10 — report)",
+            "per_record": per_rec,
+            "n_true": n_true, "n_total": len(per_rec),
+            "expected": "все True (min gap_null.p10 > max gap) — подтверждение, "
+                        "не дискриминатор (m7)"}
 
 
 def linear_gate_decomp(d):

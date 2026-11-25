@@ -739,6 +739,336 @@
    "c7": 16,
    "c14": 16,
    "c15": 16
+  },
+  "pos_robustness": {
+   "cos_gate": 0.95,
+   "gate_status": "PROVISIONAL до r6.5-Sham-калибровки (m6)",
+   "per_record": {
+    "c0": {
+     "cos": 0.048249,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c1": {
+     "cos": 0.21085,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c8": {
+     "cos": 0.083918,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c9": {
+     "cos": 0.298767,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c2": {
+     "cos": 0.046835,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c3": {
+     "cos": 0.130519,
+     "pass": false,
+     "vstar_tprime_is_start": true
+    },
+    "c10": {
+     "cos": 0.02931,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c11": {
+     "cos": 0.097085,
+     "pass": false,
+     "vstar_tprime_is_start": true
+    },
+    "c4": {
+     "cos": 0.186645,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c5": {
+     "cos": 0.223986,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c12": {
+     "cos": 0.125556,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c13": {
+     "cos": 0.131112,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c6": {
+     "cos": 0.296364,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c7": {
+     "cos": 0.049403,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c14": {
+     "cos": 0.077816,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "c15": {
+     "cos": 0.192754,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "rec c14": {
+     "cos": 0.117896,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "null c100": {
+     "cos": 0.054097,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "null c101": {
+     "cos": 0.051044,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "null c102": {
+     "cos": 0.181112,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    },
+    "null c103": {
+     "cos": 0.001787,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    }
+   },
+   "claims_primary_found_sho": {
+    "n": 13,
+    "n_pass": 0,
+    "cells": [
+     {
+      "cell": "c0",
+      "cos": 0.048249,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     },
+     {
+      "cell": "c1",
+      "cos": 0.21085,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     },
+     {
+      "cell": "c8",
+      "cos": 0.083918,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     },
+     {
+      "cell": "c9",
+      "cos": 0.298767,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     },
+     {
+      "cell": "c2",
+      "cos": 0.046835,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     },
+     {
+      "cell": "c10",
+      "cos": 0.02931,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     },
+     {
+      "cell": "c4",
+      "cos": 0.186645,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     },
+     {
+      "cell": "c5",
+      "cos": 0.223986,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     },
+     {
+      "cell": "c12",
+      "cos": 0.125556,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     },
+     {
+      "cell": "c13",
+      "cos": 0.131112,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     },
+     {
+      "cell": "c6",
+      "cos": 0.296364,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     },
+     {
+      "cell": "c7",
+      "cos": 0.049403,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     },
+     {
+      "cell": "c15",
+      "cos": 0.192754,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     }
+    ]
+   },
+   "property": "pos_robustness — principal angle между v*(t) и v*(t′) (независимые подъёмы); pass = |cos| ≥ 0.95 (18.19°); PROVISIONAL: t′-подъёмы r6.3-машины — power_limit/eta_floor при незатухающем градиенте — v*(t′) не сошедшееся «бассейн-» направление; до r6.5-Sham интерпретация pass/fail provisional"
+  },
+  "effort_test": {
+   "rule": "gap < gap_null.p50 (медиана null: оптимизированный перенос лучше половины неоптимизированных; p10 — report)",
+   "per_record": {
+    "c0": {
+     "gap": 0.013055652627822793,
+     "gap_null_p50": 1.2619066229410305,
+     "gap_null_p10": 0.7540724211969314,
+     "ascent_reduced_gap": true
+    },
+    "c1": {
+     "gap": 0.01137714320105799,
+     "gap_null_p50": 2.2839554282057186,
+     "gap_null_p10": 0.6467995569942339,
+     "ascent_reduced_gap": true
+    },
+    "c8": {
+     "gap": 0.020308364025051512,
+     "gap_null_p50": 0.8872797082099501,
+     "gap_null_p10": 0.5307711827344354,
+     "ascent_reduced_gap": true
+    },
+    "c9": {
+     "gap": 0.006857417054681399,
+     "gap_null_p50": 0.9440941083091319,
+     "gap_null_p10": 0.34606477081260356,
+     "ascent_reduced_gap": true
+    },
+    "c2": {
+     "gap": 0.012676015622448788,
+     "gap_null_p50": 0.6053721674627153,
+     "gap_null_p10": 0.14446010607229756,
+     "ascent_reduced_gap": true
+    },
+    "c3": {
+     "gap": 7.880626560726427e-05,
+     "gap_null_p50": 2.71589458558054,
+     "gap_null_p10": 0.46332671359045247,
+     "ascent_reduced_gap": true
+    },
+    "c10": {
+     "gap": 0.006546523411959825,
+     "gap_null_p50": 3.4041597004831097,
+     "gap_null_p10": 1.0285301157473974,
+     "ascent_reduced_gap": true
+    },
+    "c11": {
+     "gap": 1.2786389593455601e-05,
+     "gap_null_p50": 0.7366363685165931,
+     "gap_null_p10": 0.13223882420062769,
+     "ascent_reduced_gap": true
+    },
+    "c4": {
+     "gap": 0.02288980172310881,
+     "gap_null_p50": 0.9710199303768453,
+     "gap_null_p10": 0.5219597589934494,
+     "ascent_reduced_gap": true
+    },
+    "c5": {
+     "gap": 0.037023918029344585,
+     "gap_null_p50": 0.5454564983984911,
+     "gap_null_p10": 0.21708944793224355,
+     "ascent_reduced_gap": true
+    },
+    "c12": {
+     "gap": 0.022817865033802814,
+     "gap_null_p50": 1.4252914159127643,
+     "gap_null_p10": 0.7893425071150014,
+     "ascent_reduced_gap": true
+    },
+    "c13": {
+     "gap": 0.02676634429152035,
+     "gap_null_p50": 1.519477615826331,
+     "gap_null_p10": 0.7667110911564229,
+     "ascent_reduced_gap": true
+    },
+    "c6": {
+     "gap": 0.013593363023977493,
+     "gap_null_p50": 1.072455912775487,
+     "gap_null_p10": 0.7207183731452973,
+     "ascent_reduced_gap": true
+    },
+    "c7": {
+     "gap": 0.01197069648994345,
+     "gap_null_p50": 0.562825453911236,
+     "gap_null_p10": 0.3091988117346291,
+     "ascent_reduced_gap": true
+    },
+    "c14": {
+     "gap": 0.005359525754243091,
+     "gap_null_p50": 1.3841626623642274,
+     "gap_null_p10": 0.7576036425130641,
+     "ascent_reduced_gap": true
+    },
+    "c15": {
+     "gap": 0.019458321675134647,
+     "gap_null_p50": 0.5713343978119869,
+     "gap_null_p10": 0.25722420485961606,
+     "ascent_reduced_gap": true
+    },
+    "rec c14": {
+     "gap": 0.0047171758791530035,
+     "gap_null_p50": 1.4379770937903211,
+     "gap_null_p10": 0.7581829655877281,
+     "ascent_reduced_gap": true
+    },
+    "null c100": {
+     "gap": 0.05447818501297076,
+     "gap_null_p50": 0.7650787229838316,
+     "gap_null_p10": 0.6876817387327555,
+     "ascent_reduced_gap": true
+    },
+    "null c101": {
+     "gap": 0.005477984930329009,
+     "gap_null_p50": 1.1696105551558502,
+     "gap_null_p10": 0.8967697399724783,
+     "ascent_reduced_gap": true
+    },
+    "null c102": {
+     "gap": 0.012503864205759939,
+     "gap_null_p50": 0.7711598208202686,
+     "gap_null_p10": 0.6267504309914108,
+     "ascent_reduced_gap": true
+    },
+    "null c103": {
+     "gap": 0.021971461043553964,
+     "gap_null_p50": 0.9508986835357438,
+     "gap_null_p10": 0.7585722218915595,
+     "ascent_reduced_gap": true
+    }
+   },
+   "n_true": 21,
+   "n_total": 21,
+   "expected": "все True (min gap_null.p10 > max gap) — подтверждение, не дискриминатор (m7)"
   }
  },
  "linear_gate_decomp": {
