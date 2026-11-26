@@ -1,0 +1,104 @@
+{
+ "experiment": "AT0_11c",
+ "machine": "AT0_11c",
+ "kind": "store",
+ "status": "ok",
+ "nd": 32,
+ "B": null,
+ "fa_layers": [
+  3,
+  7,
+  11,
+  15,
+  19,
+  23
+ ],
+ "heads": 8,
+ "S": 128,
+ "store": {
+  "path": "results/_audit_checks/store/at0_11c_store/attentions.npz",
+  "store_sha256": "e5886058a2df5edf",
+  "store_bytes": 100665362,
+  "dtype": "float32",
+  "shape": [
+   6,
+   32,
+   8,
+   128,
+   128
+  ]
+ },
+ "controls": {
+  "c0_entropy_vec_maxdiff": 4.440892098500626e-16,
+  "c1_n_att": 6,
+  "c2_structure": {
+   "shape": [
+    6,
+    32,
+    8,
+    128,
+    128
+   ],
+   "expected_shape": [
+    6,
+    32,
+    8,
+    128,
+    128
+   ],
+   "shape_ok": true,
+   "dtype": "float32",
+   "finite": true,
+   "rowsum_maxdiff": 4.76837158203125e-07,
+   "causality_maxdiff": 0.0
+  },
+  "c3_provenance": {
+   "gate": 0.0001,
+   "max_abs_diff": 5.501412309039111e-07,
+   "n_compared": 416,
+   "prev_sha256": "2c51427418995ffa",
+   "prev_sha_ok": true,
+   "ok": true,
+   "per_item": {
+    "A_max": 5.501412309039111e-07,
+    "C_max": 5.005985444228589e-07,
+    "B_max": 4.936824755663594e-07
+   }
+  },
+  "gates": {
+   "c0_entropy_vec": true,
+   "c1_n_att": true,
+   "c2_structure": true,
+   "c3_provenance": true
+  }
+ },
+ "provenance": {
+  "prev_r2": {
+   "path": "results/_audit_checks/at0_11c_attention.json",
+   "sha256": "2c51427418995ffa"
+  },
+  "reanalysis": {
+   "path": "results/_audit_checks/at0_11c_audit_reanalysis.json",
+   "sha256": "dc68d56854b0521d"
+  },
+  "script": {
+   "path": "experiments/_audit_checks/at0_11c_store_forward.py",
+   "sha256": "dcbb59cd9e3b8443"
+  }
+ },
+ "prereg": {
+  "path": "docs/dynamic/TZ_AT0_11c_STORE.md",
+  "sha256": "478241391b2eadd6",
+  "role": "ТЗ пер-doc стора AT0_11c (закрытие §11.3)"
+ },
+ "note": "per-doc per-head внимание 6 FA-блоков, 32 дока; disk-only для будущих ре-анализов наблюдаемых AT0_11c (закрытие открытого вопроса §11.3 аудита). Стор — единственный источник данных; npz gitignored, провенанс в манифесте.",
+ "trackio": {
+  "ok": false,
+  "error": "ImportError(\"cannot import name 'httpx' from 'huggingface_hub.utils' (/home/survivor/work/prism/.venv/lib/python3.13/site-packages/huggingface_hub/utils/__init__.py)\")"
+ },
+ "started_at": "2026-11-26T07:51:06",
+ "finished_at": "2026-11-26T07:52:42",
+ "duration_s": 95.5,
+ "script_sha256": "dcbb59cd9e3b8443f68385bb656cf46c380a19e770ef93cf9db8119a77139667",
+ "marker": "AT0_11C_STORE_DONE"
+}

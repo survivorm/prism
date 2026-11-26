@@ -16,8 +16,9 @@ AT0_11 (logit-lens с диска).
 > Все r3-ревизии закрыты (2026-11-25): AT0_11 (APPROACH_END/TREND/…), AT0_11b
 > (PROBE_MONOTONE/PROBE_BETTER out-of-doc, gap₁₂_o2d=7.2727), AT0_11de (TREND/…),
 > **AT0_11c (disk-only из реанализа): A NO_ANCHOR_END→ANCHOR_GROWTH, B LOCALITY_TREND,
-> C STATIONARY_ENTROPY→CONCENTRATING**. Follow-up (не закрыто): per-doc стор рядов
-> внимания AT0_11c (нужен forward, §11.3 аудита).
+> C STATIONARY_ENTROPY→CONCENTRATING**. Per-doc стор рядов внимания AT0_11c — закрыт
+> (2026-11-26, §11.3): `at0_11c_store/attentions.npz` (100.7 МБ, f32 [6,32,8,128,128]),
+> будущий ре-анализ 11c — disk-only.
 > Критерий остановки в конце файла («все prefill-инструменты отрицательны») **ОТМЕНЁН**.
 
 ## Что уже исключено (не искать повторно)

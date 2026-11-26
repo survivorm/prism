@@ -6,7 +6,7 @@
 > A **ANCHOR_GROWTH**, B **LOCALITY_TREND**, C **CONCENTRATING**. Опубликованный r2
 > (NO_ANCHOR_END / LOCALITY_TREND / STATIONARY_ENTROPY) сохранён как история. См.
 > `docs/dynamic/AT0_10_11_METHOD_AUDIT.md` §6/§7/§13 (блок 3). Per-doc стор рядов —
-> follow-up с forward (открытый вопрос §11.3).
+> рядов внимания — закрыт (2026-11-26, §11.3): `at0_11c_store/attentions.npz`.
 
 Дата: 2026-11-24. Машина: AT0_11c, subrevision r2 (исходная r1 — в журнале; FIX'ы
 ревью TZ r1→r2, до прогона; см. журнал r2).
