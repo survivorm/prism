@@ -1008,6 +1008,313 @@
    "n_true": 20,
    "n_total": 20,
    "expected": "все True (min gap_null.p10 > max gap) — подтверждение, не дискриминатор (m7)"
+  },
+  "sham_fpr": {
+   "status": "report-only (r6.5); драйвером — r6.6+ (св. пререг)",
+   "m3_convention": "A_Q >= 75 ⇔ A_real = strict-max пула; при обменности (H₀) FPR(H₀) = 1/4 = 0.25",
+   "per_record": {
+    "c0": {
+     "A_real": 0.4406269857154474,
+     "max_A_sham": 30.60993305096276,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.048249391463905375,
+     "cos_Q": 66.66666666666667,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c1": {
+     "A_real": 0.18701345467140687,
+     "max_A_sham": 37.49703337975267,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.06172816881715676,
+     "cos_Q": 0.0,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c8": {
+     "A_real": 0.48669166544532644,
+     "max_A_sham": 32.10030364575571,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.12094241824999295,
+     "cos_Q": 100.0,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c9": {
+     "A_real": 0.15578167428239004,
+     "max_A_sham": 35.0593447838131,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.12475561142162461,
+     "cos_Q": 66.66666666666667,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c2": {
+     "A_real": 0.9667600649531416,
+     "max_A_sham": 76.29799990888371,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.04683537911935544,
+     "cos_Q": 100.0,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c3": {
+     "A_real": 0.07274683524451095,
+     "max_A_sham": 18.06674760663259,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.053253636331021946,
+     "cos_Q": 66.66666666666667,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": true,
+     "n_sham": 3
+    },
+    "c10": {
+     "A_real": 0.3993399264932407,
+     "max_A_sham": 52.315633160317525,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.011137565050287191,
+     "cos_Q": 100.0,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c11": {
+     "A_real": 0.002790882934548514,
+     "max_A_sham": 20.640688646103097,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.13270376049785407,
+     "cos_Q": 66.66666666666667,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": true,
+     "n_sham": 3
+    },
+    "c4": {
+     "A_real": 0.38687807200646496,
+     "max_A_sham": 11.023553195588192,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.1866450257742917,
+     "cos_Q": 100.0,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c5": {
+     "A_real": 0.48780658550101147,
+     "max_A_sham": 12.825841025075432,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.1916782164992198,
+     "cos_Q": 100.0,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c12": {
+     "A_real": 0.4647992464168468,
+     "max_A_sham": 26.483857946139622,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.04183439953347348,
+     "cos_Q": 0.0,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c13": {
+     "A_real": 0.3336407749344044,
+     "max_A_sham": 38.48025181973969,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.024440537757950243,
+     "cos_Q": 0.0,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c6": {
+     "A_real": 0.6449489077041417,
+     "max_A_sham": 62.74125585965924,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.296364137241375,
+     "cos_Q": 100.0,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c7": {
+     "A_real": 0.8950385618174047,
+     "max_A_sham": 25.172491890110717,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.22845498185633378,
+     "cos_Q": 66.66666666666667,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c14": {
+     "A_real": 0.37989212777138937,
+     "max_A_sham": 65.27693796628263,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.11277338096227513,
+     "cos_Q": 66.66666666666667,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "c15": {
+     "A_real": 0.5821706905072189,
+     "max_A_sham": 37.64744119903735,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.11652107251248711,
+     "cos_Q": 33.333333333333336,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "null c100": {
+     "A_real": 0.8802566745429784,
+     "max_A_sham": 20.361622664610003,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.0940710339647012,
+     "cos_Q": 66.66666666666667,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "null c101": {
+     "A_real": 0.7667500986516589,
+     "max_A_sham": 137.9654127870952,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.14429287999290363,
+     "cos_Q": 100.0,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "null c102": {
+     "A_real": 0.8734920788081857,
+     "max_A_sham": 42.037806464070115,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.18713613673523793,
+     "cos_Q": 66.66666666666667,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    },
+    "null c103": {
+     "A_real": 0.8265424765375043,
+     "max_A_sham": 32.207340179227174,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.11819692689932332,
+     "cos_Q": 100.0,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    }
+   },
+   "n_cells": 20,
+   "cos_gate_r65": 0.24865531420989737,
+   "cos_gate_scope": "GLOBAL p90 по ВСЕМ cos_sham (не per-cell)",
+   "cos_sham_n": 60,
+   "A_Q_distribution": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 20
+   },
+   "n_AQ_ge75": 0,
+   "n_A_real_gt_max_A_sham": 0,
+   "all_AQ_zero": true,
+   "h1_check": "A_Q = 0.0 для ВСЕХ 20 записей (trained+null) ⇒ v* не special; H₁-прогноз (FOUND → высокий A_Q) НЕ подтверждён; Sham-FPR не разделяет H₁/H₀ в предсказанном направлении — 1d gap-гейт = тест оптимизатора (раздувание знаменателя), не scratchpad-специфичность (въедливый аудит §2)"
+  },
+  "qfut": {
+   "status": "report-only (r6.5); co-драйвером — след. ревизия (св. пререг)",
+   "rule": "qfut_pct >= 50 (AND с 1d-гейтом) — would-be co-гейт (report-only)",
+   "per_cell": {
+    "c0": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c1": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c8": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c9": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c2": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c10": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c4": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c5": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c12": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c13": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c6": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c7": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c14": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    },
+    "c15": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    }
+   },
+   "n_primary_found_sho": 14,
+   "n_qfut_pass": 14,
+   "n_qfut_pct_100": 14,
+   "saturated": true,
+   "note": "насыщение (все qfut_pct = 100) — абсолютная сила, НЕ специфичность"
   }
  },
  "linear_gate_decomp": {

@@ -1972,6 +1972,26 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   (A_Q пересчёт 0 mismatch, B0(t)=B0(t′) побайтово 8/8, Sham-селекция, manifest sha). ТЗ r6.5:
   2 ревью-раунда (REVISE 1 MAJOR+6 MINOR → PASS). Внешнее ревью артефакта r6.5 — PASS
   (3 MINOR + 1 NIT, на 0.3-драйвер не влияют).
+- **r6.6 (fixes + reporting, DISK-ONLY, БЕЗ T4 re-run, [этот коммит]):** закрывает
+  ВСЕ 4 замечания р6.5-ревью (атрибуция строго по файлу sha 538398e1) + r6.5-поля
+  в сводку + фиксирует вывод. (а) MINOR-2: TZ r6.5 «21×3=63»→факт n=60 (recovery=0)
+  + cos_gate_r65 = GLOBAL p90. (б) MINOR-3: TZ m2 «A_real у c3/c11 = значение
+  СТАРТА» → A_real = A_transfer = λ(v*(t);t′)/λ(B0max;t′) (перенос v*(t), НЕ
+  «значение t′-старта»; c3/c11 = 0.0727/0.0028; t′-подъём 0 шагов — НЕ влияет на
+  A_real; gain_tprime t′-старта = 171.5/346.1 > max A_sham 137.97; величина пула
+  явная). (в) NIT: cos_sham_note «~63» — authorit. счёт cos_sham_n=60 (поле точное),
+  note устарел (фикс строки — r6.7; r6.6 disk-only, артефакт не перепускается).
+  (г) MINOR-1: summary-генератор r6.5-блоки sham_fpr (per-cell A_Q/cos_Q/
+  A_real/max_A_sham + global cos_gate_r65 [GLOBAL p90] + cos_sham_n + A_Q-
+  распределение + H1-check) + qfut (per-cell qfut_pct + насыщение) + allow_nan=False;
+  перегенерирован at2e_s1_r6_5_summary.json (r6.5-блоки sham_fpr/qfut +307 строк;
+  0 mismatch с артефактом; f7cbc3d-сводка была pre-block версией).
+  **Вердикт НЕ меняется** (disk-only, 0.3-гейт-драйвер не тронут; p.10): r6.5-вердикты
+  10F+4SHO+2NT, SCRATCHPAD_CANDIDATE/ARCHITECTURE авторитетны из артефакта r6.5.
+  **Итоговый r6.5-вывод (report-level):** A_Q=0 для всех 20 клеток ⇒ 1d gap-гейт
+  (0.3) = тест оптимизатора (раздувание знаменателя), НЕ scratchpad-специфичность;
+  H₁ не подтверждено; Sham-FPR не разделяет H₁/H₀ в предсказанном направлении —
+  **входные данные для r6.7** (дизайн нового specificity-теста). TZ r6.6: ревью-луп.
 - **Вердикт (машина r6.4, T4-main r6.4, 25.11): ARCHITECTURE — идентичен r6.3** (9 FOUND +
   4 SHO + 3 NT; global SCRATCHPAD_CANDIDATE; stage1b ARCHITECTURE; **0 расхождений с r6.3
   по клеткам** — traj (v_sha256/λ), det_md5, verify/rank/stage1d-числа, v*-векторы — TZ (а)
@@ -2046,24 +2066,30 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   гейт не изменён в r6.3 — A-отчёт); L11/L12 — соседние слои ⇒ eff-N≈8 (граница вывода, §3.10).
   T4-GPU: det_main all_ok=True, baseline/b0j0/b0j1/floor бит-идентичны r3–r5 (verify_hi —
   v*-зависим, меняется).
-- **Доки:** TZ — `docs/AT2e_prereg.md` (блоки r5.2/r6/r6.1/r6.2/r6.3/r6.4/r6.5; вердикты всех
-  ревенев в доках: дельта-ревью TZ r6.2 PASS, артефакт r6 PASS, r5 — PASS после 3 раундов;
-  TZ r6.3 — полное ревью REVISE (9 MINOR, ядро подтверждено) + diff-ревью; TZ r6.4 — 2
-  раунда (REVISE→PASS); TZ r6.5 — 2 раунда (REVISE 1 MAJOR+6 MINOR → PASS); въедливый
+- **Доки:** TZ — `docs/AT2e_prereg.md` (блоки r5.2/r6/r6.1/r6.2/r6.3/r6.4/r6.5/r6.6;
+  вердикты всех ревенев в доках: дельта-ревью TZ r6.2 PASS, артефакт r6 PASS, r5 —
+  PASS после 3 раундов; TZ r6.3 — полное ревью REVISE (9 MINOR, ядро подтверждено) +
+  diff-ревью; TZ r6.4 — 2 раунда (REVISE→PASS); TZ r6.5 — 2 раунда (REVISE 1 MAJOR+6
+  MINOR → PASS); TZ r6.6 — fixes+reporting (disk-only), ревью-луп; въедливый
   аудит r6 (docs/AT2e_review.md) + ответка
   (docs/AT2e_review_response.md, R1–R6)); ответки r5–r13 (`docs/AT2e_response_r*.md`).
   Коммиты: 1637651 (код r3 + T4) / 767a0b2 (T4-main r4 v3) / ddfe89a (T4-main r5) /
   a3db37e (r6) / 68141a1 (r6.3 tier-0: κ r_D + фиксы + TZ r6.3 + реанализ) / 9b0ba76
   (diff-верификация) / b4deada (T4-main r6.3 артефакт + ревью + r6.4-prep код) /
   5b43c05 (T4-main r6.4 артефакт + TZ r6.4 (2 раунда) + код r6.4 + disk-верификатор) /
-  [этот коммит: T4-main r6.5 артефакт + TZ r6.5 (2 раунда) + код r6.5 (gQR re-якорение
-  + Sham-FPR + qfut) + disk-верификация].
+  f7cbc3d (T4-main r6.5 артефакт + TZ r6.5 (2 раунда) + код r6.5 (gQR re-якорение
+  + Sham-FPR + qfut) + disk-верификация) /
+  [этот коммит: r6.6 fixes+reporting — TZ r6.6 (disk-only) + правки r6.5-TZ
+  (MINOR-2: 63→60 + GLOBAL p90; MINOR-3: m2 A_real=A_transfer; NIT: cos_sham_note)
+  + summary-генератор r6.5-блоки (sham_fpr/qfut) + allow_nan=False + перегенерация сводки].
   Артефакты:
-  `results/AT2e_t4_main_r65_pulled/at2e_s1_r6_5.json` (9.27MB; +log/manifest/summary)
+  `results/AT2e_t4_main_r65_pulled/at2e_s1_r6_5.json` (9.27MB; +log/manifest) +
+  `at2e_s1_r6_5_summary.json` (перегенерирован в r6.6: r6.5-блоки sham_fpr/qfut)
   и r6.4 (`results/AT2e_t4_main_r64_pulled/at2e_s1_r6_4.json`, 8.13MB) и r6.3
   (`results/AT2e_t4_main_r63_pulled/at2e_s1_r6_3.json`, +reanalysis)
   и r6/r3/r4/r5-копии; смоки `results/AT2e/at2e_smoke_r6_5.*` (PASS) + r6.4 (PASS 25/25).
-  Disk-верификатор: `experiments/at2/at2e_r64_disk_verify.py` (21/21 PASS) + r6.5
+  Summary-генератор: `experiments/at2/at2e_artifact_summary.py` (r6.5-блоки sham_fpr/
+  qfut, чистая функция от артефакта). Disk-верификатор: `experiments/at2/at2e_r64_disk_verify.py` (21/21 PASS) + r6.5
   disk-verify (A_Q 0 mismatch, B0(t)=B0(t′) 8/8, Sham-селекция). Trackio:
   T4-прогоны не пишут локально (source of truth — логи); миграция репо — blocked пред.
   registry-drift (sycl/AT0_8/AT8-логи, не AT2e).

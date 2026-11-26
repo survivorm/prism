@@ -42,6 +42,13 @@ N2 — единый критерий verify["mode"], явные скобки, м
      fallback_applied_to_recovery=false), verify_blocks (verify по ВСЕМ
      первичным клеткам), kappa_s_per_k_all (per-k s_k по всем клеткам),
      t_ascent_n_traj (принятые шаги).
+  8. r6.4 (TZ r6.4 (а)/(б)): pos_robustness (cos = |v*(t)ᵀv*(t′)|, gate 0.95
+     PROVISIONAL) + effort_test (gap < gap_null.p50, 0 ф.-э.).
+  9. r6.5 (TZ r6.5 (б)/(в), disk-only, 0 ф.-э.): sham_fpr (per-cell A_Q/
+     cos_Q/A_real/max_A_sham + global cos_gate_r65 [GLOBAL p90] + A_Q-
+     распределение + H1-check: A_Q=0 для всех клеток ⇒ v* не special, H₁ не
+     подтверждено) + qfut (per-cell qfut_pct + would_be_qfut_co + насыщение)
+     — оба report-only (драйвером r6.6+).
 
 Использование:
     python3 experiments/at2/at2e_artifact_summary.py <путь к артефакту.json>
@@ -659,6 +666,14 @@ def run_summary(d):
             # подъёма); ожидаемый исход 21/21 True — подтверждение, не
             # дискриминатор (min p10 0.132 > max gap 0.037, m7)
             "effort_test": _effort_test_block(d),
+            # ---- TZ r6.5 (б)/(в): Sham-FPR + qfut (disk-only, 0 ф.-э.) ----
+            # (б) Sham-FPR: per-cell A_Q/cos_Q + global cos_gate_r65 (GLOBAL
+            # p90); report-only (драйвером r6.6+). A_Q=0 для всех клеток —
+            # H₁ не подтверждено (въедливый аудит §2: 1d = тест оптимизатора).
+            "sham_fpr": _sham_fpr_block(d),
+            # (в) qfut co-диагностик (абсолютная сила, не специфичность);
+            # насыщение (все 100) — машинная видимость.
+            "qfut": _qfut_block(d),
         }
 
 
@@ -739,6 +754,117 @@ def _effort_test_block(d):
             "n_true": n_true, "n_total": len(per_rec),
             "expected": "все True (min gap_null.p10 > max gap) — подтверждение, "
                         "не дискриминатор (m7)"}
+
+
+def _sham_fpr_block(d):
+    """TZ r6.5 (б): Sham-FPR (FPR-калибровка A + углового шума) — report-only.
+    Per запись (ВСЕ stage1d: 16 primary + 4 null = 20): A_real, max(A_sham),
+    A_real_gt_max_sham, A_Q, cos_real, cos_Q, would_be_1d_pass_sham (A_Q>=75, M3),
+    real_tprime_no_steps, n_sham. Global: cos_gate_r65 (GLOBAL p90 по ВСЕМ
+    cos_sham — НЕ per-cell), cos_sham_n, A_Q-распределение, n_AQ_ge75, H1-check
+    (A_Q=0 для всех клеток ⇒ v* не special, H₁ не подтверждено — въедливый
+    аудит §2: 1d gap-гейт = тест оптимизатора, не scratchpad-специфичность)."""
+    per_rec, a_qs = {}, []
+    for tag, c in _all_stage1d_records(d):
+        s1d = c.get("stage1d")
+        sf = (s1d or {}).get("sham_fpr")
+        if sf is None:
+            continue
+        a_sham = [ax.get("A_sham") for ax in sf.get("ascents", [])]
+        a_sham = [x for x in a_sham if x is not None]
+        max_sham = max(a_sham) if a_sham else None
+        a_real = sf.get("A_real")
+        a_q = sf.get("A_Q")
+        if a_q is not None:
+            a_qs.append(a_q)
+        per_rec[tag] = {
+            "A_real": a_real,
+            "max_A_sham": max_sham,
+            "A_real_gt_max_sham": (bool(a_real > max_sham)
+                                   if (a_real is not None and max_sham is not None)
+                                   else None),
+            "A_Q": a_q,
+            "cos_real": sf.get("cos_real"),
+            "cos_Q": sf.get("cos_Q"),
+            "would_be_1d_pass_sham": sf.get("would_be_1d_pass_sham"),
+            "real_tprime_no_steps": sf.get("real_tprime_no_steps"),
+            "n_sham": sf.get("n_sham"),
+        }
+    g = d.get("r6_5") or {}
+    aq_sorted = sorted(a_qs)
+
+    def _pctl(vals, p):
+        if not vals:
+            return None
+        v = sorted(vals)
+        k = (len(v) - 1) * p
+        f = int(k)
+        c2 = min(f + 1, len(v) - 1)
+        return v[f] + (k - f) * (v[c2] - v[f])
+
+    n_ge75 = sum(1 for x in a_qs if x >= 75)
+    n_gt = sum(1 for r in per_rec.values() if r.get("A_real_gt_max_sham") is True)
+    all_zero = bool(a_qs) and all(x == 0 for x in a_qs)
+    h1 = (("A_Q = 0.0 для ВСЕХ {} записей (trained+null) ⇒ v* не special; "
+           "H₁-прогноз (FOUND → высокий A_Q) НЕ подтверждён; Sham-FPR не "
+           "разделяет H₁/H₀ в предсказанном направлении — 1d gap-гейт = тест "
+           "оптимизатора (раздувание знаменателя), не scratchpad-специфичность "
+           "(въедливый аудит §2)").format(len(a_qs))
+          if all_zero else
+          ("A_Q не нулевой везде (n_zero={}/{}); H₁-прогноз требует "
+            "перекрёстной проверки FOUND vs null").format(
+                sum(1 for x in a_qs if x == 0), len(a_qs)))
+    return {
+        "status": "report-only (r6.5); драйвером — r6.6+ (св. пререг)",
+        "m3_convention": ("A_Q >= 75 ⇔ A_real = strict-max пула; при обменности "
+                          "(H₀) FPR(H₀) = 1/4 = 0.25"),
+        "per_record": per_rec,
+        "n_cells": len(per_rec),
+        "cos_gate_r65": g.get("cos_gate_r65"),
+        "cos_gate_scope": "GLOBAL p90 по ВСЕМ cos_sham (не per-cell)",
+        "cos_sham_n": g.get("cos_sham_n"),
+        "A_Q_distribution": {"min": (aq_sorted[0] if aq_sorted else None),
+                             "median": _pctl(a_qs, 0.5),
+                             "max": (aq_sorted[-1] if aq_sorted else None),
+                             "n": len(a_qs)},
+        "n_AQ_ge75": n_ge75,
+        "n_A_real_gt_max_A_sham": n_gt,
+        "all_AQ_zero": all_zero,
+        "h1_check": h1,
+    }
+
+
+def _qfut_block(d):
+    """TZ r6.5 (в): qfut_pct co-диагностик (абсолютная сила, НЕ специфичность) —
+    report-only. Per primary FOUND/SHO-клетка: qfut_pct, would_be_qfut_co
+    (qfut_pct >= 50). Global: n_primary_found_sho, n_qfut_pass, rule. Насыщение
+    (все 100) — абсолютная сила, не специфичность."""
+    g = d.get("r6_5") or {}
+    gq = g.get("qfut") or {}
+    per_rec = {}
+    for c in d["cells"]:
+        if c.get("amplitude_grid", "primary") != "primary":
+            continue
+        if c["verdict"] not in ("FOUND", "SHORT_HORIZON_ONLY"):
+            continue
+        q = c.get("b2", {}).get("qfut_pct")
+        if q is None:
+            continue
+        per_rec[f"c{c['cell_id']}"] = {"qfut_pct": q,
+                                       "would_be_qfut_co": bool(q >= 50)}
+    vals = [v["qfut_pct"] for v in per_rec.values()]
+    saturated = bool(vals) and all(v == 100 for v in vals)
+    return {
+        "status": "report-only (r6.5); co-драйвером — след. ревизия (св. пререг)",
+        "rule": gq.get("rule", "qfut_pct >= 50 (AND с 1d-гейтом) — would-be co-гейт"),
+        "per_cell": per_rec,
+        "n_primary_found_sho": gq.get("n_primary_found_sho"),
+        "n_qfut_pass": gq.get("n_qfut_pass"),
+        "n_qfut_pct_100": sum(1 for v in vals if v == 100),
+        "saturated": saturated,
+        "note": ("насыщение (все qfut_pct = 100) — абсолютная сила, НЕ "
+                 "специфичность" if saturated else "не насыщено"),
+    }
 
 
 def linear_gate_decomp(d):
@@ -994,10 +1120,10 @@ def main(path):
            "run_summary": run_summary(d),
            "linear_gate_decomp": linear_gate_decomp(d),
            "ascent_table": ascent_table(d)}
-    print(json.dumps(res, ensure_ascii=False, indent=1))
+    print(json.dumps(res, ensure_ascii=False, indent=1, allow_nan=False))
     base = path.rsplit(".", 1)[0] + "_summary"
     with open(base + ".json", "w") as f:
-        json.dump(res, f, ensure_ascii=False, indent=1)
+        json.dump(res, f, ensure_ascii=False, indent=1, allow_nan=False)
     print(f"-> {base}.json", file=sys.stderr)
 
 
