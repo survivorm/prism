@@ -1,0 +1,269 @@
+{
+ "experiment": "AT0_11f",
+ "machine": "AT0_11f",
+ "subrevision": "r1",
+ "prereg": {
+  "path": "docs/dynamic/TZ_AT0_11f_math_answer.md",
+  "sha256": "cc3a57d069265c78",
+  "role": "ТЗ AT0_11f (math: CE по окнам условие→решение)"
+ },
+ "status": "ok",
+ "nd": 8,
+ "B": 200,
+ "fa_layers": [
+  6,
+  12,
+  18,
+  19,
+  22,
+  23
+ ],
+ "S": 256,
+ "windows": {
+  "condition": [
+   0,
+   128
+  ],
+  "solution": [
+   128,
+   255
+  ]
+ },
+ "controls": {
+  "c1_pool": {
+   "n_math_docs": 8,
+   "all_len_256": true,
+   "pool_fp": {
+    "0": "508d67b2359f9261",
+    "1": "09db52d30e310d1d",
+    "2": "1a7d680a86998ba0",
+    "3": "2c08d5a825c0cf06",
+    "4": "ff33cddd901bddbc",
+    "5": "d1c39feb5ec9a124",
+    "6": "5f2f78850acac546",
+    "7": "c609abaaf14eea20"
+   },
+   "ok": true
+  },
+  "c2_structure": {
+   "n_docs": 8,
+   "S": 256,
+   "n_layers": 6,
+   "all_finite": true,
+   "min_ce": -0.0,
+   "max_ce": 16.154319763183594,
+   "ln_V": 12.422473515976991,
+   "ok": true
+  },
+  "c3_provenance": {
+   "max_abs_diff_rawL23_vs_logits": 1.52587890625e-05,
+   "gate": 0.0001,
+   "ok": true
+  },
+  "c5_null_scale": {
+   "ratios": {
+    "6": 2.7379,
+    "12": 2.8684,
+    "18": 2.8779,
+    "19": 2.8794,
+    "22": 2.8855,
+    "23": 3.0023
+   },
+   "sqrt_nd": 2.8284271247461903,
+   "gate": [
+    0.75,
+    1.3
+   ],
+   "ok": true
+  },
+  "gates": {
+   "c1_pool": true,
+   "c2_structure": true,
+   "c3_provenance": true,
+   "c5_null_scale": true
+  }
+ },
+ "block_A": {
+  "delta_L23": 0.752402,
+  "null_mean_p99_abs_L23": 0.203193,
+  "z_L23": 9.361,
+  "verdict": "SOLUTION_EASIER",
+  "rule": "SOLUTION_EASIER: Δ(L23) > null_mean_p99_abs(L23); иначе NO_SOLUTION_EDGE (Δ = mean_cond − mean_sol, пул по 8 math-докам; raw lens; окна a priori)"
+ },
+ "block_B": {
+  "per_layer": {
+   "6": {
+    "delta": -0.006131,
+    "z": -2.932,
+    "null_mean_sd": 0.002091,
+    "null_mean_p99_abs": 0.004443
+   },
+   "12": {
+    "delta": -0.022437,
+    "z": -8.613,
+    "null_mean_sd": 0.002605,
+    "null_mean_p99_abs": 0.007148
+   },
+   "18": {
+    "delta": -0.000556,
+    "z": -0.06,
+    "null_mean_sd": 0.00929,
+    "null_mean_p99_abs": 0.025311
+   },
+   "19": {
+    "delta": 0.063972,
+    "z": 5.672,
+    "null_mean_sd": 0.011278,
+    "null_mean_p99_abs": 0.029647
+   },
+   "22": {
+    "delta": 0.088963,
+    "z": 6.389,
+    "null_mean_sd": 0.013924,
+    "null_mean_p99_abs": 0.034785
+   },
+   "23": {
+    "delta": 0.752402,
+    "z": 9.361,
+    "null_mean_sd": 0.080375,
+    "null_mean_p99_abs": 0.203193
+   }
+  },
+  "verdict": "EARLY_AVAILABLE",
+  "early_positive_z_layers": [
+   19,
+   22
+  ],
+  "rule": "EARLY_AVAILABLE: ∃ L<L23 с z(L)>1 (Δ(L) значимо ПОЛОЖИТЕЛЬНО — решение увереннее); иначе L23_ONLY (дискретный readout, преимущество решения только на L23). Отрицательный z (решение СЛОЖНЕЕ) НЕ считается «доступным»."
+ },
+ "block_C": {
+  "per_layer": {
+   "6": {
+    "delta": -0.006131,
+    "z": -2.932,
+    "CE_cond": 12.3906,
+    "CE_sol": 12.3968,
+    "delta_per_doc": [
+     0.0037,
+     -0.026,
+     -0.0024,
+     -0.0076,
+     -0.014,
+     0.0055,
+     -0.0084,
+     0.0001
+    ]
+   },
+   "12": {
+    "delta": -0.022437,
+    "z": -8.613,
+    "CE_cond": 12.3951,
+    "CE_sol": 12.4175,
+    "delta_per_doc": [
+     0.0056,
+     -0.0383,
+     -0.0187,
+     -0.0367,
+     -0.0536,
+     -0.0054,
+     -0.0129,
+     -0.0195
+    ]
+   },
+   "18": {
+    "delta": -0.000556,
+    "z": -0.06,
+    "CE_cond": 12.0352,
+    "CE_sol": 12.0357,
+    "delta_per_doc": [
+     -0.0383,
+     -0.0615,
+     0.0394,
+     0.0172,
+     -0.0207,
+     0.0407,
+     -0.0045,
+     0.0232
+    ]
+   },
+   "19": {
+    "delta": 0.063972,
+    "z": 5.672,
+    "CE_cond": 11.9798,
+    "CE_sol": 11.9158,
+    "delta_per_doc": [
+     0.0025,
+     0.0581,
+     0.1117,
+     0.0595,
+     0.0334,
+     0.1179,
+     0.0512,
+     0.0776
+    ]
+   },
+   "22": {
+    "delta": 0.088963,
+    "z": 6.389,
+    "CE_cond": 11.406,
+    "CE_sol": 11.317,
+    "delta_per_doc": [
+     0.0545,
+     0.0917,
+     0.1405,
+     -0.0233,
+     0.1272,
+     0.0751,
+     0.1284,
+     0.1176
+    ]
+   },
+   "23": {
+    "delta": 0.752402,
+    "z": 9.361,
+    "CE_cond": 1.4843,
+    "CE_sol": 0.7319,
+    "delta_per_doc": [
+     0.53,
+     0.6931,
+     1.0529,
+     0.5868,
+     1.3862,
+     0.3879,
+     0.8182,
+     0.564
+    ]
+   }
+  },
+  "note": "отчёт: raw lens CE по окнам (условие/решение), per-doc Δ"
+ },
+ "verdicts": {
+  "A_solution": "SOLUTION_EASIER",
+  "B_depth": "EARLY_AVAILABLE"
+ },
+ "sources": {
+  "model": "/data/Qwen/Qwen3.5-0.8B",
+  "embed": {
+   "path": "/data/Qwen/Qwen3.5-0.8B/model.safetensors-00001-of-00001.safetensors",
+   "sha256": "04b1c301231dd422"
+  },
+  "pool": {
+   "path": "data/pool_exp27b_20261006.json",
+   "sha256": "b7e6859828dace06"
+  },
+  "script": {
+   "path": "experiments/_audit_checks/at0_11f_math_answer.py",
+   "sha256": "a3785228e31b1dcf"
+  }
+ },
+ "note": "a priori окна [0,128)/[128,255) (фикс. позиционное деление, без парсинга); raw lens (как AT0_11/11b), карта L->hs[L+1]; L23 (hs[24]) = собственный выход модели (C3: raw lens L23 == logits, max|diff| <= 1e-4); 8 math-доков по 256 токенов",
+ "trackio": {
+  "ok": false,
+  "error": "ImportError(\"cannot import name 'httpx' from 'huggingface_hub.utils' (/home/survivor/work/prism/.venv/lib/python3.13/site-packages/huggingface_hub/utils/__init__.py)\")"
+ },
+ "started_at": "2026-11-26T09:21:11",
+ "finished_at": "2026-11-26T09:24:44",
+ "duration_s": 212.9,
+ "script_sha256": "a3785228e31b1dcf819448ab9f5c68a3d11a98f40da303d98deb444fd674f5b5",
+ "marker": "AT0_11F_DONE"
+}
