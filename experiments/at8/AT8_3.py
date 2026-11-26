@@ -1,8 +1,10 @@
 #!/usr/bin/env python
-"""AT8_3 (TZ v1.5, пре-рег 17.11, ревизии до 24.11): локализация + квази-
+"""AT8_3 (TZ v1.6, пре-рег 17.11, ревизии до 26.11): локализация + квази-
 интеграл вдоль последовательности.
 
-ТЗ (пре-рег): docs/AT8_3_TZ.md v1.5. Машина: at8_3-r1.
+ТЗ (пре-рег): docs/AT8_3_TZ.md v1.6. Машина: at8_3-r2 (v1.6: S7a
+позиционный + S7b зона за хвостом + вердикт INSERTION_ONLY; диск-реанализ
+того же стора — перепуска нет).
 
 Дизайн (TZ §1–§12): 16 доков (4×4, S_base-фильтр) × 14 условий
 (ctrl + loop×4 дозы + fillerA×4 + fillerB×4 + rand n16) = 224 форварда;
@@ -10,11 +12,13 @@
 Наблюдаемые позиционные: A_spec (ПЕРВИЧНАЯ: луп − филлер, векторная
 разница), A_null (fillerA − fillerB → floor δ_min), A_ins, A_rand (позитивный
 контроль), q(d)/Q(d)/capture(d) (PCA-базис r=32 из центрированного H_ctrl).
-Вердиктное дерево TZ §9: INSENSITIVE_CELL → DOSE_MIXED → NOT_LOCALIZED →
-LOCALIZED → NOT_RESOLVED (+теги). Doc-bootstrap B=2e5 (seed 0) + basic.
+Вердиктное дерево TZ §9 (v1.6): INSENSITIVE_CELL (S7a) → INSERTION_ONLY
+(S7a pass + S7b fail) → DOSE_MIXED → NOT_LOCALIZED → LOCALIZED →
+NOT_RESOLVED (+теги). Doc-bootstrap B=2e5 (seed 0) + basic.
 
-Confirmatory №1 (TZ §12.2): обменный sharp-null тест AT8_2b на ТРЕТЬЕЙ
-геометрии: группа A = {L1_R2 (стор), fillerA_fresh, fillerB_fresh},
+Confirmatory №1 (TZ §12.2): обменный sharp-null тест AT8_2b на новой
+геометрии (та же PHRASE — PHRASE1 AT8_2b; независимость — в геометрии,
+v1.6/F2): группа A = {L1_R2 (стор), fillerA_fresh, fillerB_fresh},
 группа B = {loop_fresh, fillerA_R2 (стор), fillerB_R2 (стор)}; docs =
 пересечение R2-14 ∩ AT8_3-16 по тексту (факт: 9); REP — n16/cos_raw,
 E_phr — n2/norm_delta; MC 20000 (seed 0), p = (1+count)/(MC+1); исходы
@@ -45,7 +49,7 @@ R2-геометрии (max_length=512, no-bos, cut=T//2), гейт = bit-identit
      (r7 C1-гигиена; числовой шум у нуля).
   10. Обменный тест — disk-only (ряды стора, round 6; квантизация 1e-6
      против near ~0.03 — не материальна).
-  11. Sтор: полный (серии всех условий round 6 + A_*/q/Q/capture round 6 +
+  11. Стор: полный (серии всех условий round 6 + A_*/q/Q/capture round 6 +
      PCA-базис round 5) — самодостаточен для disk-only reanalysis.
      >10MB → gitignore + бэкап /data/prism_backups/at8_3 + sha в манифесте.
 
@@ -54,7 +58,7 @@ R2-геометрии (max_length=512, no-bos, cut=T//2), гейт = bit-identit
                   = 239; resume по config-fingerprint (S2)
   --smoke         2 дока (wiki_0, math_0) × 14 = 28 + S0 (3 фд eager) +
                   S9 (1) = 32; критерии TZ §14 → SMOKE_PASS (smoke-файл)
-  --reanalysis    disk-only: store → вердикт + claim (машина at8_3-r1)
+  --reanalysis    disk-only: store → вердикт + claim (машина at8_3-r2)
   --test-synth    7 синтетических сценариев вердикт-машины (без модели)
 
 Артефакты: results/AT8/AT8_3_LOCALIZATION{,_store,_manifest,_smoke}.json,
@@ -99,7 +103,7 @@ _nstats = _load("prism_nulls_and_stats",
                 os.path.join(ROOT, "prism", "nulls_and_stats.py"))
 binom_sf = _nstats.binom_sf  # точный биномиальный SF
 
-# ----------------------------- константы (TZ v1.5 §12) -----------------------------
+# ----------------------------- константы (TZ v1.6 §12) -----------------------------
 MODEL = "/data/Qwen/Qwen3.5-0.8B"
 LAYERS = [6, 11, 18, 23]
 GDN_LAYERS = [6, 18]
@@ -118,6 +122,7 @@ SEED = 0
 POS_DOCS_MIN = 12    # TZ §8: ≥12 из 16 доков
 POS_LAYERS_MIN = 3   # TZ §8: ≥3 из 4 слоёв
 POS_D_MAX = 31       # TZ §8: d ∈ [0, 31]
+POS_POST_EDGE_MIN = 4  # TZ v1.6 §8 S7b: зона за хвостом блока d ∈ [4,31]
 Q_SAT_MAX = 0.10     # TZ §12: порог насыщения 10%
 CAPTURE_MIN = 0.5    # TZ §12: capture-медиана
 GRAM = 9
@@ -185,7 +190,7 @@ STORE = os.path.join(ROOT, "results", "AT8", "AT8_3_LOCALIZATION_store.json")
 MANIFEST = os.path.join(ROOT, "results", "AT8", "AT8_3_LOCALIZATION_manifest.json")
 SMOKE_FILE = os.path.join(ROOT, "results", "AT8", "AT8_3_LOCALIZATION_smoke.json")
 LOG = os.path.join(ROOT, "logs", "AT8", "AT8_3_run.log")
-REVISION = "r1"
+REVISION = "r2"
 
 _explog_file = os.path.abspath(__file__)
 
@@ -608,31 +613,37 @@ def doc_dose_status(obs_doc, dmin, doc_T_cut_D):
 
 
 def pos_control(obs_by_doc, dmin):
-    """TZ §8 S7a: PASS, если для ≥12 из 16 доков на ≥3 из 4 слоёв:
-    max_{d ∈ [0,31]} A_rand(d) > max_{d'} δ_min(n=16, L, d').
-    Возвращает (ok, per_doc: {name: n_layers_pass, layers: {L: bool}})."""
-    per_doc = {}
-    n_pass_docs = 0
-    for name, v in obs_by_doc.items():
-        layers_ok = {}
-        for L in LAYERS:
-            cell = v[f"n16|L{L}"]
-            if cell["A_rand"] is None:
-                layers_ok[L] = False
-                continue
-            max_rand = max(cell["A_rand"][d] for d in range(
-                min(POS_D_MAX, len(cell["A_rand"]) - 1) + 1))
-            max_floor = max(dmin["16"][str(L)][:len(cell["A_rand"])])
-            layers_ok[L] = bool(max_rand > max_floor)
-        n_ok = sum(layers_ok.values())
-        per_doc[name] = dict(n_layers=n_ok, layers={str(L): b
-                                                     for L, b in layers_ok.items()})
-        if n_ok >= POS_LAYERS_MIN:
-            n_pass_docs += 1
-    ok = n_pass_docs >= POS_DOCS_MIN
-    return ok, dict(n_pass_docs=n_pass_docs, n_docs=len(obs_by_doc),
-                    threshold=f"≥{POS_DOCS_MIN}/{len(obs_by_doc)} доков × "
-                    f"≥{POS_LAYERS_MIN}/4 слоя", per_doc=per_doc)
+    """TZ v1.6 §8: S7a (позиционный, d ∈ [0,31]) и S7b (зона за хвостом
+    блока, d ∈ [POS_POST_EDGE_MIN, 31]): док проходит, если на ≥3 из 4
+    слоёв ∃ d с A_rand(d) > δ_min(16, L, d) (локальное сравнение на одной
+    d — D_A3-2: глобальный max-тест v1.5 конфаундирован эффектом вставки).
+    S7a/S7b PASS при ≥12 из 16 доков. Возвращает (s7a, s7b)."""
+    def _run(d_lo):
+        per_doc = {}
+        n_pass_docs = 0
+        for name, v in obs_by_doc.items():
+            layers_ok = {}
+            for L in LAYERS:
+                cell = v[f"n16|L{L}"]
+                if cell["A_rand"] is None:
+                    layers_ok[L] = False
+                    continue
+                d_hi = min(POS_D_MAX, len(cell["A_rand"]) - 1)
+                layers_ok[L] = any(
+                    cell["A_rand"][d] > dmin["16"][str(L)][d]
+                    for d in range(d_lo, d_hi + 1))
+            n_ok = sum(layers_ok.values())
+            per_doc[name] = dict(n_layers=n_ok,
+                                 layers={str(L): b
+                                         for L, b in layers_ok.items()})
+            n_pass_docs += int(n_ok >= POS_LAYERS_MIN)
+        return dict(ok=n_pass_docs >= POS_DOCS_MIN,
+                    n_pass_docs=n_pass_docs, n_docs=len(obs_by_doc),
+                    threshold=(f"≥{POS_DOCS_MIN}/{len(obs_by_doc)} доков × "
+                               f"≥{POS_LAYERS_MIN}/4 слоя, d ∈ "
+                               f"[{d_lo},{POS_D_MAX}]"),
+                    per_doc=per_doc)
+    return _run(0), _run(POS_POST_EDGE_MIN)
 
 
 # ----------------------------- статистика (TZ §10) -----------------------------
@@ -684,10 +695,17 @@ def verdict_tree(an):
     (pos_control, per-dose np/nl точечные + CI, below_resolution, far-bump
     счётчики, xi-медианы). Возвращает (verdict, tags, detail)."""
     tags = {}
-    if not an["pos_control"]["ok"]:
+    pos = an["pos_control"]
+    if not pos["s7a"]["ok"]:
         return "INSENSITIVE_CELL", tags, dict(
-            reason="позитивный контроль провален (TZ §8) — артефакт не "
-                   "интерпретируется", pos=an["pos_control"])
+            reason="S7a провален (TZ v1.6 §8) — артефакт не "
+                   "интерпретируется", pos=pos)
+    if not pos["s7b"]["ok"]:
+        return "INSERTION_ONLY", tags, dict(
+            reason="S7a passed, S7b провален (TZ v1.6 §9 случай 2): "
+                   "чувствительность к содержимому блока ограничена "
+                   "вставочной зоной (d ≤ 3); вопрос локализации не "
+                   "решён, метрики — диагностика", pos=pos)
     # Граничная арифметика (TZ §9, v1.2): «≥2 из 4 доз: frac ≥ 0.5» —
     # доза-граница = ровно 2 из 4; при 16 доках frac ≥ 0.5 ⇔ ≥8/16.
     np_doses = [n for n in DOSES if an["np"][str(n)] >= 0.5]
@@ -927,7 +945,7 @@ def exchange_test_3(store3, r2store, name_map, n_mc=20000, seed=SEED):
 
 
 def analyze_3(store3, r2store, cross_ok, cross_report, name_map, n_mc=20000):
-    """Выводы машины at8_3-r1 из стора (disk-only): floor, статусы,
+    """Выводы машины at8_3-r2 из стора (disk-only): floor, статусы,
     frac, позитивный контроль, bootstrap, Q_sat/capture, I(n), обменный
     тест, вердикт. name_map: {a3_name: r2_name} — соответствие по ТЕКСТУ
     (имена-интерсекция неверна: R2/A3-пулы различаются — math_1, code_2/3,
@@ -960,8 +978,8 @@ def analyze_3(store3, r2store, cross_ok, cross_report, name_map, n_mc=20000):
         nl_pt[str(n)] = float(row_s.count("LOCALIZED") / len(docs))
     ci = doc_bootstrap(np.array(status_arr).T, np.array(xi_arr).T)
 
-    # позитивный контроль (TZ §8)
-    pos_ok, pos_detail = pos_control(obs_by_doc, dmin)
+    # позитивный контроль (TZ v1.6 §8): S7a позиционный + S7b зона за хвостом
+    s7a, s7b = pos_control(obs_by_doc, dmin)
 
     # BELOW_RESOLUTION (решение r1-4): все дозы, все слои
     below = True
@@ -1053,7 +1071,7 @@ def analyze_3(store3, r2store, cross_ok, cross_report, name_map, n_mc=20000):
     an = dict(
         n_docs=len(docs),
         n_domains=len({store3[d]["domain"] for d in docs}),
-        pos_control=dict(ok=pos_ok, **pos_detail),
+        pos_control=dict(s7a=s7a, s7b=s7b),
         np=np_pt, nl=nl_pt, ci=ci,
         below_resolution=below,
         far_bump_frac_localized=(round(far_frac, 4)
@@ -1067,7 +1085,7 @@ def analyze_3(store3, r2store, cross_ok, cross_report, name_map, n_mc=20000):
     return an, verdict, tags, detail, exch
 
 
-# ----------------------------- синтетика (TZ §14.5: 7/7) -----------------------------
+# ----------------------------- синтетика (TZ §14.5: 8/8) -----------------------------
 
 
 def _synth_ci(pt_p, pt_l, wide_n=None):
@@ -1088,7 +1106,8 @@ def _synth_ci(pt_p, pt_l, wide_n=None):
 
 
 def test_synth():
-    """TZ §14.5: 7 сценариев вердикт-машины (без модели)."""
+    """TZ §14.5: 8 сценариев вердикт-машины (без модели; v1.6 — добавлен
+    INSERTION_ONLY)."""
     ok = 0
     def run(name, an, expect_v, expect_tags=()):
         nonlocal ok
@@ -1097,10 +1116,11 @@ def test_synth():
             assert t in tags, f"{name}: нет тега {t} (tags={tags})"
         assert v == expect_v, f"{name}: {v} != {expect_v}"
         ok += 1
-        logline(f"synth {ok}/7: {name} → {v} tags={sorted(tags)}")
+        logline(f"synth {ok}/8: {name} → {v} tags={sorted(tags)}")
 
     base = dict(n_docs=16, n_domains=4,
-                pos_control=dict(ok=True, n_pass_docs=14),
+                pos_control=dict(s7a=dict(ok=True, n_pass_docs=14),
+                                 s7b=dict(ok=True, n_pass_docs=14)),
                 below_resolution=False, far_bump_frac_localized=None,
                 xi_trend="none", doc_dose={}, delta_min={}, delta_global={},
                 I={}, qsat={}, a_max={}, exchange=dict(outcome="NOT_RUN"))
@@ -1122,10 +1142,17 @@ def test_synth():
     run("NO_RESPONSE→BELOW_RESOLUTION", an, "NOT_RESOLVED",
         ("BELOW_RESOLUTION",))
     # 4. INSENSITIVE_CELL
-    an = dict(base, pos_control=dict(ok=False, n_pass_docs=2),
+    an = dict(base, pos_control=dict(s7a=dict(ok=False, n_pass_docs=2),
+                                     s7b=dict(ok=False, n_pass_docs=2)),
               np={str(n): 0.75 for n in DOSES}, nl={str(n): 0.0 for n in DOSES},
               ci=_synth_ci(0.75, 0.0))
     run("INSENSITIVE_CELL", an, "INSENSITIVE_CELL")
+    # 8. INSERTION_ONLY (v1.6): S7a passed, S7b fail
+    an = dict(base, pos_control=dict(s7a=dict(ok=True, n_pass_docs=13),
+                                     s7b=dict(ok=False, n_pass_docs=9)),
+              np={str(n): 0.0 for n in DOSES},
+              nl={str(n): 0.875 for n in DOSES}, ci=_synth_ci(0.0, 0.0))
+    run("INSERTION_ONLY (S7a pass + S7b fail)", an, "INSERTION_ONLY")
     # 5. LAYER_INCONSISTENT → NOT_RESOLVED (без тегов)
     an = dict(base, np={str(n): 0.0 for n in DOSES},
               nl={str(n): 0.0 for n in DOSES}, ci=_synth_ci(0.0, 0.0))
@@ -1142,8 +1169,8 @@ def test_synth():
               ci=_synth_ci(0.0, 0.0, wide_n=0))
     run("NOT_RESOLVED+WIDE_CI (8/16 vs 7/16)", an, "NOT_RESOLVED",
         ("WIDE_CI",))
-    assert ok == 7, f"synth: {ok} != 7/7"
-    logline("SYNTH_7_7_PASS")
+    assert ok == 8, f"synth: {ok} != 8/8"
+    logline("SYNTH_8_8_PASS")
     return True
 
 
@@ -1282,7 +1309,7 @@ def make_claim(verdict, tags, an, store_sha, manifest_sha, mode, wall_s,
     машины (AGENTS п.10), None — базовая."""
     return dict(
         experiment="AT8_3 (T8.3 локализация + квази-интеграл)",
-        tz="docs/AT8_3_TZ.md v1.5", machine=f"at8_3-{REVISION}",
+        tz="docs/AT8_3_TZ.md v1.6", machine=f"at8_3-{REVISION}",
         machine_revision=f"{REVISION}",
         machine_subrevision=machine_sub, mode=mode,
         verdict=verdict, tags=tags,
@@ -1290,7 +1317,8 @@ def make_claim(verdict, tags, an, store_sha, manifest_sha, mode, wall_s,
                    s0=("PASS" if (s0 or {}).get("ok") else "N/A (full)"),
                    s2="PASS (store-полнота)", s3="PASS", s4="PASS",
                    s5="PASS", s6="PASS",
-                   s7=("PASS" if an["pos_control"]["ok"] else "FAIL"),
+                   s7a=("PASS" if an["pos_control"]["s7a"]["ok"] else "FAIL"),
+                   s7b=("PASS" if an["pos_control"]["s7b"]["ok"] else "FAIL"),
                    s8="PASS (fail-loud при сборке)",
                    s9=("PASS" if (s9 or {}).get("ok") else "N/A (full)"),
                    s_cross_store=(
@@ -1358,7 +1386,7 @@ def run_main(mode):
     tr = init_trackio(t0, mode)
     status = "crash"
     try:
-        logline(f"AT8_3 {mode}: старт (TZ v1.5, машина at8_3-{REVISION})")
+        logline(f"AT8_3 {mode}: старт (TZ v1.6, машина at8_3-{REVISION})")
         r2store = check_r2_store()
         logline(f"S6: R2-store sha OK ({R2_STORE_SHA[:16]}…)")
 
@@ -1578,7 +1606,7 @@ def run_main(mode):
             smoke["ce_verify"] = "bit-exact с независимым пересчётом " \
                 "(wiki_0 3.0545 / math_0 0.4576, 24.11)"
             smoke["criteria"]["ce_anchors"] = c1
-            # позитивный контроль (слабый, 2 дока, ≥2 слоя)
+            # позитивный контроль (слабый, 2 дока, ≥2 слоя; v1.6 — позиционный)
             obs2 = {d["name"]: store[d["name"]]["obs"] for d in docs}
             dmin_s, _ = delta_min(obs2)
             pc = {}
@@ -1587,10 +1615,10 @@ def run_main(mode):
                 okl = {}
                 for L in LAYERS:
                     cell = v[f"n16|L{L}"]
-                    mr = max(cell["A_rand"][d] for d in range(
-                        min(POS_D_MAX, len(cell["A_rand"]) - 1) + 1))
-                    mf = max(dmin_s["16"][str(L)][:len(cell["A_rand"])])
-                    okl[str(L)] = bool(mr > mf)
+                    d_hi = min(POS_D_MAX, len(cell["A_rand"]) - 1)
+                    okl[str(L)] = any(
+                        cell["A_rand"][d] > dmin_s["16"][str(L)][d]
+                        for d in range(d_hi + 1))
                 pc[name] = okl
                 if sum(okl.values()) < 2:
                     ok2 = False
@@ -1661,7 +1689,8 @@ def cond_series_full(res, layers):
 
 
 def reanalysis_main():
-    """--reanalysis: disk-only store → verdict + claim (машина at8_3-r1)."""
+    """--reanalysis: disk-only store → verdict + claim (машина at8_3-r2,
+    TZ v1.6)."""
     t0 = time.time()
     store3 = json.load(open(STORE))
     cfg = store3["__config__"]
@@ -1672,12 +1701,15 @@ def reanalysis_main():
     prev = None
     if os.path.exists(CLAIM):
         prev = sha256_file(CLAIM)
-        # под-ревизия машины (AGENTS п.10): предыдущий claim сохраняем
+        # под-ревизия машины (AGENTS п.10): предыдущий claim сохраняем под
+        # именем из ЕГО machine_subrevision (без перезаписи: r1 уже в .r1.json)
         base = os.path.splitext(CLAIM)[0]
-        keep = base + ".r1.json"
+        prev_sub = json.load(open(CLAIM)).get("machine_subrevision") or "r1"
+        prev_label = str(prev_sub).split()[0]
+        keep = base + f".{prev_label}.json"
         if not os.path.exists(keep):
             os.replace(CLAIM, keep)
-            logline(f"claim r1 сохранён как {keep}")
+            logline(f"claim {prev_label} сохранён как {keep}")
     an, verdict, tags, _detail, exch = analyze_3(
         store3, r2store, True, cfg["cross_store_report"],
         cfg["exch_name_map"])
@@ -1687,9 +1719,11 @@ def reanalysis_main():
                        time.time() - t0, prev_claim=prev,
                        s0=cfg.get("s0"), s9=cfg.get("s9"),
                        cross_report=cfg["cross_store_report"],
-                       machine_sub="r1.1 (cosmetic: gates s0/s9 — строки "
-                                   "PASS/FAIL, не bool; правило решения не "
-                                   "менялось; вердикт не изменился)")
+                       machine_sub="r2.0 (TZ v1.6: S7a позиционный + S7b "
+                                   "зона за хвостом; вердикт INSERTION_ONLY; "
+                                   "правило решения изменено — новая ревизия "
+                                   "машины, вердикт r1 INSENSITIVE_CELL "
+                                   "остаётся опубликованным по правилам v1.5)")
     _dump_json_atomic(claim, CLAIM)
     logline(f"REANALYSIS: {verdict} (tags={sorted(tags)}), exchange="
             f"{exch.get('outcome')}, prev_claim={str(prev)[:16]}…")
