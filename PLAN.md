@@ -1056,10 +1056,15 @@
   смоук без machine/revision — поля добавлены, смоук перезапущен.
   Ответы: `docs/AT8_3_review_r2_answers.md`.
 - NEXT:
-  - [ ] смоук r2b (в фоне: /tmp/at8_3_smoke_r2b.log) — SMOKE_PASS с machine/revision
-  - [ ] коммит F1-фикса: 3 results-файла + results-док (F2) + машина (F4)
-    + answers r2 + PLAN
-  - [ ] ревью r3 (ngenix-llm) — верификация фиксов; петля до схождения
+  - [x] смоук r2b: SMOKE_PASS (machine at8_3-r2, revision r2, wall 219s, 8/8)
+  - [x] коммит F1-фикса: 872fa5e (3 results-файла + F2/F4 + answers + PLAN)
+  - [x] ревью r3 (ngenix-llm): **PASS** (4/4 VERIFIED + 1 INFO, `docs/AT8_3_review_r3.md`,
+    sha 2ca67222, REVIEW_R3). INFO: метка «медианы по докам» неточна — 0.311/0.314 =
+    пул по (док, d) точкам, по-докам = 0.321/0.303; разница ≤ 0.02 при любой
+    интерпретации — метка исправлена в results-доке (числа не тронуты).
+    Ответы: `docs/AT8_3_review_r3_answers.md`.
+  - [ ] **петля сошлась (r3 PASS)** — клетка T8.3 закрыта: INSERTION_ONLY +
+    confirmatory NOT_CONFIRMED; финальный коммит (метка r3 + answers + PLAN)
 - Границы: код/прогон AT8_3 — не в этом раунде; frozen артефакты AT8_1/AT8_2/AT8_2-R2
   не трогать; пин data/calib_pins/*min192*max512* — только чтение (fp заморожен);
   paper.md не редактируется (положительный исход ≠ солитон, аддентум А7).
