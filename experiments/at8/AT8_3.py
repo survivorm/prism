@@ -59,10 +59,10 @@ R2-геометрии (max_length=512, no-bos, cut=T//2), гейт = bit-identit
   --smoke         2 дока (wiki_0, math_0) × 14 = 28 + S0 (3 фд eager) +
                   S9 (1) = 32; критерии TZ §14 → SMOKE_PASS (smoke-файл)
   --reanalysis    disk-only: store → вердикт + claim (машина at8_3-r2)
-  --test-synth    7 синтетических сценариев вердикт-машины (без модели)
+  --test-synth    8 синтетических сценариев вердикт-машины (без модели)
 
 Артефакты: results/AT8/AT8_3_LOCALIZATION{,_store,_manifest,_smoke}.json,
-logs/AT8/AT8_3_run.log, trackio at8_3_localization_r1 / _smoke.
+logs/AT8/AT8_3_run.log, trackio at8_3_localization_r2 / _smoke.
 
 Привилегия 16.11: prism/explog.py + prism/nulls_and_stats.py (по файлу —
 prism/__init__ тянет matplotlib, которого нет в runtime-окружении).
@@ -1565,7 +1565,8 @@ def run_main(mode):
         if mode == "smoke":
             # смоук-критерии TZ §14
             smoke = dict(marker=None, criteria={}, s0=s0_rep, s9=s9_rep,
-                         n_fwd=n_fwd)
+                         n_fwd=n_fwd, machine=f"at8_3-{REVISION}",
+                         revision=REVISION)
             c1 = {}
             # D_A3-1: TZ §14-якорь «ctrl CE ∈ [2.0, 4.0] (R2 ~3.2)» —
             # wiki-калиброван: R2-математика — 0.68/1.38, весь math-домен

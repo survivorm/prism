@@ -59,9 +59,11 @@
   "threshold": 1e-06
  },
  "n_fwd": 32,
+ "machine": "at8_3-r2",
+ "revision": "r2",
  "deviation_D_A3_1": "TZ §14 ctrl-якорь [2.0, 4.0] — wiki-калиброван; math-домен 0.46–1.63 (4/4) и R2-math 0.68/1.38 — недостижим; domain-якоря math [0.3, 2.0] / filler ≥ 0.8; движок — bit-exact-пересчёт (см. facts)",
  "ce_verify": "bit-exact с независимым пересчётом (wiki_0 3.0545 / math_0 0.4576, 24.11)",
  "pos_control_weak_ok": true,
  "synth": true,
- "wall_s": 425.0
+ "wall_s": 219.3
 }

@@ -1,11 +1,11 @@
 {
  "experiment": "AT8_3 (T8.3 локализация + квази-интеграл)",
- "tz": "docs/AT8_3_TZ.md v1.5",
- "machine": "at8_3-r1",
- "machine_revision": "r1",
- "machine_subrevision": "r1.1 (cosmetic: gates s0/s9 — строки PASS/FAIL, не bool; правило решения не менялось; вердикт не изменился)",
+ "tz": "docs/AT8_3_TZ.md v1.6",
+ "machine": "at8_3-r2",
+ "machine_revision": "r2",
+ "machine_subrevision": "r2.0 (TZ v1.6: S7a позиционный + S7b зона за хвостом; вердикт INSERTION_ONLY; правило решения изменено — новая ревизия машины, вердикт r1 INSENSITIVE_CELL остаётся опубликованным по правилам v1.5)",
  "mode": "reanalysis",
- "verdict": "INSENSITIVE_CELL",
+ "verdict": "INSERTION_ONLY",
  "tags": {},
  "gates": {
   "s1": "PASS",
@@ -15,7 +15,8 @@
   "s4": "PASS",
   "s5": "PASS",
   "s6": "PASS",
-  "s7": "FAIL",
+  "s7a": "PASS",
+  "s7b": "FAIL",
   "s8": "PASS (fail-loud при сборке)",
   "s9": "PASS",
   "s_cross_store": "PASS 14/14"
@@ -174,153 +175,307 @@
   }
  },
  "pos_control": {
-  "ok": false,
-  "n_pass_docs": 8,
-  "n_docs": 16,
-  "threshold": "≥12/16 доков × ≥3/4 слоя",
-  "per_doc": {
-   "wiki_0": {
-    "n_layers": 2,
-    "layers": {
-     "6": false,
-     "11": false,
-     "18": true,
-     "23": true
+  "s7a": {
+   "ok": true,
+   "n_pass_docs": 13,
+   "n_docs": 16,
+   "threshold": "≥12/16 доков × ≥3/4 слоя, d ∈ [0,31]",
+   "per_doc": {
+    "wiki_0": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "wiki_1": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "wiki_2": {
+     "n_layers": 3,
+     "layers": {
+      "6": true,
+      "11": false,
+      "18": true,
+      "23": true
+     }
+    },
+    "wiki_3": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "math_0": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "math_1": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "math_2": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "math_3": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "code_0": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "code_1": {
+     "n_layers": 1,
+     "layers": {
+      "6": false,
+      "11": false,
+      "18": false,
+      "23": true
+     }
+    },
+    "code_2": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "code_3": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "chat_0": {
+     "n_layers": 2,
+     "layers": {
+      "6": true,
+      "11": false,
+      "18": false,
+      "23": true
+     }
+    },
+    "chat_1": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "chat_2": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "chat_3": {
+     "n_layers": 2,
+     "layers": {
+      "6": false,
+      "11": false,
+      "18": true,
+      "23": true
+     }
     }
-   },
-   "wiki_1": {
-    "n_layers": 2,
-    "layers": {
-     "6": false,
-     "11": false,
-     "18": true,
-     "23": true
-    }
-   },
-   "wiki_2": {
-    "n_layers": 1,
-    "layers": {
-     "6": false,
-     "11": false,
-     "18": false,
-     "23": true
-    }
-   },
-   "wiki_3": {
-    "n_layers": 4,
-    "layers": {
-     "6": true,
-     "11": true,
-     "18": true,
-     "23": true
-    }
-   },
-   "math_0": {
-    "n_layers": 1,
-    "layers": {
-     "6": true,
-     "11": false,
-     "18": false,
-     "23": false
-    }
-   },
-   "math_1": {
-    "n_layers": 4,
-    "layers": {
-     "6": true,
-     "11": true,
-     "18": true,
-     "23": true
-    }
-   },
-   "math_2": {
-    "n_layers": 4,
-    "layers": {
-     "6": true,
-     "11": true,
-     "18": true,
-     "23": true
-    }
-   },
-   "math_3": {
-    "n_layers": 4,
-    "layers": {
-     "6": true,
-     "11": true,
-     "18": true,
-     "23": true
-    }
-   },
-   "code_0": {
-    "n_layers": 3,
-    "layers": {
-     "6": true,
-     "11": false,
-     "18": true,
-     "23": true
-    }
-   },
-   "code_1": {
-    "n_layers": 1,
-    "layers": {
-     "6": false,
-     "11": false,
-     "18": false,
-     "23": true
-    }
-   },
-   "code_2": {
-    "n_layers": 3,
-    "layers": {
-     "6": true,
-     "11": true,
-     "18": true,
-     "23": false
-    }
-   },
-   "code_3": {
-    "n_layers": 1,
-    "layers": {
-     "6": false,
-     "11": false,
-     "18": false,
-     "23": true
-    }
-   },
-   "chat_0": {
-    "n_layers": 0,
-    "layers": {
-     "6": false,
-     "11": false,
-     "18": false,
-     "23": false
-    }
-   },
-   "chat_1": {
-    "n_layers": 3,
-    "layers": {
-     "6": true,
-     "11": false,
-     "18": true,
-     "23": true
-    }
-   },
-   "chat_2": {
-    "n_layers": 3,
-    "layers": {
-     "6": false,
-     "11": true,
-     "18": true,
-     "23": true
-    }
-   },
-   "chat_3": {
-    "n_layers": 1,
-    "layers": {
-     "6": false,
-     "11": false,
-     "18": false,
-     "23": true
+   }
+  },
+  "s7b": {
+   "ok": false,
+   "n_pass_docs": 9,
+   "n_docs": 16,
+   "threshold": "≥12/16 доков × ≥3/4 слоя, d ∈ [4,31]",
+   "per_doc": {
+    "wiki_0": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "wiki_1": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "wiki_2": {
+     "n_layers": 1,
+     "layers": {
+      "6": false,
+      "11": false,
+      "18": false,
+      "23": true
+     }
+    },
+    "wiki_3": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "math_0": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "math_1": {
+     "n_layers": 1,
+     "layers": {
+      "6": true,
+      "11": false,
+      "18": false,
+      "23": false
+     }
+    },
+    "math_2": {
+     "n_layers": 2,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": false,
+      "23": false
+     }
+    },
+    "math_3": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "code_0": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "code_1": {
+     "n_layers": 0,
+     "layers": {
+      "6": false,
+      "11": false,
+      "18": false,
+      "23": false
+     }
+    },
+    "code_2": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "code_3": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "chat_0": {
+     "n_layers": 2,
+     "layers": {
+      "6": true,
+      "11": false,
+      "18": false,
+      "23": true
+     }
+    },
+    "chat_1": {
+     "n_layers": 4,
+     "layers": {
+      "6": true,
+      "11": true,
+      "18": true,
+      "23": true
+     }
+    },
+    "chat_2": {
+     "n_layers": 1,
+     "layers": {
+      "6": true,
+      "11": false,
+      "18": false,
+      "23": false
+     }
+    },
+    "chat_3": {
+     "n_layers": 2,
+     "layers": {
+      "6": false,
+      "11": false,
+      "18": true,
+      "23": true
+     }
     }
    }
   }
@@ -574,7 +729,7 @@
  "boundary_note": "LOCALIZED — необходимое условие, НЕ подтверждение солитона (аддентум А7); NOT_LOCALIZED — фальсификация солитона (TZ §1); teacher-forced статика — НЕ тест динамики (TZ §6/§16)",
  "store_sha256": "0c9e73099d74d927f374498ef985f952a4e6f990748dfab4e1c5686ec5c55823",
  "manifest_sha256": "0d0e35875473b3335e65f6e807750b7434b04d07447557d9f09b3a0cf0ade4bc",
- "prev_claim": "cb184523c11c8d664ca8cd1ccf38f4323133a9f75cb152fd2d62dbfe0f8e01f1",
- "finished_at": "2026-11-26T21:06:47.567903+00:00",
- "wall_s": 2.6
+ "prev_claim": "8194f052b5d8d8cf8884628ac0942f8ea67a69aba17576f232617c0ce50ac9be",
+ "finished_at": "2026-11-26T22:41:28.678826+00:00",
+ "wall_s": 3.3
 }
