@@ -681,3 +681,39 @@ tests/test_nulls_tag_gate.py tests/test_audit_core_v2.py -q` → 44 теста �
 **Границы ядра.** NumPy, вход — уже посчитанный кэш/артефакты, новых форвардов ноль;
 torch-модули (§5) оно не трогает. Числа, посчитанные ядром по кэшу exp27b, наследуют его
 базис (`basis=U128-freq`) — при переходе на `exp27c` пересоздаются заново, а не подменяются.
+
+## 7. Линия «путь к решению» (AT0_11–13) и AT2e r6.7: скрипты, сторы, машины
+
+Карточки с числами — `ref-exp` AT0_11/12/13; формальные объекты — `ref-math` §5. Здесь только
+«чем считалось и где лежит», чтобы реанализ не переписывал forward без нужды.
+
+| Эксперимент | Скрипт (`experiments/_audit_checks/`) | Артефакт (`results/_audit_checks/`) | Машина | Цена |
+|---|---|---|---|---|
+| AT0_11 r3 + AT0_11de r2 | `at0_11_r3_revisions.py` (один скрипт на обе ревизии) | `at0_11_answer_path_r3.json`, `at0_11de_decomp_r2.json` | AT0_11 r3 / AT0_11de r2 | 538 с (disk-only пересчёт из стора) |
+| AT0_11b r3 | `at0_11b_r3_outofdoc.py` | `at0_11b_tuned_lens_r3.json` | AT0_11b r3 | 856 с |
+| AT0_11c r3 | `at0_11c_r3_rederive.py` | `at0_11c_attention_r3.json` | AT0_11c r3 | 0.2 с (disk-only) |
+| AT0_11c store | `at0_11c_store_forward.py` | `at0_11c_store_manifest.json` | AT0_11c store | forward 32 доков × 8 голов × 128 позиций |
+| AT0_11f | `at0_11f_math_answer.py` | `at0_11f_math_answer.json` | AT0_11f r1 | 213 с |
+| AT0_12 r2 | `at0_12_generation.py` | `at0_12_generation.json` (+`_abort_r1.json`) | at0_12 r2 | 960 с |
+| AT0_13 | `at0_13_own_path.py` | `at0_13_own_path.json` | at0_13 r1 | форварды 43–44 с (8 × 256 токенов) + арифметика 43.1 с |
+| AT0_13 проба фидельности | `at0_13_probe_fidelity.py` | `at0_13_probe_fidelity.json` | — | 92 с |
+
+**Сторы (реанализ без форвардов).**
+- `results/_audit_checks/store/at0_11c_store/attentions.npz` — per-doc × per-head ряды внимания,
+  f32 `[6, 32, 8, 128, 128]` (слои 3/7/11/15/19/23, 32 дока, 8 голов, 128 позиций),
+  100 665 362 B, `store_sha256` `e5886058a2df5edf`; манифест `at0_11c_store_manifest.json`
+  (тождество энтропии по row-max ≤ 4.4e-16 — свежесть стора проверяема on-disk).
+- `results/_audit_checks/store/at0_12_gen/gen_hs.npz` — hidden states собственного и
+  человеческого путей, 23.9 МБ, под `/data`-политикой (gitignored) ⇒ реанализ AT0_12/13
+  disk-only, новых forward не требует.
+
+**Патч `ascent()` под r6.7 (спека, ещё не применён).** В `experiments/at2/AT2e.py` (и в двух
+T4-копиях `experiments/kaggle_at2e/at2e_t4_{main,canary}.py`) добавить `v_start=None`:
+`cand_lam` считается тем же циклом по 32 столбцам B0 (жёсткий `range(32)` — обёртка со
+списком длины 1 падает), после выбора `v = v_start.copy()`, `v0_idx = None`,
+`v0_source = "explicit"`; `v_start` и `start_idx` взаимоисключающие; `‖v_start‖ − 1 > 1e-6` ⇒
+abort `v_start_not_unit` (не перенормировать молча). Ветка `i == 1` (дет-сверка с B0-батчем,
+`raise SystemExit` при `rel_dev > 1e-6`) для явного старта идёт по пути «без сертификата»:
+`v0_no_certificate = v_start is not None or v0_pencil_used`, `v0_recheck.note = "explicit
+start: no certificate"`, `lam_cur = lam_probe`. Все существующие ключи выхода сохраняются,
+добавляется только `v0_source`.
