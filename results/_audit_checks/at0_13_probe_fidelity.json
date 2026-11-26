@@ -1,0 +1,127 @@
+{
+ "experiment": "at0_13_probe_fidelity",
+ "marker": "AT0_13_PROBE_DONE",
+ "purpose": "физибилити/мотивация AT0_13: сравнение greedy-пути с человеческим продолжением на уровне токенов по доменам",
+ "script_sha256": "80c0596fd5306427f5239f78185318b270d23d8be8502670c6ed53083cffaf80",
+ "sources": {
+  "pool": "data/pool_exp27b_20261006.json",
+  "pool_sha256": "b7e6859828dace06f93c920cca724b44d0c07cc2eaaed03f21545694bc7eb230",
+  "model": "/data/Qwen/Qwen3.5-0.8B"
+ },
+ "constants": {
+  "P": 128,
+  "STEPS": 48,
+  "domains": [
+   "wiki",
+   "chat",
+   "code"
+  ],
+  "docs_per": 2
+ },
+ "rows": [
+  {
+   "doc": "wiki:0",
+   "fidelity": 0,
+   "steps": 48,
+   "d_first": 0,
+   "gen_head": [
+    424,
+    4138,
+    13,
+    198,
+    40,
+    2908,
+    6470,
+    310
+   ]
+  },
+  {
+   "doc": "wiki:1",
+   "fidelity": 1,
+   "steps": 48,
+   "d_first": 1,
+   "gen_head": [
+    382,
+    11,
+    18095,
+    11,
+    321,
+    369,
+    279,
+    7526
+   ]
+  },
+  {
+   "doc": "chat:0",
+   "fidelity": 0,
+   "steps": 48,
+   "d_first": 0,
+   "gen_head": [
+    198,
+    1919,
+    4416,
+    16298,
+    310,
+    660,
+    13753,
+    314
+   ]
+  },
+  {
+   "doc": "chat:1",
+   "fidelity": 2,
+   "steps": 48,
+   "d_first": 2,
+   "gen_head": [
+    11,
+    321,
+    1880,
+    13,
+    271,
+    20,
+    13,
+    561
+   ]
+  },
+  {
+   "doc": "code:0",
+   "fidelity": 5,
+   "steps": 48,
+   "d_first": 5,
+   "gen_head": [
+    17,
+    15,
+    17,
+    24,
+    36,
+    13,
+    198,
+    19
+   ]
+  },
+  {
+   "doc": "code:1",
+   "fidelity": 1,
+   "steps": 48,
+   "d_first": 1,
+   "gen_head": [
+    28495,
+    835,
+    220,
+    15,
+    13,
+    20,
+    13,
+    271
+   ]
+  }
+ ],
+ "summary": {
+  "n_rows": 6,
+  "max_fidelity": 5,
+  "median_fidelity": 1.0,
+  "n_zero_fidelity": 2
+ },
+ "started_at": "2026-11-26T14:03:43",
+ "duration_s": 92.2
+}
