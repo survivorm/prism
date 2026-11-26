@@ -696,6 +696,10 @@ torch-модули (§5) оно не трогает. Числа, посчита�
 | AT0_11f | `at0_11f_math_answer.py` | `at0_11f_math_answer.json` | AT0_11f r1 | 213 с |
 | AT0_12 r2 | `at0_12_generation.py` | `at0_12_generation.json` (+`_abort_r1.json`) | at0_12 r2 | 960 с |
 | AT0_13 | `at0_13_own_path.py` | `at0_13_own_path.json` | at0_13 r1 | форварды 43–44 с (8 × 256 токенов) + арифметика 43.1 с |
+| AT0_13 r2 (n=32, точный MITM, Holm) | `at0_13_own_path_r2.py` | `at0_13_own_path_r2.json` (+`_smoke.json` — 32 дока, статус SMOKE) | at0_13 r2 | 32 форварда ~150 с + арифметика <1 мин |
+| AT0_13b (глобальная связность, exploratory) | `at0_13b_globalk.py` | `at0_13b_globalk.json` | at0_13b r1 | disk-only, 60.5 с |
+| AT0_13 4B (Kaggle T4 fp16) | `experiments/kaggle_at0_13/at0_13_4b.py` (билдер `build_kernel_4b.py`) | `results/kaggle_out/at0-13-4b-r5/…/at0_13_4b.json` (sha16 `63dbcc956db8cd73`) | at0_13_4b r5 | T4: 426 с (r1–r4 — abort/infra_fail: индекс `hidden_states[24]` ≠ финальный слой при 32 слоях) |
+| AT0_12 r3 (4 домена, блок B2) | `at0_12_generation.py` (r3) + `at0_12_r3_analysis.py` (общие формулы A/B/C/B2) | `at0_12_generation_r3.json` | at0_12 r3 | 4412.3 с (32 дока) |
 | AT0_13 проба фидельности | `at0_13_probe_fidelity.py` | `at0_13_probe_fidelity.json` | — | 92 с |
 
 **Сторы (реанализ без форвардов).**
@@ -704,8 +708,13 @@ torch-модули (§5) оно не трогает. Числа, посчита�
   100 665 362 B, `store_sha256` `e5886058a2df5edf`; манифест `at0_11c_store_manifest.json`
   (тождество энтропии по row-max ≤ 4.4e-16 — свежесть стора проверяема on-disk).
 - `results/_audit_checks/store/at0_12_gen/gen_hs.npz` — hidden states собственного и
-  человеческого путей, 23.9 МБ, под `/data`-политикой (gitignored) ⇒ реанализ AT0_12/13
-  disk-only, новых forward не требует.
+  человеческого путей (r2, 8 math-доков), 23.9 МБ, под `/data`-политикой (gitignored) ⇒
+  реанализ AT0_12/13 disk-only, новых forward не требует.
+- `results/_audit_checks/store/at0_12_gen_r3/gen_hs.npz` — то же для 32 доков (r3),
+  100 091 214 B, sha256 `31f7411a4144521f` (math-срез == r2-стор, diff 0.0 — гейт C2b).
+- `results/_audit_checks/store/at0_13_hum_r2/hs_h.npz` — человеческие hidden states 32 доков
+  (r2), 99 878 402 B, sha256 `10c7b5d15f3ee7f7…` ⇒ AT0_13b и любые lag-k/straightness
+  реанализы disk-only.
 
 **Патч `ascent()` под r6.7 (спека, ещё не применён).** В `experiments/at2/AT2e.py` (и в двух
 T4-копиях `experiments/kaggle_at2e/at2e_t4_{main,canary}.py`) добавить `v_start=None`:

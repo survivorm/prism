@@ -332,5 +332,11 @@
     "note": "T4 main r6.5 (machine r6.5/r6.5, kernel v8, code a6378c51): SCRATCHPAD_CANDIDATE/ARCHITECTURE, 10F+4SHO+2NT; gQR per (doc,L) re-якорение (B0(t)=B0(t')); Sham-FPR A_Q=0.0 for all 20 cells (H1 not confirmed); cos_gate_r65=0.2487 (n=60); qfut 14/14; pos_robustness 0/20; 5 flips vs r6.4 (c9/c13/c14->F, c10/c7->SHO, gQR-base only); wall 95.8 min"
    }
   ]
+ },
+ "results/kaggle_out/at0-13-4b-r5/results/_audit_checks/at0_13_4b.json": {
+  "sha256_16": "63dbcc956db8cd73",
+  "bytes": 42089,
+  "date": "2026-11-26",
+  "note": "AT0_13 4B-репликация (Qwen3.5-4B, T4 fp16, machine at0_13_4b/r5): NO_DIFF; гейты 5/5; вердикты 0.8B не пересматриваются"
  }
 }
