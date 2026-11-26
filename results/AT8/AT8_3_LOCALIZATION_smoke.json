@@ -1,0 +1,67 @@
+{
+ "marker": "SMOKE_PASS",
+ "criteria": {
+  "ce_anchors": {
+   "wiki_0": {
+    "ctrl_ce": 3.0545,
+    "loop_block_ce_n16": 0.4844,
+    "fillerA_block_ce_n16": 2.8385,
+    "fillerB_block_ce_n16": 3.3784,
+    "ce_range": [
+     2.0,
+     4.0
+    ],
+    "ok": true
+   },
+   "math_0": {
+    "ctrl_ce": 0.4576,
+    "loop_block_ce_n16": 0.4398,
+    "fillerA_block_ce_n16": 1.3187,
+    "fillerB_block_ce_n16": 1.854,
+    "ce_range": [
+     0.3,
+     2.0
+    ],
+    "ok": true
+   }
+  },
+  "pos_control_weak": {
+   "wiki_0": {
+    "6": true,
+    "11": true,
+    "18": true,
+    "23": true
+   },
+   "math_0": {
+    "6": true,
+    "11": true,
+    "18": true,
+    "23": true
+   }
+  },
+  "s8_s5": "PASS (fail-loud; S5 — выше)"
+ },
+ "s0": {
+  "ok": true,
+  "max_rel": 4.458e-06,
+  "where": [
+   "A_spec",
+   11,
+   79
+  ],
+  "threshold": 1e-05,
+  "note": "TZ §11 S0; TZ §14 говорит «ctrl + loop n=16», но A_spec по определению требует fillerA — 3 условия (решение r1); eager-модель — отдельный load"
+ },
+ "s9": {
+  "ok": true,
+  "bit_identical": true,
+  "max_rel": 0.0,
+  "threshold": 1e-06
+ },
+ "n_fwd": 32,
+ "deviation_D_A3_1": "TZ §14 ctrl-якорь [2.0, 4.0] — wiki-калиброван; math-домен 0.46–1.63 (4/4) и R2-math 0.68/1.38 — недостижим; domain-якоря math [0.3, 2.0] / filler ≥ 0.8; движок — bit-exact-пересчёт (см. facts)",
+ "ce_verify": "bit-exact с независимым пересчётом (wiki_0 3.0545 / math_0 0.4576, 24.11)",
+ "pos_control_weak_ok": true,
+ "synth": true,
+ "wall_s": 425.0
+}

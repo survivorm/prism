@@ -963,9 +963,69 @@
   **TZ v1.2** (`docs/AT8_3_TZ.md`, §18.1): явный случай `DOSE_MIXED → NOT_RESOLVED + тег`
   + явная граничная арифметика (2/4 доз; 8/16 доков), синтетика §14 — 7/7.
   Ответы: `docs/AT8_3_proposal_answers.md`, раунд 3.
+- DOING — машина r1: код `experiments/at8/AT8_3.py` (TZ v1.5) — НАПИСАН
+  (1650 строк; synth 7/7 PASS; disk-only-само-аудит: analyze_3/pos_control/
+  delta_min/exchange/exec на синтетике SELFTEST_OK; S4 phrase+rand OK;
+  пул 16/16 + seqs 14/док fail-loud OK; name-map по тексту = 9 доков;
+  self-audit поймал 7 багов до смока: name-интерсекция≠текст-интерсекция,
+  A_rand на всех дозах, filler_map на 2 доках в смоке, S9 2-й лишний fwd,
+  S0 через observables_doc (нужны все 14 условий — переписан на 3 условия),
+  списокы в обменном тесте (np.asarray), S4 9g≥3 на лупе (только филлеры);
+  S0 = 3 fwd eager + reuse sdpa cells; S9 = 1 extra-fwd; smoke = 32 фд;
+  store ~28MB > 10MB → gitignore + бэкап /data + sha в манифесте).
+  Смоук: **SMOKE_PASS** (24.11, 32 фд, 6.5 мин): S1/S8/S4/S9(bit=0.0)/
+  S0(max_rel=4.458e-06 @ L11 d79)/pos-weak 8/8/синтетика 7/7; CE bit-exact
+  с независимым пересчётом (wiki_0 3.0545 / math_0 0.4576). Отклонение
+  **D_A3-1**: TZ §14 ctrl-якорь [2.0,4.0] wiki-калиброван — math-домен
+  0.46–1.63 (4/4 дока), R2-math 0.68/1.38 — якорь недостижим для math;
+  domain-якоря math [0.3,2.0]/filler ≥ 0.8 (факты в smoke-файле).
+  → полный прогон 239 фд запущен 24.11 (run_one.sh at8_3, ~60–90 мин) →
+  аудит → коммит → петля ревью субагентом до схождения (директива 24.11).
+  Дизайн-решения (фиксация, в шапке машины + claim):
+  1. **Обменный тест (confirmatory №1) — маппинг условий:** группа A =
+     {L1_R2 (стор), fillerA_fresh, fillerB_fresh}, группа B = {loop_fresh,
+     fillerA_R2 (стор), fillerB_R2 (стор)} (r7 #9 буквально: «L1 из R2-стора
+     в одну обменяемую группу со свежими S1/S1p»); docs = пересечение по
+     ТЕКСТУ R2-14 ∩ AT8_3-16 (ожидается 13); REP — n16/cos_raw, E_phr —
+     n2/norm_delta (AT8_2b verbatim: near = p90|d∈[0,15]|, пост-окно 64);
+     MC 20000 seed 0, p = (1+count)/(MC+1); исходы CONFIRMED/PARTIAL/
+     NOT_CONFIRMED (оба ≤0.025 / ровно один / ни один).
+  2. **S_cross_store 14/14 ДО confirmatory:** 14 доков R2-пула × L1 n16 на
+     R2-геометрии (max_length=512, add_special_tokens=False, cut=T//2) —
+     свежие форварды в текущем окружении; гейт = bit-identity округлённых
+     рядов (cond_series R2 verbatim) ИЛИ max rel < 1e-6 на cos_raw/
+     cos_state/norm_delta (5 слоёв R2); 14/14 обязательно до записи
+     confirmatory-исхода.
+  3. δ_min(n,L,d) = 95th pct A_null по докам с D_doc ≥ d (numpy linear);
+     PERSISTENT/LOCALIZED определяются окном m+1=9 позиций ≤ floor; приоритет
+     NO_RESPONSE (все d ≤ floor) перед окнами.
+  4. FAR_BUMP: доля позиций d ∈ [ξ+m, D] выше floor > 10% (доля позиций,
+     не сам floor).
+  5. WIDE_CI: CI95 frac дозы с np/nl ≥ 0.5 содержит 0.5. BELOW_RESOLUTION:
+     на всех (док, доза, слой) max_d A_spec ≤ δ_global(n,L). DOSE_TREND:
+     строго монотонный рост медианного ξ по дозам.
+  6. Статус дока: ≥3/4 слоёв с одинаковым статусом, среди них ≥1 GDN +
+     ≥1 full; ξ_док = медиана ξ по согласованным слоям; LAYER_INCONSISTENT —
+     в neither-счётчики.
+  7. Стор: observables JSON (round 4–6) + PCA-basis npz (float16); >10MB →
+     gitignore + бэкап /data + sha в манифесте (правило TZ §15).
+  8. Trackio: `at8_3_localization_r1` (full) / `_smoke` (smoke); стадии
+     pool, model_load, forwards, pca, analysis, cross_store, exchange, verdict.
+- DONE — машина r1 + r1.1: `experiments/at8/AT8_3.py` (TZ v1.5 + решения r1-1…r1-11;
+  под-ревизия r1.1 — косметика claim, вердикт не изменился). Смоук SMOKE_PASS (28 фд,
+  S9 bit-identical, S0 max_rel 4.5e-6; отклонение D_A3-1 — CE-якорь wiki-калиброван,
+  domain-якоря). Full-прогон 239 фд, wall ≈ 32 мин (инцидент D_A3-3: NameError shutil
+  на бэкапе → S2 корректно отклонил store старой ревизии → полный перепуск, S9
+  bit-identical).
+- DONE — результаты r1: **VERDICT: INSENSITIVE_CELL** (позитивный контроль 8/16 при
+  требуемых ≥12/16; механизм — ТЗ-дефект D_A3-2: argmax δ_min = d=0 позиция вставки
+  на всех слоях, 49/64 клеток marginal, A_rand большой p50=1.04 — «не
+  нечувствительность», а конфаунд глобального max-теста). Confirmatory №1:
+  **NOT_CONFIRMED** (REP p_ge=0.318, PHR p_le=0.878, sign 6/9). S_cross_store 14/14
+  ДО исхода. `docs/AT8_3_results.md` + claim r1/r1.1 + manifest + store (72MB, /data).
 - NEXT:
-  - [ ] Смоук (TZ §14: 2 дока × 14 условий + S0, маркер SMOKE_PASS) + синтетика 7/7
-        → GO на полный прогон (224 фд, 60–90 мин) через `./run_one.sh at8_3`.
+  - [ ] ревью субагентом (ngenix-llm): машина + результаты + D_A3-2 → docs/AT8_3_review_r1.md
+  - [ ] ответы на ревью + TZ v1.6 (перепроектирование позитивного контроля)
 - Границы: код/прогон AT8_3 — не в этом раунде; frozen артефакты AT8_1/AT8_2/AT8_2-R2
   не трогать; пин data/calib_pins/*min192*max512* — только чтение (fp заморожен);
   paper.md не редактируется (положительный исход ≠ солитон, аддентум А7).
