@@ -102,12 +102,21 @@
   },
   "results/AT8/AT8_2b_store.json": {
    "exp": "AT8_2b",
-   "hf_path": null,
-   "hf_revision": null,
+   "hf_path": "AT8_2b/AT8_2b_store.json",
+   "hf_revision": "153110fdbeae184a079b712fa3b13708d5a0fbc5",
    "local_path": "results/AT8/AT8_2b_store.json",
    "note": "",
    "sha256_16": "4a2328bfbae47249",
    "size": 12129436
+  },
+  "results/AT8/AT8_3_LOCALIZATION_store.json": {
+   "exp": "AT8_3",
+   "hf_path": "AT8_3/AT8_3_LOCALIZATION_store.json",
+   "hf_revision": "c61c2d5f305917c379be1cd8d75d5122ee917393",
+   "local_path": "results/AT8/AT8_3_LOCALIZATION_store.json",
+   "note": "",
+   "sha256_16": "0c9e73099d74d927",
+   "size": 75656010
   },
   "results/_audit_checks/store/at0_12_gen_r3/gen_hs.npz": {
    "exp": "AT0_12",

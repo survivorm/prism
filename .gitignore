@@ -99,3 +99,4 @@ kaggle_daemon.log
 results/AT8/AT8_2_R2_store.json
 results/AT8/AT8_2_R2_series.npz
 results/AT8/AT8_3_LOCALIZATION_store.json
+results/AT8/AT8_2b_store.json

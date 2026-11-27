@@ -1063,8 +1063,72 @@
     пул по (док, d) точкам, по-докам = 0.321/0.303; разница ≤ 0.02 при любой
     интерпретации — метка исправлена в results-доке (числа не тронуты).
     Ответы: `docs/AT8_3_review_r3_answers.md`.
-  - [ ] **петля сошлась (r3 PASS)** — клетка T8.3 закрыта: INSERTION_ONLY +
-    confirmatory NOT_CONFIRMED; финальный коммит (метка r3 + answers + PLAN)
+  - [x] **петля v1.6 сошлась (r3 PASS)** — вердикт INSERTION_ONLY +
+    confirmatory NOT_CONFIRMED опубликованы (коммит efd2b1c)
+- DOING — само-ревью 27.11 (`docs/dynamic/AT8_3_SELFREVIEW_2026-11-27.md`,
+  VERDICT: REVISE): F1/F1b/F2 MAJOR приняты после независимой верификации из
+  стора (все числа воспроизведены: F1 — 39/64+9/16 и 36/64+8/16 на A_null,
+  window-max 30/64+14/64 vs null 4/64, d0..3 = 35/17/17/12, d4=4, d6=10;
+  F1b — n16 d[4,31] −0.314 15/16 p=0.0005, null +0.079 5/16 p=0.21, доза
+  −0.121/−0.168/−0.288/−0.314, домены −0.395/−0.374/−0.193/−0.232, chat_0
+  +0.184 единственный позитив; capture median ~0.12, per-(doc,L) corr(q, A_ins²)
+  = 0.961). Итоги: (1) S7a/S7b не откалиброваны (δ_min = p95 по ≤16 докам +
+  «∃d» без поправки на множественность) — S7b FAIL на уровне нуля (Fisher
+  p=1.0); (2) INSERTION_ONLY верен только для канала нормы h — в CE-канале
+  loop-specific эффект за хвостом блока (d[4,31] и d[32,64]); (3) стор 72 МБ
+  вне HF-реестра; (4) TZ v1.6 применялся до внешнего ревью (процесс).
+  Каноном ТЗ-диффа r3 — `docs/dynamic/TZ_AT8_3_r3.md` (архитектор; база AT8_3_TZ
+  v1.6 = git HEAD, sha256 1f2eae4b…; проходит ревью по
+  `PROMPT_TZ_AT8_3_R3_AT8_4_REVIEW.md`). МОЙ черновик §18.3 в AT8_3_TZ.md
+  ОТТОРГНУТ (git checkout HEAD, 27.11) — конфликтовал с r3-ТЗ (CE как
+  первичный observable + r3b с форвардами vs 0-форвардов и CE → AT8_3b).
+  Решения пользователя 27.11: (1) r3-машина — в существующий
+  experiments/at8/AT8_3.py (новый режим `--reanalysis-r3`), отдельный
+  AT8_3_r3_analysis.py из ТЗ §8 — «ошибка архитектора», не создаётся;
+  (2) артефакт по возможности один: r3-claim → основной
+  AT8_3_LOCALIZATION.json по цепочке (r2 заархивируется в .r2.json),
+  отдельного _r3.json нет; провенанс analysis_script_sha/log_md5 — в claim
+  (make_claim уже правлен, uncommitted). ЧИСЛА §5 r3-ТЗ ВСЕ ПЕРЕПРОВЕРЕНЫ из
+  стора (27.11): S7 12/14/16/16 (3/4 PASS), S7b 10/9/8/12 (FAIL), клетки
+  A_null 4/64, A_rand 30/64+14/64, A_spec 7/64+5/64, A_ins 19/64 (W1 n16),
+  pair A_spec>A_null W1 11/11/6/5 (семейство B: нет k≥13), S-split
+  0.094/0.156 ≤ 0.25 — ожидаемый вердикт NO_CONTENT_SIG_HIDDEN подтверждается.
+  Запуск ТОЛЬКО после PASS ревью (процесс F4). F2 (стор 72MB → HF private +
+  registry.json) — в том же коммите что r3-claim; .gitignore
+  AT8_2b_store.json + коммит AT8_3_proposal.md (F7). CE-канал (F1b) → AT8_3b,
+  matched-effort (loop2/shuffle/single) → AT8_4 (TZ_AT8_4.md). Часть
+  пользователя §3 (backfill-ревью AT0_12 r3 / AT0_13 r2): готово
+  (REVIEW_ARTIFACT 13:04 + ANSWERS 13:11). Ответы:
+  `docs/AT8_3_selfreview_answers.md`.
+- NEXT:
+  - [x] Ревью r3-ТЗ (ngenix-llm, `docs/dynamic/TZ_AT8_3_r3_AT8_4_REVIEW.md`, sha c9b3e7d7…):
+    **REVISE** на оба документа (AT8_3 r3: MAJOR-1..4 + MINOR-1..6 + NIT-5/6; AT8_4:
+    MAJOR-1..5 + MINOR-7..12 + NIT-1..4). Все ключевые числа ревьюера
+    независимо пересчитаны из стора (совпадо до бит; единственная ошибка ревьюера —
+    S-split B→A «0.000»: то только n16, на всех дозах 2/128 + 6/128 — в answers).
+    Ответы: `docs/dynamic/AT8_3_R3_TZ_REVIEW_ANSWERS.md`. Принято почти всё;
+    отклонено только сужение семьи B до n=16 (доза — часть вопроса; фактически max k=13
+    не выживало бы и под Holm-8).
+  - [x] Правки: TZ r3 → r3.1 (пол θ(n,L;W) по дозе, S-cal-in-sample ровно 4/64 на
+    (дозу, окно), S-split — диагностика с замороженными половинами A={wiki_0..3,code_0..3}/
+    B={math_0..3,chat_0..3} (пре-расчёт A→B 52/24, B→A 2/6 из 128), ξ по скалярному полу
+    (v1.6 §9 на [0,31], статусы через status_doc_dose_layer с constant-floor),
+    эффективный порог k≥15, assert min(D)≥31, именование по решению оператора,
+    реестр до реанализа, Holm-4, скоуп-формулировки); машина r3 приведена к r3.1
+    (per-dose floors/cells, S-split-диагностика, ξ-правило, новые поля claim:
+    s_cal_insamp, split, xi_applicable/semantics, store_registered, familyA_holm4,
+    effective_k_threshold, paired_reversal); TZ AT8_4 → r1.1 (textB+self+bag в
+    условиях — 976 фд, S-pos 23/32+0.5нат V4, S-null сырой k<23+margin, margin из S-null
+    пооконно (AT8_4_margins.json), KL-путь (3) log p на оконных позициях, словарь 248 320,
+    дерево +GENERIC_INSERTION_FOOTPRINT+NOT_RESOLVED, FROZEN32-пул, окна V1..V4 с N=8,
+    мощность честно 0.698/0.904, h в стор не кладётся, trackio started_at/crash).
+    Драй-проверка машины на полном сторе: ВСЕ §5-числа воспроизведены (SMOKE_R3_PASS).
+  - [ ] Коммит r3.1 (TZ r3 + TZ AT8_4 + answers + машина + PLAN) + реестр стора
+    (F2: tools/artifacts.py add/push, отдельный первый коммит ДО реанализа)
+  - [ ] Повторное внешнее ревью r3.1 (прогон r3 — ТОЛЬКО после PASS)
+  - [ ] Прогон `--reanalysis-r3` (disk-only, ~1 мин CPU) → коммит (r3-claim в основном
+    файле + .r2.json, скоуп §6 в results-док, §8-нота в TZ v1.6 §8)
+  - [ ] F3: карточка AT8_3 в ref-exp.md + строка ref-impl.md (после r3)
 - Границы: код/прогон AT8_3 — не в этом раунде; frozen артефакты AT8_1/AT8_2/AT8_2-R2
   не трогать; пин data/calib_pins/*min192*max512* — только чтение (fp заморожен);
   paper.md не редактируется (положительный исход ≠ солитон, аддентум А7).

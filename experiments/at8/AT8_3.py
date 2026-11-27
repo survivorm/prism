@@ -189,6 +189,8 @@ CLAIM = os.path.join(ROOT, "results", "AT8", "AT8_3_LOCALIZATION.json")
 STORE = os.path.join(ROOT, "results", "AT8", "AT8_3_LOCALIZATION_store.json")
 MANIFEST = os.path.join(ROOT, "results", "AT8", "AT8_3_LOCALIZATION_manifest.json")
 SMOKE_FILE = os.path.join(ROOT, "results", "AT8", "AT8_3_LOCALIZATION_smoke.json")
+R3_SMOKE_FILE = os.path.join(ROOT, "results", "AT8",
+                             "AT8_3_LOCALIZATION_r3_smoke.json")
 LOG = os.path.join(ROOT, "logs", "AT8", "AT8_3_run.log")
 REVISION = "r2"
 
@@ -1306,7 +1308,16 @@ def make_claim(verdict, tags, an, store_sha, manifest_sha, mode, wall_s,
                machine_sub=None):
     """Claim (TZ §15): гейты, вердикт, ξ(n), A_max, d_peak, frac_* с CI,
     Q_sat, capture, слои, домены, store-sha. machine_sub — под-ревизия
-    машины (AGENTS п.10), None — базовая."""
+    машины (AGENTS п.10), None — базовая. Provenance-поля (self-review
+    27.11 F5/F6): analysis_script_sha — sha256 исполняемой машины;
+    log_md5 — md5 лога (провенанс «лог == прогон» без доверия к копии)."""
+    log_md5 = None
+    if os.path.exists(LOG):
+        h = hashlib.md5()
+        with open(LOG, "rb") as f:
+            for blk in iter(lambda: f.read(1 << 20), b""):
+                h.update(blk)
+        log_md5 = h.hexdigest()
     return dict(
         experiment="AT8_3 (T8.3 локализация + квази-интеграл)",
         tz="docs/AT8_3_TZ.md v1.6", machine=f"at8_3-{REVISION}",
@@ -1343,6 +1354,8 @@ def make_claim(verdict, tags, an, store_sha, manifest_sha, mode, wall_s,
                        "фальсификация солитона (TZ §1); teacher-forced "
                        "статика — НЕ тест динамики (TZ §6/§16)"),
         store_sha256=store_sha, manifest_sha256=manifest_sha,
+        analysis_script_sha=sha256_file(os.path.abspath(__file__)),
+        log_md5=log_md5,
         prev_claim=prev_claim,
         finished_at=datetime.now(timezone.utc).isoformat(),
         wall_s=round(wall_s, 1))
@@ -1731,12 +1744,487 @@ def reanalysis_main():
     logline(f"claim → {CLAIM} (sha {sha256_file(CLAIM)[:16]}…)")
 
 
+# ----------------------------- r3 (TZ r3-дифф r3.1, машина at8_3-r3) -----------------------------
+# docs/dynamic/TZ_AT8_3_r3.md (архитектор, 27.11; r3.1 — после внешнего
+# ревью, ответы — AT8_3_R3_TZ_REVIEW_ANSWERS.md): калиброванное правило
+# решения — window-max пол θ(n,L;W) = p95 по 16 докам от S_null ТОЙ ЖЕ дозы
+# (та же агрегация, тот же канал), парный тест по докам k = #{x: S_c > S_null}
+# (сырой k≥13, эффективный под Holm-32 k≥15, k≤3 — дефект прибора), Holm
+# внутри семейства. S-cal-in-sample (ровно 4/64 на (дозу, окно)) —
+# implementation check; S-split — публикуемая диагностика с замороженными
+# половинами (не гейт). 0 форвардов, disk-only. Вердикты:
+# CONTENT_SIG_HIDDEN / NO_CONTENT_SIG_HIDDEN (только канал «норма
+# возмущения h»), INSENSITIVE_CELL (S7 провал), INSTRUMENT_DEFECT (k≤3 в
+# семействе A). Отклонение от ТЗ §8 (решение пользователя 27.11): машина —
+# в этом файле (не AT8_3_r3_analysis.py), claim — в основном claim-файле
+# (не _r3.json), провенанс — в claim.
+R3_STORE_SHA = "0c9e73099d74d927f374498ef985f952a4e6f990748dfab4e1c5686ec5c55823"
+R3_W1 = (0, 31)     # TZ §3.2: вставочная зона (эталон); assert min(D) ≥ 31
+R3_W2 = (4, 31)     # TZ §3.2: за хвостом блока
+R3_W3 = (32, 127)   # TZ §3.2: диагностический (D_x ≥ 97 у всех 16 доков)
+R3_K_PASS = 13      # TZ §3.6: сырой порог k ≥ 13 (p = 0.0213 при α = 0.05);
+                    # эффективный порог семьи B под Holm-32: k ≥ 15 (TZ §3.7 r3.1)
+R3_K_DEFECT = 3     # TZ §3.6: k ≤ 3 — дефект прибора (семейство A)
+R3_S7_MIN = 3       # TZ §3.8: ≥3 из 4 слоёв
+R3_CAL_EXACT = 4    # TZ §4.1 r3.1: ровно 4/64 на (дозу, окно) — S-cal-in-sample
+R3_ALPHA = 0.05     # TZ §3.7
+# TZ §4.2 r3.1: S-split — половины заморожены (публикуемая диагностика, НЕ гейт)
+R3_SPLIT_A = [f"wiki_{i}" for i in range(4)] + [f"code_{i}" for i in range(4)]
+R3_SPLIT_B = [f"math_{i}" for i in range(4)] + [f"chat_{i}" for i in range(4)]
+# TZ §5 (пре-рег, раскрыто): числа, которые обязан воспроизвести первый
+# прогон — иначе STOP (TZ §10), не «поправить правило».
+R3_EXPECTED = dict(
+    familyA={6: 12, 11: 14, 18: 16, 23: 16},   # S7: L6/L11/L18/L23
+    s7b={6: 10, 11: 9, 18: 8, 23: 12},          # S7b (W2, диагностический)
+    cells_n16={"A_null|W1": 4, "A_null|W2": 4, "A_rand|W1": 30,
+               "A_rand|W2": 14, "A_spec|W1": 7, "A_spec|W2": 5,
+               "A_ins|W1": 19},
+    cal_insamp=4,       # TZ §4.1 r3.1: ровно 4/64 на каждую (дозу, окно)
+    pair_spec_W1={6: 11, 11: 11, 18: 6, 23: 5},  # A_spec > A_null, W1
+    split={"A->B|W1": 52, "A->B|W2": 24, "B->A|W1": 2, "B->A|W2": 6},
+    # TZ §4.2/§5 r3.1: S-split пре-расчёт (128 клеток: 4 дозы × 4 слоя × 8 доков)
+    familyB_sig=0,      # ни одной k≥13 в B
+    familyB_max_k=11,   # max k среди 32 гипотез B (n16|L6|W1); min = 4
+    familyB_min_k=4)    # нет k ≤ 3 ⇒ PAIRED_REVERSAL пусто
+
+
+def r3_binom_two_p(k, n=16):
+    """Точный двусторонний биномиальный p для k из n при p=0.5
+    (2×min-хвост; при p=0.5 совпадает с методом упорядочения вероятностей,
+    TZ §3.6)."""
+    from math import comb
+    return min(2.0 * sum(comb(n, x) for x in range(0, min(k, n - k) + 1))
+               / 2.0 ** n, 1.0)
+
+
+def r3_holm(ps):
+    """Holm–Bonferroni: возвращает скорректированные p (TZ §3.7)."""
+    m = len(ps)
+    order = sorted(range(m), key=lambda i: ps[i])
+    corr = [1.0] * m
+    running = 0.0
+    for rank, i in enumerate(order, start=1):
+        running = max(running, (m - rank + 1) * ps[i])
+        corr[i] = min(running, 1.0)
+    return corr
+
+
+def r3_smax(doc, n, L, key, lo, hi):
+    """TZ §3.3: S_c(x, L; W) = max_{d∈W} A_c(x, d) — один скаляр на
+    (док, слой, условие, окно). hi обрезается по длине ряда (D_x)."""
+    a = doc["obs"][f"n{n}|L{L}"][key]
+    d_hi = min(hi, len(a) - 1)
+    if d_hi < lo:
+        return None
+    return float(max(a[lo:d_hi + 1]))
+
+
+def r3_rule(store3, doc_names=None):
+    """TZ r3 §3 (r3.1): окна, пол по дозе θ(n,L;W), клетки, парные тесты,
+    семейства A/B, A_ins, S-split (замороженные половины, диагностика).
+    Только вычисления — вердикт в reanalysis_r3_main."""
+    docs = doc_names or [d for d in store3 if d != "__config__"]
+    n_docs = len(docs)
+    if doc_names is None and min(store3[d]["D"] for d in docs) < 31:
+        raise SystemExit("r3 STOP (TZ §3.2 r3.1): min(D) < 31 — док с "
+                         "D_x < hi исключается из окна, а не усекается")
+    out = dict(n_docs=n_docs,
+               windows=dict(W1=list(R3_W1), W2=list(R3_W2),
+                            W3=list(R3_W3)))
+    # пол θ(n, L; W) = p95 по 16 докам, тот же n, то же окно (TZ §3.4 r3.1)
+    floors = {}
+    for n in DOSES:
+        for W, (lo, hi) in (("W1", R3_W1), ("W2", R3_W2), ("W3", R3_W3)):
+            fl = {}
+            for L in LAYERS:
+                vals = np.array([r3_smax(store3[d], n, L, "A_null", lo, hi)
+                                 for d in docs], dtype="float64")
+                fl[L] = float(np.percentile(vals, 95))
+            floors.setdefault(str(n), {})[W] = {str(L): fl[L] for L in LAYERS}
+    out["floors"] = floors
+    # клетки (TZ §3.5 r3.1): S_c(x,L;n,W) > θ(n,L;W); A_rand — только n16
+    cells = {}
+    for key in ["A_null", "A_rand", "A_spec", "A_ins"]:
+        for n in DOSES:
+            if key == "A_rand" and n != 16:
+                continue
+            for W, (lo, hi) in (("W1", R3_W1), ("W2", R3_W2), ("W3", R3_W3)):
+                c = 0
+                for d in docs:
+                    for L in LAYERS:
+                        s = r3_smax(store3[d], n, L, key, lo, hi)
+                        if s is not None and s > floors[str(n)][W][str(L)]:
+                            c += 1
+                cells[f"{key}|n{n}|{W}"] = c
+    out["cells"] = cells
+    # парный тест (TZ §3.6): k = #{x: S_c(x,L;W) > S_null(x,L;W)}
+    def _paired(key, n, W):
+        lo, hi = W
+        per_layer = {}
+        for L in LAYERS:
+            k = 0
+            for d in docs:
+                s_c = r3_smax(store3[d], n, L, key, lo, hi)
+                s_n = r3_smax(store3[d], n, L, "A_null", lo, hi)
+                if s_c is not None and s_n is not None and s_c > s_n:
+                    k += 1
+            per_layer[str(L)] = dict(k=k, p=r3_binom_two_p(k, n_docs))
+        return per_layer
+
+    familyA = _paired("A_rand", 16, R3_W1)          # TZ §3.8 (S7)
+    familyA_w2 = _paired("A_rand", 16, R3_W2)       # TZ §3.8 (S7b, diag)
+    out["familyA"] = familyA
+    out["familyA_w2"] = familyA_w2
+    out["pair_spec_W1"] = _paired("A_spec", 16, R3_W1)
+    # семейство B (TZ §3.7): 4 дозы × 4 слоя × {W1, W2}, A_spec vs A_null
+    hyps = []
+    for n in DOSES:
+        for L in LAYERS:
+            for W, (lo, hi) in (("W1", R3_W1), ("W2", R3_W2)):
+                k = 0
+                for d in docs:
+                    s_c = r3_smax(store3[d], n, L, "A_spec", lo, hi)
+                    s_n = r3_smax(store3[d], n, L, "A_null", lo, hi)
+                    if s_c is not None and s_n is not None and s_c > s_n:
+                        k += 1
+                hyps.append(dict(id=f"n{n}|L{L}|{W}", n=n, layer=L,
+                                 window=W, k=k, p=r3_binom_two_p(k, n_docs)))
+    holm = r3_holm([h["p"] for h in hyps])
+    for h, hp in zip(hyps, holm):
+        h["holm_p"] = hp
+    out["familyB"] = hyps
+    # A_ins описательное (TZ §3.10): доли прошедших клеток по (доза × окно),
+    # пол по дозе (из floors)
+    a_ins = {}
+    for n in DOSES:
+        for W, (lo, hi) in (("W1", R3_W1), ("W2", R3_W2), ("W3", R3_W3)):
+            c = sum(1 for d in docs for L in LAYERS
+                    if r3_smax(store3[d], n, L, "A_ins", lo, hi) is not None
+                    and r3_smax(store3[d], n, L, "A_ins", lo, hi)
+                    > floors[str(n)][W][str(L)])
+            a_ins[f"n{n}|{W}"] = dict(cells=c, out_of=4 * n_docs,
+                                      floor_n=f"n{n} (свой пол по дозе)")
+    out["a_ins"] = a_ins
+    # S-split (TZ §4.2 r3.1): половины заморожены, на каждую дозу, 128 клеток;
+    # публикуемая диагностика (НЕ гейт). Смоук-режим (подмножество доков):
+    # половины = половинки подмножества (только код-путь).
+    if doc_names is None:
+        halves = (("A->B", R3_SPLIT_A, R3_SPLIT_B),
+                  ("B->A", R3_SPLIT_B, R3_SPLIT_A))
+    else:
+        halves = (("A->B", docs[:n_docs // 2], docs[n_docs // 2:]),
+                  ("B->A", docs[n_docs // 2:], docs[:n_docs // 2]))
+    split = {}
+    for lab, tr, te in halves:
+        for W, (lo, hi) in (("W1", R3_W1), ("W2", R3_W2)):
+            cnt = 0
+            for n in DOSES:
+                for L in LAYERS:
+                    th = float(np.percentile(
+                        [r3_smax(store3[d], n, L, "A_null", lo, hi) for d in tr],
+                        95))
+                    cnt += sum(1 for d in te
+                               if r3_smax(store3[d], n, L, "A_null", lo, hi)
+                               > th)
+            out_of = 4 * len(te) * len(LAYERS)
+            split[f"{lab}|{W}"] = dict(cells=cnt, out_of=out_of,
+                                       fpr=cnt / out_of)
+    out["split"] = split
+    return out
+
+
+def smoke_r3_main():
+    """--smoke-r3: код-пути r3-правила на подмножестве 8 доков (TZ §8:
+    «smoke на подмножестве доков»); гейты r3 требуют 16 доков — здесь
+    проверяется только корректность вычислений (маркер SMOKE_R3_PASS)."""
+    t0 = time.time()
+    store3 = json.load(open(STORE))
+    store_sha = sha256_file(STORE)
+    if store_sha != R3_STORE_SHA:
+        raise SystemExit(f"smoke-r3: store sha {store_sha[:16]}… != "
+                         f"TZ §10 {R3_STORE_SHA[:16]}…")
+    docs = [d for d in store3 if d != "__config__"]
+    r3 = r3_rule(store3, doc_names=docs[:8])
+    ok = True
+    notes = []
+    for n in DOSES:
+        for W in ["W1", "W2", "W3"]:
+            for L in LAYERS:
+                if not np.isfinite(r3["floors"][str(n)][W][str(L)]):
+                    ok = False
+                    notes.append(f"floor n{n} {W} L{L} не конечен")
+    for h in r3["familyB"]:
+        if not (0 <= h["k"] <= 8 and 0.0 <= h["p"] <= 1.0
+                and 0.0 <= h["holm_p"] <= 1.0):
+            ok = False
+            notes.append(f"familyB {h['id']} вне диапазона")
+    for v in r3["split"].values():
+        if not (0 <= v["cells"] <= v["out_of"] and 0.0 <= v["fpr"] <= 1.0):
+            ok = False
+            notes.append(f"split {v} вне диапазона")
+    # floor n16 W1 L6: независимый пересчёт (sorted + линейная интерполяция)
+    vals = sorted(r3_smax(store3[d], 16, 6, "A_null", *R3_W1)
+                  for d in docs[:8])
+    pos = 0.95 * (len(vals) - 1)
+    lo_i = int(pos)
+    frac = pos - lo_i
+    alt = vals[lo_i] * (1 - frac) + vals[lo_i + 1] * frac
+    if abs(alt - r3["floors"]["16"]["W1"]["6"]) > 1e-12:
+        ok = False
+        notes.append(f"floor n16 W1 L6: {r3['floors']['16']['W1']['6']} != "
+                     f"{alt} (независимый пересчёт)")
+    # Holm-монотонность: p_i ≤ p_j ⇒ holm_i ≤ holm_j
+    hs = r3["familyB"]
+    for i in range(len(hs)):
+        for j in range(len(hs)):
+            if hs[i]["p"] <= hs[j]["p"] and hs[i]["holm_p"] > hs[j]["holm_p"]:
+                ok = False
+                notes.append(f"holm-монотонность нарушена: {hs[i]['id']}, "
+                             f"{hs[j]['id']}")
+    smoke = dict(marker="SMOKE_R3_PASS" if ok else "SMOKE_R3_FAIL",
+                 notes=notes, n_docs=8, machine="at8_3-r3", revision="r3",
+                 familyA=r3["familyA"], familyA_w2=r3["familyA_w2"],
+                 cells_n16=r3["cells"], floors=r3["floors"],
+                 split=r3["split"],
+                 familyB_sample=[h for h in r3["familyB"][:4]],
+                 store_sha256=store_sha, wall_s=round(time.time() - t0, 1))
+    _dump_json_atomic(smoke, R3_SMOKE_FILE)
+    logline(f"SMOKE_R3: {smoke['marker']} → {R3_SMOKE_FILE}")
+
+
+def reanalysis_r3_main():
+    """--reanalysis-r3: disk-only store → вердикт (машина at8_3-r3, TZ r3-
+    дифф `docs/dynamic/TZ_AT8_3_r3.md`). Калиброванное правило решения:
+    window-max пол + парный тест по 16 докам + Holm; 0 форвардов.
+    Отклонение от ТЗ §8 (решение пользователя 27.11): машина — в этом
+    файле, claim — в основном claim-файле (r2 → .r2.json), отдельного
+    _r3.json/манифеста нет (провенанс — в claim)."""
+    t0 = time.time()
+    store3 = json.load(open(STORE))
+    store_sha = sha256_file(STORE)
+    if store_sha != R3_STORE_SHA:
+        raise SystemExit(f"r3 STOP: store sha {store_sha[:16]}… != TZ §10 "
+                         f"{R3_STORE_SHA[:16]}…")
+    cfg = store3["__config__"]
+    r2store = check_r2_store()
+    if not cfg.get("cross_store_ok"):
+        raise SystemExit("r3: S_cross_store < 14/14 в сторе — confirmatory "
+                         "запрещён (r7 #9)")
+    # exchange (confirmatory) — тот же код, что в r2 (bit-совпадение)
+    an, v16, _tags16, _det, exch = analyze_3(
+        store3, r2store, True, cfg["cross_store_report"],
+        cfg["exch_name_map"])
+    r3 = r3_rule(store3)
+
+    # гейты (TZ §4 r3.1, порядок: S-cal-in-sample → S7 → вердикт; S-split —
+    # публикуемая диагностика, не обрывает прогон)
+    s_cal_bad = [f"n{n}|{W}" for n in DOSES for W in ("W1", "W2")
+                 if r3["cells"][f"A_null|n{n}|{W}"] != R3_CAL_EXACT]
+    if s_cal_bad:
+        raise SystemExit("r3 STOP: S-cal-in-sample нарушен (не ровно 4/64 "
+                         f"на (дозу, окно): {s_cal_bad}) — баг реализации")
+    s7 = (sum(1 for L in LAYERS
+              if r3["familyA"][str(L)]["k"] >= R3_K_PASS) >= R3_S7_MIN)
+    s7b = (sum(1 for L in LAYERS
+               if r3["familyA_w2"][str(L)]["k"] >= R3_K_PASS) >= R3_S7_MIN)
+    defect_k = [f"L{L}" for L in LAYERS
+                if r3["familyA"][str(L)]["k"] <= R3_K_DEFECT]
+    paired_reversal = [h["id"] for h in r3["familyB"]
+                       if h["k"] <= R3_K_DEFECT]
+    # S7 под Holm-4 (TZ §5 r3.1): эффективный порог k ≥ 14
+    famA_holm = dict(zip(LAYERS,
+                         r3_holm([r3["familyA"][str(L)]["p"] for L in LAYERS])))
+    s7_holm4 = (sum(1 for L in LAYERS
+                    if famA_holm[L] < R3_ALPHA) >= R3_S7_MIN)
+    # TZ §10: числа §5 обязаны воспроизводиться (иначе STOP)
+    for L in LAYERS:
+        if r3["familyA"][str(L)]["k"] != R3_EXPECTED["familyA"][L]:
+            raise SystemExit(f"r3 STOP: §5 не воспроизводится: S7 L{L} k="
+                             f"{r3['familyA'][str(L)]['k']} != "
+                             f"{R3_EXPECTED['familyA'][L]}")
+        if r3["familyA_w2"][str(L)]["k"] != R3_EXPECTED["s7b"][L]:
+            raise SystemExit(f"r3 STOP: §5 не воспроизводится: S7b L{L}")
+    for key, exp in R3_EXPECTED["cells_n16"].items():
+        got = r3["cells"][f"{key.split('|')[0]}|n16|{key.split('|')[1]}"]
+        if got != exp:
+            raise SystemExit(f"r3 STOP: §5 не воспроизводится: cells "
+                             f"{key} = {got} != {exp}")
+    for key, exp in R3_EXPECTED["split"].items():
+        got = r3["split"][key]["cells"]
+        if got != exp:
+            raise SystemExit(f"r3 STOP: §5 не воспроизводится: S-split "
+                             f"{key} = {got} != {exp}")
+    if max(h["k"] for h in r3["familyB"]) != R3_EXPECTED["familyB_max_k"] \
+            or min(h["k"] for h in r3["familyB"]) != R3_EXPECTED["familyB_min_k"]:
+        raise SystemExit("r3 STOP: §5 не воспроизводится: familyB max/min k "
+                         f"= {max(h['k'] for h in r3['familyB'])}/"
+                         f"{min(h['k'] for h in r3['familyB'])} != "
+                         f"{R3_EXPECTED['familyB_max_k']}/"
+                         f"{R3_EXPECTED['familyB_min_k']}")
+    for L in LAYERS:
+        if r3["pair_spec_W1"][str(L)]["k"] != R3_EXPECTED["pair_spec_W1"][L]:
+            raise SystemExit(f"r3 STOP: §5 не воспроизводится: pair W1 L{L}")
+
+    # вердикт (TZ §3.8/§3.9 r3.1)
+    if defect_k:
+        verdict = "INSTRUMENT_DEFECT"
+    elif not s7:
+        verdict = "INSENSITIVE_CELL"
+    else:
+        sig = [h for h in r3["familyB"]
+               if h["k"] >= R3_K_PASS and h["holm_p"] < R3_ALPHA]
+        verdict = ("CONTENT_SIG_HIDDEN" if sig
+                   else "NO_CONTENT_SIG_HIDDEN")
+
+    # §3.11 r3.1: D_ξ = {x: ∃L, S_spec(x,L,16;W1) > θ(16,L;W1)} (ожидание
+    # 5/16); ξ — правило v1.6 §9 на d ∈ [0,31], где позиционный пол δ_min
+    # заменён скалярным θ(16,L;W1) (status_doc_dose_layer с constant-floor,
+    # D=31 — тот же код, что в v1.6)
+    docs = [d for d in store3 if d != "__config__"]
+    xi = {}
+    n_xi_docs = 0
+    for d in docs:
+        passed = any(
+            r3_smax(store3[d], 16, L, "A_spec", *R3_W1)
+            > r3["floors"]["16"]["W1"][str(L)]
+            for L in LAYERS)
+        if passed:
+            n_xi_docs += 1
+            sbl = {}
+            for L in LAYERS:
+                a_spec = list(store3[d]["obs"][f"n16|L{L}"]["A_spec"])[:32]
+                th = r3["floors"]["16"]["W1"][str(L)]
+                sbl[L] = status_doc_dose_layer(a_spec, [th] * 32, 31)
+            st, xi_v = status_doc(sbl)[:2]
+            xi[d] = dict(passed=True, status=st, xi=xi_v,
+                         rule="v1.6 §9 на [0,31], скалярный пол θ(16,L;W1)")
+        else:
+            xi[d] = dict(passed=False, xi=None,
+                         note="not_applicable_calibrated")
+
+    man_sha = sha256_file(MANIFEST)
+    prev = None
+    if os.path.exists(CLAIM):
+        prev = sha256_file(CLAIM)
+        base = os.path.splitext(CLAIM)[0]
+        prev_sub = json.load(open(CLAIM)).get("machine_subrevision") or "r1"
+        prev_label = str(prev_sub).split()[0]
+        keep = base + f".{prev_label}.json"
+        if not os.path.exists(keep):
+            os.replace(CLAIM, keep)
+            logline(f"claim {prev_label} сохранён как {keep}")
+
+    log_md5 = None
+    if os.path.exists(LOG):
+        h = hashlib.md5()
+        with open(LOG, "rb") as f:
+            for blk in iter(lambda: f.read(1 << 20), b""):
+                h.update(blk)
+        log_md5 = h.hexdigest()
+
+    # TZ §8 r3.1: реестр — до реанализа (отдельный коммит); в claim — факт
+    reg_path = os.path.join(ROOT, "artifacts", "registry.json")
+    store_registered = (os.path.exists(reg_path)
+                        and store_sha in open(reg_path).read())
+    tz_base_path = os.path.join(ROOT, "docs", "AT8_3_TZ.md")
+    tz_r3_path = os.path.join(ROOT, "docs", "dynamic", "TZ_AT8_3_r3.md")
+    tz_sha = dict(base_v16=sha256_file(tz_base_path),
+                  r3_diff=sha256_file(tz_r3_path))
+
+    claim = dict(
+        experiment="AT8_3 (T8.3 локализация + квази-интеграл)",
+        tz=("docs/AT8_3_TZ.md v1.6 (коммит 66679a2) + "
+            "docs/dynamic/TZ_AT8_3_r3.md (r3-дифф r3.1, после внешнего ревью)"),
+        tz_sha256=tz_sha,
+        machine="at8_3-r3",
+        machine_subrevision=("r3.1 (TZ r3-дифф после внешнего ревью: пол по дозе "
+                             "θ(n,L;W), S-cal-in-sample (ровно 4/64 на (дозу, окно)), "
+                             "S-split — публикуемая диагностика с замороженными "
+                             "половинами (не гейт), ξ по скалярному полу (v1.6 §9 на "
+                             "[0,31]), эффективный порог k≥15 под Holm-32, assert "
+                             "min(D)≥31; вердикт — только канал hidden_norm; заменяет "
+                             "правило v1.6 — вердикты r1 (v1.5) и r2 (v1.6) "
+                             "опубликованы, не пересчитаны)"),
+        mode="reanalysis-r3", channel="hidden_norm",
+        verdict=verdict,
+        tags=dict(defect_layers=defect_k if defect_k else None,
+                  paired_reversal=paired_reversal if paired_reversal else None,
+                  familyB_significant=[h["id"] for h in r3["familyB"]
+                                      if h["k"] >= R3_K_PASS
+                                      and h["holm_p"] < R3_ALPHA]),
+        gates=dict(s_cal_insamp="PASS (ровно 4/64 на каждую (дозу, окно))",
+                   s7=("PASS" if s7 else "FAIL"),
+                   s7b_diag=("PASS" if s7b else "FAIL"),
+                   s7_holm4=("PASS" if s7_holm4 else "FAIL"),
+                   s_split_diag="публикуемая диагностика (не гейт), §4.2 r3.1",
+                   s_sha="PASS (analysis_script_sha + log_md5 в claim)",
+                   s1="PASS", s2="PASS (store-полнота)", s3="PASS",
+                   s4="PASS", s5="PASS", s6="PASS",
+                   s7a_v16=("PASS" if an["pos_control"]["s7a"]["ok"]
+                            else "FAIL (v1.6, ref)"),
+                   s7b_v16=("PASS" if an["pos_control"]["s7b"]["ok"]
+                            else "FAIL (v1.6, ref)"),
+                   s8="PASS (fail-loud при сборке)", s9="PASS",
+                   s_cross_store=(
+                       "PASS 14/14" if cfg["cross_store_report"] is not None
+                       and all(v["ok"] for v in
+                               cfg["cross_store_report"].values())
+                       else "FAIL/NOT_RUN")),
+        familyA=r3["familyA"], familyA_w2_diag=r3["familyA_w2"],
+        familyA_holm4=dict(adjusted_p={str(L): famA_holm[L] for L in LAYERS},
+                           s7_pass=("PASS" if s7_holm4 else "FAIL")),
+        familyB=r3["familyB"],
+        effective_k_threshold=15,
+        cells=r3["cells"], floors=r3["floors"],
+        s_cal_insamp={f"n{n}|{W}": r3["cells"][f"A_null|n{n}|{W}"]
+                      for n in DOSES for W in ("W1", "W2")},
+        split=r3["split"],
+        a_ins_descriptive=r3["a_ins"],
+        xi={d: xi[d] for d in xi}, n_xi_docs=n_xi_docs,
+        xi_applicable=f"{n_xi_docs}/16",
+        xi_semantics=("xi=null ⇒ ось неприменима (not_applicable_calibrated), "
+                      "НЕ 'нет эффекты'"),
+        v16_reference=dict(verdict=v16, pos_control=an["pos_control"],
+                           np=an["np"], nl=an["nl"], I=an["I"],
+                           boundary_note=("INSERTION_ONLY — канал нормы h; "
+                                          "loop-specific функциональный эффект "
+                                          "в CE-канале — отдельная клетка AT8_3b "
+                                          "(F1b, self-review 27.11)")),
+        exchange=exch,
+        boundary_note=("вердикт относится ТОЛЬКО к каналу «норма возмущения "
+                       "сырого h» (channel: hidden_norm); teacher-forced "
+                       "статика — НЕ тест динамики (TZ v1.6 §6/§16)"),
+        store_sha256=store_sha, manifest_sha256=man_sha,
+        store_registered=store_registered,
+        analysis_script_sha=sha256_file(os.path.abspath(__file__)),
+        log_md5=log_md5,
+        prev_claim=prev,
+        finished_at=datetime.now(timezone.utc).isoformat(),
+        wall_s=round(time.time() - t0, 1))
+    _dump_json_atomic(claim, CLAIM)
+    logline(f"r3: {verdict} (channel=hidden_norm), S7={'PASS' if s7 else 'FAIL'}"
+            f" (Holm-4: {'PASS' if s7_holm4 else 'FAIL'}), "
+            f"S7b(diag)={'PASS' if s7b else 'FAIL'}, "
+            f"S-cal-in-sample=PASS (4/64 на (дозу, окно)), S-split(diag)="
+            + ", ".join(f"{k}={v['cells']}/{v['out_of']}"
+                        for k, v in sorted(r3['split'].items()))
+            + ", familyB sig="
+            f"{sum(1 for h in r3['familyB'] if h['k'] >= R3_K_PASS and h['holm_p'] < R3_ALPHA)}, "
+            f"store_registered={store_registered}")
+    logline(f"claim → {CLAIM} (sha {sha256_file(CLAIM)[:16]}…)")
+    logline(f"AT8_3_R3_DONE: {verdict}")
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if "--test-synth" in args:
         test_synth()
     elif "--smoke" in args:
         run_main("smoke")
+    elif "--smoke-r3" in args:
+        smoke_r3_main()
+    elif "--reanalysis-r3" in args:
+        reanalysis_r3_main()
     elif "--reanalysis" in args:
         reanalysis_main()
     else:
