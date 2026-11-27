@@ -1,0 +1,24 @@
+# trackio недоступен: ImportError: cannot import name 'httpx' from 'huggingface_hub.utils' (/home/survivor/work/prism/.venv/lib/python3.13/site-packages/huggingface_hub/utils/__init__.py)
+=== stage: load
+# pool: 32 доков {'wiki': 8, 'math': 8, 'code': 8, 'chat': 8}
+=== C2: sha=31f7411a4144521f ref=31f7411a4144521f shapes_ok=True docs_match=True -> None
+=== C2b math-срез vs стор r2: max|Δhs|=0.000e+00 gen_ids_equal=True -> True
+=== stage: forward_human
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:00<01:55,  2.76it/s]Loading weights:  50%|████▉     | 159/320 [00:00<00:00, 437.51it/s]Loading weights:  77%|███████▋  | 245/320 [00:00<00:00, 480.76it/s]Loading weights:  99%|█████████▉| 317/320 [00:00<00:00, 448.60it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 395.09it/s]
+# forward 8/32 (87s)
+# forward 16/32 (160s)
+# forward 24/32 (234s)
+# forward 32/32 (316s)
+=== C3 hs[24]@E.T vs logits: 1.526e-05 -> None
+# стор человеческого пути: results/_audit_checks/store/at0_13_hum_r2/hs_h_smoke.npz sha=10c7b5d15f3ee7f7 (99.9 MB)
+=== stage: lag1
+=== C5: доков с общим участком 1, max|Δlag1|=3.4689414341038116e-08 -> None
+=== C7 MITM==enum: ok=True, vs r1 max|Δp|=0.000e+00 -> True
+=== stage: nulls
+=== C4 само-тест MITM: [('10', True), ('12', True), ('16', True)] -> None
+=== VERDICT: NO_DIFF {"D_mean_L23": 0.008709734792754505, "margin_L23": 0.05, "z_L23": 0.990407150598375, "p_exact_L23": 0.3364625438116491, "p_holm_L23": 0.3364625438116491, "n_docs_used": 32, "n_D_pos": 18, "alpha": 0.05, "holm_family": ["6", "12", "18", "19", "22", "23"], "p_min_resolution": 4.656612873077393e-10, "r
+# per-domain готово
+ARTEFAKT: /home/survivor/work/prism/results/_audit_checks/at0_13_own_path_r2.json (57368 B)
+SMOKE_AT0_13_R2_DONE
+RUN_RC=0
+RUN_RC=0

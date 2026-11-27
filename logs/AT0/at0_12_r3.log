@@ -1,0 +1,51 @@
+# pool: 32 доков, {'wiki': 8, 'math': 8, 'code': 8, 'chat': 8}, len=[256]
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:  36%|███▌      | 114/320 [00:00<00:00, 1043.82it/s]Loading weights:  73%|███████▎  | 234/320 [00:00<00:00, 1130.31it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 1135.12it/s]
+# model loaded in 0.6s
+# E: (248320, 1024) V=248320 ln(V)=12.4225
+# doc 1/32 (wiki:0): 173.8s fidelity=0/127 d_first=0
+# doc 2/32 (wiki:1): 153.4s fidelity=1/127 d_first=1
+# doc 3/32 (wiki:2): 173.9s fidelity=1/127 d_first=1
+# doc 4/32 (wiki:3): 159.1s fidelity=1/127 d_first=1
+# doc 5/32 (wiki:4): 171.0s fidelity=2/127 d_first=2
+# doc 6/32 (wiki:5): 147.1s fidelity=1/127 d_first=1
+# doc 7/32 (wiki:6): 168.0s fidelity=0/127 d_first=0
+# doc 8/32 (wiki:7): 164.9s fidelity=1/127 d_first=1
+# doc 9/32 (math:0): 146.8s fidelity=24/127 d_first=24
+# doc 10/32 (math:1): 127.2s fidelity=5/127 d_first=5
+# doc 11/32 (math:2): 137.5s fidelity=4/127 d_first=4
+# doc 12/32 (math:3): 137.5s fidelity=3/127 d_first=3
+# doc 13/32 (math:4): 132.8s fidelity=1/127 d_first=1
+# doc 14/32 (math:5): 138.6s fidelity=5/127 d_first=5
+# doc 15/32 (math:6): 161.9s fidelity=6/127 d_first=6
+# doc 16/32 (math:7): 154.0s fidelity=1/127 d_first=1
+# doc 17/32 (code:0): 132.8s fidelity=5/127 d_first=5
+# doc 18/32 (code:1): 160.2s fidelity=1/127 d_first=1
+# doc 19/32 (code:2): 169.8s fidelity=0/127 d_first=0
+# doc 20/32 (code:3): 149.4s fidelity=0/127 d_first=0
+# doc 21/32 (code:4): 153.5s fidelity=1/127 d_first=1
+# doc 22/32 (code:5): 136.2s fidelity=1/127 d_first=1
+# doc 23/32 (code:6): 122.3s fidelity=0/127 d_first=0
+# doc 24/32 (code:7): 106.3s fidelity=5/127 d_first=5
+# doc 25/32 (chat:0): 102.2s fidelity=0/127 d_first=0
+# doc 26/32 (chat:1): 100.2s fidelity=2/127 d_first=2
+# doc 27/32 (chat:2): 101.3s fidelity=0/127 d_first=0
+# doc 28/32 (chat:3): 102.5s fidelity=0/127 d_first=0
+# doc 29/32 (chat:4): 99.7s fidelity=1/127 d_first=1
+# doc 30/32 (chat:5): 103.2s fidelity=0/127 d_first=0
+# doc 31/32 (chat:6): 105.6s fidelity=1/127 d_first=1
+# doc 32/32 (chat:7): 112.3s fidelity=1/127 d_first=1
+=== GATES: {"c1_pool": true, "c2_structure": true, "c3_provenance_identity": true, "c4_null_scale": true, "c5_determinism": true, "c7_r2_reproduction": true}
+=== C3a maxdiff=1.526e-05 | C3b1 (Δ-инвариант) 4.775e-04 | C3b2 (legacy) 4.097e-05 (comparable=True) | C3c maxdiff=1.001e-05
+=== offsets accurate−legacy: [0.00111, 0.000928]
+=== C4 нуль/теория: [('6', 0.962), ('12', 0.893), ('18', 1.059), ('19', 1.058), ('22', 1.012), ('23', 1.015)]
+=== N1 L23: delta=14.897450190615107 p99=1.3183727978254536 z=27.89282544277487
+=== N2 (W_match, r2-окно): rho=0.589416149068323 z=2.821240834456462
+=== B2 L23: rho=-0.037799962504686924 z=-1.2824749241943787 → CE_FLAT
+=== VERDICTS(math): A=PATH_LOSES B=CE_FLAT C=DRIFT_EARLY B2=CE_FLAT
+=== per-domain: wiki: A=PATH_LOSES C=DRIFT_EARLY B2=CE_FLAT n_post=1009 n_match=7 | math: A=PATH_LOSES C=DRIFT_EARLY B2=CE_FLAT n_post=967 n_match=49 | code: A=PATH_LOSES C=DRIFT_EARLY B2=CE_FLAT n_post=1003 n_match=13 | chat: A=PATH_LOSES C=DRIFT_EARLY B2=CE_RELAXES n_post=1011 n_match=5 | pooled_all: A=PATH_LOSES C=DRIFT_EARLY B2=CE_FLAT n_post=3990 n_match=74
+=== C7 r2-reproduction: ok=True max|c7|=0.0
+=== fidelity median=0.008 d_first_median=1.0
+ARTEFAKT: /home/survivor/work/prism/results/_audit_checks/at0_12_generation_r3.json (44826 B)
+AT0_12_R3_DONE
+RUN_RC=0
+RUN_RC=0

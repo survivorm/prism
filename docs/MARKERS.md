@@ -83,8 +83,70 @@
   подтверждено: финальный прогон exp94_q3cpu.py шёл на системном python3 и воспроизвёл замороженный
   REPLAY.gen_p1 на 16/16 (max|Δp1|=1.67e-4). .venv/bin/python3 — альтернатива, не требование.
 
+## M12. T0.8 v_tangent period-p (AT0_8, 17.11)
+- `S_doc` = mean_{k=9..96} rho_Tk(k) − f_dc — per-doc статистика T0.1 P4 (окно M4 «P3: median(k=9..96)» —
+  здесь mean-по-лагам per-doc, агрегатор по докам — медиана; не путать с pooled).
+- `p_vt` = detect_period(rho, 96, thr=0.9, hthr=0.81) — вербати AT0_3_area.py (du_unit-детектор,
+  применён к v_tangent-ACF; K=96 ⇒ p∈2..48).
+- `line_ratio` = (rho_Tk(p_vt) − f_dc)/S_doc — только при p_vt ∧ S_doc > 0 (иначе None).
+  Плоское плато → ≈1, узкая линия → ≫1 (r2: замена r1-метрики frac_narrow, которая была
+  инверсна — отношение средних, не доля).
+- `k*` = argmax_{k∈[9,96]} rho_Tk(k) (первый при равенстве) + `R_acf(k*)` = rho_Tk(k*)/
+  max(mean(rho_Tk(k*−1), rho_Tk(k*+1)), 1e-9) — статистика узости (T0.6 C1; описательная,
+  null-калиброванная).
+- Реализация: experiments/at0/AT0_8_vtanp.py, артефакт results/AT0/AT0_8_VTANP.json (gitignored;
+  sha в docs/AT0_8_results.md). Null'ы: dir-matched (первичный, B=199, сид 2026+doc_idx·1009+s)
+  + pair-block (вторичный, T0.1 P4 verbatim). Вердикты (a) LOOP_CHANNEL / (b) NON_SPECIFIC_NARROW
+  / (c) BROAD — в docs/AT0_8_prereg.md §6 (r2).
+
+## M13. AT3 (T3.1) margin-conditional dip — имена метрик (16.11 r5, 17.11 r6)
+
+- `dip|Q_k(margin)` — условный dip(1) = cos(Vo[t], Vo[t+1]) (vpath-канон) по квантилям
+  маржи (top1−top2, точный хэд pre-norm); primary Δ = dip|Q1 − dip|Q4 (per-doc медианы →
+  медиана по докум; paired bootstrap B=1000, seed 0). Скрипт experiments/AT3.py,
+  артефакт results/AT3/AT3.json (gitignored; r5 sha c5c387c2).
+- `resolution`/`resolution_local` — {margin_iqr, noise, resolvable}: разрешённость бина
+  (критерий noise < IQR; r5/B4 — единый для всех блоков). `p1.resolvable_extremes` =
+  δp1 < IQR (входит в вердикт по Δ(Q1−Q4)); `p1.resolvable_all_bins` = δp1 < min-ширина
+  средних бинов (r5/B2 — два отдельных критерия).
+- `margin_noise_fp16_{gen,tf}` — аналитический fp16-шум маржи 2·√D·2⁻¹²·|E|med
+  (≈2.0e-4; r5/B3: вместо p95|mgw−saved| — это систематический масштаб 1.29×, не шум).
+  r6/M2: gen — saved fp64 → `resolution.noise = 0` + `noise_if_recomputed` (описательный);
+  r6/M3: TF — per-позиция граница ‖(E_{k1}−E_{k2})⊙w‖·2⁻¹²·√D: `margin_noise_tf_perpos`
+  {median, p95} (окно bin_boundary_frac — per-позиция; в resolution — медиана).
+- `margin_diff_diag` — диагностика |mgw−saved|: ratio_saved_over_surr, signed_fit
+  (slope/intercept → мультипликативность), frac_argmax_eq_tok, diff_at_argmax_match,
+  corr_diff_mgw/corr_diff_hnorm. `flip_threshold` — {ci_high, thresh_used,
+  flips_to_a_below, prereg_overhead}: критический порог обращения вердикта (r5/F2).
+- `ci_stability` — MC-шум CI (B∈{1000,10000} × seeds 0–4; r4/F1). `min_n_sensitivity` —
+  подвыборки {3,20,50}: delta/n_docs/docs/sign k/p/p_two/margin_iqr (r3/N1, r4/F3, r5/B1
+  — p через sign_test_twosided). `shift_sensitivity` — F7 ±1 margin-shift (mg[j+1]).
+  `gates_headroom` — {S3b, S4}: threshold/exact_min/no_w_min/headroom/discriminator (N4).
+
+## M14. AT0_12 / AT0_13 — имена метрик и конвенции нулей (27.11, по внешнему ревью)
+
+- `rho_trend` (AT0_12 блок B2) — тренд CE по позициям: `rho_di = Spearman(p, CE_t)` внутры
+  дока на полном окне 128..254, пул = среднее per-doc, вердикт по `z` при `|z| ≥ 3`
+  (реализация: `experiments/_audit_checks/at0_12_r3_analysis.py`).
+  **Нуль: ТОЛЬКО зависимость-сохраняющий** — circular shift (min-lag 8) или moving-block
+  8/16/32; iid-перестановка позиций **запрещена** (M2): измеренная lag-1 корреляция
+  `CE_t` внутры дока = +0.04…+0.18 по слоям (32 дока), iid-нуль занижает sd в 1.3–1.9×.
+  Пины: `results/_audit_checks/at0_12_b2_shiftnull_diagnostic.json` (math L6 z +3.46→+2.69,
+  math L18 +3.11→+2.71, chat L23 −4.44→−2.75, math L23 −1.28→−0.62, pooled −2.88→−1.71).
+- `delta_CE_path_post` (AT0_12 блок A) — средняя CE на greed-шагах после diverg-точки;
+  z по null с кластерным по докам разбросом (`null_perdoc_sd`), единица анализа — док.
+- `lag1_cos` (AT0_13) — cos между последовательными шагами скрытого состояния (lag-1) и
+  парный Δ `D = |lag1_cos(модель) − lag1_cos(человек)|` по докам; вердикт — точный парный
+  sign-тест + Holm, margin 0.05 (примарная L23); единица анализа — док (не позиция).
+
 ## CHANGELOG
+- 27.11: +M14 (AT0_12/AT0_13: rho_trend с обязательным зависимость-сохраняющим нулём,
+  delta_CE_path_post, lag1_cos; по внешнему ревью артефактов AT0_12 r3 / AT0_13 r2, F2/F14).
 - 11.11: создан по r1/r2 ревью (D1,D4,C1,H1,H6,E3; B5,H4 — старые долги).
+- 17.11: +M13 (AT3 T3.1 margin-conditional dip: dip|Q_k(margin), resolution/resolvable_*,
+  margin_noise_fp16/tf_perpos, margin_diff_diag, flip_threshold, ci_stability, min_n_sensitivity,
+  shift_sensitivity, gates_headroom — AT3.py r5+r6; долг r5 закрыт в r6).
+- 17.11: +M12 (T0.8 v_tangent period-p: S_doc/p_vt/line_ratio/k*/R_acf, AT0_8_vtanp.py; r2).
 - 12.11: +M10 (E94 Q1: prefix_len/rep8-Δ bootstrap/Spearman-perm/repro_rate, exp94_q1.py).
 - 12.11: M10 hygiene (ревью r1): n_docs_repro_identical/n_docs_prefix_full, p_definition/p_mc_se,
   interpretability, bifurcation_note, idempotence (exp94_q1.py --from-raw ×2).

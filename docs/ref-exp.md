@@ -2002,12 +2002,17 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   гейт (Δ-инвариант + legacy-воспроизведение) — вердикты AT0_11f не пересчитывались.
 - **r3 (26.11, 4 домена × 8, machine r3):** гейты 6/6, **C7: воспроизведение r2 на
   math-подмножестве diff = 0.0**. A `PATH_LOSES` и C `DRIFT_EARLY` — **во всех 4 доменах**
-  (wiki/math/code/chat); B(r2-окно) `CE_FLAT` в 4/4. Новый блок **B2** (тренд CE_t по полному
+  (wiki/math/code/chat); B(r2-окно) `CE_FLAT` — **только math**; в wiki/code/chat
+  `NOT_TESTABLE_MATCH` (0/2/0 rho-доков при пороге ≥3), пул `report_only` = `CE_RISES`
+  (ρ=+0.578, z=+3.20) — поправка по внешнему ревью 27.11 (F1; в первой редакции стояло «в 4/4»).
+  Новый блок **B2** (тренд CE_t по полному
   окну 128..254, пул = среднее per-doc Spearman): L23 **CE_FLAT** (math ρ=−0.038 z=−1.28;
   pooled ρ=−0.046 z=−2.88 — не переходит ±3) ⇒ B(r2) переклассифицирован
-  `NOT_INFORMATIVE_LOW_POWER` → на полном окне readout плоский. Исключения: средние слои
-  L6/L18 CE_RISES (ρ=+0.108 z=+3.46 / +0.092 z=+3.11, math) и **chat на L23: CE_RELAXES**
-  (ρ=−0.140, z=−4.44; 8 доков, вторичный домен). Fidelity медианы по доменам: math 0.035,
+  `NOT_INFORMATIVE_LOW_POWER` → на полном окне readout плоский. Исключения (по iid-нулю):
+  средние слои L6/L18 CE_RISES (ρ=+0.108 z=+3.46 / +0.092 z=+3.11, math) и **chat на L23:
+  CE_RELAXES** (ρ=−0.140, z=−4.44; 8 доков, вторичный домен) — **по
+  зависимость-сохраняющему нулю не переживают** (z=+2.69/+2.71/−2.75, ревью 27.11 F2,
+  `results/_audit_checks/at0_12_b2_shiftnull_diagnostic.json`). Fidelity медианы по доменам: math 0.035,
   wiki 0.008, code 0.008, chat 0.004. Стор `store/at0_12_gen_r3/gen_hs.npz` (100 091 214 B,
   sha `31f7411a4144521f`). ТЗ/ревью: `docs/dynamic/TZ_AT0_12_r3_AT0_13_r2.md` +
   `AT0_12R3_AT0_13R2_REVIEW_TZ.md` (REVISE, D1+НБ закрыты до запуска AT0_13 r2).
@@ -2054,17 +2059,51 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
 - **Границы:** n=8 (минимум возможного p = 2/256 = 0.0078); lag-1 — локальная мера, не глобальная
   связность (закрыто AT0_13b); один домен (math), одна модель, greedy T=0; конфаундер дегенерации зафиксирован.
 
-## AT2e — T2e «Позиционно-специфичные scratchpad-направления (ascend + verify)» (T4-GPU, r3→r6.5, 19–26.11)
+## AT2e — T2e «Позиционно-специфичные scratchpad-направления (ascend + verify)» (T4-GPU, r3→r6.7, 19–27.11)
 
 - **Объект:** направление v* (подъём на λ^{K1} = 2q̄_K1/(q₀+a²τε₀), K1={1,2,4,8}, B0-база 32+
   pencil v0 — r6) в 16 клетках (4 дока × 2 слоя {L11,L12} × 2 позиции {t32,t96}):
   FOUND ⟺ позиционно-специфичность (pos-spec-скрин + stage1d transfer-gap: λ(v*;t′) ≪
   независимый максимизатор той же позиции, 1d gap 0.001–0.05) + rank-сигнатура (K1/K2, rho).
   Машины: r3 (2137a7f9) → r4 (657a1b9d) → r5 (82eedb7c, TZ r6.1) → r6 (9aa0f332, TZ r6.2) →
-  **r6.3 (206bdd5c, TZ r6.3)** → **r6.4 (TZ r6.4)** → **r6.5 ([этот коммит], TZ r6.5)**. r6.5 =
+  **r6.3 (206bdd5c, TZ r6.3)** → **r6.4 (TZ r6.4)** → **r6.5 (f7cbc3d, TZ r6.5)** →
+  **r6.7 (20f240dd2f9d, TZ r6.7)**. r6.5 =
   r6.4 + 3 ре-якорения/отчёта: gQR per (doc,L) (B0(t)=B0(t′)) + Sham-асцент FPR-калибровка
   (A_Q/cos_Q/cos_gate_r65, report-only) + qfut co-диагностик (report-only); verdict-машина
-  = r6.3/r6.4 (0.3-гейт — драйвер, не меняется).
+  = r6.3/r6.4 (0.3-гейт — драйвер, не меняется). r6.7 = r6.5-машина + matched-effort
+  специфичность (S_sel/S_rand/M0[,M1]) — новый дискриминатор, 0.3-драйвер не тронут.
+- **Вердикт (машина r6.7, T4-main r6.7, 26–27.11): r6.7 — NOT_SPECIFIC_TRANSFER**
+  (X = 2/16 ≤ 5; P(H₀) = 0.81035; pre-регистрация ДО прогона, правило решения — M0-only).
+  **Суть:** matched-effort — обе стороны получают одну историю: `S_sel` = 3 столбца B0 с
+  наибольшей λ при t (кроме победителя v0_idx), каждый 16 ит. при t теми же гиперпараметрами;
+  `M0` — перенос без шагов на обеих сторонах, общий знаменатель λ(B0max;t′). Результат:
+  v* НЕ строгий максимум пула переноса в 14/16 клетках — S_sel-направления переносятся в t′
+  сопоставимо или лучше. 2 strict-max клетки: **c6/c7 (chat/L11, t32/t96)** — те же, что FOUND
+  в r6.5 (локальный паттерн, не популяционный вывод: X ≤ 5). X_rand = 0/16 (S_rand =
+  связка с r6.5-стартами, тестом не является). X_M1 = None — **M1 не исполнялся на T4**
+  (м1_enabled=False; TZ §11 предписывал AT2E_R67_M1=1, но ядро ушло с кодовым дефолтом 0;
+  split-запуск «M0 в первом ядре, M1 отдельным» — предусмотренный TZ §11 путь; вердикт от
+  M1 не зависит: правило решения primary по M0, X_M1 вторичен и значим только при X ≥ 9 —
+  факт зафиксирован в артефакте `m1_enabled: False` + log-строке, p.10). n_ratio_lt09 = 14/16
+  (λ(t)/λ(t′) < 0.9 — S_sel-направления затухают при переносе). **Вердикты r6.5/r6.6
+  не меняются** (C0: 0 mismatches по 16 primary + 4 null — A_transfer, b0max, gap, ascent
+  (λ_vstar, vstar_argmax, v0_idx, cand_lam[33]), sham_fpr (A_Q/cos_Q/A_sham/start_idx),
+  det_md5, per-cell verdict — побайтово): 10F+4SHO+2NT, SCRATCHPAD_CANDIDATE, stage1b
+  ARCHITECTURE. **Интерпретация (совместно с r6.5/r6.6):** 1d gap-гейт (0.3-драйвер r6.5) —
+  тест ОПТИМИЗАТОРА (раздувание знаменателя), не специфичности переноса: Sham-FPR A_Q =
+  0/20, fair-AQ — A_real минимум пула в 17/20 (C4 r6.7 воспроизвёл 17/20 на r6.7-прогоне),
+  matched-effort X = 2/16 ⇒ специфичности переноса нет; сигнал r6.5 — артефакт усилия.
+  **Гейты:** post-hoc C0/C1/C2/C3/C4/C5/C6/C7/X — ВСЕ PASS
+  (`results/AT2e_r67_posthoc_gates.json`, `POSTHOC_R67_DONE`; C1: file-прерг == pre-run
+  610bb893…, T4-поле артефакта None по дизайну — файла в ядре нет, log-маркер
+  «N/A (T4…» + smoke-артефакт с тем же sha; C7: 3 копии кода — diff = 1 argv-строка);
+  in-run C2/C3 ok=True. **Прогон:** canary PASS (vram 4.83GB ≤ 12, det=True, v9) +
+  main 159.8 мин (20:00:58→22:40:34, в смете TZ §11 2.9–3.2 ч с M1; без M1 — короче);
+  RUN_NAME at2e_s1_r6_7; machine r6.7/r6.7; script_sha 20f240dd2f9d; смок PASS (S15:
+  sel_idx=[22,13,28], A_Q_M0=33.3, A_Q_M1=66.7, S_rand-связка start_idx=[1,6,3]=r6.5;
+  r6.5-механика воспроизведена побайтово). TZ r6.7: 2 раунда ревью (REVISE 2 MAJOR+9
+  MINOR+6 NIT → PASS, `docs/dynamic/AT2e_R67_REVIEW_TZ*.md`); само-аудит
+  `docs/dynamic/AT2e_R67_SELFAUDIT.md`; pre-run sha прерга 610bb893863f… записан ДО T4.
 - **Вердикт (машина r6.5, T4-main r6.5, 25–26.11): SCRATCHPAD_CANDIDATE / stage1b ARCHITECTURE**
   (10 FOUND + 4 SHO + 2 NT; global SCRATCHPAD_CANDIDATE; stage1b ARCHITECTURE 4/4 FOUND).
   **Ключевое r6.5 — Sham-FPR ( въедливый аудит §2, H₀-дискриминатор):** A_Q = 100·#{A_sham<A_real}/3
@@ -2190,11 +2229,12 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   гейт не изменён в r6.3 — A-отчёт); L11/L12 — соседние слои ⇒ eff-N≈8 (граница вывода, §3.10).
   T4-GPU: det_main all_ok=True, baseline/b0j0/b0j1/floor бит-идентичны r3–r5 (verify_hi —
   v*-зависим, меняется).
-- **Доки:** TZ — `docs/AT2e_prereg.md` (блоки r5.2/r6/r6.1/r6.2/r6.3/r6.4/r6.5/r6.6;
+- **Доки:** TZ — `docs/AT2e_prereg.md` (блоки r5.2/r6/r6.1/r6.2/r6.3/r6.4/r6.5/r6.6/r6.7;
   вердикты всех ревенев в доках: дельта-ревью TZ r6.2 PASS, артефакт r6 PASS, r5 —
   PASS после 3 раундов; TZ r6.3 — полное ревью REVISE (9 MINOR, ядро подтверждено) +
   diff-ревью; TZ r6.4 — 2 раунда (REVISE→PASS); TZ r6.5 — 2 раунда (REVISE 1 MAJOR+6
-  MINOR → PASS); TZ r6.6 — fixes+reporting (disk-only), ревью-луп; въедливый
+  MINOR → PASS); TZ r6.6 — fixes+reporting (disk-only), ревью-луп; TZ r6.7 — 2 раунда
+  (REVISE 2 MAJOR+9 MINOR+6 NIT → PASS); въедливый
   аудит r6 (docs/AT2e_review.md) + ответка
   (docs/AT2e_review_response.md, R1–R6)); ответки r5–r13 (`docs/AT2e_response_r*.md`).
   Коммиты: 1637651 (код r3 + T4) / 767a0b2 (T4-main r4 v3) / ddfe89a (T4-main r5) /
@@ -2203,15 +2243,21 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   5b43c05 (T4-main r6.4 артефакт + TZ r6.4 (2 раунда) + код r6.4 + disk-верификатор) /
   f7cbc3d (T4-main r6.5 артефакт + TZ r6.5 (2 раунда) + код r6.5 (gQR re-якорение
   + Sham-FPR + qfut) + disk-верификация) /
-  [этот коммит: r6.6 fixes+reporting — TZ r6.6 (disk-only) + правки r6.5-TZ
+  27ffa11 (r6.6 fixes+reporting — TZ r6.6 (disk-only) + правки r6.5-TZ
   (MINOR-2: 63→60 + GLOBAL p90; MINOR-3: m2 A_real=A_transfer; NIT: cos_sham_note)
-  + summary-генератор r6.5-блоки (sham_fpr/qfut) + allow_nan=False + перегенерация сводки].
+  + summary-генератор r6.5-блоки (sham_fpr/qfut) + allow_nan=False + перегенерация сводки)
+  + 9da724a (независимая само-проверка r6.5/r6.6, disk-only) /
+  [этот коммит: T4-main r6.7 артефакт + TZ r6.7 (2 раунда) + код r6.7 (ascent v_start,
+  matched_shams, S_rand-ветка, r6_7-блоки, in-run C2/C3, allow_nan=False, machine r6.7)
+  + post-hoc-гейты (C0–C7+X, все PASS) + r6.7-блок сводки].
   Артефакты:
-  `results/AT2e_t4_main_r65_pulled/at2e_s1_r6_5.json` (9.27MB; +log/manifest) +
-  `at2e_s1_r6_5_summary.json` (перегенерирован в r6.6: r6.5-блоки sham_fpr/qfut)
+  `results/AT2e_t4_main_r67_pulled/at2e_s1_r6_7.json` (8.9MB; +log/manifest/summary) +
+  `results/AT2e_r67_posthoc_gates.json` (POSTHOC_R67_DONE) +
+  `results/AT2e_t4_main_r65_pulled/at2e_s1_r6_5.json` (9.27MB; +log/manifest)
   и r6.4 (`results/AT2e_t4_main_r64_pulled/at2e_s1_r6_4.json`, 8.13MB) и r6.3
   (`results/AT2e_t4_main_r63_pulled/at2e_s1_r6_3.json`, +reanalysis)
-  и r6/r3/r4/r5-копии; смоки `results/AT2e/at2e_smoke_r6_5.*` (PASS) + r6.4 (PASS 25/25).
+  и r6/r3/r4/r5-копии; смоки `results/AT2e/at2e_smoke_r6_7.*` (PASS, S15) +
+  r6.5 (PASS) + r6.4 (PASS 25/25).
   Summary-генератор: `experiments/at2/at2e_artifact_summary.py` (r6.5-блоки sham_fpr/
   qfut, чистая функция от артефакта). Disk-верификатор: `experiments/at2/at2e_r64_disk_verify.py` (21/21 PASS) + r6.5
   disk-verify (A_Q 0 mismatch, B0(t)=B0(t′) 8/8, Sham-селекция). Trackio:
@@ -2855,7 +2901,7 @@ own-префикса реализован. **E-85c cross-model — в плане
 ревью, отозванные/снятые числа, процессные инциденты. Текущие вердикты и
 границы — в карточках выше и в paper.md; здесь — только хвост и происхождение.
 
-### AT2e r6.7. Специфичность переноса при выровненном усилии (в плане, НЕ начато)
+### AT2e r6.7. Специфичность переноса при выровненном усилии (выполнено 26–27.11: **NOT_SPECIFIC_TRANSFER**, X=2/16)
 
 **Зачем.** Опубликованный `A_Q` r6.5 (`= 0` в 20/20) неспецифичен по конструкции: `A_real`
 переносится в t′ без шагов (≤0.967), а `A_sham` — после 16 шагов подъёма при t′ (3.243…137.97),
@@ -2876,16 +2922,28 @@ report-only, обменности не тестирует.
 X_M1 ≤ 5 публикуется `TRANSFER_ONLY_ADVANTAGE`.
 
 **Где.** ТЗ (спека реализации, гейты C0–C7, стоимость): `docs/dynamic/TZ_AT2e_r6_7.md`
-(sha256 `f66de2c801672838…`); пре-регистрация: `docs/AT2e_prereg.md`, секция «r6.7
-(ПРЕ-РЕГИСТРАЦИЯ…)» (sha файла на момент записи `a31dc6637655c399…`); запись о ревью:
-`docs/dynamic/AT2e_R67_REVIEW_TZ.md`. **Внешнее ревью ТЗ не получено** (2 попытки 26.11,
-0 байт, убиты по таймауту) ⇒ первым шагом исполнителя — прогнать ревью по готовому промпту
-`docs/dynamic/PROMPT_AT2e_R67_REVIEW_TZ.md`.
+(финальный sha256 `3ac7af001dd4…`; ревизии f66de2c8… → 6ad7dc80… → e7d59d06… → 3ac7af00…);
+пре-регистрация: `docs/AT2e_prereg.md`, секция «r6.7 (ПРЕ-РЕГИСТРАЦИЯ…)» — pre-run sha256
+`610bb893863f…` (записан ДО T4-прогона; сверка post-hoc C1); ревью ТЗ: 2 раунда
+(REVISE 2 MAJOR+9 MINOR+6 NIT → PASS): `docs/dynamic/AT2e_R67_REVIEW_TZ.md` +
+`AT2e_R67_REVIEW_TZ_R2.md`; само-аудит: `docs/dynamic/AT2e_R67_SELFAUDIT.md`.
+Внешнее ревью артефакта: `docs/dynamic/AT2e_artifact_review_r67.md`.
 
-**Цена и границы.** ≈160 итераций/клетка × 20 клеток × 1.48 с (T4) ≈ 80 мин поверх main
-r6.5; на CPU (28.1 с/итерацию) запрещено. Вердикты r6.5/r6.6 (10 FOUND + 4 SHO + 2 NT,
-SCRATCHPAD_CANDIDATE, stage1b ARCHITECTURE) не пересматриваются; любое изменение порогов
-после прогона = новая ревизия r6.8 с публикацией обоих вердиктов.
+**Результат (T4-main r6.7, 26–27.11; детали — в карточке AT2e выше).** `X = 2/16 ≤ 5` ⇒
+**NOT_SPECIFIC_TRANSFER** (P(H₀) = 0.81035). 2 strict-max клетки — c6/c7 (chat/L11) — те же,
+что FOUND в r6.5 (локальный паттерн, не популяционный вывод). X_rand = 0/16; X_M1 = None
+(M1 не исполнялся: ядро ушло с кодовым дефолтом AT2E_R67_M1=0, а не с =1 из TZ §11; split-
+запуск M0-ядром — предусмотренный TZ путь; вердикт от M1 не зависит — правило primary по
+M0, X_M1 значим только при X ≥ 9; факт зафиксирован в артефакте `m1_enabled: False`).
+Вместе с r6.5 Sham-FPR (A_Q = 0/20) и fair-AQ (17/20 минимумов) даёт итог: 1d gap-гейт
+(0.3-драйвер) — тест оптимизатора, не специфичности переноса. Verдикты r6.5/r6.6 не
+пересматриваются (C0: 0 mismatches по 16+4 клеткам). Пост-хок-гейты C0–C7+X — все PASS
+(`results/AT2e_r67_posthoc_gates.json`).
+
+**Цена и границы.** Прошло: canary 15.6 мин + main 159.8 мин (T4; в смете TZ §11 2.9–3.2 ч
+с M1 — без M1 короче); на CPU (28.1 с/итерацию) запрещено. Вердикты r6.5/r6.6 (10 FOUND +
+4 SHO + 2 NT, SCRATCHPAD_CANDIDATE, stage1b ARCHITECTURE) не пересматриваются; любое
+изменение порогов после прогона = новая ревизия r6.8 с публикацией обоих вердиктов.
 
 ## 1. Реставрация 10.11 (после git-инцидента)
 

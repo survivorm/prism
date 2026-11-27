@@ -1,0 +1,68 @@
+[   0.2s] сторы: own=[32, 127, 6, 1024] hum=[32, 127, 6, 1024] docs=32
+[   0.6s] гейты: {'c1_store_g': True, 'c2_store_h': True, 'c3_shapes': True, 'c4_finite': True}
+[   1.7s] L6 lag1: D=+0.0117 p=0.0522 margin=0.0500 n_pos=21/32
+[   2.6s] L6 lag2: D=-0.0238 p=0.02806 margin=0.0500 n_pos=14/32
+[   3.5s] L6 lag3: D=-0.0147 p=0.4616 margin=0.0500 n_pos=13/32
+[   4.0s] L6 lag4: D=+0.0351 p=0.42 margin=0.0658 n_pos=20/32
+[   4.4s] L6 lag5: D=+0.0185 p=0.5969 margin=0.0778 n_pos=13/32
+[   4.9s] L6 lag6: D=-0.0297 p=0.4163 margin=0.0605 n_pos=9/32
+[   5.5s] L6 lag8: D=-0.0054 p=0.9795 margin=0.0696 n_pos=8/32
+[   6.0s] L6 straight8: D=-0.0046 p=0.3294 margin=0.0500 n_pos=15/32
+[   7.1s] L6 straight16: D=-0.0035 p=0.07157 margin=0.0500 n_pos=15/32
+[   8.0s] L6 straight32: D=-0.0032 p=0.04241 margin=0.0500 n_pos=14/32
+[   9.7s] L12 lag1: D=+0.0208 p=0.001889 margin=0.0500 n_pos=25/32
+[  10.9s] L12 lag2: D=-0.0267 p=0.02317 margin=0.0500 n_pos=11/32
+[  11.8s] L12 lag3: D=-0.0190 p=0.2733 margin=0.0500 n_pos=10/32
+[  12.7s] L12 lag4: D=+0.0366 p=0.3658 margin=0.0618 n_pos=20/32
+[  13.7s] L12 lag5: D=+0.0146 p=0.643 margin=0.0699 n_pos=11/32
+[  14.7s] L12 lag6: D=-0.0320 p=0.3017 margin=0.0596 n_pos=9/32
+[  15.6s] L12 lag8: D=-0.0032 p=0.9924 margin=0.0631 n_pos=7/32
+[  16.4s] L12 straight8: D=-0.0024 p=0.8248 margin=0.0500 n_pos=18/32
+[  17.3s] L12 straight16: D=-0.0017 p=0.5974 margin=0.0500 n_pos=19/32
+[  18.2s] L12 straight32: D=-0.0019 p=0.2401 margin=0.0500 n_pos=19/32
+[  19.5s] L18 lag1: D=+0.0170 p=0.003444 margin=0.0500 n_pos=24/32
+[  20.5s] L18 lag2: D=-0.0283 p=0.01144 margin=0.0500 n_pos=11/32
+[  21.5s] L18 lag3: D=-0.0165 p=0.3587 margin=0.0500 n_pos=11/32
+[  22.4s] L18 lag4: D=+0.0408 p=0.2755 margin=0.0635 n_pos=17/32
+[  23.0s] L18 lag5: D=+0.0177 p=0.6012 margin=0.0750 n_pos=12/32
+[  23.7s] L18 lag6: D=-0.0348 p=0.2596 margin=0.0585 n_pos=9/32
+[  25.0s] L18 lag8: D=+0.0034 p=0.9947 margin=0.0635 n_pos=10/32
+[  26.2s] L18 straight8: D=-0.0037 p=0.5506 margin=0.0500 n_pos=18/32
+[  27.4s] L18 straight16: D=-0.0025 p=0.3247 margin=0.0500 n_pos=17/32
+[  28.2s] L18 straight32: D=-0.0026 p=0.1695 margin=0.0500 n_pos=19/32
+[  29.3s] L19 lag1: D=+0.0182 p=0.001445 margin=0.0500 n_pos=23/32
+[  30.3s] L19 lag2: D=-0.0310 p=0.009044 margin=0.0500 n_pos=12/32
+[  31.2s] L19 lag3: D=-0.0130 p=0.4808 margin=0.0500 n_pos=12/32
+[  32.3s] L19 lag4: D=+0.0371 p=0.3601 margin=0.0645 n_pos=17/32
+[  33.2s] L19 lag5: D=+0.0200 p=0.5662 margin=0.0755 n_pos=12/32
+[  34.1s] L19 lag6: D=-0.0376 p=0.2436 margin=0.0604 n_pos=8/32
+[  35.3s] L19 lag8: D=+0.0021 p=0.9965 margin=0.0648 n_pos=11/32
+[  36.6s] L19 straight8: D=-0.0038 p=0.5223 margin=0.0500 n_pos=17/32
+[  37.8s] L19 straight16: D=-0.0026 p=0.2592 margin=0.0500 n_pos=16/32
+[  39.0s] L19 straight32: D=-0.0026 p=0.1627 margin=0.0500 n_pos=18/32
+[  40.5s] L22 lag1: D=+0.0144 p=0.02326 margin=0.0500 n_pos=20/32
+[  41.6s] L22 lag2: D=-0.0323 p=0.01965 margin=0.0500 n_pos=12/32
+[  43.1s] L22 lag3: D=-0.0097 p=0.6162 margin=0.0500 n_pos=13/32
+[  44.2s] L22 lag4: D=+0.0359 p=0.3899 margin=0.0677 n_pos=16/32
+[  45.1s] L22 lag5: D=+0.0224 p=0.5425 margin=0.0799 n_pos=13/32
+[  46.1s] L22 lag6: D=-0.0398 p=0.2599 margin=0.0641 n_pos=11/32
+[  47.0s] L22 lag8: D=+0.0031 p=0.9915 margin=0.0689 n_pos=10/32
+[  48.2s] L22 straight8: D=-0.0050 p=0.1954 margin=0.0500 n_pos=15/32
+[  49.2s] L22 straight16: D=-0.0031 p=0.09864 margin=0.0500 n_pos=14/32
+[  50.2s] L22 straight32: D=-0.0030 p=0.05612 margin=0.0500 n_pos=14/32
+[  52.0s] L23 lag1: D=+0.0087 p=0.3365 margin=0.0500 n_pos=18/32
+[  52.9s] L23 lag2: D=-0.0283 p=0.1189 margin=0.0500 n_pos=14/32
+[  53.8s] L23 lag3: D=-0.0036 p=0.8524 margin=0.0500 n_pos=16/32
+[  54.5s] L23 lag4: D=+0.0291 p=0.5394 margin=0.0685 n_pos=19/32
+[  55.1s] L23 lag5: D=+0.0256 p=0.5013 margin=0.0823 n_pos=12/32
+[  56.0s] L23 lag6: D=-0.0434 p=0.2446 margin=0.0695 n_pos=10/32
+[  56.8s] L23 lag8: D=+0.0006 p=0.9973 margin=0.0739 n_pos=9/32
+[  58.1s] L23 straight8: D=-0.0060 p=0.08746 margin=0.0500 n_pos=13/32
+[  59.2s] L23 straight16: D=-0.0037 p=0.04168 margin=0.0500 n_pos=14/32
+[  60.2s] L23 straight32: D=-0.0035 p=0.01439 margin=0.0500 n_pos=13/32
+[  60.5s] ARTEFAKT: results/_audit_checks/at0_13b_globalk.json (45645 B)
+[  60.5s] flagged beyond margin: []
+[  60.5s] bonferroni: []
+[  60.5s] AT0_13B_DONE
+[  60.5s] RUN_RC=0
+RUN_RC=0

@@ -1,0 +1,24 @@
+transformers STUB (venv broken: ImportError: huggingface-hub>=1.5.0,<2.0 is required for a normal functioning of this module, but found huggingface-hub==2.4.0.) — data-only rebuild, форвардов нет
+AT0_4 REBUILD r6 (exec-review r6: factor-2 identity, M1 c0_stats/testable, M2 no_period_ge90pct + no_w2, M5 aggregation_script_sha256, O2 theorem) 2026-11-15 07:24:39
+rebuild script sha256: cae16b75be3514949f1c87dd05bee6a1cd4160a09d26300c96878cddfddd09c7
+experiment script sha256: 281ee2872de85883131981ea7eb17e824c4edc72037bf21329e0c203c0f27f2f (METRICS_VERSION=v2)
+docs=8 seeds=[11, 12, 13] store-per_doc groups=14
+token_provenance: БИТ-ИДЕНТИЧЕН (M6: decode-бэкенд = tokenizers); period-карта: w0/w4=1, w5=13, w7=16, w1/w2/w3/w6=None
+P4: БИТ-НЕИЗМЕНЕН (build_p4 r6 не тронут)
+P3/P5: БИТ-НЕИЗМЕНЕНЫ (build_p3_p5 r6 не тронут)
+synthetic_null_r: 10.2s (B=200, seed=117)
+P1: vacuous ×3, per_doc/synthetic_null/low_motion/reachable_frac БИТ-ИДЕНТИЧНЫ; c0_stats — testable-набор (M1, w5 исключён gnd); band_meaning + теорема (O2)
+P2: same ×3 + trunk_carries НЕ ИЗМЕНИЛИСЬ; scale_note: 4(1−cos) → 2(1−cos) (r6 §2)
+rdec: ядро БИТ-ИДЕНТИЧНО; identity = 2(1−cos) (r6 §2); 4 р5-среза бит-идентичны; no_w2: 3/3 (med 1.2866, pw 18/18, med 1.2987)
+doc_order_provenance: БИТ-НЕИЗМЕНЕН (build r6 не тронут)
+pretest_results: БИТ-НЕИЗМЕНЕН (ни один вердикт не изменился)
+summary old: AT0_4 (3×2 own-doc r/DC carrier pilot; r — 2-DoF сводка endpoint-косинус × c0, профиль ρ̄(k) не тестируется в P1–P5; corpus T0.4 — open): R2×real — S11 vacuous, S12 vacuous, S13 vacuous — structurally...
+summary new: AT0_4 (3×2 own-doc r/DC carrier pilot; r — 2-DoF сводка endpoint-косинус × c0, профиль ρ̄(k) не тестируется в P1–P5; corpus T0.4 — open): R2×real — S11 vacuous, S12 vacuous, S13 vacuous — structurally...
+store diff: только ['meta.aggregation_script_sha256', 'meta.doc_stratification', 'meta.scope', 'prereg.P1_R2_real_orthogonal_walk', 'prereg.P2_R1_R2_trunk_vs_embed', 'provenance', 'r_decomposition', 'verdict.summary']
+«4(1−cos)» в новом store: только цитата в provenance.reason (дубли заменены на 2(1−cos))
+store: /home/survivor/work/prism/results/AT0/store/205a5965cf963eff.json (sha 205a5965cf963eff)
+claim: /home/survivor/work/prism/results/AT0/AT0_4_MIX.json
+manifest: /home/survivor/work/prism/results/AT0/AT0_4_manifest.json
+sha-цепочка: store==имя, claim.store==store, manifest.claim==claim, manifest.store==store
+старый store СОХРАНЁН (untracked, удаление — в коммите): ab8ec0ed2df2f8c7.json
+AT0_4 REBUILD r6 DONE

@@ -109,6 +109,24 @@
    "sha256_16": "4a2328bfbae47249",
    "size": 12129436
   },
+  "results/_audit_checks/store/at0_12_gen_r3/gen_hs.npz": {
+   "exp": "AT0_12",
+   "hf_path": null,
+   "hf_revision": null,
+   "local_path": "results/_audit_checks/store/at0_12_gen_r3/gen_hs.npz",
+   "note": "дубликат в /data/prism_artifacts/at0_12_13/gen_hs.npz (sha совпадает); HF-push pending (2026-11-27, F9 внешнего ревью)",
+   "sha256_16": "31f7411a4144521f",
+   "size": 100091214
+  },
+  "results/_audit_checks/store/at0_13_hum_r2/hs_h.npz": {
+   "exp": "AT0_13",
+   "hf_path": null,
+   "hf_revision": null,
+   "local_path": "results/_audit_checks/store/at0_13_hum_r2/hs_h.npz",
+   "note": "дубликат в /data/prism_artifacts/at0_13_hum_r2/hs_h.npz — фактически /data/prism_artifacts/at0_12_13/hs_h.npz (sha совпадает); HF-push pending (2026-11-27, F9)",
+   "sha256_16": "10c7b5d15f3ee7f7",
+   "size": 99878402
+  },
   "results/e50v3_out/qwen35-08b/tokenizer.json": {
    "exp": "E50",
    "hf_path": "E50/tokenizer.json",

@@ -1,0 +1,15 @@
+AT0_4 POST-PROCESS r6.1 (exec-review r6 «косметика»: C1 significance, C3 periodicity_check, C4 retired_stores, C5 chain) 2026-11-15 10:47:47
+post-processor script sha256: 547b1841af9c4e6d5223a5f6fad59b825b7b624e84c0d5b6df0aef7e0c230c20
+model: /data/Qwen/Qwen3.5-0.8B; входной store 205a5965cf963eff (pinned)
+C1 all_8: 8/8 ⇒ sign p = 0.0078125 (significant; pairwise 48/48)
+C1 gnd_filtered_pairs: 7/7 ⇒ sign p = 0.015625 (significant; pairwise 40/40)
+C1 no_period1_docs: 6/6 ⇒ sign p = 0.03125 (significant; pairwise 36/36)
+C1 no_periodic_docs: 4/4 ⇒ sign p = 0.125 (descriptive; pairwise 24/24)
+C1 no_w2: 3/3 ⇒ sign p = 0.25 (descriptive; pairwise 18/18)
+C3: no_w2 — суб-90 периодичности нет (max rep8/rep16 = 0.0027, agreement ≤ 0.1032); rep16<0.2 срез = {w1,w3,w5,w6} (w5 — period-13) — no_w2 не сужает
+selfcheck: diff = ровно {sensitivity.<5 срезов>.significance, significance_note, no_w2.periodicity_check, provenance.aggregation_rebuild_r6b}; всё остальное бит-идентично
+store: /home/survivor/work/prism/results/AT0/store/fd162b9a6e5e03b6.json (sha fd162b9a6e5e03b6)
+claim: /home/survivor/work/prism/results/AT0/AT0_4_MIX.json
+manifest: /home/survivor/work/prism/results/AT0/AT0_4_manifest.json
+C5 sha-цепочка: store-имя==sha, claim.store==store, manifest.claim==claim, manifest.store==store — 4/4
+AT0_4 POST-PROCESS r6.1 DONE
