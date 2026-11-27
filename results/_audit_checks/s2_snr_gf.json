@@ -1,0 +1,193 @@
+{
+ "meta": {
+  "script_sha256": "06cf78f1c8cbf250a92b2c966945a66da8e199ee8124da2956f56d4860047cb9",
+  "seed": 0,
+  "n_boot": 2000,
+  "tolerance": 0.02,
+  "sources": [
+   "/data/prism_kernels/exp27b/results/exp27b_jcache_L6.pt",
+   "/data/prism_kernels/exp27b/results/exp27b_jcache_L12.pt",
+   "/data/prism_kernels/exp27b/results/exp27b_jcache_L18.pt",
+   "/data/prism_kernels/exp27b/results/exp27b_jcache_L22.pt",
+   "/data/prism_kernels/exp27b/results/exp27b_jcache_L23.pt",
+   "/home/survivor/work/prism/results/exp01_coherence_v6.pinned.json"
+  ],
+  "model": "Qwen/Qwen3.5-0.8B",
+  "D": 1024,
+  "K": 128,
+  "pool_fp_pinned": "e36a3157767d555f",
+  "layers": [
+   6,
+   12,
+   18,
+   22,
+   23
+  ],
+  "started_at": "2026-11-27T23:12:43+00:00",
+  "finished_at": "2026-11-27T23:19:30+00:00",
+  "status": "ok",
+  "git_head": "73842a3268870f2aecc80eda6fb9f657a6c2bc73",
+  "machine": "s2_snr_gf",
+  "machine_subrevision": "r3",
+  "machine_note": "r1 (2026-11-28): первый прогон. r2: null_note исправлен по M3 ревью TZ (F 0.0055–0.0062 из r_eff_range). r3: текст сводки по MINOR-1 ревью артефакта (строка «что это значит для порога 0.1»), untracked-список включает r1/r2-архивы (NIT-1), ключи fails в print-строке с L-префиксом (NIT-3). Числа детерминированы (seed 0): r1→r2→r3 diff формальных полей = 0.0. Архивы: s2_snr_gf_r1.json, s2_snr_gf_r2.json"
+ },
+ "layers": {
+  "L6": {
+   "snr_gf": 0.006255989274217672,
+   "mean_norm_sq": 8.422835975661984,
+   "signal": 0.05236557305884174,
+   "var": 8.370470402603143,
+   "snr_gf_doc": 0.464541839183884,
+   "pred": 0.006217095193371151,
+   "pred_doc": 0.317192603690141,
+   "c_b_cross_sample": {
+    "mean": 0.010971655005074752,
+    "se": 0.0010570258032271606,
+    "ci95": [
+     0.00882243022187147,
+     0.012954019098219876
+    ],
+    "n_pairs": 3670016,
+    "n_pairs_zero_norm_excluded": 0
+   },
+   "c_b_pinned": 0.0010292971746821422,
+   "diff_cross_sample": 0.0047545598117036,
+   "diff_pinned": 0.005187798018689009,
+   "identity_holds": true,
+   "cause": null,
+   "pinned_expected_causes": [
+    "pool",
+    "basis_K64_vs_128",
+    "binned_estimator"
+   ]
+  },
+  "L12": {
+   "snr_gf": 0.012495084221267458,
+   "mean_norm_sq": 10.244206893111697,
+   "signal": 0.12642256728383885,
+   "var": 10.117784325827857,
+   "snr_gf_doc": 0.7048888303881321,
+   "pred": 0.01234088383834249,
+   "pred_doc": 0.41345149186510793,
+   "c_b_cross_sample": {
+    "mean": 0.020142944920611732,
+    "se": 0.002453661951308998,
+    "ci95": [
+     0.014962213924967877,
+     0.024168282643423557
+    ],
+    "n_pairs": 3670016,
+    "n_pairs_zero_norm_excluded": 0
+   },
+   "c_b_pinned": 0.019631716842923197,
+   "diff_cross_sample": 0.0078020610822692425,
+   "diff_pinned": 0.007290833004580707,
+   "identity_holds": true,
+   "cause": null,
+   "pinned_expected_causes": [
+    "pool",
+    "basis_K64_vs_128",
+    "binned_estimator"
+   ]
+  },
+  "L18": {
+   "snr_gf": 0.03895421163648396,
+   "mean_norm_sq": 4.123459180307747,
+   "signal": 0.1546036387215797,
+   "var": 3.968855541586167,
+   "snr_gf_doc": 1.4852598575626257,
+   "pred": 0.03749367508229853,
+   "pred_doc": 0.5976275893416103,
+   "c_b_cross_sample": {
+    "mean": 0.05963942955213574,
+    "se": 0.0067772733766512045,
+    "ci95": [
+     0.04510345046308352,
+     0.07043490302353182
+    ],
+    "n_pairs": 3670016,
+    "n_pairs_zero_norm_excluded": 0
+   },
+   "c_b_pinned": 0.11871038890967611,
+   "diff_cross_sample": 0.022145754469837207,
+   "diff_pinned": 0.08121671382737758,
+   "identity_holds": false,
+   "cause": "unexplained",
+   "pinned_expected_causes": [
+    "pool",
+    "basis_K64_vs_128",
+    "binned_estimator"
+   ]
+  },
+  "L22": {
+   "snr_gf": 0.07597404187960086,
+   "mean_norm_sq": 2.3295591534932614,
+   "signal": 0.16448912129825238,
+   "var": 2.165070032195009,
+   "snr_gf_doc": 2.277526298224179,
+   "pred": 0.07060954904347236,
+   "pred_doc": 0.6948918455538198,
+   "c_b_cross_sample": {
+    "mean": 0.09373524739554455,
+    "se": 0.008035171787672105,
+    "ci95": [
+     0.07650248384452593,
+     0.10677999826727096
+    ],
+    "n_pairs": 3670016,
+    "n_pairs_zero_norm_excluded": 0
+   },
+   "c_b_pinned": 0.09986407074611633,
+   "diff_cross_sample": 0.02312569835207219,
+   "diff_pinned": 0.029254521702643976,
+   "identity_holds": false,
+   "cause": "unexplained",
+   "pinned_expected_causes": [
+    "pool",
+    "basis_K64_vs_128",
+    "binned_estimator"
+   ]
+  },
+  "L23": {
+   "snr_gf": 0.08535356085153684,
+   "mean_norm_sq": 0.03315789931584154,
+   "signal": 0.0026075786536724154,
+   "var": 0.030550320662169124,
+   "snr_gf_doc": 2.368909734074549,
+   "pred": 0.07864125012366562,
+   "pred_doc": 0.7031680635768939,
+   "c_b_cross_sample": {
+    "mean": 0.09991859180624317,
+    "se": 0.006901596984158,
+    "ci95": [
+     0.08475092238604566,
+     0.11106977046557467
+    ],
+    "n_pairs": 3670016,
+    "n_pairs_zero_norm_excluded": 0
+   },
+   "c_b_pinned": null,
+   "diff_cross_sample": 0.021277341682577555,
+   "diff_pinned": null,
+   "identity_holds": false,
+   "cause": "unexplained",
+   "pinned_expected_causes": null
+  }
+ },
+ "verdict": "identity_partial",
+ "verdict_detail": {
+  "holds": [
+   "L6",
+   "L12"
+  ],
+  "fails": {
+   "L18": "unexplained",
+   "L22": "unexplained",
+   "L23": "unexplained"
+  }
+ },
+ "null_registry_refs": [
+  "N1"
+ ],
+ "null_note": "C_b_cs — матричный косинус → N1 (F ≈ 0.0055–0.0062 из r_eff_range 24.4–31.6; сетка реестра r=16/28/32: 0.007636/0.005805/0.005440); K=128-калибровка не посчитана (open-item) — сравнение порядок-величин; N2 (векторный) не применяется"
+}

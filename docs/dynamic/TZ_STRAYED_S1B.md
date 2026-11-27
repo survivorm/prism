@@ -1,5 +1,8 @@
 # TZ STRAYED S1B — жив ли весовой путь метрики моста (`jacobian_gap`)
 
+> **Ревизия v3.3** (28.11): NIT-N1 DELTA-ревью r2 (`docs/dynamic/S1B_artifact_review_r2.md`,
+> VERDICT: PASS) — схема §6: `meta` несёт `machine, machine_subrevision, machine_note`
+> (конвенция машин; артефакт r2 — суперсет схемы v3.2, теперь согласован).
 > **Ревизия v3.2** (27.11): NIT-1 DELTA-ревью артефакта — схема §6: `delta_sigma.both`
 > несёт те же 7 полей, что остальные плеча (суперсет согласован с артефактом).
 > **Ревизия v3.1** (27.11): закрыты N2-1..N2-5 из DELTA-ревью R2
@@ -118,6 +121,7 @@
 Только `tools/artifact_io.dump_json_atomic` (`allow_nan=False`). Схема:
 ```
 meta: {script_sha (sha256 скрипта), seed, n_boot, n_positions (=4096), n_docs (=32),
+       machine, machine_subrevision, machine_note (конвенция машин; см. ревизию v3.3),
        sources: [ПОЛНЫЕ пути: /data/stage/jc_a/exp27b_jcache_L18.pt (J_L(basis jc_a) И J_S(basis jc_b) —
                  один и тот же файл), /data/stage/jc_b/exp27b_jcache_L19.pt,
                  /data/stage/jc_b/exp27b_jcache_L23.pt,
