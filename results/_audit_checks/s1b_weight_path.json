@@ -1,0 +1,120 @@
+{
+ "meta": {
+  "script_sha": "6e9e39b75cf961669bac7d0430b528b059234afe843be956f9c14ed87f9486c8",
+  "seed": 0,
+  "n_boot": 2000,
+  "n_positions": 4096,
+  "n_docs": 32,
+  "sources": [
+   "/data/stage/jc_a/exp27b_jcache_L18.pt (J_L(basis jc_a) И J_S(basis jc_b) — один и тот же файл)",
+   "/data/stage/jc_b/exp27b_jcache_L19.pt",
+   "/data/stage/jc_b/exp27b_jcache_L23.pt",
+   "/home/survivor/.cache/huggingface/hub/models--Qwen--Qwen3.5-0.8B"
+  ],
+  "model": "Qwen/Qwen3.5-0.8B",
+  "D": 1024,
+  "K": 128,
+  "identity": {
+   "p_max_abs_diff": 4.860001290296623e-14,
+   "passed": true
+  },
+  "crosscheck": {
+   "n_pos": 8,
+   "max_abs_diff_vs_jacobian_gap": 5.860826788189888e-07
+  },
+  "started_at": "2026-11-27T20:28:08+00:00",
+  "finished_at": "2026-11-27T20:33:53+00:00",
+  "status": "ok",
+  "git_head": "d15dbd0500e928432296f390c65d6d055df44edb",
+  "pair_note": "кросс-слойные пары, E_L=E_S=E: тест чувствительности к весам, не величины моста; выбор пар L18↔L19 / L23↔L18 — TZ-уровневый (runbook не предписывает); L18 фигурирует в обеих парах (якорь jc_a, small jc_b) — базисы не независимы",
+  "machine": "s1b_weight_path",
+  "machine_subrevision": "r2",
+  "machine_note": "r1 (первый прогон, script_sha d519696f… — закреплён в results/_audit_checks/s1b_weight_path_r1.json; вердикт weight_path_dead) → r2 (этот артефакт): правки внешнего ревью (docs/dynamic/S1B_artifact_review.md, VERDICT: REVISE) — MINOR-1 doc-бутстрап с кратностью (канонический resample с повторением; se_doc/t_doc изменились, formal и вердикт — нет), NIT-2 контролируемый STOP при отсутствии кэшей, NIT-3 константы K/D в assert. Численные ветки r1→r2 не менялись; формальные числа r2 должны совпадать с r1 (детерминированный прогон)"
+ },
+ "bases": {
+  "jc_a": {
+   "J_L": "L18",
+   "J_S": "L19",
+   "arms": {
+    "baseline": 0.08433011831745349,
+    "shuffled_probs": 0.06877898797159945,
+    "shuffled_tokens": 0.8860368873062308,
+    "both": 0.08433011831745349
+   },
+   "delta_sigma": {
+    "shuffled_probs": {
+     "delta": -0.015551130345854024,
+     "se": 0.0004807299713281437,
+     "t": -32.34899272639464,
+     "direction": "decrease",
+     "pass": false,
+     "se_doc_bootstrap": 0.001045896303565337,
+     "t_doc_bootstrap": -14.868711451452745
+    },
+    "shuffled_tokens": {
+     "delta": 0.8017067689887774,
+     "se": 0.001761088473755642,
+     "t": 455.2336699354364,
+     "direction": "increase",
+     "pass": true,
+     "se_doc_bootstrap": 0.004539202065953629,
+     "t_doc_bootstrap": 176.61843587047912
+    },
+    "both": {
+     "delta": -1.6347735882007997e-19,
+     "se": 2.6662042637532504e-19,
+     "t": -0.613146415833687,
+     "direction": "null",
+     "pass": false,
+     "se_doc_bootstrap": 2.56910848251899e-19,
+     "t_doc_bootstrap": -0.6363194078118171
+    }
+   }
+  },
+  "jc_b": {
+   "J_L": "L23",
+   "J_S": "L18",
+   "arms": {
+    "baseline": 0.692556760597608,
+    "shuffled_probs": 0.43858204179024346,
+    "shuffled_tokens": 0.9923195965587788,
+    "both": 0.692556760597608
+   },
+   "delta_sigma": {
+    "shuffled_probs": {
+     "delta": -0.2539747188073644,
+     "se": 0.0023377747538612303,
+     "t": -108.6395164409583,
+     "direction": "decrease",
+     "pass": false,
+     "se_doc_bootstrap": 0.006661805861672516,
+     "t_doc_bootstrap": -38.12400482406153
+    },
+    "shuffled_tokens": {
+     "delta": 0.29976283596117087,
+     "se": 0.0023548121081503207,
+     "t": 127.29798480466933,
+     "direction": "increase",
+     "pass": true,
+     "se_doc_bootstrap": 0.011183798197276471,
+     "t_doc_bootstrap": 26.8033123160404
+    },
+    "both": {
+     "delta": 5.827586677109586e-19,
+     "se": 1.9543846022776056e-18,
+     "t": 0.29818013661784987,
+     "direction": "null",
+     "pass": false,
+     "se_doc_bootstrap": 2.0377465247712605e-18,
+     "t_doc_bootstrap": 0.2859819220039519
+    }
+   }
+  }
+ },
+ "verdict": "weight_path_dead",
+ "signal_present": true,
+ "rule": "alive ⟺ delta≥3·se для shuffled_probs И shuffled_tokens в каждом базисе (все 4); односторонне (только increase) — пре-регистрированное правило runbook, не изменено",
+ "null_ref": "N2: 1/sqrt(D)=0.03125 (пол ПОСТРОЧНОГО векторного косинуса, null_registry.json); gap_null = 1 − 0.03125 = 0.96875; N2 — нуль на строку (sd одного дро), поправка √n к среднему по позициям не применялась (per-row конвенция, санкционирована runbook)",
+ "note": "одна модель, буквальное E_L≠E_S недостижимо; кросс-слойная пара — задокументированное отклонение от runbook. При weight_path_dead + signal_present=true — сводка: «веса несут сигнал, направление противоположно ожиданию runbook» (не «веса не несут сигнал»)",
+ "old_artifact_note": "results/_audit_checks/s1b_liveness.json (24.11, слабый прежний протокол: 256 позиций, 3 плеча, двухстороннее правило |Δ|≥3·SE, поле weighted_path_alive) — НЕ сопоставим с этим критерием, НЕ перегенерировать, НЕ цитировать; его 'real≈0.9225' — взвешенный cos (bridge), не gap. Новый файл — s1b_weight_path.json (rule 5)"
+}

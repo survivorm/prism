@@ -1,0 +1,117 @@
+{
+ "meta": {
+  "script_sha": "d519696fa183182973ab56e57edb6fd2dc5668a7f9f2788be0e84c106d22c134",
+  "seed": 0,
+  "n_boot": 2000,
+  "n_positions": 4096,
+  "n_docs": 32,
+  "sources": [
+   "/data/stage/jc_a/exp27b_jcache_L18.pt (J_L(basis jc_a) И J_S(basis jc_b) — один и тот же файл)",
+   "/data/stage/jc_b/exp27b_jcache_L19.pt",
+   "/data/stage/jc_b/exp27b_jcache_L23.pt",
+   "/home/survivor/.cache/huggingface/hub/models--Qwen--Qwen3.5-0.8B"
+  ],
+  "model": "Qwen/Qwen3.5-0.8B",
+  "D": 1024,
+  "K": 128,
+  "identity": {
+   "p_max_abs_diff": 4.860001290296623e-14,
+   "passed": true
+  },
+  "crosscheck": {
+   "n_pos": 8,
+   "max_abs_diff_vs_jacobian_gap": 5.860826788189888e-07
+  },
+  "started_at": "2026-11-27T16:09:46+00:00",
+  "finished_at": "2026-11-27T16:25:04+00:00",
+  "status": "ok",
+  "git_head": "6422ae35606d87e3b7d0f2897f0f4b28b6d9fc30",
+  "pair_note": "кросс-слойные пары, E_L=E_S=E: тест чувствительности к весам, не величины моста; выбор пар L18↔L19 / L23↔L18 — TZ-уровневый (runbook не предписывает); L18 фигурирует в обеих парах (якорь jc_a, small jc_b) — базисы не независимы"
+ },
+ "bases": {
+  "jc_a": {
+   "J_L": "L18",
+   "J_S": "L19",
+   "arms": {
+    "baseline": 0.08433011831745349,
+    "shuffled_probs": 0.06877898797159945,
+    "shuffled_tokens": 0.8860368873062308,
+    "both": 0.08433011831745349
+   },
+   "delta_sigma": {
+    "shuffled_probs": {
+     "delta": -0.015551130345854024,
+     "se": 0.0004807299713281437,
+     "t": -32.34899272639464,
+     "direction": "decrease",
+     "pass": false,
+     "se_doc_bootstrap": 0.0008266509544914274,
+     "t_doc_bootstrap": -18.812208782147234
+    },
+    "shuffled_tokens": {
+     "delta": 0.8017067689887774,
+     "se": 0.001761088473755642,
+     "t": 455.2336699354364,
+     "direction": "increase",
+     "pass": true,
+     "se_doc_bootstrap": 0.003517846053612741,
+     "t_doc_bootstrap": 227.89705881684174
+    },
+    "both": {
+     "delta": -1.6347735882007997e-19,
+     "se": 2.6662042637532504e-19,
+     "t": -0.613146415833687,
+     "direction": "null",
+     "pass": false,
+     "se_doc_bootstrap": 2.0038004301684446e-19,
+     "t_doc_bootstrap": -0.8158365292213139
+    }
+   }
+  },
+  "jc_b": {
+   "J_L": "L23",
+   "J_S": "L18",
+   "arms": {
+    "baseline": 0.692556760597608,
+    "shuffled_probs": 0.43858204179024346,
+    "shuffled_tokens": 0.9923195965587788,
+    "both": 0.692556760597608
+   },
+   "delta_sigma": {
+    "shuffled_probs": {
+     "delta": -0.2539747188073644,
+     "se": 0.0023377747538612303,
+     "t": -108.6395164409583,
+     "direction": "decrease",
+     "pass": false,
+     "se_doc_bootstrap": 0.0051189916432013,
+     "t_doc_bootstrap": -49.61420852184365
+    },
+    "shuffled_tokens": {
+     "delta": 0.29976283596117087,
+     "se": 0.0023548121081503207,
+     "t": 127.29798480466933,
+     "direction": "increase",
+     "pass": true,
+     "se_doc_bootstrap": 0.00864235250547214,
+     "t_doc_bootstrap": 34.68532853425822
+    },
+    "both": {
+     "delta": 5.827586677109586e-19,
+     "se": 1.9543846022776056e-18,
+     "t": 0.29818013661784987,
+     "direction": "null",
+     "pass": false,
+     "se_doc_bootstrap": 1.5801083369291942e-18,
+     "t_doc_bootstrap": 0.36880931141943113
+    }
+   }
+  }
+ },
+ "verdict": "weight_path_dead",
+ "signal_present": true,
+ "rule": "alive ⟺ delta≥3·se для shuffled_probs И shuffled_tokens в каждом базисе (все 4); односторонне (только increase) — пре-регистрированное правило runbook, не изменено",
+ "null_ref": "N2: 1/sqrt(D)=0.03125 (пол ПОСТРОЧНОГО векторного косинуса, null_registry.json); gap_null = 1 − 0.03125 = 0.96875; N2 — нуль на строку (sd одного дро), поправка √n к среднему по позициям не применялась (per-row конвенция, санкционирована runbook)",
+ "note": "одна модель, буквальное E_L≠E_S недостижимо; кросс-слойная пара — задокументированное отклонение от runbook. При weight_path_dead + signal_present=true — сводка: «веса несут сигнал, направление противоположно ожиданию runbook» (не «веса не несут сигнал»)",
+ "old_artifact_note": "results/_audit_checks/s1b_liveness.json (24.11, слабый прежний протокол: 256 позиций, 3 плеча, двухстороннее правило |Δ|≥3·SE, поле weighted_path_alive) — НЕ сопоставим с этим критерием, НЕ перегенерировать, НЕ цитировать; его 'real≈0.9225' — взвешенный cos (bridge), не gap. Новый файл — s1b_weight_path.json (rule 5)"
+}
