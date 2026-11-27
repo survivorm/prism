@@ -1,0 +1,4 @@
+r3: NO_CONTENT_SIG_HIDDEN (channel=hidden_norm), S7=PASS (Holm-4: PASS), S7b(diag)=FAIL, S-cal-in-sample=PASS (≤ 4/64; ties=0), S-split(diag)=A->B|W1=52/128, A->B|W2=24/128, B->A|W1=2/128, B->A|W2=6/128, familyB sig=0, store_registered=True
+AT8_3_R3_DONE: NO_CONTENT_SIG_HIDDEN
+r3: NO_CONTENT_SIG_HIDDEN (channel=hidden_norm), S7=PASS (Holm-4: PASS), S7b(diag)=FAIL, S-cal-in-sample=PASS (≤ 4/64; ties=0), S-split(diag)=A->B|W1=52/128, A->B|W2=24/128, B->A|W1=2/128, B->A|W2=6/128, familyB sig=0, store_registered=True
+AT8_3_R3_DONE: NO_CONTENT_SIG_HIDDEN

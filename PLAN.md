@@ -1123,11 +1123,41 @@
     дерево +GENERIC_INSERTION_FOOTPRINT+NOT_RESOLVED, FROZEN32-пул, окна V1..V4 с N=8,
     мощность честно 0.698/0.904, h в стор не кладётся, trackio started_at/crash).
     Драй-проверка машины на полном сторе: ВСЕ §5-числа воспроизведены (SMOKE_R3_PASS).
-  - [ ] Коммит r3.1 (TZ r3 + TZ AT8_4 + answers + машина + PLAN) + реестр стора
+  - [x] Коммит r3.1 (TZ r3 + TZ AT8_4 + answers + машина + PLAN) + реестр стора
     (F2: tools/artifacts.py add/push, отдельный первый коммит ДО реанализа)
-  - [ ] Повторное внешнее ревью r3.1 (прогон r3 — ТОЛЬКО после PASS)
-  - [ ] Прогон `--reanalysis-r3` (disk-only, ~1 мин CPU) → коммит (r3-claim в основном
-    файле + .r2.json, скоуп §6 в results-док, §8-нота в TZ v1.6 §8)
+    (коммит #31525)
+  - [x] Повторное внешнее ревью r3.1: **независимое ревью r2**
+    (`docs/dynamic/AT8_3_AT8_4_REVIEW_INDEP_r2.md`, sha-таблица совпадает с git-коммитами
+    r3.1 — провенанс чистый): **REVISE** на оба (AT8_3: A1–A6; AT8_4: B1–B6). §1
+    ревью — полная независимая верификация ВСЕХ чисел §5 по стору (совпадение) —
+    принята. Верифицировано независимо: A1 (FPR дефект-правила 8.2 %), A2 (S7b FAIL
+    в W2), B1 (SEAM_ONLY недостижима — логика дерева), B4 (GDN/full на модели:
+    full_attention_interval=4 → full [3,7,11,15,19,23], наблюдаемые GDN 6,18 +
+    full 11,23), B5 (p95 по 32 → строго выше ровно 2, не 1 — арифметика ревью
+    ошибочна, TZ верен). Спор: B2 — «k ≥ 22 ⇔ p<0.00417» неверно (p(22/32)=0.0501;
+    k≥22 → p<0.05/12 нет; выбран вариант ≤1 провалившейся из 12, FPR 2.3 %).
+    Ответы: `docs/dynamic/AT8_3_AT8_4_REVIEW_INDEP_r2_ANSWERS.md` (все приняты,
+    2 арифметических коррекции + 1 спор, §3 — ответ на вопрос про AT0_15-индикатор).
+  - [x] Правки r3.2: TZ AT8_3 → r3.2 (A1–A4, A6 + провенанс: sha r2-klaima
+    ff7d4063…, store_registered через реестр sha256_16+local_path, архив .r2.0.json);
+    TZ AT8_4 → r1.2 (B1–B6); машина: семья B = только W1 (16 гипотез, Holm-16,
+    W2 — familyB_w2_report с positive_control_in_window: FAIL), INSTRUMENT_DEFECT
+    ≥2 слоя (FPR 0.26 % в claim), S-cal ≤ 4/64 + s_cal_ties. Само-аудит поймал:
+    мёртвый ключ R3_EXPECTED[cal_insamp], re-run дефект (архив .r3.2.json +
+    self-ссылка prev_claim — guard «та же ревизия → in-place»), лог r3 не писался
+    (claim.log_md5 вешался на лог r1 — добавлен tee в AT8_3_r3_run.log, пломба
+    маркером, S-repro исключение +log_md5).
+  - [x] Прогон `--reanalysis-r3` (disk-only): **NO_CONTENT_SIG_HIDDEN**
+    (совпало с пре-регистрацией §5), S7 PASS (Holm-4 PASS), S7b FAIL, S-cal
+    4/64×8 ties=0, familyB sig=0, store_registered=True; claim r2 →
+    `AT8_3_LOCALIZATION.r2.0.json`, prev_claim = sha архива (ff7d4063…);
+    S-repro: повторный прогон bit-в-бит (кроме finished_at/wall_s/log_md5),
+    без лишних архивов; analysis_script_sha == sha файла; SMOKE_R3_PASS.
+  - NEXT:
+    - [ ] Внешнее верификационное ревью артефакта r3.2 (claim + лог + TZ) —
+      PASS → закрытие петли r3
+    - [ ] AT8_4: прогон ТЗ r1.2 (B1/B2 проверяются синтетической калибровкой
+      машины при написании кода)
   - [ ] F3: карточка AT8_3 в ref-exp.md + строка ref-impl.md (после r3)
 - Границы: код/прогон AT8_3 — не в этом раунде; frozen артефакты AT8_1/AT8_2/AT8_2-R2
   не трогать; пин data/calib_pins/*min192*max512* — только чтение (fp заморожен);
