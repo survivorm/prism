@@ -1,0 +1,61 @@
+{
+ "experiment": "E-39f (пересчёт, strayed-2 D12)",
+ "source": "results/exp39f_full_tied.json:ppl, decomposition",
+ "definition": "share = (PPL_full_tied - PPL_readout_only) / (PPL_full_tied - PPL_fp16); отрицательное значение => upstream-канал уменьшил ущерб",
+ "rows": {
+  "g128": {
+   "ppl_fp16": 30.47526740838826,
+   "ppl_readout": 30.74978671608173,
+   "ppl_full_tied": 31.01245963785497,
+   "delta_readout": 0.27451930769347044,
+   "delta_upstream": 0.2626729217732411,
+   "delta_total": 0.5371922294667115,
+   "ppl_upstream_share": 0.48897379255467854,
+   "upstream_helps": false,
+   "kappa_share_upstream": 0.37247800962910255,
+   "kappa_shares_defined": false
+  },
+  "g32": {
+   "ppl_fp16": 30.47526740838826,
+   "ppl_readout": 30.59765713620647,
+   "ppl_full_tied": 30.55902802636079,
+   "delta_readout": 0.12238972781821289,
+   "delta_upstream": -0.03862910984568302,
+   "delta_total": 0.08376061797252987,
+   "ppl_upstream_share": -0.4611846328348702,
+   "upstream_helps": true,
+   "kappa_share_upstream": 0.12947495903244338,
+   "kappa_shares_defined": false
+  },
+  "b3g128": {
+   "ppl_fp16": 30.47526740838826,
+   "ppl_readout": 32.04509779027989,
+   "ppl_full_tied": 33.40406405758791,
+   "delta_readout": 1.5698303818916308,
+   "delta_upstream": 1.3589662673080198,
+   "delta_total": 2.9287966491996507,
+   "ppl_upstream_share": 0.4640015781496415,
+   "upstream_helps": false,
+   "kappa_share_upstream": 0.5763973719014553,
+   "kappa_shares_defined": false
+  },
+  "b2g128": {
+   "ppl_fp16": 30.47526740838826,
+   "ppl_readout": 39.44698814367988,
+   "ppl_full_tied": 61.51331417382388,
+   "delta_readout": 8.971720735291623,
+   "delta_upstream": 22.066326030143998,
+   "delta_total": 31.03804676543562,
+   "ppl_upstream_share": 0.71094441595846,
+   "upstream_helps": false,
+   "kappa_share_upstream": 0.47049459966781165,
+   "kappa_shares_defined": true
+  }
+ },
+ "notes": [
+  "доли по κ (decomposition.*.share_upstream) для g128/g32/b3g128 помечены shares_defined=false (|Δ_total| < DELTA_MIN=1e-3) — публиковать их как доли нельзя",
+  "PPL-доли знакопеременны по режимам: upstream — не односторонний ущерб",
+  "«72 %» из прежней редакции карточки не воспроизводится: из артефакта 71.1 % (b2g128)"
+ ],
+ "script_sha": "8c9d66bf44ac3e555cf394fe140d36bb5b34e8f05fab03d1ec6f963cec95b981"
+}

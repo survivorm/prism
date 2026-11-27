@@ -1,3 +1,7 @@
+# STATUS: stub — никогда не реализован. Аудит strayed (E-24): 48 строк, нет
+# main(), запуск файла — no-op exit 0; раскладку кэша "jcache/v1" из докстринга не
+# производит ни один файл в репо (grep -rln "jcache/v1" --include=*.py → только этот);
+# results/jcache нет. Идея Exp 24.0 перенесена в docs/strayed_experiments.md § Идеи (F24).
 """Exp 24 pilot cache (docs/Exp24-16.md): 64-node Jacobian cache for the
 Exp 24.0 pipeline-power study.
 

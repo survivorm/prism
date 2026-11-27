@@ -1,0 +1,262 @@
+{
+ "registry": "null_registry",
+ "machine": "M2",
+ "machine_subrevision": "v1",
+ "built_at": "2026-11-27",
+ "built_by": "experiments/_audit_checks/build_null_registry.py",
+ "script_sha": "6aa8297a47375f603a50c19c8a5c8e1517ea57866109f188120af254d3b8c0d1",
+ "sources_sha": {
+  "results/_audit_checks/audit_checks.json": "04a9b4827c8db6e092ec86d913969cfac4d610fc1b0454215588b747b92bc036"
+ },
+ "policy": "вердикт/карточка ссылается на id записи; число берётся из source-артефакта, не из текста; каждый null применим только к тому агрегату, на котором он посчитан",
+ "n": 8,
+ "nulls": [
+  {
+   "id": "N1_matrix_cosine_floor_F",
+   "quantity": "jacobian cosine / C_b / C_F (матричный косинус K x D)",
+   "null_value": {
+    "r=16": 0.0076355902722690765,
+    "r=28": 0.005804543252657151,
+    "r=32": 0.005439926748615558
+   },
+   "formula": "F = 1/sqrt(r_eff*(K+D-r_eff))",
+   "statistic": "sd одного дро (не SE среднего)",
+   "unit": "cosine",
+   "applies_to": [
+    "E-0.1",
+    "E-27.5/27.6",
+    "A1"
+   ],
+   "params": {
+    "K": 64,
+    "D": 1024,
+    "n_draws": 400,
+    "r_eff_range": [
+     24.4,
+     31.6
+    ]
+   },
+   "source": {
+    "path": "results/_audit_checks/audit_checks.json",
+    "field": "checks.C2_cosine_floor.r=*/F_analytic"
+   },
+   "note": "для среднего по n парам строгое сравнение идёт с F/sqrt(n); F - масштаб одного дро",
+   "not_applies_to": "матричный косинус НЕ сравнивать с 1/sqrt(D)=0.03125 (это пол пары векторов, размерность не та; источник E-0.1 завышал вердикты в 4-8x)"
+  },
+  {
+   "id": "N2_pair_vector_cosine_floor",
+   "quantity": "cos одной пары векторов длины D",
+   "null_value": 0.03125,
+   "formula": "1/sqrt(D)",
+   "statistic": "sd (для одного дро)",
+   "unit": "cosine",
+   "applies_to": [
+    "column-wise cos на positional-базисе (E-31 follow-up)",
+    "A2"
+   ],
+   "params": {
+    "D": 1024
+   },
+   "source": {
+    "path": "results/_audit_checks/audit_checks.json",
+    "field": "checks.C2_cosine_floor.params.F_1_over_sqrtD"
+   },
+   "note": "нуль именно для ОДНОГО вектора против одного; на матрицы не переносится (см. N1)",
+   "not_applies_to": "матричный косинус, средние по позициям без поправки на зависимость"
+  },
+  {
+   "id": "N3_rho_gf_operator_random_J",
+   "quantity": "rho_gf (E-30/E-34: остаток оператора P(JJ^T)P)",
+   "null_value": {
+    "p_uniform": 0.03222620331167561,
+    "p_dirichlet": 0.020055348547548767
+   },
+   "null_sd": {
+    "p_uniform": 0.00030272665663041737,
+    "p_dirichlet": 0.0008241789086510869
+   },
+   "statistic": "mean по 50 дро, sd по дро (не SE)",
+   "unit": "rho",
+   "applies_to": [
+    "E-30",
+    "E-30b",
+    "E-34"
+   ],
+   "params": {
+    "K": 128,
+    "D": 1024,
+    "n_draws": 50
+   },
+   "source": {
+    "path": "results/_audit_checks/audit_checks.json",
+    "field": "checks.C4_rho_null_random_j.p_*/mean|sd"
+   },
+   "note": "наблюдаемое rho_gf 0.064-0.069 = 2.1-3.3x нуля в зависимости от gauge; прежняя редакция цитировала 0.023 (в audit_claim) - заменено",
+   "supersedes": {
+    "value": 0.023,
+    "why": "не воспроизвелось, была одна цифра без gauge-разброса"
+   }
+  },
+  {
+   "id": "N4_degeneracy_min_ratio_t",
+   "quantity": "min_t gap_min(t)/eps(t) — гейт near-degeneracy [M-4] (E-38c)",
+   "null_value": 0.18577283430302605,
+   "null_dist": {
+    "q01": 0.15122055209564986,
+    "q05": 0.16176151922524715,
+    "q95": 0.20260736277983843,
+    "q99": 0.20843948112632366
+   },
+   "statistic": "медиана согласованной статистики по 2000 симуляциям (min по 64 t, медиана по 32 докам)",
+   "unit": "ratio (безразмерно)",
+   "applies_to": [
+    "E-38c",
+    "A6"
+   ],
+   "params": {
+    "K": 128,
+    "D": 1024,
+    "R": 16,
+    "EPS_MAIN": 0.01,
+    "n_draws": 200,
+    "n_dist": 4096,
+    "n_sim": 2000,
+    "sim_shape": "min over 64 t of median over 32 docs"
+   },
+   "observed": [
+    0.0714,
+    0.0894,
+    0.0718,
+    0.0821,
+    0.0773,
+    0.078
+   ],
+   "source": {
+    "path": "results/_audit_checks/audit_checks.json",
+    "field": "checks.C5_degeneracy_noise.matched_statistic"
+   },
+   "note": "наблюдаемые 0.071-0.089 лежат НИЖЕ q01 нуля => поле вырожденнее случайной матрицы той же формы (не 'шум'), вердикт r2 сохранён",
+   "supersedes": {
+    "value": 0.051,
+    "why": "ad-hoc число не воспроизвелось (audit_claim C5)"
+   }
+  },
+  {
+   "id": "N5_overlap_random_subspaces_r8_K64",
+   "quantity": "overlap (нормированное пересечение) двух независимых случайных подпространств",
+   "null_value": 0.12489893922501748,
+   "null_sd": 0.01884787232316314,
+   "analytic": 0.125,
+   "statistic": "mean по 2000 дро",
+   "unit": "overlap (доля)",
+   "applies_to": [
+    "E-38g",
+    "E-38d"
+   ],
+   "params": {
+    "K": 64,
+    "r": 8,
+    "n_draws": 2000
+   },
+   "source": {
+    "path": "results/_audit_checks/audit_checks.json",
+    "field": "checks.C3_overlap_null"
+   },
+   "note": "overlap ~ r/K при независимости: 'малое' число без сравнения с этим нулём не значит 'дизъюнктно'",
+   "not_applies_to": "не путать с парой (12,102) — там нуль 0.0995 (N6)"
+  },
+  {
+   "id": "N6_overlap_random_subspaces_r12_r102",
+   "quantity": "overlap наблюдённого tail-подпространства с jlens-хвостом (E-38g)",
+   "null_value": 0.09949484730886653,
+   "null_sd": 0.003769886019997386,
+   "null_dist": {
+    "q01": 0.09096875116772833,
+    "q05": 0.09324595152917746,
+    "q99": 0.10816709436831702
+   },
+   "analytic": 0.099609375,
+   "statistic": "MC по 2000 парам независимых подпространств",
+   "unit": "overlap (доля)",
+   "applies_to": [
+    "E-38g"
+   ],
+   "params": {
+    "D": 1024,
+    "r1": 12,
+    "r2": 102,
+    "n_draws": 2000
+   },
+   "observed": {
+    "value": 0.05959700668851534,
+    "z": -10.583301566337235,
+    "below_q01": true
+   },
+   "source": {
+    "path": "results/_audit_checks/audit_checks.json",
+    "field": "checks.C7_subspace_overlap_null"
+   },
+   "note": "порог 'anticorrelated' из этого нуля = q01 = 0.091; предлагаемый C6-порог mu-3sd пересчитать в C6 (в реестре пока q01/q99, а не mu-3sd)",
+   "not_applies_to": "порог tails_anticorrelated 'по широкому окну' (0.05-0.30) не откалиброван"
+  },
+  {
+   "id": "N7_angle_random_1d_subspaces",
+   "quantity": "угол между двумя случайными 1-мерными подпространствами R^D (E-32r.3 d_3,gf)",
+   "null_value": 1.570814172929635,
+   "null_sd": 0.031254665503455556,
+   "analytic": {
+    "mean": 1.5707963267948966,
+    "sd": 0.03125
+   },
+   "statistic": "MC, n=2e6, seed=0",
+   "unit": "радианы",
+   "applies_to": [
+    "E-32r.3",
+    "C4"
+   ],
+   "params": {
+    "D": 1024,
+    "n": 2000000,
+    "seed": 0
+   },
+   "source": {
+    "path": "experiments/_audit_checks/build_null_registry.py",
+    "field": "N7 (пересчёт при сборке реестра)"
+   },
+   "note": "E[arccos] = pi/2 по симметрии; наблюдаемое 1.48-1.50 всего на ~5% ниже нуля",
+   "supersedes": {
+    "value": 1.556,
+    "why": "невоспроизводимо; при неориентированном варианте 1.546 — другой объект (угол между прямыми), не тот же агрегат"
+   }
+  },
+  {
+   "id": "N8_cf_trace_frac",
+   "quantity": "нуль для C_F (нормированный след детерминированной части F)",
+   "null_value": 0.00810546875,
+   "formula": "tr(F)/D, T_eff = 8.3 (L6)",
+   "statistic": "детерминированная величина (не распределение)",
+   "unit": "доля",
+   "applies_to": [
+    "E-28",
+    "E-29",
+    "C9"
+   ],
+   "params": {
+    "D": 1024,
+    "T_eff_L6": 8.3
+   },
+   "source": {
+    "path": "docs/ref-exp.md",
+    "field": "line 293 (таблица E-28, T_eff=8.3)"
+   },
+   "note": "C_F 0.038/0.055 = 4.7-6.8x этого нуля; нуль нужен, чтобы не читать C_F как долю без опоры",
+   "caveat": "число из карточки, не из артефакта: в results/ exp28 хранит углы/ранги, T_eff не сохранён. Первый кандидат на пересчёт в C9 (шаг 'добавить нули tr(F)/D')."
+  }
+ ],
+ "open": [
+  "C6: порог tails_anticorrelated = mu-3sd из N6 (сейчас в реестре q01/q99)",
+  "C9: пересчитать tr(F)/D из кэша, чтобы N8 перестал зависеть от карточки",
+  "S1/S1b/S2/S3: пол метрики моста (self-bridge) и SNR_gf — ещё не посчитаны, записей нет",
+  "C4 (пакет): публиковать оба числа d_3,gf против N7 при правке карточки"
+ ]
+}
