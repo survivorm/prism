@@ -1,0 +1,206 @@
+{
+ "experiment": "AT0_15",
+ "machine": "at0_15_selftest",
+ "checks": [
+  {
+   "case": "A1 V1 READINESS_RANKED",
+   "got": "READINESS_RANKED",
+   "want": "READINESS_RANKED",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A1 V2 READINESS_SELECTIVE",
+   "got": "READINESS_SELECTIVE",
+   "want": "READINESS_SELECTIVE",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A1 V3 STABILITY_IS_ENOUGH",
+   "got": "STABILITY_IS_ENOUGH",
+   "want": "STABILITY_IS_ENOUGH",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A1 V4 CONFIDENCE_APPEARS_WITH_DECISION",
+   "got": "CONFIDENCE_APPEARS_WITH_DECISION",
+   "want": "CONFIDENCE_APPEARS_WITH_DECISION",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A2 V1 READINESS_WEAK",
+   "got": "READINESS_WEAK",
+   "want": "READINESS_WEAK",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A3 V1 READINESS_NOT_RANKED",
+   "got": "READINESS_NOT_RANKED",
+   "want": "READINESS_NOT_RANKED",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A4 V1 floor p99.9 → WEAK",
+   "got": "READINESS_WEAK",
+   "want": "READINESS_WEAK",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A5 V2 SELECTIVE_MARGINAL",
+   "got": "SELECTIVE_MARGINAL",
+   "want": "SELECTIVE_MARGINAL",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A6 V2 SELECTIVE_NULL",
+   "got": "SELECTIVE_NULL",
+   "want": "SELECTIVE_NULL",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A7 V3 SCORE_NEEDED",
+   "got": "SCORE_NEEDED",
+   "want": "SCORE_NEEDED",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A8 V3 NOT_TESTABLE (no L23)",
+   "got": "NOT_TESTABLE",
+   "want": "NOT_TESTABLE",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A9 V4 CONFIDENCE_NOT_RANKED",
+   "got": "CONFIDENCE_NOT_RANKED",
+   "want": "CONFIDENCE_NOT_RANKED",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A10 V4 CONFIDENCE_DECOUPLED",
+   "got": "CONFIDENCE_DECOUPLED",
+   "want": "CONFIDENCE_DECOUPLED",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A11 V4 NOT_TESTABLE (<3 testable)",
+   "got": "NOT_TESTABLE",
+   "want": "NOT_TESTABLE",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A12 V1/V2 NOT_TESTABLE (L* untestable)",
+   "got": [
+    "NOT_TESTABLE",
+    "NOT_TESTABLE"
+   ],
+   "want": [
+    "NOT_TESTABLE",
+    "NOT_TESTABLE"
+   ],
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A13 V1 NOT_TESTABLE (obs=None)",
+   "got": "NOT_TESTABLE",
+   "want": "NOT_TESTABLE",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A14 V2 NOT_TESTABLE (NI=None)",
+   "got": "NOT_TESTABLE",
+   "want": "NOT_TESTABLE",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A15 V3 NOT_TESTABLE (layer untestable)",
+   "got": "NOT_TESTABLE",
+   "want": "NOT_TESTABLE",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A16 V3 смешанный → SCORE_NEEDED",
+   "got": "SCORE_NEEDED",
+   "want": "SCORE_NEEDED",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A17 V4 NOT_TESTABLE (auc=None)",
+   "got": "NOT_TESTABLE",
+   "want": "NOT_TESTABLE",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "A18 пустой вход",
+   "got": [
+    "NOT_TESTABLE",
+    "NOT_TESTABLE",
+    "NOT_TESTABLE"
+   ],
+   "want": [
+    "NOT_TESTABLE",
+    "NOT_TESTABLE",
+    "NOT_TESTABLE"
+   ],
+   "ok": true,
+   "note": ""
+  },
+  {
+   "case": "B1 AUC+prec@10 с диска",
+   "got": true,
+   "want": true,
+   "ok": true,
+   "note": "max|Δ|=0.000e+00 по 6 слоям"
+  },
+  {
+   "case": "B2 AUC(stab) из raw.a1",
+   "got": true,
+   "want": true,
+   "ok": true,
+   "note": "max|Δ|=0.000e+00"
+  },
+  {
+   "case": "B3 вердикты из полей артефакта",
+   "got": {
+    "V1": "READINESS_RANKED",
+    "V2": "READINESS_SELECTIVE",
+    "V3": "STABILITY_IS_ENOUGH",
+    "V4": "CONFIDENCE_APPEARS_WITH_DECISION"
+   },
+   "want": {
+    "V1": "READINESS_RANKED",
+    "V2": "READINESS_SELECTIVE",
+    "V3": "STABILITY_IS_ENOUGH",
+    "V4": "CONFIDENCE_APPEARS_WITH_DECISION"
+   },
+   "ok": true,
+   "note": ""
+  }
+ ],
+ "ok": true,
+ "src": "/home/survivor/work/prism/experiments/_audit_checks/at0_15_label_free.py",
+ "artifact": "/home/survivor/work/prism/results/_audit_checks/at0_15_label_free.json",
+ "artifact_sha256_note": "числа сверяются по полям артефакта, прогон не нужен",
+ "reanalysis_max_abs_diff": 0.0,
+ "stab_reanalysis_max_abs_diff": 0.0,
+ "status": "ok",
+ "marker": "AT0_15_SELFTEST_DONE"
+}

@@ -53,6 +53,7 @@ POOL = os.path.join(ROOT, "data/pool_exp27b_20261006.json")
 EMBED_PATH = "/data/Qwen/Qwen3.5-0.8B/model.safetensors-00001-of-00001.safetensors"
 EMBED_KEY = "model.language_model.embed_tokens.weight"
 REF_AT0_11 = os.path.join(ROOT, "results/_audit_checks/at0_11_answer_path_r3.json")
+REF_PREV = os.path.join(ROOT, "results/_audit_checks/at0_14_tilt_rank_r1c.json")
 OUT = os.path.join(ROOT, "results/_audit_checks/at0_14_tilt_rank.json")
 # smoke пишет отдельный файл: боевой артефакт не затирается промежуточным прогоном
 if os.environ.get("AT14_MAXDOCS") or os.environ.get("AT14_LAYERS"):
@@ -61,7 +62,7 @@ PREREG = "docs/dynamic/TZ_AT0_14_tilt_rank.md"
 
 S = 128
 N_NULL = 64             # N_pos: перестановок позиций на док; N_rand: токенов на (док,позиция)
-ANISO_SUBSET_DOCS = 8   # CTRL_aniso по всем позициям — только на подмножестве (заявлено в ТЗ)
+ANISO_SUBSET_DOCS = 8   # CTRL_aniso по всем позициям — только на 8 доках (объявлено в ТЗ §5, V3)
 ALL_LAYERS = [6, 12, 18, 19, 22, 23]
 MAXDOCS = int(os.environ.get("AT14_MAXDOCS", "32"))
 LAYERS = [int(x) for x in os.environ.get("AT14_LAYERS", ",".join(map(str, ALL_LAYERS))).split(",")]
@@ -78,6 +79,15 @@ def _f(x):
 
 def _sha256_file(path, chunk=1 << 22):
     h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(chunk), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def _md5_file(path, chunk=1 << 22):
+    import hashlib as _h
+    h = _h.md5()
     with open(path, "rb") as f:
         for b in iter(lambda: f.read(chunk), b""):
             h.update(b)
@@ -241,7 +251,8 @@ def main():
             st = _stats(Z, g, y)
             a = _agg({"info": st["info"], "marg": st["marg"], "lean": st["lean"]})
             rank = (Z > st["zy"][:, None]).sum(axis=1) + 1
-            acc = float(np.mean(g["amax"] == y))
+            hit = (g["amax"] == y)          # единственное место, где эталон сравнивается с меткой
+            acc = float(np.mean(hit))
             ties = int(np.sum((Z == g["rowmax"].astype(np.float32)[:, None]).sum(axis=1) > 1))
             tie_positions += ties
             tie_total += S
@@ -249,7 +260,7 @@ def main():
             obs[L]["info"].append(a["info"])
             obs[L]["marg"].append(a["marg"])
             obs[L]["lean"].append(a["lean"])
-            acc_pos[L].append([int(x) for x in (g["amax"] == y)])
+            acc_pos[L].append([int(x) for x in hit])
             obs[L]["rank_med"].append(float(np.median(rank)))
             obs[L]["rank_p90"].append(float(np.percentile(rank, 90)))
             obs[L]["rank1"].append(float(np.mean(rank == 1)))
@@ -280,7 +291,7 @@ def main():
                 "acc": acc, "acc_p127": float(g["amax"][-1] == y[-1]),
                 "info": _f(a["info"]), "marg": _f(a["marg"]), "lean": _f(a["lean"]),
                 "m_p127": float(st["m"][-1]), "marg_p127": float(st["marg"][-1]),
-                "lean_p127": float(st["lean"][-1]), "lean_p127": float(st["lean"][-1]),
+                "lean_p127": float(st["lean"][-1]),
                 "rank_med": float(np.median(obs[L]["rank_med"][-1])),
                 "zy_p127": float(st["zy"][-1]), "zbar_p127": float(g["zbar"][-1]),
                 "t_norm_p127": float(g["t_norm"][-1]), "ties": ties,
@@ -294,8 +305,7 @@ def main():
             Zc = (h_a @ E.T).numpy()[None, :]
             gc = _rowgeom(Zc)
             rc = _stats(Zc, gc, y[-1:])
-            ac = _agg({"info": rc["info"], "marg": rc["marg"], "lean": rc["lean"],
-                       "lean": rc["lean"]})
+            ac = _agg({"info": rc["info"], "marg": rc["marg"], "lean": rc["lean"]})
             aniso127[L]["acc"].append(float(gc["amax"][0] == y[-1]))
             for k in ("info", "marg", "lean"):
                 aniso127[L][k].append(ac[k])
@@ -462,9 +472,9 @@ def main():
 
     # ---------- сверка вердиктов с r1 (машина та же, добавлены только поля) ----------
     prev_verdicts, verdicts_match = None, None
-    if os.path.exists(OUT):
+    if os.path.exists(REF_PREV):
         try:
-            pv = json.load(open(OUT)).get("verdicts") or None
+            pv = json.load(open(REF_PREV)).get("verdicts") or None
             if pv:
                 prev_verdicts, verdicts_match = pv, (pv == verdicts)
         except (OSError, ValueError) as e:
@@ -472,10 +482,15 @@ def main():
 
     # ---------- артефакт ----------
     payload = {
-        "experiment": "AT0_14", "machine": "at0_14", "machine_subrevision": "r1c",
+        "experiment": "AT0_14", "machine": "at0_14", "machine_subrevision": "r1d",
         "r1b_note": ("поля disk-only реанализа добавлены (lam_all, gram 32x32, PR по нормированным "
                      "наклонам, acc по позициям); правила §5 ТЗ и наблюдаемые НЕ менялись; "
                      "вердикты r1b сверены с r1 (см. verdicts_match_r1)"),
+        "r1d_note": ("после ответки на ревью: дедуп amax==label (одно место сверки с меткой), "
+                     "G3_ok_effective=null при NOT_APPLICABLE, сверка вердиктов с ПРЕДЫДУЩИМ артефактом "
+                     "r1c вместо самого OUT, md5 лога полем, TZ r1c/r1d — документация (S3=lean, Holm "
+                     "снят, популяция p=127 vs 128, §6.4 vs §9, aniso-subset в §5, G4-допуск); "
+                     "правила §5 и наблюдаемые НЕ менялись"),
         "r1c_note": ("после внешнего ревью AT0_14 (REVISE, MAJOR R5): исправлен двойной append lean "
                      "(per_doc содержал 64 значения), убраны мёртвые info_pos/lean_pos, ИСПОЛНЕН "
                      "объявленный ранее контроль N3 (метка соседнего дока), добавлены p99 для "
@@ -498,6 +513,8 @@ def main():
                   "G2_pool_fp": rebuilt, "G2_ok": bool(pool_ok),
                   "G3_at0_11_repro": g3_rows, "G3_ok": bool(g3_ok),
                   "G3_applicable": bool(g3_applicable), "G3_verdict": g3_verdict,
+                  # не «пройден», когда не применим: на SMOKE сверять не с чем
+                  "G3_ok_effective": (None if not g3_applicable else bool(g3_ok)),
                   "G4_acc_eq_rank1_max": g4_max, "G4_tie_frac": tie_frac, "G4_ok": bool(g4),
                   "G5_E_shape": [V, D]},
         "verdicts_prev": prev_verdicts, "verdicts_match_r1": verdicts_match,
@@ -505,6 +522,12 @@ def main():
         "last_block": last_block, "verdicts": verdicts, "verdict_rules": rules,
         "stages": stages, "duration_s": _f(time.time() - t0),
     }
+    log_path = os.environ.get("AT14_LOG", "/tmp/at0_14.log")
+    payload["log"] = {"path": log_path,
+                      "md5_snapshot": (_md5_file(log_path) if os.path.exists(log_path) else None),
+                      "note": ("md5 — снимок до финальных строк; полный md5 пишет обёртка "
+                               "trackio_run в JSON-строке провенанса")}
+
     if (not gates_ok) or SMOKE:
         payload["verdicts"] = {}
         dump_json_atomic(payload, OUT)

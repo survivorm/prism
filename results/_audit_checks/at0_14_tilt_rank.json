@@ -1,15 +1,16 @@
 {
  "experiment": "AT0_14",
  "machine": "at0_14",
- "machine_subrevision": "r1c",
+ "machine_subrevision": "r1d",
  "r1b_note": "поля disk-only реанализа добавлены (lam_all, gram 32x32, PR по нормированным наклонам, acc по позициям); правила §5 ТЗ и наблюдаемые НЕ менялись; вердикты r1b сверены с r1 (см. verdicts_match_r1)",
+ "r1d_note": "после ответки на ревью: дедуп amax==label (одно место сверки с меткой), G3_ok_effective=null при NOT_APPLICABLE, сверка вердиктов с ПРЕДЫДУЩИМ артефактом r1c вместо самого OUT, md5 лога полем, TZ r1c/r1d — документация (S3=lean, Holm снят, популяция p=127 vs 128, §6.4 vs §9, aniso-subset в §5, G4-допуск); правила §5 и наблюдаемые НЕ менялись",
  "r1c_note": "после внешнего ревью AT0_14 (REVISE, MAJOR R5): исправлен двойной append lean (per_doc содержал 64 значения), убраны мёртвые info_pos/lean_pos, ИСПОЛНЕН объявленный ранее контроль N3 (метка соседнего дока), добавлены p99 для null_rand, smoke больше не пишет в боевой OUT; правила §5 не менялись",
  "marker": "AT0_14_DONE",
  "status": "ok",
  "smoke": false,
  "prereg": "docs/dynamic/TZ_AT0_14_tilt_rank.md",
- "prereg_sha256": "9b855ebadd47e01d1a5ae3d38d0456e77949162a968ceb536caa793e7a481499",
- "script_sha256": "a524360e032c07b58725c10b4591b7c369b8ec747a4bc2b37bd016ad00782a1e",
+ "prereg_sha256": "9d8572995d25d32303cac9bfaacf7c61feb9977b99e063273b33f707a2bcb67e",
+ "script_sha256": "1f8c4a7f470244abf8168e20d1e6117f62a0fefc07ed82f856e1e87582ad1274",
  "n_docs": 32,
  "layers": [
   6,
@@ -163,6 +164,7 @@
   "G3_ok": true,
   "G3_applicable": true,
   "G3_verdict": "OK",
+  "G3_ok_effective": true,
   "G4_acc_eq_rank1_max": 0.0,
   "G4_tie_frac": 0.0,
   "G4_ok": true,
@@ -57195,9 +57197,14 @@
   "V4": "LEAN_BUILDS_WITH_DEPTH ⟺ Spearman(lean_l, depth)=1 по 6 слоям И lean(22)>p99(CTRL_aniso lean(22) по докам); иначе NO_MONOTONE_LEAN"
  },
  "stages": {
-  "load_caches": 15.794794797897339,
-  "main_pass": 477.71928548812866,
-  "gates": 477.7322952747345
+  "load_caches": 9.380341053009033,
+  "main_pass": 354.4753167629242,
+  "gates": 354.4828886985779
  },
- "duration_s": 511.23907947540283
+ "duration_s": 374.67550921440125,
+ "log": {
+  "path": "/tmp/at0_14.log",
+  "md5_snapshot": "7c07a5d73a6af775284ebc71a043949f",
+  "note": "md5 — снимок до финальных строк; полный md5 пишет обёртка trackio_run в JSON-строке провенанса"
+ }
 }

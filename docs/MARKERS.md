@@ -158,7 +158,38 @@
 - `g` (усиление последнего блока) = `(z_y − z̄)_{L23} / (z_y − z̄)_{L22}` при p=127, только доки со
   знаменателем > 0; медиана и `#{g>1}` против порогов ТЗ §5.
 
+## M16. AT0_15 — label-free «готовность» и её калибровка (27.11, машина at0_15 r1c)
+
+- **`d1_L[d][p]`** = `z_(1) − z_(2)` — отрыв первого логита от второго (label-free; `tie_frac_d1`
+  публикуется, на L6–L23 = 0.0). `pmax` = `exp(z_(1) − lse)`, `H` = `lse − E_p[z]` (энтропа softmax,
+  устойчивый `lse`, суммы в f64). `a1` = `argmax`.
+- **`c`** = `[a1 == y]` — ЕДИНСТВЕННАЯ связь score с меткой; `auc[score] = {obs, ci_low, ci_high
+  (доковый перцентильный bootstrap, B=2000, seed 15), ci_iid_low/high (B=2000), null_perm:{B,mean,p50,
+  p95,p99}, null_perm_p95, null_perm_p999, null_shuf}`. AUC — Mann–Whitney с тай-брейком 0.5
+  (одна функция `_auc` для наблюдаемых и всех нулей).
+- **`risk_coverage[q]`** (`q ∈ {0.05,0.10,0.25,0.50}`): `prec`, `err = 1 − prec`, `abstain_frac = 1 − q`,
+  `lift = prec/base`, `NI = (prec − base)/(1 − base)`, CI (доковый и iid), нуль — та же `_prec_at_k`
+  на случайном score. `base_acc = mean(c)`, `testable = (n_correct ≥ 20)`.
+- **`stability[l]`** (`l → 23`): `agree_frac`, `n_agree`, `auc_stab = AUC([a1_l == a1_23]; c_l)`,
+  `auc_stab_ci_low/high`, **`auc_stab_vs_c23`** (тот же признак против ЧУЖОЙ метки — детектор
+  тавтологии), **`n_agree_c_l_ne_c23`** (на множестве согласия `c_l ≡ c_23`, замер = 0),
+  `p_correct_if_agree/disagree`.
+- **`N3_foreign`**: `auc` (score соседнего дока того же домена), `auc_next_domain` (roll на 8 = другой
+  домен), `auc_own` — report-only, ни один вердикт не читает.
+- **Вердикты** (правила §5 пре-рег): `V1 READINESS_RANKED|READINESS_WEAK|READINESS_NOT_RANKED`,
+  `V2 READINESS_SELECTIVE|SELECTIVE_MARGINAL|SELECTIVE_NULL`, `V3 STABILITY_IS_ENOUGH|SCORE_NEEDED`,
+  `V4 CONFIDENCE_APPEARS_WITH_DECISION|CONFIDENCE_NOT_RANKED|CONFIDENCE_DECOUPLED`; любой вердикт
+  `NOT_TESTABLE` при `n_correct < 20` или `None`-величине. Служебные поля: `_Lstar`, `_V3_by_layer`,
+  `_V4_layers_tested`, `_V4_note` (ρ по 4 точкам ⇒ «≥0.9» = «=1» = проверка монотонности),
+  `_spearman_auc_base`.
+- **Ревизии:** `r1a` (первый прогон), `r1b` (V3 → AUC-форма, V4 → тестируемые слои, V1 → p99.9,
+  iid-CI, N3, err/abstain), `r1c` (гигиена по ревью артефакта: `auc_stab_vs_c23`,
+  `auc_next_domain`, реальный G6, ранний ABORT, замер 6.1x в комментарии). Числа r1a = r1b = r1c
+  бит-в-бит (`verdicts_match_r1a: true`).
+
 ## CHANGELOG
+- 27.11: +M16 (AT0_15: d1/pmax/H/a1 как label-free score, AUC с доковым и iid-CI, risk–coverage
+  prec/err/NI, stab с проверкой «тот же признак против чужой метки», N3_foreign same-domain/next-domain).
 - 27.11: +M15 (AT0_14: info/acc/lean/PR/PR_norm/g; устойчивый log-sum-exp; нули — перестановка
   позиций для acc и CTRL_aniso для lean/PR).
 - 27.11: +M14 (AT0_12/AT0_13: rho_trend с обязательным зависимость-сохраняющим нулём,
