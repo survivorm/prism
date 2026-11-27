@@ -1,0 +1,80 @@
+[21:53:02] AT2e at2e_smoke_r6_7: TZ r6.7 (код r6.7: r6.5-машина (gQR per (doc, L) re-якорение; null — SEED_NULL namespace) + matched-effort r6.7: S_sel (top-3 по λ(t) + подъём при t + перенос M0 [+M1 при t′, флаг]) / S_rand (связка с r6.5) / X, X_M1, X_rand → verdict r6.7; r6.5-поля (Sham-FPR A_Q/cos_Q/cos_gate_r65 + qfut) — report-only (nonspecific_by_construction); verdict-машина 0.3-гейт — драйвер, не меняется; κ r_D + permutation-null + A3-pencil + pos_robustness — как в r6.3/r6.4), machine=r6.7/r6.7, script_sha=20f240dd2f9d, smoke=True, resume=False, device=cpu, R67_M1=True
+[21:53:02] S1: pool sha OK (ded634f7d16c...)
+[21:53:06] S1: jcache L12 sha OK (976079ce1d3c...)
+[21:53:06] S1: fla guard активен
+[21:53:08] model loaded: qwen3_5_text, n_layers=24, vocab=248320, 1.9s
+[21:53:22] baseline wiki: md5=83d92e415bf2 det=True
+[21:53:22] SMOKE PASS: S2_baseline_det 83d92e415bf2
+[21:54:05] floor pre-pass: 2 уникальных (doc,L,t), floor_global=2.170e-12
+[21:54:06] cell 8 (wiki L12 t32): hnorm=2.1614 hnorm'=2.4189 a_lo=6.484e-04 a_hi=2.161e-03
+[22:07:23] cell 8: pencil v0 λ=5.694768e-01 (pencil_report=5.694768e-01, |Δ|=1.11e-16)
+[22:07:23] cell 8: eps0=4.9347e+00 pencil=5.6948e-01 b0_qt_alo_med=9.793e-08 floor_global=2.170e-12
+[22:07:30] ascent: pencil v0: измер. λ=5.699216e-01 vs сертификат 5.694768e-01 (gap=7.81e-04, report-only)
+[22:08:50] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:08:50] cell 8: ascent v0_idx=32 vstar_i=2 lambda_vstar=1.1092e+00 conv=False not_conv=True
+[22:09:13] cell 8: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.27453581143254574
+[22:10:53] cell 8: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.012533296837063885 rho_rank=100.0
+[22:12:55] cell 8: pos-spec ratio(v*)=0.1184 p10=4.6081 ratio(v0)=0.2142 screen_ok=True
+[22:18:06] ascent: pencil v0: измер. λ=1.067363e+00 vs сертификат 1.069223e+00 (gap=1.74e-03, report-only)
+[22:19:20] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:20:28] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:21:29] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:22:39] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:22:50] ascent: explicit start (r6.7): измер. λ=6.220811e-02 vs λ(argmax) 6.220811e-02 (gap=0.00e+00, report-only)
+[22:23:56] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:24:06] ascent: explicit start (r6.7): измер. λ=5.403525e-02 vs λ(argmax) 6.220811e-02 (gap=1.31e-01, report-only)
+[22:24:52] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:25:04] ascent: explicit start (r6.7): измер. λ=4.613089e-02 vs λ(argmax) 6.220811e-02 (gap=2.58e-01, report-only)
+[22:26:10] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:26:34] ascent: explicit start (r6.7): измер. λ=1.347557e-01 vs λ(argmax) 2.836722e-01 (gap=5.25e-01, report-only)
+[22:27:24] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:27:48] ascent: explicit start (r6.7): измер. λ=1.130153e-01 vs λ(argmax) 2.836722e-01 (gap=6.02e-01, report-only)
+[22:28:50] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:29:17] ascent: explicit start (r6.7): измер. λ=1.763114e-01 vs λ(argmax) 2.836722e-01 (gap=3.78e-01, report-only)
+[22:30:21] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:30:35] ascent: explicit start (r6.7): измер. λ=1.313776e-01 vs λ(argmax) 2.836722e-01 (gap=5.37e-01, report-only)
+[22:31:47] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:32:02] ascent: explicit start (r6.7): измер. λ=3.600200e-03 vs λ(argmax) 6.220811e-02 (gap=9.42e-01, report-only)
+[22:32:54] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:33:15] ascent: explicit start (r6.7): измер. λ=1.066779e-02 vs λ(argmax) 6.220811e-02 (gap=8.29e-01, report-only)
+[22:34:17] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:34:42] ascent: explicit start (r6.7): измер. λ=1.063388e-02 vs λ(argmax) 6.220811e-02 (gap=8.29e-01, report-only)
+[22:35:31] ascent: power-лимит (2 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость
+[22:35:44] cell 8: 1d gap=0.05711667108048543 bound=6.9005e-01 pass=True test_guard=False near=False
+[22:35:44] SMOKE PASS: S3_b0 {'top_orth_max_dev': 2.220446049250313e-15, 'bot_orth_max_dev': 1.0044048925905713e-15, 'gqr_orth_max_dev': 6.661338147750939e-16, 'norm_max_dev': 2.220446049250313e-16, 'norm_f32_max_dev': 4.847088952431022e-09}
+[22:35:44] SMOKE PASS: S4_eps0 4.934722881784479
+[22:35:44] SMOKE PASS: S4_pencil 0.5694767635349047
+[22:35:44] SMOKE PASS: S3_hnorm_anchor 2.161351023728364
+[22:36:11] SMOKE PASS: S5_vjp_fd {'rel_ov': 0.0019247195376635728, 'rel_cv': 0.00016450046073766486}
+[22:36:11] SMOKE PASS: S6_ascent {'vstar_i': 2, 'eta': [0.1, 0.037500000000000006], 'lambda': [0.711101250662169, 1.1092330975874851]}
+[22:36:11] SMOKE PASS: S8_random {'K1': {'0.001': 1, '0.01': 1, '0.05': 1}, 'K2': {'0.001': 1, '0.01': 1, '0.05': 1}, 'rank1_K1': 3, 'rank1_K2': 3}
+[22:36:11] SMOKE PASS: S10_kappa {'0': False, '1': False, '2': False, '3': False, '4': False, '5': False, '6': False, '7': False, '8': False}
+[22:36:11] SMOKE PASS: S7_verify {'mode': 'normal', 'linear_ok': True, 'denom_cell': 9.792618550380523e-08}
+[22:36:11] SMOKE PASS: S16a_kappa_decisive {'blocked': True}
+[22:36:11] SMOKE PASS: S16b_kappa_noise_window {'noise': [0, 1, 2, 3, 4, 5, 6, 7, 8], 'noise_window': [1, 2, 4, 8]}
+[22:36:11] SMOKE PASS: S16c_kappa_out_of_window {'flag7': True}
+[22:36:11] SMOKE PASS: S16d_kappa_a2_syst {'blocked': True}
+[22:36:11] SMOKE PASS: S16e_noise_window_no_block {'noise_window': [1, 2, 4, 8]}
+[22:36:11] SMOKE PASS: S16h_floor_noise_no_block {'blocked': False, 'noise_window': [1, 2, 4, 8]}
+[22:36:11] SMOKE PASS: S16i_a2_in_window_block {'blocked': True}
+[22:36:11] SMOKE PASS: S16j_dlo_zero_edge {'blocked': True}
+[22:36:11] SMOKE PASS: S16k_subthreshold_no_flag {'blocked': False}
+[22:36:11] SMOKE PASS: S16f_analytic {'per_k_0': 1.1368683857843281e-12}
+[22:36:11] SMOKE PASS: S16g_sfloor_degenerate {'per_k_0': 1.1368683857843281e-12}
+[22:36:49] SMOKE PASS: S11_det_subset md5
+[22:36:49] SMOKE PASS: S13_stage1d {'gap': 0.05711667108048543, 'test_guard': False}
+[22:36:49] SMOKE PASS: S14_r65_gqr_docL {'gqr_seed': 1, 'labels0': 'gqr_docL'}
+[22:36:49] SMOKE PASS: S14_r65_sham {'A_Q': 0.0, 'cos_Q': 100.0, 'starts': [1, 6, 3]}
+[22:36:49] SMOKE PASS: S14_r65_qfut {'qfut_pct': 100.0}
+[22:36:49] SMOKE PASS: S14_r65_cosgate {'cos_gate_smoke': 0.07641852270468592}
+[22:36:49] SMOKE PASS: S15_r67_matched {'sel_idx': [22, 13, 28], 'A_Q_M0': 33.333333333333336, 'A_Q_M1': 66.66666666666667, 'n_iters': [2, 2, 2], 'lam_t_ratio': [0.38891525868685495, 0.09548212501941584, 0.2690760410613982]}
+[22:37:00] G-zero L23: max_dz_fut=0.000e+00 gate=True
+[22:37:00] SMOKE PASS: S9_gzero 0.0
+[22:37:00] global verdict: NOT_RESOLVED (r5.2, primary-only) | r6-tree: SUB_THRESHOLD_FOUND (r6, primary-only; r9 N3; recovery — exploratory, 0 записей)
+[22:37:00] per-cell: c8(wikiL12t32)=FOUND
+[22:37:00] r6.5: cos_gate_r65=0.07641852270468592 (n=3); qfut pass=1/1
+[22:37:00] r6.7: prereg_sha256=610bb893863f
+[22:37:00] r6.7: X=0/16 X_M1=0 X_rand=0 verdict=NOT_TESTABLE (n_ratio_lt09=1)
+[22:37:00] r6.7 in-run gates: C2 ok=True, C3 ok=True (C0/C1/C4/C7 — post-hoc)
+[22:37:00] SMOKE PASS: S12_artifact {'gates_keys': ['G_b0_ortho', 'G_denom', 'G_floor', 'G_kappa_r6', 'G_linear', 'G_pos_spec_ref', 'G_vjp_fd', 'S1_sha', 'S1b_pool_fp', 'r67_C2', 'r67_C3']}
+[22:37:00] AT2E_SMOKE_DONE

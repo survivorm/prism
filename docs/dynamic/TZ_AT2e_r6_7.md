@@ -81,6 +81,9 @@
    номер победителя — `cells[i].ascent.v0_idx` (0…31 = столбец B0, 32 = pencil). Выбор идёт
    ТОЛЬКО из индексов 0…31: если `v0_idx < 32` — этот индекс исключается; если
    `v0_idx == 32` (pencil) — не исключается ничего (pencil в пул столбцов не входит;
+   **факт r6.5: во ВСЕХ 20 клетках (16 primary + 4 null) `v0_idx = 32` ⇒ ветка исключения
+   (`v0_idx < 32`) в этом прогоне НЕ выполняется — это code-level guard, в main-прогоне
+   не проверяется; S_sel = top-3 B0 по λ(t) без исключений)**;
 2. берутся 3 столбца с наибольшей λ при t из оставшихся → `start_sel[0..2]`;
 3. каждый поднимается при t **теми же** гиперпараметрами (`N_ASCENT=16`, `ETA0=0.2`,
    `ETA_MIN=0.01`, `REL_STOP=1e-6`, окно `K1`, `TAU_PRIMARY=1e-2`) → `v_sham_t[j]`;
@@ -90,9 +93,13 @@
    `v*_tp` = подъём v*(t) при t′ (16 ит.), `A_real_M1 = λ(v*_tp; t′)/λ(B0max; t′)`.
 
 **Sham-набор S_rand (вторичный, ТОЛЬКО непрерывность с r6.5).** Те же `start_idx`, что в
-r6.5 (`cells[i].stage1d.sham_fpr.ascents[j].start_idx` — берутся ИЗ АРТЕФЕКТА, не
-пере-семплируются), но с историей при t: подъём 16 при t → перенос в t′ (M0-стиль):
-`A_sham_rand_M0[j]`, и `A_Q_rand_M0 = 100·#{A_sham_rand_M0[j] < A_real}/3`.
+r6.5 — **тот же детерминированный отбор** (top-3 по λ **при t′**, исключая `v0_idx_real`
+если < 32 — ровно механика `sham_ascents()` r6.5, строка 1092; в `sham_ascents()` НЕТ
+параметра start_idx — старты вычисляются внутри; семплирование нигде не участвует), но с
+историей при t: подъём 16 при t → перенос в t′ (M0-стиль):
+`A_sham_rand_M0[j]`, и `A_Q_rand_M0 = 100·#{A_sham_rand_M0[j] < A_real}/3`. **Исполнимо на
+T4 без артефакта r6.5** (отбор детерминирован и воспроизводим из тех же входных данных);
+сверка с `sham_fpr.ascents[*].start_idx` артефакта r6.5 — в post-hoc C0.
 **Важно (иначе неверная трактовка):** в r6.5 старты sham отбирались как top-3 по λ **при t′**
 (`sham_ascents()`: `order = sorted(range(32), key=lambda j: -lam_tp[j])`) ⇒ у sham есть
 преимущество отбора при t′, поэтому `A_Q_rand_M0` СМЕЩЁН ПРОТИВ реала и годится только как
@@ -121,16 +128,22 @@ t)/λ(v*(t); t)` для j=0..2, `n_iters_used[j]` (фактическая дли
 - **`SPECIFIC_TRANSFER`** ⇔ `X ≥ 9` (P(H₀) = 7.5e-03);
 - **`NOT_SPECIFIC_TRANSFER`** ⇔ `X ≤ 5`;
 - **`INCONCLUSIVE`** ⇔ 6 ≤ X ≤ 8 (тест не решён, публикуется как есть; НЕ «подкручивать»).
-- Обязательная оговорка в любом вердикте: v* при t — победитель отбора, поэтому при
-  H₀ «специальности нет» ожидание строгого максимума ≥ 25% (тест **консервативен**).
-  Для контроля публикуются `lam_t_ratio[j]`: если при t все четыре направления
+- Обязательная оговорка в любом вердикте: при H₀ (обменность по переносу) t-отбор НЕ
+  несёт информации о t′-значениях ⇒ ожидание строгого максимума **≤ 25%** (при точной
+  обменности = 25%; связи/насыщение в пуле могут только снижать) ⇒ тест
+  **консервативен**: P(X≥9) = 0.00747 — верхняя граница type-I. v* при t — победитель
+  отбора (старт с λ ≥ всех B0-столбцов) — это преимущество при t; при H₀ оно не
+  переносится в t′, но если в данных есть t→t′-корреляция, тест становится либеральным
+  — для контроля публикуются `lam_t_ratio[j]`: если при t все четыре направления
   насыщены (ratio ≥ 0.9), асимметрия отбора мала и 25% — корректная граница; если
   ratio < 0.9 — вердикт `SPECIFIC_TRANSFER` трактуется как **ослабленный** (записать в доке).
 
 **Вторичные предикаты (публикуются всегда, вердикт не меняют):**
 - `X_M1` (M1-пул) — если `X ≥ 9`, но `X_M1 ≤ 5` ⇒ добавить в отчёт строку
   `TRANSFER_ONLY_ADVANTAGE` («преимущество переноса исчезает при равном подъёме в t′»);
-- `X_rand` — непрерывность с r6.5 (ожидание: высокое, т.к. S_rand не отобраны при t).
+- `X_rand` — непрерывность с r6.5 (в r6.5 X = 0/20 — у sham было преимущество t′-подъёма;
+  в r6.7 оно снято ⇒ X_rand ВЫСОКОЕ ОТНОСИТЕЛЬНО r6.5; при H₀: X_rand ≈ Binom(16, 0.25),
+  мат. ожидание ≈ 4).
 **Старый `A_Q` (r6.5) переводится в report-only** с флагом `nonspecific_by_construction`.
 
 **Публикуется ВСЕ:** `A_Q` (r6.5), `A_Q_fair` (само-проверка), `A_Q_sel_M0`, `A_Q_sel_M1`,
@@ -144,6 +157,12 @@ t)/λ(v*(t); t)` для j=0..2, `n_iters_used[j]` (фактическая дли
 Файлы: `experiments/at2/AT2e.py` (+ те же правки в `experiments/kaggle_at2e/at2e_t4_main.py`
 и `experiments/kaggle_at2e/at2e_t4_canary.py`).
 
+**4.0 Версионные константы (обязательно, иначе смок перепишет опубликованный артефакт):**
+`REVISION` → `"r6.7"`; `RUN_NAME` → `"at2e_smoke_r6_7" if SMOKE else "at2e_s1_r6_7"`;
+`MACHINE`/`MACHINE_SUBREV` → `"r6.7"`; `TZ_LABEL` → `"r6.7"` (AT2e.py:87–92).
+Без этого локальный смок r6.7 перепишет `results/AT2e/at2e_smoke_r6_5.json`
+(путь = `{RUN_NAME}.json`), а T4-артефакт/trackio получат имена r6.5.
+
 ### 4.1 Новый необязательный аргумент `v_start=None` у `ascent()`
 Зачем: `ascent()` выбирает старт только из `b0`-списка или `start_idx`-столбца, а нам нужен
 старт = произвольный вектор (результат подъёма при t). **Обёртка через `b0`-список длины 1
@@ -152,48 +171,63 @@ t)/λ(v*(t); t)` для j=0..2, `n_iters_used[j]` (фактическая дли
 Как (минимально):
 1. сигнатура: `def ascent(fwd, cell, b0, eps0, n_iters, window=K1, pencil_vec=None,
    pencil_val=None, start_idx=None, v_start=None)`;
-2. сразу после существующего выбора `v = cand_vec[v0_idx].copy()` (строка ~605) — ветка:
+2. **точка вставки — ПОСЛЕ строки 605** (`lam_cur = cand_lam[v0_idx]`), т.е. после того как
+   и `v = cand_vec[v0_idx].copy()` (604), и `lam_cur = cand_lam[v0_idx]` (605) выполнены
+   со СТАРЫМ `v0_idx` (argmax): `cand_lam[None]` нигде не вычисляется, IndexError
+   исключён; `lam_seq[0]` автоматически = λ argmax-победителя (см. п.3). Ветка:
    если `v_start is not None`: `v = np.asarray(v_start, dtype=np.float64).copy()`,
    `v0_idx = None`, `v0_source = "explicit"`, `cand_lam`/`cand_vec` остаются (report-only,
    относятся к столбцам B0 — так и записать в артефакт);
 3. **обязательно**: в ветке `i == 1` сейчас есть дет-сверка батча и `raise SystemExit`
    при `rel_dev > 1e-6`. Для явного старта сертификата нет, поэтому ввести флаг
    `v0_no_certificate = (v_start is not None) or v0_pencil_used` и направить обе ситуации в
-   «pencil-ветку» (запись `v0_recheck` с `note="explicit start: no certificate"`,
-   `lam_cur = lam_probe`). **Если этого не сделать — прогон упадёт на первом же sham'е.**
+   «pencil-ветку» (запись `v0_recheck` с `note="explicit start: no certificate"` для
+   `v_start` / `note="pencil v0: ..."` для pencil, `lam_cur = lam_probe`). **Если этого не
+   сделать — прогон упадёт на первом же sham'е.** Для явного старта `lam_seq[0]`
+   инициализируется как `cand_lam[v0_idx]` (λ победителя argmax — НЕ λ(v_start)) ⇒ в
+   явном случае `v0_recheck.certificate = None`, `rel_dev` — бессмысленный разрыв двух
+   разных величин (report-only, не дет-сверка); `v0_lambda_obj` после i=1 = λ(v_start)
+   (измеренный) — именно то, что нужно в артефакте.
 4. `‖v_start‖ − 1 > 1e-6` ⇒ не нормировать молча: `raise SystemExit("ascent(v_start):
    ‖v‖≠1 (…)")` — пусть драйвер запишет `status: abort`, `abort_reason="v_start_not_unit"`.
 Ожидание: `traj` длины ≤ `n_iters`, `v` единичной нормы, `lambda_vstar` = λ последней
 принятой точки.
 5. Сохранить ВСЕ существующие ключи выходного dict'а (`cand_lam`, `v0_idx`, `v0_sha256`,
-   `v0_recheck`, `traj`, `ascent_stop`, …) и добавить только `v0_source` (`"b0"` | `"pencil"` |
-   `"explicit"`). `v_start` и `start_idx` взаимоисключающие — `assert not (v_start is not None
-   and start_idx is not None)`.
+   `v0_recheck`, `traj`, `ascent_stop`, …). `v0_source` **уже существует** в return
+   (строка ~729: `"pencil v0 (33-й кандидат, r6.2)"` / `"B0-батч (argmax, tau=1e-2)"`) —
+   расширить его третьей ветвью `"explicit"` (НЕ добавлять новый ключ); `v0_idx = None`
+   для явного старта (сериализуется как `null`). `v_start` и `start_idx` взаимоисключающие
+   — `assert not (v_start is not None and start_idx is not None)`.
 
 ### 4.2 Новая функция `matched_shams(fwd, cell_t, cell_tp, b0, vstar_t, asc_t, lam_tp, n_sham, n_ascent)`
-Вход: `cell_t` (позиция t), `cell_tp` (t′), `b0` (32 направления), `vstar_t` (v*(t)),
+Вход: `cell_t` (позиция t), `cell_tp` (t′ — собирается как `cell_p` в `stage_1d`:
+a_hi = `a_hi_rel·hnorm_prime`, pwin = `pwin_prime`, z0 общий, AT2e.py:1160–1162),
+`b0` (32 направления), `vstar_t` (v*(t)),
 `asc_t` (блок `ascent` при t: `cand_lam_t`, `v0_idx`), `lam_tp` (λ всех 32 столбцов B0 при t′),
-`n_sham=3`, `n_ascent=16`.
+`n_sham=3`, `n_ascent=16`. `eps0` — всегда `cell_t["eps0"]` (исходной клетки t; eps_fixed =
+τ·eps0(t) — как в r6.5 t′-подъёмах, AT2e.py:1155).
 Шаги:
 1. `order = sorted(range(32), key=lambda j: -float(asc_t["cand_lam"][j]))`;
    если `asc_t["v0_idx"] < 32` — исключить этот индекс; взять первые 3 → `sel_idx`;
-2. для каждого `j`: `asc_s = ascent(fwd, cell_t, b0, cell["eps0"], N_ASCENT,
+2. для каждого `j`: `asc_s = ascent(fwd, cell_t, b0, cell_t["eps0"], N_ASCENT,
    v_start=b0[sel_idx[j]])`; `v_sham_t[j] = asc_s["v"]`; `lam_t_sham[j] = asc_s["lambda_vstar"]`;
    `n_iters_used[j] = len(asc_s["traj"])`;
 3. `lam_tp_sham[j] = lam_k1_p({k: fwd.probe(L, t′, v_sham_t[j], a_p, z0, pwin_prime)[k]["q"]})` —
    ТОТ ЖЕ приём, что `pos_spec()` использует для `lambda_K1_tprime_vstar` (2 forward);
 4. `A_sham_M0[j] = lam_tp_sham[j] / b0max_lam_tp`;
-5. (флаг `AT2E_R67_M1=1`) `v_sham_tp[j] = ascent(fwd, cell_tp, b0, cell["eps0"], N_ASCENT,
+5. (флаг `AT2E_R67_M1=1`) `v_sham_tp[j] = ascent(fwd, cell_tp, b0, cell_t["eps0"], N_ASCENT,
    v_start=v_sham_t[j])["v"]`, `A_sham_M1[j] = λ(v_sham_tp[j]; t′)/b0max_lam_tp`;
-   реал в M1 — так же: `v_star_tp = ascent(fwd, cell_tp, b0, cell["eps0"], N_ASCENT,
+   реал в M1 — так же: `v_star_tp = ascent(fwd, cell_tp, b0, cell_t["eps0"], N_ASCENT,
    v_start=vstar_t)["v"]`, `A_real_M1 = λ(v_star_tp; t′)/b0max_lam_tp`;
 6. вернуть `{sel_idx, lam_t_sham, lam_t_ratio, A_sham_M0, A_sham_M1, n_iters_used, v_norm}`.
 **Никаких новых гиперпараметров** — всё из `config` r6.5.
 
 ### 4.3 Расширение `sham_ascents()` для S_rand
-Существующая функция уже делает подъём при t′ от `start_idx`. Добавить параметр
-`history_at_t=False`; при `True` — сначала `ascent_from(fwd, cell_t, b0, eps0, b0[start_idx],
-N_ASCENT)` при t, затем λ этого вектора при t′ (2 forward, п.4.2.3), затем (если не M1) СТОП.
+Существующая функция уже делает подъём при t′ от внутренних стартов (top-3 по lam_tp,
+исключая v0_idx_real если < 32 — параметра start_idx НЕТ, см. §2). Добавить параметр
+`history_at_t=False`; при `True` — сначала `ascent(fwd, cell_t, b0, cell_t["eps0"],
+N_ASCENT, v_start=b0[start_idx])` при t (фича §4.1; функции `ascent_from` не существует), затем λ
+этого вектора при t′ (2 forward, п.4.2.3), затем (если не M1) СТОП.
 `A_Q_rand_M0` считается из этих значений. Старое поведение (`False`) не меняется.
 
 ### 4.4 Публикация в артефакте
@@ -206,13 +240,15 @@ N_ASCENT)` при t, затем λ этого вектора при t′ (2 forw
   "matched_rand": {"start_idx": [...], "A_sham_M0": [...], "A_Q_M0": float},
   "A_real": float, "A_real_M1": float | null,
   "strict_max": bool, "strict_max_M1": bool | null,
-  "A_Q_r65_report_only": 0.0, "nonspecific_by_construction": true,
+  "A_Q_r65_report_only": <читается из артефакта r6.5 post-hoc (все 20 клеток = 0.0, сверено в C0); НЕ хардкод>,
+  "nonspecific_by_construction": true,
   "rule": "<строка с фактическим предикатом: M3, порог 75, FPR(H0)=0.25>"
 }
 ```
 и в корень артефакта: `r6_7 = {machine: "r6.7", machine_subrevision: "r6.7",
-prereg_sha256, script_sha_env, script_sha_actual, X, X_M1, X_rand, n_primary=16,
-verdict_r67, verdict_reason,
+prereg_sha256, script_sha (единственное значение: T4 — env = sha локального AT2e.py,
+локально — фактический sha AT2e.py; сверка — post-hoc C1, св. §4.6), X, X_M1, X_rand,
+n_primary=16, verdict_r67, verdict_reason,
 binom: {p_ge9: 0.00747…, p_ge10: 0.00164…, p_le5: 0.81035…, rule: "H0 p=0.25, n=16"}}`.
 `X`/`X_M1`/`X_rand` считаются ТОЛЬКО по 16 primary; null-клетки — отдельный блок
 `r6_7_null = {cell_id: A_Q_M0, ...}` (report-only).
@@ -224,33 +260,61 @@ binom: {p_ge9: 0.00747…, p_ge10: 0.00164…, p_le5: 0.81035…, rule: "H0 p=0.
 2. комментарий `# m2: c3/c11 (A_real = старт)` → `# A_real = A_transfer (перенос v*(t) в t′,
    0 шагов)` — `AT2e.py:1200`, оба T4-файла (строка ~1233; найти грепом, а не по номеру).
 
-### 4.6 Регистрация sha
-В `experiments/kaggle_at2e/at2e_t4_main.py` (шапка bootstrap) и в `at2e_t4_canary.py` поле
-`AT2E_SCRIPT_SHA` = актуальный sha256 файла `at2e_t4_main.py`/`at2e_t4_canary.py`.
-Ассерта на равенство в коде НЕТ (файл: `script_sha = (sha256_file(...) if "__file__" in globals()
-else (os.environ.get("AT2E_SCRIPT_SHA") or "embedded-no-sha"))`) — но значение обязано быть
-актуальным, иначе провенанс в артефакте ложный: в `config` попадут ОБА — из env
-(`script_sha_env`) и фактический (`script_sha_actual`); при расхождении — ABORT.
+### 4.6 Регистрация sha (механизм `build_kernel.py`, не само-ссылка)
+`AT2E_SCRIPT_SHA` = **sha256 локального `experiments/at2/AT2e.py`** (встроенное тело,
+без bootstrap) — устанавливается АВТОМАТИЧЕСКИ `build_kernel.py` на билде
+(`experiments/kaggle_at2e/build_kernel.py`: читает AT2e.py, инжектит bootstrap с
+`__AT2E_SHA__`, пишет `at2e_t4_<mode>.py`, ASSERT, что sha встроенного тела равен
+локальному файлу). T4-файл НЕ содержит хеш самого себя (само-ссылка невозможна).
+В ядре код исполняется в notebook-cell (`kaggle_run.sh`) ⇒ `__file__` отсутствует ⇒
+`script_sha = os.environ.get("AT2E_SCRIPT_SHA")` — единственный источник провенанса на T4.
+Локально (CPU-смок) `__file__` есть ⇒ `script_sha = sha256(AT2e.py)` (фактический),
+env не задан. **Двойное значение `script_sha_env`/`script_sha_actual` и in-kernel
+ABORT при расхождении на T4 НЕ исполнимы** (файла для хеширования в ядре нет) —
+гарантия согласованности = ASSERT билдера (в момент билда) + post-hoc C1: sha256
+закоммиченного `AT2e.py` обязан совпадать с `script_sha` из config/манифеста pulled-
+артефакта. После правок AT2e.py T4-файлы пересобираются `build_kernel.py main`/`canary`
+(новый sha инжектится автоматически).
 
 ---
 
 ## 5. Гейты (все обязаны быть `true`, иначе `status: abort`, вердикт НЕ публикуется)
 
-- **C0 — регрессия машины.** Для всех 20 клеток перesчитанные значения совпадают с
+**Режимы исполнения гейтов (m-8):** in-run ABORT в ядре — только **C2/C3/C6** (+C5 в main);
+**C0/C1/C4/C7 — post-hoc** по pulled-артефакту (артефакта r6.5 в Kaggle-ядре НЕТ — dataset
+несёт только pool/jcache; bootstrap не копирует results/). Провал post-hoc C0 ⇒ вердикт r6.7
+НЕ публикуется, машина r6.7 помечается регрессией (правило 10: не перепуск «ради
+вердикта»); in-run гейты пишут `gates: {...}` в артефакт, post-hoc — в верификационный
+отчёт.
+
+- **C0 — регрессия машины.** Для всех 20 клеток пересчитанные значения совпадают с
   артефактом r6.5 (`machine` r6.5) с относительной точностью ≤ 1e-9: `A_transfer`,
-  `stage1d.lambda_vstar_tprime`, `b0max_lam_tprime`, `sham_fpr.A_Q` (== 0.0),
+  `stage1d.lambda_vstar_at_tprime` (именно это поле — λ(v*;t′), числитель A_transfer;
+  НЕ путать с `stage1d.ascent_tprime.lambda_vstar_tprime` — другая величина, после
+  независимого подъёма в t′), `b0max_lam_tprime`, `sham_fpr.A_Q` (== 0.0),
   `sham_fpr.cos_Q`, `A_sham[j]`, `verdict`, `det_md5`. Дополнительно: `v_sha256` всех
   записей `ascent_tprime.traj` совпадают. Любое расхождение ⇒ ABORT (значит машина
   изменилась нечаянно).
-- **C1 — провенанс входов.** Публи: `sha256` файла пула (`data/pool_exp27b_20261006.json`),
-  `AT2E_JCACHE`, путь модели, `transformers` версия, `seed`, `seed_null`, `script_sha`,
+- **C1 — провенанс входов.** Публи: `sha256` файла пула — **`AT2E_POOL` (.pt)**
+  (`/data/prism_kernels/exp27b/results/exp27b_pool_ids_L23.pt` — фактический вход кода,
+  `POOL`, AT2e.py:72; `pool_sha = sha256_file(POOL)`, AT2e.py:2036; `data/pool_exp27b_
+  20261006.json` — provenance-документ источника, кодом не читается — опционально
+  отдельной строкой), `AT2E_JCACHE`, путь модели, `transformers` версия, `seed`,
+  `seed_null`, `script_sha` (сверка с закоммиченным AT2e.py — post-hoc, п.4.6),
   `prereg_sha256`. Сверить `sha256` прерг-файла с записанным ДО прогона.
-- **C2 — выравнивание усилия.** Для всех клеток: (а) `n_iters_used` для каждого sham при t
-  и для реала при t равны `N_ASCENT = 16` (если сработал `REL_STOP` — записать флаг
-  `rel_stop_early[j]` и фактическую длину, но тогда гейт — только `ok_if` по
-  опубликованному списку); (б) `‖v‖−1 ≤ 1e-6` для всех стартов и финалов (реал, `v_sham_t[j]`,
-  `v_sham_tp[j]`); (в) `sel_idx` не содержит `v0_idx` (когда `v0_idx < 32`) и содержит три
-  РАЗНЫХ индекса; (г) бюджет M1: `len(traj)` реала при t′ == `N_ASCENT` (или `rel_stop_early`).
+- **C2 — выравнивание усилия (бюджет по режиму: main N_ASCENT=16, смок N_ASCENT=2 —
+  AT2e.py:115).** Для всех клеток: (а) подъёмы реала при t — **регрессия r6.5**:
+  траектория воспроизводится в точности (C0: та же длина + `v_sha256`, включая
+  ранние `eta_floor`-остановки c4/c10/c11 из r6.5); r6.7-подъёмы sham при t — бюджет
+  `N_ASCENT`, ранний выход только стандартными механизмами ascent
+  (`rel_stop`/`eta_floor`/`power_limit`) с записью `rel_stop_early[j]`/`ascent_stop` в
+  артефакт (иной ранний выход — ABORT); пред-прогоный список ожидающих ранних остановок
+  = множество eta_floor-клеток r6.5 (c4/c10/c11 — реал), для sham — пустой (любая
+  ранняя остановка sham публикуется, не ABORT — это сходимость оптимизатора, а не
+  рассогласование протокола); (б) `‖v‖−1 ≤ 1e-6` для всех стартов и финалов (реал,
+  `v_sham_t[j]`, `v_sham_tp[j]`); (в) `sel_idx` не содержит `v0_idx` (когда `v0_idx < 32`)
+  и содержит три РАЗНЫХ индекса; (г) бюджет M1: `len(traj)` реала при t′ == `N_ASCENT`
+  (или `rel_stop_early`).
 - **C3 — непротекание реала в sham.** `A_sham_M0[j]` не совпадает с `A_real` до 1e-12 ни в
   одной клетке (иначе старт sham == v*), и `sel_idx[j]` различны.
 - **C4 — согласованность с fair-версией.** Из ЭТОГО артефакта, по формуле без истории
@@ -262,31 +326,38 @@ else (os.environ.get("AT2E_SCRIPT_SHA") or "embedded-no-sha"))`) — но зна
 - **C6 — чистота JSON.** Нет NaN/Infinity (`allow_nan=False`), все numpy-типы приведены
   (`float/int/bool`), запись через `tools/artifact_io.dump_json_atomic`.
 - **C7 — синхронность трёх копий кода.** Публикуются sha256 всех трёх файлов и результат
-  проверки: `diff` между `at2e_t4_main.py` и `at2e_t4_canary.py` затрагивает только
-  bootstrap/конфиг-строки (задокументированный список), а тело AT2e-кода совпадает
-  (`diff <(tail -n +<bootstrap_end> ...) ...` → пусто, либо явный список ожидаемых различий).
+  проверки: `diff` между `at2e_t4_main.py` и `at2e_t4_canary.py` затрагивает ТОЛЬКО
+  задокументированный список ожидаемых различий = **1 строка: bootstrap-argv
+  (`"main"` vs `"--canary"`, строка 30)**; тела AT2e-кода после bootstrap (строка 32)
+  идентичны (`diff <(tail -n +33 ...) <(tail -n +33 ...)` → пусто).
 
 ---
 
 ## 6. Смоук (CPU) и основной прогон (T4)
 
-**Смоук (обязателен до T4), CPU, ~20–25 мин:**
+**Смоук (обязателен до T4), CPU, ≈ 25–35 мин** (смок r6.5 = 16.6 мин по манифесту +
+блок r6.7 ≈ 10 ascents × 2 ит. × 28.1 с ≈ 9 мин):
 ```
 setsid nohup ./run_one.sh at2e_r67_smoke "env AT2E_SMOKE=1 AT2E_R67_M1=1 \
   OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -u experiments/at2/AT2e.py" < /dev/null &
 ```
-Ожидание смоука: пишется артефакт с `AT2E_R67_DONE`, гейты C2/C3/C6/C7 проверяемы, C0/C1/C4
-на смоуке `ok=None` (неполный набор клеток), вердикт `NOT_TESTABLE` с причиной «смок».
-Проверить глазами: `lam_t_ratio` не пустой, `n_iters_used` == 16 (или флаг rel_stop),
-`A_Q_M0` в диапазоне 0…100.
+Ожидание смоука: пишется артефакт с `AT2E_R67_DONE`, гейты C2/C3/C6 проверяемы in-run
+(C7 — post-hoc по файлам), C0/C1/C4/C5/`r6_7_null` на смоуке `ok=None` (неполный набор
+клеток; null-клеток в смоке НЕТ — stage1b main-only, AT2e.py:2741; блок r6_7 в смоке =
+1 primary-клетка), вердикт `NOT_TESTABLE` с причиной «смок».
+Проверить глазами: `lam_t_ratio` не пустой, `n_iters_used` == `N_ASCENT` **режима**
+(смок: 2, main: 16 — AT2e.py:115) либо флаг rel_stop/eta_floor, `A_Q_M0` в диапазоне
+0…100.
 
 **Основной прогон (Kaggle T4, ядро через `experiments/kaggle_at2e/build_kernel.py`):**
 - режим `main`, `AT2E_DEVICE=cuda`, `AT2E_R67_M1=1`, сиды как в r6.5, тот же пул/jcache;
-- **оценка времени:** r6.5-main ≈ 55–60 мин; добавка r6.7 = 20 клеток × (S_sel 3×16 при t
-  = 48 итер. + S_rand 3×16 при t = 48 итер. + M1 4×16 при t′ = 64 итер.) = 160 итер./клетка
-  × 1.48 с ≈ 240 с ⇒ **≈ 1.3–1.6 ч плюс форварды/оверхед**; суммарно ≤ 3 ч. Если лимит ядра
-  меньше — прогнать M0 в первом ядре, M1 отдельным ядром ТОЙ ЖЕ ревизии (sha не меняется,
-  артефакты сливаются по `cell_id`; в отчёте указать оба файла).
+- **оценка времени (проверено по манифестам):** r6.5-main = **95.8 мин**
+  (`AT2e_t4_main_r65_pulled` manifest: 19:25:51→21:01:38; r6.3/r6.4 = 71.8/70.3 мин);
+  добавка r6.7 = 20 клеток × (S_sel 3×16 при t = 48 итер. + S_rand 3×16 при t = 48 итер.
+  + M1 4×16 при t′ = 64 итер.) = 160 итер./клетка × 1.48 с ≈ **240 с/клетка ⇒ ×20 ≈ 79 мин**
+  + форварды/оверхед ⇒ суммарно **≈ 2.9–3.2 ч** (в лимит Kaggle T4 12 ч вписывается с
+  запасом). Если нужен запас по времени — M0 в первом ядре, M1 отдельным ядром ТОЙ ЖЕ
+  ревизии (sha не меняется, артефакты сливаются по `cell_id`; в отчёте указать оба файла).
 - CPU-прогон полного main НЕ делать: 1 итерация на CPU = 28.1 с (замер r6.5,
   `header.measured_constants.cpu_iter_s`), полный набор ≈ 20+ ч.
 
@@ -309,12 +380,13 @@ setsid nohup ./run_one.sh at2e_r67_smoke "env AT2E_SMOKE=1 AT2E_R67_M1=1 \
 1. C0 расходится хотя бы в одной клетке ⇒ **ABORT**, писать `abort_reason="c0_regression"`,
    разбираться: изменения кода затронули исполняемые ветки. Не «округлять» допуск.
 2. `v0_idx == 32` (pencil-победитель) и при этом `sel_idx` выбирается из столбцов B0 — это
-   НОРМА (r6.5: `v0_pencil_used=True` на части клеток), не STOP.
+   НОРМА (r6.5: `v0_pencil_used=True` во **ВСЕХ 20 клетках** — факт из артефакта), не STOP.
 3. `lam_t_ratio` < 0.5 у большинства клеток ⇒ публиковать как есть + строку в отчёте
    «выравнивание не достигнуто, вердикт M0 ослаблен» (НЕ менять состав sham).
-4. Смоук не даёт `n_iters_used == 16` (кроме флага rel_stop) ⇒ STOP, не отправлять T4.
-5. Нехватка памяти/OOM на Kaggle ⇒ уменьшать не сиды и не клетки, а батч-размер forward
-   (если параметр есть) и фиксировать это в config; при невозможности — STOP + отчёт.
+4. Смоук не даёт `n_iters_used == N_ASCENT` **режима** (смок: 2, main: 16) кроме стандартных
+   ранних остановок (флаги rel_stop/eta_floor, C2(а)) ⇒ STOP, не отправлять T4.
+5. Нехватка памяти/OOM на Kaggle ⇒ в коде батч-параметра НЕТ (forward = 1 док = 1
+   последовательность) — реалистичная ветка: STOP + отчёт (не менять сиды/клетки).
 
 ---
 
@@ -322,11 +394,12 @@ setsid nohup ./run_one.sh at2e_r67_smoke "env AT2E_SMOKE=1 AT2E_R67_M1=1 \
 
 1. Прочитать этот файл, `docs/AT2e_prereg.md` (секции r6.3–r6.6 + «r6.7 — очередь работ»),
    `docs/ref-exp.md` (карточка AT2e). Ничего не пересчитывать из опубликованного.
-2. Внести §3 (пре-регистрация) в `docs/AT2e_prereg.md` новой секцией «r6.7 (пре-регистрация,
-   до прогона)»; записать `sha256sum docs/AT2e_prereg.md`.
-3. Внести код §4.1–4.4 в `experiments/at2/AT2e.py`; перенести в оба T4-файла; §4.5 косметику;
-   §4.6 обновить `AT2E_SCRIPT_SHA`.
-4. Само-аудит по чек-листу AGENTS.md (одинаковая статистика обеих сторон; guard'ы; каскад
+2. Пре-регистрация §3 УЖЕ внесена в `docs/AT2e_prereg.md` (секция «r6.7 (ПРЕ-РЕГИСТРАЦИЯ…)»);
+   исполнитель проверяет её согласованность с ТЗ и записывает
+   `sha256sum docs/AT2e_prereg.md` (это значение — `prereg_sha256` в артефакте).
+3. Внести код §4.0–4.4 в `experiments/at2/AT2e.py`; перенести в оба T4-файла; §4.5 косметику;
+   §4.6: после правок AT2e.py пересобрать T4-файлы `build_kernel.py main`/`canary` (sha —
+   автоматически, п.4.6).
    типов; json-санитайз; numpy→float; мёртвые параметры) — письменно, в
    `docs/dynamic/AT2e_R67_SELFAUDIT.md`.
 5. Смоук (§6), проверка списка из §6; при ошибке — STOP/фикс, не отправлять T4.

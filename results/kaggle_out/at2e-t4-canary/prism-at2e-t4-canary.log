@@ -1,55 +1,91 @@
-[{"stream_name":"stderr","time":7.109281847,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
-,{"stream_name":"stderr","time":7.109344804,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
-,{"stream_name":"stderr","time":8.069613396,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
-,{"stream_name":"stderr","time":8.069643704,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
-,{"stream_name":"stderr","time":8.069652018,"data":"0.00s - to python to disable frozen modules.\n"}
-,{"stream_name":"stderr","time":8.069654584,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
-,{"stream_name":"stderr","time":8.669626574,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
-,{"stream_name":"stderr","time":8.669658523,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
-,{"stream_name":"stderr","time":8.669662368000001,"data":"0.00s - to python to disable frozen modules.\n"}
-,{"stream_name":"stderr","time":8.669665052,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
-,{"stream_name":"stdout","time":10.14835461,"data":"[t4-bootstrap] start py=3.13.16\n"}
-,{"stream_name":"stderr","time":27.077075276,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
-,{"stream_name":"stderr","time":27.077103415,"data":"\n"}
-,{"stream_name":"stderr","time":27.077107483,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
-,{"stream_name":"stdout","time":41.472213312,"data":"[t4-bootstrap] ready in 31.3s; mode=canary\n"}
-,{"stream_name":"stdout","time":67.81123362700001,"data":"[14:16:10] AT2e T4-canary: script_sha=82eedb7c961d, device=cuda\n"}
-,{"stream_name":"stdout","time":67.812096716,"data":"[14:16:10] S1: pool sha OK + fla guard (jcache — T4 skip, §6b)\n"}
-,{"stream_name":"stderr","time":67.83611042,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
-,{"stream_name":"stderr","time":67.836135061,"data":"\n"}
-,{"stream_name":"stderr","time":67.836140302,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
-,{"stream_name":"stdout","time":71.71538026,"data":"[14:16:14] model loaded: qwen3_5_text, n_layers=24, vocab=248320, 3.9s\n"}
-,{"stream_name":"stdout","time":76.987055562,"data":"[14:16:20] GPU det (wiki baseline x2): True\n"}
-,{"stream_name":"stdout","time":82.487476531,"data":"[14:16:25] floor pre-pass (wiki, 4 замера): floor_global=9.145e-12\n"}
-,{"stream_name":"stdout","time":82.645853603,"data":"[14:16:25] cell 0 (wiki L11 t32): hnorm=1.7633 hnorm'=2.2548 a_lo=5.290e-04 a_hi=1.763e-03\n"}
-,{"stream_name":"stdout","time":134.290377892,"data":"[14:17:17] cell 0: eps0=7.9732e+00 pencil=2.6566e-01 b0_qt_alo_med=7.039e-08 floor_global=9.145e-12\n"}
-,{"stream_name":"stdout","time":163.198996492,"data":"[14:17:46] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
-,{"stream_name":"stdout","time":163.202797175,"data":"[14:17:46] cell 0: ascent v0_idx=14 vstar_i=16 lambda_vstar=1.6801e+00 conv=False not_conv=True\n"}
-,{"stream_name":"stdout","time":185.098852799,"data":"[14:18:08] cell 0: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.563086682537817\n"}
-,{"stream_name":"stdout","time":225.009926753,"data":"[14:18:48] cell 0: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.007673355490199516 rho_rank=100.0\n"}
-,{"stream_name":"stdout","time":236.33926277,"data":"[14:18:59] cell 0: pos-spec ratio(v*)=0.0713 p10=4.3251 ratio(v0)=2.4736 screen_ok=True\n"}
-,{"stream_name":"stdout","time":288.887283467,"data":"[14:19:51] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
-,{"stream_name":"stdout","time":288.887334596,"data":"[14:19:51] cell 0: 1d gap=0.017734364173113724 bound=2.0252e+00 pass=True test_guard=False near=False\n"}
-,{"stream_name":"stdout","time":288.948111101,"data":"[14:19:52] canary L11: eps0=7.973159401852135 verdict=FOUND ascent=yes\n"}
-,{"stream_name":"stdout","time":289.031490008,"data":"[14:19:52] cell 8 (wiki L12 t32): hnorm=2.1614 hnorm'=2.4189 a_lo=6.484e-04 a_hi=2.161e-03\n"}
-,{"stream_name":"stdout","time":334.012963166,"data":"[14:20:37] cell 8: eps0=5.0259e+00 pencil=3.1949e-01 b0_qt_alo_med=9.491e-08 floor_global=9.145e-12\n"}
-,{"stream_name":"stdout","time":362.740517568,"data":"[14:21:05] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
-,{"stream_name":"stdout","time":362.745189156,"data":"[14:21:05] cell 8: ascent v0_idx=13 vstar_i=16 lambda_vstar=2.9131e+00 conv=False not_conv=True\n"}
-,{"stream_name":"stdout","time":385.800043267,"data":"[14:21:28] cell 8: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.6857545949038328\n"}
-,{"stream_name":"stdout","time":434.003290799,"data":"[14:22:17] cell 8: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.008335619134899127 rho_rank=100.0\n"}
-,{"stream_name":"stdout","time":447.504487108,"data":"[14:22:30] cell 8: pos-spec ratio(v*)=0.0401 p10=4.9912 ratio(v0)=2.2607 screen_ok=True\n"}
-,{"stream_name":"stdout","time":498.873784771,"data":"[14:23:21] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
-,{"stream_name":"stdout","time":498.87382079,"data":"[14:23:21] cell 8: 1d gap=0.01297123281688626 bound=2.7023e+00 pass=True test_guard=False near=False\n"}
-,{"stream_name":"stdout","time":498.912843977,"data":"[14:23:21] canary L12: eps0=5.025865914826676 verdict=FOUND ascent=yes\n"}
-,{"stream_name":"stdout","time":500.715600938,"data":"[14:23:23] wall: fwd=0.19s vjp(1 grad-fwd + 2 bwd)=0.65s (probe=0.72s)\n"}
-,{"stream_name":"stdout","time":500.717027445,"data":"[14:23:23] canary: vram_peak=4.71GB (\u003c=12: True) det=True cells_ok=True -\u003e PASS\n"}
-,{"stream_name":"stdout","time":500.717858807,"data":"[14:23:23] AT2E_T4_CANARY_DONE\n"}
-,{"stream_name":"stderr","time":505.992378587,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
-,{"stream_name":"stderr","time":505.992412742,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
-,{"stream_name":"stderr","time":506.1525849,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
-,{"stream_name":"stderr","time":506.152611242,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
-,{"stream_name":"stderr","time":506.911140541,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
-,{"stream_name":"stderr","time":507.017490391,"data":"[NbConvertApp] Writing 217610 bytes to __notebook__.ipynb\n"}
-,{"stream_name":"stderr","time":509.514305898,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
-,{"stream_name":"stderr","time":510.598864282,"data":"[NbConvertApp] Writing 968664 bytes to __results__.html\n"}
+[{"stream_name":"stderr","time":6.04689905,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":6.046934602,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":6.838108666,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.838136984,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.838142624,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.838147412,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.398437468,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.398488873,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.398494233,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.398497841,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":8.837698859,"data":"[t4-bootstrap] start py=3.13.16\n"}
+,{"stream_name":"stderr","time":23.330226745,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":23.330246486,"data":"\n"}
+,{"stream_name":"stderr","time":23.330249503,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":36.405995484,"data":"[t4-bootstrap] ready in 27.6s; mode=canary\n"}
+,{"stream_name":"stdout","time":58.890346144,"data":"[19:37:46] AT2e T4-canary: script_sha=20f240dd2f9d, device=cuda\n"}
+,{"stream_name":"stdout","time":58.891317708,"data":"[19:37:46] S1: pool sha OK + fla guard (jcache — T4 skip, §6b)\n"}
+,{"stream_name":"stderr","time":58.91812156,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":58.9181389,"data":"\n"}
+,{"stream_name":"stderr","time":58.918144444,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stdout","time":62.533468036,"data":"[19:37:49] model loaded: qwen3_5_text, n_layers=24, vocab=248320, 3.6s\n"}
+,{"stream_name":"stdout","time":67.069269909,"data":"[19:37:54] GPU det (wiki baseline x2): True\n"}
+,{"stream_name":"stdout","time":72.420555891,"data":"[19:37:59] floor pre-pass (wiki, 4 замера): floor_global=9.145e-12\n"}
+,{"stream_name":"stdout","time":72.578203702,"data":"[19:37:59] cell 0 (wiki L11 t32): hnorm=1.7633 hnorm'=2.2548 a_lo=5.290e-04 a_hi=1.763e-03\n"}
+,{"stream_name":"stdout","time":116.53344771,"data":"[19:38:43] cell 0: pencil v0 λ=2.656617e-01 (pencil_report=2.656617e-01, |Δ|=5.55e-17)\n"}
+,{"stream_name":"stdout","time":116.536313074,"data":"[19:38:43] cell 0: eps0=7.9732e+00 pencil=2.6566e-01 b0_qt_alo_med=7.039e-08 floor_global=9.145e-12\n"}
+,{"stream_name":"stdout","time":117.411816584,"data":"[19:38:44] ascent: pencil v0: измер. λ=2.594534e-01 vs сертификат 2.656617e-01 (gap=2.34e-02, report-only)\n"}
+,{"stream_name":"stdout","time":152.068575074,"data":"[19:39:19] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":152.068608866,"data":"[19:39:19] cell 0: ascent v0_idx=32 vstar_i=16 lambda_vstar=2.0714e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":155.75911682,"data":"[19:39:23] cell 0: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.6555481051915335\n"}
+,{"stream_name":"stdout","time":202.01326243,"data":"[19:40:09] cell 0: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.007673355490199516 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":215.49558135,"data":"[19:40:22] cell 0: pos-spec ratio(v*)=0.0469 p10=4.3251 ratio(v0)=0.4460 screen_ok=True\n"}
+,{"stream_name":"stdout","time":238.443656501,"data":"[19:40:45] ascent: pencil v0: измер. λ=1.093925e+00 vs сертификат 1.092353e+00 (gap=1.44e-03, report-only)\n"}
+,{"stream_name":"stdout","time":266.957849302,"data":"[19:41:14] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":296.282550001,"data":"[19:41:43] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":325.262025293,"data":"[19:42:12] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":353.826197748,"data":"[19:42:41] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":354.621776112,"data":"[19:42:41] ascent: explicit start (r6.7): измер. λ=5.984190e-02 vs λ(argmax) 5.984190e-02 (gap=0.00e+00, report-only)\n"}
+,{"stream_name":"stdout","time":385.725662703,"data":"[19:43:12] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":386.480597905,"data":"[19:43:13] ascent: explicit start (r6.7): измер. λ=3.082843e-02 vs λ(argmax) 5.984190e-02 (gap=4.85e-01, report-only)\n"}
+,{"stream_name":"stdout","time":416.007341851,"data":"[19:43:43] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":416.523488774,"data":"[19:43:43] ascent: explicit start (r6.7): измер. λ=2.550959e-02 vs λ(argmax) 5.984190e-02 (gap=5.74e-01, report-only)\n"}
+,{"stream_name":"stdout","time":445.2092012,"data":"[19:44:12] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":447.97069147,"data":"[19:44:15] ascent: explicit start (r6.7): измер. λ=6.667131e-03 vs λ(argmax) 5.984190e-02 (gap=8.89e-01, report-only)\n"}
+,{"stream_name":"stdout","time":477.932247853,"data":"[19:44:45] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":479.743569402,"data":"[19:44:46] ascent: explicit start (r6.7): измер. λ=2.539625e-02 vs λ(argmax) 5.984190e-02 (gap=5.76e-01, report-only)\n"}
+,{"stream_name":"stdout","time":507.771710185,"data":"[19:45:15] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":509.534816734,"data":"[19:45:16] ascent: explicit start (r6.7): измер. λ=9.348444e-03 vs λ(argmax) 5.984190e-02 (gap=8.44e-01, report-only)\n"}
+,{"stream_name":"stdout","time":538.284866466,"data":"[19:45:45] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":539.231722477,"data":"[19:45:46] cell 0: 1d gap=0.013055652627822793 bound=2.2330e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":539.27724023,"data":"[19:45:46] canary L11: eps0=7.973159401852135 verdict=FOUND ascent=yes\n"}
+,{"stream_name":"stdout","time":539.365866718,"data":"[19:45:46] cell 8 (wiki L12 t32): hnorm=2.1614 hnorm'=2.4189 a_lo=6.484e-04 a_hi=2.161e-03\n"}
+,{"stream_name":"stdout","time":583.532671591,"data":"[19:46:30] cell 8: pencil v0 λ=5.661582e-01 (pencil_report=5.661582e-01, |Δ|=1.11e-16)\n"}
+,{"stream_name":"stdout","time":583.533681571,"data":"[19:46:30] cell 8: eps0=4.9308e+00 pencil=5.6616e-01 b0_qt_alo_med=9.704e-08 floor_global=9.145e-12\n"}
+,{"stream_name":"stdout","time":584.125934385,"data":"[19:46:31] ascent: pencil v0: измер. λ=5.818988e-01 vs сертификат 5.661582e-01 (gap=2.78e-02, report-only)\n"}
+,{"stream_name":"stdout","time":614.222689075,"data":"[19:47:01] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":614.223841235,"data":"[19:47:01] cell 8: ascent v0_idx=32 vstar_i=16 lambda_vstar=1.9846e+00 conv=False not_conv=True\n"}
+,{"stream_name":"stdout","time":617.054972318,"data":"[19:47:04] cell 8: verify mode=normal linear_ok=True denom_v*=True companion=True rho=0.530602390701738\n"}
+,{"stream_name":"stdout","time":663.250544068,"data":"[19:47:50] cell 8: rank K1={'0.001': 1, '0.01': 1, '0.05': 1} K2={'0.001': 1, '0.01': 1, '0.05': 1} (1s: 3/3) rho_ref_p90=0.008335619134899127 rho_rank=100.0\n"}
+,{"stream_name":"stdout","time":675.551036358,"data":"[19:48:02] cell 8: pos-spec ratio(v*)=0.0693 p10=5.0026 ratio(v0)=0.2121 screen_ok=True\n"}
+,{"stream_name":"stdout","time":699.164685605,"data":"[19:48:26] ascent: pencil v0: измер. λ=1.065269e+00 vs сертификат 1.070605e+00 (gap=4.98e-03, report-only)\n"}
+,{"stream_name":"stdout","time":726.920502397,"data":"[19:48:54] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":755.532264117,"data":"[19:49:22] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":782.655114498,"data":"[19:49:49] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":810.483846871,"data":"[19:50:17] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":811.046501638,"data":"[19:50:18] ascent: explicit start (r6.7): измер. λ=6.173169e-02 vs λ(argmax) 6.173169e-02 (gap=0.00e+00, report-only)\n"}
+,{"stream_name":"stdout","time":841.469160537,"data":"[19:50:48] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":842.267768142,"data":"[19:50:49] ascent: explicit start (r6.7): измер. λ=5.388490e-02 vs λ(argmax) 6.173169e-02 (gap=1.27e-01, report-only)\n"}
+,{"stream_name":"stdout","time":869.412793171,"data":"[19:51:16] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":870.200091295,"data":"[19:51:17] ascent: explicit start (r6.7): измер. λ=4.585016e-02 vs λ(argmax) 6.173169e-02 (gap=2.57e-01, report-only)\n"}
+,{"stream_name":"stdout","time":898.575548159,"data":"[19:51:45] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":901.569674531,"data":"[19:51:48] ascent: explicit start (r6.7): измер. λ=3.560334e-03 vs λ(argmax) 6.173169e-02 (gap=9.42e-01, report-only)\n"}
+,{"stream_name":"stdout","time":930.624581387,"data":"[19:52:17] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":932.208582553,"data":"[19:52:19] ascent: explicit start (r6.7): измер. λ=1.054108e-02 vs λ(argmax) 6.173169e-02 (gap=8.29e-01, report-only)\n"}
+,{"stream_name":"stdout","time":961.519980306,"data":"[19:52:48] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":962.701160004,"data":"[19:52:49] ascent: explicit start (r6.7): измер. λ=1.068548e-02 vs λ(argmax) 6.173169e-02 (gap=8.27e-01, report-only)\n"}
+,{"stream_name":"stdout","time":992.219840881,"data":"[19:53:19] ascent: power-лимит (16 ит., относительный стоп не достигнут) — ограничение мощности, не расходимость\n"}
+,{"stream_name":"stdout","time":993.208572275,"data":"[19:53:20] cell 8: 1d gap=0.01699755341792573 bound=2.4268e+00 pass=True test_guard=False near=False\n"}
+,{"stream_name":"stdout","time":993.263435068,"data":"[19:53:20] canary L12: eps0=4.9308463959910664 verdict=FOUND ascent=yes\n"}
+,{"stream_name":"stdout","time":994.849434862,"data":"[19:53:22] wall: fwd=0.18s vjp(1 grad-fwd + 2 bwd)=0.63s (probe=0.54s)\n"}
+,{"stream_name":"stdout","time":994.850485118,"data":"[19:53:22] canary: vram_peak=4.83GB (\u003c=12: True) det=True cells_ok=True -\u003e PASS\n"}
+,{"stream_name":"stdout","time":994.851284739,"data":"[19:53:22] AT2E_T4_CANARY_DONE\n"}
+,{"stream_name":"stderr","time":1000.089216355,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1000.089256543,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1000.223191603,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1000.223216729,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1000.969292874,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1001.058396784,"data":"[NbConvertApp] Writing 288547 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1003.546618085,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1004.798576108,"data":"[NbConvertApp] Writing 1191709 bytes to __results__.html\n"}
 ]

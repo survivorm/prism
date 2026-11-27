@@ -330,6 +330,13 @@
     "mtime": "2026-11-26",
     "sha256_16": "f4099e0c3bc576e6",
     "note": "T4 main r6.5 (machine r6.5/r6.5, kernel v8, code a6378c51): SCRATCHPAD_CANDIDATE/ARCHITECTURE, 10F+4SHO+2NT; gQR per (doc,L) re-якорение (B0(t)=B0(t')); Sham-FPR A_Q=0.0 for all 20 cells (H1 not confirmed); cos_gate_r65=0.2487 (n=60); qfut 14/14; pos_robustness 0/20; 5 flips vs r6.4 (c9/c13/c14->F, c10/c7->SHO, gQR-base only); wall 95.8 min"
+   },
+   {
+    "bytes": 9301322,
+    "file": "AT2e_t4_main_r67_pulled/at2e_s1_r6_7.json",
+    "mtime": "2026-11-27",
+    "sha256_16": "89b8d6744bd804c3",
+    "note": "T4 main r6.7 (machine r6.7/r6.7, kernel v9, code 20f240dd2f9d, 159.6 мин): r6.5-машина воспроизведена (C0: 0 mismatches по 16+4 клеткам) + matched-effort r6.7: X=2/16 ≤ 5 ⇒ NOT_SPECIFIC_TRANSFER (P(H₀)=0.81035); m1_enabled=False (M1 не исполнялся); post-hoc C0–C7+X все PASS (results/AT2e_r67_posthoc_gates.json)"
    }
   ]
  },

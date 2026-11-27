@@ -674,7 +674,62 @@ def run_summary(d):
             # (в) qfut co-диагностик (абсолютная сила, не специфичность);
             # насыщение (все 100) — машинная видимость.
             "qfut": _qfut_block(d),
+            # ---- TZ r6.7: matched-effort r6.7 (S_sel/S_rand/M1) — primary-предикат ----
+            # X = #{primary: строгий максимум A_real в пуле {real, 3×S_sel}, M0};
+            # S_rand — только связка с r6.5 (не тест); null — n=4, в X не входят.
+            "r6_7": _r67_block(d),
         }
+
+
+def _r67_block(d):
+    """TZ r6.7: matched-effort r6.7 (S_sel/S_rand/M1) — сводка корневого блока + per-cell."""
+    g = d.get("r6_7") or {}
+    if not g:
+        return {"status": "нет r6_7-блока (не r6.7-артефакт)"}
+    per_cell = {}
+    for c in d["cells"]:
+        blk = (c.get("stage1d") or {}).get("r6_7")
+        if blk is None:
+            continue
+        ms = blk.get("matched_sel") or {}
+        per_cell[f"c{c['cell_id']}"] = {
+            "A_real": blk.get("A_real"),
+            "A_real_M1": blk.get("A_real_M1"),
+            "sel_idx": ms.get("sel_idx"),
+            "lam_t_ratio": ms.get("lam_t_ratio"),
+            "A_sham_M0": ms.get("A_sham_M0"),
+            "A_sham_M1": ms.get("A_sham_M1"),
+            "A_Q_M0": ms.get("A_Q_M0"),
+            "A_Q_M1": ms.get("A_Q_M1"),
+            "n_iters_used": ms.get("n_iters_used"),
+            "A_Q_M0_rand": (blk.get("matched_rand") or {}).get("A_Q_M0"),
+            "strict_max": blk.get("strict_max"),
+            "strict_max_M1": blk.get("strict_max_M1"),
+            "strict_max_rand": blk.get("strict_max_rand"),
+        }
+    for c in (d.get("stage1b") or {}).get("cells", []):
+        blk = (c.get("stage1d") or {}).get("r6_7")
+        if blk is not None:
+            per_cell[f"null{c['cell_id']}"] = {
+                "A_Q_M0": (blk.get("matched_sel") or {}).get("A_Q_M0"),
+                "A_real": blk.get("A_real"),
+            }
+    return {
+        "machine": g.get("machine"),
+        "machine_subrevision": g.get("machine_subrevision"),
+        "X": g.get("X"), "X_M1": g.get("X_M1"), "X_rand": g.get("X_rand"),
+        "n_primary": g.get("n_primary"),
+        "n_cells_ratio_lt09": g.get("n_cells_ratio_lt09"),
+        "transfer_only_advantage": g.get("transfer_only_advantage"),
+        "verdict_r67": g.get("verdict_r67"),
+        "verdict_reason": g.get("verdict_reason"),
+        "rule": g.get("rule"),
+        "r6_7_null": g.get("r6_7_null"),
+        "binom": g.get("binom"),
+        "prereg_sha256": g.get("prereg_sha256"),
+        "script_sha": g.get("script_sha"),
+        "per_cell": per_cell,
+    }
 
 
 def _all_stage1d_records(d):

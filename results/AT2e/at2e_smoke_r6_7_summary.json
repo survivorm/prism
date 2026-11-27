@@ -1,0 +1,357 @@
+{
+ "artifact": "results/AT2e/at2e_smoke_r6_7.json",
+ "run_summary": {
+  "per_cell": {
+   "c8": "wiki L12 t32=FOUND"
+  },
+  "rho_no_flagged_k": {
+   "c8": 0.27453581143254574
+  },
+  "n_recovery_cells": 0,
+  "global": "NOT_RESOLVED",
+  "final": "NOT_RESOLVED",
+  "global_recovery": null,
+  "global_under_r6_tree": "SUB_THRESHOLD_FOUND",
+  "n_found": 1,
+  "n_sho": 0,
+  "n_found_sho": 1,
+  "docs_found": [
+   "wiki"
+  ],
+  "n_pg": 0,
+  "n_red": 0,
+  "n_not_testable": 0,
+  "n_not_found": 0,
+  "n_ok8": 1,
+  "pos_spec_n": 1,
+  "gaps_to_labels": {
+   "SCRATCHPAD_CANDIDATE": {
+    "n_found_sho": 3,
+    "n_found": 1,
+    "docs": 1
+   },
+   "POSITION_GENERIC_DOMINANT": {
+    "n_found_sho": 0,
+    "n_pg": 8,
+    "blockers": [
+     "n_found_sho=1≠0"
+    ]
+   },
+   "REDUNDANT_DOMINANT": {
+    "n_found_sho": 0,
+    "n_red": 8,
+    "blockers": [
+     "n_found_sho=1≠0"
+    ]
+   },
+   "NOT_FOUND_IN_SUBSPACE": {
+    "n_found_sho": 0,
+    "n_ok8": 7,
+    "blockers": [
+     "n_found_sho=1≠0"
+    ]
+   }
+  },
+  "tprime_fix_monotonicity": {
+   "robust_found_sho": [
+    "c8"
+   ],
+   "pg_upper_bound_gap": [],
+   "t_ascent_early_stop_cells": [],
+   "property": "t'-фикс монотонен (больше поиска ⇒ gap падает ⇒ pass легче): t'-подъёмы: 0/1 converged, eta_floor-стоп: 0 (); robust_found_sho — по списку (нет PG, нет early-stop в генераторном смысле: rel-stop на i=1 — 0 случаев); tprime_gain_margin — N/A (все gap ≤ GAP_MARGIN, см. флаг)"
+  },
+  "ascent_not_converged_n": 1,
+  "tprime_early_stop_n": 0,
+  "recovery_fallback_check": {},
+  "counterfactuals": {
+   "CF1": {
+    "rule": "CF1 (r3-правило + M2-окно; без S_floor-шумового разрешения): блок ⟺ ∃k ∈ {1,2,4,8}: s_k > 0.5",
+    "changes": {},
+    "unchanged_n": 1,
+    "counts": {
+     "n_found": 1,
+     "n_sho": 0,
+     "n_not_testable": 0,
+     "n_pg": 0,
+     "n_red": 0
+    },
+    "n_found_sho": 1,
+    "docs_found": [
+     "wiki"
+    ],
+    "headline": "SUB_THRESHOLD_FOUND",
+    "applicable": true
+   },
+   "CF2": {
+    "rule": "CF2 (r6.3-правило, a-scale дискриминатор): блок ⟺ ∃k ∈ окно: s_hi > 0.5 И r_D = D_hi/max(D_lo,floor) >= 6.75",
+    "changes": {},
+    "unchanged_n": 1,
+    "counts": {
+     "n_found": 1,
+     "n_sho": 0,
+     "n_not_testable": 0,
+     "n_pg": 0,
+     "n_red": 0
+    },
+    "n_found_sho": 1,
+    "docs_found": [
+     "wiki"
+    ],
+    "headline": "SUB_THRESHOLD_FOUND",
+    "applicable": true
+   }
+  },
+  "tprime_gain_margin": 42.589258088879966,
+  "tprime_gain_margin_na": true,
+  "tprime_gain_margin_components": {
+   "min_full_gain_tprime": 8.108522152748202,
+   "min_full_gain_tprime_cells": [
+    "c8"
+   ],
+   "min_full_gain_tprime_docs": [
+    "wiki"
+   ],
+   "max_needed_tprime": 0.19038890360161811,
+   "max_needed_tprime_cells": [
+    "c8"
+   ],
+   "max_needed_tprime_docs": [
+    "wiki"
+   ]
+  },
+  "kappa_rule": "r6.3: a-scale дискриминатор: решательный = s_hi,k > 0.5 И r_D,k = D_hi,max(D_lo,k,floor) >= 6.75 (D_k(a) = |2κ_k(a)−q_k(a)|, обе амплитуды, 0 форвардов; полосы: шум ≤4.1, a²≈11.1, a³≈37); S_floor — report-only (структурно не шумовая шкала s_k — въедливый аудит r6 §4); внутриоконный решательный (k ∈ {1,2,4,8}) → blocked; шумовой — report-only; below_floor — r3-правило (заморожен); аналитика — диагностик (d_over_bound_per_k: D_hi/floor vs A'_k — правильные единицы; s_over_a_prime — legacy)",
+  "n_sfloor_degenerate_cells": 0,
+  "null_stage1b": null,
+  "recovery_block": null,
+  "verify_blocks": {
+   "c8": {
+    "mode": "normal",
+    "linear_ok": true,
+    "L1": 0.00843582857494084,
+    "L2": 1.9998704923586916,
+    "kappa_blocked": false,
+    "kappa_decisive_k": [],
+    "kappa_noise_unresolved_k": [],
+    "fail_cause": null,
+    "denom_gate_vstar": true,
+    "denom_gate_cell": true,
+    "companion_ok": true,
+    "rho": 0.27453581143254574,
+    "s_floor_mode": "asym_hi"
+   }
+  },
+  "kappa_s_per_k_all": {
+   "c8": {
+    "0": 0.0014,
+    "1": 0.0054,
+    "2": 0.0241,
+    "3": 0.022,
+    "4": 0.0029,
+    "5": 0.1349,
+    "6": 0.0067,
+    "7": 0.0058,
+    "8": 0.0056
+   }
+  },
+  "t_ascent_n_traj": {
+   "c8": 2
+  },
+  "pos_robustness": {
+   "cos_gate": 0.95,
+   "gate_status": "PROVISIONAL до r6.5-Sham-калибровки (m6)",
+   "per_record": {
+    "c8": {
+     "cos": 0.144266,
+     "pass": false,
+     "vstar_tprime_is_start": false
+    }
+   },
+   "claims_primary_found_sho": {
+    "n": 1,
+    "n_pass": 0,
+    "cells": [
+     {
+      "cell": "c8",
+      "cos": 0.144266,
+      "pass": false,
+      "interpretation": "направление подъёма"
+     }
+    ]
+   },
+   "property": "pos_robustness — principal angle между v*(t) и v*(t′) (независимые подъёмы); pass = |cos| ≥ 0.95 (18.19°); PROVISIONAL: t′-подъёмы r6.3-машины — power_limit/eta_floor при незатухающем градиенте — v*(t′) не сошедшееся «бассейн-» направление; до r6.5-Sham интерпретация pass/fail provisional"
+  },
+  "effort_test": {
+   "rule": "gap < gap_null.p50 (медиана null: оптимизированный перенос лучше половины неоптимизированных; p10 — report)",
+   "per_record": {
+    "c8": {
+     "gap": 0.05711667108048543,
+     "gap_null_p50": 0.9783899804030396,
+     "gap_null_p10": 0.5641982938930349,
+     "ascent_reduced_gap": true
+    }
+   },
+   "n_true": 1,
+   "n_total": 1,
+   "expected": "все True (min gap_null.p10 > max gap) — подтверждение, не дискриминатор (m7)"
+  },
+  "sham_fpr": {
+   "status": "report-only (r6.5); драйвером — r6.6+ (св. пререг)",
+   "m3_convention": "A_Q >= 75 ⇔ A_real = strict-max пула; при обменности (H₀) FPR(H₀) = 1/4 = 0.25",
+   "per_record": {
+    "c8": {
+     "A_real": 0.4631317927473487,
+     "max_A_sham": 5.295786493572715,
+     "A_real_gt_max_sham": false,
+     "A_Q": 0.0,
+     "cos_real": 0.1442663005601775,
+     "cos_Q": 100.0,
+     "would_be_1d_pass_sham": false,
+     "real_tprime_no_steps": false,
+     "n_sham": 3
+    }
+   },
+   "n_cells": 1,
+   "cos_gate_r65": 0.07641852270468592,
+   "cos_gate_scope": "GLOBAL p90 по ВСЕМ cos_sham (не per-cell)",
+   "cos_sham_n": 3,
+   "A_Q_distribution": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 1
+   },
+   "n_AQ_ge75": 0,
+   "n_A_real_gt_max_A_sham": 0,
+   "all_AQ_zero": true,
+   "h1_check": "A_Q = 0.0 для ВСЕХ 1 записей (trained+null) ⇒ v* не special; H₁-прогноз (FOUND → высокий A_Q) НЕ подтверждён; Sham-FPR не разделяет H₁/H₀ в предсказанном направлении — 1d gap-гейт = тест оптимизатора (раздувание знаменателя), не scratchpad-специфичность (въедливый аудит §2)"
+  },
+  "qfut": {
+   "status": "report-only (r6.5); co-драйвером — след. ревизия (св. пререг)",
+   "rule": "qfut_pct >= 50 (AND с 1d-гейтом) — would-be co-гейт (report-only)",
+   "per_cell": {
+    "c8": {
+     "qfut_pct": 100.0,
+     "would_be_qfut_co": true
+    }
+   },
+   "n_primary_found_sho": 1,
+   "n_qfut_pass": 1,
+   "n_qfut_pct_100": 1,
+   "saturated": true,
+   "note": "насыщение (все qfut_pct = 100) — абсолютная сила, НЕ специфичность"
+  },
+  "r6_7": {
+   "machine": "r6.7",
+   "machine_subrevision": "r6.7",
+   "X": 0,
+   "X_M1": 0,
+   "X_rand": 0,
+   "n_primary": 16,
+   "n_cells_ratio_lt09": 1,
+   "transfer_only_advantage": false,
+   "verdict_r67": "NOT_TESTABLE",
+   "verdict_reason": "смок (n=1 < 16 — предикат при n=16)",
+   "rule": "X = #{primary-клеток: A_real — строгий максимум пула {real, 3×S_sel}, M0, выровненное усилие}; SPECIFIC_TRANSFER ⇔ X≥9; NOT_SPECIFIC_TRANSFER ⇔ X≤5; INCONCLUSIVE ⇔ 6≤X≤8 (TZ r6.7 §3)",
+   "r6_7_null": {},
+   "binom": {
+    "p_ge9": 0.00747,
+    "p_ge10": 0.00164,
+    "p_ge8": 0.02713,
+    "p_le5": 0.81035,
+    "rule": "H0: обменность по переносу, p=0.25, n=16"
+   },
+   "prereg_sha256": "610bb893863f0aede79e2f3758842ff70e152fc32f4ad49bd97840063ee59a2e",
+   "script_sha": "20f240dd2f9dad044e052b220397d47d405235894f512beb59a873cab9fe41f8",
+   "per_cell": {
+    "c8": {
+     "A_real": 0.4631317927473487,
+     "A_real_M1": 3.8508335028715805,
+     "sel_idx": [
+      22,
+      13,
+      28
+     ],
+     "lam_t_ratio": [
+      0.38891525868685495,
+      0.09548212501941584,
+      0.2690760410613982
+     ],
+     "A_sham_M0": [
+      0.4750402064513518,
+      0.39840094972315265,
+      0.6215323537709426
+     ],
+     "A_sham_M1": [
+      3.020682453655627,
+      2.229528517772264,
+      3.9620956743218647
+     ],
+     "A_Q_M0": 33.333333333333336,
+     "A_Q_M1": 66.66666666666667,
+     "n_iters_used": [
+      2,
+      2,
+      2
+     ],
+     "A_Q_M0_rand": 0.0,
+     "strict_max": false,
+     "strict_max_M1": false,
+     "strict_max_rand": false
+    }
+   }
+  }
+ },
+ "linear_gate_decomp": {},
+ "ascent_table": [
+  {
+   "cell": "c8 wiki L12 t32 t'=96",
+   "verdict": "FOUND",
+   "t_ascent": {
+    "converged": false,
+    "stop": "power_limit",
+    "stop_iter": 2,
+    "gnorm": 1.0262268627391125e-06,
+    "rel_gn": null,
+    "rel_gn_last": 0.7762183854929867,
+    "n_traj_t": 2,
+    "v0_pencil_used": true,
+    "gnorm_at": "v_last_measured",
+    "a_hi": 0.002161351023728364,
+    "a_hi2": 4.671438247771647e-06,
+    "gnorm_over_a2": 0.21968113636707914,
+    "abs_thr_over_a2": 0.0021406683487189765
+   },
+   "lambda_v0_t": 0.5699216233574843,
+   "lambda_vstar_t": 1.1092330975874851,
+   "gain_t": 1.9462905987894352,
+   "gain_1st_step_t": 1.2477176185612624,
+   "pencil_over_lambda_vstar": 0.5133968367636003,
+   "tprime_ascent": {
+    "present": true,
+    "converged": false,
+    "early_stop": false,
+    "n_traj": 2,
+    "gnorm_last_measured": 1.2404337040693446e-06,
+    "gnorm_at": "v_last_measured",
+    "lambda_v0_tprime": 0.283672167031715,
+    "lambda_vstar_tprime": 2.300162050494749,
+    "gain_tprime": 8.108522152748202,
+    "gain_1st_step_tprime": 6.961935096807966,
+    "ratio_tprime_to_tstar": 17.508023158262482,
+    "needed_tprime": 0.19038890360161811,
+    "stop_iter_tprime": 2,
+    "b0max_lam_tprime": 0.283672167031715,
+    "A_transfer": 0.4631317927473487,
+    "gap_null": {
+     "p10": 0.5641982938930349,
+     "p50": 0.9783899804030396,
+     "jbest_t": 22,
+     "rule": "B0-пара matched-effort, без подъёма; гейтом — след. ревизия"
+    },
+    "rel_gn_last_tprime": 0.5328077925827748,
+    "gap_1d": 0.05711667108048543,
+    "near_threshold": false
+   }
+  }
+ ]
+}

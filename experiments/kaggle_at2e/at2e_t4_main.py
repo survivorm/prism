@@ -26,7 +26,7 @@ _t4os.environ["AT2E_JCACHE"] = "/data/prism_kernels/exp27b/results/exp27b_jcache
 _t4os.environ["AT2E_DEVICE"] = "cuda"
 _t4os.environ["AT2E_TRACKIO"] = "0"
 _t4os.environ["AT2E_NO_JCACHE"] = "1"
-_t4os.environ["AT2E_SCRIPT_SHA"] = "a6378c5145ccb99c5612302a6cf77cd097b3a1290deba4652168fdfaed275662"
+_t4os.environ["AT2E_SCRIPT_SHA"] = "20f240dd2f9dad044e052b220397d47d405235894f512beb59a873cab9fe41f8"
 _t4sys.argv = ["at2e_t4", "main"]
 print(f"[t4-bootstrap] ready in {_t4time.time()-_T4_T0:.1f}s; mode={'canary' if '--canary' in _t4sys.argv else 'main'}", flush=True)
 # ==== конец T4 bootstrap ====
@@ -43,7 +43,7 @@ print(f"[t4-bootstrap] ready in {_t4time.time()-_T4_T0:.1f}s; mode={'canary' if 
 # нет — r3 C3).
 #
 # Режимы:
-#   AT2e_SMOKE=1   smoke (S1-S13): 1 док wiki/0, L12, t=32, N_random=8, подъём 2 ит.
+#   AT2e_SMOKE=1   smoke (S1-S15): 1 док wiki/0, L12, t=32, N_random=8, подъём 2 ит.
 #   (без флагов)   main: at2e_s1_r3, 16 клеток {L11,L12}x{wiki,math,code,chat}x{t32,t96},
 #                  условные стадии 1d/1b/1c + отчётные secondary/cext_ref.
 #   --resume       main: продолжить с per-cell чекпойнта (at2e_s1_r3_partial.json);
@@ -117,12 +117,13 @@ assert DEVICE == "cpu" or torch.cuda.is_available(), \
 
 RESULTS = os.path.join(ROOT, "results", "AT2e")
 SMOKE = os.environ.get("AT2e_SMOKE", "0") == "1"
-REVISION = "r6.5"
-RUN_NAME = "at2e_smoke_r6_5" if SMOKE else "at2e_s1_r6_5"  # r6.5: своё имя — не перезаписать r6.4-артефакт (TZ r6.5 (е))
-MACHINE = "r6.5"           # AGENTS p.10: machine + machine_subrevision в claim и манифестах
-MACHINE_SUBREV = "r6.5"   # код r6.5 = машина r6.5 (gQR per (doc,L) re-якорение + Sham-FPR report + qfut report;
-                          # verdict-машина = r6.3/r6.4: 0.3-гейт — драйвер, Sham/qfut — report-only)
-TZ_LABEL = "r6.5"
+REVISION = "r6.7"
+RUN_NAME = "at2e_smoke_r6_7" if SMOKE else "at2e_s1_r6_7"  # r6.7: своё имя — не перезаписать r6.5-артефакт (TZ r6.7 §4.0)
+MACHINE = "r6.7"           # AGENTS p.10: machine + machine_subrevision в claim и манифестах
+MACHINE_SUBREV = "r6.7"   # код r6.7 = машина r6.7 (r6.5-машина + matched-effort r6.7: S_sel/S_rand/M1;
+                          # r6.5-поля (Sham-FPR/qfut) — report-only (nonspecific_by_construction);
+                          # verdict-машина = r6.3/r6.4: 0.3-гейт — драйвер, не меняется)
+TZ_LABEL = "r6.7"
 
 # TZ r6.4 (а): позиция-робастность (principal angles). cos = |v*(t)ᵀv*(t′)|;
 # gate 0.95 (18.19°) — PROVISIONAL до r6.5-Sham-калибровки углового шума (m6).
@@ -149,6 +150,8 @@ N_ASCENT = 2 if SMOKE else 16  # r5 (TZ r6.1 (в)): 8 → 16 (r4: все 16 по
 # TZ r6.5 (б): Sham-асцент (FPR-калибровка) — 3 Sham-подъёма per клетка при t′,
 # каждый n_iters = N_ASCENT (16 в main, 2 в смок). report-only (не драйвер).
 N_SHAM = 3
+# TZ r6.7 (б): M1 (обе стороны +N_ASCENT итераций при t′) — флаг (T4-прогон: 1)
+R67_M1 = os.environ.get("AT2E_R67_M1", "0") == "1"
 GAP_MARGIN = 0.3                 # r5 R1 препрегистр. маржа (модель/якорь: TZ §3.11)
 GAP_NEAR = 0.5                   # near-threshold полоса (0.3, 0.5]
 FLOOR_FACTOR = 10                # все «10*floor» гейты
@@ -577,7 +580,7 @@ def vjp_leaf(fwd, L_idx, t_pos, dz, a, pwin, v, ks_obj):
 
 
 def ascent(fwd, cell, b0, eps0, n_iters, window=K1, pencil_vec=None, pencil_val=None,
-           start_idx=None):
+           start_idx=None, v_start=None):
     """r4 (TZ r6 §3.4): подъём на window (K1 — основной, K2 — secondary; ОБА подъёма —
     одна функция, r6). Монотонная траектория: backtracking с переиспользованием
     градиента (r9 N2) + относительный стоп + η-floor + power-лимит (n_iters).
@@ -606,6 +609,9 @@ def ascent(fwd, cell, b0, eps0, n_iters, window=K1, pencil_vec=None, pencil_val=
     lambda_K1/K2 (λ(v_j) — из trial'а, 0 ф.-э.), delta_v_norm, eta (η trial'а),
     gnorm/rel_gn (‖g(v_j)‖ — измерен на итерации j+1 или стопа), report (λ_K2/full
     в v_j). v0_recheck — проба v0 (i=1: дет-сверка с B0-батчем)."""
+    # TZ r6.7 §4.1.5: v_start и start_idx взаимоисключающие
+    assert not (v_start is not None and start_idx is not None), \
+        "ascent: v_start и start_idx взаимоисключающие (r6.7)"
     L_idx, t = cell["L"], cell["t"]
     a = cell["a_hi"]
     pwin = cell["pwin"]
@@ -637,6 +643,20 @@ def ascent(fwd, cell, b0, eps0, n_iters, window=K1, pencil_vec=None, pencil_val=
     v = cand_vec[v0_idx].copy()
     lam_cur = cand_lam[v0_idx]  # λ(v0) из B0-батча / pencil
     v0_pencil_used = bool(pencil_val is not None and v0_idx == 32)
+    # TZ r6.7 §4.1: explicit start — v_start (произвольный единичный вектор, напр.
+    # результат подъёма при t). Точка вставки ПОСЛЕ строк с v = cand_vec[v0_idx].copy()
+    # и lam_cur = cand_lam[v0_idx]: cand_lam[None] нигде не вычисляется; lam_seq[0] =
+    # λ argmax-победителя (в ветке i=1 заменяется на измеренный λ(v_start)).
+    v0_explicit = (v_start is not None)
+    if v0_explicit:
+        _vn = float(np.linalg.norm(np.asarray(v_start, dtype=np.float64)))
+        if abs(_vn - 1.0) > 1e-6:
+            raise SystemExit(f"ascent(v_start): ‖v‖≠1 (‖v‖={_vn:.9f}, "
+                             f"dev={abs(_vn - 1.0):.2e}) — "
+                             f"abort_reason=v_start_not_unit")
+        v = np.asarray(v_start, dtype=np.float64).copy()
+        v0_idx = None
+    v0_no_certificate = v0_explicit or v0_pencil_used
     eta = ETA0
     records = []   # v_1..v_n (запись j — состояние v_j + шаг v_{j-1}->v_j)
     v0_recheck = None
@@ -654,23 +674,30 @@ def ascent(fwd, cell, b0, eps0, n_iters, window=K1, pencil_vec=None, pencil_val=
         dz = {k: probe[k]["dz"] for k in range(H + 1)}
         if i == 1:
             gap = float(abs(lam_probe - lam_seq[0]) / max(abs(lam_seq[0]), 1e-30))
-            if v0_pencil_used:
-                # r6.2: pencil v0 — строгой дет-сверки НЕТ: сертификат (собственный
-                # корень квадратичной формы на B0-данных) и свежеизмеренный λ
-                # отличаются нелинейностью модели по v (НЕ детерминизмом) —
-                # report-only; детерминизм форвардов покрывают S11 md5 (b0j0/b0j1 +
-                # verify_a_hi — та же пробная механика).
+            if v0_no_certificate:
+                # r6.2: pencil v0 / r6.7: explicit start — строгой дет-сверки НЕТ:
+                # сертификат (pencil) или вообще отсутствует (explicit: λ(argmax
+                # B0-победителя) и λ(v_start) — разные величины). Измеренный λ — база
+                # траектории (report-only; детерминизм форвардов покрывают S11 md5).
                 v0_recheck = {"lambda_obj": lam_probe,
                               "rel_dev": gap,
-                              "certificate": float(lam_seq[0]),  # r6.3 (б): модельный (report-only)
-                              "note": "pencil v0: gap измерения vs сертификата "
-                                      "(report-only, не дет-сверка)"}
-                logline(f"ascent: pencil v0: измер. λ={lam_probe:.6e} vs сертификат "
+                              "certificate": (float(lam_seq[0]) if v0_pencil_used
+                                              else None),
+                              "note": ("pencil v0: gap измерения vs сертификата "
+                                       "(report-only, не дет-сверка)"
+                                       if v0_pencil_used else
+                                       "explicit start: no certificate (r6.7) — "
+                                       "rel_dev = λ(argmax B0-победителя) vs λ(v_start) "
+                                       "(report-only, не дет-сверка)")}
+                logline(f"ascent: {'pencil v0' if v0_pencil_used else 'explicit start (r6.7)'}: "
+                        f"измер. λ={lam_probe:.6e} vs "
+                        f"{'сертификат' if v0_pencil_used else 'λ(argmax)'} "
                         f"{lam_seq[0]:.6e} (gap={gap:.2e}, report-only)")
                 # r6.3 (б): траектория — целиком в ИЗМЕРЕНИЯХ, не в сертификате
                 # (r6.2: lam_cur = сертификат, первый trial обязан был побить сертификат,
                 # v0_lambda_obj уходил в артефакт модельным). Монотонность сохраняется:
-                # trial принимается при ≥ lam_probe.
+                # trial принимается при ≥ lam_probe. r6.7 explicit: lam_seq[0] =
+                # измеренный λ(v_start) (v0_lambda_obj = λ(v_start)).
                 lam_cur = lam_probe
                 lam_seq[0] = lam_probe
             else:
@@ -760,6 +787,7 @@ def ascent(fwd, cell, b0, eps0, n_iters, window=K1, pencil_vec=None, pencil_val=
             # верификация + r6.5-Sham (m1)
             "eps_ascent": float(eps0 * EPS_ASCENT_TAU),  # r3 V6 (TZ §13): = tau*eps0
             "v0_source": ("pencil v0 (33-й кандидат, r6.2)" if v0_pencil_used
+                          else "explicit" if v0_explicit
                           else "B0-батч (argmax, tau=1e-2)"),
             "v0_idx": v0_idx,
             "v0_pencil_used": v0_pencil_used,
@@ -1115,18 +1143,42 @@ def pos_spec(fwd, cell, vstar, v0, ref_dirs16, ref_lams_t, sibling_refs):
 
 # ============================================================ стадия 1d: transfer-gap (TZ §3.11, r5 R1)
 def sham_ascents(fwd, cell_p, b0, eps0, vstar_t, lam_tp, v0_idx_real, b0max_lam_tp,
-                 b0_labels, n_sham, n_iters):
+                 b0_labels, n_sham, n_iters, history_at_t=False, cell_t=None):
     """TZ r6.5 (б): Sham-подъёмы (FPR-калибровка A + углового шума) при t'.
     Старты = top-n_sham B0-направлений по lam_tp (32 B0-λ при t'), исключив
     v0_idx_real (если он B0, т.е. < 32): v0_idx<32 → ранги 2,3,4; v0_idx=32
     (pencil) → ранги 1,2,3 (ровно n_sham=3). Каждый — полный ascent (n_iters)
     с фиксированным стартом = заданный столбец B0 (НЕ pencil, НЕ argmax).
-    Report-only (не драйвер вердиктов, r6.5)."""
+    Report-only (не драйвер вердиктов, r6.5).
+    TZ r6.7 §2/§4.3: history_at_t=True — S_rand с историей при t: тот же
+    детерминированный отбор, но подъём n_iters при t от b0[j] (v_start), затем
+    λ при t' (M0, без шагов при t'). Старое поведение (False) не меняется."""
     order = sorted(range(32), key=lambda j: -float(lam_tp[j]))
     pool = [j for j in order if not (v0_idx_real < 32 and j == v0_idx_real)]
     starts = pool[:n_sham]
     out = []
     for j in starts:
+        if history_at_t:
+            # r6.7: S_rand — история при t (подъём от b0[j] при t), затем λ при t'
+            if cell_t is None:
+                raise SystemExit("sham_ascents(history_at_t=True): cell_t обязателен (r6.7)")
+            asc_t = ascent(fwd, cell_t, b0, eps0, n_iters, v_start=b0[j])
+            L_t, t_t = cell_t["L"], cell_t["t"]
+            t_pr = 96 if t_t == 32 else 32
+            a_pr = cell_p["a_hi"]
+            ps = fwd.probe(L_t, t_pr, np.asarray(asc_t["v"], dtype=np.float32),
+                           a_pr, cell_t["z0"], cell_p["pwin"])
+            lam_pr = float(2.0 * np.mean([ps[k]["q"] for k in K1])
+                           / (ps[0]["q"] + a_pr ** 2 * EPS_ASCENT_TAU * cell_t["eps0"]))
+            A_rand = ((lam_pr / float(b0max_lam_tp))
+                      if (b0max_lam_tp and b0max_lam_tp > 0) else None)
+            out.append({"start_idx": int(j), "start_label": b0_labels[j],
+                        "lambda_vstar_t": float(asc_t["lambda_vstar"]),
+                        "n_iters_t": int(len(asc_t["traj"])),
+                        "ascent_stop_t": asc_t["ascent_stop"],
+                        "A_sham_M0": A_rand,
+                        "history_at_t": True})
+            continue
         asc = ascent(fwd, cell_p, b0, eps0, n_iters, start_idx=int(j))
         lam = float(asc["lambda_vstar"])
         A_sham = (lam / float(b0max_lam_tp)) if (b0max_lam_tp and b0max_lam_tp > 0) else None
@@ -1138,6 +1190,71 @@ def sham_ascents(fwd, cell_p, b0, eps0, vstar_t, lam_tp, v0_idx_real, b0max_lam_
                     "vstar_argmax": int(asc["vstar_argmax"]),
                     "A_sham": A_sham, "cos_sham": cos_sham})
     return out
+
+
+def matched_shams(fwd, cell_t, cell_p, b0, vstar_t, asc_t, lam_tp, b0max_lam_tp,
+                  n_sham=3, m1=False):
+    """TZ r6.7 §2/§4.2: S_sel — специфичность при выровненном усилии.
+    sel_idx = top-n_sham по λ при t (из asc_t["cand_lam"][:32] — 32 столбца B0;
+    pencil-элемент [32] в отбор не входит), исключая победителя (v0_idx<32), если
+    он есть. Каждый: подъём N_ASCENT при t от b0[j] (v_start, те же гиперпараметры,
+    что у v*) → λ при t' (M0, без шагов при t'); M1 (m1=True): ещё подъём
+    N_ASCENT при t' (и для реала: подъём v*(t) при t'). Знаменатель у всех один:
+    b0max_lam_tp. Никаких новых гиперпараметров — всё из config r6.5."""
+    cand_lam_t = [float(x) for x in asc_t["cand_lam"][:32]]
+    order = sorted(range(32), key=lambda j: -cand_lam_t[j])
+    pool = [j for j in order
+            if not (asc_t["v0_idx"] is not None and asc_t["v0_idx"] < 32
+                    and j == asc_t["v0_idx"])]
+    sel_idx = pool[:n_sham]
+    L_idx, t = cell_t["L"], cell_t["t"]
+    t_prime = 96 if t == 32 else 32
+    a_p = cell_p["a_hi"]  # = a_hi_rel·hnorm_prime (cell_p собран как в stage_1d)
+    z0, pwin_p = cell_t["z0"], cell_p["pwin"]
+    Dden_p = a_p * a_p * EPS_ASCENT_TAU * cell_t["eps0"]  # = a_p²·τ·eps0(t) (как в pos_spec)
+
+    def lam_k1_p(qs):
+        return float(2.0 * np.mean([qs[k] for k in K1]) / (qs[0] + Dden_p))
+
+    v_sham_t, lam_t_sham, n_iters_used, ascent_stops = [], [], [], []
+    for j in sel_idx:
+        asc_s = ascent(fwd, cell_t, b0, cell_t["eps0"], N_ASCENT, v_start=b0[j])
+        v_sham_t.append(np.asarray(asc_s["v"], dtype=np.float64))
+        lam_t_sham.append(float(asc_s["lambda_vstar"]))
+        n_iters_used.append(int(len(asc_s["traj"])))
+        ascent_stops.append(asc_s["ascent_stop"])
+    lam_t_vstar = float(asc_t["lambda_vstar"])
+    lam_t_ratio = ([float(l / lam_t_vstar) if lam_t_vstar > 0 else None
+                    for l in lam_t_sham])
+    A_sham_M0, A_sham_M1, v_sham_tp = [], [], []
+    for j in range(n_sham):
+        ps = fwd.probe(L_idx, t_prime, v_sham_t[j].astype(np.float32), a_p, z0, pwin_p)
+        lam_tp_sham = lam_k1_p({k: ps[k]["q"] for k in range(H + 1)})
+        A_sham_M0.append(float(lam_tp_sham / b0max_lam_tp))
+        if m1:
+            asc_tp = ascent(fwd, cell_p, b0, cell_t["eps0"], N_ASCENT,
+                            v_start=v_sham_t[j])
+            v_sham_tp.append(np.asarray(asc_tp["v"], dtype=np.float64))
+            A_sham_M1.append(float(asc_tp["lambda_vstar"] / b0max_lam_tp))
+    A_real_M1, n_iters_real_M1, real_M1_stop = None, None, None
+    if m1:
+        asc_rt = ascent(fwd, cell_p, b0, cell_t["eps0"], N_ASCENT, v_start=vstar_t)
+        A_real_M1 = float(asc_rt["lambda_vstar"] / b0max_lam_tp)
+        n_iters_real_M1 = int(len(asc_rt["traj"]))
+        real_M1_stop = asc_rt["ascent_stop"]
+    # v_norm (C2(б)): макс |‖v‖−1| по всем стартам и финалам (реал, sham_t, sham_tp)
+    _all = [np.asarray(vstar_t, dtype=np.float64)] + list(v_sham_t) + list(v_sham_tp)
+    v_norm_max_dev = float(max(abs(float(np.linalg.norm(x)) - 1.0) for x in _all))
+    return {"sel_idx": [int(j) for j in sel_idx],
+            "lam_t_ratio": lam_t_ratio,
+            "A_sham_M0": A_sham_M0,
+            "A_sham_M1": (A_sham_M1 if m1 else None),
+            "n_iters_used": n_iters_used,
+            "ascent_stop": ascent_stops,
+            "v_norm_max_dev": v_norm_max_dev,
+            "A_real_M1": A_real_M1,
+            "n_iters_real_M1": n_iters_real_M1,
+            "real_M1_ascent_stop": real_M1_stop}
 
 
 def stage_1d(fwd, cell, b0, vstar, pos_spec_res, b0_labels=None):
@@ -1230,7 +1347,83 @@ def stage_1d(fwd, cell, b0, vstar, pos_spec_res, b0_labels=None):
                        if a is not None and A_transfer is not None and a < A_transfer)
            / N_SHAM if A_transfer is not None else None)
     cos_Q = 100.0 * sum(1 for c in sham_cos if c is not None and c < cos_real) / N_SHAM
-    real_tprime_no_steps = bool(len(asc_p["traj"]) == 0)  # m2: c3/c11 (A_real = старт)
+    real_tprime_no_steps = bool(len(asc_p["traj"]) == 0)  # A_real = A_transfer (перенос v*(t) в t′, 0 шагов)
+    # TZ r6.7 (§2/§4.2/§4.4): специфичность при выровненном усилии (matched effort).
+    # S_sel: top-3 по λ(t) (исключая победителя) + подъём N_ASCENT при t + перенос
+    # (M0) [+ подъём N_ASCENT при t′ (M1)]; реал в M0 = v*(t) с 0 шагов
+    # (A_real = A_transfer), в M1 — подъём v*(t) при t′. S_rand: тот же отбор r6.5
+    # (top-3 по λ при t′, исключая asc_p["v0_idx"] если < 32) + история при t
+    # (только связка с r6.5, не тест). Знаменатель у всех один: b0max_lam_tp.
+    asc_t = cell.get("ascent")
+    r6_7_block = None
+    if asc_t is not None and b0max_lam_tp and b0max_lam_tp > 0:
+        ms = matched_shams(fwd, cell, cell_p, b0, vstar, asc_t, lam_tp,
+                           b0max_lam_tp, N_SHAM, R67_M1)
+        A_Q_sel_M0 = (100.0 * sum(1 for a in ms["A_sham_M0"]
+                                  if a is not None and A_transfer is not None
+                                  and a < A_transfer) / N_SHAM
+                      if A_transfer is not None else None)
+        A_Q_sel_M1 = (100.0 * sum(1 for a in ms["A_sham_M1"]
+                                  if a is not None and ms["A_real_M1"] is not None
+                                  and a < ms["A_real_M1"]) / N_SHAM
+                      if ms["A_sham_M1"] is not None and ms["A_real_M1"] is not None
+                      else None)
+        strict_max = (bool(A_transfer is not None and all(
+            a is not None and a < A_transfer for a in ms["A_sham_M0"]))
+            if ms["A_sham_M0"] else None)
+        strict_max_M1 = (bool(ms["A_real_M1"] is not None and all(
+            a is not None and a < ms["A_real_M1"] for a in ms["A_sham_M1"]))
+            if ms["A_sham_M1"] is not None else None)
+        # S_rand (TZ r6.7 §2): тот же детерминированный отбор r6.5 + история при t
+        sr = sham_ascents(fwd, cell_p, b0, cell["eps0"], vstar, lam_tp,
+                          asc_p["v0_idx"], b0max_lam_tp,
+                          (b0_labels or ("top_pca" * 8 + "sample_null_space" * 8
+                                         + "gqr" * 16)),
+                          N_SHAM, N_ASCENT, history_at_t=True, cell_t=cell)
+        A_rand = [s["A_sham_M0"] for s in sr]
+        A_Q_rand_M0 = (100.0 * sum(1 for a in A_rand
+                                   if a is not None and A_transfer is not None
+                                   and a < A_transfer) / N_SHAM
+                       if A_transfer is not None else None)
+        strict_max_rand = (bool(A_transfer is not None and all(
+            a is not None and a < A_transfer for a in A_rand))
+            if A_rand else None)
+        r6_7_block = {
+            "matched_sel": {
+                "sel_idx": ms["sel_idx"],
+                "lam_t_ratio": ms["lam_t_ratio"],
+                "A_sham_M0": ms["A_sham_M0"],
+                "A_Q_M0": A_Q_sel_M0,
+                "A_sham_M1": ms["A_sham_M1"],
+                "A_Q_M1": A_Q_sel_M1,
+                "n_iters_used": ms["n_iters_used"],
+                "ascent_stop": ms["ascent_stop"],
+                "n_iters_real_M1": ms["n_iters_real_M1"],
+                "real_M1_ascent_stop": ms["real_M1_ascent_stop"],
+                "v_norm_max_dev": ms["v_norm_max_dev"],
+            },
+            "matched_rand": {
+                "start_idx": [s["start_idx"] for s in sr],
+                "A_sham_M0": A_rand,
+                "A_Q_M0": A_Q_rand_M0,
+                "n_iters_t": [s["n_iters_t"] for s in sr],
+                "ascent_stop_t": [s["ascent_stop_t"] for s in sr],
+                "note": ("только связка с r6.5: старты отбирались по λ ПРИ t′ "
+                         "(преимущество против реала) — тестом не является"),
+            },
+            "A_real": A_transfer,
+            "A_real_M1": ms["A_real_M1"],
+            "strict_max": strict_max,
+            "strict_max_M1": strict_max_M1,
+            "strict_max_rand": strict_max_rand,
+            # r6.5-машина в этом же прогоне (C0 сверяет с артефактом r6.5 post-hoc)
+            "A_Q_r65_report_only": A_Q,
+            "nonspecific_by_construction": True,
+            "rule": ("A_Q_M0 = 100·#{A_sham_M0 < A_real}/3 (M3: ≥75 ⇔ строгий максимум, "
+                     "FPR(H₀)=0.25); S_sel — top-3 по λ(t) (исключая победителя) + "
+                     "N_ASCENT ит. при t + перенос (M0) [+N_ASCENT ит. при t′ (M1)]; "
+                     "усилие выровнено на обоих этапах (TZ r6.7 §2/§3)"),
+        }
     return {"t_prime": t_prime,
             "a_prime": a_p,  # r4: амплитуда t'-поисков (recovery-совместимо)
             # r6.4 (prep, отступление r6.3 MAJOR-1): C_p/O1_p (32×32) — матрицы
@@ -1292,6 +1485,7 @@ def stage_1d(fwd, cell, b0, vstar, pos_spec_res, b0_labels=None):
                          "rule": "B0-пара matched-effort, без подъёма; гейтом — след. ревизия"},
             "lambda_vstar_at_tprime": lam_vstar_at_tp,
             "gap": gap,
+            "r6_7": r6_7_block,  # TZ r6.7: matched effort (S_sel/S_rand/M1)
             "gate": {"margin": GAP_MARGIN,
                      "floor_term": FLOOR_FACTOR * floor_p,
                      "best_term": GAP_MARGIN * lam_vstar_tp,
@@ -2057,13 +2251,16 @@ def main():
     }
     trackio_start(cfg)
     atexit.register(trackio_crash)
-    logline(f"AT2e {RUN_NAME}: TZ {TZ_LABEL} (код {REVISION}: gQR per (doc, L) re-якорение "
-            f"(B0(t)=B0(t′); null — SEED_NULL namespace) + Sham-асцент FPR-калибровка "
-            f"(A_Q/cos_Q/cos_gate_r65, report-only) + qfut co-диагностик (report-only); "
-            f"verdict-машина = r6.3/r6.4 (0.3-гейт — драйвер, не меняется); κ r_D + "
-            f"permutation-null + A3-pencil + pos_robustness — как в r6.3/r6.4), "
+    logline(f"AT2e {RUN_NAME}: TZ {TZ_LABEL} (код {REVISION}: r6.5-машина (gQR per (doc, L) "
+            f"re-якорение; null — SEED_NULL namespace) + matched-effort r6.7: S_sel "
+            f"(top-3 по λ(t) + подъём при t + перенос M0 [+M1 при t′, флаг]) / S_rand "
+            f"(связка с r6.5) / X, X_M1, X_rand → verdict r6.7; r6.5-поля (Sham-FPR "
+            f"A_Q/cos_Q/cos_gate_r65 + qfut) — report-only (nonspecific_by_construction); "
+            f"verdict-машина 0.3-гейт — драйвер, не меняется; κ r_D + permutation-null "
+            f"+ A3-pencil + pos_robustness — как в r6.3/r6.4), "
             f"machine={MACHINE}/{MACHINE_SUBREV}, "
-            f"script_sha={script_sha[:12]}, smoke={SMOKE}, resume={resume}, device={DEVICE}")
+            f"script_sha={script_sha[:12]}, smoke={SMOKE}, resume={resume}, device={DEVICE}, "
+            f"R67_M1={R67_M1}")
 
     # ---- S1: sha-гейты + guard (ДО любого форварда)
     pool_sha = sha256_file(POOL)
@@ -2454,6 +2651,30 @@ def main():
                      {"qfut_pct": (c_sm.get("b2") or {}).get("qfut_pct")})
         smoke_checks(smoke, ok14d, "S14_r65_cosgate",
                      {"cos_gate_smoke": cos_gate_sm})
+        # S15_r67: TZ r6.7 — matched effort (смок: N_ASCENT=2, 1 primary-клетка)
+        r67_blk = (s1d or {}).get("r6_7")
+        msel_sm = (r67_blk or {}).get("matched_sel") or {}
+        ok15 = (r67_blk is not None
+                and msel_sm.get("sel_idx") is not None
+                and len(msel_sm["sel_idx"]) == N_SHAM
+                and len(set(msel_sm["sel_idx"])) == N_SHAM
+                and msel_sm.get("A_Q_M0") is not None
+                and 0.0 <= msel_sm["A_Q_M0"] <= 100.0
+                and len(msel_sm.get("lam_t_ratio") or []) == N_SHAM
+                and all(r is not None and np.isfinite(r)
+                        for r in (msel_sm.get("lam_t_ratio") or []))
+                and all(n <= N_ASCENT for n in (msel_sm.get("n_iters_used") or []))
+                and msel_sm.get("v_norm_max_dev") is not None
+                and msel_sm["v_norm_max_dev"] <= 1e-6
+                and (r67_blk["matched_rand"]["A_Q_M0"]) is not None
+                and r67_blk["A_Q_r65_report_only"] is not None
+                and r67_blk["nonspecific_by_construction"] is True)
+        smoke_checks(smoke, ok15, "S15_r67_matched",
+                     {"sel_idx": msel_sm.get("sel_idx"),
+                      "A_Q_M0": msel_sm.get("A_Q_M0"),
+                      "A_Q_M1": msel_sm.get("A_Q_M1"),
+                      "n_iters": msel_sm.get("n_iters_used"),
+                      "lam_t_ratio": msel_sm.get("lam_t_ratio")})
     # ---- G-zero (wiki/0, t32, L23)
     fwd_g = fwds["wiki"]
     cell_g = next(c for c in cells if c["doc"] == "wiki" and c["L"] == 12 and c["t"] == 32
@@ -2810,8 +3031,9 @@ def main():
     r6_5_diag = {
         "cos_gate_r65": cos_gate_r65,
         "cos_sham_n": len(cos_sham_all),
-        "cos_sham_note": ("p90 всех cos_sham (слабый пилот, m3: ~63 коррелированные "
-                          "выборки; r6.6 — bootstrap-CI, не точка); r6.5-пасс — по 0.95"),
+        "cos_sham_note": ("p90 всех cos_sham (60 значений (3 sham × 20 клеток); "
+                          "слабый пилот — bootstrap-CI не считался); "
+                          "r6.5-пасс — по 0.95"),
         "qfut": {
             "rule": "qfut_pct >= 50 (AND с 1d-гейтом) — would-be co-гейт (report-only)",
             "n_primary_found_sho": len(qfut_found_sho),
@@ -2823,6 +3045,130 @@ def main():
     }
     logline(f"r6.5: cos_gate_r65={cos_gate_r65} (n={len(cos_sham_all)}); "
             f"qfut pass={len(qfut_pass)}/{len(qfut_found_sho)}")
+
+    # ---- TZ r6.7: matched effort — X/X_M1/X_rand по 16 primary (verdict r6.7)
+    _prereg_path = os.path.join(ROOT, "docs", "AT2e_prereg.md")
+    prereg_sha = (sha256_file(_prereg_path) if os.path.exists(_prereg_path) else None)
+    logline(f"r6.7: prereg_sha256={prereg_sha[:12] if prereg_sha else 'N/A (T4: файла в ядре нет; сверка post-hoc C1)'}")
+    r67_prim = [c for c in cells_p_all
+                if (c.get("stage1d") or {}).get("r6_7")]
+    r67_null = [c for c in (s1b_res or [])
+                if (c.get("stage1d") or {}).get("r6_7")]
+    X = sum(1 for c in r67_prim if c["stage1d"]["r6_7"].get("strict_max") is True)
+    X_M1 = (sum(1 for c in r67_prim
+                if c["stage1d"]["r6_7"].get("strict_max_M1") is True)
+            if R67_M1 else None)
+    X_rand = sum(1 for c in r67_prim
+                 if c["stage1d"]["r6_7"].get("strict_max_rand") is True)
+    _r67_n = len(r67_prim)
+    if SMOKE:
+        verdict_r67, reason_r67 = "NOT_TESTABLE", f"смок (n={_r67_n} < 16 — предикат при n=16)"
+    elif _r67_n < 16:
+        verdict_r67, reason_r67 = "NOT_TESTABLE", (f"n={_r67_n} < 16 primary-клеток с "
+                                                    f"r6_7-блоком — предикат рассчитан при n=16 (TZ r6.7 §3)")
+    elif X >= 9:
+        verdict_r67 = "SPECIFIC_TRANSFER"
+        reason_r67 = (f"X={X}/16 ≥ 9 (P(H₀) = 0.00747 — верхняя граница type-I; "
+                      f"тест консервативен: при H₀ ожидание ≤ 25%)")
+    elif X <= 5:
+        verdict_r67, reason_r67 = "NOT_SPECIFIC_TRANSFER", f"X={X}/16 ≤ 5 (P(H₀) = 0.81035)"
+    else:
+        verdict_r67, reason_r67 = "INCONCLUSIVE", f"X={X}/16 ∈ [6, 8] — тест не решён (публикуется как есть)"
+    # оговорка (TZ r6.7 §3): ratio < 0.9 — вердикт SPECIFIC_TRANSFER ослабленный
+    n_ratio_lt09 = sum(1 for c in r67_prim
+                       if any(r is not None and r < 0.9
+                              for r in (c["stage1d"]["r6_7"]["matched_sel"]["lam_t_ratio"] or [])))
+    if verdict_r67 == "SPECIFIC_TRANSFER" and n_ratio_lt09 > 0:
+        reason_r67 += (f"; ОСЛАБЛЕН: ratio<0.9 в {n_ratio_lt09}/16 клетках "
+                       f"(выравнивание при t не достигнуто, TZ r6.7 §3)")
+    transfer_only = bool(R67_M1 and X >= 9 and X_M1 is not None and X_M1 <= 5)
+    if transfer_only:
+        reason_r67 += (f"; TRANSFER_ONLY_ADVANTAGE: X={X}≥9 но X_M1={X_M1}≤5 — "
+                       f"преимущество переноса исчезает при равном подъёме в t′")
+    r6_7 = {
+        "machine": MACHINE, "machine_subrevision": MACHINE_SUBREV,
+        "prereg_sha256": prereg_sha,
+        "script_sha": script_sha,
+        "X": X, "X_M1": X_M1, "X_rand": X_rand,
+        "n_primary": 16,  # правило (TZ r6.7 §3: предикат при n=16)
+        "n_primary_with_block": _r67_n,
+        "n_null_with_block": len(r67_null),
+        "m1_enabled": R67_M1,
+        "n_cells_ratio_lt09": n_ratio_lt09,
+        "transfer_only_advantage": transfer_only,
+        "verdict_r67": verdict_r67,
+        "verdict_reason": reason_r67,
+        "r6_7_null": {f"c{c['cell_id']}":
+                      c["stage1d"]["r6_7"]["matched_sel"]["A_Q_M0"] for c in r67_null},
+        "binom": {"p_ge9": 0.00747, "p_ge10": 0.00164, "p_ge8": 0.02713,
+                  "p_le5": 0.81035, "rule": "H0: обменность по переносу, p=0.25, n=16"},
+        "rule": ("X = #{primary-клеток: A_real — строгий максимум пула {real, 3×S_sel}, "
+                 "M0, выровненное усилие}; SPECIFIC_TRANSFER ⇔ X≥9; "
+                 "NOT_SPECIFIC_TRANSFER ⇔ X≤5; INCONCLUSIVE ⇔ 6≤X≤8 (TZ r6.7 §3)"),
+    }
+    logline(f"r6.7: X={X}/16 X_M1={X_M1} X_rand={X_rand} verdict={verdict_r67} "
+            f"(n_ratio_lt09={n_ratio_lt09}"
+            f"{', TRANSFER_ONLY_ADVANTAGE' if transfer_only else ''})")
+
+    # ---- TZ r6.7 §5: in-run гейты C2/C3 (ABORT при провале; C0/C1/C4/C7 — post-hoc)
+    r67_c2, r67_c3 = {}, {}
+    c2_ok, c3_ok = True, True
+    for c in r67_prim + r67_null:
+        r67c = c["stage1d"]["r6_7"]
+        msel = r67c["matched_sel"]
+        tag = f"c{c['cell_id']}"
+        # C2(б): ‖v‖−1 ≤ 1e-6 по всем стартам и финалам
+        if msel["v_norm_max_dev"] is not None and msel["v_norm_max_dev"] > 1e-6:
+            c2_ok = False
+        # C2(в): sel_idx — три РАЗНЫХ индекса; не содержит v0_idx (если < 32)
+        si = msel["sel_idx"]
+        v0i = c["ascent"]["v0_idx"]
+        if (len(si) != N_SHAM or len(set(si)) != N_SHAM
+                or (v0i is not None and v0i < 32 and v0i in si)):
+            c2_ok = False
+        # C2(а): бюджеты — N_ASCENT режима; ранний выход только стандартными
+        # механизмами (ascent_stop ∈ {rel_stop, eta_floor, power_limit})
+        for k in range(len(msel["ascent_stop"])):
+            st = msel["ascent_stop"][k]
+            if st not in ("rel_stop", "eta_floor", "power_limit"):
+                c2_ok = False
+            if (not SMOKE and st == "power_limit"
+                    and msel["n_iters_used"][k] < N_ASCENT):
+                c2_ok = False
+        if R67_M1 and msel["n_iters_real_M1"] is not None:
+            st_m1 = msel["real_M1_ascent_stop"]
+            if (st_m1 not in ("rel_stop", "eta_floor", "power_limit")
+                    or (not SMOKE and st_m1 == "power_limit"
+                        and msel["n_iters_real_M1"] < N_ASCENT)):
+                c2_ok = False
+        for k in range(len(r67c["matched_rand"]["ascent_stop_t"])):
+            st_r = r67c["matched_rand"]["ascent_stop_t"][k]
+            if (st_r not in ("rel_stop", "eta_floor", "power_limit")
+                    or (not SMOKE and st_r == "power_limit"
+                        and r67c["matched_rand"]["n_iters_t"][k] < N_ASCENT)):
+                c2_ok = False
+        # C3: A_sham_M0[j] не совпадает с A_real до 1e-12
+        A_re = r67c["A_real"]
+        n_eq = (sum(1 for a in msel["A_sham_M0"]
+                    if a is not None and A_re is not None and abs(a - A_re) < 1e-12)
+                if A_re is not None else 0)
+        if n_eq > 0:
+            c3_ok = False
+        r67_c2[tag] = {"v_norm_max_dev": msel["v_norm_max_dev"],
+                       "sel_idx": si, "n_iters_used": msel["n_iters_used"],
+                       "ascent_stop": msel["ascent_stop"],
+                       "n_iters_real_M1": msel["n_iters_real_M1"],
+                       "real_M1_ascent_stop": msel["real_M1_ascent_stop"],
+                       "rand_n_iters_t": r67c["matched_rand"]["n_iters_t"],
+                       "rand_ascent_stop_t": r67c["matched_rand"]["ascent_stop_t"]}
+        r67_c3[tag] = {"n_A_sham_M0_eq_A_real_1e12": n_eq, "sel_idx": si}
+    gates["r67_C2"] = {"ok": bool(c2_ok), "per_cell": r67_c2}
+    gates["r67_C3"] = {"ok": bool(c3_ok), "per_cell": r67_c3}
+    logline(f"r6.7 in-run gates: C2 ok={c2_ok}, C3 ok={c3_ok} "
+            f"(C0/C1/C4/C7 — post-hoc)")
+    if not (c2_ok and c3_ok):
+        raise SystemExit("r6.7 in-run gate FAIL (C2/C3) — status: abort, "
+                         "вердикт r6.7 не публикуется (TZ r6.7 §5)")
 
     # ---- артефакт
     tstage("artifact")
@@ -2891,6 +3237,8 @@ def main():
                      "verdict": s1b_verdict} if s1b_res else None),
         # TZ r6.5 (б/в): Sham-FPR + qfut агрегаты (report-only)
         "r6_5": r6_5_diag,
+        # TZ r6.7: matched effort — X/X_M1/X_rand + verdict r6.7
+        "r6_7": r6_7,
         "invariants": {
             "1_fla_guard": guard_ok,
             "2_num_denom_one_forward": True,  # q_t и q_fut — из одного forward-пара (механика probe)
@@ -2914,6 +3262,9 @@ def main():
             "r6_5_sham_fpr": True,          # TZ r6.5 (б): Sham-асцент FPR-калибровка
             # (A_Q/cos_Q/cos_gate_r65) + qfut co-диагностик (в) — report-only;
             # verdict-машина = r6.3/r6.4 (0.3-гейт — драйвер, не меняется)
+            "r6_7_matched_effort": True,     # TZ r6.7: S_sel/S_rand/M1 — выровненное усилие;
+            # X/X_M1/X_rand + verdict r6.7 (новый предикат); r6.5-машина —
+            # report-only (nonspecific_by_construction)
             "r5_nascent_16": True,         # TZ r6.1 (в): N_ASCENT 8 → 16
             "r4_monotone_ascent": True,  # TZ r6 §3.4: backtracking — монотонная неубывающая траектория
         },
@@ -2926,7 +3277,8 @@ def main():
     log_path = os.path.join(RESULTS, f"{RUN_NAME}.log")
     # предварительный dump (S12 проверяет его парсингом)
     with open(art_path, "w") as f:
-        json.dump(_san(artifact), f, ensure_ascii=False, separators=(",", ":"))  # r6.4: компактный (indent=1 = 10MB > git-порога)
+        json.dump(_san(artifact), f, ensure_ascii=False, separators=(",", ":"),
+                  allow_nan=False)  # r6.4: компактный (indent=1 = 10MB > git-порога); r6.7 C6: fail-loud на NaN
     # S12: артефакт валиден — парсинг + покрытие схемы (r5.2 M3: gates-блок на месте)
     if SMOKE:
         try:
@@ -2969,7 +3321,8 @@ def main():
     if SMOKE:
         artifact["smoke"] = smoke
     with open(art_path, "w") as f:
-        json.dump(_san(artifact), f, ensure_ascii=False, separators=(",", ":"))  # r6.4: компактный (indent=1 = 10MB > git-порога)
+        json.dump(_san(artifact), f, ensure_ascii=False, separators=(",", ":"),
+                  allow_nan=False)  # r6.4: компактный (indent=1 = 10MB > git-порога); r6.7 C6: fail-loud на NaN
     # manifest — отдельный файл: sha256 финального артефакта
     manifest = {"script_sha": script_sha,
                 "machine": MACHINE, "machine_subrevision": MACHINE_SUBREV,
@@ -2980,7 +3333,7 @@ def main():
                 "finished_at": artifact["header"]["finished_at"]}
     man_path = os.path.join(RESULTS, f"{RUN_NAME}.manifest.json")
     with open(man_path, "w") as f:
-        json.dump(_san(manifest), f, ensure_ascii=False, indent=1)
+        json.dump(_san(manifest), f, ensure_ascii=False, indent=1, allow_nan=False)  # r6.7 C6
     if SMOKE:
         if not smoke_ok:
             trackio_finish("interrupted")
