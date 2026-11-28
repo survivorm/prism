@@ -1,0 +1,46 @@
+[01:43:13] AT11 T11.0 (r1) start smoke=True python=/opt/miniconda3/bin/python3
+[01:43:13] pins: npz/t25/A4/field.py sha OK (4/4)
+[01:43:13] stage load t=0.2s
+[01:43:13] pool n_ok=36 eligible=35 run_docs=2; docs=['math_0', 'math_1']
+[01:43:13] pool состав: math=16 chat=11 code=8 wiki=1; исключён из crossdoc: ['wiki_13']
+[01:43:14] stage B t=0.6s
+[01:43:14] stage S t=0.6s
+[01:43:14] real_B 1->5 = 0.335477
+[01:43:14] real_B 5->11 = 0.507370
+[01:43:14] real_B 11->17 = 0.598615
+[01:43:14] real_B 17->23 = 0.544365
+[01:43:14] real_S L1 = -0.423035
+[01:43:14] real_S L5 = -0.361327
+[01:43:14] real_S L11 = -0.322828
+[01:43:14] real_S L17 = -0.290905
+[01:43:14] real_S L23 = -0.326008
+[01:43:14] gate anchors_B pass=False max|d|=1.45e-02
+[01:43:14] gate anchors_S pass=False max|d|=2.08e-02
+[01:43:14] stage nulls_B t=0.6s
+[01:43:14] nullB 1->5 cd=0.0684 bs=0.1027 n_cd=4 n_sh=4
+[01:43:14] nullB 5->11 cd=0.0632 bs=0.0861 n_cd=4 n_sh=4
+[01:43:14] nullB 11->17 cd=0.1582 bs=0.2401 n_cd=4 n_sh=4
+[01:43:14] nullB 17->23 cd=0.0834 bs=0.1138 n_cd=4 n_sh=4
+[01:43:14] stage nulls_S t=0.6s
+[01:43:14] nullS L1 cd=-0.0035 bs=0.0001 n_cd=4 n_sh=4
+[01:43:14] nullS L5 cd=0.0032 bs=-0.0318 n_cd=4 n_sh=4
+[01:43:14] nullS L11 cd=0.0013 bs=-0.0304 n_cd=4 n_sh=4
+[01:43:14] nullS L17 cd=-0.0067 bs=-0.0034 n_cd=4 n_sh=4
+[01:43:14] nullS L23 cd=0.0164 bs=-0.0051 n_cd=4 n_sh=4
+[01:43:14] gate nulls_B pass=False max|d|=0.0850; nulls_S pass=False max|d|=0.0209
+[01:43:14] E 1->5 = 0.5973 CI[0.5973,0.5973] excess_pair=0.2328 base=5(-0.3645)
+[01:43:14] E 5->11 = 0.7454 CI[0.7454,0.7454] excess_pair=0.4213 base=11(-0.3241)
+[01:43:14] E 11->17 = 0.6460 CI[0.6460,0.6460] excess_pair=0.3585 base=17(-0.2875)
+[01:43:14] E 17->23 = 0.7180 CI[0.7180,0.7180] excess_pair=0.4305 base=17(-0.2875)
+[01:43:14] sanity RW-INCREMENT = -0.0004 (пин +0.0013, tol 0.05) pass=True
+[01:43:14] sanity WHITE-STATE = -0.5003 (пин -0.5003, референс, не чек)
+[01:43:14] sanity f_DC(s_l) median по ok: L1=0.000 L5=0.000 L11=0.000 L17=0.001 L23=0.000
+[01:43:15] stage verdict t=2.1s
+[01:43:15] artifact: results/AT11/T11_SINGLE_LAYER_NULL_smoke.json (17070 B)
+[01:43:15] ВЕРДИКТ: a: ось (l,t) жива (>=3/4 пар CI_low>0 и E>=floor, ни одной CI_high<0)
+[01:43:15]   1->5: E=0.5973 (E_pool=0.5973) CI[0.5973,0.5973] → alive
+[01:43:15]   5->11: E=0.7454 (E_pool=0.7454) CI[0.7454,0.7454] → alive
+[01:43:15]   11->17: E=0.6460 (E_pool=0.6460) CI[0.6460,0.6460] → alive
+[01:43:15]   17->23: E=0.7180 (E_pool=0.7180) CI[0.7180,0.7180] → alive
+[01:43:15] duration 2.1s
+[01:43:15] AT11_T110_DONE
