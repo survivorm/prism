@@ -1,0 +1,87 @@
+{
+ "meta": {
+  "script_sha256": "8e2aac7a0034d5aeb2d1e74ec21dbe647ad617e314c7c960aa9345cbf7ac7dd3",
+  "source_sha256": "0e4000b21735731d5be21430590517eb793d369672bc649495170bbc3f269ba8",
+  "sources": [
+   "results/exp39c_pre_kl_surgery.json",
+   "docs/ref-exp.md (E-39c_pre, :1500-1523)"
+  ],
+  "git_head": "2edadd17e3b9e1610e6ef418437ff67104c13894",
+  "started_at": "2026-11-28T02:33:08+00:00",
+  "finished_at": "2026-11-28T02:33:08+00:00",
+  "status": "ok",
+  "machine": "exp39c_pre_recalc",
+  "machine_subrevision": "r2",
+  "machine_note": "r2 (C3_ARTIFACT_REVIEW MINOR-1: сводка — не-монотонность KL не названа «отдельным эффектом» (причина не измерялась, AGENTS p.6); NIT: «конвекции» → «конвенции»; r1 — первый прогон); disk-only реанализ (без форвардов, без trackio — прецедент TZ C2/S2: «реанализ, trackio не обязателен»); PCHIP — scipy.interpolate.PchipInterpolator (scipy 1.18.0)"
+ },
+ "scipy_version": "1.18.0",
+ "alpha_star": {
+  "linear": {
+   "full": 0.0037130594678311704,
+   "sig3": 0.00371
+  },
+  "spline": {
+   "full": 0.0055476373649120305,
+   "sig3": 0.00555
+  }
+ },
+ "alpha_star_method": "корень KL(α) − 0.05 на [0, 0.01]: linear — интерполяция между сеточными точками α=0 (KL=0) и α=0.01 (KL=0.13465984165668488); spline — PCHIP по всем 11 точкам сетки + brentq",
+ "kl_budget": 0.05,
+ "kl_grid": [
+  [
+   0.0,
+   0.0
+  ],
+  [
+   0.01,
+   0.13465984165668488
+  ],
+  [
+   0.02,
+   0.5807725191116333
+  ],
+  [
+   0.05,
+   2.330620288848877
+  ],
+  [
+   0.08,
+   2.812587261199951
+  ],
+  [
+   0.1,
+   2.9751598834991455
+  ],
+  [
+   0.2,
+   3.634730339050293
+  ],
+  [
+   0.5,
+   5.516854286193848
+  ],
+  [
+   0.7,
+   6.286022663116455
+  ],
+  [
+   0.9,
+   6.754856586456299
+  ],
+  [
+   1.0,
+   6.72758674621582
+  ]
+ ],
+ "kl_monotone_on_grid": false,
+ "monotone_violations": [
+  [
+   0.9,
+   1.0
+  ]
+ ],
+ "gate_vs_grid_note": "TWO distinct full-rotation values — cite the right one in the paper: (1) headline FULL surgery (bottom-16 RAW V_new = VU[:,-16:], orthogonalize=False) = kl_decomposition_tied_weights.full = 6.31; (2) the α-blend's ORTHOGONALIZED endpoint (V_new_perp = V_new minus its V_top component) at α=1 = points[α=1].kl_t1 = 6.73. Gap = +0.41 (6.5%): the orthogonalized endpoint is HIGHER than the raw bottom-16 rotation. Both are KL-infeasible. (The ACTUAL E-39a a_random design — bottom-64 random, not bottom-16 — costs 6.10; see v_new_strategy_sensitivity.) — grid = V_new_perp path (NO QR); gate = raw V_new full surgery (gate.value = 6.314577102661133 = kl_full_nats_per_token.mean_real_tokens_t_ge_1)",
+ "sources": [
+  "results/exp39c_pre_kl_surgery.json"
+ ]
+}
