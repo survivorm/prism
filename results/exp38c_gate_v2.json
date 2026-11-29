@@ -1,0 +1,407 @@
+{
+ "params": {
+  "layers": [
+   6,
+   12,
+   18,
+   19,
+   22,
+   23
+  ],
+  "K": 128,
+  "D": 1024,
+  "R": 16,
+  "eps_main": 0.01,
+  "eps_sweep": [
+   0.005,
+   0.01,
+   0.02
+  ],
+  "seed": 4242,
+  "new_gate": "g_j=(s_j^2-s_{j+1}^2)/(s_j^2+s_{j+1}^2), local_min=min_j g_j, ratio=local_min/eps, 0/0->0.0 (max degeneracy), ratio_t=median_docs, min_t",
+  "old_gate": "gap_min/min_j(s_j^2-s_{j+1}^2), ratio=gap_min/(eps*sigma_1^2), 0/0->0.0, ratio_t=median_docs, min_t (E-38c дословно)"
+ },
+ "synthetic": {
+  "S1": {
+   "spectrum": [
+    0.9,
+    0.81,
+    0.7290000000000001,
+    0.6561,
+    0.5904900000000001,
+    0.531441,
+    0.4782969000000001,
+    0.4304672100000001,
+    0.3874204890000001,
+    0.3486784401000001,
+    0.31381059609000006,
+    0.2824295364810001,
+    0.2541865828329001,
+    0.2287679245496101,
+    0.20589113209464907,
+    0.18530201888518416
+   ],
+   "old_min_ratio": 2.287679245496101,
+   "local_min_ratio": 5.263157894736832,
+   "old_ws": {
+    "0.005": true,
+    "0.01": true,
+    "0.02": true
+   },
+   "local_ws": {
+    "0.005": true,
+    "0.01": true,
+    "0.02": true
+   }
+  },
+  "S2": {
+   "spectrum": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "old_min_ratio": 0.0,
+   "local_min_ratio": 0.0,
+   "old_ws": {
+    "0.005": false,
+    "0.01": false,
+    "0.02": false
+   },
+   "local_ws": {
+    "0.005": false,
+    "0.01": false,
+    "0.02": false
+   }
+  },
+  "S3": {
+   "spectrum": [
+    1000.0,
+    1.0,
+    0.5,
+    0.25,
+    0.125,
+    0.0625,
+    0.03125,
+    0.015625,
+    0.0078125,
+    0.00390625,
+    0.001953125,
+    0.0009765625,
+    0.00048828125,
+    0.000244140625,
+    0.0001220703125,
+    6.103515625e-05
+   ],
+   "old_min_ratio": 6.103515625e-06,
+   "local_min_ratio": 33.33333333333333,
+   "old_ws": {
+    "0.005": false,
+    "0.01": false,
+    "0.02": false
+   },
+   "local_ws": {
+    "0.005": true,
+    "0.01": true,
+    "0.02": true
+   }
+  }
+ },
+ "layers": {
+  "6": {
+   "n_docs": 32,
+   "min_ratio_t_old": 0.07141238240719075,
+   "min_ratio_t_local": 0.9274675397935682,
+   "fraction_well_separated_old": {
+    "0.005": 0.0,
+    "0.01": 0.0,
+    "0.02": 0.0
+   },
+   "fraction_well_separated_local": {
+    "0.005": 0.90625,
+    "0.01": 0.6875,
+    "0.02": 0.203125
+   }
+  },
+  "12": {
+   "n_docs": 32,
+   "min_ratio_t_old": 0.08937338003781872,
+   "min_ratio_t_local": 0.7054979623520163,
+   "fraction_well_separated_old": {
+    "0.005": 0.0,
+    "0.01": 0.0,
+    "0.02": 0.0
+   },
+   "fraction_well_separated_local": {
+    "0.005": 0.875,
+    "0.01": 0.578125,
+    "0.02": 0.09375
+   }
+  },
+  "18": {
+   "n_docs": 32,
+   "min_ratio_t_old": 0.07181948006413186,
+   "min_ratio_t_local": 0.45331309650355617,
+   "fraction_well_separated_old": {
+    "0.005": 0.0,
+    "0.01": 0.0,
+    "0.02": 0.0
+   },
+   "fraction_well_separated_local": {
+    "0.005": 0.71875,
+    "0.01": 0.21875,
+    "0.02": 0.0
+   }
+  },
+  "19": {
+   "n_docs": 32,
+   "min_ratio_t_old": 0.08211066527290029,
+   "min_ratio_t_local": 0.484295619907915,
+   "fraction_well_separated_old": {
+    "0.005": 0.0,
+    "0.01": 0.0,
+    "0.02": 0.0
+   },
+   "fraction_well_separated_local": {
+    "0.005": 0.71875,
+    "0.01": 0.21875,
+    "0.02": 0.0
+   }
+  },
+  "22": {
+   "n_docs": 32,
+   "min_ratio_t_old": 0.0772785299622237,
+   "min_ratio_t_local": 0.5519292022801701,
+   "fraction_well_separated_old": {
+    "0.005": 0.0,
+    "0.01": 0.0,
+    "0.02": 0.0
+   },
+   "fraction_well_separated_local": {
+    "0.005": 0.75,
+    "0.01": 0.3125,
+    "0.02": 0.0
+   }
+  },
+  "23": {
+   "n_docs": 32,
+   "min_ratio_t_old": 0.07795930732868303,
+   "min_ratio_t_local": 0.6020656172491814,
+   "fraction_well_separated_old": {
+    "0.005": 0.0,
+    "0.01": 0.0,
+    "0.02": 0.0
+   },
+   "fraction_well_separated_local": {
+    "0.005": 0.90625,
+    "0.01": 0.0,
+    "0.02": 0.0
+   }
+  }
+ },
+ "nulls": {
+  "N4_published": {
+   "null_value": 0.18577283430302605,
+   "q01": 0.15122055209564986,
+   "q05": 0.16176151922524715,
+   "q95": 0.20260736277983843,
+   "q99": 0.20843948112632366,
+   "source": "null_registry.json (assert 1e-12 ok)"
+  },
+  "N4_local_MC": {
+   "per_draw": {
+    "min_ratio_local": {
+     "mean": 0.14621004399809856,
+     "sd": 0.07321472837073555,
+     "min": 0.022981552947666503
+    }
+   },
+   "q01": 0.08883489335858427,
+   "q05": 0.09422805302109823,
+   "median": 0.10619652418055202,
+   "q95": 0.11584164056805181,
+   "q99": 0.11944982267864585,
+   "params": {
+    "n_draws": 200,
+    "n_dist": 4096,
+    "n_sim": 2000,
+    "seed": 4242,
+    "K": 128,
+    "D": 1024,
+    "R": 16,
+    "eps": 0.01,
+    "protocol": "mirror of audit_checks C5 / N4: per_draw (n_draws draws) + resampling 64x32 from per-position pool, median over docs, min over t"
+   }
+  },
+  "comparison": {
+   "old_observed_vs_N4": {
+    "6": "below_q01",
+    "12": "below_q01",
+    "18": "below_q01",
+    "19": "below_q01",
+    "22": "below_q01",
+    "23": "below_q01"
+   },
+   "local_observed_vs_N4_local": {
+    "6": "at_or_above_q01",
+    "12": "at_or_above_q01",
+    "18": "at_or_above_q01",
+    "19": "at_or_above_q01",
+    "22": "at_or_above_q01",
+    "23": "at_or_above_q01"
+   },
+   "note": "published факт: наблюдаемые 0.071-0.089 ниже q01 нуля 0.151 (поле вырожденнее случайной матрицы); local — см. per-слой значения"
+  }
+ },
+ "verdicts": {
+  "old": "near_degeneracy",
+  "published": "near_degeneracy",
+  "new": "near_degeneracy",
+  "old_matches_published": true,
+  "changed": false,
+  "note": "оба вердикта опубликованы; old = E-38c published (не отозван — A6 добавляет second control, не заменяет); local — второй контроль (локальная нормировка)"
+ },
+ "published_comparison": {
+  "6": {
+   "min_ratio_t_published": 0.07141890762187204,
+   "min_ratio_t_recalc": 0.07141238240719075,
+   "diff": 6.525214681293856e-06,
+   "fraction_well_separated_published": {
+    "0.005": 0.0,
+    "0.01": 0.0,
+    "0.02": 0.0
+   },
+   "fws_match": true
+  },
+  "12": {
+   "min_ratio_t_published": 0.08937007731648608,
+   "min_ratio_t_recalc": 0.08937338003781872,
+   "diff": 3.302721332643088e-06,
+   "fraction_well_separated_published": {
+    "0.005": 0.0,
+    "0.01": 0.0,
+    "0.02": 0.0
+   },
+   "fws_match": true
+  },
+  "18": {
+   "min_ratio_t_published": 0.07181611335989949,
+   "min_ratio_t_recalc": 0.07181948006413186,
+   "diff": 3.366704232371509e-06,
+   "fraction_well_separated_published": {
+    "0.005": 0.0,
+    "0.01": 0.0,
+    "0.02": 0.0
+   },
+   "fws_match": true
+  },
+  "19": {
+   "min_ratio_t_published": 0.08211000385050184,
+   "min_ratio_t_recalc": 0.08211066527290029,
+   "diff": 6.614223984485745e-07,
+   "fraction_well_separated_published": {
+    "0.005": 0.0,
+    "0.01": 0.0,
+    "0.02": 0.0
+   },
+   "fws_match": true
+  },
+  "22": {
+   "min_ratio_t_published": 0.07727513846949854,
+   "min_ratio_t_recalc": 0.0772785299622237,
+   "diff": 3.3914927251577076e-06,
+   "fraction_well_separated_published": {
+    "0.005": 0.0,
+    "0.01": 0.0,
+    "0.02": 0.0
+   },
+   "fws_match": true
+  },
+  "23": {
+   "min_ratio_t_published": 0.07796126650782806,
+   "min_ratio_t_recalc": 0.07795930732868303,
+   "diff": 1.959179145027967e-06,
+   "fraction_well_separated_published": {
+    "0.005": 0.0,
+    "0.01": 0.0,
+    "0.02": 0.0
+   },
+   "fws_match": true
+  }
+ },
+ "meta": {
+  "machine": "exp38c_gate_v2",
+  "machine_subrevision": "r2",
+  "machine_note": "r2 = рерун после NIT-3 (per_draw-статистика: n_draws больше не мёртвый параметр — настоящее зеркало C5; matched-поля пересчитаны, детерминированы при seed 4242); disk-only: реплика old-гейта E-38c (G1 1e-4 vs published) + новый local-гейт + MC-нуль N4_local (зеркало протокола N4); оба вердикта опубликованы",
+  "started_at": "2026-11-29T02:18:30.971688+00:00",
+  "finished_at": "2026-11-29T02:23:33.256011+00:00",
+  "script_sha256": "71927d71464eb993f983f8ea10fd0a3ff95f5a92968363cf947311ea792ba195",
+  "git_commit": "250e961",
+  "sources": {
+   "jcache_L6": {
+    "path": "/data/prism_kernels/exp27b/results/exp27b_jcache_L6.pt",
+    "sha256": "6d6b8ce784a2ad01a10112309aad7a74f13413d14636aad1a00652575f605dd2"
+   },
+   "jcache_L12": {
+    "path": "/data/prism_kernels/exp27b/results/exp27b_jcache_L12.pt",
+    "sha256": "976079ce1d3c84c7016a236683f86f5fee1ce6571ff6edd53cf4f6f9ac228a24"
+   },
+   "jcache_L18": {
+    "path": "/data/prism_kernels/exp27b/results/exp27b_jcache_L18.pt",
+    "sha256": "e2a03bc36b199695018171d0f0eab92ee139be83d0f0792a558cefa15f852d63"
+   },
+   "jcache_L19": {
+    "path": "/data/prism_kernels/exp27b/results/exp27b_jcache_L19.pt",
+    "sha256": "0b31baff7dbc6e38c525d10d803ed9cc313774c6c8460cf1290a9ab9f4df82ae"
+   },
+   "jcache_L22": {
+    "path": "/data/prism_kernels/exp27b/results/exp27b_jcache_L22.pt",
+    "sha256": "36ed09ebc49dd97bc7b8e0a8edd1c8d75567bb6431c4eea33c908ccfb7295a84"
+   },
+   "jcache_L23": {
+    "path": "/data/prism_kernels/exp27b/results/exp27b_jcache_L23.pt",
+    "sha256": "af12505131be72b424515759c054646ea4526d94822287cbe7e8c50b7db46a43"
+   },
+   "exp38c_artifact": {
+    "path": "results/exp38c_degeneracy_preflight.json",
+    "sha256": "cc1d722d782b739b9ae5cb491354cbcba7d914306aeda97cdbe70e480cc6d7b9"
+   },
+   "null_registry": {
+    "path": "results/_audit_checks/null_registry.json",
+    "sha256": "c37de5f874f9232ee7153f2aac2e2a16f4b9206071caa36e2d85a6c8909d1a00"
+   },
+   "exp38c_script": {
+    "path": "experiments/e31_40/exp38c_degeneracy_preflight.py",
+    "sha256": "8bc95bbdad9eb30452a700b515d6a966af67b835f7959e4fe53f78d43cfbf8ab"
+   },
+   "e38_cache_loader": {
+    "path": "experiments/e31_40/_e38_cache.py",
+    "sha256": "bf6676622715291e7c77876a726ace045bf577252b85180ea1d25799850141e6"
+   },
+   "audit_checks": {
+    "path": "results/_audit_checks/audit_checks.json",
+    "sha256": "04a9b4827c8db6e092ec86d913969cfac4d610fc1b0454215588b747b92bc036"
+   }
+  }
+ },
+ "verdict": {
+  "G1_repro_old": true,
+  "G1_tol": 0.0001,
+  "G2_synthetic": true,
+  "G3_null": true,
+  "G4_verdicts_published": true,
+  "verdict": "gate_v2_recalculated"
+ }
+}
