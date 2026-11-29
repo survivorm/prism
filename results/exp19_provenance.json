@@ -1,0 +1,317 @@
+{
+ "machine": "exp19_provenance",
+ "machine_subrevision": "r1",
+ "experiment": "E-19: продюсер results/exp19_destruction.json идентифицирован git-археологией (disk-only); эталон 0.599965 + gate записаны; перезапуск — Kaggle TPU (решение заказчика)",
+ "found": true,
+ "commit": "72a50df1b7db6beda536ec837300edc57c36d936",
+ "commit_short": "72a50df",
+ "script_path_at_commit": "experiments/exp19_destruction.py",
+ "script_path_note": "до reorg d6ab76b (2026-11-16) — старый путь; после reorg: experiments/e11_20/exp19_destruction.py",
+ "sha256": "afb9b737e5e095b1b61afd258be5b70c7ea5a602fb13a57a1925d20cc9c2e152",
+ "schema_match": {
+  "artifact_keys": 14,
+  "from_script_keys": 10,
+  "producer": "72a50df",
+  "tied_commits_same_schema": [
+   "2ef1efa",
+   "beeaaf9",
+   "3da4486",
+   "72a50df"
+  ],
+  "tie_resolution": "все коммиты ['2ef1efa', 'beeaaf9', '3da4486', '72a50df'] имеют идентичный schema-match (10/14, те же 4 недостающих ключа) — TPU-эра. Продюсер зафиксирован КОММИТОМ АРТЕФАКТА: results/exp19_destruction.json закоммичен в 72a50df, и текущая версия на диске бит-в-бит совпадает с версией этого коммита (sha256 3e2d64bd71b78c9020bb9d01bb1ecc61ad23f819bffe69dfcd68889ccffcc218); ранняя версия (3da4486) — status=\"partial\"",
+  "manual_fields": [
+   "norm_dJ",
+   "norm_dJ_diff",
+   "norm_dJ_gauge",
+   "note"
+  ],
+  "manual_evidence": "git log --all --format=%H -Snorm_dJ по файлу (оба пути) — пусто (0 строк): ни одна версия git-файла не пишет norm_dJ/norm_dJ_gauge/norm_dJ_diff/note. Первичное доказательство: TPU-лог 72a50df (kaggle_kernel/kernel-exp19-tpu/prism-exp19-destruction-tpu.log) строка «,{\"stream_name\":\"stdout\",\"time\":378.3269386,\"data\":\"‖ΔJ‖=0.1521, ‖ΔJ_gauge‖=0.0000, ‖ΔJ_diff‖=0.1521\\n\"}» = norm_dJ* артефакта 1:1. Сообщение 72a50df дословно «…+ reconstruct JSON from...» (с «...» в сабже; «device crash» в репо отсутствует). params-дикт и description артефакта не совпадают по содержимому с dump-диктом скрипта (общий только device) — тоже признак ручной реконструкции",
+  "all_commits": {
+   "1bc4a30": {
+    "keys_in_script": 1,
+    "missing": [
+     "baseline_KL",
+     "baseline_bridge",
+     "completed",
+     "description",
+     "dose_norm",
+     "exp16_baseline_bridge",
+     "norm_dJ",
+     "norm_dJ_diff",
+     "norm_dJ_gauge",
+     "note",
+     "params",
+     "ranking_by_damage",
+     "status"
+    ],
+    "method": "ast-result-dict"
+   },
+   "a8f06d3": {
+    "keys_in_script": 2,
+    "missing": [
+     "baseline_KL",
+     "baseline_bridge",
+     "completed",
+     "dose_norm",
+     "exp16_baseline_bridge",
+     "norm_dJ",
+     "norm_dJ_diff",
+     "norm_dJ_gauge",
+     "note",
+     "params",
+     "ranking_by_damage",
+     "status"
+    ],
+    "method": "ast-result-dict"
+   },
+   "c2896e8": {
+    "keys_in_script": 8,
+    "missing": [
+     "completed",
+     "norm_dJ",
+     "norm_dJ_diff",
+     "norm_dJ_gauge",
+     "note",
+     "status"
+    ],
+    "method": "ast-result-dict"
+   },
+   "8db2753": {
+    "keys_in_script": 8,
+    "missing": [
+     "completed",
+     "norm_dJ",
+     "norm_dJ_diff",
+     "norm_dJ_gauge",
+     "note",
+     "status"
+    ],
+    "method": "ast-result-dict"
+   },
+   "2ef1efa": {
+    "keys_in_script": 10,
+    "missing": [
+     "norm_dJ",
+     "norm_dJ_diff",
+     "norm_dJ_gauge",
+     "note"
+    ],
+    "method": "ast-result-dict"
+   },
+   "beeaaf9": {
+    "keys_in_script": 10,
+    "missing": [
+     "norm_dJ",
+     "norm_dJ_diff",
+     "norm_dJ_gauge",
+     "note"
+    ],
+    "method": "ast-result-dict"
+   },
+   "3da4486": {
+    "keys_in_script": 10,
+    "missing": [
+     "norm_dJ",
+     "norm_dJ_diff",
+     "norm_dJ_gauge",
+     "note"
+    ],
+    "method": "ast-result-dict"
+   },
+   "72a50df": {
+    "keys_in_script": 10,
+    "missing": [
+     "norm_dJ",
+     "norm_dJ_diff",
+     "norm_dJ_gauge",
+     "note"
+    ],
+    "method": "ast-result-dict"
+   },
+   "8b4b166": {
+    "keys_in_script": 6,
+    "missing": [
+     "completed",
+     "dose_norm",
+     "exp16_baseline_bridge",
+     "norm_dJ",
+     "norm_dJ_diff",
+     "norm_dJ_gauge",
+     "note",
+     "ranking_by_damage"
+    ],
+    "method": "ast-result-dict"
+   },
+   "d9c9102": {
+    "keys_in_script": 6,
+    "missing": [
+     "completed",
+     "dose_norm",
+     "exp16_baseline_bridge",
+     "norm_dJ",
+     "norm_dJ_diff",
+     "norm_dJ_gauge",
+     "note",
+     "ranking_by_damage"
+    ],
+    "method": "ast-result-dict"
+   },
+   "d6ab76b": {
+    "keys_in_script": 6,
+    "missing": [
+     "completed",
+     "dose_norm",
+     "exp16_baseline_bridge",
+     "norm_dJ",
+     "norm_dJ_diff",
+     "norm_dJ_gauge",
+     "note",
+     "ranking_by_damage"
+    ],
+    "method": "ast-result-dict"
+   }
+  }
+ },
+ "timeline": [
+  {
+   "commit": "1bc4a30",
+   "date": "2026-08-19",
+   "short": "feat: add runtime params to all experiment JSON outputs"
+  },
+  {
+   "commit": "a8f06d3",
+   "date": "2026-08-19",
+   "short": "fix(exp16-19): add Kaggle targets_dir fallback and description to JSON"
+  },
+  {
+   "commit": "c2896e8",
+   "date": "2026-08-31",
+   "short": "audit: exp16 v1 = design bug (alpha was trust-region cap, not dose) — v2 rebuilt (one unclamped run, knee); ex"
+  },
+  {
+   "commit": "8db2753",
+   "date": "2026-09-07",
+   "short": "TPU prep: exp17 (LoRA, xla branch + xm.step() loop wrap) and exp19 (destruction, xla branch) XLA-ready alongsi"
+  },
+  {
+   "commit": "2ef1efa",
+   "date": "2026-09-09",
+   "short": "TPU causal chain: exp16+exp19 TPU-safe kernels + exp19 handoff params"
+  },
+  {
+   "commit": "beeaaf9",
+   "date": "2026-09-10",
+   "short": "exp19: skip exp16-calibration FATAL on explicit-dose path"
+  },
+  {
+   "commit": "3da4486",
+   "date": "2026-09-10",
+   "short": "exp19: build_ΔW handles [1,D] gauge (expand to [K,D]) — was OOB at d_gauge + unblock: calibration guard skips "
+  },
+  {
+   "commit": "72a50df",
+   "date": "2026-09-10",
+   "short": "exp19 TPU COMPLETE: all 6 scenarios (gauge=null, target≈differential, damage ~linear in dose) + reconstruct JS"
+  },
+  {
+   "commit": "8b4b166",
+   "date": "2026-09-13",
+   "short": "exp19 v6: dose sweep (0.1/1/10/100/500/1000 × target/anti/gauge/random) + ΔW .pt save; exp16: 1000 steps, log "
+  },
+  {
+   "commit": "d9c9102",
+   "date": "2026-11-04",
+   "short": "audit v4 followups: exp19 KL sum (not mean over vocab), exp12b clamp_diag recorded per-entry"
+  },
+  {
+   "commit": "d6ab76b",
+   "date": "2026-11-16",
+   "short": "Reorg experiments/ по сериям: e01_10/e11_20/.../e71_80, e81_91, at0, at2, at16, sycl (283+19 файлов git-mv). S"
+  }
+ ],
+ "v6_head": {
+  "commit": "8b4b166 (exp19 v6: dose sweep); HEAD-контент = 8b4b166 + d9c9102 (audit v4 followups)",
+  "description": "Dose sweep v6",
+  "artifact_keys_written_by_v6": [
+   "baseline_KL",
+   "baseline_bridge",
+   "description",
+   "params",
+   "scenarios",
+   "status"
+  ],
+  "artifact_keys_missing_in_v6": [
+   "completed",
+   "dose_norm",
+   "exp16_baseline_bridge",
+   "norm_dJ",
+   "norm_dJ_diff",
+   "norm_dJ_gauge",
+   "note",
+   "ranking_by_damage"
+  ],
+  "note": "v6 (HEAD) не пишет схему артефакта v2: из 14 ключей артефакта пишет 6 (с другим содержимым description/params), не пишет 8; ни одна версия скрипта в git не пишет все 14 (максимум — 72a50df: 10/14, остальные 4 — ручные)"
+ },
+ "baseline_gate": {
+  "ref": 0.5999650210142136,
+  "ref_source": "results/exp16_readout_pull.json baseline.bridge (step-0; assert)",
+  "ref_crosschecks": [
+   "docs/paper.md:597 (0.599965)",
+   "docs/ref-exp.md:1360/1364 (таблица step 0)",
+   "карточка E-19 (strayed:1663)"
+  ],
+  "measured": 0.599982738494873,
+  "measured_source": "results/exp19_destruction.json baseline_bridge (assert)",
+  "tol": 0.05,
+  "delta": 1.7717480659484863e-05,
+  "gate": "pass",
+  "params_base_bridge": 0.75,
+  "params_base_bridge_gate": "fail",
+  "params_base_bridge_explanation": "0.75 = финал exp16 v1 (0.7543, docs/paper.md:597) — эталон записан КОНЕЧНЫМ значением exp16 вместо step-0 (баг карточки E-19); «detector calibration check ±0.05» (description артефакта) проходит против верного эталона 0.599965 (gate=pass), не проходит против params.base_bridge"
+ },
+ "rerun_path": {
+  "platform": "kaggle TPU v5e-8",
+  "script_restore": "git show 72a50df:experiments/exp19_destruction.py",
+  "run_command": "python3 exp19_v2.py --device xla --dose 0.1 --base-bridge 0.599965",
+  "params_cli": {
+   "dose": 0.1,
+   "base_bridge": 0.5999650210142136
+  },
+  "params_cli_note": "без --dose скрипт пойдёт по knee-lookup exp16 (FATAL-ветка; прецедент beeaaf9 — явная доза снимала этот FATAL)",
+  "params_hardcoded": {
+   "pair": "31_23 (last-layer pair, assert в скрипте)",
+   "K": "256 (len(token_set))",
+   "n_samples": "4 (n_samples = 2 if cpu else 4, L202)"
+  },
+  "local_cpu": "infeasible",
+  "local_cpu_reason": "note артефакта: \"per-token Jacobian (compute_jacobian_for_tokens) + direct cosine — no [D,D] analytical, so TPU-viable (exp16/17/18 are not)\" — per-token Якобианы 4B→0.8B, K=256, device=xla",
+  "decision": "заказчик (Kaggle-очередь B3→B6→K1, ранбук §8)"
+ },
+ "artifact_exp19": {
+  "path": "results/exp19_destruction.json",
+  "sha256": "3e2d64bd71b78c9020bb9d01bb1ecc61ad23f819bffe69dfcd68889ccffcc218",
+  "commit_of_current_version": "72a50df",
+  "commits_in_git_history": [
+   "72a50df",
+   "3da4486"
+  ],
+  "description": "Destruction scenarios at a controlled dose (v2). All quantities are deltas from no_edit; baseline bridge must match exp16 step-0 ±0.05 (detector calibration check). exp19 ran on Kaggle TPU v5e-8 (per-token Jacobian + direct cosine).",
+  "params": {
+   "device": "xla",
+   "pair": "31_23",
+   "K": 256,
+   "dose": 0.1,
+   "base_bridge": 0.75,
+   "n_samples": 4
+  },
+  "status": "complete"
+ },
+ "provenance": {
+  "script_path": "experiments/_audit_checks/b6_exp19_provenance.py",
+  "script_sha256": "1c328e6724bddded0838ff426c04420759ad6bd89bdadc03cfee972b46b3b5de",
+  "git_commit": "257842e",
+  "started_at": "2026-11-29T10:37:11+0300",
+  "finished_at": "2026-11-29T10:37:16+0300",
+  "duration_s": 5.09
+ }
+}
