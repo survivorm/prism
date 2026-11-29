@@ -1,0 +1,687 @@
+{
+ "machine": "strayed_dead_links",
+ "machine_subrevision": "r1",
+ "source": "docs/strayed_experiments.md",
+ "total_refs": 73,
+ "links": [
+  {
+   "path": "results/_audit_checks/audit_checks.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "meta"
+   ]
+  },
+  {
+   "path": "results/_audit_checks/e45b_blocknull.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/_audit_checks/null_registry.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "machine"
+   ]
+  },
+  {
+   "path": "results/_audit_checks/paths_resolve.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/_audit_checks/paths_sym_scan.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/e83/GEN_KERNEL.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/esg_data.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp01_coherence.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp01_coherence_v6.pinned.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp10a_gauge_audit.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp10b_gauge_bridge.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp10c_coverage.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp11a_defrag_fidelity.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp12c_bridge_quantized.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp13_domain_esg.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp14_snr_pr.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp15_gdn_anchors.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp17_lora_distill.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp18_logit_kd.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp19_destruction.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp1_identity.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp28_",
+   "status": "prefix",
+   "exists": false,
+   "self_meta": "n/a",
+   "meta_fields": [],
+   "prefix_hits": [
+    "exp28_leaf_structure.json",
+    "exp28_semantic.json"
+   ]
+  },
+  {
+   "path": "results/exp29_",
+   "status": "prefix",
+   "exists": false,
+   "self_meta": "n/a",
+   "meta_fields": [],
+   "prefix_hits": [
+    "exp29_fisher.json"
+   ]
+  },
+  {
+   "path": "results/exp2_heatmap.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp2_heatmap_sparce.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp2a_cka_identity.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp30_full_spectrum.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp31_correlation_function.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp31_correlation_function_exp27c.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp31_pool_offsets_exp27c.pt",
+   "status": "exists",
+   "exists": true,
+   "self_meta": "n/a",
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp32r2_hessian.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "meta"
+   ]
+  },
+  {
+   "path": "results/exp32r3_checkpoint.pt",
+   "status": "exists",
+   "exists": true,
+   "self_meta": "n/a",
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp32r3_hc3_reanalysis.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "machine"
+   ]
+  },
+  {
+   "path": "results/exp32r3_layer_profile.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "meta"
+   ]
+  },
+  {
+   "path": "results/exp32tail_hessian_modes.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "meta"
+   ]
+  },
+  {
+   "path": "results/exp33r_fixp_L23.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "meta"
+   ]
+  },
+  {
+   "path": "results/exp33r_gauge_anatomy.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "meta"
+   ]
+  },
+  {
+   "path": "results/exp36_D3_refit_full.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp36_gauge_anatomy.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "meta"
+   ]
+  },
+  {
+   "path": "results/exp37_A0_calibration.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp37_A1_K_anatomy.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp37_exp27c_B_ug_attribution.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp37_p_sensitivity.md",
+   "status": "exists",
+   "exists": true,
+   "self_meta": "n/a",
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp37r_B_ug_attribution.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp38b_position_audit.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "meta",
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp38c_degeneracy_preflight.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "meta",
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp38d_holonomy_spectrum.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "meta",
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp38e_MK_diagnostic.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "meta",
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp38g_jlens_link.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": true,
+   "meta_fields": [
+    "meta",
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp39_supp_three_objects.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp39a_u_obs_rank.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp39b_kappa_",
+   "status": "prefix",
+   "exists": false,
+   "self_meta": "n/a",
+   "meta_fields": [],
+   "prefix_hits": [
+    "exp39b_kappa_liveness.json",
+    "exp39b_kappa_matched_null.json"
+   ]
+  },
+  {
+   "path": "results/exp39b_ptq_perturbation.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp39c_pre_kl_surgery.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp39d_l23_training.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp39f_full_tied.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp39f_ppl_share_recalc.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp39j_sentinel.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp39k_gauge_aware_importance.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp39l_drift_behavior.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp39m/exp39m_flat_ptq_",
+   "status": "prefix",
+   "exists": false,
+   "self_meta": "n/a",
+   "meta_fields": [],
+   "prefix_hits": [
+    "exp39m_flat_ptq_quant.json",
+    "exp39m_flat_ptq_train.json"
+   ]
+  },
+  {
+   "path": "results/exp39m/exp39m_flat_ptq_train.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp3_ablation.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp45_damage_vs_structure.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp45b_leaf_table.json.gz",
+   "status": "exists",
+   "exists": true,
+   "self_meta": "n/a",
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp46_frame_as_memory.json.gz",
+   "status": "exists",
+   "exists": true,
+   "self_meta": "n/a",
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp4_k_sensitivity.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp5_embedding_perm.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp6_kl_baseline.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp6b_condition_number.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/exp7_cka_selfcheck.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": []
+  },
+  {
+   "path": "results/exp8_svd_ablation.json",
+   "status": "exists",
+   "exists": true,
+   "self_meta": false,
+   "meta_fields": [
+    "params"
+   ]
+  },
+  {
+   "path": "results/jcache",
+   "status": "missing",
+   "exists": false,
+   "self_meta": "n/a",
+   "meta_fields": []
+  }
+ ],
+ "dead_links": [
+  "results/jcache"
+ ],
+ "no_self_meta": [
+  "results/_audit_checks/e45b_blocknull.json",
+  "results/_audit_checks/paths_resolve.json",
+  "results/_audit_checks/paths_sym_scan.json",
+  "results/e83/GEN_KERNEL.json",
+  "results/exp10c_coverage.json",
+  "results/exp13_domain_esg.json",
+  "results/exp14_snr_pr.json",
+  "results/exp15_gdn_anchors.json",
+  "results/exp1_identity.json",
+  "results/exp2_heatmap_sparce.json",
+  "results/exp30_full_spectrum.json",
+  "results/exp31_correlation_function.json",
+  "results/exp31_correlation_function_exp27c.json",
+  "results/exp36_D3_refit_full.json",
+  "results/exp37_A0_calibration.json",
+  "results/exp37_A1_K_anatomy.json",
+  "results/exp37_exp27c_B_ug_attribution.json",
+  "results/exp37r_B_ug_attribution.json",
+  "results/exp39b_ptq_perturbation.json",
+  "results/exp39f_full_tied.json",
+  "results/exp39f_ppl_share_recalc.json",
+  "results/exp39j_sentinel.json",
+  "results/exp39k_gauge_aware_importance.json",
+  "results/exp39l_drift_behavior.json",
+  "results/exp39m/exp39m_flat_ptq_train.json",
+  "results/exp45_damage_vs_structure.json",
+  "results/exp7_cka_selfcheck.json"
+ ],
+ "params_only": [
+  "results/esg_data.json",
+  "results/exp01_coherence.json",
+  "results/exp01_coherence_v6.pinned.json",
+  "results/exp10a_gauge_audit.json",
+  "results/exp10b_gauge_bridge.json",
+  "results/exp11a_defrag_fidelity.json",
+  "results/exp12c_bridge_quantized.json",
+  "results/exp17_lora_distill.json",
+  "results/exp18_logit_kd.json",
+  "results/exp19_destruction.json",
+  "results/exp2_heatmap.json",
+  "results/exp2a_cka_identity.json",
+  "results/exp39_supp_three_objects.json",
+  "results/exp39a_u_obs_rank.json",
+  "results/exp39c_pre_kl_surgery.json",
+  "results/exp39d_l23_training.json",
+  "results/exp3_ablation.json",
+  "results/exp4_k_sensitivity.json",
+  "results/exp5_embedding_perm.json",
+  "results/exp6_kl_baseline.json",
+  "results/exp6b_condition_number.json",
+  "results/exp8_svd_ablation.json"
+ ],
+ "unparseable": [],
+ "dir_refs": [
+  "results/e94/"
+ ],
+ "prefix_refs": [
+  "results/exp28_",
+  "results/exp29_",
+  "results/exp39b_kappa_",
+  "results/exp39m/exp39m_flat_ptq_"
+ ],
+ "provenance": {
+  "script_path": "experiments/_audit_checks/m3_strayed_dead_links.py",
+  "script_sha256": "2bae8591e4e0c94e41e6378791a9e8aef12736e4bbc04a706e4fa09677f66db4",
+  "git_commit": "a65af05",
+  "device": "cpu (disk-only)",
+  "source_sha256": "bedcb14ad6792d477df80306477a14c375dbd2a380d7230ca3d6d8c929799e1d",
+  "started_at": "2026-11-29T22:32:25+0300",
+  "finished_at": "2026-11-29T22:32:26+0300",
+  "duration_s": 0.55
+ }
+}
