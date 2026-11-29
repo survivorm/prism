@@ -1,0 +1,63 @@
+{
+ "machine": "e39a_identity_note",
+ "machine_subrevision": "r2",
+ "experiment": "E-39a — артефакт-заметка: «flattening 54×» — тождество конструкции (V_new ⊥ û_t, один V_new на все позиции), не измеренный эффект хирургии; κ′ → κ′_procrustes_selfconsistency",
+ "identity": {
+  "claim": "M_kp = U_top·diag(s_top)·V_newᵀ + M_rest с ОДНИМ V_new на все позиции и V_new ⊥ û_t ⇒ топ-16 правых СВ J_t′ = V_new для ВСЕХ t ⇒ Procrustes-разброс κ′ = 0 ТОЧНО; остаток κ′_a_random = 0.000297 — численный уровень ρ_noise (≈2e-4), не «измерение эффекта»",
+  "fifty_fours": {
+   "kappa_baseline_median": 0.016233441237030133,
+   "kappa_prime_a_random": 0.0002969915962521594,
+   "ratio": 54.65959792090279,
+   "note": "«54×» = baseline/κ′_a_random — артефакт ⊥-условия, публиковать как эффект хирургии — неверно"
+  },
+  "C8_surgery_identity": {
+   "A_perp": {
+    "rho_noise": 7.046496416198413e-34,
+    "max_angle_deg_between_positions": 0.05255742705486495,
+    "max_angle_deg_to_V_new": 0.5730301980580239
+   },
+   "B_not_perp": {
+    "rho_noise": 0.0008441216484987881,
+    "max_angle_deg_between_positions": 9.752941152096156,
+    "max_angle_deg_to_V_new": 8.719884057423299
+   },
+   "C_noop_V_top": {
+    "rho_noise": 0.0009723656604554056,
+    "max_angle_deg_between_positions": 10.378683406752836,
+    "max_angle_deg_to_V_new": 9.201317094111541
+   }
+  },
+  "identity_claim_source": "V_new _|_ u_t  =>  топ-16 правых СВ J_t' = V_new для всех t => Procrustes-разброс kappa' = 0 ТОЧНО (не 'измерение')"
+ },
+ "rename": {
+  "from": "κ′ (surgery_dryrun.kappa_prime_*)",
+  "to": "κ′_procrustes_selfconsistency",
+  "reason": "κ′ в dry-run — диагностика согласованности конструкции (выполнена ли собственная посылка V_new ⊥ û_t), а не мера выпрямления листа; при её отсутствии (B_not_perp) разброс остаётся на уровне базы (9.75° vs 0.053°)"
+ },
+ "lines_for_customer": [
+  "docs/ref-exp.md:1457 — «…— **flattening 54×**; целевое состояние flat leaf (κ < 0.005) достигается в превью…» → снять «54×» из headline; κ′ переименовать в κ′_procrustes_selfconsistency и пометить «диагностика ⊥-условия, не эффект хирургии»",
+  "docs/ref-exp.md:1468 — «M_K-хирургия (V_new ⊥ û_t) даёт ~98% снижения κ (54×) без тренировки» → «~98% снижение κ — тождество ⊥-конструкции (C8_surgery_identity), не измеренный эффект»",
+  "docs/ref-exp.md:3083 (реестр) — «dry-run κ' 0.0162→0.00030 (54× flattening, V_new ⊥ û_t)» → пометка «identity of construction»",
+  "docs/paper.md — «54×» отсутствует (проверено grep); κ′ в paper:605 — E-39d (flatness-тренировка), другой объект — не трогать"
+ ],
+ "store": {
+  "repassthrough": false,
+  "exp39a": {
+   "path": "results/exp39a_u_obs_rank.json",
+   "sha256": "65876254955faa59221f02f7aa60cfe732833183c8bc7ff16dd4e121cc2b3952"
+  },
+  "audit_checks": {
+   "path": "results/_audit_checks/audit_checks.json",
+   "sha256": "04a9b4827c8db6e092ec86d913969cfac4d610fc1b0454215588b747b92bc036",
+   "check": "C8_surgery_identity"
+  }
+ },
+ "meta": {
+  "script_path": "experiments/_audit_checks/b7_e39a_identity_note.py",
+  "script_sha256": "ff2c433c9091763e1e3907baa7f3291bd5b06480f27895433e51494890db1daf",
+  "git_commit": "c69fbcc",
+  "started_at": "2026-11-29T06:41:35+0300",
+  "finished_at": "2026-11-29T06:41:35+0300",
+  "duration_s": 0.02
+ }
+}
