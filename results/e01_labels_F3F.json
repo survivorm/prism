@@ -1,0 +1,177 @@
+{
+ "params": {
+  "layers": [
+   6,
+   12,
+   18,
+   22
+  ],
+  "channels": [
+   "pinned",
+   "unpinned"
+  ],
+  "K": 64,
+  "D": 1024,
+  "n_samples": 8,
+  "n_domains": 4,
+  "pinned_pool_fp": "e36a3157767d555f"
+ },
+ "F": {
+  "value": 0.005804543252657151,
+  "three_F": 0.017413629757971453,
+  "formula": "1/sqrt(r_eff*(K+D-r_eff))",
+  "r_eff": 28,
+  "r_eff_range": [
+   24.4,
+   31.6
+  ],
+  "source": "N1_matrix_cosine_floor_F (results/_audit_checks/null_registry.json)",
+  "ratio_1sqrtD_over_F": 5.383713866839507
+ },
+ "table": {
+  "6": {
+   "pinned": {
+    "C_b": 0.0010292971746821422,
+    "C_b_over_F": 0.1773261271179192,
+    "label_b": "<F",
+    "C_a_pospk": 0.027310569920246053,
+    "C_a_over_F": 4.705033407709395,
+    "label_a": ">=3F",
+    "legacy_verdict_b": "ORTHOGONAL"
+   },
+   "unpinned": {
+    "C_b": 0.03256821888498962,
+    "C_b_over_F": 5.610815092140253,
+    "label_b": ">=3F",
+    "C_a_pospk": 0.07733541579606633,
+    "C_a_over_F": 13.323256013410603,
+    "label_a": ">=3F",
+    "legacy_verdict_b": null
+   }
+  },
+  "12": {
+   "pinned": {
+    "C_b": 0.019631716842923197,
+    "C_b_over_F": 3.3821294783075944,
+    "label_b": ">=3F",
+    "C_a_pospk": 0.07662055379801266,
+    "C_a_over_F": 13.200100414953063,
+    "label_a": ">=3F",
+    "legacy_verdict_b": "ORTHOGONAL"
+   },
+   "unpinned": {
+    "C_b": 0.06952908916476493,
+    "C_b_over_F": 11.978391087522095,
+    "label_b": ">=3F",
+    "C_a_pospk": 0.09938895211439605,
+    "C_a_over_F": 17.122613750685495,
+    "label_a": ">=3F",
+    "legacy_verdict_b": null
+   }
+  },
+  "18": {
+   "pinned": {
+    "C_b": 0.11871038890967611,
+    "C_b_over_F": 20.451288541149893,
+    "label_b": ">=3F",
+    "C_a_pospk": 0.2511601300257468,
+    "C_a_over_F": 43.26957679413845,
+    "label_a": ">=3F",
+    "legacy_verdict_b": "WEAK"
+   },
+   "unpinned": {
+    "C_b": 0.10946693476289511,
+    "C_b_over_F": 18.85883694858925,
+    "label_b": ">=3F",
+    "C_a_pospk": 0.05916046844795346,
+    "C_a_over_F": 10.192097099262982,
+    "label_a": ">=3F",
+    "legacy_verdict_b": null
+   }
+  },
+  "22": {
+   "pinned": {
+    "C_b": 0.09986407074611633,
+    "C_b_over_F": 17.204466639197058,
+    "label_b": ">=3F",
+    "C_a_pospk": 0.1302535233902745,
+    "C_a_over_F": 22.439926402589595,
+    "label_a": ">=3F",
+    "legacy_verdict_b": "WEAK"
+   },
+   "unpinned": {
+    "C_b": 0.12018905660476197,
+    "C_b_over_F": 20.706031701933295,
+    "label_b": ">=3F",
+    "C_a_pospk": 0.22368801633516947,
+    "C_a_over_F": 38.53671281246317,
+    "label_a": ">=3F",
+    "legacy_verdict_b": null
+   }
+  }
+ },
+ "cos_p_mean_check": "scalar_broadcast",
+ "cos_p_mean_value": 0.18980849519118692,
+ "cos_p_producer": {
+  "file": "experiments/e01_10/exp01_coherence.py",
+  "line": 263,
+  "quote": "p = torch.softmax(f[\"logits\"][-(pos + 1)], dim=-1)",
+  "note": "логиты ПОСЛЕДНЕГО слоя (fwd-вывод) используются для gauge на ВСЕХ слоях l (цикл for l in layers пересчитывает тот же pk): PK[(dom,si,l,pos)] не зависит от l → 64 cp_vals идентичны на всех слоях. Это per-position (last-layer) cosinus p-распределений между соседними позициями, а не per-layer величина: per-layer-представление невалидно; сама величина легитимна как per-position; пересчёт из сырья — GPU-forward (вне disk-only скоупа A1)"
+ },
+ "docstring_discrepancy": {
+  "file": "experiments/e01_10/exp01_coherence.py",
+  "docstring_L38_41": "Screening labels ONLY (thresholds calibrated to v3's projector-artifact scale — NOT a field-character verdict; recalibrate vs 1/sqrt(D) noise floor ~0.03 before interpreting): C_b>0.5 SMOOTH / >=0.1 WEAK / <0.1 & C_a>=0.3 FIBERED / <0.1 FRACTAL-RISK.",
+  "code_L486_500": "# v5: three-convention summary (no field-character verdict — thresholds # below are v3-scale screening labels, recalibrate vs 1/sqrt(D) noise). # v6: verdict per layer per convention vs 1/sqrt(D) noise floor (D=hidden # dim, 1024 for 0.8B). ORTHOGONAL < 1/sqrt(D); WEAK < 0.15; COHERENT above. D = m.config.hidden_size NOISE_FLOOR = 1.0 / (D ** 0.5)  def verdict(c: float | None) -> str: if c is None: return \"n/a\" if c < NOISE_FLOOR: return \"ORTHOGONAL\" if c < 0.15: return \"WEAK\" return \"COHERENT\"",
+  "diff": "докстринг (L38-41) = v3 4-ярус (SMOOTH/WEAK/FIBERED/FRACTAL-RISK, пороги 0.5/0.1/0.3, с участием C_a, «recalibrate vs 1/sqrt(D) ~0.03»); код (L486-500) = v6 3-ярус (ORTHOGONAL < 1/√D / WEAK < 0.15 / COHERENT, NOISE_FLOOR = 1/√D = 0.03125, без C_a); оба пола не совпадают с N1: 1/√D = 5.3837× F (F = 0.0058045433)",
+  "action": "сообщено заказчику; докстринг правит заказчик (не A1)"
+ },
+ "consolidation_e01_e27": {
+  "note": "одно определение F (N1, §F); один ряд чисел (C_b pinned: 0.00103 / 0.01963 / 0.11871 / 0.09986); обе метки: F/3F (label_b) + legacy verdict_b (из артефакта E-0.1, через 1/√D — не пересчитан); C_a E-0.1 (K=64, pos-pk) и C_a E-27.5/27.6 (K=128) — одна метрика (pos-pk, gauge-free); C_a_over_F (pinned) = [4.71, 13.20, 43.27, 22.44] vs карточка E-27.5/27.6 «8–41×F» (K=128, 6 слоёв — разный K и выборка)"
+ },
+ "meta": {
+  "machine": "e01_labels_F3F",
+  "machine_subrevision": "r1",
+  "machine_note": "r1 = первый прогон; disk-only реанализ 2 артефактов E-0.1 + N1; F = N1(r=28), K=64 — определение E-27.5/27.6; 1/√D — только legacy-цитата (verdict_b из артефакта) и ratio-констатация, не пол A1",
+  "started_at": "2026-11-29T00:32:35.835288+00:00",
+  "finished_at": "2026-11-29T00:32:35.839825+00:00",
+  "script_sha256": "0d91f94618cd0c22bb899d769543ca62f0042898f764b3ec1b3fff004726d564",
+  "git_commit": "fc66c67",
+  "sources": {
+   "pinned": {
+    "path": "results/exp01_coherence_v6.pinned.json",
+    "sha256": "3a2f1b1006c4e241f300866b211e4b7b8f62cca3450457da3fc73ff0df83c3c3"
+   },
+   "unpinned": {
+    "path": "results/exp01_coherence_v6.unpinned.json",
+    "sha256": "0954ff4d003b6a40d4618b42ddebe830efbb22d825ec0d221e1423fb1f7e6d27"
+   },
+   "null_registry": {
+    "path": "results/_audit_checks/null_registry.json",
+    "sha256": "c37de5f874f9232ee7153f2aac2e2a16f4b9206071caa36e2d85a6c8909d1a00"
+   },
+   "exp01_script": {
+    "path": "experiments/e01_10/exp01_coherence.py",
+    "sha256": "dad7df81ea67e269acf9c61b4f9e1320df12eb417d29688c1585c9405a34eaaa"
+   }
+  }
+ },
+ "verdict": {
+  "G1_acceptance": true,
+  "G1_tol_formula": "max(0.01, 0.05*target)",
+  "G1_targets": [
+   0.17,
+   3.4,
+   20,
+   17
+  ],
+  "G1_actual_pinned": [
+   0.1773261271179192,
+   3.3821294783075944,
+   20.451288541149893,
+   17.204466639197058
+  ],
+  "G2_no_1sqrtD_floor": true,
+  "G3_cos_p_broadcast": true,
+  "verdict": "e01_F3F_labels_assigned"
+ }
+}
