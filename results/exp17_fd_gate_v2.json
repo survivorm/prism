@@ -1,0 +1,74 @@
+{
+ "machine": "exp17_fd_gate_v2",
+ "machine_subrevision": "r4",
+ "experiment": "E-17: FD-гейт v2 — центральная разность eps 1e-2, WARN вместо os._exit(3); прогон на живом графе (0.8B, CPU, l_S=3, seq 64)",
+ "gate": {
+  "method": "central",
+  "eps": 0.01,
+  "threshold": 0.01,
+  "on_fail": "warn (rc=0, no os._exit)",
+  "fd_fwd_eps1e2": -0.09112784173339605,
+  "fd_central": -0.09136079461313784,
+  "analytic": -0.09138116240501404,
+  "rel_fwd": 0.002772132296755345,
+  "rel_central": 0.00022288829929656585,
+  "gate_passed": true
+ },
+ "secondary_h_norm_level": {
+  "fd_central_hnorm": -0.023351609706878662,
+  "analytic_hnorm_Jnorm_00": -0.023354727774858475,
+  "rel": 0.00013350906976399203,
+  "note": "не гейт; альтернативный путь из карточки E-17"
+ },
+ "pool_fp": "58d0612d6a2f3b27",
+ "calib_line": "[calib] wiki: поток с Hub, строк=1, pool_fp=58d0612d6a2f3b27",
+ "pool_fp_previous_run": "58d0612d6a2f3b27",
+ "kernel_fix": {
+  "file": "experiments/e11_20/exp17_lora_distill.py",
+  "block": "if fd_check > 0: (старый диапазон 373–402 — v1; новый — см. sha_after; карточка E-17: 373–402)",
+  "eps_old": 0.0001,
+  "eps_new": 0.01,
+  "method_old": "one-sided",
+  "method_new": "central",
+  "exit_old": "os._exit(3) (FATAL)",
+  "exit_new": "WARN print, продолжение",
+  "sha_before": "e417574c2b960c5168901b9bc35b5e34b3501ff64938ec636d7a24f723dac9d6",
+  "sha_after": "0fca4db7481e1a9cc837d9b30fc84e71ecbf2381f80c1708be5d9e403ecb9496"
+ },
+ "self_test": {
+  "worst_rel": 2.357722136768647e-13,
+  "n_trials": 50,
+  "ok": true,
+  "note": "1D-элемент f(x)=a·x+b, 50 trials, seed 42"
+ },
+ "previous_run": {
+  "fd_fwd": -0.07640815,
+  "fd_central": -0.08018722,
+  "analytic": -0.09138116,
+  "rel_fwd": 0.1639,
+  "rel_central": 0.1225,
+  "run_rc": 3,
+  "duration_s": 324.9,
+  "source": "docs/strayed_experiments.md (карточка E-17, прогон /tmp/e17_fd_check.log)",
+  "verified_by": "assert-сверка строк карточки"
+ },
+ "params": {
+  "model": "Qwen/Qwen3.5-0.8B",
+  "l_S": 3,
+  "max_length": 64,
+  "min_length": 32,
+  "seed": 42,
+  "device": "cpu",
+  "dtype": "float32",
+  "attn": "eager",
+  "token_set": "0..15 (default, как exp17_fd_local)"
+ },
+ "provenance": {
+  "kernel_sha256_after": "0fca4db7481e1a9cc837d9b30fc84e71ecbf2381f80c1708be5d9e403ecb9496",
+  "script_sha256": "32c138ccaf1cbcb51b53ec1f5e21b28f64a178eae012a81b8565b72198dd6797",
+  "git_commit": "257842e09cd53e1596f41c62111c58d30777a192",
+  "started_at": "2026-11-29T09:33:32+0300",
+  "finished_at": "2026-11-29T09:36:34+0300",
+  "duration_s": 181.79
+ }
+}

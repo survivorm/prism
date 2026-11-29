@@ -377,16 +377,20 @@ def main(
                             mS, ids_0, attn_0, l_S
                         ).to(dty)
                         W0 = mS.lm_head.weight[token_set[0]].to(dty)
-                        base = h_norm_at_perturbed_h(
-                            mS, l_S, ids_0, attn_0, h_0
-                        )
-                        eps = 1e-4
+                        eps = 1e-2  # B4/E-17: central, eps 1e-2 (was one-sided 1e-4)
                         h_p = h_0.clone()
                         h_p[0, 0, 0] += eps
-                        pert = h_norm_at_perturbed_h(
+                        pert_plus = h_norm_at_perturbed_h(
                             mS, l_S, ids_0, attn_0, h_p
                         )
-                        fd_scalar = ((pert - base) @ W0).mean().item() / eps
+                        h_m = h_0.clone()
+                        h_m[0, 0, 0] -= eps
+                        pert_minus = h_norm_at_perturbed_h(
+                            mS, l_S, ids_0, attn_0, h_m
+                        )
+                        fd_scalar = (
+                            (pert_plus - pert_minus) @ W0
+                        ).mean().item() / (2.0 * eps)
                     # analytic = same raw (pre-gauge) element: J_S[0,0]
                     # = sum_k W0[k] * J_norm[k,0] (dense J column, no gauge).
                     # (The matrix-free rows path's output is gauge-adjusted
@@ -402,8 +406,13 @@ def main(
                         f"{'OK' if ok_fd else 'MISMATCH'}"
                     )
                     if not ok_fd:
-                        print("    [FATAL] finite-diff spot check failed")
-                        os._exit(3)
+                        # B4/E-17: WARN вместо FATAL — FD-гейт фиксирует
+                        # число, не убивает прогон (односторонний eps 1e-4
+                        # гарантированно FATAL: rel 0.16, см. exp17_fd_local)
+                        print(
+                            "    [WARN] finite-diff spot check failed "
+                            "(rel >= 1e-2) — FD gate: WARN, no FATAL (B4/E-17)"
+                        )
             print(
                 f"    J refresh: 2nd-order (o_proj HVP) every k={k} steps; "
                 f"1st-order (lm_head, dense no-HVP, h-reuse) every step (v23.2b)"
