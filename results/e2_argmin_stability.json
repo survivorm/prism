@@ -1,0 +1,608 @@
+{
+ "machine": "e2_argmin_stability",
+ "machine_subrevision": "r4",
+ "experiment": "E-2 (self-bridge-аналог): argmin-стабильность «лучшей пары слоёв» при K-свипе {8,32,64,128} + bootstrap по документам; disk-only reanalysis по jcache exp27b (0.8B, U128-базис, uniform-веса)",
+ "scope": {
+  "note": "self-bridge (0.8B, cross-layer в одной модели), НЕ cross-model E-2 (4B→0.8B): кросс-модельная версия требует 4B cross-model Якобианов (не кэшированы; прецедент A2 → Kaggle). НЕ утверждать «E-2 подтверждён/опровергнут» — только self-bridge-аналог.",
+  "window_note": "окно B1 = 4 кандидата (все другие слои) — ШИРЕ окна E-2 (3 кандидата); вывод о «лучшей паре» — по 4 кандидатам",
+  "k256_note": "K=256 недоступен (в кэше 128 U128-токенов); порог E-4 (K≥32) покрыт K=64/128",
+  "s1b_verdict": "weight_path_dead",
+  "s1_primary_arm": "uniform"
+ },
+ "params": {
+  "layers": [
+   6,
+   12,
+   18,
+   22,
+   23
+  ],
+  "k_sweep": [
+   8,
+   32,
+   64,
+   128
+  ],
+  "k_rule": "первые K строк U128 (порядок кэша), одинаково для всех (dom,doc,t) и слоёв",
+  "weights": "uniform (по K токенам; S1B=weight_path_dead → uniform primary, пол S1 — uniform-арм)",
+  "metric": "jacobian_gap (uniform) = 1 − mean_k cos(row_k(J_a@P), row_k(J_b)), P = EᵀE·pinv(EᵀE)",
+  "n_positions": 4096,
+  "n_docs": 32,
+  "bootstrap": {
+   "unit": "document (32)",
+   "B": 2000,
+   "seed": 0,
+   "percentiles": [
+    2.5,
+    97.5
+   ]
+  },
+  "tie_break": "фиксированный порядок слоёв 6<12<18<22<23",
+  "aggregation": "базовый argmin(K, l_a) = argmin_l_b среднего gap по 4096 позициям",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "D": 1024
+ },
+ "cross_check": {
+  "vs_official_jacobian_gap": 8.940696716308594e-08,
+  "n_pairs": 8,
+  "positions": [
+   67,
+   167,
+   308,
+   1103,
+   1259,
+   2091,
+   2605,
+   3478
+  ],
+  "tolerance": 1e-05,
+  "precision_note": "mine — та же fp32-цепочка, что у официальной ((J@Eᵀ)@E)@Ginv, Ginv = _inverse_gramian(E) fp32 диск-кэш; fp64-проектор (ядро B1) в cross-check не участвует: fp64-vs-fp32 pinv на почти-ортогональных парах даёт ~1.4e-5 (замерено: p=1259 L23→L6, cos≈−0.086)"
+ },
+ "per_k_layer": {
+  "8": {
+   "6": {
+    "mean_gap": {
+     "L12": 0.3747320640250109,
+     "L18": 0.7261242428648984,
+     "L22": 0.8511365722806659,
+     "L23": 0.9229405207006494
+    },
+    "base_argmin": 12,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": 0.0,
+    "min_vs_floor": {
+     "best_lb": 12,
+     "min_gap": 0.3747320640250109,
+     "bridge_min": 0.6252679359749891,
+     "floor_bridge_median": 0.16162305380649972,
+     "floor_gap_median": 0.8383769461935002,
+     "not_artifact": true
+    }
+   },
+   "12": {
+    "mean_gap": {
+     "L6": 0.3747320640250109,
+     "L18": 0.540994962779223,
+     "L22": 0.7065565002703806,
+     "L23": 0.8275996712327469
+    },
+    "base_argmin": 6,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": 0.003662109375,
+    "min_vs_floor": {
+     "best_lb": 6,
+     "min_gap": 0.3747320640250109,
+     "bridge_min": 0.6252679359749891,
+     "floor_bridge_median": 0.274761374390585,
+     "floor_gap_median": 0.725238625609415,
+     "not_artifact": true
+    }
+   },
+   "18": {
+    "mean_gap": {
+     "L6": 0.7261242428648984,
+     "L12": 0.540994962779223,
+     "L22": 0.27884266270848457,
+     "L23": 0.5142932508024387
+    },
+    "base_argmin": 22,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": 0.044189453125,
+    "min_vs_floor": {
+     "best_lb": 22,
+     "min_gap": 0.27884266270848457,
+     "bridge_min": 0.7211573372915154,
+     "floor_bridge_median": 0.6868416889905171,
+     "floor_gap_median": 0.3131583110094829,
+     "not_artifact": true
+    }
+   },
+   "22": {
+    "mean_gap": {
+     "L6": 0.8511365722806659,
+     "L12": 0.7065565002703806,
+     "L18": 0.27884266270848457,
+     "L23": 0.2722078010701807
+    },
+    "base_argmin": 23,
+    "stability": 0.857,
+    "stability_ci95": [
+     0.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": 0.1435546875,
+    "min_vs_floor": {
+     "best_lb": 23,
+     "min_gap": 0.2722078010701807,
+     "bridge_min": 0.7277921989298193,
+     "floor_bridge_median": 0.9100157796656999,
+     "floor_gap_median": 0.08998422033430009,
+     "not_artifact": false
+    }
+   },
+   "23": {
+    "mean_gap": {
+     "L6": 0.9229405207006494,
+     "L12": 0.8275996712327469,
+     "L18": 0.5142932508024387,
+     "L22": 0.2722078010701807
+    },
+    "base_argmin": 22,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": 0.0,
+    "min_vs_floor": {
+     "best_lb": 22,
+     "min_gap": 0.2722078010701807,
+     "bridge_min": 0.7277921989298193,
+     "floor_bridge_median": 0.9950384299905203,
+     "floor_gap_median": 0.004961570009479721,
+     "not_artifact": false
+    }
+   }
+  },
+  "32": {
+   "6": {
+    "mean_gap": {
+     "L12": 0.3767829449643614,
+     "L18": 0.7263138806738425,
+     "L22": 0.8344940978713566,
+     "L23": 0.9091831020195968
+    },
+    "base_argmin": 12,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 12,
+     "min_gap": 0.3767829449643614,
+     "bridge_min": 0.6232170550356386,
+     "floor_bridge_median": 0.16162305380649972,
+     "floor_gap_median": 0.8383769461935002,
+     "not_artifact": true
+    }
+   },
+   "12": {
+    "mean_gap": {
+     "L6": 0.3767829449643614,
+     "L18": 0.5418248202477116,
+     "L22": 0.6957599379966268,
+     "L23": 0.8190704685403034
+    },
+    "base_argmin": 6,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 6,
+     "min_gap": 0.3767829449643614,
+     "bridge_min": 0.6232170550356386,
+     "floor_bridge_median": 0.274761374390585,
+     "floor_gap_median": 0.725238625609415,
+     "not_artifact": true
+    }
+   },
+   "18": {
+    "mean_gap": {
+     "L6": 0.7263138806738425,
+     "L12": 0.5418248202477116,
+     "L22": 0.2752897944446886,
+     "L23": 0.5254838090477278
+    },
+    "base_argmin": 22,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 22,
+     "min_gap": 0.2752897944446886,
+     "bridge_min": 0.7247102055553114,
+     "floor_bridge_median": 0.6868416889905171,
+     "floor_gap_median": 0.3131583110094829,
+     "not_artifact": true
+    }
+   },
+   "22": {
+    "mean_gap": {
+     "L6": 0.8344940978713566,
+     "L12": 0.6957599379966268,
+     "L18": 0.2752897944446886,
+     "L23": 0.3048653995792847
+    },
+    "base_argmin": 18,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 18,
+     "min_gap": 0.2752897944446886,
+     "bridge_min": 0.7247102055553114,
+     "floor_bridge_median": 0.9100157796656999,
+     "floor_gap_median": 0.08998422033430009,
+     "not_artifact": false
+    }
+   },
+   "23": {
+    "mean_gap": {
+     "L6": 0.9091831020195968,
+     "L12": 0.8190704685403034,
+     "L18": 0.5254838090477278,
+     "L22": 0.3048653995792847
+    },
+    "base_argmin": 22,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 22,
+     "min_gap": 0.3048653995792847,
+     "bridge_min": 0.6951346004207153,
+     "floor_bridge_median": 0.9950384299905203,
+     "floor_gap_median": 0.004961570009479721,
+     "not_artifact": false
+    }
+   }
+  },
+  "64": {
+   "6": {
+    "mean_gap": {
+     "L12": 0.39603901363443583,
+     "L18": 0.7526530297182035,
+     "L22": 0.8499848797509912,
+     "L23": 0.9106489945552312
+    },
+    "base_argmin": 12,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 12,
+     "min_gap": 0.39603901363443583,
+     "bridge_min": 0.6039609863655642,
+     "floor_bridge_median": 0.16162305380649972,
+     "floor_gap_median": 0.8383769461935002,
+     "not_artifact": true
+    }
+   },
+   "12": {
+    "mean_gap": {
+     "L6": 0.39603901363443583,
+     "L18": 0.5612470164924162,
+     "L22": 0.7034738891234156,
+     "L23": 0.8040088051493512
+    },
+    "base_argmin": 6,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 6,
+     "min_gap": 0.39603901363443583,
+     "bridge_min": 0.6039609863655642,
+     "floor_bridge_median": 0.274761374390585,
+     "floor_gap_median": 0.725238625609415,
+     "not_artifact": true
+    }
+   },
+   "18": {
+    "mean_gap": {
+     "L6": 0.7526530297182035,
+     "L12": 0.5612470164924162,
+     "L22": 0.2631637578160735,
+     "L23": 0.47000836129882373
+    },
+    "base_argmin": 22,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 22,
+     "min_gap": 0.2631637578160735,
+     "bridge_min": 0.7368362421839265,
+     "floor_bridge_median": 0.6868416889905171,
+     "floor_gap_median": 0.3131583110094829,
+     "not_artifact": true
+    }
+   },
+   "22": {
+    "mean_gap": {
+     "L6": 0.8499848797509912,
+     "L12": 0.7034738891234156,
+     "L18": 0.2631637578160735,
+     "L23": 0.2555823432339821
+    },
+    "base_argmin": 23,
+    "stability": 0.933,
+    "stability_ci95": [
+     0.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 23,
+     "min_gap": 0.2555823432339821,
+     "bridge_min": 0.7444176567660179,
+     "floor_bridge_median": 0.9100157796656999,
+     "floor_gap_median": 0.08998422033430009,
+     "not_artifact": false
+    }
+   },
+   "23": {
+    "mean_gap": {
+     "L6": 0.9106489945552312,
+     "L12": 0.8040088051493512,
+     "L18": 0.47000836129882373,
+     "L22": 0.2555823432339821
+    },
+    "base_argmin": 22,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 22,
+     "min_gap": 0.2555823432339821,
+     "bridge_min": 0.7444176567660179,
+     "floor_bridge_median": 0.9950384299905203,
+     "floor_gap_median": 0.004961570009479721,
+     "not_artifact": false
+    }
+   }
+  },
+  "128": {
+   "6": {
+    "mean_gap": {
+     "L12": 0.4127632014860865,
+     "L18": 0.7698364062380278,
+     "L22": 0.8583229782234412,
+     "L23": 0.9037349812715547
+    },
+    "base_argmin": 12,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 12,
+     "min_gap": 0.4127632014860865,
+     "bridge_min": 0.5872367985139135,
+     "floor_bridge_median": 0.16162305380649972,
+     "floor_gap_median": 0.8383769461935002,
+     "not_artifact": true
+    }
+   },
+   "12": {
+    "mean_gap": {
+     "L6": 0.4127632014860865,
+     "L18": 0.564865327643929,
+     "L22": 0.6969497033423977,
+     "L23": 0.7752618460799567
+    },
+    "base_argmin": 6,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 6,
+     "min_gap": 0.4127632014860865,
+     "bridge_min": 0.5872367985139135,
+     "floor_bridge_median": 0.274761374390585,
+     "floor_gap_median": 0.725238625609415,
+     "not_artifact": true
+    }
+   },
+   "18": {
+    "mean_gap": {
+     "L6": 0.7698364062380278,
+     "L12": 0.564865327643929,
+     "L22": 0.2501780675520422,
+     "L23": 0.41149527349625714
+    },
+    "base_argmin": 22,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 22,
+     "min_gap": 0.2501780675520422,
+     "bridge_min": 0.7498219324479578,
+     "floor_bridge_median": 0.6868416889905171,
+     "floor_gap_median": 0.3131583110094829,
+     "not_artifact": true
+    }
+   },
+   "22": {
+    "mean_gap": {
+     "L6": 0.8583229782234412,
+     "L12": 0.6969497033423977,
+     "L18": 0.2501780675520422,
+     "L23": 0.201351575073204
+    },
+    "base_argmin": 23,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 23,
+     "min_gap": 0.201351575073204,
+     "bridge_min": 0.798648424926796,
+     "floor_bridge_median": 0.9100157796656999,
+     "floor_gap_median": 0.08998422033430009,
+     "not_artifact": false
+    }
+   },
+   "23": {
+    "mean_gap": {
+     "L6": 0.9037349812715547,
+     "L12": 0.7752618460799567,
+     "L18": 0.41149527349625714,
+     "L22": 0.201351575073204
+    },
+    "base_argmin": 22,
+    "stability": 1.0,
+    "stability_ci95": [
+     1.0,
+     1.0
+    ],
+    "flip_rate_k8_to_k64": null,
+    "min_vs_floor": {
+     "best_lb": 22,
+     "min_gap": 0.201351575073204,
+     "bridge_min": 0.798648424926796,
+     "floor_bridge_median": 0.9950384299905203,
+     "floor_gap_median": 0.004961570009479721,
+     "not_artifact": false
+    }
+   }
+  }
+ },
+ "verdict": {
+  "status": "argmin_stable",
+  "rules": {
+   "stability_k64_ge_0p8": {
+    "6": 1.0,
+    "12": 1.0,
+    "18": 1.0,
+    "22": 0.933,
+    "23": 1.0
+   },
+   "n_layers_pass": 5,
+   "flip_rate_le_0p2": {
+    "6": 0.0,
+    "12": 0.003662109375,
+    "18": 0.044189453125,
+    "22": 0.1435546875,
+    "23": 0.0
+   },
+   "n_layers_pass_flip": 5,
+   "bridge_min_ge_floor": {
+    "6": true,
+    "12": true,
+    "18": true,
+    "22": false,
+    "23": false
+   },
+   "n_layers_pass_floor": 3,
+   "rule": "argmin_stable ⟺ (stability≥0.8 для ≥3 из 5) И (flip_rate≤0.2 для ≥3 из 5) И (bridge_min≥floor для ≥3 из 5)"
+  },
+  "summary": "argmin_stable: stability(K=64) ≥ 0.8 на 5/5 якорей {6: 1.0, 12: 1.0, 18: 1.0, 22: 0.933, 23: 1.0}; flip_rate(K=8→K=64) ≤ 0.2 на 5/5 {6: 0.0, 12: 0.004, 18: 0.044, 22: 0.144, 23: 0.0}; bridge_min ≥ floor на 3/5. Self-bridge-аналог; кросс-модельная версия — Kaggle (не в B1)."
+ },
+ "null_refs": [
+  "N2_pair_vector_cosine_floor",
+  "N1_matrix_cosine_floor_F"
+ ],
+ "null_note": "jacobian_gap — построчная (per-token) взвешенная метрика → корректный нуль = N2 (cos одной пары векторов, 1/√D); N1 — матричный косинус (справочно) — как в S1",
+ "provenance": {
+  "jcache": {
+   "L6": {
+    "path": "/data/prism_kernels/exp27b/results/exp27b_jcache_L6.pt",
+    "sha256": "6d6b8ce784a2ad01a10112309aad7a74f13413d14636aad1a00652575f605dd2"
+   },
+   "L12": {
+    "path": "/data/prism_kernels/exp27b/results/exp27b_jcache_L12.pt",
+    "sha256": "976079ce1d3c84c7016a236683f86f5fee1ce6571ff6edd53cf4f6f9ac228a24"
+   },
+   "L18": {
+    "path": "/data/prism_kernels/exp27b/results/exp27b_jcache_L18.pt",
+    "sha256": "e2a03bc36b199695018171d0f0eab92ee139be83d0f0792a558cefa15f852d63"
+   },
+   "L22": {
+    "path": "/data/prism_kernels/exp27b/results/exp27b_jcache_L22.pt",
+    "sha256": "36ed09ebc49dd97bc7b8e0a8edd1c8d75567bb6431c4eea33c908ccfb7295a84"
+   },
+   "L23": {
+    "path": "/data/prism_kernels/exp27b/results/exp27b_jcache_L23.pt",
+    "sha256": "af12505131be72b424515759c054646ea4526d94822287cbe7e8c50b7db46a43"
+   }
+  },
+  "E_source": "/home/survivor/.cache/huggingface/hub/models--Qwen--Qwen3.5-0.8B",
+  "s1_artifact": {
+   "path": "results/_audit_checks/s1_self_bridge.json",
+   "sha256": "9c1453a648bad29399638b3da76cd8aaef912de3f90963c33d70535041d6ccee"
+  },
+  "s1b_artifact": {
+   "path": "results/_audit_checks/s1b_weight_path.json",
+   "sha256": "908898e304b6bc2d5225010fa5e063afae2a2f8708c4b8ccb8162946ee106517"
+  },
+  "script_path": "experiments/_audit_checks/b1_e2_argmin_stability.py",
+  "script_sha256": "de29084d1cb29aa9a08f42183969f3a515729ed65e01093fe67ab5900d4830f4",
+  "git_commit": "257842e",
+  "seed": 0,
+  "device": "cpu (disk-only)",
+  "started_at": "2026-11-29T09:20:43+0300",
+  "finished_at": "2026-11-29T09:28:44+0300",
+  "duration_s": 480.7
+ }
+}
