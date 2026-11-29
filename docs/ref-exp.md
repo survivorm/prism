@@ -2836,15 +2836,45 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   только trackio.md5 + новые поля. Правки применены: prereg→r2.2 sha, named pins-ключи (npz_sha/t25_sha/…),
   el_run, n_cd/n_sh-uniform-гейт, мёртвый код. NOTES (не дефекты): RW-tol 0.05 = 40× пина (выбор TZ);
   CI не включает неопределённость нулей (задекларировано).
-- **Доки:** TZ `docs/dynamic/TZ_AT11_r2.md` (r2.2, sha ad49d93b…) + `TZ_AT11_r1.md`; ревью
-  `AT11_TZ_REVIEW_r1.md` (REVISE) / `AT11_TZ_REVIEW_r2.md` (PASS) / `AT11_T110_REVIEW_r1.md` (PASS);
-  промты `PROMPT_AT11_TZ_REVIEW{,_R2C}.md`, `PROMPT_AT11_T110_EXEC.md`, `PROMPT_AT11_T110_REVIEW.md`;
-  коммит b197626. Артефакт `results/AT11/T11_SINGLE_LAYER_NULL.json` (44KB; machine: script_sha
+- **T11.1 «Разведение определений» (29.11, машина at11_t111 r1): блок-вердикт = mixed (отчёт по парам); объект A-семейства = raw-Δh (чтение A).**
+  A (raw-Δh, 16 math): 0.5139/0.6241/0.4921/0.3933 — d=+0.5185/+0.6309/+0.4973/+0.3948, CI_low>0, **alive 4/4**.
+  A-F (ΔF=Δh_l−Δh_{l−1}): −0.0731/−0.0114/−0.0002/+0.1842 — **suppression/suppression/ci∋0/alive (1/4)**.
+  A-perp (ΔF⊥EΔx, проекция только ΔF): −0.0872/−0.0113/+0.0003/+0.1781 — **suppression/suppression/ci∋0/alive (1/4)**.
+  B (ок-пул 36, контекст): 0.3499/0.5181/0.6079/0.5482 — alive 4/4 (якоря Δ≤2.2e-4; нули ≡ T11.0, drift 0.0).
+  n3: A=4, A-F=1, A-perp=1 ⇒ «ровно одно чтение живо на ≥3/4» (A) но «остальные мертвы всюду» НЕ выполнено
+  (A-F/A-perp живы на 17->23) ⇒ mixed. **Чтение:** слой-приращение ΔF — не объект (3/4 мертвы, активное
+  подавление на парях 1->5/5->11); raw-Δh (A) — устойчивое чтение (4/4); на глубокой паре 17->23 ΔF живо
+  (0.184/0.178, d=+0.185/+0.179) — отчёт по парям. **ref_check:** пре-рег ожидание «A ниже базы √(l/l')
+  на всех парах» НЕ выполнено: 1->5 выше базы на +0.0683 (raw-Δh живёт ровно на вложенном члене — согласуется
+  с подавлением A-F/A-perp(1->5)); 5->11/11->17/17->23 ниже (−0.048/−0.312/−0.467, D4-фон).
+  **Data-презумпция r2.3:** `gen_layers_qwen_ext.npz` (16 math, слои {1,4,5,10,11,16,17,22,23}, дословная
+  логика exp62_gen: seed 47, eager fp32, .venv/torch-fallback linear-attention) — 16/16 верифицированы
+  (sha токенов байт-в-байт = оригиналу; median cos ≥ 0.999992 на {1,5,11,17,23}; AT11_T111_NPZ_EXT_DONE,
+  sha 783f3247…). A-нули новые (seeds 2024/2025, цели=16 math, n_cd=n_sh=320); B-нули = T11.0.
+  Гейты pass: ext_npz/d4 (4 ref ±1e-3, sha cb1ced6f…)/anchors_B/b_nulls_drift (0.0)/nulls_B_pins (3.8e-3);
+  34.8 s, RUN_RC=0, AT11_T111_DONE. f_dc(g): 0.141/0.139/0.260/0.244.
+- **Ревью T11.1 кода/артефакта (REVISE→fixes, `docs/dynamic/AT11_T111_REVIEW_r1.md`):** все числа сошлись
+  бит-в-бит (перекомпы A/A-F/A-perp 16×4, B 36×4 из npz+embed, nulls_A 12/12 по реплике потока rng, CI 16/16,
+  f_dc 4/4; гейты до вердикта; ext-npz ≡ orig бит-в-бит на 5 общих слоях). MAJOR-1: строка в verdict «A ниже
+  референса на всех парах» ложна на (1,5) → **фикс:** поле `ref_check` (per_pair above/below + a_minus_ref,
+  prereg_expectation_all_pairs_below=False) + динамические statement/note (интерпретационная строка — только
+  под guard-проверкой замером) + `edx.disclaimer` (Δh_0:=EΔx — структурно, forward-чек не делался; затронула бы
+  только 1->5). МИНОРЫ: md5→md5_at_init, атомарная запись gen_ext, синхронизация exec-спеки (стадии,
+  bfloat16, STOP-формулировка), дата в MARKERS.md (30.11→29.11). Перепуск r2: наука идентична (Δ=0 vs subrev0).
+- **Доки:** TZ `docs/dynamic/TZ_AT11_r2.md` (r2.3, sha bc3cfbf3…) + `TZ_AT11_r1.md`; ревью
+  `AT11_TZ_REVIEW_r1.md` (REVISE) / `AT11_TZ_REVIEW_r2.md` (PASS) / `AT11_T110_REVIEW_r1.md` (PASS) /
+  `AT11_T111_REVIEW_r1.md` (REVISE, фиксы в этом же коммите); промты `PROMPT_AT11_TZ_REVIEW{,_R2b,_R2C}.md`,
+  `PROMPT_AT11_T110_EXEC.md`, `PROMPT_AT11_T110_REVIEW.md`, `PROMPT_AT11_T111_EXEC.md`, `PROMPT_AT11_T111_REVIEW.md`;
+  коммиты b197626 + fc66c67 (T11.0) + этот (T11.1). Артефакт `results/AT11/T11_SINGLE_LAYER_NULL.json` (44KB; machine: script_sha
   7af6c418… = исполнявшийся, python /opt/miniconda3/bin/python3 (3.12.9), numpy 2.5.3, torch 2.14.1,
   machine_subrevision 0) + `.json.subrev0` (до r2.2) + smoke + `at11_t110.log` (RUN_RC=0) +
   `provenance/at11_nulls_recompute.{json,log}` (пины нулей). D4-референс для T11.1:
-  `experiments/at11/d4_synth_ref.py` (D4_SYNTH_OK, sha cb1ced6f…).
-- **Осталось:** T11.1 (метрика E ‖Π_S v‖/‖v‖ в weak-J-пространствах + D4-референс), T11.2 (полная плакетка).
+  `experiments/at11/d4_synth_ref.py` (D4_SYNTH_OK, sha cb1ced6f…). T11.1: `experiments/at11/AT11_t111.py`
+  (+ `at11_t111_gen_ext.py`), артефакт `results/AT11/T11_THREAD_SPLIT.json` (+ `.subrev0` до р2.3-фиксов,
+  + smoke) + `at11_t111.log` (RUN_RC=0, AT11_T111_DONE).
+- **Осталось:** T11.2 (применить чтение, закреплённое T11.1: **первичное = A (raw-Δh)** — mixed: A живо 4/4,
+  ΔF живо только на 17->23; J-кэш 32 дока, оба первичных представителя thread_mean/thread_pc1_centered),
+  T11.4 (петлевая голономия).
 
 ## Блок «Лист: ущерб, память, рамки» (4.10). Таблицы-записи E-45 / E-45b / E-46
 

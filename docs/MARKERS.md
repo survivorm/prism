@@ -187,7 +187,62 @@
   `auc_next_domain`, реальный G6, ранний ABORT, замер 6.1x в комментарии). Числа r1a = r1b = r1c
   бит-в-бит (`verdicts_match_r1a: true`).
 
+## M17. AT11 (T11.0) — нить_Г: B/S-чтения, нули, E-избыток (28.11, машина at11_t110 r1)
+- **`real_B(l,l')`** = медиана по ok-докам per-doc `median_{t=0..382} cos(g(t), g(t+1))`,
+  `g(t) = nrm(h_{l'} − h_l)`, **`nrm` = нормировка к единичному вектору** (A4-код стр. 96), `h = u·hn`.
+- **`real_S(l)`** = то же на одном слое: `s_l(t) = nrm(h_l(t+1) − h_l(t))`, t=0..382,
+  `median_{t=0..381} cos(s(t), s(t+1))`. Одна форма оценщика с `real_B` (медиана cos соседних единичных).
+- **Нули (per-pair B и per-layer S):** `NB_cd/NS_cd` — crossdoc по eligible-35 (wiki_13 исключён),
+  `NB_bs/NS_bs` — bigshift по 36; 20 reps × 300 idx, пулы `n_cd=700`, `n_sh=720`, медиана по (rep, doc).
+  Сиды: B-нули — один `default_rng(2024)` на все 4 пары (crossdoc→bigshift), S-нули — `default_rng(2025)`
+  на все 5 слоёв. Порядок вызовов rng = пин-код; другой порядок = другие значения (гейт нулей ±0.01).
+- **`excess_pair`** = `real_B − max(NB_cd, NB_bs)`; **`excess_single(l)`** = `real_S(l) − max(NS_cd, NS_bs)`;
+  **`E(l,l')`** = `excess_pair − max(excess_single(l), excess_single(l'))` — база по МАКСИМУМУ двух концов (D7,
+  подавляющий конец не прощает пару). Per-doc `d^(n)` — то же по доку; CI = percentile-бутстрап
+  по ok-докам (B=2000, seed 2024, [2.5,97.5]) медианы `d^(n)`, кластер = док.
+- **`floor` = 0.045** (AGENTS п.1): «ось жива» = `CI_low > 0 И E ≥ floor`; `CI_low>0` при `E<floor` =
+  метка «жива (слабо)». Исходы пары: `alive|alive_weak|ci_includes_0|suppression`; блок `a|b|c|d` (TZ r2 §1).
+- **Санити имена:** `rw_increment` (S-когерентность на iid Δh, пин +0.0013, чек ±0.05) и
+  `white_state` (на iid h, пин −0.5003, референс-не-чек). `f_dc_S[l]` — f_DC серий `s_l` (`prism/field.py:f_dc`).
+- **Статусы-гейты:** `anchor_mismatch` (real_B ±1e-3), `s_anchor_mismatch` (real_S ±1e-3),
+  `null_mismatch` (пины нулей ±0.01), `rw_increment_fail` — артефакт без вердикта, STOP.
+- Реализация: `experiments/at11/AT11_t110.py`, артефакт `results/AT11/T11_SINGLE_LAYER_NULL.json`.
+
+## M18. AT11 (T11.1) — разведение определений: A / A-F / A-perp / B (29.11, машина at11_t111 r1)
+- **`real_A(l,l')`** = медиана по **16 math**-докам per-doc `median_{t=0..382} cos(Δh_l(t), Δh_{l'}(t))`,
+  `h = u·hn`, `Δh_l(t) = h_l(t+1) − h_l(t)`; корпус — `gen_layers_qwen_ext.npz` (слои {1,4,5,10,11,16,17,22,23}).
+- **`real_A_F`** = то же на `ΔF_l = Δh_l − Δh_{l−1}` (соседние 4/10/16/22 — только в ext-npz, патч r2.3);
+  `Δh_0 := EΔx` (эмбеддинг-слой, в npz отсутствует).
+- **`real_A_perp`** = то же на `p_l(t) = ΔF_l(t) − (ΔF_l(t)·ê_t)ê_t`, `ê = EΔx_t/‖EΔx_t‖`; `‖EΔx_t‖ < 1e-8` ⇒
+  строка БЕЗ проекции + счётчик (`edx.zero_norm_by_doc`; равенство счётчику повторов токена
+  `full[t]==full[t+1]`, иначе STOP). Проекция — ТОЛЬКО ΔF, не raw-A (TZ §2 кол. 3).
+- **`EΔx_t = E[full[t+1]] − E[full[t]]`**, `full = [prompt_last] + tok` (385), `x_t = full[t]`, t=0..382;
+  `E` = `model.language_model.embed_tokens.weight` (bfloat16 → float; грузится только этот тензор).
+- **Нули A** (новые, НЕ пинены): crossdoc — ОДИН `default_rng(2024)` на все 12 (чтение, пара), порядок
+  пары→[A, A-F, A-perp]→репы→цели; bigshift — отдельный `default_rng(2025)`, тот же порядок; цели = все
+  16 math-доков (15 партнёров), reps=20, 300 idx ⇒ `n_cd = n_sh = 320` на (чтение, пара), пул — медиана
+  по (rep, цель). `v1` — серия слоя l дока n, `v2` — серия слоя l' дока m (crossdoc) / того же дока (bigshift);
+  A-perp проецируется по токенам СВОЕГО дока — нуль считается на уже спроецированных сериях.
+- **Нули B** — дословно T11.0/M17 (один rng 2024 на 4 пары, eligible 35/36); hard-гейт `b_nulls_drift`
+  = равенство артефакту T11.0 ≤1e-6 + пины §0 ±0.01.
+- **`d^(n) = real^(n) − max(null_cd, null_bs)`**, `d_pool = median_n d^(n) = excess`; CI — percentile-бутстрап
+  по докам корпуса (A:16, B:36; B=2000, seed 2024, [2.5,97.5]); **`alive` ⇔ `d_pool > 0` И `ci_low > 0` И
+  `excess ≥ floor 0.045`** (пороги как в T11.0).
+- **Исходы блока (A-чтения; B — контекст, в блок не входит):** `object_is_reading:<r>` (ровно одно живо на
+  ≥3/4 пар, остальные мертвы всюду) | `two_objects` (≥2 живы на ≥3/4) | `no_excess` (ни одного живого) | `mixed`.
+- **`ref_pair`** = D4-референсы `√(l/l')` — 0.4456/0.6723/0.8044/0.8599 ±1e-3 (`experiments/at11/d4_synth_ref.py`,
+  артефакт хранит `d4.ref` + sha скрипта до вердикта). Это арифметические БАЗЫ, не нули.
+- **`f_dc(g)`** — f_DC межслойного тангенса B (`prism/field.py:f_dc` по `g(t)`, 384 точки) — отчёт, не гейт.
+- **Статусы-STOP:** `ext_npz_unverified` (meta ok_all 16 math + маркер), `d4_mismatch` (±1e-3),
+  `anchor_mismatch` (real_B ±1e-3), `b_nulls_drift` (≤1e-6), `null_mismatch` (пины ±0.01), `edx_align_mismatch`.
+- Реализация: `experiments/at11/AT11_t111.py`, артефакт `results/AT11/T11_THREAD_SPLIT.json`.
+
 ## CHANGELOG
+- 29.11: +M18 (AT11 T11.1: real_A/real_A_F/real_A_perp на 16 math, нули A по цели-16 (seeds 2024/2025,
+  n_cd=n_sh=320), d^(n)/d_pool/excess + CI/alive, ref_pair √(l/l'), f_dc(g), edx-счётчик, статусы
+  ext_npz_unverified/d4_mismatch/b_nulls_drift/edx_align_mismatch).
+- 28.11: +M17 (AT11 T11.0: real_B/real_S, NB_cd/bs + NS_cd/bs, excess_pair/excess_single, E с
+  базой по максимуму концов, floor 0.045, rw_increment/white_state, статусы-гейты).
 - 27.11: +M16 (AT0_15: d1/pmax/H/a1 как label-free score, AUC с доковым и iid-CI, risk–coverage
   prec/err/NI, stab с проверкой «тот же признак против чужой метки», N3_foreign same-domain/next-domain).
 - 27.11: +M15 (AT0_14: info/acc/lean/PR/PR_norm/g; устойчивый log-sum-exp; нули — перестановка
