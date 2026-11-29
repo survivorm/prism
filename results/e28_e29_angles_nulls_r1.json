@@ -1,0 +1,729 @@
+{
+ "params": {
+  "layers": [
+   6,
+   12,
+   18,
+   19,
+   22,
+   23
+  ],
+  "r_main": 16,
+  "r_sweep": [
+   8,
+   16,
+   32
+  ],
+  "D": 1024,
+  "S": 128,
+  "K": 128,
+  "n_docs_per_layer": 32,
+  "b_mc": 2000,
+  "seed": 42,
+  "device": "cpu",
+  "threads": 4,
+  "ckpt_dir": "/data/prism_kernels/exp27b/results",
+  "metrics_note": "mean_angle/max_angle/overlap per (док, t) — top-r ПРАВЫХ сингулярных подпространств J_t, J_{t+1} (один batched SVD на док, Vh-префиксы — метод exp28; einsum 'tdi,tdj->tij'); trF = эксп29 L181-183 (4 варианта p/среза); cf_lag1 = реплика exp29 batched_cf (s128/s64)"
+ },
+ "nulls": {
+  "overlap_null_analytic": 0.015625,
+  "overlap_null_mc": 0.015536656074893063,
+  "angle_null_mc": 1.4653629504662267,
+  "max_angle_null_mc": 1.5656482835839307,
+  "mc_note": "B=2000 Хаар-подпространств r=16 в R^1024 (QR gauss, seed 42), 1999 последовательных пар; analytic r/D — прецедент N5 (8/64)/N6 (102/1024)"
+ },
+ "provenance": {
+  "cache": {
+   "6": {
+    "sha256_16": "6d6b8ce784a2ad01",
+    "mtime": "2026-10-06T13:44:14.492243+00:00",
+    "pool_fp": {
+     "wiki": "0cc16ec344e2",
+     "math": "e71cc282c85d",
+     "code": "209e83b1898b",
+     "chat": "2afac288344a"
+    },
+    "S": 128,
+    "source": "local-cpu-injection from exp27b_pool_ids_L23.pt",
+    "rebuild_flag": true
+   },
+   "12": {
+    "sha256_16": "976079ce1d3c84c7",
+    "mtime": "2026-10-06T13:44:25.428909+00:00",
+    "pool_fp": {
+     "wiki": "0cc16ec344e2",
+     "math": "e71cc282c85d",
+     "code": "209e83b1898b",
+     "chat": "2afac288344a"
+    },
+    "S": 128,
+    "source": "local-cpu-injection from exp27b_pool_ids_L23.pt",
+    "rebuild_flag": true
+   },
+   "18": {
+    "sha256_16": "e2a03bc36b199695",
+    "mtime": "2026-10-06T13:44:36.792242+00:00",
+    "pool_fp": {
+     "wiki": "0cc16ec344e2",
+     "math": "e71cc282c85d",
+     "code": "209e83b1898b",
+     "chat": "2afac288344a"
+    },
+    "S": 128,
+    "source": "local-cpu-injection from exp27b_pool_ids_L23.pt",
+    "rebuild_flag": true
+   },
+   "19": {
+    "sha256_16": "0b31baff7dbc6e38",
+    "mtime": "2026-10-02T11:46:46.772980+00:00",
+    "pool_fp": {
+     "wiki": "0cc16ec344e2",
+     "math": "e71cc282c85d",
+     "code": "209e83b1898b",
+     "chat": "2afac288344a"
+    },
+    "S": 128,
+    "source": null,
+    "rebuild_flag": false
+   },
+   "22": {
+    "sha256_16": "36ed09ebc49dd97b",
+    "mtime": "2026-10-06T13:44:48.275575+00:00",
+    "pool_fp": {
+     "wiki": "0cc16ec344e2",
+     "math": "e71cc282c85d",
+     "code": "209e83b1898b",
+     "chat": "2afac288344a"
+    },
+    "S": 128,
+    "source": "local-cpu-injection from exp27b_pool_ids_L23.pt",
+    "rebuild_flag": true
+   },
+   "23": {
+    "sha256_16": "af12505131be72b4",
+    "mtime": "2026-10-06T13:44:55.965575+00:00",
+    "pool_fp": {
+     "wiki": "0cc16ec344e2",
+     "math": "e71cc282c85d",
+     "code": "209e83b1898b",
+     "chat": "2afac288344a"
+    },
+    "S": 128,
+    "source": "local-cpu-injection from exp27b_pool_ids_L23.pt",
+    "rebuild_flag": true
+   }
+  },
+  "artifact_manifest_match": {
+   "6": {
+    "exp28_manifest_sha": "d014a6d5473bf99c",
+    "exp29_manifest_sha": "d014a6d5473bf99c",
+    "on_disk_sha": "6d6b8ce784a2ad01",
+    "exp28_match": false,
+    "exp29_match": false
+   },
+   "12": {
+    "exp28_manifest_sha": "650c9be51e7fe10a",
+    "exp29_manifest_sha": "650c9be51e7fe10a",
+    "on_disk_sha": "976079ce1d3c84c7",
+    "exp28_match": false,
+    "exp29_match": false
+   },
+   "18": {
+    "exp28_manifest_sha": "2e9e7112446c1783",
+    "exp29_manifest_sha": "2e9e7112446c1783",
+    "on_disk_sha": "e2a03bc36b199695",
+    "exp28_match": false,
+    "exp29_match": false
+   },
+   "19": {
+    "exp28_manifest_sha": "0b31baff7dbc6e38",
+    "exp29_manifest_sha": "0b31baff7dbc6e38",
+    "on_disk_sha": "0b31baff7dbc6e38",
+    "exp28_match": true,
+    "exp29_match": true
+   },
+   "22": {
+    "exp28_manifest_sha": "f301b7a285a64c0b",
+    "exp29_manifest_sha": "f301b7a285a64c0b",
+    "on_disk_sha": "36ed09ebc49dd97b",
+    "exp28_match": false,
+    "exp29_match": false
+   },
+   "23": {
+    "exp28_manifest_sha": "4a22df13b021f62f",
+    "exp29_manifest_sha": "4a22df13b021f62f",
+    "on_disk_sha": "af12505131be72b4",
+    "exp28_match": false,
+    "exp29_match": false
+   }
+  },
+  "card_vs_artifact": {
+   "e28": {
+    "card_deltas": {
+     "6": 1.549,
+     "12": 1.542,
+     "18": 1.495,
+     "19": 1.483,
+     "22": 1.378,
+     "23": 0.266
+    },
+    "artifact_deltas_r16": {
+     "6": 1.5490290746092796,
+     "12": 1.542437344789505,
+     "18": 1.4954925253987312,
+     "19": 1.4827786572277546,
+     "22": 1.3782243803143501,
+     "23": 0.2661859537474811
+    },
+    "max_abs_diff": 0.0004925253987311251,
+    "matches": true,
+    "note": "карточка = артефакт (все 6 слоёв); L23 — лист (0.266 rad); L6–L22 — случайный уровень"
+   },
+   "e29": {
+    "card_teff": {
+     "6": 8.3,
+     "12": 8.3,
+     "18": 7.9,
+     "19": 7.7,
+     "22": 7.3,
+     "23": 7.1
+    },
+    "artifact_teff": {
+     "6": 58.36838912963867,
+     "12": 72.81727600097656,
+     "18": 32.84478759765625,
+     "19": 27.169570922851562,
+     "22": 19.980937957763672,
+     "23": 0.20909827947616577
+    },
+    "card_cf": {
+     "6": 0.038,
+     "12": 0.05,
+     "18": 0.053,
+     "19": 0.053,
+     "22": 0.055,
+     "23": 0.003
+    },
+    "artifact_cf": {
+     "6": 0.16736753284931183,
+     "12": 0.18659590184688568,
+     "18": 0.0626009926199913,
+     "19": 0.05332256853580475,
+     "22": 0.05411551147699356,
+     "23": 0.00039333393215201795
+    },
+    "card_c_intra": {
+     "6": 0.579,
+     "12": 0.598,
+     "18": 0.61,
+     "19": 0.607,
+     "22": 0.641,
+     "23": 0.615
+    },
+    "artifact_c_intra": {
+     "6": 0.579120397567749,
+     "12": 0.5979675054550171,
+     "18": 0.6103144288063049,
+     "19": 0.6068452596664429,
+     "22": 0.6411555409431458,
+     "23": 0.6152881979942322
+    },
+    "c_matches": true,
+    "cf_match_layers": [
+     19,
+     22
+    ],
+    "teff_matches": false,
+    "note": "C (H-based) совпадает; C_F совпадает на [19, 22]; T_eff — расхождение на всех слоях (карточка S=64, артефакт S=128)"
+   },
+   "n8": {
+    "registry_null_value": 0.00810546875,
+    "registry_formula": "tr(F)/D, T_eff = 8.3 (L6)",
+    "registry_source": {
+     "path": "docs/ref-exp.md",
+     "field": "line 293 (таблица E-28, T_eff=8.3)"
+    },
+    "registry_note": "C_F 0.038/0.055 = 4.7-6.8x этого нуля; нуль нужен, чтобы не читать C_F как долю без опоры"
+   }
+  },
+  "pre_checks": {
+   "L6_rebuild_raw_max_angles_t0_5": [
+    1.54,
+    1.5638,
+    1.5634,
+    1.5594,
+    1.5286
+   ],
+   "L6_rebuild_gauge_free_max_t0_5": [
+    1.55,
+    1.53,
+    1.557,
+    1.563,
+    1.537
+   ],
+   "L6_pTJ_over_J": 0.099,
+   "L19_original_raw_max_t0_6": [
+    1.552,
+    1.5234,
+    1.4217,
+    1.4954,
+    1.55,
+    1.4096,
+    1.5613
+   ],
+   "L19_trF_wiki0_t0_7": [
+    12.22,
+    6.04,
+    30.75,
+    13.79,
+    4.88,
+    1.11,
+    7.41,
+    24.17
+   ],
+   "exp29_artifact_teff_by_pos_L6": {
+    "mean_all": 58.368,
+    "mean_first64": 58.434
+   },
+   "note": "прямые проверки кэша, выполненные до TZ (TZ §2.4): max-углы ≈ π/2 (1.5708) и на ребилде (L6), и на оригинале (L19); срез S=64 не меняет T_eff на L6 (58.43 vs 58.37)"
+  }
+ },
+ "layers": {
+  "6": {
+   "8": {
+    "mean_angle": 1.2086632379191362,
+    "max_angle_mean": 1.5326542181116858,
+    "overlap": 0.17254800781356464
+   },
+   "16": {
+    "mean_angle": 1.1784460523906422,
+    "max_angle_mean": 1.5490290546921763,
+    "overlap": 0.18943944162098822
+   },
+   "32": {
+    "mean_angle": 1.1085721631277734,
+    "max_angle_mean": 1.5570090037337907,
+    "overlap": 0.24110312934224237
+   },
+   "r_main": {
+    "mean_angle": 1.1784460523906422,
+    "max_angle_mean": 1.5490290546921763,
+    "overlap": 0.18943944162098822,
+    "overlap_over_null": 12.124124263743246
+   },
+   "trF_D": {
+    "s128_norm": 0.05700038593658974,
+    "s64_norm": 0.05706433482214379,
+    "s128_raw": 0.020156650126373053,
+    "s64_raw": 0.019228665507938607
+   },
+   "raw_available": true,
+   "cf_lag1": {
+    "s128": 0.16736752511644423,
+    "s64": 0.17687788029828344
+   },
+   "cf_over_trF": {
+    "s128": 2.9362524896345925,
+    "s64": 3.0996222219985654
+   },
+   "n_degen_frac": 0.0,
+   "r_sweep": {
+    "8": {
+     "mean_angle": 1.2086632379191362,
+     "max_angle_mean": 1.5326542181116858,
+     "overlap": 0.17254800781356464
+    },
+    "16": {
+     "mean_angle": 1.1784460523906422,
+     "max_angle_mean": 1.5490290546921763,
+     "overlap": 0.18943944162098822
+    },
+    "32": {
+     "mean_angle": 1.1085721631277734,
+     "max_angle_mean": 1.5570090037337907,
+     "overlap": 0.24110312934224237
+    }
+   },
+   "artifact_vs_disk_max_angle": 1.9917103299960104e-08
+  },
+  "12": {
+   "8": {
+    "mean_angle": 1.144856949872154,
+    "max_angle_mean": 1.5167184413418056,
+    "overlap": 0.21641104332607708
+   },
+   "16": {
+    "mean_angle": 1.122658896956622,
+    "max_angle_mean": 1.542437329741679,
+    "overlap": 0.23053409858408758
+   },
+   "32": {
+    "mean_angle": 1.0672893083881674,
+    "max_angle_mean": 1.5529767706344917,
+    "overlap": 0.27231497563216395
+   },
+   "r_main": {
+    "mean_angle": 1.122658896956622,
+    "max_angle_mean": 1.542437329741679,
+    "overlap": 0.23053409858408758,
+    "overlap_over_null": 14.754182309381605
+   },
+   "trF_D": {
+    "s128_norm": 0.07111062355556896,
+    "s64_norm": 0.0701918627678424,
+    "s128_raw": 0.023591525322840028,
+    "s64_raw": 0.02145077372903747
+   },
+   "raw_available": true,
+   "cf_lag1": {
+    "s128": 0.18659589340463228,
+    "s64": 0.19786699750700537
+   },
+   "cf_over_trF": {
+    "s128": 2.6240227419580715,
+    "s64": 2.8189449560762463
+   },
+   "n_degen_frac": 0.0,
+   "r_sweep": {
+    "8": {
+     "mean_angle": 1.144856949872154,
+     "max_angle_mean": 1.5167184413418056,
+     "overlap": 0.21641104332607708
+    },
+    "16": {
+     "mean_angle": 1.122658896956622,
+     "max_angle_mean": 1.542437329741679,
+     "overlap": 0.23053409858408758
+    },
+    "32": {
+     "mean_angle": 1.0672893083881674,
+     "max_angle_mean": 1.5529767706344917,
+     "overlap": 0.27231497563216395
+    }
+   },
+   "artifact_vs_disk_max_angle": 1.5047826096292738e-08
+  },
+  "18": {
+   "8": {
+    "mean_angle": 0.8828136289169587,
+    "max_angle_mean": 1.4208378593664703,
+    "overlap": 0.43209367852903696
+   },
+   "16": {
+    "mean_angle": 0.8514508419912162,
+    "max_angle_mean": 1.4954925515490958,
+    "overlap": 0.4586817704628801
+   },
+   "32": {
+    "mean_angle": 0.7785555026237303,
+    "max_angle_mean": 1.5242839214634003,
+    "overlap": 0.5207087087058132
+   },
+   "r_main": {
+    "mean_angle": 0.8514508419912162,
+    "max_angle_mean": 1.4954925515490958,
+    "overlap": 0.4586817704628801,
+    "overlap_over_null": 29.355633309624327
+   },
+   "trF_D": {
+    "s128_norm": 0.032074988606154875,
+    "s64_norm": 0.03276868444208958,
+    "s128_raw": 0.008049226748022262,
+    "s64_raw": 0.006937657077421874
+   },
+   "raw_available": true,
+   "cf_lag1": {
+    "s128": 0.06260099095516374,
+    "s64": 0.06975990149101395
+   },
+   "cf_over_trF": {
+    "s128": 1.9517073481719405,
+    "s64": 2.1288587771748073
+   },
+   "n_degen_frac": 0.0,
+   "r_sweep": {
+    "8": {
+     "mean_angle": 0.8828136289169587,
+     "max_angle_mean": 1.4208378593664703,
+     "overlap": 0.43209367852903696
+    },
+    "16": {
+     "mean_angle": 0.8514508419912162,
+     "max_angle_mean": 1.4954925515490958,
+     "overlap": 0.4586817704628801
+    },
+    "32": {
+     "mean_angle": 0.7785555026237303,
+     "max_angle_mean": 1.5242839214634003,
+     "overlap": 0.5207087087058132
+    }
+   },
+   "artifact_vs_disk_max_angle": 2.615036454045594e-08
+  },
+  "19": {
+   "8": {
+    "mean_angle": 0.8338812755963464,
+    "max_angle_mean": 1.3941500975537722,
+    "overlap": 0.4740182143098887
+   },
+   "16": {
+    "mean_angle": 0.7961831054261584,
+    "max_angle_mean": 1.482778657975746,
+    "overlap": 0.5065641454411817
+   },
+   "32": {
+    "mean_angle": 0.7262199117369422,
+    "max_angle_mean": 1.5165431950769321,
+    "overlap": 0.5659662759276181
+   },
+   "r_main": {
+    "mean_angle": 0.7961831054261584,
+    "max_angle_mean": 1.482778657975746,
+    "overlap": 0.5065641454411817,
+    "overlap_over_null": 32.42010530823563
+   },
+   "trF_D": {
+    "s128_norm": 0.026532786087955174,
+    "s64_norm": 0.026918998829160046,
+    "s128_raw": null,
+    "s64_raw": null
+   },
+   "raw_available": false,
+   "cf_lag1": {
+    "s128": 0.05332256883398392,
+    "s64": 0.057887907702055055
+   },
+   "cf_over_trF": {
+    "s128": 2.0096860034683743,
+    "s64": 2.150448018867176
+   },
+   "n_degen_frac": 0.0,
+   "r_sweep": {
+    "8": {
+     "mean_angle": 0.8338812755963464,
+     "max_angle_mean": 1.3941500975537722,
+     "overlap": 0.4740182143098887
+    },
+    "16": {
+     "mean_angle": 0.7961831054261584,
+     "max_angle_mean": 1.482778657975746,
+     "overlap": 0.5065641454411817
+    },
+    "32": {
+     "mean_angle": 0.7262199117369422,
+     "max_angle_mean": 1.5165431950769321,
+     "overlap": 0.5659662759276181
+    }
+   },
+   "artifact_vs_disk_max_angle": 7.479914465591264e-10
+  },
+  "22": {
+   "8": {
+    "mean_angle": 0.549757458168764,
+    "max_angle_mean": 1.231558146149536,
+    "overlap": 0.701580812941914
+   },
+   "16": {
+    "mean_angle": 0.5021823558105728,
+    "max_angle_mean": 1.3782243861662826,
+    "overlap": 0.7391933632911895
+   },
+   "32": {
+    "mean_angle": 0.4277950832620263,
+    "max_angle_mean": 1.4415176078149183,
+    "overlap": 0.7946126140419423
+   },
+   "r_main": {
+    "mean_angle": 0.5021823558105728,
+    "max_angle_mean": 1.3782243861662826,
+    "overlap": 0.7391933632911895,
+    "overlap_over_null": 47.308375250636125
+   },
+   "trF_D": {
+    "s128_norm": 0.019512634307034205,
+    "s64_norm": 0.019714295803623827,
+    "s128_raw": 0.004724811896711081,
+    "s64_raw": 0.0041587408488308305
+   },
+   "raw_available": true,
+   "cf_lag1": {
+    "s128": 0.05411551119468577,
+    "s64": 0.06123835835240633
+   },
+   "cf_over_trF": {
+    "s128": 2.7733575253433314,
+    "s64": 3.10629194988287
+   },
+   "n_degen_frac": 0.0,
+   "r_sweep": {
+    "8": {
+     "mean_angle": 0.549757458168764,
+     "max_angle_mean": 1.231558146149536,
+     "overlap": 0.701580812941914
+    },
+    "16": {
+     "mean_angle": 0.5021823558105728,
+     "max_angle_mean": 1.3782243861662826,
+     "overlap": 0.7391933632911895
+    },
+    "32": {
+     "mean_angle": 0.4277950832620263,
+     "max_angle_mean": 1.4415176078149183,
+     "overlap": 0.7946126140419423
+    }
+   },
+   "artifact_vs_disk_max_angle": 5.851932494138623e-09
+  },
+  "23": {
+   "8": {
+    "mean_angle": 0.05689945526069991,
+    "max_angle_mean": 0.2533099745917244,
+    "overlap": 0.9886945283377734
+   },
+   "16": {
+    "mean_angle": 0.031249878646881047,
+    "max_angle_mean": 0.26618594716955707,
+    "overlap": 0.9935599597772276
+   },
+   "32": {
+    "mean_angle": 0.02179793826628414,
+    "max_angle_mean": 0.3030396044954628,
+    "overlap": 0.9951494445393639
+   },
+   "r_main": {
+    "mean_angle": 0.031249878646881047,
+    "max_angle_mean": 0.26618594716955707,
+    "overlap": 0.9935599597772276,
+    "overlap_over_null": 63.58783742574256
+   },
+   "trF_D": {
+    "s128_norm": 0.00020419752857492313,
+    "s64_norm": 0.00019162085368407134,
+    "s128_raw": 0.00010330029962074678,
+    "s64_raw": 9.351135273373803e-05
+   },
+   "raw_available": true,
+   "cf_lag1": {
+    "s128": 0.0003933339296346095,
+    "s64": 0.00038305063541070594
+   },
+   "cf_over_trF": {
+    "s128": 1.9262423614019863,
+    "s64": 1.9990028644911908
+   },
+   "n_degen_frac": 0.0,
+   "r_sweep": {
+    "8": {
+     "mean_angle": 0.05689945526069991,
+     "max_angle_mean": 0.2533099745917244,
+     "overlap": 0.9886945283377734
+    },
+    "16": {
+     "mean_angle": 0.031249878646881047,
+     "max_angle_mean": 0.26618594716955707,
+     "overlap": 0.9935599597772276
+    },
+    "32": {
+     "mean_angle": 0.02179793826628414,
+     "max_angle_mean": 0.3030396044954628,
+     "overlap": 0.9951494445393639
+    }
+   },
+   "artifact_vs_disk_max_angle": 6.5779240387975335e-09
+  }
+ },
+ "n8_proposal": {
+  "old": 0.00810546875,
+  "new_main": 0.05700038593658974,
+  "new_s64_variant": 0.05706433482214379,
+  "all_variants_L6": {
+   "s128_norm": 0.05700038593658974,
+   "s64_norm": 0.05706433482214379,
+   "s128_raw": 0.020156650126373053,
+   "s64_raw": 0.019228665507938607
+  },
+  "main_protocol": "s128_norm (протокол артефакта exp29; согласован с C_F-определением)",
+  "source": "exp27b_jcache_L6.pt sha 6d6b8ce784a2ad01 mtime 2026-10-06T13:44:14.492243+00:00 (local-cpu-injection from exp27b_pool_ids_L23.pt)",
+  "card_reproduced": false,
+  "card_variant_match": null
+ },
+ "meta": {
+  "machine": "e28_e29_angles_nulls",
+  "machine_subrevision": "r1",
+  "machine_note": "r1 = первый прогон; disk-only реанализ кэша exp27b (без модели); кэш на диске != кэш артефактов E-28/E-29 для 5 из 6 слоёв (ребилд 2026-10-06, L19 — оригинал) — провенанс проверенной формы",
+  "seed": 42,
+  "device": "cpu",
+  "n_threads": 4,
+  "started_at": "2026-11-29T00:58:11.342690+00:00",
+  "finished_at": "2026-11-29T01:02:02.543479+00:00",
+  "script_sha256": "e26b79452a284758f44ae0489882ff247c85c851bd967a899dc17ec4452c15bf",
+  "git_commit": "c67f613",
+  "sources": {
+   "exp28_artifact": {
+    "path": "/home/survivor/work/prism/results/exp28_leaf_structure.json",
+    "sha256": "d1bbf1fc5be71b65447572eaf19ce6f2ecc408cd813ac00bcc62a3f6ceb3a007"
+   },
+   "exp29_artifact": {
+    "path": "/home/survivor/work/prism/results/exp29_fisher.json",
+    "sha256": "9eb50077b0931cdb1f66c888c793dc69710a8319dd13ec186cabb1be6184601e"
+   },
+   "null_registry": {
+    "path": "/home/survivor/work/prism/results/_audit_checks/null_registry.json",
+    "sha256": "c37de5f874f9232ee7153f2aac2e2a16f4b9206071caa36e2d85a6c8909d1a00"
+   }
+  }
+ },
+ "verdict": {
+  "G1_e28_card_match": true,
+  "G1_tol": 0.002,
+  "G2_e29_teff_repro": false,
+  "G2_tol": 0.003,
+  "G2_min_diff_by_variant": {
+   "s128_norm": 0.04889491718658974,
+   "s64_norm": 0.048958866072143795,
+   "s128_raw": 0.012051181376373052,
+   "s64_raw": 0.011123196757938606
+  },
+  "G3_null_mc_consistent": true,
+  "G3_tol": 0.001,
+  "verdict": "reanalysis_valid_card_teff_not_reproduced",
+  "per_layer": {
+   "6": {
+    "mean_angle_r16": 1.1784460523906422,
+    "max_angle_r16": 1.5490290546921763,
+    "overlap_r16": 0.18943944162098822,
+    "trF_D_s128_norm": 0.05700038593658974
+   },
+   "12": {
+    "mean_angle_r16": 1.122658896956622,
+    "max_angle_r16": 1.542437329741679,
+    "overlap_r16": 0.23053409858408758,
+    "trF_D_s128_norm": 0.07111062355556896
+   },
+   "18": {
+    "mean_angle_r16": 0.8514508419912162,
+    "max_angle_r16": 1.4954925515490958,
+    "overlap_r16": 0.4586817704628801,
+    "trF_D_s128_norm": 0.032074988606154875
+   },
+   "19": {
+    "mean_angle_r16": 0.7961831054261584,
+    "max_angle_r16": 1.482778657975746,
+    "overlap_r16": 0.5065641454411817,
+    "trF_D_s128_norm": 0.026532786087955174
+   },
+   "22": {
+    "mean_angle_r16": 0.5021823558105728,
+    "max_angle_r16": 1.3782243861662826,
+    "overlap_r16": 0.7391933632911895,
+    "trF_D_s128_norm": 0.019512634307034205
+   },
+   "23": {
+    "mean_angle_r16": 0.031249878646881047,
+    "max_angle_r16": 0.26618594716955707,
+    "overlap_r16": 0.9935599597772276,
+    "trF_D_s128_norm": 0.00020419752857492313
+   }
+  }
+ }
+}
