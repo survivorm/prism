@@ -1,0 +1,1160 @@
+{
+ "machine": "strayed_params_check",
+ "machine_subrevision": "r1",
+ "scanned": 72,
+ "with_relevant_fields": 57,
+ "checks": [
+  {
+   "artifact": "results/e01_labels_F3F.json",
+   "field": "n_samples",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/e01_labels_F3F.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    22
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/e01_labels_F3F.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/e28_e29_angles_nulls.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/e28_e29_angles_nulls.json",
+   "field": "K",
+   "declared": 128,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/e28_e29_angles_nulls_r1.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/e28_e29_angles_nulls_r1.json",
+   "field": "K",
+   "declared": 128,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/e2_argmin_stability.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    22,
+    23
+   ],
+   "actual": [
+    6,
+    12,
+    18,
+    22,
+    23
+   ],
+   "status": "pass",
+   "ast_used": true,
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/e30_pr_abs_recalc.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/e30_pr_abs_recalc.json",
+   "field": "K",
+   "declared": 128,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/e30_pr_abs_recalc_r1.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/e30_pr_abs_recalc_r1.json",
+   "field": "K",
+   "declared": 128,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/e6_nulls_power.json",
+   "field": "n_samples",
+   "declared": 16,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": true,
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/esg_data.json",
+   "field": "n_samples",
+   "declared": 5,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/esg_data.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence.json",
+   "field": "n_samples",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    22
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence_v6.draw2.json",
+   "field": "n_samples",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence_v6.draw2.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    22
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence_v6.draw2.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence_v6.json",
+   "field": "n_samples",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence_v6.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    22
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence_v6.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence_v6.pinned.json",
+   "field": "n_samples",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence_v6.pinned.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    22
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence_v6.pinned.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence_v6.unpinned.json",
+   "field": "n_samples",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence_v6.unpinned.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    22
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp01_coherence_v6.unpinned.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp10a_gauge_audit.json",
+   "field": "n_samples",
+   "declared": 4,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp10a_gauge_audit.json",
+   "field": "K",
+   "declared": 32,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp10d_common_mode.json",
+   "field": "n_samples",
+   "declared": 4,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp10d_common_mode.json",
+   "field": "K",
+   "declared": 32,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp11a_defrag_fidelity.json",
+   "field": "n_samples",
+   "declared": 4,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp11a_defrag_fidelity.json",
+   "field": "K",
+   "declared": 32,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp11b_defrag_cost.json",
+   "field": "n_samples",
+   "declared": 2,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp11b_defrag_cost.json",
+   "field": "K",
+   "declared": 256,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp11c_defrag_bridge.json",
+   "field": "n_samples",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp12a_perturbation_test.json",
+   "field": "n_samples",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp12a_perturbation_test.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp12b_quantization_map.json",
+   "field": "n_samples",
+   "declared": 4,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp12b_quantization_map.json",
+   "field": "K",
+   "declared": 32,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp12c_bridge_quantized.json",
+   "field": "n_samples",
+   "declared": 4,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp12c_bridge_quantized.json",
+   "field": "K",
+   "declared": 32,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp13_subspace_overlap.json",
+   "field": "n_samples",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp13_subspace_overlap.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp19_destruction.json",
+   "field": "n_samples",
+   "declared": 4,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp19_destruction.json",
+   "field": "K",
+   "declared": 256,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp27_5_postprocess.json",
+   "field": "n_samples",
+   "declared": 32,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp27_5_postprocess.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp27_5_postprocess.json",
+   "field": "K",
+   "declared": 128,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp27_6_isolation.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp27_6_isolation.json",
+   "field": "K",
+   "declared": 128,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp27_noise_floor.json",
+   "field": "n_samples",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp27_noise_floor.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp27_pair_matrix_S64K64p0.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp27_pair_matrix_S64K64p0.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp28_leaf_structure.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp29_fisher.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp2_heatmap.json",
+   "field": "n_samples",
+   "declared": 3,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp2_heatmap.json",
+   "field": "K",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp2_heatmap_redo0511.json",
+   "field": "n_samples",
+   "declared": 3,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp2_heatmap_redo0511.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp2_heatmap_v3.json",
+   "field": "n_samples",
+   "declared": 3,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp2_heatmap_v3.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp2a_cka_identity.json",
+   "field": "n_samples",
+   "declared": 5,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp34_p1_coupling.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp34_p1_coupling.json",
+   "field": "K",
+   "declared": 128,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp34_p1_coupling_exp27c.json",
+   "field": "layers",
+   "declared": [
+    6,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp34_p1_coupling_exp27c.json",
+   "field": "K",
+   "declared": 128,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp38a_uhat_dynamics.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp38b_position_audit.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp38b_position_audit.json",
+   "field": "K",
+   "declared": 128,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp38c_degeneracy_preflight.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp38c_gate_v2.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp38c_gate_v2.json",
+   "field": "K",
+   "declared": 128,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp38c_gate_v2_r1.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp38c_gate_v2_r1.json",
+   "field": "K",
+   "declared": 128,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp38d_holonomy_spectrum.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp38e_MK_diagnostic.json",
+   "field": "K",
+   "declared": 128,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp39_supp_three_objects.json",
+   "field": "layers",
+   "declared": [
+    6,
+    12,
+    18,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp39_supp_three_objects_exp27c.json",
+   "field": "layers",
+   "declared": [
+    6,
+    19,
+    22,
+    23
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp3_ablation.json",
+   "field": "n_samples",
+   "declared": 4,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp3_ablation.json",
+   "field": "K",
+   "declared": 32,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp4_k_sensitivity.json",
+   "field": "n_samples",
+   "declared": 4,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp4_u_sensitivity.json",
+   "field": "n_samples",
+   "declared": 2,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp5_embedding_perm.json",
+   "field": "n_samples",
+   "declared": 2,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp5_embedding_perm.json",
+   "field": "K",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp5_layer_sensitivity.json",
+   "field": "n_samples",
+   "declared": 1,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp5_layer_sensitivity.json",
+   "field": "K",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp6_kl_baseline.json",
+   "field": "n_samples",
+   "declared": 16,
+   "actual": 16,
+   "status": "pass",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp6_kl_baseline.json",
+   "field": "K",
+   "declared": 64,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp6_l18_snr.json",
+   "field": "n_samples",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp6_l18_snr.json",
+   "field": "layers",
+   "declared": [
+    18
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp6_l18_snr.json",
+   "field": "K",
+   "declared": 256,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp6_l18_snr_redo0511.json",
+   "field": "n_samples",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp6_l18_snr_redo0511.json",
+   "field": "layers",
+   "declared": [
+    18
+   ],
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp6_l18_snr_redo0511.json",
+   "field": "K",
+   "declared": 256,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp6b_condition_number.json",
+   "field": "n_samples",
+   "declared": 1,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp6b_condition_number.json",
+   "field": "K",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp7_cka_baseline.json",
+   "field": "n_samples",
+   "declared": 5,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp7_cka_baseline.json",
+   "field": "K",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp7_cka_baseline_n1024.json",
+   "field": "n_samples",
+   "declared": 1024,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp7_cka_baseline_n1024.json",
+   "field": "K",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp8_svd_ablation.json",
+   "field": "n_samples",
+   "declared": 1,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  },
+  {
+   "artifact": "results/exp8_svd_ablation.json",
+   "field": "K",
+   "declared": 8,
+   "actual": null,
+   "status": "inconclusive",
+   "ast_used": "inconclusive",
+   "dead_param_candidate": false
+  }
+ ],
+ "mismatches": [],
+ "dead_param_candidates": [],
+ "provenance": {
+  "script_path": "tools/strayed_params_check.py",
+  "script_sha256": "386b209d28736a1575eaf44b2261664065cb90843da9c6802f89fe02b5e486d3",
+  "git_commit": "ce8316c",
+  "device": "cpu (disk-only)",
+  "started_at": "2026-11-29T22:08:11+0300",
+  "finished_at": "2026-11-29T22:08:12+0300",
+  "duration_s": 0.81
+ }
+}
