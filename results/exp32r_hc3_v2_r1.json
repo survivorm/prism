@@ -1,0 +1,548 @@
+{
+ "machine": "hc3_sandwich",
+ "machine_subrevision": "v2",
+ "experiment": "E-32r.2/3 — канонический (взвешенный) HC3-сэндвич + cluster-робастный SE (cluster=документ) для pooled OLS alpha (регрессор |dp|, отклик nb); v2 поверх E32-HC3-reanalysis r1",
+ "rule": {
+  "model": "nb ~ alpha*|dp| + beta (OLS, невзвешенный fit — точечная оценка alpha как в проде/r1, registered rule)",
+  "se_old": "buggy scalar: se_j = sqrt(diag(XtX^-1)_jj * sum_i u_i^2/(1-h_i)^2)  [= diag(XᵀX⁻¹)·Σw, не сэндвич — верно только для интерсепта]",
+  "se_new_hc3": "canonical weighted HC3: Var = (XᵀWX)⁻¹ [ Σ_i w_i² x_i x_iᵀ u_i²/(1−h_ii)² ] (XᵀWX)⁻¹, h_ii = diag(X(XᵀWX)⁻¹XᵀW); при W=I (как здесь) = стандартный HC3-сэндвич r1",
+  "se_cluster": "cluster-робастный: S_g = Σ_{i∈g} x_i u_i, V = (XᵀX)⁻¹ [ (G/(G−1)) Σ_g S_g S_gᵀ ] (XᵀX)⁻¹, cluster = документ, df = G−1; плюс чувствительность с полным фактором G/(G−k), k=2",
+  "decision_rule": "two-sided p < 0.05 => (B) accepted (не меняется)",
+  "alpha_level": 0.05,
+  "perm_p": "removed (degenerate в r1)",
+  "note": "окончательный вердикт по (B) — по cluster-SE (независимая единица = документ); HC3 — промежуточный"
+ },
+ "store": {
+  "checkpoint": "results/exp32r3_checkpoint.pt",
+  "layer_profile": "results/exp32r3_layer_profile.json",
+  "r1_reanalysis": "results/exp32r3_hc3_reanalysis.json",
+  "repassthrough": false,
+  "note": "store не перепускается: входы (dp_v/nb_v по документам) из checkpoint; порядок доков sorted (как в r1); repro-check против r1 (HC3) и store (buggy)",
+  "checkpoint_sha256": "746b35442162780fbd2bb093b3d9579367ce1d159f5701a80f4c811115ea8ddf",
+  "r1_sha256": "ec9544276c6559a7e9a1ba4ff9ee2a2bc230176f23b6dbdfd91db6b90dd28ec3"
+ },
+ "self_test": {
+  "cluster_ge_hc3": true,
+  "hc3_W1_matches_r1_formula": true,
+  "weighted_hc3_runs": true,
+  "wls_weighted_differs_from_ols": true,
+  "hc3_wls1_eq_manual_w1": true,
+  "synthetic_beta_recovered": true,
+  "ok": true,
+  "detail": {
+   "se_buggy[1]": 0.5946197731710549,
+   "se_hc3[1]": 0.026316893171743468,
+   "se_cluster[1]": 0.03017722041550919,
+   "beta_hat[1]": -1.4662059568100105,
+   "beta_wls_w2[1]": -1.4694596102747117,
+   "G": 30
+  }
+ },
+ "reproduction_of_r1": {
+  "max_rel_err": 0.0,
+  "ok": true,
+  "per_field": [
+   {
+    "layer": 6,
+    "field": "alpha",
+    "mine": 5.268138946510589,
+    "store_r1": 5.268138946510589,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 6,
+    "field": "alpha_se_hc3",
+    "mine": 0.7668442094315009,
+    "store_r1": 0.7668442094315009,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 6,
+    "field": "alpha_p_hc3",
+    "mine": 1.1266912201637533e-11,
+    "store_r1": 1.1266912201637533e-11,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 6,
+    "field": "alpha_se_buggy",
+    "mine": 25.56145524243157,
+    "store_r1": 25.56145524243157,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 12,
+    "field": "alpha",
+    "mine": 3.414231422527196,
+    "store_r1": 3.414231422527196,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 12,
+    "field": "alpha_se_hc3",
+    "mine": 0.8393899890527334,
+    "store_r1": 0.8393899890527334,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 12,
+    "field": "alpha_p_hc3",
+    "mine": 5.124739859236125e-05,
+    "store_r1": 5.124739859236125e-05,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 12,
+    "field": "alpha_se_buggy",
+    "mine": 25.251308800732183,
+    "store_r1": 25.251308800732183,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 18,
+    "field": "alpha",
+    "mine": 1.3140761576221096,
+    "store_r1": 1.3140761576221096,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 18,
+    "field": "alpha_se_hc3",
+    "mine": 0.15127313335931597,
+    "store_r1": 0.15127313335931597,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 18,
+    "field": "alpha_p_hc3",
+    "mine": 1.4958910360373983e-17,
+    "store_r1": 1.4958910360373983e-17,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 18,
+    "field": "alpha_se_buggy",
+    "mine": 5.200276021796113,
+    "store_r1": 5.200276021796113,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 19,
+    "field": "alpha",
+    "mine": 0.09236791309084752,
+    "store_r1": 0.09236791309084752,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 19,
+    "field": "alpha_se_hc3",
+    "mine": 0.1163500280087431,
+    "store_r1": 0.1163500280087431,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 19,
+    "field": "alpha_p_hc3",
+    "mine": 0.4274534932020517,
+    "store_r1": 0.4274534932020517,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 19,
+    "field": "alpha_se_buggy",
+    "mine": 3.908990581598297,
+    "store_r1": 3.908990581598297,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 22,
+    "field": "alpha",
+    "mine": -0.45347947987623916,
+    "store_r1": -0.45347947987623916,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 22,
+    "field": "alpha_se_hc3",
+    "mine": 0.05419698508187945,
+    "store_r1": 0.05419698508187945,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 22,
+    "field": "alpha_p_hc3",
+    "mine": 1.9628161054029324e-16,
+    "store_r1": 1.9628161054029324e-16,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 22,
+    "field": "alpha_se_buggy",
+    "mine": 1.6227101396394399,
+    "store_r1": 1.6227101396394399,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 23,
+    "field": "alpha",
+    "mine": -0.0025196727238418542,
+    "store_r1": -0.0025196727238418542,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 23,
+    "field": "alpha_se_hc3",
+    "mine": 0.001011902696363332,
+    "store_r1": 0.001011902696363332,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 23,
+    "field": "alpha_p_hc3",
+    "mine": 0.01293421388609319,
+    "store_r1": 0.01293421388609319,
+    "rel_err": 0.0
+   },
+   {
+    "layer": 23,
+    "field": "alpha_se_buggy",
+    "mine": 0.03381996676332851,
+    "store_r1": 0.03381996676332851,
+    "rel_err": 0.0
+   }
+  ]
+ },
+ "layers": {
+  "6": {
+   "n": 1004,
+   "n_docs": 32,
+   "n_positions_per_doc": {
+    "min": 4,
+    "max": 69
+   },
+   "alpha": 5.268138946510589,
+   "beta_intercept": 42.09703519295001,
+   "mean_abs_dp": 0.9754567816922001,
+   "alpha_x_mean_dp": 5.138841862270556,
+   "alpha_x_mean_dp_over_intercept": 0.12207134869989983,
+   "alpha_se_old_buggy": 25.56145524243157,
+   "alpha_t_old": 0.20609698847527153,
+   "alpha_p_old": 0.8367570180035727,
+   "decision_B_old": "B_rejected",
+   "alpha_se_new_hc3": 0.7668442094315009,
+   "alpha_t_new": 6.869894669239424,
+   "alpha_p_new": 1.1266912201637533e-11,
+   "decision_B_new_hc3": "B_accepted",
+   "alpha_se_cluster": 1.2115808113619195,
+   "alpha_t_cluster": 4.348153170723093,
+   "alpha_p_cluster": 0.0001376284900131727,
+   "decision_B_cluster": "B_accepted",
+   "cluster_factor": 1.032258064516129,
+   "cluster_df": 31,
+   "alpha_se_cluster_full_G_over_Gmk": 1.2316082972584066,
+   "A_decision": "gauge_inherited (A)",
+   "C_decision": "no_separate_modality (C not required)"
+  },
+  "12": {
+   "n": 1004,
+   "n_docs": 32,
+   "n_positions_per_doc": {
+    "min": 4,
+    "max": 69
+   },
+   "alpha": 3.414231422527196,
+   "beta_intercept": 39.38719953855069,
+   "mean_abs_dp": 0.9754567816922001,
+   "alpha_x_mean_dp": 3.3304351953707605,
+   "alpha_x_mean_dp_over_intercept": 0.0845562831170837,
+   "alpha_se_old_buggy": 25.251308800732183,
+   "alpha_t_old": 0.13521007760311407,
+   "alpha_p_old": 0.8924729354147521,
+   "decision_B_old": "B_rejected",
+   "alpha_se_new_hc3": 0.8393899890527334,
+   "alpha_t_new": 4.06751506100307,
+   "alpha_p_new": 5.124739859236125e-05,
+   "decision_B_new_hc3": "B_accepted",
+   "alpha_se_cluster": 1.3301280972239873,
+   "alpha_t_cluster": 2.566844072877483,
+   "alpha_p_cluster": 0.01531232658206776,
+   "decision_B_cluster": "B_accepted",
+   "cluster_factor": 1.032258064516129,
+   "cluster_df": 31,
+   "alpha_se_cluster_full_G_over_Gmk": 1.3521151751455414,
+   "A_decision": "gauge_inherited (A)",
+   "C_decision": "no_separate_modality (C not required)"
+  },
+  "18": {
+   "n": 1004,
+   "n_docs": 32,
+   "n_positions_per_doc": {
+    "min": 4,
+    "max": 69
+   },
+   "alpha": 1.3140761576221096,
+   "beta_intercept": 5.441207386252619,
+   "mean_abs_dp": 0.9754567816922001,
+   "alpha_x_mean_dp": 1.2818244996125152,
+   "alpha_x_mean_dp_over_intercept": 0.2355772181834284,
+   "alpha_se_old_buggy": 5.200276021796113,
+   "alpha_t_old": 0.25269354013409534,
+   "alpha_p_old": 0.8005568683217366,
+   "decision_B_old": "B_rejected",
+   "alpha_se_new_hc3": 0.15127313335931597,
+   "alpha_t_new": 8.686778203376084,
+   "alpha_p_new": 1.4958910360373983e-17,
+   "decision_B_new_hc3": "B_accepted",
+   "alpha_se_cluster": 0.37511451570809257,
+   "alpha_t_cluster": 3.5031333168794254,
+   "alpha_p_cluster": 0.0014210563274712207,
+   "decision_B_cluster": "B_accepted",
+   "cluster_factor": 1.032258064516129,
+   "cluster_df": 31,
+   "alpha_se_cluster_full_G_over_Gmk": 0.3813151757073764,
+   "A_decision": "gauge_inherited (A)",
+   "C_decision": "no_separate_modality (C not required)"
+  },
+  "19": {
+   "n": 1004,
+   "n_docs": 32,
+   "n_positions_per_doc": {
+    "min": 4,
+    "max": 69
+   },
+   "alpha": 0.09236791309084752,
+   "beta_intercept": 5.3449167448043875,
+   "mean_abs_dp": 0.9754567816922001,
+   "alpha_x_mean_dp": 0.09010090723522296,
+   "alpha_x_mean_dp_over_intercept": 0.01685730789404849,
+   "alpha_se_old_buggy": 3.908990581598297,
+   "alpha_t_old": 0.023629607481192853,
+   "alpha_p_old": 0.9811527601275128,
+   "decision_B_old": "B_rejected",
+   "alpha_se_new_hc3": 0.1163500280087431,
+   "alpha_t_new": 0.7938795948025603,
+   "alpha_p_new": 0.4274534932020517,
+   "decision_B_new_hc3": "B_rejected",
+   "alpha_se_cluster": 0.23561871818120392,
+   "alpha_t_cluster": 0.3920228146721834,
+   "alpha_p_cluster": 0.6977235671352585,
+   "decision_B_cluster": "B_rejected",
+   "cluster_factor": 1.032258064516129,
+   "cluster_df": 31,
+   "alpha_se_cluster_full_G_over_Gmk": 0.23951350630517407,
+   "A_decision": "gauge_inherited (A)",
+   "C_decision": "no_separate_modality (C not required)"
+  },
+  "22": {
+   "n": 1004,
+   "n_docs": 32,
+   "n_positions_per_doc": {
+    "min": 4,
+    "max": 69
+   },
+   "alpha": -0.45347947987623916,
+   "beta_intercept": 3.7182777403601888,
+   "mean_abs_dp": 0.9754567816922001,
+   "alpha_x_mean_dp": -0.44234963400352906,
+   "alpha_x_mean_dp_over_intercept": -0.11896627010995654,
+   "alpha_se_old_buggy": 1.6227101396394399,
+   "alpha_t_old": -0.2794580922363624,
+   "alpha_p_old": 0.7799509676287032,
+   "decision_B_old": "B_rejected",
+   "alpha_se_new_hc3": 0.05419698508187945,
+   "alpha_t_new": -8.36724550620544,
+   "alpha_p_new": 1.9628161054029324e-16,
+   "decision_B_new_hc3": "B_accepted",
+   "alpha_se_cluster": 0.10087884480593591,
+   "alpha_t_cluster": -4.495288191975366,
+   "alpha_p_cluster": 9.072672235959786e-05,
+   "decision_B_cluster": "B_accepted",
+   "cluster_factor": 1.032258064516129,
+   "cluster_df": 31,
+   "alpha_se_cluster_full_G_over_Gmk": 0.1025463766970475,
+   "A_decision": "gauge_inherited (A)",
+   "C_decision": "no_separate_modality (C not required)"
+  },
+  "23": {
+   "n": 1004,
+   "n_docs": 32,
+   "n_positions_per_doc": {
+    "min": 4,
+    "max": 69
+   },
+   "alpha": -0.0025196727238418542,
+   "beta_intercept": 0.05777964168475722,
+   "mean_abs_dp": 0.9754567816922001,
+   "alpha_x_mean_dp": -0.0024578318461163946,
+   "alpha_x_mean_dp_over_intercept": -0.04253802506298325,
+   "alpha_se_old_buggy": 0.03381996676332851,
+   "alpha_t_old": -0.07450251922110025,
+   "alpha_p_old": 0.9406254072572234,
+   "decision_B_old": "B_rejected",
+   "alpha_se_new_hc3": 0.001011902696363332,
+   "alpha_t_new": -2.490034598086637,
+   "alpha_p_new": 0.01293421388609319,
+   "decision_B_new_hc3": "B_accepted",
+   "alpha_se_cluster": 0.0013950941234024442,
+   "alpha_t_cluster": -1.8060951455352103,
+   "alpha_p_cluster": 0.08062174062104042,
+   "decision_B_cluster": "B_rejected",
+   "cluster_factor": 1.032258064516129,
+   "cluster_df": 31,
+   "alpha_se_cluster_full_G_over_Gmk": 0.0014181550926904197,
+   "A_decision": "gauge_inherited (A)",
+   "C_decision": "no_separate_modality (C not required)"
+  }
+ },
+ "verdict": {
+  "B_decision_old_buggy": {
+   "6": "B_rejected",
+   "12": "B_rejected",
+   "18": "B_rejected",
+   "19": "B_rejected",
+   "22": "B_rejected",
+   "23": "B_rejected"
+  },
+  "B_decision_new_hc3": {
+   "6": "B_accepted",
+   "12": "B_accepted",
+   "18": "B_accepted",
+   "19": "B_rejected",
+   "22": "B_accepted",
+   "23": "B_accepted"
+  },
+  "B_decision_cluster": {
+   "6": "B_accepted",
+   "12": "B_accepted",
+   "18": "B_accepted",
+   "19": "B_rejected",
+   "22": "B_accepted",
+   "23": "B_rejected"
+  },
+  "ABC_old": {
+   "6": {
+    "A": "gauge_inherited (A)",
+    "B": "B_rejected",
+    "C": "no_separate_modality (C not required)"
+   },
+   "12": {
+    "A": "gauge_inherited (A)",
+    "B": "B_rejected",
+    "C": "no_separate_modality (C not required)"
+   },
+   "18": {
+    "A": "gauge_inherited (A)",
+    "B": "B_rejected",
+    "C": "no_separate_modality (C not required)"
+   },
+   "19": {
+    "A": "gauge_inherited (A)",
+    "B": "B_rejected",
+    "C": "no_separate_modality (C not required)"
+   },
+   "22": {
+    "A": "gauge_inherited (A)",
+    "B": "B_rejected",
+    "C": "no_separate_modality (C not required)"
+   },
+   "23": {
+    "A": "gauge_inherited (A)",
+    "B": "B_rejected",
+    "C": "no_separate_modality (C not required)"
+   }
+  },
+  "ABC_new": {
+   "6": {
+    "A": "gauge_inherited (A)",
+    "B": "B_accepted",
+    "C": "no_separate_modality (C not required)"
+   },
+   "12": {
+    "A": "gauge_inherited (A)",
+    "B": "B_accepted",
+    "C": "no_separate_modality (C not required)"
+   },
+   "18": {
+    "A": "gauge_inherited (A)",
+    "B": "B_accepted",
+    "C": "no_separate_modality (C not required)"
+   },
+   "19": {
+    "A": "gauge_inherited (A)",
+    "B": "B_rejected",
+    "C": "no_separate_modality (C not required)"
+   },
+   "22": {
+    "A": "gauge_inherited (A)",
+    "B": "B_accepted",
+    "C": "no_separate_modality (C not required)"
+   },
+   "23": {
+    "A": "gauge_inherited (A)",
+    "B": "B_accepted",
+    "C": "no_separate_modality (C not required)"
+   }
+  },
+  "ABC_cluster": {
+   "6": {
+    "A": "gauge_inherited (A)",
+    "B": "B_accepted",
+    "C": "no_separate_modality (C not required)"
+   },
+   "12": {
+    "A": "gauge_inherited (A)",
+    "B": "B_accepted",
+    "C": "no_separate_modality (C not required)"
+   },
+   "18": {
+    "A": "gauge_inherited (A)",
+    "B": "B_accepted",
+    "C": "no_separate_modality (C not required)"
+   },
+   "19": {
+    "A": "gauge_inherited (A)",
+    "B": "B_rejected",
+    "C": "no_separate_modality (C not required)"
+   },
+   "22": {
+    "A": "gauge_inherited (A)",
+    "B": "B_accepted",
+    "C": "no_separate_modality (C not required)"
+   },
+   "23": {
+    "A": "gauge_inherited (A)",
+    "B": "B_rejected",
+    "C": "no_separate_modality (C not required)"
+   }
+  },
+  "flips_old_to_hc3": [
+   "6",
+   "12",
+   "18",
+   "22",
+   "23"
+  ],
+  "flips_old_to_cluster": [
+   "6",
+   "12",
+   "18",
+   "22"
+  ],
+  "n_B_sig": {
+   "old_buggy": 0,
+   "new_hc3": 5,
+   "cluster": 4
+  },
+  "old_verdict_status": "WITHDRAWN in revision v2 (багованная SE)",
+  "summary": "v2: cluster-робастный SE (cluster=документ, G=32) консервативнее канонического HC3: (B) position-dependent значим на 4/6 слоях у cluster против 5/6 у HC3 и 0/6 у багованной (отозвано v2). Cluster-SE >= HC3-SE на всех слоях (кластеризация по документам завышает SE); окончательный вердикт по (B) — по cluster-SE (независимая единица = документ). HC3-SE опубликован как промежуточный (канонический, без кластеров)."
+ },
+ "meta": {
+  "started_at": "2026-11-29T05:39:34+0300",
+  "script_path": "experiments/e31_40/exp32r_hc3_v2.py",
+  "script_sha256": "bbb7927f249395bcc771901401d75b4d6a9ac8c9e4e8d8183545bc0b4083e436",
+  "git_commit": "06ef586",
+  "device": "cpu",
+  "duration_s": 0.04,
+  "finished_at": "2026-11-29T05:39:34+0300"
+ }
+}
