@@ -404,10 +404,14 @@ def build_kernel(
 
     # Local experiment helpers (e.g. experiments/_e38_cache.py) — inlined the
     # same way so the exp cell can use them without the repo on Kaggle.
+    # strip_main_block: в notebook `__name__ == '__main__'`, и хвостовой блок
+    # `if __name__ == "__main__": ap.parse_args()` линяет на argv IPython-кернела
+    # (K1 v2: SystemExit: 2) — те же причины, что и для main-exp.
     for name in extra_local or []:
         local_path = os.path.join(ROOT, "experiments", f"{name}.py")
         with open(local_path) as f:
             src = strip_docstring(f.read())
+        src = strip_main_block(src)
         cells.append(code_cell(src))
 
     # Закреплённые calibration-пулы (R1b). В flattening-ядре `__file__` нет, поэтому
