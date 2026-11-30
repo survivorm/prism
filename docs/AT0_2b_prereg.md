@@ -182,3 +182,47 @@ carrier_verdict (§5 канал 2).
 
 Цена: <5 мин CPU (4 тред) — 1434 клетки × (2 FFT-ACF + 2×96 кросс-einsum + 199×2
 перестановки). ТЗ-оценка 20 мин — верх.
+
+## 9. Addendum r3 (15.11, scope-коррекция по ACCEPT-ревью v2/v2.1 — ДО нового прогона; клетки НЕ пересчитываются)
+
+Ревью (docs/AT0_2b_review.md, round 3): v2/v2.1 ACCEPT по всем заявленным фиксам;
+минимальный патч — всё из store, без новых форвардов. Клетки детерминированы сидами —
+re-run даёт их bit-identical (проверено: 480/480, все старые поля), меняются только
+агрегаты/вердикты/новые поля.
+
+**9.1 (F3) Новый порядок carrier_verdict** — CANCELLED_GEOMETRY поднят ДО dh-гейта
+(без требования DC): `not_testable (n_present < 5 или shares absent) → CANCELLED_GEOMETRY
+(med cross < −0.5 ∧ обе med shares > 0.5) → NO_DH_DC (dh_frac_dc ≤ 0.5) →
+RADIAL/ANGULAR_CARRIER (CI_low > 0.5 ∧ med > med) → INCONCLUSIVE`. Старая CANCELLED-ветка
+(после dh-гейта) убрана — поглощена: всякая клетка, прошедшая бы её, раньше упирается в
+CANCELLED_GEOMETRY. Рационал: малый net displacement от компенсации двух больших
+антипараллельных компонент — информативный вердикт сам по себе; за dh-гейтом ветка
+недостижима (dh_frac_dc = 0 в 15/15). Отчёт: величина компенсации `1 − share_cross`
+(= share_rad + share_ang, точное тождество) per cell + пул-медиана + bootstrap-CI95
+(тот же seed_ci).
+
+**9.2 (F1) Reachability-декларация** (claim.prereg.reachability): RADIAL_CARRIER /
+ANGULAR_CARRIER недостижимы на текущих данных — dh_frac_dc = 0 в 15/15
+(p_fdc_dh_med = 1.0; f_dc(Δh) ≈ 8.2e-6–2.0e-5 ⇒ r(Δh) = N·f_dc ≈ 0.003–0.008 ≪ 1;
+для Δu граница r ≤ 4/c0 — теорема, для Δh — эмпирический результат). Реализован:
+CANCELLED_GEOMETRY 15/15. Scope-коррекция: R/A-split не атрибутирует плато T0.1 —
+плато в v_tangent, не в mean-drift Δh.
+
+**9.3 (F2) Primary summary** (claim.summary): радиальная диссоциация (лупо-специфичность
+радиального дрейфа: loopy L1 38/41 = 92.7%, f_dc 8.2× нуля, p_med = 0.015; primary
+4/37–13/37, 1.5–2.6×, не значимо; угловой дрейф отсутствует везде, 0/41–43) — результат
+клетки, не descriptive-хвост; + таблица компенсации (пул×слой, med + CI95) + список
+запрещённых читаний (из §7 ревью).
+
+**9.4 (F4) Тождество per-cell как гейт:** `identity_resid = |sr+sa+sc−1|` per cell,
+fail-loud REL ≤ 1e-12 (измерено ≤ 3e-14), max по пулу в агрегатах (identity_resid_max),
+глобальный max в gate_max.identity. Медианы shares не аддитивны ([L-triple], paper.md):
+рядом с медианами отчитываются mean shares (ratio_of_means — суммы = 1) + shares_note.
+
+**9.5 (M1–M3) Null/p:** M1 — note в null_note: radial-медиана sign-flip null на 20–35%
+ниже 1/N — ожидаемо (skewed при низком effective rank: median < mean = E[fdc|null];
+iid-калибровка в main не ловит; p по эмпирическому распределению — корректно). M2 —
+`p_anti = (#{null ≤ obs}+1)/(B+1)` per cell (radial/angular/dh) — descriptive
+«значимо НИЖЕ нуля» (p_fdc = 1.0 в этом режиме не интерпретируется). M3 — bootstrap
+ratio — только при CI_low(знаменателя) > 0 (иначе None; для fdc — обе положительны,
+правило не срабатывает).

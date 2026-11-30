@@ -96,7 +96,7 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 import numpy as np
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # reorg 16.11: at0/ ⇒ 3 dirname (repo root)
 # G1′ фиксирует ФАЙЛ prism/field.py, не пакет prism: импорт — напрямую из файла
 # (importlib), без prism/__init__ (тот требует datasets/transformers — P3, ревью field_r1).
 import importlib.util  # noqa: E402

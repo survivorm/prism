@@ -57,6 +57,13 @@
       48.95710311082084
      ]
     },
+    "compensation_ci95": [
+     27.239213169681065,
+     50.15038272390004
+    ],
+    "compensation_max": 764.353952766639,
+    "compensation_mean": 65.18216098147877,
+    "compensation_med": 37.973893412861074,
     "contrib_A_med": 1.0773438427801676,
     "contrib_R_med": -0.07734384278016619,
     "cross_AR_med16": [
@@ -98,6 +105,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "RADIAL_DOM",
     "fdc_dh_med": 9.271629065438054e-06,
+    "identity_resid_max": 2.842170943040401e-14,
+    "identity_resid_mean": 4.351129385871358e-15,
     "n_cells_present": 94,
     "n_cells_total": 96,
     "p_fdc_dh_med": 1.0,
@@ -126,10 +135,17 @@
      0.009225813905449735,
      -0.016890200957781175
     ],
+    "share_ang_max": 379.2211938818745,
+    "share_ang_mean": 33.09359142468385,
     "share_ang_med": 19.38982664618326,
+    "share_cross_max": -0.5297854960903551,
+    "share_cross_mean": -64.18216098147877,
     "share_cross_med": -36.973893412861074,
+    "share_rad_max": 385.13275888476454,
+    "share_rad_mean": 32.08856955679494,
     "share_rad_med": 19.107055191012066,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.11171220663132594
    },
    "L11": {
@@ -188,6 +204,13 @@
       72.20012900204718
      ]
     },
+    "compensation_ci95": [
+     6.879402977567184,
+     9.892706191397172
+    ],
+    "compensation_max": 46.68326687612302,
+    "compensation_mean": 10.066660744525231,
+    "compensation_med": 8.872910669013846,
     "contrib_A_med": 0.9699386877381659,
     "contrib_R_med": 0.030061312261834325,
     "cross_AR_med16": [
@@ -229,6 +252,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "NO_DC_DOM",
     "fdc_dh_med": 1.8869859781340977e-05,
+    "identity_resid_max": 7.105427357601002e-15,
+    "identity_resid_mean": 1.0570248380285345e-15,
     "n_cells_present": 96,
     "n_cells_total": 96,
     "p_fdc_dh_med": 1.0,
@@ -257,10 +282,17 @@
      0.006959281004819063,
      -0.013762803183747806
     ],
+    "share_ang_max": 23.692245469608075,
+    "share_ang_mean": 5.568438746174731,
     "share_ang_med": 5.042776926315813,
+    "share_cross_max": 0.01995809665166286,
+    "share_cross_mean": -9.066660744525231,
     "share_cross_med": -7.872910669013846,
+    "share_rad_max": 22.991021406514943,
+    "share_rad_mean": 4.498221998350502,
     "share_rad_med": 3.929464724619784,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.05563697801635438
    },
    "L17": {
@@ -319,6 +351,13 @@
       135.3141703208965
      ]
     },
+    "compensation_ci95": [
+     3.224898745978798,
+     4.244758110805017
+    ],
+    "compensation_max": 35.91644055521631,
+    "compensation_mean": 4.907816413049127,
+    "compensation_med": 3.6637946803578347,
     "contrib_A_med": 1.037539090438276,
     "contrib_R_med": -0.0375390904382768,
     "cross_AR_med16": [
@@ -360,6 +399,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "NO_DC_DOM",
     "fdc_dh_med": 1.675780041988592e-05,
+    "identity_resid_max": 7.105427357601002e-15,
+    "identity_resid_mean": 6.013708050052932e-16,
     "n_cells_present": 96,
     "n_cells_total": 96,
     "p_fdc_dh_med": 1.0,
@@ -388,10 +429,17 @@
      -0.0019772389993531645,
      0.002942720665429047
     ],
+    "share_ang_max": 21.014486721101832,
+    "share_ang_mean": 3.0062423442330535,
     "share_ang_med": 2.408170341437484,
+    "share_cross_max": 0.0191722454905758,
+    "share_cross_mean": -3.9078164130491273,
     "share_cross_med": -2.6637946803578347,
+    "share_rad_max": 15.747701485574918,
+    "share_rad_mean": 1.901574068816074,
     "share_rad_med": 1.2706817151851533,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.060833036171040925
    },
    "L23": {
@@ -450,6 +498,13 @@
       104.777696980891
      ]
     },
+    "compensation_ci95": [
+     2.3713989764976247,
+     7.113419579938897
+    ],
+    "compensation_max": 56.87486665446477,
+    "compensation_mean": 9.008109496916672,
+    "compensation_med": 4.046547270972039,
     "contrib_A_med": 0.9968957234865807,
     "contrib_R_med": 0.0031042765134192164,
     "cross_AR_med16": [
@@ -491,6 +546,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "NO_DC_DOM",
     "fdc_dh_med": 1.1943014749324508e-05,
+    "identity_resid_max": 1.4210854715202004e-14,
+    "identity_resid_mean": 8.858654550654895e-16,
     "n_cells_present": 96,
     "n_cells_total": 96,
     "p_fdc_dh_med": 1.0,
@@ -519,10 +576,17 @@
      0.006374694318074371,
      -0.003911547658994243
     ],
+    "share_ang_max": 30.12177404571174,
+    "share_ang_mean": 4.976911379773685,
     "share_ang_med": 2.6268230687251437,
+    "share_cross_max": -0.0534117906497376,
+    "share_cross_mean": -8.008109496916672,
     "share_cross_med": -3.0465472709720394,
+    "share_rad_max": 26.753092608753025,
+    "share_rad_mean": 4.031198117142988,
     "share_rad_med": 1.419724202246896,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.05656182366795273
    },
    "L5": {
@@ -581,6 +645,13 @@
       74.93451099483562
      ]
     },
+    "compensation_ci95": [
+     5.57360378601963,
+     7.711212850556061
+    ],
+    "compensation_max": 37.69079863348745,
+    "compensation_mean": 9.120636292451726,
+    "compensation_med": 6.443890084445709,
     "contrib_A_med": 0.9697513746844574,
     "contrib_R_med": 0.030248625315542614,
     "cross_AR_med16": [
@@ -622,6 +693,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "NO_DC_DOM",
     "fdc_dh_med": 1.3899652106481298e-05,
+    "identity_resid_max": 7.105427357601002e-15,
+    "identity_resid_mean": 1.024643333143634e-15,
     "n_cells_present": 96,
     "n_cells_total": 96,
     "p_fdc_dh_med": 1.0,
@@ -650,10 +723,17 @@
      0.011711723731028459,
      -0.01669671485680774
     ],
+    "share_ang_max": 19.928104955445487,
+    "share_ang_mean": 5.098027203137883,
     "share_ang_med": 3.817210720842201,
+    "share_cross_max": -0.0286529983889299,
+    "share_cross_mean": -8.120636292451726,
     "share_cross_med": -5.443890084445709,
+    "share_rad_max": 17.762693678041952,
+    "share_rad_mean": 4.0226090893138435,
     "share_rad_med": 2.6845226232807056,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.07806370191586064
    }
   },
@@ -714,6 +794,13 @@
       42.85363646018407
      ]
     },
+    "compensation_ci95": [
+     57.41297741224838,
+     104.84169006851819
+    ],
+    "compensation_max": 764.353952766639,
+    "compensation_mean": 112.92324635191515,
+    "compensation_med": 87.60438918878337,
     "contrib_A_med": 0.9193845889813765,
     "contrib_R_med": 0.0806154110186128,
     "cross_AR_med16": [
@@ -755,6 +842,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "RADIAL_DOM",
     "fdc_dh_med": 9.143578219474639e-06,
+    "identity_resid_max": 2.842170943040401e-14,
+    "identity_resid_mean": 6.428462098683224e-15,
     "n_cells_present": 41,
     "n_cells_total": 43,
     "p_fdc_dh_med": 1.0,
@@ -783,10 +872,17 @@
      0.0413492138352244,
      -0.012498360049622093
     ],
+    "share_ang_max": 379.2211938818745,
+    "share_ang_mean": 57.06810150421745,
     "share_ang_med": 43.22345666866717,
+    "share_cross_max": -0.5297854960903551,
+    "share_cross_mean": -111.92324635191515,
     "share_cross_med": -86.60438918878337,
+    "share_rad_max": 385.13275888476454,
+    "share_rad_mean": 55.855144847697716,
     "share_rad_med": 42.32192123063196,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.1197777936623963
    },
    "L11": {
@@ -845,6 +941,13 @@
       70.74263736005815
      ]
     },
+    "compensation_ci95": [
+     9.51369182269791,
+     15.274929286233167
+    ],
+    "compensation_max": 46.68326687612302,
+    "compensation_mean": 13.514852536891258,
+    "compensation_med": 10.953417353153657,
     "contrib_A_med": 1.003396486371843,
     "contrib_R_med": -0.003396486371842866,
     "cross_AR_med16": [
@@ -886,6 +989,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "RADIAL_DOM",
     "fdc_dh_med": 2.04102819854824e-05,
+    "identity_resid_max": 7.105427357601002e-15,
+    "identity_resid_mean": 1.2393187251629655e-15,
     "n_cells_present": 43,
     "n_cells_total": 43,
     "p_fdc_dh_med": 1.0,
@@ -914,10 +1019,17 @@
      0.026108114842606497,
      -0.021554751883130066
     ],
+    "share_ang_max": 23.692245469608075,
+    "share_ang_mean": 7.4102976054366545,
     "share_ang_med": 5.950223763826115,
+    "share_cross_max": -0.10770675241214536,
+    "share_cross_mean": -12.514852536891258,
     "share_cross_med": -9.953417353153657,
+    "share_rad_max": 22.991021406514943,
+    "share_rad_mean": 6.104554931454602,
     "share_rad_med": 4.846160027478872,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.04823138145217435
    },
    "L17": {
@@ -976,6 +1088,13 @@
       187.33861997005013
      ]
     },
+    "compensation_ci95": [
+     3.2760191532269456,
+     4.4928062258276125
+    ],
+    "compensation_max": 35.91644055521631,
+    "compensation_mean": 6.2731040193975005,
+    "compensation_med": 4.351611020947638,
     "contrib_A_med": 1.0465903353974453,
     "contrib_R_med": -0.04659033539744484,
     "cross_AR_med16": [
@@ -1017,6 +1136,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "RADIAL_DOM",
     "fdc_dh_med": 1.75974353274129e-05,
+    "identity_resid_max": 7.105427357601002e-15,
+    "identity_resid_mean": 8.571954515710511e-16,
     "n_cells_present": 43,
     "n_cells_total": 43,
     "p_fdc_dh_med": 1.0,
@@ -1045,10 +1166,17 @@
      -0.001702211293043162,
      -0.004735021949932691
     ],
+    "share_ang_max": 21.014486721101832,
+    "share_ang_mean": 3.7430881334457413,
     "share_ang_med": 2.6138741733664355,
+    "share_cross_max": 0.0191722454905758,
+    "share_cross_mean": -5.273104019397499,
     "share_cross_med": -3.351611020947638,
+    "share_rad_max": 15.747701485574918,
+    "share_rad_mean": 2.5300158859517583,
     "share_rad_med": 1.3762460515864487,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.06110278576019644
    },
    "L23": {
@@ -1107,6 +1235,13 @@
       131.420734317411
      ]
     },
+    "compensation_ci95": [
+     7.9684041778015615,
+     15.97600954427071
+    ],
+    "compensation_max": 56.87486665446477,
+    "compensation_mean": 15.184016264297394,
+    "compensation_med": 12.680186167170831,
     "contrib_A_med": 1.001176260231592,
     "contrib_R_med": -0.0011762602315936732,
     "cross_AR_med16": [
@@ -1148,6 +1283,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "RADIAL_DOM",
     "fdc_dh_med": 1.0983448120077163e-05,
+    "identity_resid_max": 1.4210854715202004e-14,
+    "identity_resid_mean": 1.451035674044972e-15,
     "n_cells_present": 43,
     "n_cells_total": 43,
     "p_fdc_dh_med": 1.0,
@@ -1176,10 +1313,17 @@
      0.01817629290109033,
      -0.037514194719763895
     ],
+    "share_ang_max": 30.12177404571174,
+    "share_ang_mean": 8.0214221212276,
     "share_ang_med": 6.8139487613298915,
+    "share_cross_max": -0.0534117906497376,
+    "share_cross_mean": -14.184016264297394,
     "share_cross_med": -11.680186167170831,
+    "share_rad_max": 26.753092608753025,
+    "share_rad_mean": 7.162594143069796,
     "share_rad_med": 5.577849391745946,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.06654940238552497
    },
    "L5": {
@@ -1238,6 +1382,13 @@
       89.37381081220013
      ]
     },
+    "compensation_ci95": [
+     7.589134656423772,
+     15.15382089391608
+    ],
+    "compensation_max": 37.69079863348745,
+    "compensation_mean": 12.85012779967367,
+    "compensation_med": 9.949674314220859,
     "contrib_A_med": 0.9872521272746382,
     "contrib_R_med": 0.012747872725362364,
     "cross_AR_med16": [
@@ -1279,6 +1430,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "NO_DC_DOM",
     "fdc_dh_med": 1.5022963955155e-05,
+    "identity_resid_max": 7.105427357601002e-15,
+    "identity_resid_mean": 1.2651378652705273e-15,
     "n_cells_present": 43,
     "n_cells_total": 43,
     "p_fdc_dh_med": 1.0,
@@ -1307,10 +1460,17 @@
      -0.005838996232371143,
      0.010366309861150346
     ],
+    "share_ang_max": 19.928104955445487,
+    "share_ang_mean": 7.045811762352747,
     "share_ang_med": 5.571786125176973,
+    "share_cross_max": -0.0286529983889299,
+    "share_cross_mean": -11.85012779967367,
     "share_cross_med": -8.949674314220859,
+    "share_rad_max": 17.762693678041952,
+    "share_rad_mean": 5.804316037320925,
     "share_rad_med": 4.606246995516822,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.07208755056205222
    }
   },
@@ -1371,6 +1531,13 @@
       52.315374658395605
      ]
     },
+    "compensation_ci95": [
+     16.63720731394045,
+     37.61024107776738
+    ],
+    "compensation_max": 199.2996323134787,
+    "compensation_mean": 37.74001494636525,
+    "compensation_med": 24.807886384620836,
     "contrib_A_med": 1.0821602982465288,
     "contrib_R_med": -0.08216029824652615,
     "cross_AR_med16": [
@@ -1412,6 +1579,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "NO_DC_DOM",
     "fdc_dh_med": 8.245723036892431e-06,
+    "identity_resid_max": 2.842170943040401e-14,
+    "identity_resid_mean": 3.74475225603296e-15,
     "n_cells_present": 37,
     "n_cells_total": 37,
     "p_fdc_dh_med": 1.0,
@@ -1440,10 +1609,17 @@
      0.003171918973339634,
      -0.009104800864517173
     ],
+    "share_ang_max": 98.18505270214781,
+    "share_ang_mean": 19.202445028286853,
     "share_ang_med": 12.691072999808751,
+    "share_cross_max": -8.808971734866288,
+    "share_cross_mean": -36.74001494636525,
     "share_cross_med": -23.807886384620836,
+    "share_rad_max": 101.11457961133091,
+    "share_rad_mean": 18.53756991807839,
     "share_rad_med": 11.819149956253145,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.10194263072569493
    },
    "L11": {
@@ -1502,6 +1678,13 @@
       85.9169054382796
      ]
     },
+    "compensation_ci95": [
+     7.699562103056862,
+     9.935033558933439
+    ],
+    "compensation_max": 19.479752750963357,
+    "compensation_mean": 9.507972603907284,
+    "compensation_med": 8.856937265089119,
     "contrib_A_med": 1.0425821062400278,
     "contrib_R_med": -0.04258210624002068,
     "cross_AR_med16": [
@@ -1543,6 +1726,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "NO_DC_DOM",
     "fdc_dh_med": 1.4674115314872298e-05,
+    "identity_resid_max": 7.105427357601002e-15,
+    "identity_resid_mean": 1.1522314633947571e-15,
     "n_cells_present": 37,
     "n_cells_total": 37,
     "p_fdc_dh_med": 1.0,
@@ -1571,10 +1756,17 @@
      0.004410121297391889,
      -0.005512097455651341
     ],
+    "share_ang_max": 10.403332269176248,
+    "share_ang_mean": 5.219176376102152,
     "share_ang_med": 5.126374887358404,
+    "share_cross_max": -1.0717724963266653,
+    "share_cross_mean": -8.507972603907284,
     "share_cross_med": -7.85693726508912,
+    "share_rad_max": 10.263789847113756,
+    "share_rad_mean": 4.2887962278051335,
     "share_rad_med": 3.6622880176154458,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.05733480487110036
    },
    "L17": {
@@ -1633,6 +1825,13 @@
       129.99286896667635
      ]
     },
+    "compensation_ci95": [
+     3.549290294545179,
+     5.840292011230735
+    ],
+    "compensation_max": 10.329038783306629,
+    "compensation_mean": 4.692114378761873,
+    "compensation_med": 4.244758110805017,
     "contrib_A_med": 1.0071279610044748,
     "contrib_R_med": -0.007127961004474548,
     "cross_AR_med16": [
@@ -1674,6 +1873,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "NO_DC_DOM",
     "fdc_dh_med": 1.4584487334158316e-05,
+    "identity_resid_max": 3.552713678800501e-15,
+    "identity_resid_mean": 4.920988541581775e-16,
     "n_cells_present": 37,
     "n_cells_total": 37,
     "p_fdc_dh_med": 1.0,
@@ -1702,10 +1903,17 @@
      -0.002594132752302332,
      0.00327256297854572
     ],
+    "share_ang_max": 5.781353810803029,
+    "share_ang_mean": 2.8385865615588446,
     "share_ang_med": 2.5285900231940532,
+    "share_cross_max": -0.6102762563799236,
+    "share_cross_mean": -3.692114378761872,
     "share_cross_med": -3.2447581108050167,
+    "share_rad_max": 4.547684972503597,
+    "share_rad_mean": 1.8535278172030272,
     "share_rad_med": 1.582160367940131,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.051179209667482496
    },
    "L23": {
@@ -1764,6 +1972,13 @@
       258.4632460826341
      ]
     },
+    "compensation_ci95": [
+     1.6106630749308217,
+     2.8856362783849376
+    ],
+    "compensation_max": 23.063721228288138,
+    "compensation_mean": 4.585794194398453,
+    "compensation_med": 2.128038253004948,
     "contrib_A_med": 1.0015142104413635,
     "contrib_R_med": -0.0015142104413634894,
     "cross_AR_med16": [
@@ -1805,6 +2020,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "NO_DC_DOM",
     "fdc_dh_med": 1.0693926196125418e-05,
+    "identity_resid_max": 3.552713678800501e-15,
+    "identity_resid_mean": 4.17083784926748e-16,
     "n_cells_present": 37,
     "n_cells_total": 37,
     "p_fdc_dh_med": 1.0,
@@ -1833,10 +2050,17 @@
      0.002283849358795836,
      -0.0024687677920237168
     ],
+    "share_ang_max": 11.849973494391675,
+    "share_ang_mean": 2.823040443216156,
     "share_ang_med": 1.5275050369803373,
+    "share_cross_max": -0.06667679462237983,
+    "share_cross_mean": -3.585794194398453,
     "share_cross_med": -1.1280382530049482,
+    "share_rad_max": 11.213747733896462,
+    "share_rad_mean": 1.7627537511822973,
     "share_rad_med": 0.5739805674062725,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.046057472127962365
    },
    "L5": {
@@ -1895,6 +2119,13 @@
       118.17837709450882
      ]
     },
+    "compensation_ci95": [
+     5.4467072463630934,
+     7.5707525799815665
+    ],
+    "compensation_max": 30.078789129772336,
+    "compensation_mean": 7.948553730399982,
+    "compensation_med": 6.09982409735233,
     "contrib_A_med": 0.9888383534748386,
     "contrib_R_med": 0.011161646525159608,
     "cross_AR_med16": [
@@ -1936,6 +2167,8 @@
     "dh_frac_dc": 0.0,
     "dominance_verdict": "NO_DC_DOM",
     "fdc_dh_med": 1.0574554412954103e-05,
+    "identity_resid_max": 3.552713678800501e-15,
+    "identity_resid_mean": 1.116224230163671e-15,
     "n_cells_present": 37,
     "n_cells_total": 37,
     "p_fdc_dh_med": 1.0,
@@ -1964,15 +2197,22 @@
      0.013279223163917584,
      -0.020737119263332108
     ],
+    "share_ang_max": 14.501909599849263,
+    "share_ang_mean": 4.4516596583074,
     "share_ang_med": 3.6802603101804903,
+    "share_cross_max": -1.5044052805874968,
+    "share_cross_mean": -6.948553730399982,
     "share_cross_med": -5.09982409735233,
+    "share_rad_max": 15.57687952992307,
+    "share_rad_mean": 3.4968940720925823,
     "share_rad_med": 2.6195987365674136,
-    "verdict": "NO_DH_DC",
+    "shares_note": "r3 F4: \u043c\u0435\u0434\u0438\u0430\u043d\u044b shares \u041d\u0415 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b (\u0441\u0443\u043c\u043c\u0430 \u043c\u0435\u0434\u0438\u0430\u043d loopy L1 = \u22121.06 vs 1 \u2014 [L-triple], paper.md); \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e sr+sa+sc = 1 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell \u0442\u043e\u0447\u043d\u043e (identity_resid \u2264 3e-14, \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e, max \u043f\u043e \u043f\u0443\u043b\u0443 \u0432 identity_resid_max); mean shares (ratio_of_means) \u0441\u0443\u043c\u043c\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0432 1",
+    "verdict": "CANCELLED_GEOMETRY",
     "vt_plateau_med": 0.07428891940690652
    }
   }
  },
- "date": "2026-11-15 (UTC+3)",
+ "date": "2026-11-18 (UTC+3)",
  "experiment": "AT0_2b T0.2b (R/A-split: \u043a\u0442\u043e \u043d\u0435\u0441\u0451\u0442 DC)",
  "gates": {
   "gate_max": {
@@ -1980,10 +2220,11 @@
    "closure": 2.447324235011452e-15,
    "energy": 5.278410046211474e-16,
    "gram": 6.439293542825908e-15,
+   "identity": 2.842170943040401e-14,
    "orth": 8.881784197001252e-16
   },
   "n_absent": 2,
-  "note": "closure REL \u22641e-12 (\u0422\u0417 G6\u2032), additivity REL \u22641e-12, energy-additivity REL \u22641e-12 (v2 M1), orth \u22641e-9, gram(G1) < 1e-10 \u043d\u0430 R/A; mean-direction-\u043a\u0430\u043b\u0438\u0431\u0440\u043e\u0432\u043a\u0430 \u0432 main (\u043f\u0440\u0430\u0432\u0438\u043b\u043e 6)",
+  "note": "closure REL \u22641e-12 (\u0422\u0417 G6\u2032), additivity REL \u22641e-12, energy-additivity REL \u22641e-12 (v2 M1), orth \u22641e-9, gram(G1) < 1e-10 \u043d\u0430 R/A, identity REL \u22641e-12 (r3 F4: per-cell |sr+sa+sc\u22121|, \u0438\u0437\u043c\u0435\u0440\u0435\u043d\u043e \u2264 3e-14); mean-direction-\u043a\u0430\u043b\u0438\u0431\u0440\u043e\u0432\u043a\u0430 \u0432 main (\u043f\u0440\u0430\u0432\u0438\u043b\u043e 6). r3: decode_probe_status = skipped \u2014 \u0440\u0435\u0433\u0440\u0435\u0441\u0441\u0438\u044f shared venv (huggingface-hub 2.4.0, \u0447\u0443\u0436\u043e\u0439 \u043f\u0440\u043e\u0433\u043e\u043d), \u041d\u0415 \u0441\u043c\u0435\u043d\u0430 \u0434\u0430\u043d\u043d\u044b\u0445: data_sha256 bit-identical v2/v2.1, content-sanity \u0432\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u0430 \u0432 v2/v2.1. r4: decode_probe_status = ok (venv \u0432\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d: content-sanity \u043f\u0435\u0440\u0432\u043e\u0433\u043e \u0434\u043e\u043a\u0430 \u0432\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u0430 \u2014 store.meta.decode_probe) \u21d2 provenance_limited = None; \u043e\u043a\u0440\u0443\u0436\u0435\u043d\u0438\u0435 (meta.env) \u043e\u0442\u043b\u0438\u0447\u0430\u0435\u0442\u0441\u044f \u043e\u0442 v2/v2.1/r3, \u043a\u043b\u0435\u0442\u043a\u0438 bit-identical \u0447\u0435\u0440\u0435\u0437 \u0441\u043c\u0435\u043d\u0443 \u043e\u043a\u0440\u0443\u0436\u0435\u043d\u0438\u044f (\u043f\u0440\u043e\u0432\u0435\u0440\u0435\u043d\u043e: 0 \u0440\u0430\u0441\u0445\u043e\u0436\u0434\u0435\u043d\u0438\u0439 \u043f\u043e 480 \u043a\u043b\u0435\u0442\u043a\u0430\u043c store r3\u2194r4)",
   "provenance_limited": null
  },
  "meta": {
@@ -2081,7 +2322,7 @@
    "python": "3.12.9",
    "seed_base": 2026,
    "seed_stride": 1009,
-   "threads": "4"
+   "threads": "6"
   },
   "field_sha256": "bcc607c561f95e3ed7aaf07677d088159aeb572b804c2f32fc9c5f4c26396532",
   "gate_max": {
@@ -2089,6 +2330,7 @@
    "closure": 2.447324235011452e-15,
    "energy": 5.278410046211474e-16,
    "gram": 6.439293542825908e-15,
+   "identity": 2.842170943040401e-14,
    "orth": 8.881784197001252e-16
   },
   "gen_sha_ok": "64/64",
@@ -2102,21 +2344,157 @@
   ],
   "n_absent": 2,
   "n_docs": 96,
-  "null_note": "f_dc \u2014 MEAN-DIRECTION null (v2 C4; sign-flip Rademacher, B=199): \u043f\u0435\u0440\u0435\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u0432\u044b\u0440\u043e\u0436\u0434\u0435\u043d\u0430 (mean \u0438\u043d\u0432\u0430\u0440\u0438\u0430\u043d\u0442\u0435\u043d \u043a \u043b\u044e\u0431\u043e\u043c\u0443 reorder); E[fdc|null] = 1/N; \u0413\u0420\u0410\u041d\u0418\u0426\u0410: null \u041d\u0415 \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u0442 ACF/telescoping \u2014 \u00abDC present\u00bb = \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043d\u044b\u0439 mean drift, \u041d\u0415 spectral DC (\u043d\u0435 \u043c\u043e\u0441\u0442\u0438\u0442\u044c \u043a T0.1/T0.2); \u0434\u043e\u043c\u0435\u043d: doc_idx \u0433\u043b\u043e\u0431\u0430\u043b\u044c\u043d\u044b\u0439 \u043f\u043e 96, seed = 2026 + doc_idx*1009 + s; bootstrap-CI: seed_ci = 9001 + pool_idx*1009 + L, B_BOOT=199",
+  "null_note": "f_dc \u2014 MEAN-DIRECTION null (v2 C4; sign-flip Rademacher, B=199): \u043f\u0435\u0440\u0435\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u0432\u044b\u0440\u043e\u0436\u0434\u0435\u043d\u0430 (mean \u0438\u043d\u0432\u0430\u0440\u0438\u0430\u043d\u0442\u0435\u043d \u043a \u043b\u044e\u0431\u043e\u043c\u0443 reorder); E[fdc|null] = 1/N; \u0413\u0420\u0410\u041d\u0418\u0426\u0410: null \u041d\u0415 \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u0442 ACF/telescoping \u2014 \u00abDC present\u00bb = \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043d\u044b\u0439 mean drift, \u041d\u0415 spectral DC (\u043d\u0435 \u043c\u043e\u0441\u0442\u0438\u0442\u044c \u043a T0.1/T0.2); \u0434\u043e\u043c\u0435\u043d: doc_idx \u0433\u043b\u043e\u0431\u0430\u043b\u044c\u043d\u044b\u0439 \u043f\u043e 96, seed = 2026 + doc_idx*1009 + s; bootstrap-CI: seed_ci = 9001 + pool_idx*1009 + L, B_BOOT=199. r3 M1: radial-\u043c\u0435\u0434\u0438\u0430\u043d\u0430 null \u043d\u0430 20\u201335% \u041d\u0418\u0416\u0415 1/N \u2014 \u043e\u0436\u0438\u0434\u0430\u0435\u043c\u043e (skewed-\u0440\u0430\u0441\u043f\u0440\u0435\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u043f\u0440\u0438 \u043d\u0438\u0437\u043a\u043e\u043c effective rank: median < mean = E[fdc|null] = 1/N; angular \u2248 1/N); p \u0441\u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044f \u043f\u043e \u044d\u043c\u043f\u0438\u0440\u0438\u0447\u0435\u0441\u043a\u043e\u043c\u0443 \u0440\u0430\u0441\u043f\u0440\u0435\u0434\u0435\u043b\u0435\u043d\u0438\u044e \u2014 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e; iid-\u043a\u0430\u043b\u0438\u0431\u0440\u043e\u0432\u043a\u0430 \u0432 main (\u043a\u043e\u043d\u0446\u0435\u043d\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u0430\u044f) \u044d\u0442\u043e\u0442 skew \u043d\u0435 \u043b\u043e\u0432\u0438\u0442 (known). r3 M2: p_anti = (#{null \u2264 obs}+1)/(B+1) \u2014 descriptive \u00ab\u0437\u043d\u0430\u0447\u0438\u043c\u043e \u041d\u0418\u0416\u0415 \u043d\u0443\u043b\u044f\u00bb (p_fdc = 1.0 \u0432 \u044d\u0442\u043e\u043c \u0440\u0435\u0436\u0438\u043c\u0435 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u0441\u043e\u043e\u0431\u0449\u0430\u0435\u0442). r3 M3: bootstrap ratio \u2014 \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u0440\u0438 CI_low(\u0437\u043d\u0430\u043c\u0435\u043d\u0430\u0442\u0435\u043b\u044f) > 0",
+  "pools_partition": "r4 P2-1: pools partition 96 = 37 (primary) + 43 (loopy) + 16 (corpus); pairwise intersections \u2205 (primary = verified\u2229nondeg\u2229non-corpus; loopy = degen; corpus = 16) \u2014 n_eff-\u043a\u043e\u0440\u0440\u0435\u043a\u0446\u0438\u044f \u043d\u0435 \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044f (bootstrap \u0432\u043d\u0443\u0442\u0440\u0438 \u043f\u0443\u043b\u0430 per-doc, \u043a\u0440\u043e\u0441\u0441-\u043f\u0443\u043b\u044c\u043d\u044b\u0445 \u0442\u0435\u0441\u0442\u043e\u0432 \u043d\u0435\u0442)",
   "provenance_limited": null,
-  "script_sha256": "99ab651f0f575816445652f987f68ebea99753f2f5f526b326a3b88e9181b673",
-  "store_file_sha256": "f8615708d78b61a4de556ef88ac6f0ca4c31fc964da27869d06db9d204e0d883",
+  "script_sha256": "b0016316225d563a2ae073d03fc78732d2583788f73de48ae9513c8c38e0d91d",
+  "store_file_sha256": "c0cf766154cac5cd6f7d00e79a8df3652042a387a71e53de6e693228d1836e83",
   "vt_plateau_note": "vt_plateau \u2014 DESCRIPTIVE anchor (\u044f\u043a\u043e\u0440\u044c \u043f\u043b\u0430\u0442\u043e T0.1), \u041d\u0415 \u0447\u0430\u0441\u0442\u044c \u0432\u0435\u0440\u0434\u0438\u043a\u0442\u0430 (v2 M2)"
  },
- "pool_note": "pools \u043a\u0430\u043a \u0432 AT0_2: all_96 (sensitivity), primary = verified \u2229 nondeg (37, \u043f\u0438\u043d \u0441\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u043c\u043e\u0441\u0442\u0438), loopy (degen). \u0394h gen \u2014 provenance_limited (hn \u0438\u0437 \u0444\u0430\u0439\u043b\u0430, scale-\u043f\u0438\u043d G0a \u2014 \u0442\u043e\u0442 \u0436\u0435 \u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u044b\u0439 \u0440\u0438\u0441\u043a, \u0447\u0442\u043e h_raw AT0_2); own/corpus \u2014 hn = \u2016raw h\u2016 (\u0432\u0435\u0440\u0438\u0444\u0438\u0446\u0438\u0440\u043e\u0432\u0430\u043d\u043e \u043a\u043e\u043d\u0441\u0442\u0440\u0443\u043a\u0446\u0438\u0435\u0439). vt_plateau \u2014 descriptive anchor (v2 M2).",
+ "pool_note": "pools \u043a\u0430\u043a \u0432 AT0_2: all_96 (sensitivity), primary = verified \u2229 nondeg (37, \u043f\u0438\u043d \u0441\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u043c\u043e\u0441\u0442\u0438), loopy (degen). \u0394h gen \u2014 provenance_limited (hn \u0438\u0437 \u0444\u0430\u0439\u043b\u0430, scale-\u043f\u0438\u043d G0a \u2014 \u0442\u043e\u0442 \u0436\u0435 \u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u044b\u0439 \u0440\u0438\u0441\u043a, \u0447\u0442\u043e h_raw AT0_2); own/corpus \u2014 hn = \u2016raw h\u2016 (\u0432\u0435\u0440\u0438\u0444\u0438\u0446\u0438\u0440\u043e\u0432\u0430\u043d\u043e \u043a\u043e\u043d\u0441\u0442\u0440\u0443\u043a\u0446\u0438\u0435\u0439). vt_plateau \u2014 descriptive anchor (v2 M2). r3: compensation = 1 \u2212 share_cross (\u0432\u0435\u043b\u0438\u0447\u0438\u043d\u0430 \u043a\u043e\u043c\u043f\u0435\u043d\u0441\u0430\u0446\u0438\u0438, med + CI95) \u2014 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 CANCELLED_GEOMETRY; shares_note \u2014 \u043c\u0435\u0434\u0438\u0430\u043d\u044b \u043d\u0435 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b, \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e per-cell.",
  "prereg": {
   "cross_lags": "\u041e\u0427\u0415\u0420\u0415\u0414\u041d\u041e (\u0422\u0417: \u00ab\u043e\u0442\u0447\u0438\u0442\u0430\u0442\u044c\u00bb), \u0432\u0435\u0440\u0434\u0438\u043a\u0442\u0430 \u043d\u0435\u0442",
-  "interpretation": "RADIAL_CARRIER \u21d2 DC-\u043f\u043b\u0430\u0442\u043e \u0394h = drift/\u0440\u043e\u0441\u0442 \u043d\u043e\u0440\u043c\u044b \u2016h_t\u2016; ANGULAR_CARRIER \u21d2 \u043a\u043e\u0433\u0435\u0440\u0435\u043d\u0442\u043d\u044b\u0439 \u043f\u043e\u0432\u043e\u0440\u043e\u0442; NO_DH_DC \u21d2 \u043d\u0435\u0447\u0435\u0433\u043e \u0440\u0430\u0437\u0432\u043e\u0434\u0438\u0442\u044c (\u0442\u0435\u0440\u0440\u0438\u0442\u043e\u0440\u0438\u044f T0.5/VAR; v1-\u0441\u0430\u043c\u043e\u043a\u043e\u0440\u0440\u0435\u043a\u0446\u0438\u044f: f_dc(\u0394h) \u2248 1.5e-5, \u043f\u043b\u0430\u0442\u043e T0.1 \u2014 \u043f\u0435\u0440\u0441\u0438\u0441\u0442\u0435\u043d\u0442\u043d\u043e\u0441\u0442\u044c v_tangent, \u043d\u0435 DC \u0394h)",
-  "null": "mean-direction null (sign-flip Rademacher, B=199, p_floor 0.005); DC-\u043f\u0440\u0438\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0435 p < 0.05; \u0433\u0440\u0430\u043d\u0438\u0446\u0430 C4: \u041d\u0415 ACF-matched spectral null",
-  "verdict_rule": "v2: PRIMARY = carrier_verdict \u043f\u043e \u0432\u041a\u041b\u0410\u0414\u0423 \u0432 net displacement \u0394h: contrib_R/A = share + 0.5\u00b7cross; gate: dh_frac_dc > 0.5 (\u0443 \u0394h \u0435\u0441\u0442\u044c DC), n_present \u2265 5; CANCELLED: cross_med < \u22120.5 \u0438 \u043e\u0431\u0435 shares > 0.5; RADIAL_CARRIER: CI_low(contrib_R) > 0.5 \u0438 med_R > med_A; ANGULAR \u2014 \u0437\u0435\u0440\u043a\u0430\u043b\u043e; NO_DH_DC; INCONCLUSIVE; not_testable (\u043f\u0440\u0435-\u0440\u0435\u0433 \u00a75 \u043a\u0430\u043d\u0430\u043b 2). DESCRIPTIVE = dominance_verdict (\u0441\u0442\u0430\u0440\u043e\u0435 \u043f\u0440\u0430\u0432\u0438\u043b\u043e v1: frac>0.5 + 1.1\u00d7 \u043c\u0435\u0434\u0438\u0430\u043d f_dc \u2014 \u0431\u0435\u0437 CI)"
+  "interpretation": "RADIAL_CARRIER \u21d2 DC-\u043f\u043b\u0430\u0442\u043e \u0394h = drift/\u0440\u043e\u0441\u0442 \u043d\u043e\u0440\u043c\u044b \u2016h_t\u2016; ANGULAR_CARRIER \u21d2 \u043a\u043e\u0433\u0435\u0440\u0435\u043d\u0442\u043d\u044b\u0439 \u043f\u043e\u0432\u043e\u0440\u043e\u0442; NO_DH_DC \u21d2 \u043d\u0435\u0447\u0435\u0433\u043e \u0440\u0430\u0437\u0432\u043e\u0434\u0438\u0442\u044c (\u0442\u0435\u0440\u0440\u0438\u0442\u043e\u0440\u0438\u044f T0.5/VAR; v1-\u0441\u0430\u043c\u043e\u043a\u043e\u0440\u0440\u0435\u043a\u0446\u0438\u044f: f_dc(\u0394h) \u2248 1.5e-5, \u043f\u043b\u0430\u0442\u043e T0.1 \u2014 \u043f\u0435\u0440\u0441\u0438\u0441\u0442\u0435\u043d\u0442\u043d\u043e\u0441\u0442\u044c v_tangent, \u043d\u0435 DC \u0394h); CANCELLED_GEOMETRY (r3) \u21d2 \u043c\u0430\u043b\u044b\u0439 net displacement \u2014 \u043a\u043e\u043c\u043f\u0435\u043d\u0441\u0430\u0446\u0438\u044f \u0434\u0432\u0443\u0445 \u0431\u043e\u043b\u044c\u0448\u0438\u0445 \u043f\u043e\u0447\u0442\u0438 \u0430\u043d\u0442\u0438\u043f\u0430\u0440\u0430\u043b\u043b\u0435\u043b\u044c\u043d\u044b\u0445 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442",
+  "null": "mean-direction null (sign-flip Rademacher, B=199, p_floor 0.005); DC-\u043f\u0440\u0438\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0435 p < 0.05; \u0433\u0440\u0430\u043d\u0438\u0446\u0430 C4: \u041d\u0415 ACF-matched spectral null; r3 M2: p_anti = (#{null \u2264 obs}+1)/(B+1) \u2014 descriptive \u00ab\u0437\u043d\u0430\u0447\u0438\u043c\u043e \u043d\u0438\u0436\u0435 \u043d\u0443\u043b\u044f\u00bb",
+  "reachability": "r3 F1: RADIAL_CARRIER / ANGULAR_CARRIER \u043d\u0435\u0434\u043e\u0441\u0442\u0438\u0436\u0438\u043c\u044b \u043d\u0430 \u0442\u0435\u043a\u0443\u0449\u0438\u0445 \u0434\u0430\u043d\u043d\u044b\u0445 \u2014 dh_frac_dc = 0 \u0432 15/15 (p_fdc_dh_med = 1.0; f_dc(\u0394h) \u043c\u0435\u0434\u0438\u0430\u043d\u044b 0.82e-5\u20132.04e-5 \u21d2 r(\u0394h) = N\u00b7f_dc \u2248 0.003\u20130.008 \u226a 1; \u0434\u043b\u044f \u0394u \u0433\u0440\u0430\u043d\u0438\u0446\u0430 r \u2264 4/c0 \u2014 \u0442\u0435\u043e\u0440\u0435\u043c\u0430, \u0434\u043b\u044f \u0394h \u2014 \u044d\u043c\u043f\u0438\u0440\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442, \u0440\u043e\u0431\u0430\u0441\u0442\u0435\u043d \u0432 15/15). \u0420\u0435\u0430\u043b\u0438\u0437\u043e\u0432\u0430\u043d: CANCELLED_GEOMETRY 15/15 (r3: \u0432\u0435\u0442\u043a\u0430 \u043f\u043e\u0434\u043d\u044f\u0442\u0430 \u0434\u043e dh-\u0433\u0435\u0439\u0442\u0430; \u0432\u0435\u043b\u0438\u0447\u0438\u043d\u0430 \u043a\u043e\u043c\u043f\u0435\u043d\u0441\u0430\u0446\u0438\u0438 1 \u2212 share_cross \u0441 CI \u2014 summary.compensation). \u0412\u043e\u043f\u0440\u043e\u0441 \u00ab\u043a\u0442\u043e \u043d\u0435\u0441\u0451\u0442 DC-\u043f\u043b\u0430\u0442\u043e \u0394h\u00bb \u043d\u0430 \u044d\u0442\u0438\u0445 \u0434\u0430\u043d\u043d\u044b\u0445 \u043d\u0435 \u0438\u043c\u0435\u0435\u0442 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u0430. Scope-\u043a\u043e\u0440\u0440\u0435\u043a\u0446\u0438\u044f: R/A-split \u043d\u0435 \u0430\u0442\u0440\u0438\u0431\u0443\u0442\u0438\u0440\u0443\u0435\u0442 \u043f\u043b\u0430\u0442\u043e T0.1, \u043f\u043e\u0442\u043e\u043c\u0443 \u0447\u0442\u043e \u043f\u043b\u0430\u0442\u043e \u2014 \u0432 v_tangent, \u043d\u0435 \u0432 mean-drift \u0394h.",
+  "verdict_rule": "r3: PRIMARY = carrier_verdict: not_testable (n_present < 5 \u0438\u043b\u0438 shares absent) \u2192 CANCELLED_GEOMETRY (med cross < \u22120.5 \u2227 \u043e\u0431\u0435 med shares > 0.5; r3 F3: \u0414\u041e dh-\u0433\u0435\u0439\u0442\u0430, \u0431\u0435\u0437 \u0442\u0440\u0435\u0431\u043e\u0432\u0430\u043d\u0438\u044f DC) \u2192 NO_DH_DC (dh_frac_dc \u2264 0.5) \u2192 RADIAL_CARRIER (CI_low(contrib_R) > 0.5 \u2227 med_R > med_A) / ANGULAR_CARRIER (\u0437\u0435\u0440\u043a\u0430\u043b\u043e) \u2192 INCONCLUSIVE. \u0421\u0442\u0430\u0440\u0430\u044f CANCELLED-\u0432\u0435\u0442\u043a\u0430 (\u043f\u043e\u0441\u043b\u0435 dh-\u0433\u0435\u0439\u0442\u0430) \u0443\u0431\u0440\u0430\u043d\u0430 \u2014 \u043f\u043e\u0433\u043b\u043e\u0449\u0435\u043d\u0430 CANCELLED_GEOMETRY. DESCRIPTIVE = dominance_verdict (\u0441\u0442\u0430\u0440\u043e\u0435 \u043f\u0440\u0430\u0432\u0438\u043b\u043e v1: frac>0.5 + 1.1\u00d7 \u043c\u0435\u0434\u0438\u0430\u043d f_dc \u2014 \u0431\u0435\u0437 CI)"
  },
- "round": "round 2 (v2: review C1\u2013C7/M1\u2013M3; v2.1: MINOR-\u0444\u0438\u043a\u0441\u044b review round 2 \u2014 gram-max, tracked-\u043b\u043e\u0433 \u043f\u043e\u043b\u043d\u044b\u0439, data_sha256 basename-\u043a\u043b\u044e\u0447\u0438; \u043a\u043b\u0435\u0442\u043a\u0438 \u0434\u0435\u0442\u0435\u0440\u043c\u0438\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u044b \u0441\u0438\u0434\u0430\u043c\u0438 \u2014 \u0432\u044b\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u044f \u0442\u0435 \u0436\u0435, canonical store sha \u2014 \u043d\u043e\u0432\u044b\u0439 (basename-\u043a\u043b\u044e\u0447\u0438)",
- "store": "15ad06bdae5c14c5.json",
- "store_file_sha256": "f8615708d78b61a4de556ef88ac6f0ca4c31fc964da27869d06db9d204e0d883",
- "store_sha256": "15ad06bdae5c14c599d9d275d800a5fc2240c96789519419fd2ff2eeccf65c6e"
+ "round": "round 4 (r4: \u043c\u0430\u0440\u043a\u0435\u0440 AT0_2B_DONE + P2-\u0441\u0442\u0440\u043e\u043a\u0438 (pools_partition, multiplicity) + RUN_LOG \u2192 logs/ (reorg b1dbf0d) + decode_probe ok (venv \u0432\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d); \u043a\u043b\u0435\u0442\u043a\u0438 bit-identical \u043a r3 \u2014 \u0434\u0435\u0442\u0435\u0440\u043c\u0438\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0439 re-run, \u0431\u0435\u0437 \u0444\u043e\u0440\u0432\u0430\u0440\u0434\u043e\u0432; r3-\u0440\u0435\u0432\u044c\u044e \u043c\u0438\u043d\u0438\u043c\u0430\u043b\u044c\u043d\u044b\u0439 \u043f\u0430\u0442\u0447 F1\u2013F4/M1\u2013M3: CANCELLED_GEOMETRY \u0434\u043e dh-\u0433\u0435\u0439\u0442\u0430 + compensation 1\u2212share_cross \u0441 CI; radial-\u0434\u0438\u0441\u0441\u043e\u0446\u0438\u0430\u0446\u0438\u044f \u0432 primary summary; per-cell identity residual \u0433\u0435\u0439\u0442-\u0447\u0438\u0441\u043b\u043e\u043c + ratio_of_means + \u043d\u0435\u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u043e\u0441\u0442\u044c-\u043c\u0435\u0434\u0438\u0430\u043d note; p_anti descriptive; ratio CI gated CI_low(\u0437\u043d\u0430\u043c\u0435\u043d\u0430\u0442\u0435\u043b\u044f) > 0; skewed-null note)",
+ "store": "3407d6d996c53132.json",
+ "store_file_sha256": "c0cf766154cac5cd6f7d00e79a8df3652042a387a71e53de6e693228d1836e83",
+ "store_sha256": "3407d6d996c53132ac37108ff22f3d60c4e54ca814b51c00e4023be27deb330b",
+ "summary": {
+  "compensation": {
+   "all_96": {
+    "L1": [
+     37.973893412861074,
+     [
+      27.239213169681065,
+      50.15038272390004
+     ]
+    ],
+    "L11": [
+     8.872910669013846,
+     [
+      6.879402977567184,
+      9.892706191397172
+     ]
+    ],
+    "L17": [
+     3.6637946803578347,
+     [
+      3.224898745978798,
+      4.244758110805017
+     ]
+    ],
+    "L23": [
+     4.046547270972039,
+     [
+      2.3713989764976247,
+      7.113419579938897
+     ]
+    ],
+    "L5": [
+     6.443890084445709,
+     [
+      5.57360378601963,
+      7.711212850556061
+     ]
+    ]
+   },
+   "loopy": {
+    "L1": [
+     87.60438918878337,
+     [
+      57.41297741224838,
+      104.84169006851819
+     ]
+    ],
+    "L11": [
+     10.953417353153657,
+     [
+      9.51369182269791,
+      15.274929286233167
+     ]
+    ],
+    "L17": [
+     4.351611020947638,
+     [
+      3.2760191532269456,
+      4.4928062258276125
+     ]
+    ],
+    "L23": [
+     12.680186167170831,
+     [
+      7.9684041778015615,
+      15.97600954427071
+     ]
+    ],
+    "L5": [
+     9.949674314220859,
+     [
+      7.589134656423772,
+      15.15382089391608
+     ]
+    ]
+   },
+   "primary": {
+    "L1": [
+     24.807886384620836,
+     [
+      16.63720731394045,
+      37.61024107776738
+     ]
+    ],
+    "L11": [
+     8.856937265089119,
+     [
+      7.699562103056862,
+      9.935033558933439
+     ]
+    ],
+    "L17": [
+     4.244758110805017,
+     [
+      3.549290294545179,
+      5.840292011230735
+     ]
+    ],
+    "L23": [
+     2.128038253004948,
+     [
+      1.6106630749308217,
+      2.8856362783849376
+     ]
+    ],
+    "L5": [
+     6.09982409735233,
+     [
+      5.4467072463630934,
+      7.5707525799815665
+     ]
+    ]
+   }
+  },
+  "dh_dc_absent": {
+   "fdc_dh_med_range": [
+    8.245723036892431e-06,
+    2.04102819854824e-05
+   ],
+   "null_1_over_N_383": 0.0026109660574412533,
+   "vt_plateau_med_range": [
+    0.046057472127962365,
+    0.1197777936623963
+   ]
+  },
+  "forbidden": [
+   "\u00abRADIAL_CARRIER / ANGULAR_CARRIER \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u043b\u0438\u0441\u044c\u00bb \u2014 \u043e\u043d\u0438 \u043d\u0435\u0434\u043e\u0441\u0442\u0438\u0436\u0438\u043c\u044b \u0437\u0430 dh-\u0433\u0435\u0439\u0442\u043e\u043c (dh_frac_dc = 0), \u044d\u0442\u043e \u043d\u0435 \u0442\u0435\u0441\u0442 (\u0441\u043c. prereg.reachability)",
+   "\u0441\u043a\u043b\u0430\u0434\u044b\u0432\u0430\u0442\u044c \u043c\u0435\u0434\u0438\u0430\u043d\u043d\u044b\u0435 shares (loopy L1 \u0434\u0430\u0451\u0442 \u22121.06) \u2014 \u0442\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u043e \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044f per-cell, \u043c\u0435\u0434\u0438\u0430\u043d\u044b \u043d\u0435 \u0430\u0434\u0434\u0438\u0442\u0438\u0432\u043d\u044b",
+   "\u043c\u043e\u0441\u0442\u0438\u0442\u044c dc_present \u043a \u0441\u043f\u0435\u043a\u0442\u0440\u0430\u043b\u044c\u043d\u043e\u043c\u0443 DC T0.1/T0.2 \u2014 null \u043d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u0442 ACF/telescoping",
+   "\u0447\u0438\u0442\u0430\u0442\u044c p_fdc = 1.0 \u043a\u0430\u043a \u00ab\u043d\u0435\u0442 \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u0438\u00bb \u2014 \u044d\u0442\u043e \u00ab\u0437\u043d\u0430\u0447\u0438\u043c\u043e \u043d\u0438\u0436\u0435 \u043d\u0443\u043b\u044f\u00bb (\u0442\u0435\u0441\u0442 \u043e\u0434\u043d\u043e\u0441\u0442\u043e\u0440\u043e\u043d\u043d\u0438\u0439; r3 M2: p_anti \u2014 \u0441\u043e\u043e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0443\u044e\u0449\u0435\u0435 \u0447\u0438\u0441\u043b\u043e)"
+  ],
+  "headline": "\u041d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043d\u044b\u0439 mean-drift \u0394h \u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442 \u0432\u043e \u0432\u0441\u0435\u0445 15 pool\u00d7layer (dh_frac_dc = 0; f_dc(\u0394h)-\u043c\u0435\u0434\u0438\u0430\u043d\u044b 8.25e-06\u20132.04e-05, \u0442.\u0435. r(\u0394h) = N\u00b7f_dc \u2248 0.003\u20130.008 \u043f\u0440\u043e\u0442\u0438\u0432 sign-flip \u043d\u0443\u043b\u044f 1/N \u2248 0.0026) \u2014 \u043f\u043b\u0430\u0442\u043e T0.1 \u043d\u0435 \u0430\u0442\u0440\u0438\u0431\u0443\u0442\u0438\u0440\u0443\u0435\u0442\u0441\u044f mean-drift \u0394h (\u043e\u043d\u043e \u0436\u0438\u0432\u0451\u0442 \u0432 \u043f\u0435\u0440\u0441\u0438\u0441\u0442\u0435\u043d\u0442\u043d\u043e\u0441\u0442\u0438 v_tangent, vt_plateau-\u043c\u0435\u0434\u0438\u0430\u043d\u044b 0.046\u20130.120). \u0414\u0438\u0441\u0441\u043e\u0446\u0438\u0430\u0446\u0438\u044f \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 (r3 F2): \u0440\u0430\u0434\u0438\u0430\u043b\u044c\u043d\u044b\u0439 \u0434\u0440\u0435\u0439\u0444 \u0437\u043d\u0430\u0447\u0438\u043c \u0442\u043e\u043b\u044c\u043a\u043e \u0432 \u0432\u044b\u0440\u043e\u0436\u0434\u0435\u043d\u043d\u044b\u0445 (\u043b\u0443\u043f\u043e\u0432\u044b\u0445) \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0445 (loopy L1: 38/41 = 92.7%, f_dc 8.2\u00d7 \u043d\u0443\u043b\u044f, p_med = 0.015; primary: 4/37\u201313/37, 1.5\u20132.6\u00d7, \u043d\u0435 \u0437\u043d\u0430\u0447\u0438\u043c\u043e); \u0443\u0433\u043b\u043e\u0432\u043e\u0439 \u0434\u0440\u0435\u0439\u0444 \u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442 \u0432\u0435\u0437\u0434\u0435, \u0432\u043a\u043b\u044e\u0447\u0430\u044f \u043b\u0443\u043f\u044b (0/41\u201343). \u041c\u0430\u043b\u044b\u0439 net displacement \u2014 \u043a\u043e\u043c\u043f\u0435\u043d\u0441\u0430\u0446\u0438\u044f \u0434\u0432\u0443\u0445 \u0431\u043e\u043b\u044c\u0448\u0438\u0445 \u043f\u043e\u0447\u0442\u0438 \u0430\u043d\u0442\u0438\u043f\u0430\u0440\u0430\u043b\u043b\u0435\u043b\u044c\u043d\u044b\u0445 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442: 1 \u2212 share_cross = L1: 24.8\u201387.6\u00d7, L5: 6.1\u20139.9\u00d7, L11: 8.9\u201311.0\u00d7, L17: 3.7\u20134.4\u00d7, L23: 2.1\u201312.7\u00d7 (\u043f\u0443\u043b-\u043c\u0435\u0434\u0438\u0430\u043d\u044b; \u0441 CI \u2014 \u0441\u043c. compensation). \u041f\u0438\u043a \u043a\u043e\u043c\u043f\u0435\u043d\u0441\u0430\u0446\u0438\u0438 \u2014 L1 (\u043d\u0435 L23, \u043a\u0430\u043a \u0432 \u0442\u0430\u0431\u043b\u0438\u0446\u0430\u0445 \u0440\u0435\u0432\u044c\u044e).",
+  "note": "\u0427\u0438\u0441\u043b\u0430 \u2014 \u0438\u0437 aggregates (\u043f\u043e\u043b\u043d\u044b\u0435 \u0442\u0430\u0431\u043b\u0438\u0446\u044b \u0442\u0430\u043c); \u043f\u043e\u0440\u043e\u0433 \u0437\u043d\u0430\u0447\u0438\u043c\u043e\u0441\u0442\u0438 p < 0.05 (mean-direction null, \u0433\u0440\u0430\u043d\u0438\u0446\u0430 v2 C4). \u041b\u0435\u0439\u0431\u043b\u044b \u0441\u043b\u043e\u0451\u0432 \u0432 \u0442\u0430\u0431\u043b\u0438\u0446\u0430\u0445 F2/F3/F4 \u0440\u0435\u0432\u044c\u044e \u043f\u0435\u0440\u0435\u043f\u0443\u0442\u0430\u043d\u044b (loopy-\u0441\u0442\u0440\u043e\u043a\u0438 \u0442\u0430\u043c, \u0433\u0434\u0435 all_96) \u2014 \u0438\u0441\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043d\u0430\u044f \u0442\u0430\u0431\u043b\u0438\u0446\u0430: docs/AT0_2b_review_r3_answers.md. r4 P2-2: \u043c\u043d\u043e\u0436\u0435\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u0435 \u0441\u0440\u0430\u0432\u043d\u0435\u043d\u0438\u044f \u2014 15 pool\u00d7layer \u0431\u0435\u0437 Holm-\u043a\u043e\u0440\u0440\u0435\u043a\u0446\u0438\u0438 (per-cell p<0.05 \u0437\u0430\u0444\u0438\u043a\u0441\u0438\u0440\u043e\u0432\u0430\u043d\u043e \u0432 \u043f\u0440\u0435-\u0440\u0435\u0433\u0435); \u043a\u043b\u044e\u0447\u0435\u0432\u043e\u0435 \u0443\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435 loopy L1 38/41 \u0440\u043e\u0431\u0430\u0441\u0442\u043d\u043e \u043a multiplicity: P(X\u226538 | Bin(41, 0.05)) = 3.34e-46 (per-cell binomial-\u0442\u0435\u0441\u0442)"
+ }
 }
