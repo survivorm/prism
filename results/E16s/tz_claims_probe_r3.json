@@ -1,0 +1,38 @@
+{
+  "claim_1_n2_norm": {
+    "d_star": 161.85190737449375,
+    "norm_fro": 161.8519073744933,
+    "rel_err": 2.7755575615628914e-15,
+    "cos_u_to_meanrow": 0.021173737897657547,
+    "cos_v_to_meanrow": 0.9999999999999998,
+    "energy_frac_of_full": 150.88639176421475
+  },
+  "claim_2_composition": {
+    "rel_err": 1.5178662139421352e-15,
+    "shape": [
+      256,
+      1024
+    ],
+    "t_literal_s": 0.1555,
+    "t_M_s": 0.304,
+    "t_reassoc_s": 0.0529,
+    "M_shape": [
+      2560,
+      1024
+    ],
+    "M_mb_fp32": 10.0,
+    "V_probe": 4096,
+    "V_real": 248320,
+    "mac_ratio": 242.78571428571428,
+    "est_literal_s_at_Vreal": 9.43,
+    "est_reassoc_s_at_Vreal": 0.0529
+  },
+  "claim_3_untie": {
+    "tied_before": true,
+    "untied_after": true,
+    "max_abs_diff": 0.0,
+    "bit_equal": true,
+    "V": 248320,
+    "hidden": 1024
+  }
+}
