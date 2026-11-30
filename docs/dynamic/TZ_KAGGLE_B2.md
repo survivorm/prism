@@ -47,10 +47,14 @@
   - 0.8B: `Qwen/Qwen3.5-0.8B` (24 слоя, D_S=1024)
 - Ядро: `kaggle_kernel/kernel-exp3-xmodel-tpu/` (script-ядро, как exp19-tpu),
   механика J-обратных ходов — ПЕРЕНОС (не переписывание) из
-  `kaggle_kernel/kernel-exp19-tpu/exp19_destruction.py`: `_run_prefix_pass`,
-  `_extract_hidden_state`, `_run_decoder_pass`, `_deep_clone_cache`,
-  `_clone_gdn_states_on_entry`, `_build_causal_masks`, `_compute_jacobian_rows`,
-  `_lm_module/_n_layers/_layer_types`, `extract_embeddings` + patch Qwen3.5 GDN-кэша.
+  `kaggle_kernel/kernel-exp19-tpu/exp19_destruction.py` (8 функций, точные строки:
+  `_run_prefix_pass`:73, `_extract_hidden_state`:87, `_run_decoder_pass`:215
+  (внутри: `start = layer_idx + 1`:230, `for i in range(start, n_layers)`:237 —
+  decoder от слоя l, для layer_idx=0: start=1, слои 1..23),
+  `_deep_clone_cache`:101, `_clone_gdn_states_on_entry`:170, `_build_causal_masks`:253,
+  `_compute_jacobian_rows`:274, `_lm_module`:532, `_n_layers`:544, `_layer_types`:554,
+  `extract_embeddings`:1106 — см. ревизию: в ядре extract_embeddings ПЕРЕПИСАН
+  через `_lm_module` (exp19:1106 — latent-баг для 4B-wrapper), + GDN-кэш-механика).
   F7 (QR sign-lock) — дословно из `experiments/e01_10/exp3_ablation.py`.
 
 ## 3. Данные (dataset `voroninmichael/prism-b2-pool`)
@@ -92,8 +96,11 @@
   h_l для всех слоёв за раз; затем на слой: clone кэша → decoder-pass от слоя l →
   128 backward-строк (mechanism exp19). 4B: 8 док × 4 pos × 8 слоёв = 256 J;
   0.8B: 8 × 4 × 10 = 320 J.
-- Оценка времени (по exp19: 4B J 256 токенов ≈ 100–150 с/док): 4B ≈ 3.5–5.5 ч,
-  0.8B ≈ 1–1.5 ч, загрузка/разное ≈ 0.5 ч → **≈5–7.5 ч ≤ 8 ч**.
+- Оценка времени — **ОЦЕНКА (экстраполяция, не лог)**: якорь exp19-TPU-лог
+  (12 `bridge=` = 6 сценариев × 2 модели; сценарий 4B+0.8B ~171–494 с на multi-J),
+  4B J 256 токенов ≈ 100–150 с/док: 4B ≈ 3.5–5.5 ч, 0.8B ≈ 1–1.5 ч, загрузка/разное
+  ≈ 0.5 ч → **≈5–7.5 ч ≤ 8 ч**. Память 14–16GB — **оценка** (слагаемые §4; прецедент
+  exp19: 4B+0.8B+полные E на 1 TPU v5 — факт из лога).
 - **Память (1 TPU v5, 16GB):** 4B fp16 8.4 + 0.8B 1.6 + E_L fp16 1.27 + E_S fp16 0.5 +
   J-кэш (256×[128,2560]+320×[128,1024] fp32) ≈ 0.5 + R/A-матрицы ≈ 0.07 + активации ≈ 2–3
   ≈ **14–16GB (впритык)**. Прецедент: exp19-tpu гонял 4B+0.8B + полные E (fp16) на одном
