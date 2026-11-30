@@ -1,0 +1,14 @@
+{
+  "id": "voroninmichael/prism-exp8-svd-tpu",
+  "title": "Prism: exp8-svd-tpu",
+  "code_file": "exp8_svd.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "voroninmichael/prism-b2-pool"
+  ]
+}

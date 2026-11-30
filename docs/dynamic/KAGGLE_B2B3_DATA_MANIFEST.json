@@ -1,0 +1,54 @@
+{
+  "dataset": "voroninmichael/prism-b2-pool (Kaggle, private, создан 2026-11-30)",
+  "files": {
+    "exp27b_pool_ids_L23.pt": {
+      "sha256": "ded634f7d16cf33a9bb565de5cbc3faa288cfc90b15cdfa3e42365695fec4e03",
+      "size_bytes": 13173,
+      "structure": "dict {ids: {domain: [8 списков по 128 token-id]}, meta: {pool_fp, n=8, S=128, domains}}",
+      "domains": [
+        "wiki",
+        "math",
+        "code",
+        "chat"
+      ],
+      "n_docs_per_domain": {
+        "wiki": 8,
+        "math": 8,
+        "code": 8,
+        "chat": 8
+      },
+      "S": 128,
+      "pool_fp": {
+        "wiki": "0cc16ec344e2",
+        "math": "e71cc282c85d",
+        "code": "209e83b1898b",
+        "chat": "2afac288344a"
+      }
+    },
+    "u128_ids.json": {
+      "sha256": "e6524be48f3d2a54932a74def772a2076f14f75eed725a337007bd703fc781b6",
+      "n": 128,
+      "max_id": 248046,
+      "source": "exp27b_jcache_L23.pt U128 (порядок кэша)",
+      "source_sha256": "af12505131be72b424515759c054646ea4526d94822287cbe7e8c50b7db46a43"
+    },
+    "jcache_L23_subset.pt": {
+      "sha256": "fb90c03c6a577ac6764f5be68f5232b3fc2b94fbf7da9bb02a86c3c90d8c6480",
+      "size_bytes": 16787647,
+      "entries": 32,
+      "JR_shape": [
+        128,
+        1024
+      ],
+      "JR_dtype": "float32",
+      "keys": "JR[(dom, doc, pos)], dom in {wiki,math,code,chat}, doc in {0,1}, pos in {0,1,2,3}; pos=0 = последняя позиция 128-окна (exp27b_dense.py: ids_k = input_ids[:, :S-t], t=0)",
+      "pool_fp": {
+        "wiki": "0cc16ec344e2",
+        "math": "e71cc282c85d",
+        "code": "209e83b1898b",
+        "chat": "2afac288344a"
+      }
+    }
+  },
+  "note": "Манифест для TZ-ревью: сверять по sha256sum + этому файлу, НЕ torch.load .pt (2GB)."
+}

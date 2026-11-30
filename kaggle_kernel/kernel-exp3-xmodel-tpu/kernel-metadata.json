@@ -1,0 +1,14 @@
+{
+  "id": "voroninmichael/prism-exp3-xmodel-tpu",
+  "title": "Prism: exp3-xmodel-tpu",
+  "code_file": "exp3_xmodel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "voroninmichael/prism-b2-pool"
+  ]
+}
