@@ -32,10 +32,10 @@ from tools.artifact_io import dump_json_atomic  # noqa: E402
 Z95 = 1.96                        # §7.0: парный 95 % CI как percentile bootstrap ⇒ нормальное приближение
 N_Q, N_D = 24, 8
 SEED = 42
-OUT = ROOT / "results" / "E16s" / "machine_totality_r6.json"
+OUT = ROOT / "results" / "E16s" / "machine_totality_r7.json"
 
-CEIL = {'V1': 0.06, 'field': 0.05, 'V3': 0.14, 'V4': 0.033, 'ret': 0.06, 'point': 0.10,
-        'diff': 0.10, 'phi': 0.06, 'ret_RmB': 0.10}
+CEIL = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.06, 'point': 0.05,
+        'diff': 0.05, 'phi': 0.06, 'ret_RmB': 0.10}
 ZERO = {k: 0.0 for k in CEIL}
 
 # h/mde = z/(t95 + t80) — отношение полуширины CI к mde на той же оси (r7b §2)
@@ -371,6 +371,14 @@ def main() -> int:
         for name, m in res[tag]['machines'].items():
             if m['multi'] or m['hole']:
                 bad.append(f'{tag}/{name}')
+        if tag == 'at_ceiling':
+            # потолки G12 — те, что ТЗ публикует: если при них ветка объявлена достижимой, но
+            # арифметика говорит обратное, это дефект капов, а не украшение отчёта (ревью r11 §3в)
+            rch = res[tag].get('reachability', {})
+            if not rch.get('V3_reachable_vs_field', True):
+                bad.append(f'{tag}/V3_unreachable_at_own_caps')
+            if not rch.get('V2_refute_reachable_vs_field', True):
+                bad.append(f'{tag}/V2_refute_unreachable_at_own_caps')
         if 'НЕ КЛАССИФИЦИРУЕТСЯ' in res[tag]['machines']['v2']['counts']:
             bad.append(f'{tag}/v2_reduction_row8')      # объявлена недостижимой — обязана молчать
         print(f'--- {tag}')
