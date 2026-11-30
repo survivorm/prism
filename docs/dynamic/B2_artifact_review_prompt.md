@@ -1,78 +1,148 @@
-# АРТЕФАКТ-РЕВЬЮ STRAYED B2 (E-3: identity-скоуп, снятие «learned W ≠ R»)
+# Артефакт-ревью STRAYED KAGGLE B2 (скриптованный)
 
-Роль: внешний ревьюер артефактов (prism-reviewer). Проверять АКТУАЛЬНЫЕ файлы
-на диске (sha256 — пересчитать и сверить). Итог — файл
-`docs/dynamic/B2_artifact_review.md` с VERDICT (PASS/REVISE/FAIL) и финальным
-маркером `B2_REVIEW_DONE` в конце вывода И файла.
+Ты — внешний ревьюер АРТЕФАКТА. B2 = E-3 cross-model: цена G^-1 в боевом режиме
+(4B→0.8B bridge, TPU). Машина: `kaggle_kernel/kernel-exp3-xmodel-tpu/exp3_xmodel.py` (r2 = HEAD).
+Результат — ФАЙЛ `docs/dynamic/B2_artifact_review.md` с `## VERDICT: PASS|REVISE|FAIL`
+и финальной строкой `B2_ARTIFACT_REVIEW_DONE` (и в выводе, и в файле).
+
+## ЖЁСТКИЕ ПРАВИЛА (нарушение = таймаут)
+
+1. **НИКОГДА не читать файлы целиком.** Только `grep -n -m8` / `sed -n 'N,Mp'` (узкие, ≤20 строк).
+2. **≤10 bash-команд, ≤15 минут.** Никаких kaggle CLI, torch, transformers.
+   json.load() артефакта (<500KB) — допустим.
+3. **Пиши ФАЙЛ ПЕРВЫМ ДЕЛОМ** (write с заголовком + пустыми секциями), потом 2–3 append.
+4. Чужие файлы не править (кроме своего ревью).
 
 ## Контекст
-TZ: `docs/dynamic/TZ_STRAYED_B2.md` (v1.1 — TZ-ревью PASS + MINOR-1/2 +
-NIT-1 применены). Runbook: `docs/dynamic/STRAYED_RUNBOOK.md`, задача B2 (№21).
-B2 = док-артефакт + reanalysis (disk-only): фиксация скоупа E-3
-(identity-режим), снятие «learned W ≠ R», random_orthogonal рядом с N1/N2,
-кросс-модельная часть — not_done (spec в сводке).
 
-## Проверяемые файлы
-1. `experiments/_audit_checks/b2_e3_scope_identity.py` (скрипт)
-2. `results/e3_scope_identity.json` (артефакт)
-3. `docs/dynamic/STRAYED_B2_RESULT.md` (сводка, маркер B2_DONE)
-4. источники: `results/exp3_ablation.json` (sha обязан = `7f740bb0006e887a1661587b9952d910d375e4fde16984356278d0232863ec06`),
-   `results/_audit_checks/null_registry.json`, `prism/bridge.py`,
-   `experiments/e01_10/exp3_ablation.py`, `docs/strayed_experiments.md`
-   (карточки E-3 ~390, E-11b/c ~755), `docs/ref-exp.md` (386–405, 3032),
-   `docs/paper.md` (439–441).
+- Прегрег-вердикт (TZ_KAGGLE_B2 §1): sanity_pass = (max_l gap_id < 0.01) И (cross-check max rel diff < 1e-3, n>=8).
+  Если sanity_pass → n_sig = число P1-valley-пар (из 5), где mean(Delta) CI95 не накрывает 0 и >0.
+  n_sig >= 3 → `price_significant`; иначе `price_not_significant`; sanity FAIL → `VOID_sanity_fail`.
+- P1_VALLEY = 0->2, 8->6, 16->12, 24->17, 30->22 (в артефакте `P1_valley`).
+- Артефакт: `results/e3_xmodel_gap.json`. Лог: `kaggle_kernel/kernel-exp3-xmodel-tpu/b2_v1_r1.log`
+  (JSON-lines Kaggle-вывод; маркеры `STARTED_AT=`, `STAGE:`, `ARTIFACT:`, `FINISHED_AT=`, `STATUS:`, `[OK] B2 ... verdict=`).
+- r1-инцидент (известен, задокументирован): в v1-ядре `provenance.started_at == finished_at`
+  (strftime в конце прогона). Fикс STARTED_ISO в r2 (коммит 5716159). Если ревью r1-артефакта —
+  это ОЖИДАЕМО и не FAIL (зафиксировать в NOTES); если r2-канона — FAIL.
+- Часы: wall_sec/duration_s из артефакта → отчёт для заказчика (бюджет 20 ч).
 
-## Чек-лист
-1. **Скоуп**: 24 пары l→l (все identity), params (0.8B, N=4, K=32) — сверить
-   exec с exp3_ablation.json; `scope = identity_regime` в артефакте.
-2. **Числа плеч (assert-сверка с exec)**:
-   - with_correction: L0 = −5.497e-09 (max abs 9.34e-08), медиана ≈ 5.84e-09;
-   - without_correction: L0 = 0.6225, range 0.533–0.841, медиана ≈ 0.717;
-   - random_orthogonal: L0 = 1.0006, mean ± std = 1.0017±0.0072,
-     медиана ≈ 1.0002, range 0.9883–1.0151.
-   Сверить каждое поле артефакта (per_layer + агрегаты) с exec.
-3. **random_orthogonal = нуль**: `gap_1p0_is_null = true`; null_ref =
-   [N1_matrix_cosine_floor_F, N2_pair_vector_cosine_floor]; null_values
-   (N1: 0.00764/0.00580/0.00544; N2: 0.03125 = 1/√1024); e11c_ref
-   дословно из карточки; self_test: 50 дро cos(J·Rᵀ,J) — mean ≈ 0 (|mean| <
-   10·sd_теор), std ≈ 1/√(K·D) (K=32, D=1024 → 0.00552) в пределах 2·sd_теор;
-   identity-цепочка J·P: err < 1e-6 (P = G·pinv(G) = I при полном ранге).
-4. **Снятие «learned W ≠ R»**: `learned_W_claim = false`; reason — нет
-   параметра W в jacobian_gap (сверить с prism/bridge.py); режим =
-   cos(J·Rᵀ,J) (сверить с exp3_ablation.py:73–100: J_rand = J@R.T,
-   _weighted_cosine_loss); «только E-16» — согласуется с карточкой E-3 (а).
-5. **Кросс-модельная часть**: `cross_model = not_done`; сводка содержит
-   spec для Kaggle (что мерить, что нужно — 4B cross-model Якобианы,
-   прецедент A2, очередь B2→B3→B6→K1).
-6. **Threshold-несогласованность**: `threshold_mismatch = true`; detail
-   (0.0 vs 1e-6) — сверить grep'ом prism/bridge.py:18 и
-   exp3_ablation.py:36/76; `active_on_current_data = null` (None в JSON) +
-   note «вероятно неактивно, замера нет» (MINOR-2 TZ v1.1 — не факт).
-7. **Строки для заказчика (§4 TZ v1.1, 8 строк)**: проверить grep'ом, что
-   каждая существует и содержит заявленное:
-   - ref-exp:402 (вывод 2 learned W≠R);
-   - ref-exp:403 (вывод 3 «learned W убирает rotation»);
-   - ref-exp:390 (цель «отличить learned W»);
-   - paper:440–441 (нуль 1.002±0.007, три режима);
-   - ref-exp:401 (числа СТАРОЙ версии: «0.700 (L0; 0.533–0.861)»);
-   - ref-exp:3032 (реестр: «−1.4×10⁻⁸ / 0.700 / 1.02±0.01»);
-   - paper:439 («0.533–0.861»);
-   - ref-exp:386 (не менять).
-   Числовая сверка (MINOR-1 TZ v1.1): git show 5256a4c:results/exp3_ablation.json
-   (старая: L0 = −1.45e-08/0.6998/1.0213, range 0.5332–0.8612) vs HEAD
-   (−5.5e-09/0.6225/1.0006, range 0.533–0.841).
-8. **Канон не тронут**: git status/diff по paper/ref-exp/strayed_experiments/
-   strayed_TZ — пусто.
-9. **Провенанс**: sha256 exp3_ablation + null_registry = фактические;
-   script_sha256 = файл на диске; git_commit; started/finished.
-10. **Скрипт**: assert-ы соответствуют фактам; dump_json_atomic; self-test;
-    маркер B2_DONE в stdout и последней строке сводки; CJK-гейт по файлам.
-11. **Сводка**: B2_DONE; spot-check 5 чисел сводка = артефакту; git diff
-    --numstat в конце (runbook п.10).
+## Проверки (точные команды)
 
-## Формат ответа
-`docs/dynamic/B2_artifact_review.md`: заголовок, VERDICT, чек-лист с ✓/✗ и
-exec-числами, замечания (MAJOR/MINOR/NIT), финальный маркер `B2_REVIEW_DONE`.
+### 1. Вердикт = пре-рег-правило, применённое к числам АРТЕФАКТА (value-independent)
+```
+cd /home/survivor/work/prism && .venv/bin/python -c "
+import json
+d = json.load(open('results/e3_xmodel_gap.json'))
+cc = d['sanity']['cross_check']
+max_gap = d['sanity']['max_gap_id']
+sanity_pass = (max_gap < 0.01) and cc['pass']
+n_sig, sig = 0, []
+for pr in d['P1_valley']:
+    dd = d['pairs'][pr]['delta']; lo, hi = d['pairs'][pr]['delta_ci95']
+    if dd > 0 and lo > 0:
+        n_sig += 1; sig.append(pr)
+v = 'VOID_sanity_fail' if not sanity_pass else ('price_significant' if n_sig >= 3 else 'price_not_significant')
+print('sanity_pass:', sanity_pass, '| max_gap_id:', max_gap, '| cc:', cc)
+print('n_sig:', n_sig, sig)
+print('verdict by rule:', v, '| verdict in artifact:', d['verdict'])
+assert v == d['verdict'], 'VERDICT MISMATCH'
+assert d['sanity']['sanity_pass'] == sanity_pass, 'sanity_pass field mismatch'
+print('OK')
+"
+```
 
-ПРАВИЛА: только чтение + exec-проверки (без мутаций); все числа — из файлов;
-сомнение → зафиксировать в замечаниях.
+### 2. Sanity-внутренняя согласованность (gap_id, G@G_inv, cross-check)
+```
+cd /home/survivor/work/prism && .venv/bin/python -c "
+import json
+d = json.load(open('results/e3_xmodel_gap.json'))
+s = d['sanity']
+gl = s['gap_id_per_window_layer']
+print('gap_id per layer:', gl)
+assert max(gl.values()) == s['max_gap_id'], 'max_gap_id != max(values)'
+for l, v in gl.items():
+    assert v < 0.01 or not s['sanity_pass'], f'layer {l} gap_id {v} >= 0.01 but sanity_pass'
+cc = s['cross_check']
+print('cross_check:', cc)
+assert cc['pass'] == (cc['max_rel_diff'] < 1e-3 and cc['n_compared'] >= 8), 'cc.pass inconsistent'
+gi = s['G@G_inv_minus_I_max']
+print('G@G_inv_minus_I_max:', gi)
+assert gi < 1e-3, f'G@G_inv != I: {gi}'
+print('OK: sanity согласован')
+"
+```
+
+### 3. Provenance vs log-маркеры (+ r1-инцидент: started==finished — ожидаемо для r1)
+```
+cd /home/survivor/work/prism && .venv/bin/python -c "
+import json, re
+from datetime import datetime
+d = json.load(open('results/e3_xmodel_gap.json'))
+p = d['provenance']
+print('provenance:', p)
+# log — JSON-lines (data экранированы): декодируем stdout-строки СНАЧАЛА
+out = ''
+for ln in open('kaggle_kernel/kernel-exp3-xmodel-tpu/b2_v1_r1.log', encoding='utf-8', errors='replace'):
+    try: e = json.loads(ln)
+    except Exception: continue
+    if e.get('stream_name') == 'stdout': out += e.get('data', '')
+s = re.search(r'STARTED_AT=([\d\-T:+]+)', out)
+f = re.search(r'FINISHED_AT=([\d\-T:+]+)', out)
+print('log STARTED_AT:', s.group(1), '| log FINISHED_AT:', f.group(1))
+assert f.group(1) == p['finished_at'], 'finished_at != log'
+if s.group(1) == p['started_at']:
+    print('started_at == log (r2-канон: фикс работает)')
+else:
+    print(f\"r1-инцидент: artifact started_at={p['started_at']} != log STARTED_AT={s.group(1)} — ОЖИДАЕМО для r1 (зафиксировать в NOTES)\")
+    assert p['started_at'] == p['finished_at'], 'если started != finished и != log — это НЕ r1-инцидент'
+vd = re.search(r'\\[OK\\] B2 .*verdict=(\\S+)', out)
+print('log verdict:', vd.group(1) if vd else '(нет маркера)')
+if vd:
+    assert vd.group(1) == d['verdict'], 'log verdict != artifact'
+fmt = '%Y-%m-%dT%H:%M:%S%z'
+delta = (datetime.strptime(p['finished_at'], fmt) - datetime.strptime(p['started_at'], fmt)).total_seconds()
+print('duration_s:', p['duration_s'], '| finished-started (artifact):', delta)
+print('OK (р1-инцидент зафиксирован)')
+"
+```
+
+### 4. Pairs: 10 уникальных (5 P1 + 6 P2, пересечение 30->22), n_valid > 0, CI95 упорядочен
+```
+cd /home/survivor/work/prism && .venv/bin/python -c "
+import json
+d = json.load(open('results/e3_xmodel_gap.json'))
+p1, p2 = d['P1_valley'], d['P2_proportional']
+print('P1:', p1, 'P2:', p2)
+expected = sorted(set(p1) | set(p2))
+assert sorted(d['pairs'].keys()) == expected, 'pairs != P1|P2'
+print('n pairs:', len(d['pairs']))
+for pr, v in d['pairs'].items():
+    lo, hi = v['delta_ci95']
+    assert lo <= hi, f'{pr}: CI95 inverted'
+    assert v['n_valid'] > 0, f'{pr}: n_valid=0'
+    assert -1 <= v['gap_c'] <= 2 and -1 <= v['gap_r'] <= 2, f'{pr}: gap out of range'
+print('OK:', len(d['pairs']), 'пар, CI95/n_valid валидны')
+"
+```
+
+### 5. Машина: r2-фикс в HEAD (STARTED_ISO), allow_nan=False, device=str
+```
+cd /home/survivor/work/prism && grep -n -m6 "STARTED_ISO\|allow_nan\|\"device\"" kaggle_kernel/kernel-exp3-xmodel-tpu/exp3_xmodel.py
+```
+Сверка: `STARTED_ISO = time.strftime(...)` в начале (рядом с STARTED), `"started_at": STARTED_ISO`
+в artifact, `json.dump(..., allow_nan=False)`, `"device": str(xdev)`.
+
+### 6. Часы для заказчика (duration_s из артефакта + TPU)
+```
+cd /home/survivor/work/prism && .venv/bin/python -c "
+import json
+d = json.load(open('results/e3_xmodel_gap.json'))
+print('duration_s:', d['provenance']['duration_s'], '| status:', d['provenance']['status'])
+"
+```
+Запиши часы в отчёт (TPU; бюджет 20 ч суммарно по волне).
+
+## Формат (write + 2–3 append, компактно)
+`## Проверки` (6 × PASS/FAIL + 1–2 строки), `## MAJOR`, `## MINOR`, `## NIT`,
+`## NOTES` (r1-инцидент, если зафиксирован), `## VERDICT: PASS|REVISE|FAIL`,
+финальная строка `B2_ARTIFACT_REVIEW_DONE`. PASS = 0 MAJOR.
