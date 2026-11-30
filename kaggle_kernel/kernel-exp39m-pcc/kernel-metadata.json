@@ -5,11 +5,11 @@
   "accelerator": "gpu",
   "language": "python",
   "code_file": "kernel.ipynb",
-  "id": "voroninmichael/prism-exp39m-per-carrier-calib",
+  "id": "voroninmichael/prism-exp39m-per-carrier-gptq-calibration",
   "title": "Prism: exp39m per-carrier GPTQ calibration",
   "kernel_sources": [
     "voroninmichael/e-39m-flat-carrier-vs-ptq",
-    "voroninmichael/prism-exp39m-per-carrier-calib"
+    "voroninmichael/prism-exp39m-per-carrier-gptq-calibration"
   ],
   "dataset_sources": [
     "voroninmichael/prism-exp-code",
