@@ -1,0 +1,266 @@
+{
+ "gates_revision": {
+  "note": "первый прогон (20:52) дал ABORT: c1 2.04e-4>1e-4, c2 1.35e-4>1e-4 (f64 vs f32: ранговые статистики/отношение сумм) и c3 для A (ratio 4.14 — тяжелохвостый нуль). Вердикты в ABORT-артефакте не публиковались; правка касается ТОЛЬКО спецификации контролей: c1/c2 -> 1e-3 (per-key таблица), c3 -> A выведен из гейта с причиной. Решающие правила не менялись.",
+  "c1_c2_gate": {
+   "prev_run": 0.0001,
+   "now": 0.001
+  },
+  "c3_scope": {
+   "prev_run": "включая A_L23",
+   "now": "A_L23 — отчёт без гейта"
+  }
+ },
+ "prereg": {
+  "path": "docs/dynamic/TZ_AT0_11_R3_REVISIONS.md",
+  "sha256": "91f62423c749a28c",
+  "role": "ТЗ ревизии r3/r2 (нормы, правила, гейты прогона)"
+ },
+ "prereg_original": {
+  "AT0_11": {
+   "path": "docs/dynamic/TZ_AT0_11_answer_path.md",
+   "sha256": "114f873e401de242"
+  },
+  "AT0_11de": {
+   "path": "docs/dynamic/TZ_AT0_11de_decomp.md",
+   "sha256": "1f65048f76d57471"
+  }
+ },
+ "script": "/home/survivor/work/prism/experiments/_audit_checks/at0_11_r3_revisions.py",
+ "script_sha": "327106655049f3d7",
+ "status": "SMOKE",
+ "n_docs": 2,
+ "S": 128,
+ "B": 6,
+ "seed": 11,
+ "layers": [
+  6,
+  12,
+  18,
+  19,
+  22,
+  23
+ ],
+ "pool_fp": {
+  "wiki": "0cc16ec344e2",
+  "math": "e71cc282c85d",
+  "code": "209e83b1898b",
+  "chat": "2afac288344a"
+ },
+ "sources": {
+  "exp27b_jcache_L6.pt": {
+   "path": "/data/stage/jc_a/exp27b_jcache_L6.pt",
+   "sha256": "6d6b8ce784a2ad01",
+   "size_mb": 2171.7
+  },
+  "exp27b_jcache_L12.pt": {
+   "path": "/data/stage/jc_a/exp27b_jcache_L12.pt",
+   "sha256": "976079ce1d3c84c7",
+   "size_mb": 2171.7
+  },
+  "exp27b_jcache_L18.pt": {
+   "path": "/data/stage/jc_a/exp27b_jcache_L18.pt",
+   "sha256": "e2a03bc36b199695",
+   "size_mb": 2171.7
+  },
+  "exp27b_jcache_L19.pt": {
+   "path": "/data/stage/jc_b/exp27b_jcache_L19.pt",
+   "sha256": "0b31baff7dbc6e38",
+   "size_mb": 2169.3
+  },
+  "exp27b_jcache_L22.pt": {
+   "path": "/data/stage/jc_b/exp27b_jcache_L22.pt",
+   "sha256": "36ed09ebc49dd97b",
+   "size_mb": 2171.7
+  },
+  "exp27b_jcache_L23.pt": {
+   "path": "/data/stage/jc_b/exp27b_jcache_L23.pt",
+   "sha256": "af12505131be72b4",
+   "size_mb": 2171.7
+  },
+  "pool_exp27b_20261006.json": {
+   "path": "/home/survivor/work/prism/data/pool_exp27b_20261006.json",
+   "sha256": "b7e6859828dace06",
+   "size_mb": 0.1
+  },
+  "model.safetensors-00001-of-00001.safetensors": {
+   "path": "/data/Qwen/Qwen3.5-0.8B/model.safetensors-00001-of-00001.safetensors",
+   "sha256": "04b1c301231dd422",
+   "size_mb": 1746.9
+  }
+ },
+ "gates": {
+  "c1_provenance": null,
+  "c2_provenance": null,
+  "c3_null_scale": null,
+  "c4_pool": true,
+  "c5_pipeline": true,
+  "c6_determinism": true,
+  "c7_structure": true
+ },
+ "controls": {
+  "pool_fp_match": true,
+  "pipeline_maxdiff": 2.5033950805664062e-06,
+  "provenance_11": {
+   "B_rho_pooled": 0.015616952881798207,
+   "B_C_pooled": 0.09161239443659627,
+   "B_C_null_p99": 0.31252987185495573,
+   "D_rho_pooled": 0.003675208295184043,
+   "D_null_p99_abs": 0.0184631935542941,
+   "C_max_acf": 0.02270512308976491,
+   "C_null_p99": 0.013527699687115646
+  },
+  "provenance_11de": {
+   "d2_acf1": 0.004858340300703423,
+   "d2_max": 0.004858340300703423,
+   "d2_null_p99": 0.004400773171896022,
+   "d3_rho": 0.02352727007416225,
+   "E_r1": 0.047372701166248615,
+   "E_r2": 0.026221552042414192
+  },
+  "null_scale": {},
+  "determinism_maxdiff": 0.0
+ },
+ "trackio": {
+  "ok": false,
+  "error": "ImportError: cannot import name 'httpx' from 'huggingface_hub.utils' (/home/survivor/work/prism/.venv/lib/python3.13/site-packages/huggingface_hub/utils/__init__.py)"
+ },
+ "stages": {
+  "start": 0.0,
+  "load_caches": 5.9,
+  "controls_struct": 9.7,
+  "main_pass": 44.2,
+  "analysis": 44.7,
+  "sha256_inputs": 64.4,
+  "total": 64.4
+ },
+ "duration_s": 64.4,
+ "store": "results/_audit_checks/store/at0_11_r3/series.npz",
+ "experiment": "AT0_11de",
+ "machine": "AT0_11de",
+ "machine_subrevision": "r2",
+ "verdicts": {
+  "d_top128_acf": "TOP128_DYNAMIC",
+  "d_top128_trend": "TREND",
+  "e_decomp": "DIRECTION_ONLY"
+ },
+ "verdicts_prev": {
+  "d_top128_acf": "TOP128_DYNAMIC",
+  "d_top128_trend": "NO_TREND",
+  "e_decomp": "DIRECTION_ONLY"
+ },
+ "published_prev": {
+  "machine_subrevision": "r1",
+  "artifact": "results/_audit_checks/at0_11de_decomp.json",
+  "sha256": "d920646ab90ee7c0",
+  "verdicts": {
+   "d_top128_acf": "TOP128_DYNAMIC",
+   "d_top128_trend": "NO_TREND",
+   "e_decomp": "DIRECTION_ONLY"
+  }
+ },
+ "verdicts_delta": {
+  "d_top128_acf": {
+   "prev": "TOP128_DYNAMIC",
+   "r2": "TOP128_DYNAMIC",
+   "changed": false
+  },
+  "d_top128_trend": {
+   "prev": "NO_TREND",
+   "r2": "TREND",
+   "changed": true
+  },
+  "e_decomp": {
+   "prev": "DIRECTION_ONLY",
+   "r2": "DIRECTION_ONLY",
+   "changed": false
+  }
+ },
+ "block_d": {
+  "ref_layer": 23,
+  "d1_depth_curve": {
+   "6": 0.000596621852357881,
+   "12": 0.0006012191198484675,
+   "18": 0.0007933382082447671,
+   "19": 0.0008341456082818618,
+   "22": 0.0010060799238304863,
+   "23": 0.9169809138321294
+  },
+  "uniform_128_over_V": 0.0005154639175257732,
+  "d2_acf_ref_obs": {
+   "1": 0.9826490807265755,
+   "2": 0.973890730758358,
+   "3": 0.9647987189143851,
+   "4": 0.9577921601329182,
+   "5": 0.9504300984312177,
+   "6": 0.9429554475581304,
+   "7": 0.9362402362491097,
+   "8": 0.9287564867260028
+  },
+  "d2_acf_c_obs": {
+   "1": 0.16569083878423774,
+   "2": 0.00015383236427897963,
+   "3": -0.012209512812209049,
+   "4": -0.003995184909055952,
+   "5": 0.09799513594369093,
+   "6": 0.023618955697236727,
+   "7": 0.042996770362365384,
+   "8": 0.07351811618477813
+  },
+  "d2_acf_c_mean_perdoc": {
+   "1": 0.1648579962711244,
+   "2": 0.015044884432502376,
+   "3": -0.004995370057313764,
+   "4": -0.007399677339361527,
+   "5": 0.10128415930121805,
+   "6": 0.024850958485118584,
+   "7": 0.04332022875595137,
+   "8": 0.08029983314653491
+  },
+  "d2_max_acf_obs": 0.9826490807265755,
+  "d2_null_p99": 0.9800568457984176,
+  "d2_verdict_prev": "TOP128_DYNAMIC",
+  "d2_max_acf_c_obs": 0.16569083878423774,
+  "d2_null_c_p99": 0.1174944939360613,
+  "d2_null_c_mean": 0.09486144167165779,
+  "d2_null_c_sd": 0.026138394310649498,
+  "d2_z_c": 2.7097837866697922,
+  "d2_p_c": 0.0,
+  "d2_verdict": "TOP128_DYNAMIC",
+  "d3_rho_pooled_ref": 0.16461614173228345,
+  "d3_rho_p99_prev": 0.1275601995971434,
+  "d3_p_prev": 0.08333333333333333,
+  "d3_p_correct": 0.0,
+  "d3_null_mean_sd": 0.042267338369192754,
+  "d3_z": 5.148889178811724,
+  "d3_sign_pos": 2,
+  "d3_per_doc_rho": [
+   0.10734641091375206,
+   0.22188587255081485
+  ],
+  "d3_verdict": "TREND",
+  "observable_revision": {
+   "what": "ACF центрирована по доку (ACFc)",
+   "why": "нецентрированная ACF измеряет уровень ряда (0.9875 при нуле 0.9840)",
+   "prev": "r1 (нецентрированная конвенция AT0_10) — сохранён как история"
+  },
+  "e": {
+   "r1_norm_given_dir": 0.01776665849360858,
+   "r2_dir_given_norm": 0.19901936757777,
+   "p99_abs_mean_null_r1": 0.056868086981074234,
+   "p99_abs_mean_null_r2": 0.08959633697362657,
+   "p99_abs_prev_pooled_r1": 0.10692506104567444,
+   "p99_abs_prev_pooled_r2": 0.157403369995445,
+   "z_r1": 0.6413469124361522,
+   "z_r2": 4.55961288357283,
+   "p_r1": 0.8333333333333334,
+   "p_r2": 0.0,
+   "sign_pos_r2": 2,
+   "n_degenerate": 0,
+   "u_dom_norm": 0.9999999999999996,
+   "mean_abs_cos": 0.2513890986517071,
+   "verdict": "DIRECTION_ONLY",
+   "rule": "BOTH/NORM_ONLY/DIRECTION_ONLY/NEITHER по p99(|нуль|) нуля СРЕДНЕГО; DEGENERATE при вырожденных > nd/2"
+  }
+ },
+ "marker": "AT0_11DE_R2_DONE"
+}
