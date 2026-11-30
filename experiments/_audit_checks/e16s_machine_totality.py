@@ -32,11 +32,17 @@ from tools.artifact_io import dump_json_atomic  # noqa: E402
 Z95 = 1.96                        # §7.0: парный 95 % CI как percentile bootstrap ⇒ нормальное приближение
 N_Q, N_D = 24, 8
 SEED = 42
-OUT = ROOT / "results" / "E16s" / "machine_totality_r7.json"
+OUT = ROOT / "results" / "E16s" / "machine_totality_r7b.json"
 
 CEIL = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.06, 'point': 0.05,
         'diff': 0.05, 'phi': 0.06, 'ret_RmB': 0.10}
 ZERO = {k: 0.0 for k in CEIL}
+
+# Замороженная копия капов, ОПУБЛИКОВАННЫХ в §7.0 ТЗ. Сверяется с CEIL: иначе кап можно поднять/опустить
+# в одиночку, и перебор этого не заметит (ревью r13 §2б — V1/V4/ret/ret_RmB до правил не доходят вовсе).
+PUBLISHED_CAPS = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.06,
+                  'point': 0.05, 'diff': 0.05, 'phi': 0.06, 'ret_RmB': 0.10}
+
 
 # h/mde = z/(t95 + t80) — отношение полуширины CI к mde на той же оси (r7b §2)
 H_OVER_MDE_24 = Z95 / (1.7139 + 0.8578)     # 0.762, ν = 23
@@ -163,9 +169,11 @@ def cfg_v2(A, t, variant='r6', sfx=''):
     plo, fe_hi, fep_lo = A['p' + sfx + '_lo'], A['fe' + sfx + '_hi'], A['fe_p' + sfx + '_lo']
     support = (plo >= 0.10) & (fe_hi <= t['b_u'])
     if variant == 'r5':
-        refute = (fep_lo >= 0) & (plo >= 0.10)
+        # r5-текст: опровержение требовало CI_low(Δfe) >= CI_low(Δp) (r13: в r6 здесь стояла копия
+        # формулы r6, поэтому регрессия r7b_B2 «не воспроизводилась» — она просто не была записана)
+        refute = (A['fe' + sfx + '_lo'] >= plo) & (plo >= 0.10)
     else:
-        refute = (fep_lo >= 0) & (plo >= 0.10)      # та же формула; различие r6 — в порогах G12
+        refute = (fep_lo >= 0) & (plo >= 0.10)
     return _resolve([(1, support), (2, refute)], support.size, fallback=3)
 
 
@@ -255,6 +263,18 @@ def codes_v6(A, t):
 V6_LABELS = {1: 'зависит от внимания', 2: 'не зависит от внимания', 3: 'равные веса улучшают',
              4: 'НЕ РАЗЛИЧЕНО'}
 
+# Объявленный набор исходов каждой машины (§7.1–§7.7). При потолках G12 обязан быть достигнут ЦЕЛИКОМ,
+# кроме строк, объявленных недостижимыми по построению (V2 строка 8). Ревью r13 §2a: CEIL['phi']=0.40
+# убивал ячейку 2|2 у V5, а GATE оставался PASS — мёртвая ветка не является hole (её съедает fallback).
+V5_ALL = {10 * a + b for a in range(3) for b in range(3)}
+DECLARED = {'v1': set(V1_LABELS), 'v2': set(V2_LABELS) - {8}, 'v2_cfg': set(CFG_LABELS),
+            'v3': set(V3_LABELS), 'v4': set(V4_LABELS), 'v5': V5_ALL, 'v6': set(V6_LABELS)}
+LABELS_BY_MACHINE = {'v1': V1_LABELS, 'v2': V2_LABELS, 'v2_cfg': CFG_LABELS, 'v3': V3_LABELS,
+                     'v4': V4_LABELS,
+                     'v5': {10 * a + b: f'{a}|{b}' for a in range(3) for b in range(3)},
+                     'v6': V6_LABELS}
+
+
 
 def codes_all(A, t, variant='r6'):
     v3, seeds = codes_v3(A, t, rule=('r5' if variant == 'r5' else 'r6'))
@@ -334,28 +354,47 @@ def regressions(t):
               p_pt=np.array([0.314]), fe_hi=np.array([0.214 + 1.96 * sb / math.sqrt(8)]),
               fe_lo=np.array([0.214 - 1.96 * sb / math.sqrt(8)]), fe_pt=np.array([0.214]),
               fe_p_lo=np.array([d]))
-    out['r7b_B2'] = {'ci_diff_lo': float(d), 'old_rule_fires': bool(d >= 0),
+    old_b2 = int(cfg_v2(A3, t, 'r5')[0])
+    out['r7b_B2'] = {'ci_diff_lo': float(d), 'ci_fe_lo': float(A3['fe_lo'][0]),
+                     'ci_p_lo': float(A3['p_lo'][0]),
+                     'old_rule_fires': old_b2 == 2,        # CI_low(Δfe) >= CI_low(Δp) — текст r5
                      'new_rule_fires': bool(cfg_v2(A3, t, 'r6')[0] == 2)}
     return out
 
 
+# Опубликованные потолки наблюдаемых (§7.0 «E_max»). Ось «поле» — прирост Δfe (E-16, 0.214),
+# ось «точка» — Δp (0.314). Числа P1; здесь заморожены, чтобы reachability не зависела от CEIL.
+E_MAX = {'field': 0.214, 'point': 0.314}
+
+
 def reachability(t, mde):
-    """§7.0: `CI_low ≥ θ` выполнимо только при Δ̂ ≥ θ + h(той же оси)."""
+    """§7.0: `CI_low >= θ` выполнимо только при Δ̂ >= θ + h(той же оси), и только если θ + h <= E_max.
+
+    Ревью r13 §2/§4: (1) проверка была только для V3 и V2-опровержения, а V6/рост и V1 п.5 не проверялись;
+    (2) `V1_E_max` подписывал `1 − 0.5999650210142136` как «1 − base_ret», хотя это `bridge_point4` из G9,
+    а не `base_ret` (G14 держит base_ret в [0.6, 0.95]).
+    """
     need_v1_5 = t['b_eq'] + t['h24']
     need_v3_3 = t['d_gain'] + t['h_V3']
     need_v2_ref = 0.10 + t['h_point'] + t['h_diff']
+    need_v6 = t['b_u'] + t['h8']
     return {'V1_п5_needs': round(need_v1_5, 6),
-            'V1_E_max': round(1.0 - 0.5999650210142136, 6),
-            'V1_reachable_if_base_ret_le': round(1.0 - need_v1_5, 6),
+            # наблюдаемая V1 п.5 — 1 − base_ret; G14 держит base_ret ∈ [0.6, 0.95] ⇒ 1 − base_ret ∈ [0.05, 0.40]
+            'V1_1mbase_ret_range': [0.05, 0.40],
+            'V1_п5_reachable_iff_base_ret_le': round(1.0 - need_v1_5, 6),
+            'V1_п5_guaranteed': bool(1.0 - need_v1_5 >= 0.95),
             'V3_п3_needs': round(need_v3_3, 6),
-            'V3_E_max_published_point': 0.3140238970518112,
-            'V3_E_max_published_field': 0.214,
-            'V3_reachable_vs_field': bool(need_v3_3 <= 0.214),
+            'V3_E_max_published_point': E_MAX['point'],
+            'V3_E_max_published_field': E_MAX['field'],
+            'V3_reachable_vs_field': bool(need_v3_3 <= E_MAX['field']),
             'V2_refute_needs_dfe': round(need_v2_ref, 6),
-            'V2_E_max_published_field': 0.214,
-            'V2_refute_reachable_vs_field': bool(need_v2_ref <= 0.214),
+            'V2_E_max_published_field': E_MAX['field'],
+            'V2_refute_reachable_vs_field': bool(need_v2_ref <= E_MAX['field']),
+            'V6_growth_needs': round(need_v6, 6),
+            'V6_growth_reachable_vs_field': bool(need_v6 <= E_MAX['field']),
             'V4_п1_needs_delta_le': round(0.05 - t['h_V4'], 6),
-            'V6_growth_needs': round(t['b_u'] + t['h8'], 6)}
+            # у V4 п.1 ограничение СВЕРХУ, а не снизу: E_max не нужен, важно что порог положителен
+            'V4_п1_positive': bool(0.05 - t['h_V4'] > 0)}
 
 
 def main() -> int:
@@ -364,6 +403,10 @@ def main() -> int:
            'thresholds_ceil': {k: round(v, 6) for k, v in th(CEIL).items()},
            'thresholds_zero': {k: round(v, 6) for k, v in th(ZERO).items()}}
     bad = []
+    # (1) капы: CEIL обязан совпадать с опубликованными в §7.0 (иначе кап уезжает молча — r13 §2б)
+    for k, v in sorted(PUBLISHED_CAPS.items()):
+        if abs(CEIL.get(k, float('nan')) - v) > 1e-12:
+            bad.append(f'ceil_drift/{k}={CEIL.get(k)}≠{v}')
     for tag, mde in (('at_ceiling', CEIL), ('at_resolution_zero', ZERO)):
         t = th(mde)
         res[tag] = {'mde': mde, 'machines': sweep(t, variant='r6'),
@@ -371,14 +414,19 @@ def main() -> int:
         for name, m in res[tag]['machines'].items():
             if m['multi'] or m['hole']:
                 bad.append(f'{tag}/{name}')
+        # (2) объявленный набор исходов обязан быть достигнут ЦЕЛИКОМ при потолках (r13 §2а):
+        # мёртвая ветка hole'ом не является — её съедает fallback, и перебор её не видит
         if tag == 'at_ceiling':
-            # потолки G12 — те, что ТЗ публикует: если при них ветка объявлена достижимой, но
-            # арифметика говорит обратное, это дефект капов, а не украшение отчёта (ревью r11 §3в)
-            rch = res[tag].get('reachability', {})
-            if not rch.get('V3_reachable_vs_field', True):
-                bad.append(f'{tag}/V3_unreachable_at_own_caps')
-            if not rch.get('V2_refute_reachable_vs_field', True):
-                bad.append(f'{tag}/V2_refute_unreachable_at_own_caps')
+            for name, dec in DECLARED.items():
+                got = res[tag]['machines'][name]['verdicts']
+                fired = {k for k, txt in LABELS_BY_MACHINE[name].items() if txt in got}
+                if fired != dec:
+                    bad.append(f'{tag}/{name}_declared_set_not_reached'
+                               f'(нет {sorted(dec - fired)}, лишние {sorted(fired - dec)})')
+            for flag in ('V3_reachable_vs_field', 'V2_refute_reachable_vs_field',
+                         'V6_growth_reachable_vs_field', 'V4_п1_positive'):
+                if not res[tag]['reachability'].get(flag, True):
+                    bad.append(f'{tag}/{flag}_false_at_own_caps')
         if 'НЕ КЛАССИФИЦИРУЕТСЯ' in res[tag]['machines']['v2']['counts']:
             bad.append(f'{tag}/v2_reduction_row8')      # объявлена недостижимой — обязана молчать
         print(f'--- {tag}')
