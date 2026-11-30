@@ -1,11 +1,11 @@
-"""E-16s: машины вердиктов §7.1–§7.7 проверены ИСПОЛНЯЕМО (r15).
+"""E-16s: машины вердиктов §7.1–§7.7 проверены ИСПОЛНЯЕМО (r16).
 
 История: r4 проверял не ту машину; r5 переписал под текст, но код присваивался «первым совпадением»,
 поэтому код 9 не мог появиться ни разу (r9 §4). В r6 — ровно одна реализация каждой машины, все маски,
 редукция V2 по 9 комбинациям, CI как `mean ± 1.96·sd/√n`. В r7–r11 рос ТОЛЬКО гейт (правила машин не
 менялись с r6).
 
-Гейт r15 (`GATE: PASS`), каждый пункт — исполняемая проверка:
+Гейт r16 (`GATE: PASS`), каждый пункт — исполняемая проверка:
 1. `multi=0`, `hole=0` по всем машинам на двух наборах порогов;
 2. `CEIL` ≡ `PUBLISHED_CAPS` в ОБЕ стороны (`ceil_drift`, `ceil_extra_key`);
 3. объявленный набор исходов каждой машины достигнут целиком при потолках (`declared_set_not_reached`);
@@ -52,7 +52,7 @@ SEED = 42
 # Куда писать артефакт. Переопределяется E16S_MACHINE_OUT: инъекционные/красные прогоны ОБЯЗАНЫ
 # писать в /tmp, иначе копия скрипта из репо затирает закоммиченный артефакт (произошло дважды:
 # r11-инъекция оставила FAIL в machine_totality_r7.json, r13-инъекция — в r6.json).
-SUBREV = 'r15'                                     # подревизия машины: в артефакт и в сверку с ТЗ
+SUBREV = 'r16'                                     # подревизия машины: в артефакт и в сверку с ТЗ
 ARTIFACT_NAME = f'machine_totality_{SUBREV}.json'  # канон; E16S_MACHINE_OUT меняет только путь записи
 OUT = Path(os.environ.get("E16S_MACHINE_OUT", ROOT / "results" / "E16s" / ARTIFACT_NAME))
 N_SENS = 200_000          # входов на кап в тесте чувствительности (r8); кап ⇒ все 9 капов = 10 прогонов
@@ -769,6 +769,13 @@ def main() -> int:
                 break
         if abs(th(ZERO)[thr_key] - CLAMP_LO) > 1e-12:
             bad.append(f'clamp_impl_mismatch_zero/{name}: th(0)={th(ZERO)[thr_key]:.6f} ≠ {CLAMP_LO}')
+        # МАЖОР-3: симметричный кламп — кап НИЖЕ нижнего колена ослабляет порог (0.02 при 1.5·mde =
+        # 0.0195), т.е. публикует разрешение, которого машина не держит, и делает ветку легче.
+        # r16 (ревью r26 МАЖОР-1): проверка стояла ВНУТРИ цикла PUBLISHED_FLOORS и брала `name`/`low_knee`
+        # от ПРЕДЫДУЩЕГО цикла ⇒ всегда `ret`: для V1 обещанная ветка была мёртвой, а для ret код
+        # печатался трижды. Теперь проверка — в цикле по CLAMPED_UP, по одной строке на ось.
+        if not floor[name]['published_ge_lower_knee']:
+            bad.append(f'cap_below_lower_knee/{name}: {CEIL_RUN[name]:.4f} < {low_knee:.4f}')
     # Полы d_gain/b_u/dphi — такие же числа прибора, как кламп: их снижение меняло только
     # `thresholds_zero`, поэтому сверяются и с th(0), и с текстом §7.0 (ревью r23 МИНОР-5).
     for _fname, _fval in sorted(PUBLISHED_FLOORS.items()):
@@ -777,10 +784,6 @@ def main() -> int:
         if abs((GAIN_FLOOR, BU_FLOOR, DPHI_FLOOR)[
                 ('d_gain', 'b_u', 'dphi').index(_fname)] - _fval) > 1e-12:
             bad.append(f'floor_constant_drift/{_fname}')
-        # МАЖОР-3: симметричный кламп — кап НИЖЕ нижнего колена ослабляет порог (0.02 при 1.5·mde =
-        # 0.0195), т.е. публикует разрешение, которого машина не держит, и делает ветку легче.
-        if not floor[name]['published_ge_lower_knee']:
-            bad.append(f'cap_below_lower_knee/{name}: {CEIL_RUN[name]:.4f} < {low_knee:.4f}')
     res['threshold_vs_1p5mde'] = floor
     # полоса невидимости для капов на колене клампа: b_eq/b_ret = min(0.09, 1.5·mde)
     knee_hi, knee_lo = CLAMP_HI / SLOPE, CLAMP_LO / SLOPE
