@@ -11,7 +11,7 @@
 | 1 | B2 (E-3 xmodel, 4B→0.8B bridge) | `voroninmichael/prism-exp3-xmodel-tpu` | TPU v5 | v1 pushed 2026-11-30, QUEUED | TZ v1.2 PASS (0M/2m/1n, r5); смоук PASS (31 пар, cross-check 1.7e-4); якорь 57.14 |
 | 2 | B3 (E-8 full-rank слой-свип) | (пуш после B2) | TPU v5 | готово | TZ v1.1 PASS (0M/2m/3n; MINOR-1..3 в TZ, timing-stage в ядре); смоук PASS; ядро в git (1abc44e) |
 | 3 | B6 (E-19 re-run продюсера) | — | TPU v5 | **БЛОКЕР: решение заказчика** | меморандум `docs/dynamic/B6_DECISION_MEMO.md`: A (re-run 72a50df, рекомендация) / B (fix v7 dose-sweep) / C (VOID) |
-| 4 | K1 (E-39m per-carrier GPTQ) | `voroninmichael/prism-exp39m-per-carrier-gptq-calibration` | **T4 GPU** | v1 pushed 2026-11-30, RUNNING | TZ v1.0; ядро 11 клеток (exp39m+K1 инлайн, dataset prism-exp-code+jcache-jcb, self-ref e-39m-носители); локальные проверки PASS (syntax, import, 6 perms _order_verdict, _find_carrier, store sha+6 чисел) |
+| 4 | K1 (E-39m per-carrier GPTQ) | `voroninmichael/prism-exp39m-per-carrier-gptq-calibration` | **T4 GPU** | v3 pushed 2026-11-30, RUNNING | TZ v1.0 **PASS** (0M/1m: metadata — закрыто); v1 ERROR `No module named 'prism.spectral'` (v9-fix sys.path был только в kernel-cell, не в канон-исходнике — исправлено в репо); v2 ERROR SystemExit:2 (хвостовой `__main__`-блок extra-local exp39m в notebook парсил argv IPython-кернела — build_kernel: strip_main_block теперь для extra_local, фикс в db7699e) |
 
 ## Отклонение от ранбука (зафиксировано, на решение заказчика)
 
