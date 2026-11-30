@@ -166,7 +166,8 @@ def _order_verdict(inc: dict) -> tuple[str, dict]:
 
 def run_per_carrier(ctx, out_path: str) -> dict:
     t0 = time.time()
-    print(f"[pcc] STARTED_AT={time.strftime('%Y-%m-%dT%H:%M:%S%z')}", flush=True)
+    t0_iso = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    print(f"[pcc] STARTED_AT={t0_iso}", flush=True)
 
     # --- sanity (STOP-гейт TZ §1.1) ---
     base_rows = ctx["W_lm"][ctx["tok_ids"]].clone()
@@ -191,7 +192,7 @@ def run_per_carrier(ctx, out_path: str) -> dict:
             out = {"experiment": "E-39m K1 per-carrier GPTQ calibration",
                    "verdict": "VOID", "reason": f"носитель {name} не найден (локально или в self-reference)",
                    "sanity": sanity, "params": {"device": DEV},
-                   "provenance": {"started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                   "provenance": {"started_at": t0_iso,
                                   "finished_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
                                   "status": "void_no_carrier",
                                   "store_sha256": STORE_SHA}}
@@ -280,7 +281,7 @@ def run_per_carrier(ctx, out_path: str) -> dict:
         "wall_sec": time.time() - t0,
     }
     out["provenance"] = {
-        "started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "started_at": t0_iso,
         "finished_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "duration_s": round(time.time() - t0, 1),
         "status": "ok",
