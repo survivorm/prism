@@ -81,8 +81,12 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 # На Kaggle этого файла нет рядом: соседи берутся из датасета с кодом (обычный import,
 # поэтому `if __name__ == "__main__"`-гарды и цепочки импортов работают как локально).
+# v9 (ядро): датасет хранит пакет как prism/prism/* — без <mount>/prism в
+# sys.path `from prism.spectral import ...` (цепочка эксп38d) падает (v6).
 for _p in ("/kaggle/input/prism-exp-code",
-           "/kaggle/input/datasets/voroninmichael/prism-exp-code"):
+           "/kaggle/input/datasets/voroninmichael/prism-exp-code",
+           "/kaggle/input/prism-exp-code/prism",
+           "/kaggle/input/datasets/voroninmichael/prism-exp-code/prism"):
     if os.path.isdir(_p) and _p not in sys.path:
         sys.path.insert(0, _p)
 
