@@ -45,7 +45,7 @@ SEED = 42
 # Куда писать артефакт. Переопределяется E16S_MACHINE_OUT: инъекционные/красные прогоны ОБЯЗАНЫ
 # писать в /tmp, иначе копия скрипта из репо затирает закоммиченный артефакт (произошло дважды:
 # r11-инъекция оставила FAIL в machine_totality_r7.json, r13-инъекция — в r6.json).
-OUT = Path(os.environ.get("E16S_MACHINE_OUT", ROOT / "results" / "E16s" / "machine_totality_r9.json"))
+OUT = Path(os.environ.get("E16S_MACHINE_OUT", ROOT / "results" / "E16s" / "machine_totality_r10.json"))
 N_SENS = 200_000          # входов на кап в тесте чувствительности (r8); кап ⇒ все 9 капов = 10 прогонов
 
 CEIL = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.06, 'point': 0.05,
@@ -57,16 +57,31 @@ ZERO = {k: 0.0 for k in CEIL}
 PUBLISHED_CAPS = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.06,
                   'point': 0.05, 'diff': 0.05, 'phi': 0.06, 'ret_RmB': 0.10}
 
-# Капы, которые НЕ двигают вердикты и честно работают только как порог публикации
-# `INSTRUMENT_TOO_COARSE` (§7.0): V4 читает только полуширину, point/diff — только полуширины
-# правила «опровержение» V2, ret_RmB — только полуширину ноги правила 1. Ревью r15 §2 Б1/Б5: если
-# такой кап НЕ объявлен явно, «wired: true» получалось сравнением float-полей достижимости, которые
-# меняются от любой правки капа, и гейт был вакуумным.
-PUBLISH_ONLY = {
-    'V4': 'G12: mde_V4 > 0.033; в машинах участвует только h_V4 (порог V4 п.1)',
-    'point': 'G12: mde_point > 0.05; в машинах — только h_point (плечо V2-опровержения)',
-    'diff': 'G12: mde_diff > 0.05; в машинах — только h_diff (плечо V2-опровержения)',
-    'ret_RmB': 'G12: mde_ret_RmB > 0.10; в машинах — только h_RmB (нога правила 1 V1)',
+# Капы, которые не двигают счётчики вердиктов, но обязаны удерживать СВОЁ условие: каждое —
+# исполняемое неравенство, зависящее от своего капа. Класс введён по ревью r15 §2 Б1/Б2 и r17 §2 п.2/3:
+# «publish-only» без проверяемого следствия — заявление, а не гейт (у `ret_RmB` в r9 следа не было
+# вовсе: кап можно было увеличить в 10 раз, и гейт молчал). Ключ → (текст условия, имя флага, макс.
+# кратность, при которой условие ещё выполняется) — кратность печатается в артефакт.
+# Флаг, которым класс публикует своё условие (None — условие проверяется напрямую, флага нет).
+COND_FLAG = {'V4': 'V4_п1_positive', 'point': 'V2_refute_reachable_vs_field',
+             'diff': 'V2_refute_reachable_vs_field', 'ret_RmB': None}
+
+CAP_CONDITION = {
+    'V4': 'V4 п.1 требует 0.05 − h_V4 > 0 (порог остаётся положительным)',
+    'point': 'V2 «опровержение» требует 0.10 + h_point + h_diff ≤ E_max поля 0.214',
+    'diff': 'то же правило, второе плечо: кап должен удерживать сумму полуширин под E_max',
+    'ret_RmB': 'нога правила 1 V1 требует h_RmB ≤ b_eq: иначе Δfe-полоса влезает в CI только при pt < 0',
+}
+
+# Опубликованные в §7.0 числа, выводимые из капов: обязаны совпасть с тем, что печатает прогон
+# (ревью r17 §2 п.1: при mde_V1 = 0.119 гейт молчал, а опубликованное «base_ret ≤ 0.8642» становилось
+# ложью — 0.8193). Формат: ключ капа → (строка в ТЗ, ключ артефакта, число знаков после запятой).
+QUOTED = {
+    'V1': ('0.8642', ('at_ceiling', 'reachability', 'V1_п5_reachable_iff_base_ret_le'), 4),
+    'V3': ('0.2092', ('at_ceiling', 'reachability', 'V3_п3_needs'), 4),
+    'point': ('0.1702', ('at_ceiling', 'reachability', 'V2_refute_needs_dfe'), 4),
+    'V4': ('0.027', ('at_ceiling', 'reachability', 'V4_п1_needs_delta_le'), 3),
+    'ret_RmB': ('0.0138', ('at_ceiling', 'reachability', 'V1_п1_pt_max_if_ci_in_band'), 4),
 }
 
 TZ_PATH = ROOT / 'docs' / 'dynamic' / 'TZ_E16s.md'
@@ -107,7 +122,25 @@ def _tz_caps():
     k1 = txt.find(marker, k0) if k0 >= 0 else -1
     if 0 <= k0 < k1:
         s70 = txt[k0:k1]
-    return {'g12': caps_in(g12), 's70': caps_in(s70)}
+    # «Бродячие» упоминания того же формата вне двух канонических окон (ревью r17 §2 п.4: `mde_V1 > 0.20`
+    # в §7.1 проходил молча). Исторические записи («было», «ревью r…», «допускал») разрешены явно и
+    # печатаются в артефакт, чтобы исключение было видно, а не молчало.
+    HIST = ('ревью r', 'Историческое', 'историческ', 'допускал', 'было', 'округление ВВЕРХ',
+            'MAJOR-', 'БЛОКЕР', 'r3 ', 'r7b', 'r11 ', 'устарев')
+    strays = {}
+    for m in re.finditer(r'`mde_([^`\s>]+) > ([0-9.]+)`', txt):
+        name, val = m.group(1), float(m.group(2))
+        in_g12 = g12 and g12.find(m.group(0)) >= 0
+        in_s70 = s70 and s70.find(m.group(0)) >= 0
+        if in_g12 or in_s70:
+            continue
+        ls = txt.rfind('\n', 0, m.start()) + 1
+        le = txt.find('\n', m.start())
+        ctx = txt[ls:le if le > 0 else len(txt)]      # только своя строка: 400 символов контекста
+        # прощали чужой кап, объявленный следующей строкой (проверено инъекцией в §7.1)
+        strays.setdefault(name, []).append(
+            {'val': val, 'historical': any(h in ctx for h in HIST)})
+    return {'g12': caps_in(g12), 's70': caps_in(s70), 'strays': strays}
 
 
 # h/mde = z/(t95 + t80) — отношение полуширины CI к mde на той же оси (r7b §2)
@@ -362,6 +395,15 @@ def summarize(code, labels):
                        for k, v in zip(u, c)}}
 
 
+def _cap_condition_ok(k, t):
+    """Исполняемое условие капа из CAP_CONDITION (зависит только от его собственной полуширины)."""
+    cond = {'V4': lambda tt: 0.05 - tt['h_V4'] > 0,
+            'point': lambda tt: 0.10 + tt['h_point'] + tt['h_diff'] <= E_MAX['field'],
+            'diff': lambda tt: 0.10 + tt['h_point'] + tt['h_diff'] <= E_MAX['field'],
+            'ret_RmB': lambda tt: tt['h_RmB'] <= tt['b_eq']}
+    return bool(cond[k](t))
+
+
 def _observables(A, t):
     """Дискретные наблюдаемые гейта: счётчики вердиктов каждой машины + булевы флаги достижимости.
 
@@ -543,18 +585,45 @@ def main() -> int:
             mde2[k] = CEIL[k] * mult
             changed.append(_observables(A_sens, th(mde2)) != base_obs)
         sens[k], multip[k] = any(changed), changed
-        if sens[k] and k in PUBLISH_ONLY:
-            bad.append(f'cap_declared_publish_but_decides/{k}')
-        if not sens[k] and k not in PUBLISH_ONLY:
+        # Действующее правило (TZ §7.0 п.5): кап либо двигает дискретные наблюдаемые ХОТЯ БЫ в одну
+        # сторону, либо удерживает СВОЁ условие (CAP_CONDITION), которое обязано нарушиться в полосе
+        # ×0.5…×4 — иначе это константа, а не гейт (ревью r17 §2 п.3).
+        if k in CAP_CONDITION:
+            band = [mult for mult in (0.5, 2.0, 4.0)
+                    if not _cap_condition_ok(k, th({**CEIL, k: CEIL[k] * mult}))]
+            res.setdefault('_cond_band', {})[k] = band
+            if sens[k]:
+                bad.append(f'cap_declared_condition_but_decides/{k}')
+            if not band:
+                bad.append(f'cap_condition_never_violated/{k}')     # условие — константа
+            # r17 §2 п.3: флаг класса обязан быть ФУНКЦИЕЙ капа, а не литералом `True`. Проверка —
+            # исполняемая: тот же флаг, пересчитанный на капе ×0.5/×2/×4, обязан где-то перевернуться.
+            fl = COND_FLAG.get(k)
+            if fl is not None:
+                base_fl = reachability(t)[fl]
+                flips = [mult for mult in (0.5, 2.0, 4.0)
+                         if reachability(th({**CEIL, k: CEIL[k] * mult}))[fl] != base_fl]
+                res.setdefault('_flag_flip', {})[k] = flips
+                if not flips:
+                    bad.append(f'cap_condition_flag_constant/{k}')
+            continue
+        if not sens[k]:
             bad.append(f'cap_silent/{k}')
-        if k in PUBLISH_ONLY and k not in PUBLISHED_CAPS:
-            bad.append(f'publish_only_not_published/{k}')
+    # полоса невидимости для капов на колене клампа: b_eq/b_ret = min(0.09, 1.5·mde)
+    knee = 0.09 / 1.5
+    onesided = {k: {'knee': round(knee, 4), 'invisible_band': [round(CEIL[k], 4), round(2 * CEIL[k], 4)]}
+                for k in ('V1', 'ret') if multip[k] == [True, False]}
     res['cap_sensitivity'] = {'n': N_SENS, 'decides': sens, 'changed_by_mult': multip,
-                              'publish_only': sorted(PUBLISH_ONLY)}
+                              'cap_condition': sorted(CAP_CONDITION), 'one_sided': onesided,
+                              'condition_violated_by_mult': res.pop('_cond_band', {}),
+                              'flag_flips_by_mult': res.pop('_flag_flip', {}),
+                              'ret_RmB_flag': 'флага нет: условие h_RmB ≤ b_eq проверяется напрямую'}
     print('--- чувствительность капов (×0.5, ×2):', json.dumps(sens, ensure_ascii=False))
+    print('--- односторонние (кламп 0.09):', json.dumps(onesided, ensure_ascii=False))
     # (4) срез опубликованных капов по ТЗ: §6 G12 и §7.0 обязаны совпасть с PUBLISHED_CAPS
     tz = _tz_caps()
-    res['tz_caps'] = ({src: {k: sorted(v) for k, v in d.items()} for src, d in tz.items()}
+    res['tz_caps'] = ({src: {k: sorted(v) for k, v in d.items()}
+                       for src, d in tz.items() if src in ('g12', 's70')}
                       if tz is not None else 'absent (ТЗ не найден: скрипт запущен из копии)')
     if tz is not None:
         alias = {'phi': 'φ'}          # в ТЗ кап живёт как `mde_φ > 0.06`
@@ -569,7 +638,46 @@ def main() -> int:
                     bad.append(f'tz_cap_mismatch/{k}@{src}: ТЗ {next(iter(vals))} ≠ гейт {want}')
         print('--- капы из ТЗ §6/§7.0:',
               json.dumps({k: sorted(v) for k, v in tz['s70'].items()}, ensure_ascii=False))
-    # r5-текст машин: воспроизводим находки ревью (ожидаем multi>0 в v1 и в v3)
+        for name, occ in tz['strays'].items():
+            key = next((k for k in PUBLISHED_CAPS if k == name), None) or \
+                  next((k for k in PUBLISHED_CAPS if {'phi': 'φ'}.get(k) == name), None)
+            for o in occ:
+                if o['historical']:
+                    continue
+                if key is None:
+                    bad.append(f'tz_cap_unknown_axis/{name}={o["val"]}')
+                elif abs(o['val'] - PUBLISHED_CAPS[key]) > 1e-12:
+                    bad.append(f'tz_cap_stray/{key}={o["val"]} вне окон §6/§7.0 без пометки')
+        res['tz_cap_strays'] = tz['strays']
+        print('--- бродячие упоминания капов:',
+              json.dumps(tz['strays'], ensure_ascii=False))
+    # (5) опубликованные числа, выводимые из капов, обязаны совпасть с прогоном (ревью r17 §2 п.1)
+    txt_tz = TZ_PATH.read_text(encoding='utf-8') if TZ_PATH.exists() else ''
+    quoted_ok = {}
+    for k, (pub, path, nd) in QUOTED.items():
+        node = res
+        try:
+            for part in path:
+                node = node[part]
+        except (KeyError, TypeError):
+            bad.append(f'quoted_missing/{k}')
+            continue
+        # ТЗ округляет одни числа и усекает другие (0.8642 — усечение 0.864267, 0.027 — округление
+        # 0.026822), поэтому принимаются оба написания одной и той же величины; расхождение на
+        # порядок (0.8193 против 0.8642) ловится в любом случае.
+        val = float(node)
+        trunc = math.floor(val * 10 ** nd) / 10 ** nd
+        rnd = round(val, nd)
+        accepted = {f'{trunc:.{nd}f}', f'{rnd:.{nd}f}'}
+        quoted_ok[k] = {'published': pub, 'computed': sorted(accepted)}
+        if txt_tz and pub not in txt_tz:
+            bad.append(f'quoted_absent_in_tz/{k}={pub}')
+        if pub not in accepted:
+            bad.append(f'quoted_mismatch/{k}: ТЗ {pub} ≠ прогон {sorted(accepted)}')
+    res['quoted_numbers'] = quoted_ok
+    print('--- опубликованные числа vs прогон:', json.dumps(quoted_ok, ensure_ascii=False))
+    # r5-текст машин: воспроизводим находки ревью r9 §4 — multi>0 ТОЛЬКО у v1 (457 входов),
+    # у остальных машин 0: в r5 двойное срабатывание жило в правиле 1 V1, а не везде
     res['at_ceiling_r5_text'] = {k: summarize(c, lab)
                                  for k, (c, lab) in codes_all(draw_arrays(np.random.default_rng(SEED),
                                                                           200_000), t, 'r5')[0].items()}
