@@ -25,7 +25,7 @@ Read-only. Файл на запись: `docs/dynamic/E16S_TZ_REVIEW_r18.md` (≤
 | 7 | `V1 п.1`: нога `pt(Δfe) ≤ b_eq − h_RmB = 0.0138`, граница капа `0.1181` | сам: `H24·0.10`, `0.09/H24` |
 | 8 | `V1 п.5`: `0.09 + 0.0457 = 0.1357`, порог `base_ret ≤ 0.8642` | сам |
 | 9 | `decides = {V1↓, V3, field, phi, ret↓}`, `publish_only = {V4, point, diff, ret_RmB}` | перепроверь на артефакте + своим прогоном (копия в `/tmp`, `E16S_MACHINE_OUT=/tmp/x.json`) |
-| 10 | `512` строк артефакта согласованы с кодом: `V6_growth_E_max = 'нет опубликованного'`, `V5_growth_reachable_vs_field = true`, `tz_caps` = обе площадки | `json` + `grep` по коду |
+| 10 | строки артефакта (675 строк) согласованы с кодом: `V6_growth_E_max = 'нет опубликованного'`, `V5_growth_reachable_vs_field = true`, `tz_caps` = обе площадки | `json` + `grep` по коду |
 
 Формат строки: `# | утверждение | перемер | сходится? | адрес`.
 
