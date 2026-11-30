@@ -1,0 +1,145 @@
+{
+ "probe": "e16s_p0_pins",
+ "revision": "r1",
+ "tz": "docs/dynamic/TZ_E16s.md @ r16",
+ "not_an_experiment_run": true,
+ "started_at": "2026-11-30T17:13:01",
+ "skipped_steps": [],
+ "pins": {
+  "field": {
+   "path": "data/calib_pins/wiki__Qwen_Qwen3.5_0.8B__n8__min32__max64__plain.json",
+   "sha256": "2a34a08fda3c32467db97dfb12a53ebea236f8163f6adba57771da71691104d4",
+   "pool_fp": "b786760ba3d93547",
+   "n_texts": 8,
+   "T_d": [
+    64,
+    64,
+    42,
+    64,
+    64,
+    64,
+    50,
+    64
+   ],
+   "field_rows": 460
+  },
+  "ret24": {
+   "path": "data/calib_pins/e16s_retention_q24.json",
+   "sha256": "505b741598b0ae42f772f1a47a3c2e2cc534d84cd82d34ab690da6c1919168fd",
+   "fp": "06522118bae694d5",
+   "n_texts": 24,
+   "declared_n": 24,
+   "token_lengths_measured": [
+    5,
+    6,
+    8,
+    6,
+    6,
+    6,
+    4,
+    6,
+    7,
+    8,
+    7,
+    10,
+    5,
+    5,
+    8,
+    8,
+    11,
+    5,
+    5,
+    5,
+    9,
+    7,
+    11,
+    7
+   ],
+   "token_lengths_declared": [
+    5,
+    6,
+    8,
+    6,
+    6,
+    6,
+    4,
+    6,
+    7,
+    8,
+    7,
+    10,
+    5,
+    5,
+    8,
+    8,
+    11,
+    5,
+    5,
+    5,
+    9,
+    7,
+    11,
+    7
+   ],
+   "overlap_with_field_texts": 0
+  }
+ },
+ "G1_dose": {
+  "shape": [
+   248320,
+   1024
+  ],
+  "dtype": "torch.float16",
+  "d_star_fsum_fp64": 161.85190737449375,
+  "d_star_torch_fp64": 161.85190737145433,
+  "d_star_torch_fp32": 155.1632537841797,
+  "reduction": "sum(x**2, dim=1) fp64 -> math.fsum -> sqrt",
+  "threads": 10,
+  "abs_err_vs_tz": 0.0,
+  "torch64_rel": 1.8779003941268266e-11,
+  "torch32_rel": 0.04132576315481919
+ },
+ "published_curve": {
+  "n_points": 1001,
+  "bridge_first": 0.5999650210142136,
+  "bridge_last": 0.9139889180660248,
+  "dose_first": 0.0,
+  "dose_last": 161.85189819335938,
+  "W_norm": 314.087890625,
+  "baseline_bridge": 0.5999650210142136
+ },
+ "knee": {
+  "knee_step": 84,
+  "knee_dose": 100.24872589111328,
+  "knee_bridge": 0.7395837604999542
+ },
+ "snapshots": {
+  "W_orig_shape": [
+   256,
+   1024
+  ],
+  "W_orig_dtype": "torch.float16",
+  "token_set_n": 256,
+  "token_set_unique": 256,
+  "token_set_in_vocab": true,
+  "n_snapshots": 100,
+  "final_dose_fp32": 161.85189819335938
+ },
+ "gate": {
+  "status": "PASS",
+  "bad": []
+ },
+ "gates_not_covered_here": [
+  "G4_fused",
+  "G4b_teacher",
+  "G9_teacher",
+  "G16_no_dense",
+  "G16b_peak_loop",
+  "G17_memory",
+  "G18_uniform_valid",
+  "G2/G2b/G3",
+  "G7/G8/G10/G13/G14"
+ ],
+ "elapsed_s": 10.559,
+ "finished_at": "2026-11-30T17:13:11"
+}
