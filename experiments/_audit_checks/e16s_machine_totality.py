@@ -28,6 +28,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -47,7 +48,7 @@ SEED = 42
 # Куда писать артефакт. Переопределяется E16S_MACHINE_OUT: инъекционные/красные прогоны ОБЯЗАНЫ
 # писать в /tmp, иначе копия скрипта из репо затирает закоммиченный артефакт (произошло дважды:
 # r11-инъекция оставила FAIL в machine_totality_r7.json, r13-инъекция — в r6.json).
-ARTIFACT_NAME = 'machine_totality_r11.json'      # канон; E16S_MACHINE_OUT меняет только путь записи
+ARTIFACT_NAME = 'machine_totality_r12.json'      # канон; E16S_MACHINE_OUT меняет только путь записи
 OUT = Path(os.environ.get("E16S_MACHINE_OUT", ROOT / "results" / "E16s" / ARTIFACT_NAME))
 N_SENS = 200_000          # входов на кап в тесте чувствительности (r8); кап ⇒ все 9 капов = 10 прогонов
 
@@ -85,6 +86,9 @@ QUOTED = {
     'point': ('0.1702', ('at_ceiling', 'reachability', 'V2_refute_needs_dfe'), 4),
     'V4': ('0.0268', ('at_ceiling', 'reachability', 'V4_п1_needs_delta_le'), 4),
     'ret_RmB': ('0.0137', ('at_ceiling', 'reachability', 'V1_п1_pt_max_if_ci_in_band'), 4),
+    # третье число r11 — граница, за которой кап «прячет» ветку V1 п.1; оно НЕ входило в QUOTED,
+    # и подмена 0.1180 → 0.9999 в таблице §7.0 проходила с побайтно тем же артефактом (ревью r22 §1)
+    'branch': ('0.1180', ('at_ceiling', 'reachability', 'V1_п1_cap_hides_branch_above'), 4),
 }
 
 TZ_PATH = ROOT / 'docs' / 'dynamic' / 'TZ_E16s.md'
@@ -505,25 +509,25 @@ def reachability(t):
     need_v3_3 = t['d_gain'] + t['h_V3']
     need_v2_ref = 0.10 + t['h_point'] + t['h_diff']
     need_v6 = t['b_u'] + t['h8']
-    return {'V1_п5_needs': round(need_v1_5, 6),
+    return {'V1_п5_needs': round(need_v1_5, 9),
             # наблюдаемая V1 п.5 — 1 − base_ret; G14 держит base_ret ∈ [0.6, 0.95] ⇒ 1 − base_ret ∈ [0.05, 0.40]
             'V1_1mbase_ret_range': [0.05, 0.40],
-            'V1_п5_reachable_iff_base_ret_le': round(1.0 - need_v1_5, 6),
+            'V1_п5_reachable_iff_base_ret_le': round(1.0 - need_v1_5, 9),
             'V1_п5_guaranteed': bool(1.0 - need_v1_5 >= 0.95),
-            'V3_п3_needs': round(need_v3_3, 6),
+            'V3_п3_needs': round(need_v3_3, 9),
             'V3_E_max_published_point': E_MAX['point'],
             'V3_E_max_published_field': E_MAX['field'],
             'V3_reachable_vs_field': bool(need_v3_3 <= E_MAX['field']),
-            'V2_refute_needs_dfe': round(need_v2_ref, 6),
+            'V2_refute_needs_dfe': round(need_v2_ref, 9),
             'V2_E_max_published_field': E_MAX['field'],
             'V2_refute_reachable_vs_field': bool(need_v2_ref <= E_MAX['field']),
             # V6-рост: наблюдаемая Δu = bridge(N5) − bridge(fact) своего E_max в ТЗ НЕ имеет, поэтому
             # флага достижимости здесь нет (r15 §2 Б4: `≤ E_MAX['field']` подменял ось). Число
             # печатается, чтобы его можно было сравнить с полем при чтении, но в `bad` не входит.
-            'V6_growth_needs': round(need_v6, 6),
+            'V6_growth_needs': round(need_v6, 9),
             'V6_growth_E_max': 'нет опубликованного (ось Δu)',
             # рост V5 (fe_lo ≥ b_u) — та же полевая ось, что у V2: E_max = 0.214
-            'V5_growth_needs': round(need_v6, 6),
+            'V5_growth_needs': round(need_v6, 9),
             'V5_growth_reachable_vs_field': bool(need_v6 <= E_MAX['field']),
             'V4_п1_needs_delta_le': round(0.05 - t['h_V4'], 6),
             # у V4 п.1 ограничение СВЕРХУ, а не снизу: E_max не нужен, важно что порог положителен
@@ -538,8 +542,8 @@ def reachability(t):
 
 
 def main() -> int:
-    res = {'machine': 'e16s', 'machine_subrevision': 'r11',
-           'script_sha': os.environ.get('E16S_SCRIPT_SHA', 'not-set'),
+    res = {'machine': 'e16s', 'machine_subrevision': 'r12',
+           'script_sha': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
            'seed': SEED, 'n': 200_000, 'z': Z95,
            'h_over_mde': {'n24': round(H_OVER_MDE_24, 4), 'n8': round(H_OVER_MDE_8, 4)},
            'thresholds_ceil': {k: round(v, 6) for k, v in th(CEIL).items()},
@@ -732,7 +736,7 @@ def main() -> int:
         # Единое правило: опубликованное число = УСЕЧЕНИЕ (floor) вычисленного. Округление вверх
         # расслабляет «≤»-требования ровно так, как в r8/r14 с 0.0972 и 0.8643; допуск «floor или
         # round» прощал именно это (ревью r20 §3, инъекция QUOTED['V1']='0.8643').
-        val = float(node)
+        val = float(node)   # без предварительного round: floor(round(x,6)) даёт +1 в 4-м знаке
         got = math.floor(val * 10 ** nd + 1e-9) / 10 ** nd
         quoted_ok[k] = {'published': pub, 'computed_floor': f'{got:.{nd}f}'}
         # поиск числа как ТОКЕНА: подстрока «0.8642» находится внутри «0.86428» из пояснения, и
