@@ -59,10 +59,12 @@ def strip_prism_imports(code: str) -> str:
                 skip_depth = 0
             continue
         if s.startswith("from prism.") or s.startswith("import prism"):
-            if s.endswith("("):
-                skip_depth = raw.count("(") - raw.count(")")
-                if skip_depth < 0:
-                    skip_depth = 0
+            # Мультистрочный импорт: балансом скобок, а не endswith("(") —
+            # хвостовой комментарий (`import (  # noqa: E402`) ломал endswith
+            # и оставлял сиротские строки-продолжения (K1 v3: SyntaxError).
+            depth = raw.count("(") - raw.count(")")
+            if depth > 0:
+                skip_depth = depth
             continue
         out.append(raw)
     res: list[str] = []
@@ -105,10 +107,12 @@ def strip_local_imports(code: str, names: list[str]) -> str:
                 skip_depth = 0
             continue
         if any(s.startswith(p) for p in prefixes):
-            if s.endswith("("):
-                skip_depth = raw.count("(") - raw.count(")")
-                if skip_depth < 0:
-                    skip_depth = 0
+            # Мультистрочный импорт: балансом скобок, а не endswith("(") —
+            # хвостовой комментарий (`import (  # noqa: E402`) ломал endswith
+            # и оставлял сиротские строки-продолжения (K1 v3: SyntaxError).
+            depth = raw.count("(") - raw.count(")")
+            if depth > 0:
+                skip_depth = depth
             continue
         out.append(raw)
     res: list[str] = []
