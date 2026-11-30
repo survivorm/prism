@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -44,8 +45,8 @@ SEED = 42
 # Куда писать артефакт. Переопределяется E16S_MACHINE_OUT: инъекционные/красные прогоны ОБЯЗАНЫ
 # писать в /tmp, иначе копия скрипта из репо затирает закоммиченный артефакт (произошло дважды:
 # r11-инъекция оставила FAIL в machine_totality_r7.json, r13-инъекция — в r6.json).
-OUT = Path(os.environ.get("E16S_MACHINE_OUT", ROOT / "results" / "E16s" / "machine_totality_r8.json"))
-N_SENS = 20_000          # входов на кап в тесте чувствительности (r8); кап ⇒ все 9 капов = 10 прогонов
+OUT = Path(os.environ.get("E16S_MACHINE_OUT", ROOT / "results" / "E16s" / "machine_totality_r9.json"))
+N_SENS = 200_000          # входов на кап в тесте чувствительности (r8); кап ⇒ все 9 капов = 10 прогонов
 
 CEIL = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.06, 'point': 0.05,
         'diff': 0.05, 'phi': 0.06, 'ret_RmB': 0.10}
@@ -56,11 +57,63 @@ ZERO = {k: 0.0 for k in CEIL}
 PUBLISHED_CAPS = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.06,
                   'point': 0.05, 'diff': 0.05, 'phi': 0.06, 'ret_RmB': 0.10}
 
+# Капы, которые НЕ двигают вердикты и честно работают только как порог публикации
+# `INSTRUMENT_TOO_COARSE` (§7.0): V4 читает только полуширину, point/diff — только полуширины
+# правила «опровержение» V2, ret_RmB — только полуширину ноги правила 1. Ревью r15 §2 Б1/Б5: если
+# такой кап НЕ объявлен явно, «wired: true» получалось сравнением float-полей достижимости, которые
+# меняются от любой правки капа, и гейт был вакуумным.
+PUBLISH_ONLY = {
+    'V4': 'G12: mde_V4 > 0.033; в машинах участвует только h_V4 (порог V4 п.1)',
+    'point': 'G12: mde_point > 0.05; в машинах — только h_point (плечо V2-опровержения)',
+    'diff': 'G12: mde_diff > 0.05; в машинах — только h_diff (плечо V2-опровержения)',
+    'ret_RmB': 'G12: mde_ret_RmB > 0.10; в машинах — только h_RmB (нога правила 1 V1)',
+}
+
+TZ_PATH = ROOT / 'docs' / 'dynamic' / 'TZ_E16s.md'
+
+
+def _tz_caps():
+    """Капы, опубликованные в ТЗ, по ДВУМ местам: строка §6 `G12_resolution` и список §7.0.
+
+    Ревью r13 §2б (срез по трём файлам) и r15 §2 Б2: в r7 капы разъехались ровно так — §6 G12 печатал
+    0.14/0.10/0.10, §7.0 — 0.095/0.05/0.05, а гейт сверял только §7.0. Теперь оба места обязаны
+    совпасть и с `PUBLISHED_CAPS`, иначе `tz_cap_*`. Возвращает {} если ТЗ нет (скрипт обязан
+    работать из копии без репо).
+    """
+    if not TZ_PATH.exists():
+        return None
+    txt = TZ_PATH.read_text(encoding='utf-8')
+
+    def caps_in(window):
+        found = {}
+        for name, val in re.findall(r'`mde_([^`\s>]+) > ([0-9.]+)`', window):
+            found.setdefault(name, set()).add(float(val))
+        return found
+
+    # Границы окон — по маркеру и по «историческому» разделителю: в самой строке G12 ниже списка
+    # стоит «и `mde_V1 > 0.08` оставляло живое окно» — это след правки r3, а не действующий кап,
+    # и наивный парсер всего окна ловил ложный CONFLICT (проверено инъекцией T5).
+    marker = '`INSTRUMENT_TOO_COARSE(mde=…)`'
+    g12 = ''
+    i = txt.find('| G12_resolution |')
+    if i >= 0:
+        j = txt.find('| G13_behavior |', i)
+        row = txt[i:j if j > i else i + 4000]
+        a, b = row.find(marker), row.find('каждое из')
+        if a >= 0 and b > a:
+            g12 = row[a:b]
+    s70 = ''
+    k0 = txt.find('Верхний кап 0.09')
+    k1 = txt.find(marker, k0) if k0 >= 0 else -1
+    if 0 <= k0 < k1:
+        s70 = txt[k0:k1]
+    return {'g12': caps_in(g12), 's70': caps_in(s70)}
+
 
 # h/mde = z/(t95 + t80) — отношение полуширины CI к mde на той же оси (r7b §2)
 # t0.80(23) = 0.857530, не 0.8578 (округление сдвигало h24 на 5e-6 — ревью r14 §2 п.5)
 H_OVER_MDE_24 = Z95 / (1.7139 + 0.857530)   # 0.76223, ν = 23
-H_OVER_MDE_8 = Z95 / (1.8946 + 0.8960)      # 0.702, ν = 7
+H_OVER_MDE_8 = Z95 / (1.8946 + 0.8960)      # 0.70236, ν = 7
 
 
 def th(mde):
@@ -71,7 +124,6 @@ def th(mde):
         'd_gain': max(0.10, 1.5 * mde['V3']),
         'b_u': max(0.03, 1.5 * mde['field']),
         'dphi': max(0.05, 1.5 * mde['phi']),
-        'b_point': 0.10,
         'z': Z95,
         # полуширины по осям
         'h24': H_OVER_MDE_24 * mde['V1'],
@@ -80,8 +132,6 @@ def th(mde):
         'h_V4': H_OVER_MDE_8 * mde['V4'],
         'h_point': H_OVER_MDE_8 * mde['point'],
         'h_diff': H_OVER_MDE_8 * mde['diff'],
-        'h_ret': H_OVER_MDE_24 * mde['ret'],
-        'h_phi': H_OVER_MDE_8 * mde['phi'],
         'h_RmB': H_OVER_MDE_24 * mde['ret_RmB'],
     }
 
@@ -312,6 +362,18 @@ def summarize(code, labels):
                        for k, v in zip(u, c)}}
 
 
+def _observables(A, t):
+    """Дискретные наблюдаемые гейта: счётчики вердиктов каждой машины + булевы флаги достижимости.
+
+    Ровно то, что меняет вердикт. Float-поля (`*_needs`, `*_slack`) НЕ входят: они меняются при любой
+    правке любого капа, поэтому сравнение по ним делало тест чувствительности вакуумным (ревью r15 §2 Б1).
+    """
+    cnt = {k: tuple(sorted(summarize(c, lab)['counts'].items()))
+           for k, (c, lab) in codes_all(A, t)[0].items()}
+    flags = tuple(sorted((k, v) for k, v in reachability(t).items() if isinstance(v, bool)))
+    return (tuple(sorted(cnt.items())), flags)
+
+
 def sweep(t, n=200_000, seed=SEED, variant='r6'):
     rng = np.random.default_rng(seed)
     A = draw_arrays(rng, n)
@@ -381,7 +443,7 @@ def regressions(t):
 E_MAX = {'field': 0.214, 'point': 0.314}
 
 
-def reachability(t, mde):
+def reachability(t):
     """§7.0: `CI_low >= θ` выполнимо только при Δ̂ >= θ + h(той же оси), и только если θ + h <= E_max.
 
     Ревью r13 §2/§4: (1) проверка была только для V3 и V2-опровержения, а V6/рост и V1 п.5 не проверялись;
@@ -408,15 +470,24 @@ def reachability(t, mde):
             'V2_refute_needs_dfe': round(need_v2_ref, 6),
             'V2_E_max_published_field': E_MAX['field'],
             'V2_refute_reachable_vs_field': bool(need_v2_ref <= E_MAX['field']),
+            # V6-рост: наблюдаемая Δu = bridge(N5) − bridge(fact) своего E_max в ТЗ НЕ имеет, поэтому
+            # флага достижимости здесь нет (r15 §2 Б4: `≤ E_MAX['field']` подменял ось). Число
+            # печатается, чтобы его можно было сравнить с полем при чтении, но в `bad` не входит.
             'V6_growth_needs': round(need_v6, 6),
-            'V6_growth_reachable_vs_field': bool(need_v6 <= E_MAX['field']),
+            'V6_growth_E_max': 'нет опубликованного (ось Δu)',
+            # рост V5 (fe_lo ≥ b_u) — та же полевая ось, что у V2: E_max = 0.214
+            'V5_growth_needs': round(need_v6, 6),
+            'V5_growth_reachable_vs_field': bool(need_v6 <= E_MAX['field']),
             'V4_п1_needs_delta_le': round(0.05 - t['h_V4'], 6),
             # у V4 п.1 ограничение СВЕРХУ, а не снизу: E_max не нужен, важно что порог положителен
             'V4_п1_positive': bool(0.05 - t['h_V4'] > 0),
-            # V1 п.1: CI_high(Δfe) обязан влезать в полосу b_eq ⇒ h_RmB ≤ b_eq (r8)
+            # V1 п.1: нога `CI_high(Δfe) ≤ b_eq` при pt(Δfe) ≤ b_eq − h_RmB. Ветка НЕ закрывается
+            # капом: знак pt(Δfe) = ret_R − ret_B ничем не ограничен, поэтому при h_RmB > b_eq правило
+            # остаётся выполнимым на отрицательных pt (ревью r15 §2 Б3 — в r8 здесь стоял ложный флаг
+            # достижимости в `bad`). Печатается порог по точке и граница капа.
             'V1_п1_h_RmB': round(t['h_RmB'], 6),
-            'V1_п1_band_slack': round(t['b_eq'] - t['h_RmB'], 6),
-            'V1_п1_ci_fits_band': bool(t['h_RmB'] <= t['b_eq'])}
+            'V1_п1_pt_max_if_ci_in_band': round(t['b_eq'] - t['h_RmB'], 6),
+            'V1_п1_cap_hides_branch_above': round(t['b_eq'] / H_OVER_MDE_24, 6)}
 
 
 def main() -> int:
@@ -432,7 +503,7 @@ def main() -> int:
     for tag, mde in (('at_ceiling', CEIL), ('at_resolution_zero', ZERO)):
         t = th(mde)
         res[tag] = {'mde': mde, 'machines': sweep(t, variant='r6'),
-                    'reachability': reachability(t, mde)}
+                    'reachability': reachability(t)}
         for name, m in res[tag]['machines'].items():
             if m['multi'] or m['hole']:
                 bad.append(f'{tag}/{name}')
@@ -445,9 +516,11 @@ def main() -> int:
                 if fired != dec:
                     bad.append(f'{tag}/{name}_declared_set_not_reached'
                                f'(нет {sorted(dec - fired)}, лишние {sorted(fired - dec)})')
+            # Ключи берутся напрямую: если флаг переименован или удалён, гейт обязан УПАСТЬ, а не
+            # молча пропустить проверку (`get(flag, True)` — так в r8 два мёртвых ключа исчезли без следа).
             for flag in ('V3_reachable_vs_field', 'V2_refute_reachable_vs_field',
-                         'V6_growth_reachable_vs_field', 'V4_п1_positive', 'V1_п1_ci_fits_band'):
-                if not res[tag]['reachability'].get(flag, True):
+                         'V5_growth_reachable_vs_field', 'V4_п1_positive'):
+                if not res[tag]['reachability'][flag]:
                     bad.append(f'{tag}/{flag}_false_at_own_caps')
         if 'НЕ КЛАССИФИЦИРУЕТСЯ' in res[tag]['machines']['v2']['counts']:
             bad.append(f'{tag}/v2_reduction_row8')      # объявлена недостижимой — обязана молчать
@@ -455,25 +528,47 @@ def main() -> int:
         for name, m in res[tag]['machines'].items():
             print(f"  {name:6s} multi={m['multi']:6d} hole={m['hole']:6d} {m['counts']}")
         print('  reach:', json.dumps(res[tag]['reachability'], ensure_ascii=False))
-    # (3) каждый ОПУБЛИКОВАННЫЙ кап обязан куда-то доходить (ревью r13 §2б: проверка покрывала 3 капа из 8).
-    # Инъекция: кап вдвое строже ⇒ правило, полуширина или достижимость обязаны отреагировать. Молчание =
-    # кап опубликован, но никакой веткой не читается, т.е. его можно поднять/опустить незаметно.
+    # (3) капы: два класса, оба проверяются исполняемо (ревью r13 §2б, r15 §2 Б1/Б5).
+    # DECISION-кап при изменении вдвое (в ЛЮБУЮ сторону) обязан сдвинуть дискретную наблюдаемую:
+    # счётчики вердиктов машины или булев флаг достижимости. Float-поля сюда не входят — по ним
+    # сравнение вакуумно (они меняются от любого капа).
     t = th(CEIL)
     A_sens = draw_arrays(np.random.default_rng(SEED), N_SENS)
-    base_cnt = {k: summarize(c, lab)['counts'] for k, (c, lab) in codes_all(A_sens, t)[0].items()}
-    base_reach = reachability(t, CEIL)
-    sens = {}
+    base_obs = _observables(A_sens, t)
+    sens, multip = {}, {}
     for k in sorted(PUBLISHED_CAPS):
-        mde2 = dict(CEIL)
-        mde2[k] = CEIL[k] * 0.5
-        t2 = th(mde2)
-        cnt2 = {n2: summarize(c, lab)['counts'] for n2, (c, lab) in codes_all(A_sens, t2)[0].items()}
-        reach2 = reachability(t2, mde2)
-        sens[k] = bool(cnt2 != base_cnt or reach2 != base_reach)
-        if not sens[k]:
-            bad.append(f'cap_not_wired/{k}')
-    res['cap_sensitivity'] = {'n': N_SENS, 'wired': sens}
-    print('--- чувствительность капов:', json.dumps(sens, ensure_ascii=False))
+        changed = []
+        for mult in (0.5, 2.0):
+            mde2 = dict(CEIL)
+            mde2[k] = CEIL[k] * mult
+            changed.append(_observables(A_sens, th(mde2)) != base_obs)
+        sens[k], multip[k] = any(changed), changed
+        if sens[k] and k in PUBLISH_ONLY:
+            bad.append(f'cap_declared_publish_but_decides/{k}')
+        if not sens[k] and k not in PUBLISH_ONLY:
+            bad.append(f'cap_silent/{k}')
+        if k in PUBLISH_ONLY and k not in PUBLISHED_CAPS:
+            bad.append(f'publish_only_not_published/{k}')
+    res['cap_sensitivity'] = {'n': N_SENS, 'decides': sens, 'changed_by_mult': multip,
+                              'publish_only': sorted(PUBLISH_ONLY)}
+    print('--- чувствительность капов (×0.5, ×2):', json.dumps(sens, ensure_ascii=False))
+    # (4) срез опубликованных капов по ТЗ: §6 G12 и §7.0 обязаны совпасть с PUBLISHED_CAPS
+    tz = _tz_caps()
+    res['tz_caps'] = ({src: {k: sorted(v) for k, v in d.items()} for src, d in tz.items()}
+                      if tz is not None else 'absent (ТЗ не найден: скрипт запущен из копии)')
+    if tz is not None:
+        alias = {'phi': 'φ'}          # в ТЗ кап живёт как `mde_φ > 0.06`
+        for k, want in PUBLISHED_CAPS.items():
+            for src in ('g12', 's70'):
+                vals = tz[src].get(alias.get(k, k), set())
+                if not vals:
+                    bad.append(f'tz_cap_absent/{k}@{src}')
+                elif len(vals) > 1:
+                    bad.append(f'tz_cap_conflict/{k}@{src}={sorted(vals)}')
+                elif abs(next(iter(vals)) - want) > 1e-12:
+                    bad.append(f'tz_cap_mismatch/{k}@{src}: ТЗ {next(iter(vals))} ≠ гейт {want}')
+        print('--- капы из ТЗ §6/§7.0:',
+              json.dumps({k: sorted(v) for k, v in tz['s70'].items()}, ensure_ascii=False))
     # r5-текст машин: воспроизводим находки ревью (ожидаем multi>0 в v1 и в v3)
     res['at_ceiling_r5_text'] = {k: summarize(c, lab)
                                  for k, (c, lab) in codes_all(draw_arrays(np.random.default_rng(SEED),
