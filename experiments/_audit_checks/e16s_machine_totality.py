@@ -1,11 +1,11 @@
-"""E-16s: машины вердиктов §7.1–§7.7 проверены ИСПОЛНЯЕМО (r14).
+"""E-16s: машины вердиктов §7.1–§7.7 проверены ИСПОЛНЯЕМО (r15).
 
 История: r4 проверял не ту машину; r5 переписал под текст, но код присваивался «первым совпадением»,
 поэтому код 9 не мог появиться ни разу (r9 §4). В r6 — ровно одна реализация каждой машины, все маски,
 редукция V2 по 9 комбинациям, CI как `mean ± 1.96·sd/√n`. В r7–r11 рос ТОЛЬКО гейт (правила машин не
 менялись с r6).
 
-Гейт r14 (`GATE: PASS`), каждый пункт — исполняемая проверка:
+Гейт r15 (`GATE: PASS`), каждый пункт — исполняемая проверка:
 1. `multi=0`, `hole=0` по всем машинам на двух наборах порогов;
 2. `CEIL` ≡ `PUBLISHED_CAPS` в ОБЕ стороны (`ceil_drift`, `ceil_extra_key`);
 3. объявленный набор исходов каждой машины достигнут целиком при потолках (`declared_set_not_reached`);
@@ -52,7 +52,7 @@ SEED = 42
 # Куда писать артефакт. Переопределяется E16S_MACHINE_OUT: инъекционные/красные прогоны ОБЯЗАНЫ
 # писать в /tmp, иначе копия скрипта из репо затирает закоммиченный артефакт (произошло дважды:
 # r11-инъекция оставила FAIL в machine_totality_r7.json, r13-инъекция — в r6.json).
-SUBREV = 'r14'                                     # подревизия машины: в артефакт и в сверку с ТЗ
+SUBREV = 'r15'                                     # подревизия машины: в артефакт и в сверку с ТЗ
 ARTIFACT_NAME = f'machine_totality_{SUBREV}.json'  # канон; E16S_MACHINE_OUT меняет только путь записи
 OUT = Path(os.environ.get("E16S_MACHINE_OUT", ROOT / "results" / "E16s" / ARTIFACT_NAME))
 N_SENS = 200_000          # входов на кап в тесте чувствительности (r8); кап ⇒ все 9 капов = 10 прогонов
@@ -131,6 +131,31 @@ HIST_VERB = ('было', 'историческ', 'допускал', 'округ
 HIST_ROW = re.compile(r'^\|\s*(r\d|MAJOR|БЛОКЕР|BLOCKING|G12_resolution)')
 
 
+def _quote_lines(txt):
+    """Индексы строк, которые являются ЦИТАТОЙ (история), а не действующим утверждением.
+
+    r15 (атака r25-2): `| r14 §2 | \`machine_subrevision=r15\` |`, вставленная в §7.0, проходила и
+    как «строка чейнджлога», и как версия. Ключ `| rNN … |` — чейнджлог ТОЛЬКО в разделе трассировки
+    (§11); вне его это живой claim, переодетый строкой таблицы. Ключи MAJOR-/БЛОКЕР/BLOCKING/
+    G12_resolution — трассировочные по построению и разрешены везде.
+    """
+    lines = txt.split('\n')
+    trace_at = next((i for i, ln in enumerate(lines) if ln.startswith('## 11.')), len(lines))
+    out = set()
+    for i, ln in enumerate(lines):
+        low = ln.lower()
+        if any(m.lower() in low for m in HIST_MARK) and any(v.lower() in low for v in HIST_VERB):
+            out.add(i)
+            continue
+        if not HIST_ROW.match(ln):
+            continue
+        key = (re.match(r'^\|\s*([^|]*?)\s*\|', ln) or [None, ''])[1]
+        if re.match(r'^r\d', key) and i < trace_at:
+            continue
+        out.add(i)
+    return out
+
+
 def _tz_caps():
     """Капы, опубликованные в ТЗ, по ДВУМ местам: строка §6 `G12_resolution` и список §7.0.
 
@@ -175,6 +200,7 @@ def _tz_caps():
     # в живой прозе (ревью r21 МИНОР-8). Нужны И метка, И признак историчности («было», «устарев»,
     # строка чейнджлога `| rNN |`, MAJOR-/БЛОКЕР, «округление ВВЕРХ»). «было» здесь допустимо ровно
     # потому, что рядом обязана стоять метка круга.
+    quoted = _quote_lines(txt)
     strays = {}
     for m in re.finditer(r'`mde_([^`\s>]+) > ([0-9.]+)`', txt):
         name, val = m.group(1), float(m.group(2))
@@ -186,10 +212,8 @@ def _tz_caps():
         le = txt.find('\n', m.start())
         ctx = txt[ls:le if le > 0 else len(txt)]      # только своя строка: 400 символов контекста
         # прощали чужой кап, объявленный следующей строкой (проверено инъекцией в §7.1)
-        strays.setdefault(name, []).append(
-            {'val': val,
-             'historical': bool(HIST_ROW.match(ctx.strip())) or (
-                 any(h in ctx for h in HIST_MARK) and any(v in ctx for v in HIST_VERB))})
+        lidx = txt.count('\n', 0, ls)            # индекс строки — цитата или живой claim
+        strays.setdefault(name, []).append({'val': val, 'historical': lidx in quoted})
     return {'g12': caps_in(g12), 's70': caps_in(s70), 'strays': strays}
 
 
@@ -727,8 +751,14 @@ def main() -> int:
         # неактивны), поэтому th() сверяется с опубликованной формулой в ТОЧКАХ окна — включая
         # внутренние, которые измерит P1b. Литеральные полы d_gain/b_u/dphi тоже гейтятся: их
         # снижение в r13 меняло только `thresholds_zero` (МИНОР-5).
-        _grid = sorted({0.0005, 0.005, round(low_knee, 4), 0.02, 0.04,
-                        CEIL_RUN[name], round(2 * CEIL_RUN[name], 4), 0.2})
+        # r15 (атака r25-1): 8 фиксированных точек обходились кусочной формулой, расходящейся ТОЛЬКО
+        # между ними (`0.076 при 0.030 < mde < 0.036` → PASS). Теперь сетка плотная и монотонная по
+        # всему окну [0, 2·CLAMP_HI/SLOPE], середина каждого интервала включена.
+        _hi = 2 * CLAMP_HI / SLOPE
+        _grid = sorted(set([round(_hi * i / 64, 6) for i in range(65)]
+                           + [round(_hi * (i + 0.5) / 64, 6) for i in range(64)]
+                           + [round(low_knee, 6), CEIL_RUN[name],
+                              round(2 * CLAMP_HI / SLOPE, 6)]))
         floor[name]['checked_at'] = _grid
         for _mde in _grid:
             _got = th({**CEIL_RUN, name: _mde})[thr_key]
@@ -802,12 +832,10 @@ def main() -> int:
         _tz_txt = TZ_PATH.read_text(encoding='utf-8')
         # Объявления версии внутри исторических строк (чейнджлог/трассировка) — цитаты, а не claim:
         # они исключаются тем же правилом, что бродячие капы и устаревшие имена.
+        _quoted = _quote_lines(_tz_txt)
         _decl = set()
-        for _ln in _tz_txt.split('\n'):
-            _low = _ln.lower()
-            if HIST_ROW.match(_ln) or (
-                    any(m.lower() in _low for m in HIST_MARK)
-                    and any(v.lower() in _low for v in HIST_VERB)):
+        for _i, _ln in enumerate(_tz_txt.split('\n')):
+            if _i in _quoted:
                 continue
             _decl |= set(re.findall(r'machine_subrevision`?\s*[=:]\s*`?(r\d+)', _ln))
         if not _decl:
@@ -817,16 +845,12 @@ def main() -> int:
         # Живое упоминание чужого имени артефакта = устаревшая версия; историческое (строка
         # чейнджлога, ключом которой круг ревью, или метка+признак историчности) — законно.
         _stale = set()
-        for _ln in _tz_txt.split('\n'):
+        for _i, _ln in enumerate(_tz_txt.split('\n')):
+            if _i in _quoted:
+                continue
             for _n in re.findall(r'machine_totality_r\d+\.json', _ln):
-                if _n == ARTIFACT_NAME:
-                    continue
-                _low = _ln.lower()
-                if HIST_ROW.match(_ln) or (
-                        any(m.lower() in _low for m in HIST_MARK)
-                        and any(v.lower() in _low for v in HIST_VERB)):
-                    continue
-                _stale.add(_n)
+                if _n != ARTIFACT_NAME:
+                    _stale.add(_n)
         if _stale:
             bad.append(f'tz_stale_artifact_name/{sorted(_stale)}')
         # колено клампа — опубликованное число (0.0133 при CLAMP_LO=0.02, SLOPE=1.5): подъём
@@ -938,6 +962,7 @@ def main() -> int:
         'clamp_axes_declared': sorted(CLAMPED_UP),
         'clamp_points': {k: v['checked_at'] for k, v in res.get('threshold_vs_1p5mde', {}).items()},
         'floors': dict(sorted(PUBLISHED_FLOORS.items())),
+        'floors_live_constants': {'d_gain': GAIN_FLOOR, 'b_u': BU_FLOOR, 'dphi': DPHI_FLOOR},
         'knee_lo_with_CLAMP_LO': round(CLAMP_LO / SLOPE, 9),
         'quoted_required': sorted(need_quoted),
         'tz_sources': sorted(tz) if tz is not None else []}
