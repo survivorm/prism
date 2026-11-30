@@ -1,0 +1,32 @@
+AT8_4 full: старт (TZ r1.2+r1.3, машина at8_4-r1.4)
+sign-test: TZ-пороги сверены (23/32=0.0201, 25/32=0.0021, 18/24=0.0227)
+holm-16: TZ-пороги сверены (25/32 pass, 24/32 fail, m=16)
+S4: P/P2-токены + sha rand-блока OK; P2 = ' The meeting will be held in the hall.' [561, 6236, 668, 381, 5467, 303, 279, 13592, 13]
+пул: 32 доков (full); S_base-отчёты: 2 с флагом
+S8: стимулы собраны (976 последовательностей, 48 строк проверок)
+S1: PASS (model_type=qwen3_5_text, full=[3,7,11,15,19,23], tied OK, vocab=248320, attn=sdpa, fla=None)
+S6: replay wiki_0 bit-identical (255 позиций)
+STOP: cost-stop: прогноз стоимости 11.7 ч > 2× сметы (4.3 ч) — останов и пересмотр (TZ §10)
+=== AT8_4 run mode=--smoke revision=r3 machine=at8_4-r1.5 pid=4022993 started=2026-11-30T15:48:08.338620+00:00 ===
+AT8_4 smoke: старт (TZ r1.2+r1.3, машина at8_4-r1.5)
+sign-test: TZ-пороги сверены (23/32=0.0201, 25/32=0.0021, 18/24=0.0227)
+holm-16: TZ-пороги сверены (25/32 pass, 24/32 fail, m=16)
+S4: P/P2-токены + sha rand-блока OK; P2 = ' The meeting will be held in the hall.' [561, 6236, 668, 381, 5467, 303, 279, 13592, 13]
+пул: 2 доков (smoke); S_base-отчёты: 2 с флагом
+S8: стимулы собраны (56 последовательностей, 2 строк проверок)
+S1: PASS (model_type=qwen3_5_text, full=[3,7,11,15,19,23], tied OK, vocab=248320, attn=sdpa, fla=None)
+S6: replay wiki_0 bit-identical (255 позиций)
+forwards: док 1/2 (wiki_0), n_fwd=30, wall=712s
+forwards: док 2/2 (math_0), n_fwd=58, wall=1236s
+S2: полнота стора OK (56 условий, длины ce, no-NaN)
+стор: 0.3 МБ, sha 83b3688bdc675c94… (registered=False)
+margins: CE ['1.1490', '0.2649', '0.1610', '0.0500'] KL ['2.1749', '0.4670', '0.2055', '0.0265'] (S-null: CE 0/8, KL 0/12 значимых — r1.3 pass, r1.4 pass)
+S-pos r1.5 (CSPOS d=1..71): k_CE=2/2, Δ̄CE=-1.877 нат, k_KL=0/2 (дескриптор) — FAIL (нужно ≥23/2 и ≤−0.5)
+S-pos r1.4/r1.3 (V4): k_CE=1/2, k_KL=0/2 (дескриптор), Δ̄CE=-0.229 — r1.3 FAIL, r1.4 FAIL
+S-cal: pass=True (per window: [4, 4, 4, 4] ≤ 16/128)
+тестируемые окна (N=8): CE ['V2', 'V3', 'V4'] / KL ['V2', 'V3', 'V4'] (V1 не тестируется — 4 позиции < 8; r1.3 п.3)
+holm-16: loop_P2=[], loop_shuf=[], loop_text=[], loop_ctrl=[], text_ctrl=[]
+машина r1.5: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': True}); r1.4: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': True}); r1.3: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': True}); LODO: {'wiki': {'n': 24, 'verdict': 'INCONCLUSIVE', 'same_as_base': True}, 'math': {'n': 24, 'verdict': 'INCONCLUSIVE', 'same_as_base': True}, 'code': {'n': 24, 'verdict': 'INCONCLUSIVE', 'same_as_base': True}, 'chat': {'n': 24, 'verdict': 'INCONCLUSIVE', 'same_as_base': True}}, DOMAIN_DEPENDENT r1.5/r1.4/r1.3 = False/False/False
+verdict r1.5: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': True}); r1.4: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': True}); r1.3: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': True})
+claim: /home/survivor/work/prism/results/AT8/AT8_4_LOOP_FUNCTIONAL_smoke.json
+AT8_4_SMOKE_DONE

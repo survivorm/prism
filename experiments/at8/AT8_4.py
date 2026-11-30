@@ -20,18 +20,24 @@ Holm-16 с мёртвыми V1-клетками (m=16); h для третичн�
 «проходит» в ветках 4-5 = после Holm, в 2/3/6 — raw.
 
 Моды:
-  (нет флага)  полный прогон: 976 фд; resume НЕ поддерживается (стор пишется
-               в конце; при краше — перепуск, S2-gate на существующий стор с
-               другим sha → STOP)
+  (нет флага)  полный прогон: 976 фд; resume НЕ поддерживается; стор пишется
+               сразу после S2 (r1.5/B3: краш статфазы теряет статистику, не
+               форварды); S2-gate на существующий стор с другим sha → STOP
   --smoke      2 дока (wiki_0, math_0) × 28 условий + S6 (2 фд) = 58; без Q5;
                SMOKE_PASS (smoke-файл)
   --calib      калибровка машины на синтетике (без модели) →
                AT8_4_machine_calibration.json
-  --reanalysis disk-only: store → вердикт + claim (машина at8_4-r1.4)
+  --reanalysis disk-only: store → вердикты + claim (машина at8_4-r1.5)
 
-Артефакты: results/AT8/AT8_4_LOOP_FUNCTIONAL{,_store,_manifest,_machine_
-calibration,_margins,_smoke}.json, logs/AT8/AT8_4_run.log (маркер AT8_4_R1_DONE),
-trackio at8_4_loop_functional_r2 / _smoke.
+Машина at8_4-r1.5 (TZ r1.5, 30.11, по ревью r3 FAIL): S-pos — на CSPOS =
+[1, min(71, D−1)] (поддержка сигнала копии; пороги 23/32 и −0.5 без изм.),
+двойной вердикт r1.5 (первичный) + r1.4 (V4) из одного стора; cost-stop v2
+(медиана последних 10 фд + предусловие LA15<8/avail≥12G + стоп при >2×приора
+11.75 с/фд); стор до статфазы; лог append; claim по ревизии.
+
+Артефакты: results/AT8/AT8_4_LOOP_FUNCTIONAL_{r3|smoke}.json (claim), _store,
+_manifest, _machine_calibration, _margins.json, logs/AT8/AT8_4_run.log
+(маркер AT8_4_R3_DONE), trackio at8_4_loop_functional_r3 / _smoke.
 
 Привилегия 16.11: prism/explog.py + prism/nulls_and_stats.py (file-pinned
 importlib; prism/__init__ тянет matplotlib).
@@ -95,9 +101,10 @@ binom_sf = _nstats.binom_sf  # точный биномиальный SF (сам�
 
 # ----------------------------- константы (TZ r1.2/r1.3) -----------------------------
 MODEL = "/data/Qwen/Qwen3.5-0.8B"
-REVISION = "r2"    # r1 = упавший прогон (crash в _tertiary_q, стор утерян); r2 = перепуск на машине r1.4
-MACHINE = "at8_4-r1.4"   # TZ patch r1.4 (30.11): S-null KL-гейт, S-pos KL-суб-чек
-MACHINE_R13 = "at8_4-r1.3"  # вердикт r1.3 публикуется параллельно из того же стора
+REVISION = "r3"    # r1 = crash (стор утерян), r2 = cost-stop в шторме — оба заняты в trackio; r3 = перепуск на машине r1.5
+MACHINE = "at8_4-r1.5"   # TZ patch r1.5 (30.11, ревью r3 FAIL): S-pos на CSPOS, cost-stop v2, стор до статфазы
+MACHINE_R14 = "at8_4-r1.4"  # вердикт r1.4 (S-pos на V4) публикуется параллельно из того же стора
+MACHINE_R13 = "at8_4-r1.3"  # вердикт r1.3 (S-pos V4 + KL-суб-чек) — пересчёт из стора
 PHRASE = " The class will be held at the park."
 PHRASE_IDS = [561, 523, 668, 381, 5467, 506, 279, 5926, 13]
 THE_ID = 279  # " the" (PHRASE_IDS[6]) — условие one(n)
@@ -139,14 +146,18 @@ RND_SHA = _A83.RND_SHA
 N_WIN = 8  # TZ §3: окно тестируется только при ≥ N позиций
 WINDOWS = [("V1", 0, 3), ("V2", 4, 15), ("V3", 16, 63), ("V4", 64, None)]
 V_NAMES = [w[0] for w in WINDOWS]
+# TZ r1.5 п.1: окно контроля S-pos = поддержка сигнала копии (блок содержит
+# пары (ids[cut+d], ids[cut+d+1]) при d≤71; замер d=72 = +1.66 — сигнала нет).
+# Только для S-pos; Q3/Q4 — на V4. В d-координатах: [1, 71].
+CSPOS_LO, CSPOS_HI = 1, 71
 
 ALPHA = 0.05
 B_BOOT = 20000
 SEED_BOOT = 0
 MARGIN_CE0 = 0.05   # TZ §4.4: нижняя граница правила margin
 MARGIN_KL0 = 0.02
-SPOS_K = 23         # TZ §6.1: S-pos — 23/32 доков
-SPOS_CE = 0.5       # и |Δ̄CE| ≥ 0.5 нат на V4
+SPOS_K = 23         # TZ §6.1: S-pos — 23/32 доков (пороги без изм. в r1.5)
+SPOS_CE = 0.5       # и Δ̄CE ≤ −0.5 нат (r1.5: на CSPOS, не на V4)
 SNULL_MAX_SIG = 1   # TZ §6.2 (r1.2 B2): ≤1 значимой клетки из 12 (V2..V4 × 4 дозы)
 SCAL_MAX = 16       # TZ §7 S-cal: ≤16 из 128 клеток на окно (4 дозы × 32 дока)
 CAPTURE_MIN = 0.5   # TZ §3 третичная: capture ≥ 0.5
@@ -165,10 +176,22 @@ Q5_DOCS = ["wiki_0", "wiki_1", "math_0", "math_1",
 Q5_CUTS = ("T//4", "3T//4")
 Q5_CONDS = ["ctrl", "loop", "P2", "shuf", "text"]  # n=8
 
-COST_EST_S = 976 * 7.9   # TZ §8: 1.6–2.2 ч (замер AT8_3: 7.87 с/фд)
-COST_STOP_S = 2 * COST_EST_S
+# TZ r1.5 п.3 (cost-stop v2): приор = факт r1.3 (3.19 ч/976 фд = 11.75 с/фд);
+# сметы 7.9 с/фд (AT8_3) было оптимистично — «2×» от приора, не от сметы.
+COST_PRIOR_S = 11468.9        # r1.3 факт (trackio: 11468.9 с, 976 фд)
+COST_STOP_S = 2 * COST_PRIOR_S  # ≈ 6.4 ч — стоп при прогнозе выше
+COST_STOP_LA = 8.0            # замер действителен только при LA15 < 8
+COST_STOP_AVAIL = 12          # и avail ≥ 12 ГБ
+COST_STOP_MEDIAN = 10         # скорость = медиана последних 10 форвардов
 
-CLAIM = os.path.join(ROOT, "results", "AT8", "AT8_4_LOOP_FUNCTIONAL.json")
+
+def claim_path(mmode, revision=REVISION):
+    """TZ r1.5 п.4d: claim по ревизии — старые файлы не перезаписываются."""
+    tag = "smoke" if mmode == "smoke" else revision
+    return os.path.join(ROOT, "results", "AT8", f"AT8_4_LOOP_FUNCTIONAL_{tag}.json")
+
+
+CLAIM = claim_path("full")   # дефолт (run_full/run_reanalysis); для смока — claim_path("smoke")
 STORE = os.path.join(ROOT, "results", "AT8", "AT8_4_store.json")
 MANIFEST = os.path.join(ROOT, "results", "AT8", "AT8_4_manifest.json")
 CALIB = os.path.join(ROOT, "results", "AT8", "AT8_4_machine_calibration.json")
@@ -209,7 +232,7 @@ def init_trackio(t0, mode):
     try:
         import trackio
         run_name = f"at8_4_loop_functional_{REVISION}" if mode == "full" \
-            else f"at8_4_loop_functional_smoke"
+            else f"at8_4_loop_functional_smoke_{REVISION}"
         trackio.init(project="prism", name=run_name)
         trackio.log({"started_at": datetime.now(timezone.utc).isoformat(),
                      "mode": mode, "revision": REVISION,
@@ -626,6 +649,23 @@ def pair_per_doc(ce_data, kl_data, docs, a, b, n, metric):
     return out
 
 
+def _spos_vals(ce_data, kl_data, docs, lo, hi, metric):
+    """Per-doc среднее self(8)−ctrl на окне [lo, hi] (d-координаты) — r1.5 (CSPOS).
+    Тот же рецепт, что pair_per_doc, но для произвольного окна (не V1..V4)."""
+    vals = []
+    for doc in docs:
+        T, cut, D = doc["T"], doc["cut"], doc["D"]
+        ds = window_pos(lo, hi, D, metric)
+        if metric == "CE":
+            ce_a = ce_data[(doc["name"], "primary", "self", 8)]
+            ce_b = ce_data[(doc["name"], "primary", "ctrl", 0)]
+            vals.append(cell_dvals(ce_a, ce_b, None, cut, 144, 0, ds, "CE"))
+        else:
+            kl_arr = kl_data.get(("self", "ctrl", 8, doc["name"], "primary"))
+            vals.append(cell_dvals(None, None, kl_arr, cut, 144, 0, ds, "KL"))
+    return vals
+
+
 # ----------------------------- машина вердиктов (TZ §5) -----------------------------
 
 
@@ -758,7 +798,7 @@ def run_calibration():
                             ok=got_ok, info=info, note=sc["note"]))
         logline(f"calib: {sc['name']}: expected {sc['expected']}, got {v} "
                 f"{'OK' if got_ok else 'FAIL'}")
-    art = dict(machine=MACHINE, tz="docs/dynamic/TZ_AT8_4.md (r1.2+r1.3+r1.4)",
+    art = dict(machine=MACHINE, tz="docs/dynamic/TZ_AT8_4.md (r1.2+r1.3+r1.4+r1.5)",
                rule="TZ §5 (ветки 1-8, порядок фиксирован)",
                scenarios=results, all_pass=ok,
                done_marker="AT8_4_CALIB_DONE",
@@ -869,6 +909,12 @@ def _tertiary_q(h23_data, docs):
         top_singular_values=[float(x) for x in Svals[:R_Q]],
         per_doc_capture=per, gate=gate,
         basis_used=all(u["ok"] for u in gate.values()) if gate else False,
+        capture_note=("нет capture-доков (смок, n_docs<16) — базис не используется (TZ §3)"
+                      if not cap_docs else
+                      ("ok: все окна capture ≥ 0.5"
+                       if all(u["ok"] for u in gate.values()) else
+                       f"capture < {CAPTURE_MIN} в окнах "
+                       f"{[V for V in V_NAMES if not gate[V]['ok']]} — базис не используется (TZ §3)")),
         note="q(d) в базисе top-32 главных направлений δh = h23(loop(16)) − h23(ctrl) "
              "на 16 доках; capture на других 16; capture ≥ 0.5 обязателен, иначе "
              "базис не используется и это фиксируется (TZ §3; слой L23 — r1.3 п.4)")
@@ -877,10 +923,11 @@ def _tertiary_q(h23_data, docs):
 
 
 
-def compute_stats(ce_data, kl_data, h23_data, docs, tertiary_override=None):
+def compute_stats(ce_data, kl_data, h23_data, docs, tertiary_override=None,
+                  mmode="full"):
     """Вся статфаза. Порядок «null → контрасты» фиксирован (TZ §4.4): сначала
     S-null таблица + margins, только потом контрасты. Возвращает (stats,
-    margins_art)."""
+    margins_art). mmode — для margins-полей (r1.5/B3)."""
     # ---------- S-null (text − textB): ДО контрастов ----------
     snull = {}
     for V, lo, hi in WINDOWS:
@@ -943,6 +990,9 @@ def compute_stats(ce_data, kl_data, h23_data, docs, tertiary_override=None):
                                "≈ 2.3 %; r1.4: sign-гейт только на 8 CE-клетках "
                                "(FPR ≈ 1.0 %), KL-клетки вне sign-гейта "
                                "(неотрицательная метрика — TZ patch r1.4)"),
+        mode=mmode,
+        n_docs=len(docs),
+        margins_provisional=bool(len(docs) < N_DOCS),  # r1.5/B3: н=2 — вакуумный s_null_check
         written_before_contrasts=True,
         created_at=datetime.now(timezone.utc).isoformat())
     _dump_json_atomic(margins_art, MARGINS)
@@ -952,24 +1002,42 @@ def compute_stats(ce_data, kl_data, h23_data, docs, tertiary_override=None):
             f"r1.3 {'pass' if s_null_pass_r13 else 'FAIL'}, "
             f"r1.4 {'pass' if s_null_pass_r14 else 'FAIL'})")
 
-    # ---------- S-pos (self(8) − ctrl, V4) ----------
-    svals_ce = pair_per_doc(ce_data, kl_data, docs, "self", "ctrl", 8, "CE")["V4"]
-    svals_kl = pair_per_doc(ce_data, kl_data, docs, "self", "ctrl", 8, "KL")["V4"]
-    sst = cell_stats([v for v in svals_ce if v is not None])
-    sst_kl = cell_stats([v for v in svals_kl if v is not None])
-    # r1.3 (TZ §6.1 дословно): ≥23/32 доков с ΔCE<0 И ΔKL<0 + |Δ̄CE| ≥ 0.5 на V4.
-    # r1.4 (TZ patch r1.4): KL-суб-чек убран — метрика неотрицательна
-    # (KL(p_self‖p_ctrl) ≥ 0: доля отрицательных всегда 0, контроль не может
-    # пройти по построению); расстояние публикуется как дескриптор.
-    s_pos_pass_r13 = (sst["k_neg"] >= SPOS_K and sst_kl["k_neg"] >= SPOS_K
-                      and sst["mean"] is not None and sst["mean"] <= -SPOS_CE)
-    s_pos_pass_r14 = (sst["k_neg"] >= SPOS_K and sst["mean"] is not None
+    # ---------- S-pos (self(8) − ctrl): r1.5 — на CSPOS (поддержка сигнала
+    # копии, TZ r1.5 п.1); r1.4/r1.3 — на V4 ----------
+    n_docs = len(docs)
+    sst = cell_stats([v for v in _spos_vals(ce_data, kl_data, docs,
+                                            CSPOS_LO, CSPOS_HI, "CE")
+                      if v is not None])
+    sst_kl = cell_stats([v for v in _spos_vals(ce_data, kl_data, docs,
+                                               CSPOS_LO, CSPOS_HI, "KL")
+                         if v is not None])
+    sst_v4 = cell_stats([v for v in pair_per_doc(ce_data, kl_data, docs,
+                                                 "self", "ctrl", 8, "CE")["V4"]
+                         if v is not None])
+    sst_kl_v4 = cell_stats([v for v in pair_per_doc(ce_data, kl_data, docs,
+                                                    "self", "ctrl", 8, "KL")["V4"]
+                            if v is not None])
+    # r1.5 (TZ r1.5 п.1): гейт на CSPOS = [1, 71]; пороги без изменений
+    # (23/32 и −0.5 нат, пре-рег r1.2). V4 остаётся окном Q3/Q4; для S-pos —
+    # дескриптор (сигнал на V4 разбавлен 63:8 — ревью r3 B1).
+    s_pos_pass_r15 = (sst["k_neg"] >= SPOS_K and sst["mean"] is not None
                       and sst["mean"] <= -SPOS_CE)
-    logline(f"S-pos: k_CE={sst['k_neg']}/32, k_KL={sst_kl['k_neg']}/32 (дескриптор), "
-            f"Δ̄CE={sst['mean'] and round(sst['mean'], 4)} — "
-            f"r1.3 {'pass' if s_pos_pass_r13 else 'FAIL'}, "
-            f"r1.4 {'pass' if s_pos_pass_r14 else 'FAIL'} "
-            f"(нужно ≥{SPOS_K}/32 и ≤−{SPOS_CE})")
+    # r1.4: S-pos на V4 (CE; KL-суб-чек убран — неотрицательная метрика).
+    s_pos_pass_r14 = (sst_v4["k_neg"] >= SPOS_K and sst_v4["mean"] is not None
+                      and sst_v4["mean"] <= -SPOS_CE)
+    # r1.3 (TZ §6.1 дословно): V4 CE + KL-суб-чек (дескриптор-вердикт).
+    s_pos_pass_r13 = (sst_v4["k_neg"] >= SPOS_K and sst_kl_v4["k_neg"] >= SPOS_K
+                      and sst_v4["mean"] is not None and sst_v4["mean"] <= -SPOS_CE)
+    logline(f"S-pos r1.5 (CSPOS d=1..71): k_CE={sst['k_neg']}/{n_docs}, "
+            f"Δ̄CE={sst['mean'] and round(sst['mean'], 4)} нат, "
+            f"k_KL={sst_kl['k_neg']}/{n_docs} (дескриптор) — "
+            f"{'PASS' if s_pos_pass_r15 else 'FAIL'} "
+            f"(нужно ≥{SPOS_K}/{n_docs} и ≤−{SPOS_CE})")
+    logline(f"S-pos r1.4/r1.3 (V4): k_CE={sst_v4['k_neg']}/{n_docs}, "
+            f"k_KL={sst_kl_v4['k_neg']}/{n_docs} (дескриптор), "
+            f"Δ̄CE={sst_v4['mean'] and round(sst_v4['mean'], 4)} — "
+            f"r1.3 {'PASS' if s_pos_pass_r13 else 'FAIL'}, "
+            f"r1.4 {'PASS' if s_pos_pass_r14 else 'FAIL'}")
 
     # ---------- S-cal (пол из S-null; TZ §7) ----------
     s_cal, s_cal_pass = {}, True
@@ -1028,7 +1096,9 @@ def compute_stats(ce_data, kl_data, h23_data, docs, tertiary_override=None):
     logline("holm-16: " + ", ".join(
         f"{p}={sorted(holm_map[p])}" for p in holm_map))
 
-    # ---------- машина (r1.4 первичный; r1.3 — из того же стора, TZ patch r1.4) ----------
+    # ---------- машина (r1.5 первичный; r1.4/r1.3 — из того же стора, TZ r1.5 п.2) ----------
+    controls_r15 = dict(s_pos=bool(s_pos_pass_r15), s_cal=bool(s_cal_pass),
+                        s_null=bool(s_null_pass_r14))
     controls_r14 = dict(s_pos=bool(s_pos_pass_r14), s_cal=bool(s_cal_pass),
                         s_null=bool(s_null_pass_r14))
     controls_r13 = dict(s_pos=bool(s_pos_pass_r13), s_cal=bool(s_cal_pass),
@@ -1047,16 +1117,21 @@ def compute_stats(ce_data, kl_data, h23_data, docs, tertiary_override=None):
             V = c.split("|")[1]
             hp = bool(cell["holm_pass"])
             holm_ctrl_pass[pname][V] = (hp, hp)
-    verdict, vinfo = machine_verdict(pair_pass, ctrl_pass, controls_r14,
+    verdict, vinfo = machine_verdict(pair_pass, ctrl_pass, controls_r15,
                                      holm_pair_pass=holm_pair_pass,
                                      holm_ctrl_pass=holm_ctrl_pass)
+    verdict_r14, vinfo_r14 = machine_verdict(pair_pass, ctrl_pass, controls_r14,
+                                             holm_pair_pass=holm_pair_pass,
+                                             holm_ctrl_pass=holm_ctrl_pass)
     verdict_r13, vinfo_r13 = machine_verdict(pair_pass, ctrl_pass, controls_r13,
                                              holm_pair_pass=holm_pair_pass,
                                              holm_ctrl_pass=holm_ctrl_pass)
     # ---------- LODO (n=24; знак + сырой порог; Holm/margin не пересчитываются) ----------
     lodo = {}
+    lodo_r14 = {}
     lodo_r13 = {}
     domain_dependent = False
+    domain_dependent_r14 = False
     domain_dependent_r13 = False
     for d0 in DOMAIN_ORDER:
         docs24 = [d for d in docs if d["domain"] != d0]
@@ -1067,15 +1142,20 @@ def compute_stats(ce_data, kl_data, h23_data, docs, tertiary_override=None):
                     len(window_pos(lo, hi, d["D"], metric)) >= N_WIN
                     for d in docs24)
         pp24, cp24, _ = _pass_structure(ce_data, kl_data, docs24, margins, tm24)
-        v24, _ = machine_verdict(pp24, cp24, controls_r14,
+        v24, _ = machine_verdict(pp24, cp24, controls_r15,
                                  holm_pair_pass=None, holm_ctrl_pass=None)
+        v24_r14, _ = machine_verdict(pp24, cp24, controls_r14,
+                                     holm_pair_pass=None, holm_ctrl_pass=None)
         v24_r13, _ = machine_verdict(pp24, cp24, controls_r13,
                                      holm_pair_pass=None, holm_ctrl_pass=None)
         same = (v24 == verdict)
         domain_dependent = domain_dependent or (not same)
         lodo[d0] = dict(n=24, verdict=v24, same_as_base=same)
+        lodo_r14[d0] = dict(n=24, verdict=v24_r14,
+                            same_as_base=(v24_r14 == verdict_r14))
         lodo_r13[d0] = dict(n=24, verdict=v24_r13,
                             same_as_base=(v24_r13 == verdict_r13))
+        domain_dependent_r14 = domain_dependent_r14 or (v24_r14 != verdict_r14)
         domain_dependent_r13 = domain_dependent_r13 or (v24_r13 != verdict_r13)
     if domain_dependent:
         verdict_out = "DOMAIN_DEPENDENT"
@@ -1085,11 +1165,13 @@ def compute_stats(ce_data, kl_data, h23_data, docs, tertiary_override=None):
                         "вместе с базовым (TZ §5.7)"
     else:
         verdict_out = verdict
+    verdict_r14_out = ("DOMAIN_DEPENDENT" if domain_dependent_r14 else verdict_r14)
     verdict_r13_out = ("DOMAIN_DEPENDENT" if domain_dependent_r13 else verdict_r13)
-    logline(f"машина r1.4: {verdict_out} (controls: {controls_r14}); "
+    logline(f"машина r1.5: {verdict_out} (controls: {controls_r15}); "
+            f"r1.4: {verdict_r14_out} (controls: {controls_r14}); "
             f"r1.3: {verdict_r13_out} (controls: {controls_r13}); "
-            f"LODO: {lodo}, DOMAIN_DEPENDENT r1.4/r1.3 = "
-            f"{domain_dependent}/{domain_dependent_r13}")
+            f"LODO: {lodo}, DOMAIN_DEPENDENT r1.5/r1.4/r1.3 = "
+            f"{domain_dependent}/{domain_dependent_r14}/{domain_dependent_r13}")
 
     # ---------- Q4 (описательно): профиль Δ̄CE(d) loop(16)−text(16) ----------
     D_max = max(d["D"] for d in docs)
@@ -1191,17 +1273,27 @@ def compute_stats(ce_data, kl_data, h23_data, docs, tertiary_override=None):
         tertiary = _tertiary_q(h23_data, docs)
     stats = dict(
         snull=snull, margins=margins, s_null_check=margins_art["s_null_check"],
-        s_pos=dict(ce=sst, kl=sst_kl,
+        s_pos=dict(ce_cspos=sst, kl_cspos=sst_kl,
+                   ce_v4=sst_v4, kl_v4=sst_kl_v4,
                    ok_r13=bool(s_pos_pass_r13), ok_r14=bool(s_pos_pass_r14),
-                   required_r14=f"k_neg≥{SPOS_K}/32 и Δ̄CE≤−{SPOS_CE} на V4 (CE; "
-                                f"r1.4: KL-суб-чек убран — неотрицательная метрика)"),
+                   ok_r15=bool(s_pos_pass_r15),
+                   required_r15=f"k_neg≥{SPOS_K}/{n_docs} и Δ̄CE≤−{SPOS_CE} на "
+                                f"CSPOS=[1,71] (r1.5: окно = поддержка сигнала "
+                                f"копии; пороги без изм.)",
+                   required_r14=f"k_neg≥{SPOS_K}/{n_docs} и Δ̄CE≤−{SPOS_CE} на V4 "
+                                f"(CE; r1.4: KL-суб-чек убран — неотрицательная метрика)"),
         s_cal=s_cal,
-        controls_r14=controls_r14, controls_r13=controls_r13,
+        controls_r15=controls_r15, controls_r14=controls_r14,
+        controls_r13=controls_r13,
         testable_windows={v: {"CE": testable_map[(v, "CE")],
                               "KL": testable_map[(v, "KL")]} for v in V_NAMES},
         cells=cells, holm={p: sorted(hp) for p, hp in holm_map.items()},
         verdict=dict(verdict=verdict_out, info=vinfo, lodo=lodo,
                      domain_dependent=domain_dependent, machine=MACHINE),
+        verdict_r14=dict(verdict=verdict_r14_out, info=vinfo_r14,
+                         lodo=lodo_r14,
+                         domain_dependent=domain_dependent_r14,
+                         machine=MACHINE_R14),
         verdict_r13=dict(verdict=verdict_r13_out, info=vinfo_r13,
                          lodo=lodo_r13,
                          domain_dependent=domain_dependent_r13,
@@ -1266,7 +1358,9 @@ R13_NOTES = [
 
 
 def build_store(docs, pool_report, p2_pick, perm_table, s8, s6, s1, wall, n_fwd,
-                mmode, ce_data, kl_data, stats):
+                mmode, ce_data, kl_data, tertiary):
+    """r1.5/B3: стор пишется ДО статфазы — tertiary_q приходит отдельно
+    (вычисляется до стора)."""
     conds = {}
     for (name, cut, tag, n), ce in sorted(ce_data.items()):
         conds[f"{name}|{cut}|{tag}|{n}"] = ce
@@ -1294,7 +1388,7 @@ def build_store(docs, pool_report, p2_pick, perm_table, s8, s6, s1, wall, n_fwd,
                                             "sha", "s_base")} for d in docs},
         conds_ce=conds,
         kl=kls,
-        tertiary_q=stats["tertiary_q"],
+        tertiary_q=tertiary,
         s1=s1, s6=s6, s8=s8,
         mode=mmode, wall_s=round(wall, 1), n_fwd=n_fwd,
         created_at=datetime.now(timezone.utc).isoformat())
@@ -1302,6 +1396,7 @@ def build_store(docs, pool_report, p2_pick, perm_table, s8, s6, s1, wall, n_fwd,
 
 def build_manifest(mmode, s1, store_sha, n_fwd, wall):
     man = dict(experiment="AT8_4", revision=REVISION, mode=mmode, model=MODEL,
+               machine=MACHINE, machine_subrevision=1.5,  # r1.5/M3: правило 10
                model_config_sha256=sha256_file(os.path.join(MODEL, "config.json")),
                attn="sdpa", seed=2024,
                script_sha=sha256_file(_explog_file),
@@ -1327,9 +1422,9 @@ def build_claim(mmode, stats, store_sha, man_sha, store_registered, s6, s8,
     except Exception:
         tv = None
     claim = dict(
-        experiment="AT8_4", machine=MACHINE, machine_subrevision=0,
+        experiment="AT8_4", machine=MACHINE, machine_subrevision=1.5,
         tz="docs/dynamic/TZ_AT8_4.md", tz_sha256=sha256_file(TZ_PATH),
-        tz_rev="r1.2 + r1.3 + r1.4 (30.11)",
+        tz_rev="r1.2 + r1.3 + r1.4 + r1.5 (30.11)",
         mode=mmode, prev_claim=None,
         machine_env=dict(python=sys.executable,
                          python_version=platform.python_version(),
@@ -1337,9 +1432,12 @@ def build_claim(mmode, stats, store_sha, man_sha, store_registered, s6, s8,
                          torch=tv),
         verdict=stats["verdict"]["verdict"],
         verdict_info=stats["verdict"]["info"],
+        verdict_r14=stats["verdict_r14"]["verdict"],
+        verdict_r14_info=stats["verdict_r14"]["info"],
         verdict_r13=stats["verdict_r13"]["verdict"],
         verdict_r13_info=stats["verdict_r13"]["info"],
-        controls=stats["controls_r14"],
+        controls=stats["controls_r15"],
+        controls_r14=stats["controls_r14"],
         controls_r13=stats["controls_r13"],
         gates=dict(
             s1="pass",
@@ -1359,6 +1457,7 @@ def build_claim(mmode, stats, store_sha, man_sha, store_registered, s6, s8,
         cells=stats["cells"],
         holm=stats["holm"],
         lodo=stats["verdict"]["lodo"],
+        lodo_r14=stats["verdict_r14"]["lodo"],
         lodo_r13=stats["verdict_r13"]["lodo"],
         domain_dependent=stats["verdict"]["domain_dependent"],
         q4=stats["q4"], q5=stats["q5"],
@@ -1374,7 +1473,7 @@ def build_claim(mmode, stats, store_sha, man_sha, store_registered, s6, s8,
         script_sha=sha256_file(_explog_file),
         n_fwd=n_fwd, wall_s=round(wall, 1),
         finished_at=datetime.now(timezone.utc).isoformat(),
-        done_marker="AT8_4_R1_DONE",
+        done_marker=f"AT8_4_{ 'SMOKE' if mmode == 'smoke' else REVISION.upper()}_DONE",
         notes=["holm: p-значения семейств — p_sign CE-клетки (первичный наблюдаемый "
                "TZ §3); ветки 4-5 требуют Holm-выживания И raw-прохода (margin + "
                "направление)",
@@ -1389,18 +1488,33 @@ def build_claim(mmode, stats, store_sha, man_sha, store_registered, s6, s8,
 # ----------------------------- форварды (TZ §2/§8) -----------------------------
 
 
+def _box_state():
+    """(LA15, avail ГБ) — предусловие cost-stop v2 (TZ r1.5 п.3b): замер
+    недействителен при LA15 ≥ 8 или avail < 12G (ложный стоп r2 — шторм
+    LA 48→105). None — чтение не удалось (проверка пропускается)."""
+    try:
+        la15 = float(open("/proc/loadavg").read().split()[1])
+        with open("/proc/meminfo") as f:
+            avail_g = int(f.read().split("MemAvailable:")[1].split()[0]) / 1048576
+        return la15, avail_g
+    except Exception:
+        return None
+
+
 def run_forwards(m, torch, docs, seqs, mmode):
     """Форварды: 28 условий/док (×32) + Q5 8×2×5 (full) + S6 (2). Удержание
     logp: ctrl + loop(16) + shuf(16) + text(16) + текущее (≤5×127 МБ; пик
     ~1–2 ГБ, TZ §8). h23 — только ctrl и loop(16) (все доки, ~32 МБ)."""
     ce_data, kl_data, h23_data = {}, {}, {}
     n_fwd = 0
+    fw_times = []   # r1.5/B2: время последнего форварда (медиана последних 10)
+    t_prev = time.time()
     docs_by_name = {d["name"]: d for d in docs}
     t_fw0 = time.time()
     n_total = 28 * len(docs) + (80 if mmode == "full" else 0)
 
     def run(name, cut, tag, n, want_h23=False):
-        nonlocal n_fwd
+        nonlocal n_fwd, t_prev
         doc = docs_by_name[name]
         T = doc["T"]
         num_cut = doc["cut"] if cut == "primary" \
@@ -1412,6 +1526,9 @@ def run_forwards(m, torch, docs, seqs, mmode):
                 want_logp=True, want_h23=want_h23)
         ce_data[(name, cut, tag, n)] = r["ce"]
         n_fwd += 1
+        now = time.time()
+        fw_times.append(now - t_prev)
+        t_prev = now
         return r
 
     # S6: replay — повторный forward одного дока bit-identical (TZ §7)
@@ -1472,12 +1589,29 @@ def run_forwards(m, torch, docs, seqs, mmode):
             kl_positions(r["logp"], logp_ctrl)
         r = run(name, "primary", "bag", 16)  # ce only (bag вне заморож. списка пар)
         if mmode == "full":
-            elapsed = time.time() - t_fw0
-            est_total = elapsed / n_fwd * (n_total + 2)
-            if est_total > COST_STOP_S:
-                raise SystemExit(
-                    f"cost-stop: прогноз стоимости {est_total / 3600:.1f} ч > 2× сметы "
-                    f"({COST_STOP_S / 3600:.1f} ч) — останов и пересмотр (TZ §10)")
+            # cost-stop v2 (TZ r1.5 п.3): медиана последних 10 фд;
+            # замер действителен только при LA15 < 8 и avail ≥ 12G;
+            # стоп при прогнозе > 2× приора (11.75 с/фд, факт r1.3).
+            box = _box_state()
+            if box is None:
+                logline("cost-stop: состояние бокса не прочитано — "
+                        "проверка пропущена")
+            elif box[0] >= COST_STOP_LA or box[1] < COST_STOP_AVAIL:
+                logline(f"cost-stop: LA15={box[0]:.2f}, avail={box[1]:.0f}G — "
+                        f"замер недействителен (нужно LA15<{COST_STOP_LA:.0f}, "
+                        f"avail≥{COST_STOP_AVAIL}G); прогон продолжается")
+            else:
+                rate = float(np.median(fw_times[-COST_STOP_MEDIAN:]))
+                est_total = rate * (n_total + 2)
+                if est_total > COST_STOP_S:
+                    raise SystemExit(
+                        f"cost-stop v2: медиана последних {COST_STOP_MEDIAN} фд = "
+                        f"{rate:.1f} с/фд → прогноз {est_total / 3600:.1f} ч > "
+                        f"2× приора ({COST_STOP_S / 3600:.1f} ч, приор r1.3 = "
+                        f"{COST_PRIOR_S / 3600:.2f} ч) — останов и пересмотр (TZ r1.5 п.3)")
+                logline(f"cost-stop: {n_fwd}/{n_total + 2} фд, медиана-10 = "
+                        f"{rate:.1f} с/фд, прогноз {est_total / 3600:.1f} ч "
+                        f"(стоп >{COST_STOP_S / 3600:.1f} ч)")
         logline(f"forwards: док {di + 1}/{len(docs)} ({name}), n_fwd={n_fwd}, "
                 f"wall={time.time() - t_fw0:.0f}s")
 
@@ -1565,19 +1699,19 @@ def run_full(mode, tr, t0):
     s1 = s1_config(m)
     logline(f"S1: PASS (model_type={s1['model_type']}, full=[3,7,11,15,19,23], "
             f"tied OK, vocab={s1['vocab_size']}, attn=sdpa, fla=None)")
-    tstage(tr, t0, "forwards")
     ce_data, kl_data, h23_data, wall, n_fwd, s6 = run_forwards(
         m, torch, docs, seqs, mmode)
-    tstage(tr, t0, "kl")
+    # r1.5/M1: «forwards» — ПОСЛЕ run_forwards (в r1 3.19 ч форвардов записались
+    # в этап «kl»); отдельного этапа «kl» нет (KL считается внутри run_forwards)
+    tstage(tr, t0, "forwards")
     s2_check(ce_data, docs, mmode, {d["name"]: d for d in docs})
     logline(f"S2: полнота стора OK ({len(ce_data)} условий, длины ce, no-NaN)")
     del m
-    tstage(tr, t0, "stats")
-    stats, margins_art = compute_stats(ce_data, kl_data, h23_data, docs)
-    tstage(tr, t0, "machine")
-
+    # r1.5/B3: стор — сразу после S2, ДО статфазы (краш статфазы теряет
+    # статистику, не 3.2 ч форвардов); tertiary_q — до стора
+    tertiary = _tertiary_q(h23_data, docs)
     store = build_store(docs, pool_report, p2_pick, perm_table, s8, s6, s1,
-                        wall, n_fwd, mmode, ce_data, kl_data, stats)
+                        wall, n_fwd, mmode, ce_data, kl_data, tertiary)
     _dump_json_atomic(store, STORE)
     store_sha = sha256_file(STORE)
     store_registered = False
@@ -1597,20 +1731,28 @@ def run_full(mode, tr, t0):
         store_registered = True
     logline(f"стор: {os.path.getsize(STORE) / 1048576:.1f} МБ, sha {store_sha[:16]}… "
             f"(registered={store_registered})")
+    tstage(tr, t0, "stats")
+    stats, margins_art = compute_stats(ce_data, kl_data, h23_data, docs,
+                                       tertiary_override=tertiary, mmode=mmode)
+    tstage(tr, t0, "machine")
 
     man = build_manifest(mmode, s1, store_sha, n_fwd, wall)
     man_sha = sha256_file(MANIFEST)
     claim = build_claim(mmode, stats, store_sha, man_sha, store_registered, s6, s8,
                         wall, n_fwd, p2_pick, docs)
-    _dump_json_atomic(claim, CLAIM)
+    claim_path_ = claim_path(mmode)
+    _dump_json_atomic(claim, claim_path_)
     claim["log_md5"] = _md5_log()
-    _dump_json_atomic(claim, CLAIM)
+    _dump_json_atomic(claim, claim_path_)
     tstage(tr, t0, "verdict")
-    logline(f"verdict r1.4: {stats['verdict']['verdict']} "
+    logline(f"verdict r1.5: {stats['verdict']['verdict']} "
+            f"(controls: {stats['controls_r15']}); "
+            f"r1.4: {stats['verdict_r14']['verdict']} "
             f"(controls: {stats['controls_r14']}); "
             f"r1.3: {stats['verdict_r13']['verdict']} "
             f"(controls: {stats['controls_r13']})")
-    logline(f"AT8_4_{ 'SMOKE' if mmode == 'smoke' else 'R1'}_DONE")
+    logline(f"claim: {claim_path_}")
+    logline(f"AT8_4_{ 'SMOKE' if mmode == 'smoke' else REVISION.upper()}_DONE")
 
 
 def run_reanalysis():
@@ -1631,7 +1773,8 @@ def run_reanalysis():
         a, b = ab.split("-", 1)
         kl_data[(a, b, int(n), name, cut)] = np.asarray(arr, dtype=float)
     stats, _ = compute_stats(ce_data, kl_data, None, docs,
-                             tertiary_override=store["tertiary_q"])
+                             tertiary_override=store["tertiary_q"],
+                             mmode="reanalysis")
     store_sha = sha256_file(STORE)
     man_sha = sha256_file(MANIFEST)
     claim = build_claim("reanalysis", stats, store_sha, man_sha, False,
@@ -1640,7 +1783,7 @@ def run_reanalysis():
                                          store["config"]["P2_ids"]), docs)
     claim["prev_claim"] = None
     claim["mode"] = "reanalysis"
-    _dump_json_atomic(claim, CLAIM)
+    _dump_json_atomic(claim, claim_path("full"))
     logline(f"AT8_4 reanalysis: verdict {stats['verdict']['verdict']} "
             f"(store sha {store_sha[:16]}…)")
 
@@ -1655,7 +1798,10 @@ def main():
         log_path = CAL_LOG
     elif mode == "--reanalysis":
         log_path = LOG.replace(".log", "_reanalysis.log")
-    LOG_FH = open(log_path, "w", buffering=1)
+    # r1.5/B3: лог — append + run-шапка (r1.3-лог потерян из-за «w»-режима)
+    LOG_FH = open(log_path, "a", buffering=1)
+    logline(f"=== AT8_4 run mode={mode} revision={REVISION} machine={MACHINE} "
+            f"pid={os.getpid()} started={datetime.now(timezone.utc).isoformat()} ===")
     try:
         if mode == "--calib":
             run_calibration()
@@ -1672,11 +1818,12 @@ def main():
         except SystemExit as e:
             logline(f"STOP: {e}")
             status = "interrupted"
+            mmode = "smoke" if mode == "--smoke" else "full"
             _dump_json_atomic(dict(
                 experiment="AT8_4", machine=MACHINE, mode=mode,
                 verdict=None, stop_reason=str(e), status="stop",
                 finished_at=datetime.now(timezone.utc).isoformat(),
-                wall_s=round(time.time() - t0, 1)), CLAIM)
+                wall_s=round(time.time() - t0, 1)), claim_path(mmode))
             raise
         finally:
             finish_trackio(tr, t0, status)

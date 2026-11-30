@@ -1,0 +1,99 @@
+{
+ "machine": "at8_4-r1.5",
+ "tz": "docs/dynamic/TZ_AT8_4.md (r1.2+r1.3+r1.4+r1.5)",
+ "rule": "TZ §5 (ветки 1-8, порядок фиксирован)",
+ "scenarios": [
+  {
+   "name": "null",
+   "expected": "NO_EFFECT",
+   "got": "NO_EFFECT",
+   "ok": 1,
+   "info": {},
+   "note": "нулевой стор → NO_EFFECT"
+  },
+  {
+   "name": "long_range_generic",
+   "expected": "LONG_RANGE_GENERIC",
+   "got": "LONG_RANGE_GENERIC",
+   "ok": 1,
+   "info": {
+    "loop_text_holm_windows": [
+     "V2",
+     "V3"
+    ]
+   },
+   "note": "только loop−text в V2..V4 → LONG_RANGE_GENERIC"
+  },
+  {
+   "name": "loop_specific",
+   "expected": "LOOP_SPECIFIC",
+   "got": "LOOP_SPECIFIC",
+   "ok": 1,
+   "info": {
+    "loop_text_holm_windows": [
+     "V2",
+     "V3"
+    ],
+    "loop_P2_holm_windows": [
+     "V2"
+    ],
+    "loop_shuf_holm_windows": []
+   },
+   "note": "loop−text + loop−P2 в том же окне → LOOP_SPECIFIC"
+  },
+  {
+   "name": "hole_not_resolved",
+   "expected": "NOT_RESOLVED",
+   "got": "NOT_RESOLVED",
+   "ok": 1,
+   "info": {
+    "note": "ни одна ветка не выполнена (включая «дыру») — публикуется как есть, без интерпретации"
+   },
+   "note": "«дыра»: пары проходят в разных окнах → NOT_RESOLVED"
+  },
+  {
+   "name": "seam_only",
+   "expected": "SEAM_ONLY",
+   "got": "SEAM_ONLY",
+   "ok": 1,
+   "info": {},
+   "note": "шов (только V1) → SEAM_ONLY (B1-регрессия: прежнее «V2..V4» в ветке 2 давало NO_EFFECT)"
+  },
+  {
+   "name": "generic_footprint",
+   "expected": "GENERIC_INSERTION_FOOTPRINT",
+   "got": "GENERIC_INSERTION_FOOTPRINT",
+   "ok": 1,
+   "info": {
+    "loop_ctrl": [
+     "V3"
+    ],
+    "text_ctrl": []
+   },
+   "note": "контраст с ctrl: loop−text raw-проход не выжил Holm, ctrl-пара (loop−ctrl) прошла → GENERIC_INSERTION_FOOTPRINT"
+  },
+  {
+   "name": "inconclusive_controls",
+   "expected": "INCONCLUSIVE",
+   "got": "INCONCLUSIVE",
+   "ok": 1,
+   "info": {
+    "reason": "контроль(и) не пройдены: s_pos"
+   },
+   "note": "провал S-pos → INCONCLUSIVE"
+  },
+  {
+   "name": "inconclusive_nan",
+   "expected": "INCONCLUSIVE",
+   "got": "INCONCLUSIVE",
+   "ok": 1,
+   "info": {
+    "reason": "degenerate: все клетки NaN"
+   },
+   "note": "дегенеративный случай (все NaN) → INCONCLUSIVE"
+  }
+ ],
+ "all_pass": 1,
+ "done_marker": "AT8_4_CALIB_DONE",
+ "created_at": "2026-11-30T15:37:20.392821+00:00"
+}
