@@ -1,0 +1,23 @@
+{
+ "protocol": {
+  "kind": "e16s_retention_q6",
+  "note": "НЕ пул калибровки: набор запросов для поведенческой наблюдаемой retention (масса модели в top-p(0.9) регионе учителя на последней позиции промпта). Зафиксирован ДО данных E-16s, sha256 файла — в паспорте ТЗ.",
+  "n_queries": 6,
+  "add_special_tokens": true,
+  "truncation": false,
+  "measure_position": "last_prompt_token"
+ },
+ "source": {
+  "origin": "написан вручную 2026-11-30 как замена недоступному набору E-16b (results/exp16b_dose_response.json на диске отсутствует, генератора нет)",
+  "leakage": "все 6 промптов не встречаются в data/calib_pins/wiki__* (поле E-16s) и не являются C4-параграфами"
+ },
+ "fp": "045c6927dda1646d",
+ "texts": [
+  "The capital of Australia is",
+  "Water is made of hydrogen and",
+  "The largest planet in the Solar System is",
+  "The chemical symbol for gold is",
+  "Hamlet was written by William",
+  "The currency of Japan is the"
+ ]
+}
