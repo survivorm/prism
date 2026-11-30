@@ -1,4 +1,4 @@
-"""E-16s: машины вердиктов §7.1–§7.7 проверены ИСПОЛНЯЕМО (r6).
+"""E-16s: машины вердиктов §7.1–§7.7 проверены ИСПОЛНЯЕМО (r8).
 
 История: r4 проверял не ту машину; r5 переписал под текст, но код присваивался «первым
 совпадением», поэтому код 9 (двойное срабатывание) не мог появиться ни разу — гейт
@@ -11,15 +11,24 @@
 - CI — `mean ± 1.96·sd/√n`, как объявлено в §7.0 (percentile-bootstrap), а не t-квант:
   t давал CI шире реального на 3 % (n=8) и 13 % (n=24), т.е. непересечение проверялось
   на не тех интервалах;
-- все машины кодируются ДВУМЯ наборами: RULES['r5'] — текст r5 (для воспроизведения
-  находок ревью), RULES['r6'] — текст r6 (публикуемая машина).
+- все машины кодируются в двух вариантах через параметр `variant`: 'r5' — текст r5 (для
+  воспроизведения находок ревью), 'r6' — публикуемая машина.
 
-Гейт: `GATE: PASS` только при multi=0 и hole=0 по всем машинам и достижимости веток.
+Гейт r8 (`GATE: PASS`), каждый пункт — исполняемая проверка, а не намерение:
+1. multi=0 и hole=0 по всем машинам на двух наборах порогов;
+2. `CEIL` = `PUBLISHED_CAPS` (§7.0), иначе кап уезжает молча;
+3. объявленный набор исходов каждой машины достигнут ЦЕЛИКОМ при потолках (мёртвая ветка —
+   не hole: её съедает fallback);
+4. достижимость веток: `θ + h ≤ E_max` для V3 п.3, V2-опровержения и роста V2/V5, `h_RmB ≤ b_eq`
+   для V1 п.1, положительность порога у V4 п.1;
+5. чувствительность капов: каждый опубликованный кап, сделанный вдвое строже, обязан изменить
+   машины или достижимость — иначе он опубликован, но не читается (r13 §2б: покрытие было 3/8).
 """
 from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -32,7 +41,11 @@ from tools.artifact_io import dump_json_atomic  # noqa: E402
 Z95 = 1.96                        # §7.0: парный 95 % CI как percentile bootstrap ⇒ нормальное приближение
 N_Q, N_D = 24, 8
 SEED = 42
-OUT = ROOT / "results" / "E16s" / "machine_totality_r7b.json"
+# Куда писать артефакт. Переопределяется E16S_MACHINE_OUT: инъекционные/красные прогоны ОБЯЗАНЫ
+# писать в /tmp, иначе копия скрипта из репо затирает закоммиченный артефакт (произошло дважды:
+# r11-инъекция оставила FAIL в machine_totality_r7.json, r13-инъекция — в r6.json).
+OUT = Path(os.environ.get("E16S_MACHINE_OUT", ROOT / "results" / "E16s" / "machine_totality_r8.json"))
+N_SENS = 20_000          # входов на кап в тесте чувствительности (r8); кап ⇒ все 9 капов = 10 прогонов
 
 CEIL = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.06, 'point': 0.05,
         'diff': 0.05, 'phi': 0.06, 'ret_RmB': 0.10}
@@ -45,7 +58,8 @@ PUBLISHED_CAPS = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.
 
 
 # h/mde = z/(t95 + t80) — отношение полуширины CI к mde на той же оси (r7b §2)
-H_OVER_MDE_24 = Z95 / (1.7139 + 0.8578)     # 0.762, ν = 23
+# t0.80(23) = 0.857530, не 0.8578 (округление сдвигало h24 на 5e-6 — ревью r14 §2 п.5)
+H_OVER_MDE_24 = Z95 / (1.7139 + 0.857530)   # 0.76223, ν = 23
 H_OVER_MDE_8 = Z95 / (1.8946 + 0.8960)      # 0.702, ν = 7
 
 
@@ -373,6 +387,10 @@ def reachability(t, mde):
     Ревью r13 §2/§4: (1) проверка была только для V3 и V2-опровержения, а V6/рост и V1 п.5 не проверялись;
     (2) `V1_E_max` подписывал `1 − 0.5999650210142136` как «1 − base_ret», хотя это `bridge_point4` из G9,
     а не `base_ret` (G14 держит base_ret в [0.6, 0.95]).
+
+    r8: добавлена V1 п.1. Правило 1 требует `CI_high(Δfe) ≤ b_eq`, где Δfe = ret_R − ret_B — ось, чья
+    разрешающая способность публикуется как `mde_ret_RmB` (кап 0.10, §7.0). Значит правило 1 выполнимо
+    только при `h_RmB ≤ b_eq`; иначе «опровергнута» недостижима по построению, и ось названа в G12 зря.
     """
     need_v1_5 = t['b_eq'] + t['h24']
     need_v3_3 = t['d_gain'] + t['h_V3']
@@ -394,7 +412,11 @@ def reachability(t, mde):
             'V6_growth_reachable_vs_field': bool(need_v6 <= E_MAX['field']),
             'V4_п1_needs_delta_le': round(0.05 - t['h_V4'], 6),
             # у V4 п.1 ограничение СВЕРХУ, а не снизу: E_max не нужен, важно что порог положителен
-            'V4_п1_positive': bool(0.05 - t['h_V4'] > 0)}
+            'V4_п1_positive': bool(0.05 - t['h_V4'] > 0),
+            # V1 п.1: CI_high(Δfe) обязан влезать в полосу b_eq ⇒ h_RmB ≤ b_eq (r8)
+            'V1_п1_h_RmB': round(t['h_RmB'], 6),
+            'V1_п1_band_slack': round(t['b_eq'] - t['h_RmB'], 6),
+            'V1_п1_ci_fits_band': bool(t['h_RmB'] <= t['b_eq'])}
 
 
 def main() -> int:
@@ -424,7 +446,7 @@ def main() -> int:
                     bad.append(f'{tag}/{name}_declared_set_not_reached'
                                f'(нет {sorted(dec - fired)}, лишние {sorted(fired - dec)})')
             for flag in ('V3_reachable_vs_field', 'V2_refute_reachable_vs_field',
-                         'V6_growth_reachable_vs_field', 'V4_п1_positive'):
+                         'V6_growth_reachable_vs_field', 'V4_п1_positive', 'V1_п1_ci_fits_band'):
                 if not res[tag]['reachability'].get(flag, True):
                     bad.append(f'{tag}/{flag}_false_at_own_caps')
         if 'НЕ КЛАССИФИЦИРУЕТСЯ' in res[tag]['machines']['v2']['counts']:
@@ -433,8 +455,26 @@ def main() -> int:
         for name, m in res[tag]['machines'].items():
             print(f"  {name:6s} multi={m['multi']:6d} hole={m['hole']:6d} {m['counts']}")
         print('  reach:', json.dumps(res[tag]['reachability'], ensure_ascii=False))
-    # r5-текст машин: воспроизводим находки ревью (ожидаем multi>0 в v1 и в v3)
+    # (3) каждый ОПУБЛИКОВАННЫЙ кап обязан куда-то доходить (ревью r13 §2б: проверка покрывала 3 капа из 8).
+    # Инъекция: кап вдвое строже ⇒ правило, полуширина или достижимость обязаны отреагировать. Молчание =
+    # кап опубликован, но никакой веткой не читается, т.е. его можно поднять/опустить незаметно.
     t = th(CEIL)
+    A_sens = draw_arrays(np.random.default_rng(SEED), N_SENS)
+    base_cnt = {k: summarize(c, lab)['counts'] for k, (c, lab) in codes_all(A_sens, t)[0].items()}
+    base_reach = reachability(t, CEIL)
+    sens = {}
+    for k in sorted(PUBLISHED_CAPS):
+        mde2 = dict(CEIL)
+        mde2[k] = CEIL[k] * 0.5
+        t2 = th(mde2)
+        cnt2 = {n2: summarize(c, lab)['counts'] for n2, (c, lab) in codes_all(A_sens, t2)[0].items()}
+        reach2 = reachability(t2, mde2)
+        sens[k] = bool(cnt2 != base_cnt or reach2 != base_reach)
+        if not sens[k]:
+            bad.append(f'cap_not_wired/{k}')
+    res['cap_sensitivity'] = {'n': N_SENS, 'wired': sens}
+    print('--- чувствительность капов:', json.dumps(sens, ensure_ascii=False))
+    # r5-текст машин: воспроизводим находки ревью (ожидаем multi>0 в v1 и в v3)
     res['at_ceiling_r5_text'] = {k: summarize(c, lab)
                                  for k, (c, lab) in codes_all(draw_arrays(np.random.default_rng(SEED),
                                                                           200_000), t, 'r5')[0].items()}
@@ -445,7 +485,10 @@ def main() -> int:
     res['gate'] = {'status': 'PASS' if not bad else 'FAIL', 'bad': bad}
     dump_json_atomic(res, OUT)
     print('GATE:', res['gate']['status'], bad)
-    print('artifact:', OUT.relative_to(ROOT))
+    try:
+        print('artifact:', OUT.relative_to(ROOT))
+    except ValueError:          # инъекционный прогон пишет вне репо (E16S_MACHINE_OUT)
+        print('artifact:', OUT)
     print('E16S_MACHINE_TOTALITY_DONE')
     return 0 if not bad else 1
 
