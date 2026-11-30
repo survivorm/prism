@@ -1,11 +1,11 @@
-"""E-16s: машины вердиктов §7.1–§7.7 проверены ИСПОЛНЯЕМО (r11).
+"""E-16s: машины вердиктов §7.1–§7.7 проверены ИСПОЛНЯЕМО (r14).
 
 История: r4 проверял не ту машину; r5 переписал под текст, но код присваивался «первым совпадением»,
 поэтому код 9 не мог появиться ни разу (r9 §4). В r6 — ровно одна реализация каждой машины, все маски,
 редукция V2 по 9 комбинациям, CI как `mean ± 1.96·sd/√n`. В r7–r11 рос ТОЛЬКО гейт (правила машин не
 менялись с r6).
 
-Гейт r11 (`GATE: PASS`), каждый пункт — исполняемая проверка:
+Гейт r14 (`GATE: PASS`), каждый пункт — исполняемая проверка:
 1. `multi=0`, `hole=0` по всем машинам на двух наборах порогов;
 2. `CEIL` ≡ `PUBLISHED_CAPS` в ОБЕ стороны (`ceil_drift`, `ceil_extra_key`);
 3. объявленный набор исходов каждой машины достигнут целиком при потолках (`declared_set_not_reached`);
@@ -52,19 +52,21 @@ SEED = 42
 # Куда писать артефакт. Переопределяется E16S_MACHINE_OUT: инъекционные/красные прогоны ОБЯЗАНЫ
 # писать в /tmp, иначе копия скрипта из репо затирает закоммиченный артефакт (произошло дважды:
 # r11-инъекция оставила FAIL в machine_totality_r7.json, r13-инъекция — в r6.json).
-SUBREV = 'r13'                                     # подревизия машины: в артефакт и в сверку с ТЗ
+SUBREV = 'r14'                                     # подревизия машины: в артефакт и в сверку с ТЗ
 ARTIFACT_NAME = f'machine_totality_{SUBREV}.json'  # канон; E16S_MACHINE_OUT меняет только путь записи
 OUT = Path(os.environ.get("E16S_MACHINE_OUT", ROOT / "results" / "E16s" / ARTIFACT_NAME))
 N_SENS = 200_000          # входов на кап в тесте чувствительности (r8); кап ⇒ все 9 капов = 10 прогонов
 
 CEIL = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.06, 'point': 0.05,
         'diff': 0.05, 'phi': 0.06, 'ret_RmB': 0.10}
-ZERO = {k: 0.0 for k in CEIL}
 
 # Замороженная копия капов, ОПУБЛИКОВАННЫХ в §7.0 ТЗ. Сверяется с CEIL: иначе кап можно поднять/опустить
 # в одиночку, и перебор этого не заметит (ревью r13 §2б — V1/V4/ret/ret_RmB до правил не доходят вовсе).
 PUBLISHED_CAPS = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.06,
                   'point': 0.05, 'diff': 0.05, 'phi': 0.06, 'ret_RmB': 0.10}
+# Нулевая доза — по ПОЛНОМУ опубликованному набору осей: если ключ упал из CEIL, это вердикт
+# (`ceil_missing_key`), а не KeyError в th(ZERO) (ревью r23 МИНОР-7).
+ZERO = {k: 0.0 for k in PUBLISHED_CAPS}
 
 # Капы, которые не двигают счётчики вердиктов, но обязаны удерживать СВОЁ условие: каждое —
 # исполняемое неравенство, зависящее от своего капа. Класс введён по ревью r15 §2 Б1/Б2 и r17 §2 п.2/3:
@@ -74,6 +76,18 @@ PUBLISHED_CAPS = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.
 # Флаг, которым класс публикует своё условие (None — условие проверяется напрямую, флага нет).
 COND_FLAG = {'V4': 'V4_п1_positive', 'point': 'V2_refute_reachable_vs_field',
              'diff': 'V2_refute_reachable_vs_field', 'ret_RmB': None}
+
+# Рабочий словарь: CEIL и PUBLISHED_CAPS обязаны совпадать по ключам, но расхождение обязано быть
+# ВЕРДИКТОМ (`ceil_missing_key`/`ceil_extra_key`), а не KeyError до записи артефакта — в r13 цикл капов
+# читал `CEIL[k]` и падал раньше, чем `ceil_missing_key` мог попасть в `bad` (ревью r23 МИНОР-7).
+CEIL_RUN = {**PUBLISHED_CAPS, **CEIL}
+
+# Литеральные ПОЛЫ порогов d_gain/b_u/dphi (0.10/0.03/0.05 в th()) вынесены в константы: в r13 их
+# можно было снизить все три, и единственным следом был `thresholds_zero` (ревью r23 МИНОР-5).
+GAIN_FLOOR, BU_FLOOR, DPHI_FLOOR = 0.10, 0.03, 0.05
+# Замороженная копия полов, ОПУБЛИКОВАННЫХ в §7.0 (`max(0.10, 1.5·mde_V3)`, `max(0.03, …)`,
+# `max(0.05, …)`): без неё сверка th(0) с константой тавтологична (r23 МИНОР-5).
+PUBLISHED_FLOORS = {'d_gain': 0.10, 'b_u': 0.03, 'dphi': 0.05}
 
 CAP_CONDITION = {
     'V4': 'V4 п.1 требует 0.05 − h_V4 > 0 (порог остаётся положительным)',
@@ -85,6 +99,7 @@ CAP_CONDITION = {
 # Опубликованные в §7.0 числа, выводимые из капов: обязаны совпасть с тем, что печатает прогон
 # (ревью r17 §2 п.1: при mde_V1 = 0.119 гейт молчал, а опубликованное «base_ret ≤ 0.8642» становилось
 # ложью — 0.8193). Формат: ключ капа → (строка в ТЗ, ключ артефакта, число знаков после запятой).
+QUOTED_REQUIRED = ('V1', 'V3', 'point', 'V4', 'ret_RmB', 'branch', 'growth', 'b_u', 'h8')
 QUOTED = {
     'V1': ('0.8642', ('at_ceiling', 'reachability', 'V1_п5_reachable_iff_base_ret_le'), 4),
     'V3': ('0.2092', ('at_ceiling', 'reachability', 'V3_п3_needs'), 4),
@@ -97,9 +112,23 @@ QUOTED = {
     # МАЖОР-4 (ревью r21): у `mde_field` не было ни числа, ни следствия — подъём до 0.08 проходил, хотя
     # `b_u` уезжал 0.0751 → 0.12 и ветка роста V2/V5 становилась недостижимой. Число роста — выводимое.
     'growth': ('0.1101', ('at_ceiling', 'reachability', 'V5_growth_needs'), 4),
+    # r23 МИНОР-5: `growth` пиннил СУММУ, поэтому `b_u − 0.01` + `h8 + 0.01` проходили. Слагаемые
+    # публикуются в той же строке §7.0 и пиннятся отдельно.
+    'b_u': ('0.0750', ('thresholds_ceil', 'b_u'), 4),
+    'h8': ('0.0351', ('thresholds_ceil', 'h8'), 4),
 }
 
 TZ_PATH = ROOT / 'docs' / 'dynamic' / 'TZ_E16s.md'
+
+
+# Метки историчности — модульные: ими проверяются и бродячие капы (`_tz_caps`), и устаревшие имена
+# артефакта в живом тексте (main).
+HIST_MARK = ('ревью r', 'Историческое', 'MAJOR-', 'БЛОКЕР', 'BLOCKING-')
+HIST_VERB = ('было', 'историческ', 'допускал', 'округление ВВЕРХ', 'устарев', 'оставляло',
+             'снято', 'правка r')
+# строка таблицы, ключ которой — круг ревью (`| r13 §2 |`, `| MAJOR-8 |`, `| G12_resolution` с
+# «ревью r3» внутри), исторична по построению: это чейнджлог/трассировка, а не действующий кап
+HIST_ROW = re.compile(r'^\|\s*(r\d|MAJOR|БЛОКЕР|BLOCKING|G12_resolution)')
 
 
 def _tz_caps():
@@ -146,12 +175,6 @@ def _tz_caps():
     # в живой прозе (ревью r21 МИНОР-8). Нужны И метка, И признак историчности («было», «устарев»,
     # строка чейнджлога `| rNN |`, MAJOR-/БЛОКЕР, «округление ВВЕРХ»). «было» здесь допустимо ровно
     # потому, что рядом обязана стоять метка круга.
-    HIST_MARK = ('ревью r', 'Историческое', 'MAJOR-', 'БЛОКЕР', 'BLOCKING-')
-    HIST_VERB = ('было', 'историческ', 'допускал', 'округление ВВЕРХ', 'устарев', 'оставляло',
-                 'снято', 'правка r')
-    # строка таблицы, ключ которой — круг ревью (`| r13 §2 |`, `| MAJOR-8 |`, `| G12_resolution` с
-    # «ревью r3» внутри), исторична по построению: это чейнджлог/трассировка, а не действующий кап
-    HIST_ROW = re.compile(r'^\|\s*(r\d|MAJOR|БЛОКЕР|BLOCKING|G12_resolution)')
     strays = {}
     for m in re.finditer(r'`mde_([^`\s>]+) > ([0-9.]+)`', txt):
         name, val = m.group(1), float(m.group(2))
@@ -187,9 +210,9 @@ def th(mde):
     return {
         'b_eq': min(CLAMP_HI, max(CLAMP_LO, SLOPE * mde['V1'])),
         'b_ret': min(CLAMP_HI, max(CLAMP_LO, SLOPE * mde['ret'])),
-        'd_gain': max(0.10, SLOPE * mde['V3']),
-        'b_u': max(0.03, SLOPE * mde['field']),
-        'dphi': max(0.05, SLOPE * mde['phi']),
+        'd_gain': max(GAIN_FLOOR, SLOPE * mde['V3']),
+        'b_u': max(BU_FLOOR, SLOPE * mde['field']),
+        'dphi': max(DPHI_FLOOR, SLOPE * mde['phi']),
         'z': Z95,
         # полуширины по осям
         'h24': H_OVER_MDE_24 * mde['V1'],
@@ -588,18 +611,18 @@ def main() -> int:
            'script_sha': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
            'seed': SEED, 'n': 200_000, 'z': Z95,
            'h_over_mde': {'n24': round(H_OVER_MDE_24, 4), 'n8': round(H_OVER_MDE_8, 4)},
-           'thresholds_ceil': {k: round(v, 6) for k, v in th(CEIL).items()},
+           'thresholds_ceil': {k: round(v, 6) for k, v in th(CEIL_RUN).items()},
            'thresholds_zero': {k: round(v, 6) for k, v in th(ZERO).items()}}
     bad = []
     # (1) капы: CEIL обязан совпадать с опубликованными в §7.0 (иначе кап уезжает молча — r13 §2б)
     for k, v in sorted(PUBLISHED_CAPS.items()):
         if k not in CEIL:
             bad.append(f'ceil_missing_key/{k}')      # abs(nan − v) > 1e-12 = False (ревью r21 МИНОР-9)
-        elif abs(CEIL[k] - v) > 1e-12:
+        elif abs(CEIL_RUN[k] - v) > 1e-12:
             bad.append(f'ceil_drift/{k}={CEIL.get(k)}≠{v}')
     for k in sorted(set(CEIL) - set(PUBLISHED_CAPS)):
         bad.append(f'ceil_extra_key/{k}')      # сверка была односторонней (ревью r19 §2 п.6)
-    for tag, mde in (('at_ceiling', CEIL), ('at_resolution_zero', ZERO)):
+    for tag, mde in (('at_ceiling', CEIL_RUN), ('at_resolution_zero', ZERO)):
         t = th(mde)
         res[tag] = {'mde': mde, 'machines': sweep(t, variant='r6'),
                     'reachability': reachability(t)}
@@ -631,15 +654,15 @@ def main() -> int:
     # DECISION-кап при изменении вдвое (в ЛЮБУЮ сторону) обязан сдвинуть дискретную наблюдаемую:
     # счётчики вердиктов машины или булев флаг достижимости. Float-поля сюда не входят — по ним
     # сравнение вакуумно (они меняются от любого капа).
-    t = th(CEIL)
+    t = th(CEIL_RUN)
     A_sens = draw_arrays(np.random.default_rng(SEED), N_SENS)
     base_obs = _observables(A_sens, t)
     sens, multip = {}, {}
     for k in sorted(PUBLISHED_CAPS):
         changed = []
         for mult in (0.5, 2.0):
-            mde2 = dict(CEIL)
-            mde2[k] = CEIL[k] * mult
+            mde2 = dict(CEIL_RUN)
+            mde2[k] = CEIL_RUN[k] * mult
             changed.append(_observables(A_sens, th(mde2)) != base_obs)
         sens[k], multip[k] = any(changed), changed
         # Действующее правило (TZ §7.0 п.5): кап либо двигает дискретные наблюдаемые ХОТЯ БЫ в одну
@@ -647,7 +670,7 @@ def main() -> int:
         # ×0.5…×4 — иначе это константа, а не гейт (ревью r17 §2 п.3).
         if k in CAP_CONDITION:
             band = [mult for mult in (0.5, 2.0, 4.0)
-                    if not _cap_condition_ok(k, th({**CEIL, k: CEIL[k] * mult}))]
+                    if not _cap_condition_ok(k, th({**CEIL_RUN, k: CEIL_RUN[k] * mult}))]
             res.setdefault('_cond_band', {})[k] = band
             if sens[k]:
                 bad.append(f'cap_declared_condition_but_decides/{k}')
@@ -664,7 +687,7 @@ def main() -> int:
             if fl is not None:
                 base_fl = reachability(t)[fl]
                 flips = [mult for mult in (0.5, 2.0, 4.0)
-                         if reachability(th({**CEIL, k: CEIL[k] * mult}))[fl] != base_fl]
+                         if reachability(th({**CEIL_RUN, k: CEIL_RUN[k] * mult}))[fl] != base_fl]
                 res.setdefault('_flag_flip', {})[k] = flips
                 if not flips:
                     bad.append(f'cap_condition_flag_constant/{k}')
@@ -677,27 +700,57 @@ def main() -> int:
     # МАЖОР-1 (ревью r21): список осей был литералом — удаление `ret` из него возвращало тихую ось
     # r19. Список сверяется с ТЕКСТОМ th(): каждая ось, зажатая сверху через CLAMP_HI, обязана в нём
     # быть, и наоборот.
-    src_th = Path(__file__).read_text(encoding='utf-8')
-    in_th = re.findall(r"min\(CLAMP_HI, max\(CLAMP_LO, SLOPE \* mde\['([^']+)'\]\)\)", src_th)
+    _src = Path(__file__).read_text(encoding='utf-8')
+    _m = re.search(r"\ndef th\(mde\):.*?(?=\ndef )", _src, re.S)
+    assert _m is not None, 'в скрипте нет def th(mde)'
+    # Комментарии снимаются: в r13 формула, «объявленная» в КОММЕНТАРИИ
+    # (`'b_ret': SLOPE * mde['ret'],  # min(CLAMP_HI, max(CLAMP_LO, …))`), засчитывалась как clamp и
+    # ось проходила разжатой (ревью r23 МАЖОР-1б). Окно — тело th(): хелпер `_band(m)` для обеих осей
+    # давал ложный стоп на семантически тождественной правке (там же, п.а) — теперь сверяется ФОРМА
+    # каждой оси, а не наличие хелпера.
+    _active = '\n'.join(ln.split('#')[0] for ln in _m.group(0).split('\n'))
+    in_th = re.findall(r"min\(CLAMP_HI, max\(CLAMP_LO, SLOPE \* mde\['([^']+)'\]\)\)", _active)
     if set(in_th) != set(CLAMPED_UP):
         bad.append(f'clamp_axes_undeclared: в th() {sorted(set(in_th))}, объявлено {sorted(CLAMPED_UP)}')
     floor = {}
     for name in CLAMPED_UP:
         thr_key = {'V1': 'b_eq', 'ret': 'b_ret'}[name]
-        want = SLOPE * CEIL[name]
+        want = SLOPE * CEIL_RUN[name]
         low_knee = CLAMP_LO / SLOPE
         floor[name] = {'threshold': round(t[thr_key], 9), 'needs_ge': round(want, 9),
                        'ok': bool(t[thr_key] >= want),
                        'canonical': round(min(CLAMP_HI, max(CLAMP_LO, want)), 9),
-                       'published_ge_lower_knee': bool(CEIL[name] >= low_knee)}
+                       'published_ge_lower_knee': bool(CEIL_RUN[name] >= low_knee)}
         if not floor[name]['ok']:
-            bad.append(f'threshold_below_1p5mde/{name}: {t[thr_key]:.4f} < SLOPE·{CEIL[name]:.4f}')
-        if abs(t[thr_key] - floor[name]['canonical']) > 1e-12:
-            bad.append(f'clamp_impl_mismatch/{name}: th()={t[thr_key]:.6f} ≠ формула {floor[name]["canonical"]:.6f}')
+            bad.append(f'threshold_below_1p5mde/{name}: {t[thr_key]:.4f} < SLOPE·{CEIL_RUN[name]:.4f}')
+        # r23 МАЖОР-2: сверка одного числа при `mde = cap` пуста по построению (оба колена там
+        # неактивны), поэтому th() сверяется с опубликованной формулой в ТОЧКАХ окна — включая
+        # внутренние, которые измерит P1b. Литеральные полы d_gain/b_u/dphi тоже гейтятся: их
+        # снижение в r13 меняло только `thresholds_zero` (МИНОР-5).
+        _grid = sorted({0.0005, 0.005, round(low_knee, 4), 0.02, 0.04,
+                        CEIL_RUN[name], round(2 * CEIL_RUN[name], 4), 0.2})
+        floor[name]['checked_at'] = _grid
+        for _mde in _grid:
+            _got = th({**CEIL_RUN, name: _mde})[thr_key]
+            _want = min(CLAMP_HI, max(CLAMP_LO, SLOPE * _mde))
+            if abs(_got - _want) > 1e-12:
+                bad.append(f'clamp_impl_mismatch/{name}@mde={_mde:g}: th()={_got:.6f} '
+                           f'≠ формула {_want:.6f}')
+                break
+        if abs(th(ZERO)[thr_key] - CLAMP_LO) > 1e-12:
+            bad.append(f'clamp_impl_mismatch_zero/{name}: th(0)={th(ZERO)[thr_key]:.6f} ≠ {CLAMP_LO}')
+    # Полы d_gain/b_u/dphi — такие же числа прибора, как кламп: их снижение меняло только
+    # `thresholds_zero`, поэтому сверяются и с th(0), и с текстом §7.0 (ревью r23 МИНОР-5).
+    for _fname, _fval in sorted(PUBLISHED_FLOORS.items()):
+        if abs(th(ZERO)[_fname] - _fval) > 1e-12:
+            bad.append(f'floor_impl_mismatch/{_fname}: th(0)={th(ZERO)[_fname]:.6f} ≠ {_fval}')
+        if abs((GAIN_FLOOR, BU_FLOOR, DPHI_FLOOR)[
+                ('d_gain', 'b_u', 'dphi').index(_fname)] - _fval) > 1e-12:
+            bad.append(f'floor_constant_drift/{_fname}')
         # МАЖОР-3: симметричный кламп — кап НИЖЕ нижнего колена ослабляет порог (0.02 при 1.5·mde =
         # 0.0195), т.е. публикует разрешение, которого машина не держит, и делает ветку легче.
         if not floor[name]['published_ge_lower_knee']:
-            bad.append(f'cap_below_lower_knee/{name}: {CEIL[name]:.4f} < {low_knee:.4f}')
+            bad.append(f'cap_below_lower_knee/{name}: {CEIL_RUN[name]:.4f} < {low_knee:.4f}')
     res['threshold_vs_1p5mde'] = floor
     # полоса невидимости для капов на колене клампа: b_eq/b_ret = min(0.09, 1.5·mde)
     knee_hi, knee_lo = CLAMP_HI / SLOPE, CLAMP_LO / SLOPE
@@ -708,7 +761,7 @@ def main() -> int:
         if inert_up or inert_dn:
             onesided[k] = {'knee_hi': round(knee_hi, 4), 'knee_lo': round(knee_lo, 4),
                            'inert_up': inert_up, 'inert_down': inert_dn,
-                           'invisible_band_up': [round(CEIL[k], 4), round(2 * CEIL[k], 4)] if inert_up else None,
+                           'invisible_band_up': [round(CEIL_RUN[k], 4), round(2 * CEIL_RUN[k], 4)] if inert_up else None,
                            'invisible_band_down': [0.0, round(knee_lo, 4)] if inert_dn else None}
     res['cap_sensitivity'] = {'n': N_SENS, 'decides': sens, 'changed_by_mult': multip,
                               'cap_condition': {k: CAP_CONDITION[k] for k in sorted(CAP_CONDITION)},
@@ -729,7 +782,10 @@ def main() -> int:
         # ВСЕ вхождения формулы в §7.0 обязаны совпасть с константами кода (в §7.0 их два), и ни
         # одно — не быть старым литералом; раньше re.search читал ПЕРВОЕ вхождение во всём файле
         # (§0, стр. 103), и правка §7.0 не замечалась (ревью r21 МИНОР-5)
-        _hits = re.findall(r'b_eq := min\(([0-9.]+), max\(([0-9.]+), ([0-9.]+)·mde\)\)', s70_all)
+        # r23 МАЖОР-3: regex был привязан к имени `b_eq` и к `:=`, поэтому `δ_ret := min(…)` (§6 G12)
+        # и любая переименованная форма кап-формулы не проверялись. Теперь форма ловится по самой
+        # формуле, имя/оператор свободны.
+        _hits = re.findall(r'min\(([0-9.]+), max\(([0-9.]+), ([0-9.]+)·mde[_A-Za-z0-9]*\)\)', s70_all)
         for _hi, _lo, _sl in sorted(set(_hits)):
             if (abs(float(_hi) - CLAMP_HI) > 1e-12 or abs(float(_lo) - CLAMP_LO) > 1e-12
                     or abs(float(_sl) - SLOPE) > 1e-12):
@@ -740,8 +796,46 @@ def main() -> int:
         if ARTIFACT_NAME not in s70_all:
             bad.append(f'tz_artifact_name_absent/{ARTIFACT_NAME}')   # r20: §7.0 ссылалась на r8
         # версия машины в артефакте не декоративна: ТЗ обязано объявлять ту же подревизию (МИНОР-9)
-        if f'`machine_subrevision` = `{SUBREV}`' not in TZ_PATH.read_text(encoding='utf-8'):
+        # r24 МАЖОР-1 / r23 МИНОР-6: поиск подстроки проверял ОДНО место, поэтому §9 продолжала
+        # публиковать `machine_subrevision = r3`, а `SUBREV='r14'` + имя r14 в скобке чек-листа
+        # проходили. Теперь сверяются ВСЕ объявления версии и ВСЕ имена артефакта в тексте ТЗ.
+        _tz_txt = TZ_PATH.read_text(encoding='utf-8')
+        # Объявления версии внутри исторических строк (чейнджлог/трассировка) — цитаты, а не claim:
+        # они исключаются тем же правилом, что бродячие капы и устаревшие имена.
+        _decl = set()
+        for _ln in _tz_txt.split('\n'):
+            _low = _ln.lower()
+            if HIST_ROW.match(_ln) or (
+                    any(m.lower() in _low for m in HIST_MARK)
+                    and any(v.lower() in _low for v in HIST_VERB)):
+                continue
+            _decl |= set(re.findall(r'machine_subrevision`?\s*[=:]\s*`?(r\d+)', _ln))
+        if not _decl:
             bad.append(f'tz_machine_subrevision_absent/{SUBREV}')
+        elif _decl != {SUBREV}:
+            bad.append(f'tz_machine_subrevision_conflict: ТЗ объявляет {sorted(_decl)} ≠ {SUBREV}')
+        # Живое упоминание чужого имени артефакта = устаревшая версия; историческое (строка
+        # чейнджлога, ключом которой круг ревью, или метка+признак историчности) — законно.
+        _stale = set()
+        for _ln in _tz_txt.split('\n'):
+            for _n in re.findall(r'machine_totality_r\d+\.json', _ln):
+                if _n == ARTIFACT_NAME:
+                    continue
+                _low = _ln.lower()
+                if HIST_ROW.match(_ln) or (
+                        any(m.lower() in _low for m in HIST_MARK)
+                        and any(v.lower() in _low for v in HIST_VERB)):
+                    continue
+                _stale.add(_n)
+        if _stale:
+            bad.append(f'tz_stale_artifact_name/{sorted(_stale)}')
+        # колено клампа — опубликованное число (0.0133 при CLAMP_LO=0.02, SLOPE=1.5): подъём
+        # CLAMP_LO поднимал нижнее колено и полосу `[0, knee_lo]` молча (r23 МАЖОР-3)
+        if f'{CLAMP_LO / SLOPE:.4f}' not in s70_all:
+            bad.append(f'tz_knee_absent/{CLAMP_LO / SLOPE:.4f}')
+        for _fname, _fval in sorted(PUBLISHED_FLOORS.items()):
+            if f'max({_fval:.2f},' not in s70_all:
+                bad.append(f'tz_floor_absent/{_fname}={_fval:.2f}')
     # (4) срез опубликованных капов по ТЗ: §6 G12 и §7.0 обязаны совпасть с PUBLISHED_CAPS
     tz = _tz_caps()
     res['tz_caps'] = ({src: {k: sorted(v) for k, v in d.items()}
@@ -774,11 +868,16 @@ def main() -> int:
         print('--- бродячие упоминания капов:',
               json.dumps(tz['strays'], ensure_ascii=False))
     # (5) опубликованные числа, выводимые из капов, обязаны совпасть с прогоном (ревью r17 §2 п.1)
-    need_quoted = ({k for k in PUBLISHED_CAPS
+    # r23 МАЖОР-4: список был замкнут на `PUBLISHED_CAPS`, а `growth`/`branch` — псевдоключи, поэтому
+    # снос их строки проходил молча. Опубликованное число нельзя снять, не покраснев: обязательны все
+    # ключи QUOTED (переставление/удаление числа = отдельная правка с новым текстом ТЗ).
+    need_quoted = set(QUOTED_REQUIRED) | ({k for k in PUBLISHED_CAPS
                     if multip.get(k) == [True, False]
                     or (k in CAP_CONDITION and COND_FLAG.get(k) is None)} - {'V1', 'ret'})
     for k in sorted(need_quoted - set(QUOTED)):
         bad.append(f'quoted_row_missing/{k}')
+    for k in sorted(set(QUOTED) - set(QUOTED_REQUIRED)):
+        bad.append(f'quoted_extra_key/{k}')          # новое число обязано быть объявлено и в манифесте
     quoted_ok = {}
     for k, (pub, path, nd) in QUOTED.items():
         node = res
@@ -829,6 +928,19 @@ def main() -> int:
     if not res['at_ceiling_r5_text']['v1']['multi'] or any(
             res['at_ceiling_r5_text'][k]['multi'] for k in ('v2', 'v3', 'v4', 'v5', 'v6')):
         bad.append('r5_text_does_not_reproduce')
+    # r24 §2: при PASS от проверок клампа/капов не оставалось следа в артефакте (они жили только в
+    # `bad`), т.е. артефакт не доказывал, что проверка состоялась. Теперь исполненные проверки
+    # публикуются вместе с их параметрами.
+    res['checks_run'] = {
+        'caps_two_way': sorted(CEIL_RUN),
+        'caps_missing': sorted(set(PUBLISHED_CAPS) - set(CEIL)),
+        'caps_extra': sorted(set(CEIL) - set(PUBLISHED_CAPS)),
+        'clamp_axes_declared': sorted(CLAMPED_UP),
+        'clamp_points': {k: v['checked_at'] for k, v in res.get('threshold_vs_1p5mde', {}).items()},
+        'floors': dict(sorted(PUBLISHED_FLOORS.items())),
+        'knee_lo_with_CLAMP_LO': round(CLAMP_LO / SLOPE, 9),
+        'quoted_required': sorted(need_quoted),
+        'tz_sources': sorted(tz) if tz is not None else []}
     res['gate'] = {'status': 'PASS' if not bad else 'FAIL', 'bad': bad}
     dump_json_atomic(res, OUT)
     print('GATE:', res['gate']['status'], bad)
