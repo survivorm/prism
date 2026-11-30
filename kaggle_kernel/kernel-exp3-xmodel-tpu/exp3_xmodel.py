@@ -57,7 +57,8 @@ os.makedirs(RES, exist_ok=True)
 print(f"[TPU] device={xdev} torch={torch.__version__} transformers={_tf.__version__}", flush=True)
 
 STARTED = time.time()
-print(f"STARTED_AT={time.strftime('%Y-%m-%dT%H:%M:%S%z')}", flush=True)
+STARTED_ISO = time.strftime('%Y-%m-%dT%H:%M:%S%z')
+print(f"STARTED_AT={STARTED_ISO}", flush=True)
 
 def log_stage(name, t0):
     print(f"STAGE: {name}  ({time.time()-t0:.1f}s, total {time.time()-STARTED:.0f}s)", flush=True)
@@ -504,7 +505,7 @@ def main():
             "E_prov": E_prov,
         },
         "provenance": {
-            "started_at": time.strftime('%Y-%m-%dT%H:%M:%S%z'),
+            "started_at": STARTED_ISO,
             "finished_at": time.strftime('%Y-%m-%dT%H:%M:%S%z'),
             "duration_s": round(time.time() - STARTED, 1),
             "status": "ok",
