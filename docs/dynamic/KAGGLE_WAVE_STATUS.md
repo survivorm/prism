@@ -8,7 +8,7 @@
 
 | # | волна | slug | слот | статус | заметки |
 |---|---|---|---|---|---|
-| 1 | B2 (E-3 xmodel, 4B→0.8B bridge) | `voroninmichael/prism-exp3-xmodel-tpu` | TPU v5 | v1 QUEUED (2026-11-30, ~5.5 ч в очереди) | TZ v1.2 PASS (0M/2m/1n, r5); смоук PASS (31 пар, cross-check 1.7e-4). **Прогноз-инцидент (найдено до старта):** в ядре тот же provenance-баг, что K1 r1 (started_at=ftime в конце прогона). Фикс STARTED_ISO готов (5716159), но TPU-лимит «1 batch session» не даёт запушить v2, пока v1 в очереди → схема K1: r1 (v1) → артефакт+лог в git → push v2 → r2 канон. Вердикт/числа r1 будут валидны (прецедент K1: r1==r2 bit-identical) |
+| 1 | B2 (E-3 xmodel, 4B→0.8B bridge) | `voroninmichael/prism-exp3-xmodel-tpu` | TPU v5 | v1 QUEUED (2026-11-30, ~5.5 ч в очереди) | TZ v1.2 PASS (0M/2m/1n, r5); смоук PASS (31 пар, cross-check 1.7e-4; TZ §1 sanity: gap_id<0.01 + cross-check max rel<1e-3, n>=8). **Прогноз-инцидент (найдено до старта):** в ядре тот же provenance-баг, что K1 r1 (started_at=ftime в конце прогона). Фикс STARTED_ISO готов (5716159), но TPU-лимит «1 batch session» не даёт запушить v2, пока v1 в очереди → схема K1: r1 (v1) → артефакт+лог в git → push v2 → r2 канон. Вердикт/числа r1 будут валидны (прецедент K1: r1==r2 bit-identical) |
 | 2 | B3 (E-8 full-rank слой-свип) | (пуш после B2) | TPU v5 | готово | TZ v1.1 PASS (0M/2m/3n; MINOR-1..3 в TZ, timing-stage в ядре); смоук PASS; ядро в git (1abc44e) |
 | 3 | B6 (E-19 re-run продюсера) | — | TPU v5 | **БЛОКЕР: решение заказчика** | меморандум `docs/dynamic/B6_DECISION_MEMO.md`: A (re-run 72a50df, рекомендация) / B (fix v7 dose-sweep) / C (VOID) |
 | 4 | K1 (E-39m per-carrier GPTQ) | `voroninmichael/prism-exp39m-per-carrier-gptq-calibration` | **T4 GPU** | **DONE** (r2/v5, 2026-11-30) — verdict `flat_neutral_confirmed` | TZ-ревью PASS (0M/1m); **артефакт-ревью PASS 6/6** (0 MAJOR; NIT: log_md5=None — косметика, помётка «md5 считается при выгрузке» в артефакте); р1-инцидент provenance задокументирован, r1↔r2 bit-identical | TZ v1.0 **PASS** (0M/1m: metadata — закрыто). **r1 (v4) COMPLETE 17:04, 24 мин: verdict `flat_neutral_confirmed`** (пре-рег: ΔPPL g128_b4 per-carrier: base +0.92 < flat +1.08 < cheat +1.68; sanity: все 3 якоря κ' E-39d PASS). Инцидент r1: `provenance.started_at == finished_at` (strftime в конце прогона; лог-факт STARTED_AT=13:30:22Z vs артефакт 13:54:30Z) — фикс t0_iso (190bf45), **r2-перепуск (v5)**; store r1 не тронут (лог + артефакт в git). v1/v2/v3 — harness-баги (prism.spectral / __main__ в extra-local / сиротский мультистрочный импорт — все фиксы в build_kernel) |
@@ -27,8 +27,8 @@ K1 отменяется (квота T4 потеряна, ~1.5 ч) и перез�
 
 ## Следующие шаги
 
-1. B2 COMPLETE/ERROR → лог в git, артефакт → results/, sanity (якорь 57.14, cross-check),
-   часы → отчёт; затем пуш B3.
+1. B2 COMPLETE/ERROR → лог в git, артефакт → results/, sanity по TZ §1 (gap_id<0.01 + cross-check max rel<1e-3, n>=8),
+   часы → отчёт; затем push v2 (provenance-фикс) и B3.
 2. B6 — ждать решение A/B/C (меморандум выше).
 3. K1 r2 (v5) COMPLETE → артефакт на канонический путь results/exp39m_per_carrier_calib.json,
    лог k1_v5_r2.log, сверка с r1 (детерминизм: verdict/числа обязаны совпасть), sanity (якоря κ'),
