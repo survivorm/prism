@@ -1,0 +1,128 @@
+[{"stream_name":"stderr","time":7.152470698,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":7.152513473,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":8.061073954,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.061103691,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.061108733,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.061112697,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.635959843,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.635987273,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.635992407,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.635996395,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":26.354010729,"data":"\u001b[33mWARNING: Skipping cudf as it is not installed.\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":42.455462792,"data":"\u001b[0m\u001b[33mWARNING: Skipping pylibraft-cu12 as it is not installed.\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":42.502595215,"data":"\u001b[0m\u001b[33mWARNING: Skipping raft-dask-cu12 as it is not installed.\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":42.50261889,"data":"\u001b[0m\u001b[33mWARNING: Skipping pylibcudf-cu12 as it is not installed.\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":42.553125638,"data":"\u001b[0m\u001b[33mWARNING: Skipping rmm-cu12 as it is not installed.\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":42.756045253,"data":"\u001b[0m\u001b[33mWARNING: Skipping cuvs-cu12 as it is not installed.\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":42.75607105,"data":"\u001b[0m\u001b[33mWARNING: Skipping ucxx-cu12 as it is not installed.\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":42.806665506,"data":"\u001b[0m\u001b[33mWARNING: Skipping cuml-cu12 as it is not installed.\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":42.908260912,"data":"\u001b[0m\u001b[33mWARNING: Skipping cuml as it is not installed.\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":42.908284334,"data":"\u001b[0m\u001b[33mWARNING: Skipping libcuml as it is not installed.\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":42.959100632,"data":"\u001b[0m\u001b[33mWARNING: Skipping libcuvs as it is not installed.\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":43.01010762,"data":"\u001b[0m\u001b[33mWARNING: Skipping libraft as it is not installed.\u001b[0m\u001b[33m\r\n"}
+,{"stream_name":"stdout","time":55.882728442,"data":"\u001b[0m\u001b[31mERROR: Could not find a version that satisfies the requirement torchvision==0.20.1+cu121 (from versions: 0.1.6, 0.2.0)\u001b[0m\u001b[31m\r\n"}
+,{"stream_name":"stdout","time":55.88275428,"data":"\u001b[0m\u001b[31mERROR: No matching distribution found for torchvision==0.20.1+cu121\u001b[0m\u001b[31m\r\n"}
+,{"stream_name":"stdout","time":327.110354714,"data":"\u001b[0m\u001b[31mERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\r\n"}
+,{"stream_name":"stdout","time":327.110390918,"data":"fastai 2.8.12 requires torchvision\u003e=0.11, which is not installed.\r\n"}
+,{"stream_name":"stdout","time":327.110397338,"data":"timm 1.0.30 requires torchvision, which is not installed.\r\n"}
+,{"stream_name":"stdout","time":327.110401992,"data":"cuml-cu13 26.6.0 requires cuda-python\u003c14.0,\u003e=13.0.1, which is not installed.\r\n"}
+,{"stream_name":"stdout","time":327.110406781,"data":"cuml-cu13 26.6.0 requires numba\u003c0.65.0,\u003e=0.60.0, which is not installed.\r\n"}
+,{"stream_name":"stdout","time":327.110411372,"data":"cuml-cu13 26.6.0 requires numba-cuda[cu13]\u003c0.29.0,\u003e=0.22.2, which is not installed.\r\n"}
+,{"stream_name":"stdout","time":327.110416203,"data":"cudf-cu13 26.6.0 requires cuda-python\u003c14.0,\u003e=13.0.1, which is not installed.\r\n"}
+,{"stream_name":"stdout","time":327.11042092,"data":"cudf-cu13 26.6.0 requires numba\u003c0.65.0,\u003e=0.60.0, which is not installed.\r\n"}
+,{"stream_name":"stdout","time":327.110425718,"data":"cudf-cu13 26.6.0 requires numba-cuda[cu13]\u003c0.29.0,\u003e=0.22.2, which is not installed.\r\n"}
+,{"stream_name":"stdout","time":327.110430373,"data":"raft-dask-cu13 26.6.0 requires dask-cuda==26.6.*, which is not installed.\u001b[0m\u001b[31m\r\n"}
+,{"stream_name":"stdout","time":349.506843083,"data":"\u001b[0mGPU: Tesla T4\n"}
+,{"stream_name":"stdout","time":349.506894265,"data":"torch 2.15.0+cu132 | L=cuda:0, S=cuda:1\n"}
+,{"stream_name":"stdout","time":349.506901016,"data":"resolve Qwen/Qwen3.5-0.8B: slugs=['notebooks', 'datasets']\n"}
+,{"stream_name":"stdout","time":349.506906606,"data":"Need to download Qwen/Qwen3.5-0.8B from HF\n"}
+,{"stream_name":"stdout","time":349.506911429,"data":"resolve Qwen/Qwen3.5-4B: slugs=['notebooks', 'datasets']\n"}
+,{"stream_name":"stdout","time":349.506915931,"data":"Need to download Qwen/Qwen3.5-4B from HF\n"}
+,{"stream_name":"stderr","time":365.50672877,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":365.506758927,"data":"\n"}
+,{"stream_name":"stderr","time":365.506769959,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":365.517257315,"data":"cuda:0 alloc=0.0GiB reserved=0.0GiB\n"}
+,{"stream_name":"stdout","time":365.517275772,"data":"cuda:1 alloc=0.0GiB reserved=0.0GiB\n"}
+,{"stream_name":"stdout","time":396.553711209,"data":"[ctx] N=4096 docs=32 sentinel=2077 l_flat_base=0.1822\n"}
+,{"stream_name":"stdout","time":396.649086079,"data":"[pcc] STARTED_AT=2026-11-30T13:30:22+0000\n"}
+,{"stream_name":"stderr","time":590.965221584,"data":"/usr/local/lib/python3.13/dist-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.\n"}
+,{"stream_name":"stderr","time":590.965265476,"data":"  warn_once(FP_FUSION_DEFAULT_WARNING)\n"}
+,{"stream_name":"stderr","time":590.965270911,"data":"\n"}
+,{"stream_name":"stderr","time":590.965275574,"data":"/usr/local/lib/python3.13/dist-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.\n"}
+,{"stream_name":"stderr","time":590.965290065,"data":"  warn_once(FP_FUSION_DEFAULT_WARNING)\n"}
+,{"stream_name":"stdout","time":596.316580426,"data":"[pcc] база: κ'=0.015923 PPL=29.5458 (якорь OK)\n"}
+,{"stream_name":"stdout","time":596.787104567,"data":"[pcc] носитель floor_pearson: κ'=0.009324 (якорь 0.009324 OK) /kaggle/input/notebooks/voroninmichael/e-39m-flat-carrier-vs-ptq/results/exp39m_carrier_floor_pearson.pt\n"}
+,{"stream_name":"stdout","time":597.041783204,"data":"[pcc] носитель cheat: κ'=0.004436 (якорь 0.004436 OK) /kaggle/input/notebooks/voroninmichael/e-39m-flat-carrier-vs-ptq/results/exp39m_carrier_cheat.pt\n"}
+,{"stream_name":"stdout","time":600.549768586,"data":"  calib(base) 8/128\n"}
+,{"stream_name":"stdout","time":601.180088326,"data":"  calib(base) 16/128\n"}
+,{"stream_name":"stdout","time":601.783476921,"data":"  calib(base) 24/128\n"}
+,{"stream_name":"stdout","time":602.392084836,"data":"  calib(base) 32/128\n"}
+,{"stream_name":"stdout","time":603.000928487,"data":"  calib(base) 40/128\n"}
+,{"stream_name":"stdout","time":603.614811223,"data":"  calib(base) 48/128\n"}
+,{"stream_name":"stdout","time":604.223112749,"data":"  calib(base) 56/128\n"}
+,{"stream_name":"stdout","time":604.832746309,"data":"  calib(base) 64/128\n"}
+,{"stream_name":"stdout","time":605.441568775,"data":"  calib(base) 72/128\n"}
+,{"stream_name":"stdout","time":606.052109232,"data":"  calib(base) 80/128\n"}
+,{"stream_name":"stdout","time":606.660425558,"data":"  calib(base) 88/128\n"}
+,{"stream_name":"stdout","time":607.276385306,"data":"  calib(base) 96/128\n"}
+,{"stream_name":"stdout","time":607.884041009,"data":"  calib(base) 104/128\n"}
+,{"stream_name":"stdout","time":608.490471203,"data":"  calib(base) 112/128\n"}
+,{"stream_name":"stdout","time":609.101018615,"data":"  calib(base) 120/128\n"}
+,{"stream_name":"stdout","time":609.712012303,"data":"  calib(base) 128/128\n"}
+,{"stream_name":"stdout","time":609.829228496,"data":"[pcc] base: X (14661, 1024) за 13с\n"}
+,{"stream_name":"stdout","time":809.696114154,"data":"  [base           g128_b4] κ 0.015923→0.016002  PPL→29.8189  inc +0.92%  (общая: +0.92%, Δ -0.00%)\n"}
+,{"stream_name":"stdout","time":1009.546608665,"data":"  [base           g128_b3] κ 0.015923→0.015329  PPL→31.7571  inc +7.48%  (общая: +7.48%, Δ +0.00%)\n"}
+,{"stream_name":"stdout","time":1012.950228483,"data":"  calib(floor_pearson) 8/128\n"}
+,{"stream_name":"stdout","time":1013.558547713,"data":"  calib(floor_pearson) 16/128\n"}
+,{"stream_name":"stdout","time":1014.168655619,"data":"  calib(floor_pearson) 24/128\n"}
+,{"stream_name":"stdout","time":1014.776681206,"data":"  calib(floor_pearson) 32/128\n"}
+,{"stream_name":"stdout","time":1015.387056242,"data":"  calib(floor_pearson) 40/128\n"}
+,{"stream_name":"stdout","time":1015.996711764,"data":"  calib(floor_pearson) 48/128\n"}
+,{"stream_name":"stdout","time":1016.60533436,"data":"  calib(floor_pearson) 56/128\n"}
+,{"stream_name":"stdout","time":1017.215867903,"data":"  calib(floor_pearson) 64/128\n"}
+,{"stream_name":"stdout","time":1017.824980936,"data":"  calib(floor_pearson) 72/128\n"}
+,{"stream_name":"stdout","time":1018.437392662,"data":"  calib(floor_pearson) 80/128\n"}
+,{"stream_name":"stdout","time":1019.046729135,"data":"  calib(floor_pearson) 88/128\n"}
+,{"stream_name":"stdout","time":1019.655591078,"data":"  calib(floor_pearson) 96/128\n"}
+,{"stream_name":"stdout","time":1020.267642786,"data":"  calib(floor_pearson) 104/128\n"}
+,{"stream_name":"stdout","time":1020.879976955,"data":"  calib(floor_pearson) 112/128\n"}
+,{"stream_name":"stdout","time":1021.505193484,"data":"  calib(floor_pearson) 120/128\n"}
+,{"stream_name":"stdout","time":1022.112427279,"data":"  calib(floor_pearson) 128/128\n"}
+,{"stream_name":"stdout","time":1022.232180476,"data":"[pcc] floor_pearson: X (14661, 1024) за 13с\n"}
+,{"stream_name":"stdout","time":1223.949104914,"data":"  [floor_pearson  g128_b4] κ 0.009324→0.009298  PPL→30.3392  inc +1.08%  (общая: +1.46%, Δ -0.38%)\n"}
+,{"stream_name":"stdout","time":1425.699858375,"data":"  [floor_pearson  g128_b3] κ 0.009324→0.008960  PPL→32.8289  inc +9.37%  (общая: +7.38%, Δ +1.99%)\n"}
+,{"stream_name":"stdout","time":1429.141356764,"data":"  calib(cheat) 8/128\n"}
+,{"stream_name":"stdout","time":1429.747131451,"data":"  calib(cheat) 16/128\n"}
+,{"stream_name":"stdout","time":1430.355823153,"data":"  calib(cheat) 24/128\n"}
+,{"stream_name":"stdout","time":1430.968080236,"data":"  calib(cheat) 32/128\n"}
+,{"stream_name":"stdout","time":1431.581122926,"data":"  calib(cheat) 40/128\n"}
+,{"stream_name":"stdout","time":1432.185652316,"data":"  calib(cheat) 48/128\n"}
+,{"stream_name":"stdout","time":1432.794087555,"data":"  calib(cheat) 56/128\n"}
+,{"stream_name":"stdout","time":1433.404092548,"data":"  calib(cheat) 64/128\n"}
+,{"stream_name":"stdout","time":1434.010070789,"data":"  calib(cheat) 72/128\n"}
+,{"stream_name":"stdout","time":1434.621727386,"data":"  calib(cheat) 80/128\n"}
+,{"stream_name":"stdout","time":1435.230006474,"data":"  calib(cheat) 88/128\n"}
+,{"stream_name":"stdout","time":1435.839047033,"data":"  calib(cheat) 96/128\n"}
+,{"stream_name":"stdout","time":1436.448275075,"data":"  calib(cheat) 104/128\n"}
+,{"stream_name":"stdout","time":1437.058076514,"data":"  calib(cheat) 112/128\n"}
+,{"stream_name":"stdout","time":1437.66699005,"data":"  calib(cheat) 120/128\n"}
+,{"stream_name":"stdout","time":1438.275832382,"data":"  calib(cheat) 128/128\n"}
+,{"stream_name":"stdout","time":1438.393982816,"data":"[pcc] cheat: X (14661, 1024) за 13с\n"}
+,{"stream_name":"stdout","time":1642.055757637,"data":"  [cheat          g128_b4] κ 0.004436→0.004426  PPL→39.7453  inc +1.68%  (общая: +2.69%, Δ -1.01%)\n"}
+,{"stream_name":"stdout","time":1844.302650784,"data":"  [cheat          g128_b3] κ 0.004436→0.004592  PPL→42.4560  inc +8.62%  (общая: +7.04%, Δ +1.57%)\n"}
+,{"stream_name":"stdout","time":1844.303496303,"data":"[pcc] FINISHED_AT=2026-11-30T13:54:30+0000 STATUS: ok\n"}
+,{"stream_name":"stdout","time":1844.304835038,"data":"[pcc] VERDICT: flat_neutral_confirmed  order_b4: base +0.92 / flat +1.08 / cheat +1.68\n"}
+,{"stream_name":"stdout","time":1844.305572274,"data":"output: /kaggle/working/results/exp39m_per_carrier_calib.json wall 1448s\n"}
+,{"stream_name":"stdout","time":1844.30635287,"data":"[OK] exp39m_per_carrier 1479s\n"}
+,{"stream_name":"stdout","time":1844.306368714,"data":"\n"}
+,{"stream_name":"stdout","time":1844.306374221,"data":"Results:\n"}
+,{"stream_name":"stdout","time":1844.306379101,"data":"  exp39m_per_carrier_calib.json 6,909 bytes\n"}
+,{"stream_name":"stderr","time":1850.351067463,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1850.351111405,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1850.508105627,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1850.50813063,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1851.325281884,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1851.44423136,"data":"[NbConvertApp] Writing 397412 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1853.968521777,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1854.944698279,"data":"[NbConvertApp] Writing 1000191 bytes to __results__.html\n"}
+]

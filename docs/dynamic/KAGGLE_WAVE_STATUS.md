@@ -11,7 +11,7 @@
 | 1 | B2 (E-3 xmodel, 4B→0.8B bridge) | `voroninmichael/prism-exp3-xmodel-tpu` | TPU v5 | v1 pushed 2026-11-30, QUEUED | TZ v1.2 PASS (0M/2m/1n, r5); смоук PASS (31 пар, cross-check 1.7e-4); якорь 57.14 |
 | 2 | B3 (E-8 full-rank слой-свип) | (пуш после B2) | TPU v5 | готово | TZ v1.1 PASS (0M/2m/3n; MINOR-1..3 в TZ, timing-stage в ядре); смоук PASS; ядро в git (1abc44e) |
 | 3 | B6 (E-19 re-run продюсера) | — | TPU v5 | **БЛОКЕР: решение заказчика** | меморандум `docs/dynamic/B6_DECISION_MEMO.md`: A (re-run 72a50df, рекомендация) / B (fix v7 dose-sweep) / C (VOID) |
-| 4 | K1 (E-39m per-carrier GPTQ) | `voroninmichael/prism-exp39m-per-carrier-gptq-calibration` | **T4 GPU** | v3 pushed 2026-11-30, RUNNING | TZ v1.0 **PASS** (0M/1m: metadata — закрыто); v1 ERROR `No module named 'prism.spectral'` (v9-fix sys.path был только в kernel-cell, не в канон-исходнике — исправлено в репо); v2 ERROR SystemExit:2 (хвостовой `__main__`-блок extra-local exp39m в notebook парсил argv IPython-кернела — build_kernel: strip_main_block теперь для extra_local, фикс в db7699e) |
+| 4 | K1 (E-39m per-carrier GPTQ) | `voroninmichael/prism-exp39m-per-carrier-gptq-calibration` | **T4 GPU** | v5 (r2) pushed 2026-11-30, RUNNING | TZ v1.0 **PASS** (0M/1m: metadata — закрыто). **r1 (v4) COMPLETE 17:04, 24 мин: verdict `flat_neutral_confirmed`** (пре-рег: ΔPPL g128_b4 per-carrier: base +0.92 < flat +1.08 < cheat +1.68; sanity: все 3 якоря κ' E-39d PASS). Инцидент r1: `provenance.started_at == finished_at` (strftime в конце прогона; лог-факт STARTED_AT=13:30:22Z vs артефакт 13:54:30Z) — фикс t0_iso (190bf45), **r2-перепуск (v5)**; store r1 не тронут (лог + артефакт в git). v1/v2/v3 — harness-баги (prism.spectral / __main__ в extra-local / сиротский мультистрочный импорт — все фиксы в build_kernel) |
 
 ## Отклонение от ранбука (зафиксировано, на решение заказчика)
 
@@ -23,14 +23,17 @@ K1 отменяется (квота T4 потеряна, ~1.5 ч) и перез�
 ## Часы (из логов, для заказчика)
 
 - B2: пока 0 (QUEUED).
-- K1: старт 2026-11-30, ETA 1–1.5 ч (TZ §5).
+- K1 r1: 24 мин T4 (13:30:22→13:54:30 UTC, wall_sec=1447.6 из артефакта) — вердикт получен, перепуск r2 из-за provenance-инцидента (ещё ~24 мин T4).
 
 ## Следующие шаги
 
 1. B2 COMPLETE/ERROR → лог в git, артефакт → results/, sanity (якорь 57.14, cross-check),
    часы → отчёт; затем пуш B3.
 2. B6 — ждать решение A/B/C (меморандум выше).
-3. K1 COMPLETE → лог + артефакт, sanity (якоря κ'), вердикт по пре-рег §1, часы → отчёт.
+3. K1 r2 (v5) COMPLETE → артефакт на канонический путь results/exp39m_per_carrier_calib.json,
+   лог k1_v5_r2.log, сверка с r1 (детерминизм: verdict/числа обязаны совпасть), sanity (якоря κ'),
+   provenance started_at≠finished_at, часы → отчёт. r1-артефакт: results/exp39m_per_carrier_calib_r1.json
+   (инцидент provenance, задокументирован).
 4. B2/B3-артефакт-ревью (внешние) после полёта.
 
 WAVE_STATUS_DONE
