@@ -1,0 +1,36 @@
+{
+ "probe": "n2_construction",
+ "tz": "docs/dynamic/TZ_E16s.md §5 N2 + §6 G15b",
+ "unit": "relative error of rank-1 norm identity, chunked over V (no [V,D] materialization)",
+ "shape": {
+  "V": 248320,
+  "D": 1024,
+  "K": 256
+ },
+ "d_K": 13.95531,
+ "d_star": 161.85190737449375,
+ "seed": 42,
+ "fp64": {
+  "full_norm": 13.955310000000003,
+  "row_norm": 13.955310000000003,
+  "gate_g15b_rel_err": 2.220446049250313e-16,
+  "full_vs_row_rel": 0.0,
+  "gate_1e-9_passes": true,
+  "sign_inner_1K": 0.7262727484295399,
+  "support_nonzero_outside_K": 0
+ },
+ "fp32": {
+  "full_norm": 13.955309708708661,
+  "row_norm": 13.955309708708661,
+  "gate_g15b_rel_err": 2.0873154316092268e-08,
+  "full_vs_row_rel": 0.0,
+  "gate_1e-9_passes": false,
+  "sign_inner_1K": 0.7262727066699881,
+  "support_nonzero_outside_K": 0
+ },
+ "row_matched_vs_real": {
+  "gt1_factor_if_v_norm_is_d_star": 11.597872592905048,
+  "dense_u_row_norm": 5.196751554811404,
+  "dense_u_ratio_to_real": 0.37238524653421556
+ }
+}
