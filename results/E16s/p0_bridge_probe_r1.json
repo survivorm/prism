@@ -1,0 +1,261 @@
+{
+ "probe": "e16s_p0_bridge",
+ "revision": "r1",
+ "tz": "docs/dynamic/TZ_E16s.md @ r16",
+ "not_an_experiment_run": true,
+ "started_at": "2026-11-30T23:25:47",
+ "python": "3.13.14",
+ "torch": "2.13.0+cu130",
+ "threads": 6,
+ "loadavg_at_start": [
+  "11.15",
+  "8.93",
+  "9.59"
+ ],
+ "targets_cache": {
+  "path": "/tmp/e16s_p0_teacher_targets.pt",
+  "sha256": "60769c29cd763e2d62806645fcbc3f35c2a76d8d0f232287cd80209499448ab1",
+  "meta": {
+   "l_L": 31,
+   "l_S": 23,
+   "K": 256,
+   "rowmin": 2,
+   "anchor_base": 0.5999650210142136,
+   "anchor_final": 0.9139889180660248,
+   "h_convention": "h_pn = hidden_states[n_layers_L] (после нормы), норма дважды",
+   "source": "e16s_p0_teacher.py r1"
+  },
+  "docs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "sha256_matches_teacher_artifact": true,
+  "sha256_in_teacher_artifact": "60769c29cd763e2d62806645fcbc3f35c2a76d8d0f232287cd80209499448ab1"
+ },
+ "objects": {
+  "delta_W_shape": [
+   248320,
+   1024
+  ],
+  "delta_W_dtype": "torch.float16",
+  "delta_W_gb": 0.474,
+  "token_set_n": 256
+ },
+ "student_object": {
+  "n_layers": 24,
+  "load_s": 2.0,
+  "rss_gb": 6.39,
+  "norm_class": "Qwen3_5RMSNorm",
+  "eps": 1e-06
+ },
+ "untie": {
+  "lm_ptr_before": 139933810417728,
+  "lm_ptr_after": 139927731818560,
+  "embed_ptr": 139933810417728,
+  "value_preserved": true
+ },
+ "G2b_tripwire": {
+  "bitwise_logits": true,
+  "bitwise_hidden": true,
+  "ok": true
+ },
+ "bridge_point4": {
+  "per_doc": {
+   "s=0.0": [
+    {
+     "doc": 0,
+     "T": 64,
+     "bridge": 0.7307958006858826,
+     "cos_min": 0.4591310918331146,
+     "cos_max": 0.8779173493385315
+    },
+    {
+     "doc": 1,
+     "T": 64,
+     "bridge": 0.5419666171073914,
+     "cos_min": 0.0034959253389388323,
+     "cos_max": 0.8728675246238708
+    },
+    {
+     "doc": 2,
+     "T": 42,
+     "bridge": 0.5660898089408875,
+     "cos_min": 0.0021301705855876207,
+     "cos_max": 0.8470357656478882
+    },
+    {
+     "doc": 3,
+     "T": 64,
+     "bridge": 0.5580191016197205,
+     "cos_min": 0.041922882199287415,
+     "cos_max": 0.8686341643333435
+    }
+   ],
+   "s=1.0": [
+    {
+     "doc": 0,
+     "T": 64,
+     "bridge": 0.9301946759223938,
+     "cos_min": 0.05385784059762955,
+     "cos_max": 0.9938739538192749
+    },
+    {
+     "doc": 1,
+     "T": 64,
+     "bridge": 0.9119729995727539,
+     "cos_min": 0.00922359898686409,
+     "cos_max": 0.9855237603187561
+    },
+    {
+     "doc": 2,
+     "T": 42,
+     "bridge": 0.8782839775085449,
+     "cos_min": 0.005483685992658138,
+     "cos_max": 0.9699245691299438
+    },
+    {
+     "doc": 3,
+     "T": 64,
+     "bridge": 0.9333600997924805,
+     "cos_min": 0.1411869078874588,
+     "cos_max": 0.9878960847854614
+    }
+   ]
+  },
+  "bridge_point4_s0.0": 0.5992178320884705,
+  "bridge_point4_s1.0": 0.9134529381990433,
+  "note": "bridge = mean_K cos(J_S_ed_p, J_tgt_p); point4 = невзвешенное среднее по документам, последняя позиция — как в опубликованном battery()"
+ },
+ "G9_teacher": {
+  "bridge_point4": 0.5992178320884705,
+  "anchor": 0.5999650210142136,
+  "delta": -0.000747188925743103,
+  "tol": 0.001,
+  "budget_used": 0.747188925743103
+ },
+ "G1_pin_bridge": {
+  "bridge_point4_s1": 0.9134529381990433,
+  "anchor": 0.9139889180660248,
+  "delta": -0.0005359798669815063,
+  "tol": 0.001,
+  "budget_used": 0.5359798669815063
+ },
+ "bridge_field_s0_informational": {
+  "per_doc": [
+   {
+    "doc": 0,
+    "T": 64,
+    "n": 62,
+    "bridge_field": 0.607573521233374,
+    "last": 0.7307958006858826,
+    "exlast": 0.6055534838653002,
+    "min": 0.3303077518939972,
+    "max": 0.7496174573898315
+   },
+   {
+    "doc": 1,
+    "T": 64,
+    "n": 62,
+    "bridge_field": 0.5623237515589402,
+    "last": 0.5419666171073914,
+    "exlast": 0.5626574750745394,
+    "min": 0.014059921726584435,
+    "max": 0.724200427532196
+   },
+   {
+    "doc": 2,
+    "T": 42,
+    "n": 40,
+    "bridge_field": 0.5823436066508293,
+    "last": 0.5660898089408875,
+    "exlast": 0.582760370694674,
+    "min": 0.49380046129226685,
+    "max": 0.6264325380325317
+   },
+   {
+    "doc": 3,
+    "T": 64,
+    "n": 62,
+    "bridge_field": 0.57230478708422,
+    "last": 0.5580191016197205,
+    "exlast": 0.5725389786492117,
+    "min": 0.016948694363236427,
+    "max": 0.7349095344543457
+   }
+  ],
+  "mean_over_docs": 0.5811364166318409,
+  "exlast_mean": 0.5808775770709314,
+  "mean_over_docs_point": 0.5992178320884705
+ },
+ "G6_mask": {
+  "per_doc": {
+   "0": {
+    "s=0.0": {
+     "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+     "mask_sha": "ae1fd128caf85aaf5af91075ffc018dc15569e7c71c2c1fe9c4c1f75c5f661ec"
+    },
+    "s=1.0": {
+     "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+     "mask_sha": "ae1fd128caf85aaf5af91075ffc018dc15569e7c71c2c1fe9c4c1f75c5f661ec"
+    }
+   },
+   "1": {
+    "s=0.0": {
+     "ids_sha": "b886c15d586190e313afce4fe1c14ebc3269307bd6f8b26c6dde3229c927e9c0",
+     "mask_sha": "ae1fd128caf85aaf5af91075ffc018dc15569e7c71c2c1fe9c4c1f75c5f661ec"
+    },
+    "s=1.0": {
+     "ids_sha": "b886c15d586190e313afce4fe1c14ebc3269307bd6f8b26c6dde3229c927e9c0",
+     "mask_sha": "ae1fd128caf85aaf5af91075ffc018dc15569e7c71c2c1fe9c4c1f75c5f661ec"
+    }
+   },
+   "2": {
+    "s=0.0": {
+     "ids_sha": "29cac21c022f840e291189fec0c7ef6b44eb76f00be6e95fe9315a6b702bc725",
+     "mask_sha": "59bdd2fdb10e02fc67ea13e8280390cd66fc78d2883699b35de026b246ae8060"
+    },
+    "s=1.0": {
+     "ids_sha": "29cac21c022f840e291189fec0c7ef6b44eb76f00be6e95fe9315a6b702bc725",
+     "mask_sha": "59bdd2fdb10e02fc67ea13e8280390cd66fc78d2883699b35de026b246ae8060"
+    }
+   },
+   "3": {
+    "s=0.0": {
+     "ids_sha": "36aeec7b5c6e41e21f5fade707f8ac40380d15616d5d6a59d8ab5f2bdfabc472",
+     "mask_sha": "ae1fd128caf85aaf5af91075ffc018dc15569e7c71c2c1fe9c4c1f75c5f661ec"
+    },
+    "s=1.0": {
+     "ids_sha": "36aeec7b5c6e41e21f5fade707f8ac40380d15616d5d6a59d8ab5f2bdfabc472",
+     "mask_sha": "ae1fd128caf85aaf5af91075ffc018dc15569e7c71c2c1fe9c4c1f75c5f661ec"
+    }
+   }
+  },
+  "n_arms_doses": 2,
+  "same_ids_across_arms": true,
+  "same_mask_across_arms": true,
+  "note": "G9/G1 идут в двух плечах (s=0,1): ids и маска обязаны быть одни и те же; полная форма G6 (все плечи × дозы × N5) — в P1"
+ },
+ "G17_memory_B": {
+  "peak_gb": 7.39,
+  "gate_gb": 8.0,
+  "samples": [
+   6.39,
+   7.39,
+   7.39,
+   7.39,
+   7.39,
+   7.39
+  ],
+  "is_true_peak": false,
+  "measure": "/proc/self/statm после крупных этапов (ru_maxrss — high-water mark процесса, здесь он тоже печатается)",
+  "ru_maxrss_gb": 7.81
+ },
+ "finished_at": "2026-11-30T23:26:43",
+ "elapsed_s": 56.5,
+ "gate": {
+  "status": "PASS",
+  "bad": []
+ }
+}

@@ -1,0 +1,266 @@
+{
+ "probe": "e16s_p0_student",
+ "revision": "r1",
+ "tz": "docs/dynamic/TZ_E16s.md @ r16",
+ "not_an_experiment_run": true,
+ "started_at": "2026-11-30T23:23:06",
+ "python": "3.13.14",
+ "torch": "2.13.0+cu130",
+ "threads": 6,
+ "skipped_steps": [],
+ "fla_present": false,
+ "G5_field": {
+  "n_docs": 8,
+  "T_d": [
+   64,
+   64,
+   42,
+   64,
+   64,
+   64,
+   50,
+   64
+  ],
+  "rows_per_doc": [
+   62,
+   62,
+   40,
+   62,
+   62,
+   62,
+   48,
+   62
+  ],
+  "positions": 460,
+  "rowmin": 2,
+  "subsampled": false,
+  "excluded_rows": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    7,
+    1
+   ]
+  ]
+ },
+ "base": {
+  "logits_sha": "6ee62b83081e61e22d58d3cbaaef402755794ec3cd7134622b1e64788e97fd0a",
+  "hidden_sha": "cd223a43a44f349e287d2547ce5115b51f39699ad0d7ec4ef8f8c1bbf0c34986",
+  "rss_gb_after_load": 8.25
+ },
+ "G2_untie": {
+  "embed_sha_before": "91b62c11c47aa68048a8db37998b1796686ba78465155874a82d7852661bdd66",
+  "embed_sha_after": "91b62c11c47aa68048a8db37998b1796686ba78465155874a82d7852661bdd66",
+  "lm_ptr_before": 140651645628480,
+  "lm_ptr_after": 140642918314048,
+  "embed_ptr": 140651645628480,
+  "same_value": true,
+  "embed_sha_unchanged": true,
+  "ptr_differs": true,
+  "fwd_bitwise_equal": true,
+  "delta_embed_zero": true
+ },
+ "G2b_fwd_identity": {
+  "BOTH": {
+   "bitwise_equal": true,
+   "max_abs_dlogits": 0.0,
+   "max_abs_dh_last": 0.0
+  },
+  "R": {
+   "bitwise_equal": true,
+   "max_abs_dlogits": 0.0,
+   "max_abs_dh_last": 0.0
+  },
+  "E": {
+   "bitwise_equal": true,
+   "max_abs_dlogits": 0.0,
+   "max_abs_dh_last": 0.0
+  }
+ },
+ "G3_tied_and_channel": {
+  "BOTH": {
+   "rows_token_set_bitwise_eq_orig_plus_dW": true,
+   "n_changed_rows_embed": 248320,
+   "energy_share_token_set": 0.007434350377873548,
+   "channel_mag": {
+    "all_rows": {
+     "median": 0.34129062137285304,
+     "p90": 0.8384349420913676,
+     "share_gt_50pct": 0.20893202319587628
+    },
+    "token_set_256": {
+     "median": 1.2633208340029722,
+     "p90": 2.0766601208315256,
+     "share_gt_50pct": 0.98828125
+    },
+    "delta_logits_rel_fro": 2.5293563029204376,
+    "delta_logits_lastpos_rel": 2.0143736409087754
+   },
+   "max_abs_dh_last": 41.1226806640625
+  },
+  "E": {
+   "rows_token_set_bitwise_eq_orig_plus_dW": true,
+   "n_changed_rows_embed": 248320,
+   "energy_share_token_set": 0.007434350377873548,
+   "channel_mag": {
+    "all_rows": {
+     "median": 0.34129062137285304,
+     "p90": 0.8384349420913676,
+     "share_gt_50pct": 0.20893202319587628
+    },
+    "token_set_256": {
+     "median": 1.2633208340029722,
+     "p90": 2.0766601208315256,
+     "share_gt_50pct": 0.98828125
+    },
+    "delta_logits_rel_fro": 0.7052669904597759,
+    "delta_logits_lastpos_rel": 0.6095739106532533
+   },
+   "max_abs_dh_last": 41.1226806640625
+  }
+ },
+ "G4_fused_student": {
+  "positions": [
+   3,
+   7,
+   63
+  ],
+  "T": 64,
+  "per_position": {
+   "3": {
+    "rel_fro": 2.5386861887658984e-07,
+    "J_ref_fro": 10.45935156674623,
+    "r": 0.24419590830802917,
+    "xhat_norm2": 1024.0,
+    "h_norm": 131.04232788085938,
+    "rel_fro_J_norm_only": 2.3783236086725815e-07,
+    "J_norm_probes": 2,
+    "prefix_h_max_abs_diff": 1.811981201171875e-05,
+    "prefix_h_rel": 8.921894050217816e-07
+   },
+   "7": {
+    "rel_fro": 2.5242119882507344e-07,
+    "J_ref_fro": 9.965883913479752,
+    "r": 0.23223130404949188,
+    "xhat_norm2": 1023.9998779296875,
+    "h_norm": 137.79364013671875,
+    "rel_fro_J_norm_only": 2.3198031859601495e-07,
+    "J_norm_probes": 2,
+    "prefix_h_max_abs_diff": 2.002716064453125e-05,
+    "prefix_h_rel": 1.183871972898487e-06
+   },
+   "63": {
+    "rel_fro": 2.540507347421966e-07,
+    "J_ref_fro": 10.349571558783303,
+    "r": 0.2426735758781433,
+    "xhat_norm2": 1023.9998779296875,
+    "h_norm": 131.8643798828125,
+    "rel_fro_J_norm_only": 2.48371768329106e-07,
+    "J_norm_probes": 2,
+    "prefix_h_max_abs_diff": 0.0,
+    "prefix_h_rel": 0.0
+   }
+  },
+  "designed_negative_J3_minus_J7_fro": 0.9257008386064353
+ },
+ "h_convention": {
+  "prompt": "The quick brown fox jumps",
+  "n_tokens": 5,
+  "hs_n_equals_norm_of_x23_max_abs": 0.0,
+  "hs_n_equals_last_hidden_state": true,
+  "hs_23_equals_layer22_out_max_abs": 0.0,
+  "hs_23_is_NOT_x23_max_abs": 2.7918407917022705,
+  "fro_x23_last_row": 12.29287338256836,
+  "fro_hs_n_last_row": 126.27404022216797,
+  "max_abs_tensor_wide_hs_n_vs_norm_hs_n1": 28.27840805053711,
+  "fro_tensor_wide_hs_n": 288.45477294921875,
+  "rel_fro_J_one_norm_vs_two_norm": 9.272616650360494,
+  "row_cos_J_one_vs_two_min": 0.9986934065818787,
+  "row_cos_J_one_vs_two_mean": 0.9997344613075256,
+  "row_cos_J_one_vs_two_max": 1.0000001192092896,
+  "note": "one norm = J_norm(x23) — «правильная»; two norm = J_norm(norm(x23)) — путь опубликованного пайплайна (h = hs[n] уже нормирован, _last_layer_jacobian нормирует ещё раз); якоря G9/G1 определены с двойной нормировкой и воспроизводятся ей (см. p0_bridge_probe_r1.json)"
+ },
+ "G7_hfresh": {
+  "max_abs_dh_last": 37.59407424926758,
+  "max_abs_dh_any_layer": 37.59407424926758,
+  "layer_of_max": 24,
+  "layers_differing": 25
+ },
+ "rss_peak_gb": 11.2,
+ "gate": {
+  "status": "PASS",
+  "bad": []
+ },
+ "gates_not_covered_here": [
+  "G4_fused_teacher",
+  "G4b_teacher",
+  "G9_teacher",
+  "G16_no_dense",
+  "G16b_peak_loop",
+  "G17_memory",
+  "G18_uniform_valid",
+  "G8_identity(полный)",
+  "G10_dose",
+  "G13/G14"
+ ],
+ "elapsed_s": 77.6,
+ "finished_at": "2026-11-30T23:24:23"
+}

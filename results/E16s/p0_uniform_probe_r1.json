@@ -1,0 +1,253 @@
+{
+ "probe": "e16s_p0_uniform",
+ "revision": "r1",
+ "tz": "docs/dynamic/TZ_E16s.md @ r16",
+ "not_an_experiment_run": true,
+ "started_at": "2026-11-30T23:27:34",
+ "python": "3.13.14",
+ "torch": "2.13.0+cu130",
+ "threads": 6,
+ "loadavg_at_start": [
+  "11.02",
+  "9.97",
+  "9.92"
+ ],
+ "model_layers": {
+  "n_layers": 24,
+  "full_attention": [
+   3,
+   7,
+   11,
+   15,
+   19,
+   23
+  ],
+  "linear_attention_n": 18,
+  "linear_attention": [
+   0,
+   1,
+   2,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   12,
+   13,
+   14,
+   16,
+   17,
+   18,
+   20,
+   21,
+   22
+  ]
+ },
+ "mask": {
+  "full_attention_shape": [
+   1,
+   1,
+   64,
+   64
+  ],
+  "full_attention_dtype": "torch.float32",
+  "linear_attention": "None (GDN маску получает как None и так же штатно)"
+ },
+ "default_attn_implementation": "sdpa",
+ "G18_uniform_patch": {
+  "coverage": {
+   "patched_layers": [
+    3,
+    7,
+    11,
+    15,
+    19,
+    23
+   ],
+   "patched": 6,
+   "total_layers": 24,
+   "gdn_layers": 18,
+   "fraction": 0.25
+  },
+  "measurements": {
+   "BOTH_s0.0": {
+    "rms_rel": 0.30464968490885114,
+    "rms_fact": 4.0972676277160645,
+    "rms_delta": 1.248231291770935,
+    "max_abs_dp_model": 0.28297320008277893,
+    "bridge_field_fact": 0.6075735178685957,
+    "bridge_field_uniform": 0.6077929667888149,
+    "delta_bridge_field": 0.0002194489202191896,
+    "patched_layers": [
+     3,
+     7,
+     11,
+     15,
+     19,
+     23
+    ],
+    "patched_count": 6,
+    "weight_spread_max": 0.0,
+    "attn_dp_max": 0.9821847677230835,
+    "rows": 62,
+    "same_code_control": {
+     "max_abs_dh_default_vs_prism": 3.814697265625e-05,
+     "d_bridge_field_default_vs_prism": 3.364778344838726e-09
+    }
+   },
+   "BOTH_s1.0": {
+    "rms_rel": 0.2807795222501788,
+    "rms_fact": 3.6907060146331787,
+    "rms_delta": 1.0362746715545654,
+    "max_abs_dp_model": 0.16078752279281616,
+    "bridge_field_fact": 0.8136898985793514,
+    "bridge_field_uniform": 0.8169046140486195,
+    "delta_bridge_field": 0.0032147154692681035,
+    "patched_layers": [
+     3,
+     7,
+     11,
+     15,
+     19,
+     23
+    ],
+    "patched_count": 6,
+    "weight_spread_max": 0.0,
+    "attn_dp_max": 0.9813869595527649,
+    "rows": 62,
+    "same_code_control": {
+     "max_abs_dh_default_vs_prism": 2.6702880859375e-05,
+     "d_bridge_field_default_vs_prism": 2.8840957400078082e-09
+    }
+   },
+   "R_s0.0": {
+    "rms_rel": 0.30464968490885114,
+    "rms_fact": 4.0972676277160645,
+    "rms_delta": 1.248231291770935,
+    "max_abs_dp_model": 0.28297320008277893,
+    "bridge_field_fact": 0.6075735178685957,
+    "bridge_field_uniform": 0.6077929667888149,
+    "delta_bridge_field": 0.0002194489202191896,
+    "patched_layers": [
+     3,
+     7,
+     11,
+     15,
+     19,
+     23
+    ],
+    "patched_count": 6,
+    "weight_spread_max": 0.0,
+    "attn_dp_max": 0.9821847677230835,
+    "rows": 62,
+    "same_code_control": {
+     "max_abs_dh_default_vs_prism": 3.814697265625e-05,
+     "d_bridge_field_default_vs_prism": 3.364778344838726e-09
+    }
+   },
+   "R_s1.0": {
+    "rms_rel": 0.30464968490885114,
+    "rms_fact": 4.0972676277160645,
+    "rms_delta": 1.248231291770935,
+    "max_abs_dp_model": 0.7627341747283936,
+    "bridge_field_fact": 0.8170843566617658,
+    "bridge_field_uniform": 0.817385287534806,
+    "delta_bridge_field": 0.00030093087304017274,
+    "patched_layers": [
+     3,
+     7,
+     11,
+     15,
+     19,
+     23
+    ],
+    "patched_count": 6,
+    "weight_spread_max": 0.0,
+    "attn_dp_max": 0.9821847677230835,
+    "rows": 62,
+    "same_code_control": {
+     "max_abs_dh_default_vs_prism": 3.814697265625e-05,
+     "d_bridge_field_default_vs_prism": 3.8454609496696435e-09
+    }
+   }
+  },
+  "rows_note": "строк поля: 62 (P0 = документ 0); в P1 будет 460",
+  "tz_conflict": "ТЗ r16 §6 G18 требует «все 24 слоя пропатчены» — на этой модели неисполнимо: 18 слоёв GDN не имеют attention-логитов. Патч покрывает 6/24; это ограничение нуля N5, а не провал гейта, и оно должно быть внесено в ТЗ (r17) и в §7.7 (V6)."
+ },
+ "G6_mask": {
+  "per_run": {
+   "fact_prism/BOTH/s=0.0": {
+    "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+    "mask_sha": "0e58f77dd6729942253cb4037dbe72755eacb65601168261bfe3c6d4b3ac3ae2",
+    "mask_kind": "4d-additive (explicit)"
+   },
+   "fact_default/BOTH/s=0.0": {
+    "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+    "mask_sha": "0e58f77dd6729942253cb4037dbe72755eacb65601168261bfe3c6d4b3ac3ae2",
+    "mask_kind": "internal (эквивалентность по same_code_control)"
+   },
+   "uniform/BOTH/s=0.0": {
+    "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+    "mask_sha": "0e58f77dd6729942253cb4037dbe72755eacb65601168261bfe3c6d4b3ac3ae2",
+    "mask_kind": "4d-additive (explicit)"
+   },
+   "fact_prism/BOTH/s=1.0": {
+    "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+    "mask_sha": "0e58f77dd6729942253cb4037dbe72755eacb65601168261bfe3c6d4b3ac3ae2",
+    "mask_kind": "4d-additive (explicit)"
+   },
+   "fact_default/BOTH/s=1.0": {
+    "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+    "mask_sha": "0e58f77dd6729942253cb4037dbe72755eacb65601168261bfe3c6d4b3ac3ae2",
+    "mask_kind": "internal (эквивалентность по same_code_control)"
+   },
+   "uniform/BOTH/s=1.0": {
+    "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+    "mask_sha": "0e58f77dd6729942253cb4037dbe72755eacb65601168261bfe3c6d4b3ac3ae2",
+    "mask_kind": "4d-additive (explicit)"
+   },
+   "fact_prism/R/s=0.0": {
+    "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+    "mask_sha": "0e58f77dd6729942253cb4037dbe72755eacb65601168261bfe3c6d4b3ac3ae2",
+    "mask_kind": "4d-additive (explicit)"
+   },
+   "fact_default/R/s=0.0": {
+    "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+    "mask_sha": "0e58f77dd6729942253cb4037dbe72755eacb65601168261bfe3c6d4b3ac3ae2",
+    "mask_kind": "internal (эквивалентность по same_code_control)"
+   },
+   "uniform/R/s=0.0": {
+    "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+    "mask_sha": "0e58f77dd6729942253cb4037dbe72755eacb65601168261bfe3c6d4b3ac3ae2",
+    "mask_kind": "4d-additive (explicit)"
+   },
+   "fact_prism/R/s=1.0": {
+    "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+    "mask_sha": "0e58f77dd6729942253cb4037dbe72755eacb65601168261bfe3c6d4b3ac3ae2",
+    "mask_kind": "4d-additive (explicit)"
+   },
+   "fact_default/R/s=1.0": {
+    "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+    "mask_sha": "0e58f77dd6729942253cb4037dbe72755eacb65601168261bfe3c6d4b3ac3ae2",
+    "mask_kind": "internal (эквивалентность по same_code_control)"
+   },
+   "uniform/R/s=1.0": {
+    "ids_sha": "8a5b7132e24825dfb1750aa394f1f376af2cdfdf23fe8622ed548b21f0fcad5b",
+    "mask_sha": "0e58f77dd6729942253cb4037dbe72755eacb65601168261bfe3c6d4b3ac3ae2",
+    "mask_kind": "4d-additive (explicit)"
+   }
+  },
+  "same_ids": true,
+  "same_mask": true,
+  "note": "N5 патчит только веса внимания: ids и маска обязаны остаться теми же"
+ },
+ "rss_peak_gb": 7.39,
+ "ru_maxrss_gb": 7.88,
+ "finished_at": "2026-11-30T23:28:28",
+ "elapsed_s": 53.8,
+ "gate": {
+  "status": "PASS",
+  "bad": []
+ }
+}

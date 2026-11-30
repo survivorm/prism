@@ -1,0 +1,229 @@
+{
+ "probe": "e16s_p0_teacher",
+ "revision": "r1",
+ "tz": "docs/dynamic/TZ_E16s.md @ r16",
+ "not_an_experiment_run": true,
+ "started_at": "2026-11-30T23:07:59",
+ "python": "3.13.14",
+ "torch": "2.13.0+cu130",
+ "threads": 6,
+ "loadavg_at_start": [
+  "9.88",
+  "7.47",
+  "9.09"
+ ],
+ "stages": {
+  "E_S_G_S": {
+   "rss_gb": 2.22
+  },
+  "teacher_load_and_M": {
+   "rss_gb": 3.46
+  },
+  "teacher_field": {
+   "rss_gb": 10.45
+  },
+  "teacher_final": {
+   "rss_gb": 10.57
+  }
+ },
+ "tokenizers_agree": {
+  "all": true,
+  "per_doc": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "vocab_L": 248044,
+  "vocab_S": 248044
+ },
+ "objects": {
+  "token_set_n": 256,
+  "token_set_sorted": true,
+  "h_convention": "h_pn = hidden_states[n_layers] (после нормы), норма применяется повторно — как в опубликованном пайплайне"
+ },
+ "field_p0": {
+  "n_docs": 4,
+  "T_d": [
+   64,
+   64,
+   42,
+   64
+  ],
+  "positions": 226,
+  "note": "P0 работает на первых 4 документах поля (§3.4)"
+ },
+ "E_S": {
+  "shape": [
+   248320,
+   1024
+  ],
+  "dtype": "torch.float32",
+  "sha": "91b62c11c47aa68048a8db37998b1796686ba78465155874a82d7852661bdd66",
+  "G_S_inv_shape": [
+   1024,
+   1024
+  ],
+  "G_S_cond_est": 1684.0064345768396,
+  "s": 10.3
+ },
+ "elapsed_s": 354.9,
+ "gate": {
+  "status": "PASS",
+  "bad": []
+ },
+ "teacher_object": {
+  "n_layers": 32,
+  "hidden": 2560,
+  "tie_word_embeddings": true,
+  "E_L_dtype": "torch.bfloat16",
+  "load_s": 0.9,
+  "rss_after_load_gb": 2.24
+ },
+ "norm_L": {
+  "class": "Qwen3_5RMSNorm",
+  "eps": 1e-06,
+  "g_shape": [
+   2560
+  ],
+  "g_min": 0.708984375,
+  "g_max": 4.703125
+ },
+ "M": {
+  "shape": [
+   2560,
+   1024
+  ],
+  "dtype": "torch.float64",
+  "s": 61.9,
+  "chunk": 8192,
+  "peak_chunk_numel": 29360128,
+  "sha_fp32": "f27f532bffe194a8c179287efab113783ce29cb1bb25f9f6c3c2bf9374f3dfa7",
+  "fro_rel_vs_fp64": 2.5298498680196202e-08
+ },
+ "teacher_docs": {
+  "0": {
+   "T": 64,
+   "forward_s": 99.0,
+   "rss_gb": 10.21
+  },
+  "1": {
+   "T": 64,
+   "forward_s": 52.4,
+   "rss_gb": 10.27
+  },
+  "2": {
+   "T": 42,
+   "forward_s": 26.6,
+   "rss_gb": 10.34
+  },
+  "3": {
+   "T": 64,
+   "forward_s": 38.2,
+   "rss_gb": 10.45
+  }
+ },
+ "G16_no_dense": {
+  "guard_limit_numel": 63569919,
+  "guard_calls": 682,
+  "max_intermediate_numel": 15892480,
+  "M_computed_once": true,
+  "M_shape": [
+   2560,
+   1024
+  ],
+  "n_positions": 226,
+  "note": "лимит K·V−1: любой тензор [K,V] или больше провалил бы assert"
+ },
+ "targets_cache": {
+  "path": "/tmp/e16s_p0_teacher_targets.pt",
+  "size_mb": 226.3,
+  "sha256": "60769c29cd763e2d62806645fcbc3f35c2a76d8d0f232287cd80209499448ab1",
+  "n_positions": 226,
+  "note": "sha256 обязателен: мост считает G9/G1 из этого файла, кэш вне git"
+ },
+ "G4_teacher_fused": {
+  "positions": {
+   "63": {
+    "rel_fro": 6.035403376856592e-08,
+    "J_ref_fro": 10.315073870125909,
+    "h_norm": 159.205078125
+   },
+   "7": {
+    "rel_fro": 5.756122547575802e-08,
+    "J_ref_fro": 10.23904779100275,
+    "h_norm": 161.23367309570312
+   },
+   "20": {
+    "rel_fro": 5.78848701231162e-08,
+    "J_ref_fro": 10.317188325233943,
+    "h_norm": 159.80140686035156
+   }
+  },
+  "T": 64
+ },
+ "G11_units": {
+  "applies_from": "P3 (тренировка)",
+  "declared_before_data": true,
+  "lambda": 1,
+  "text": "оба слагаемых цели фазы 3 — средние cos-величины по одному и тому же полю (мост: mean_K cos; KL-леваш: mean по тем же позициям), λ объявлен до данных",
+  "note": "в P0 кода не имеет: цели P3 ещё не написаны, гейт текстовый"
+ },
+ "G4_teacher_autograd_crosscheck": {
+  "status": "NOT_RUN",
+  "reason": "cost",
+  "measured_lower_bound_min": 26,
+  "covered_by": "G9_teacher (end-to-end, ±1e-3)"
+ },
+ "G4b_teacher_transport": {
+  "chunk_v": 8192,
+  "V": 248320,
+  "positions": {
+   "63": {
+    "rel_fro_fp64_exec_vs_literal": 6.761909149858288e-16,
+    "rel_fro_fp32_exec_vs_literal_fp64": 1.7176768987281405e-07,
+    "literal_fro": 5.134141973939725,
+    "peak_chunk_numel": 2097152,
+    "peak_chunk_mb": 16.0
+   },
+   "7": {
+    "rel_fro_fp64_exec_vs_literal": 6.876000366742454e-16,
+    "rel_fro_fp32_exec_vs_literal_fp64": 1.7234241267660476e-07,
+    "literal_fro": 5.120072803736318,
+    "peak_chunk_numel": 2097152,
+    "peak_chunk_mb": 16.0
+   }
+  },
+  "s": 60.6,
+  "max_intermediate_numel": 2097152
+ },
+ "stage_rss_note": "RSS замеряется на границах этапов по /proc/self/statm (текущий RSS); внутри этапа точек нет, поэтому это НЕ high-water mark процесса",
+ "G16b_peak_loop": {
+  "rss_after_load_gb": 3.46,
+  "rss_before_gb": 10.1,
+  "rss_after_gb": 9.11,
+  "delta_gb": -0.99,
+  "threshold_gb": 1.1,
+  "n_positions": 226,
+  "peak_before_free_gb": 10.57,
+  "freeing": "J_tgt_p/p_L/hs_by_doc/E_S/M64/M32/G32/G_inv + gc.collect() + malloc_trim(0)",
+  "deviation_from_tz": "§6 G16b говорит «ru_maxrss до/после цикла по 460 позициям»; здесь (а) /proc/self/statm + освобождение целей + malloc_trim, а не ru_maxrss-разность, и (б) 226 позиций, потому что P0 идёт на первых 4 документах (§3.4) — 460 будут в P1",
+  "caveat": "обе точки — после первого форварда (веса резидентны), иначе дельта мерит прогрев mmap (прогон r1: ложные 6.99 ГБ); после цикла — освобождение целей + malloc_trim, иначе дельта мерит арену аллокатора (прогон r2: 1.38 ГБ при LA≈40 против 0.38 ГБ при LA≈12 на том же коде); настоящая защита от скрытой [K,V] — runtime-assert G16 по numel"
+ },
+ "G17_memory_A": {
+  "teacher_peak_gb": 10.57,
+  "gate_A_gb": 14.0,
+  "ru_maxrss_gb": 10.72,
+  "measure": "/proc/self/statm на границах этапов (не ru_maxrss: это high-water mark процесса); ru_maxrss печатается рядом",
+  "segments_elsewhere": {
+   "B": "e16s_p0_bridge.py",
+   "B(ret)": "e16s_p0_retention.py",
+   "C": "P2/P3 — не в P0"
+  }
+ },
+ "finished_at": "2026-11-30T23:13:54"
+}

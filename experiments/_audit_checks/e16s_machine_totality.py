@@ -1,4 +1,10 @@
-"""E-16s: машины вердиктов §7.1–§7.7 проверены ИСПОЛНЯЕМО (r16).
+"""E-16s: машины вердиктов §7.1–§7.7 проверены ИСПОЛНЯЕМО (r17).
+
+r17 = r16 + приборные факты P0 в ТЗ (смысл машин §7.1–7.7 не менялся: правила, капы, пороги — те же):
+(1) §3.3 — `h` = `hidden_states[n_layers]` уже после финальной нормы, опубликованный пайплайн
+нормирует дважды, якоря G9/G1 определены с двойной нормировкой; (2) §6 G18 — покрытие нуля N5 =
+6 из 24 слоёв (GDN без attention-логитов); (3) §6 G16b — фактический метод измерения; (4) §6 G9 —
+якорь по среднему с публикуемым пер-документным разбросом. Машинные числа §7.0 и капы НЕ правились.
 
 История: r4 проверял не ту машину; r5 переписал под текст, но код присваивался «первым совпадением»,
 поэтому код 9 не мог появиться ни разу (r9 §4). В r6 — ровно одна реализация каждой машины, все маски,
@@ -52,7 +58,7 @@ SEED = 42
 # Куда писать артефакт. Переопределяется E16S_MACHINE_OUT: инъекционные/красные прогоны ОБЯЗАНЫ
 # писать в /tmp, иначе копия скрипта из репо затирает закоммиченный артефакт (произошло дважды:
 # r11-инъекция оставила FAIL в machine_totality_r7.json, r13-инъекция — в r6.json).
-SUBREV = 'r16'                                     # подревизия машины: в артефакт и в сверку с ТЗ
+SUBREV = 'r21'                                     # подревизия машины: в артефакт и в сверку с ТЗ
 ARTIFACT_NAME = f'machine_totality_{SUBREV}.json'  # канон; E16S_MACHINE_OUT меняет только путь записи
 OUT = Path(os.environ.get("E16S_MACHINE_OUT", ROOT / "results" / "E16s" / ARTIFACT_NAME))
 N_SENS = 200_000          # входов на кап в тесте чувствительности (r8); кап ⇒ все 9 капов = 10 прогонов
@@ -969,6 +975,158 @@ def main() -> int:
         'knee_lo_with_CLAMP_LO': round(CLAMP_LO / SLOPE, 9),
         'quoted_required': sorted(need_quoted),
         'tz_sources': sorted(tz) if tz is not None else []}
+
+    # (r18, ревью r28 D3/D4/D8) P0-факты р17 обязаны быть исполняемо: строки ТЗ + артефакты на диске.
+    # До r18 машина не читала НИЧЕГО из приборных фактов P0: ТЗ с «все 24 слоя» в G18 проходил
+    # GATE: PASS, а числа h-конвенции не имели провенанса.
+    P0 = {
+        # полный sha256 (в ТЗ — 8-гексные префиксы; машина сверяет целиком)
+        'experiments/_audit_checks/e16s_p0_student.py':
+            'aa08d498f166af1d8a83578bb0e863edf1098d6fb55453428b96a8b73bfe489b',
+        'experiments/_audit_checks/e16s_p0_teacher.py':
+            'ba55f03767c98b1d428bf26fa95cefe95ac602b8d2bbd9645a9d33a0faea9e8c',
+        'experiments/_audit_checks/e16s_p0_bridge.py':
+            '35eec91675c8f97b4aabbdbc708b9bf1907e23ef1f9f13220ce23dfb04675ef7',
+        'experiments/_audit_checks/e16s_p0_retention.py':
+            'cd6033c2f4c7f376e2f2a548045571e83f6c5a08236794c366aa2f07c11a712e',
+        'experiments/_audit_checks/e16s_p0_uniform.py':
+            'fab204b7d50426205714c830f22ab4226d9b09f8794bf0b434c5284695793808',
+        'results/E16s/p0_student_probe_r1.json':
+            'db3162091e2255256d67ecb5b6d950d5f7a7a74e1870299bb927b1b9078b9848',
+        'results/E16s/p0_teacher_probe_r1.json':
+            'b52bdc1753a508fad55532946beb26c72ef060f72c9796c34b26b014712bf740',
+        'results/E16s/p0_bridge_probe_r1.json':
+            '106973f6782b3fcb7215052439db23c9216287140fc39a88041ed0516f446b7a',
+        'results/E16s/p0_uniform_probe_r1.json':
+            'a12a9d8d27b911599fdc551560785332a77b206ab93dc811e39226a51bd770ea',
+        'results/E16s/p0_retention_teacher_r1.json':
+            '8410094192ba5461f222e9a754e61cb3f69a338d2a8306d874d09f841d180e2d',
+        'results/E16s/p0_retention_student_r1.json':
+            '57c6f45c102e89fe4bcc907b32709a9005718c8737bda89c7e0c2052db97aaaf',
+    }
+    res['p0_objects'] = {}
+    def _sha256_file(fp):
+        h = hashlib.sha256()
+        with open(fp, 'rb') as f:
+            for chunk in iter(lambda: f.read(1 << 20), b''):
+                h.update(chunk)
+        return h.hexdigest()
+    for _rel, _sha in P0.items():
+        _fp = ROOT / _rel
+        if not _fp.exists():
+            bad.append(f'p0_absent/{_rel}')
+            continue
+        _got = _sha256_file(_fp)
+        if _got != _sha:
+            bad.append(f'p0_sha_mismatch/{_rel}: диск {_got[:12]} ≠ pinned {_sha[:12]}')
+        res['p0_objects'][_rel] = _got
+    if TZ_PATH.exists():
+        _tz_lines = TZ_PATH.read_text(encoding='utf-8').split('\n')
+        _tz_q = _quote_lines('\n'.join(_tz_lines))
+        _live = [ln for i, ln in enumerate(_tz_lines) if i not in _tz_q]
+        _live_txt = '\n'.join(_live)
+        # D1: строка гейта G18 обязана требовать 6 full-attention слоёв (инжекция: вернуть «все 24
+        # слоя» в строку G18 — машина красная); r19 INJ5: ЛЮБАЯ формулировка «24 слоя» в строке G18
+        # запрещена (не только точная жирная строка r16)
+        _g18 = [ln for ln in _live if 'G18_uniform_valid' in ln]
+        if not _g18:
+            bad.append('p0_tz_g18_line_absent')
+        else:
+            if '6 full-attention' not in _g18[0] or '3, 7, 11, 15, 19, 23' not in _g18[0]:
+                bad.append('p0_tz_g18_not_6of24')
+            if '24 слоя' in _g18[0]:
+                bad.append('p0_tz_g18_still_24of24')
+        # r19 INJ7: метка N5 в §5 обязана гласить «6 full-attention слоёв» (регрессия D5);
+        # якорь — к самой метке (оговорка ниже тоже содержит «6 full-attention» и проверки не даёт)
+        _n5 = [ln for ln in _live if ln.startswith('| **N5** |')]
+        if not _n5:
+            bad.append('p0_tz_n5_line_absent')
+        elif 'внимания (6 full-attention слоёв)' not in _n5[0]:
+            bad.append('p0_tz_n5_not_6of24')
+        # D3: приборные формулировки r17 в живых строках
+        if '/proc/self/statm' not in _live_txt:
+            bad.append('p0_tz_g16b_method_absent')
+        if 'по СРЕДНЕМУ' not in _live_txt:
+            bad.append('p0_tz_g9_mean_absent')
+        for _tok in ('28.28', '288.45', '9.27', '0.9987'):
+            if _tok not in _live_txt:
+                bad.append(f'p0_tz_h_fact_absent/{_tok}')
+        # D4/D8: таблица P0-прибора с путями и sha-префиксами
+        for _rel in ('results/E16s/p0_student_probe_r1.json', 'results/E16s/p0_teacher_probe_r1.json',
+                     'results/E16s/p0_bridge_probe_r1.json', 'results/E16s/p0_uniform_probe_r1.json',
+                     'results/E16s/p0_retention_teacher_r1.json', 'results/E16s/p0_retention_student_r1.json'):
+            if _rel not in _live_txt:
+                bad.append(f'p0_tz_table_absent/{_rel}')
+        # r19 INJ6: префиксы sha сверяются для ВСЕХ P0-объектов (скрипты И артефакты)
+        for _rel, _sha in P0.items():
+            if _sha[:8] not in _live_txt:
+                bad.append(f'p0_tz_sha_prefix_absent/{_rel}')
+    # D3/D4: числа артефактов (провенанс §3.3 и якорей)
+    def _p0j(rel):
+        fp = ROOT / rel
+        return json.loads(fp.read_text(encoding='utf-8')) if fp.exists() else None
+    _st = _p0j('results/E16s/p0_student_probe_r1.json')
+    if _st:
+        _hc = _st.get('h_convention', {})
+        for _key, _want, _tol in (
+                ('max_abs_tensor_wide_hs_n_vs_norm_hs_n1', 28.27840805053711, 1e-6),
+                ('fro_tensor_wide_hs_n', 288.45477294921875, 1e-6),
+                ('rel_fro_J_one_norm_vs_two_norm', 9.272616650360494, 1e-2)):
+            if _key not in _hc or abs(float(_hc[_key]) - _want) > _tol:
+                bad.append(f'p0_h_fact_mismatch/{_key}={_hc.get(_key)}≠{_want}')
+        if _hc.get('hs_n_equals_norm_of_x23_max_abs') != 0.0:
+            bad.append('p0_h_fact_not_exact/hs_n')
+        # r19 N2: направления строк — замер, а не заявление (row_cos в артефакте)
+        _rc = _hc.get('row_cos_J_one_vs_two_min')
+        if _rc is None or not (0.998 <= float(_rc) <= 0.9995) or \
+                float(_hc.get('row_cos_J_one_vs_two_max', 0)) > 1.0001:
+            bad.append(f'p0_row_cos_mismatch/{_hc.get("row_cos_J_one_vs_two_min")}/{_hc.get("row_cos_J_one_vs_two_max")}')
+        if _st.get('gate', {}).get('status') != 'PASS':
+            bad.append('p0_student_gate_not_pass')
+    _br = _p0j('results/E16s/p0_bridge_probe_r1.json')
+    if _br:
+        _g9 = _br.get('G9_teacher', {}); _g1 = _br.get('G1_pin_bridge', {})
+        for _nm, _d, _want in (('G9', _g9.get('delta'), -7.47188925743103e-4),
+                               ('G1', _g1.get('delta'), -5.359798669815063e-4)):
+            if _d is None or abs(float(_d) - _want) > 5e-6 or abs(float(_d)) >= 1e-3:
+                bad.append(f'p0_anchor_delta_mismatch/{_nm}={_d}')
+        _pd = _br.get('bridge_point4', {}).get('per_doc', {}).get('s=0.0', [])
+        if len(_pd) == 4:
+            _bs = [float(r['bridge']) for r in _pd]
+            if min(_bs) < 0.5419 or max(_bs) > 0.7309:   # разброс 0.5420–0.7308 (189×tol) — публикуется
+                bad.append(f'p0_perdoc_spread_out_of_range/{min(_bs):.4f}..{max(_bs):.4f}')
+        if _br.get('gate', {}).get('status') != 'PASS':
+            bad.append('p0_bridge_gate_not_pass')
+    _te = _p0j('results/E16s/p0_teacher_probe_r1.json')
+    if _te:
+        _g16b = _te.get('G16b_peak_loop', {})
+        if _g16b.get('n_positions') != 226 or float(_g16b.get('delta_gb', 1e9)) > 1.1:
+            bad.append(f'p0_g16b_mismatch/{_g16b.get("n_positions")}/{_g16b.get("delta_gb")}')
+        if _te.get('gate', {}).get('status') != 'PASS':
+            bad.append('p0_teacher_gate_not_pass')
+    _un = _p0j('results/E16s/p0_uniform_probe_r1.json')
+    if _un:
+        _cov = _un.get('G18_uniform_patch', {}).get('coverage', {})
+        if (_cov.get('patched_layers') != [3, 7, 11, 15, 19, 23] or _cov.get('patched') != 6
+                or _cov.get('total_layers') != 24 or _cov.get('gdn_layers') != 18):
+            bad.append(f'p0_g18_coverage_mismatch/{_cov}')
+        for _arm in ('BOTH_s0.0', 'BOTH_s1.0', 'R_s1.0'):
+            _m = _un.get('G18_uniform_patch', {}).get('measurements', {}).get(_arm, {})
+            if _m.get('weight_spread_max') != 0.0:
+                bad.append(f'p0_g18_spread_not_zero/{_arm}')
+        if _un.get('gate', {}).get('status') != 'PASS':
+            bad.append('p0_uniform_gate_not_pass')
+    _re = _p0j('results/E16s/p0_retention_student_r1.json')
+    if _re:
+        _b = float(_re.get('G14_base_ret', {}).get('base_ret', -1))
+        if abs(_b - 0.784539115467472) > 1e-6 or not (0.6 <= _b <= 0.95):
+            bad.append(f'p0_base_ret_mismatch/{_b}')
+        if _re.get('gate', {}).get('status') != 'PASS':
+            bad.append('p0_retention_gate_not_pass')
+    res['tz_sha256'] = _sha256_file(TZ_PATH) if TZ_PATH.exists() else 'absent'
+    res['p0_facts'] = {'checked_objects': len(res['p0_objects']), 'tz': res['tz_sha256'][:12]}
+    print('--- P0-факты (r21):', json.dumps(res['p0_facts'], ensure_ascii=False))
+
     res['gate'] = {'status': 'PASS' if not bad else 'FAIL', 'bad': bad}
     dump_json_atomic(res, OUT)
     print('GATE:', res['gate']['status'], bad)
