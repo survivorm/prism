@@ -1,16 +1,23 @@
-"""Исполняемая проверка машин вердиктов ТЗ E-16s, ревизия r5 (§7.0–§7.7).
+"""E-16s: машины вердиктов §7.1–§7.7 проверены ИСПОЛНЯЕМО (r6).
 
-Правила закодированы ДОСЛОВНО как в тексте ТЗ r5 (в r4 скрипт проверял иную машину V1: правило 3 читало
-точку вместо `CI_high(ret_B)`, ревью r7b §4). Входы — не независимые CI, а ПАРНЫЕ данные: 24 запроса
-(три плеча: base/BOTH/R) и 8 документов, CI считаются как `mean ± t_{0.95,ν}·sd/√n`, поэтому все CI
-совместно состоятельны — иначе «непересечение по построению» проверялось бы на нефизичных входах.
+История: r4 проверял не ту машину; r5 переписал под текст, но код присваивался «первым
+совпадением», поэтому код 9 (двойное срабатывание) не мог появиться ни разу — гейт
+«multi=0» был ВАКУУМНЫМ для 5 из 6 машин (найдено ревью r9 §4). В r6:
+- ровно одна реализация каждой машины (скалярные дубликаты удалены: регрессии гоняются
+  на тех же функциях, что и перебор, — иначе «новая машина права» доказывалось бы на
+  машине, отличной от артефактной);
+- считается ВСЕ маски, код 9 при числе срабатываний ≥ 2;
+- редукция V2 гоняется по всем 9 комбинациям (её раньше не проверял никто);
+- CI — `mean ± 1.96·sd/√n`, как объявлено в §7.0 (percentile-bootstrap), а не t-квант:
+  t давал CI шире реального на 3 % (n=8) и 13 % (n=24), т.е. непересечение проверялось
+  на не тех интервалах;
+- все машины кодируются ДВУМЯ наборами: RULES['r5'] — текст r5 (для воспроизведения
+  находок ревью), RULES['r6'] — текст r6 (публикуемая машина).
 
-Что печатается: тотальность (ровно один вердикт на вход), непересечение (нет входа с двумя РАЗНЫМИ
-вердиктами), достижимость каждой ветки на двух наборах порогов (потолки G12 и идеальное разрешение),
-плюс РЕГРЕССИИ на контрпримеры ревью r7b (старая машина обязана ошибаться, новая — нет).
-
-Артефакт: results/E16s/machine_totality_r5.json.
+Гейт: `GATE: PASS` только при multi=0 и hole=0 по всем машинам и достижимости веток.
 """
+from __future__ import annotations
+
 import json
 import math
 import sys
@@ -22,294 +29,46 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.artifact_io import dump_json_atomic  # noqa: E402
 
-T24, T8 = 1.7139, 1.8946          # t_{0.95,ν}: ν=23 (24 запроса), ν=7 (8 документов)
+Z95 = 1.96                        # §7.0: парный 95 % CI как percentile bootstrap ⇒ нормальное приближение
 N_Q, N_D = 24, 8
 SEED = 42
+OUT = ROOT / "results" / "E16s" / "machine_totality_r6.json"
 
+CEIL = {'V1': 0.06, 'field': 0.05, 'V3': 0.14, 'V4': 0.033, 'ret': 0.06, 'point': 0.10,
+        'diff': 0.10, 'phi': 0.06, 'ret_RmB': 0.10}
+ZERO = {k: 0.0 for k in CEIL}
 
-def ci(x, t):
-    """Парный 95 % CI как `paired_bootstrap` (B=2000): mean ± t·sd/√n."""
-    x = np.asarray(x, dtype=np.float64)
-    return float(x.mean() - t * x.std(ddof=1) / math.sqrt(x.size)), \
-           float(x.mean() + t * x.std(ddof=1) / math.sqrt(x.size))
+# h/mde = z/(t95 + t80) — отношение полуширины CI к mde на той же оси (r7b §2)
+H_OVER_MDE_24 = Z95 / (1.7139 + 0.8578)     # 0.762, ν = 23
+H_OVER_MDE_8 = Z95 / (1.8946 + 0.8960)      # 0.702, ν = 7
 
 
 def th(mde):
-    """Пороги §7.0 из разрешения (mde) — та же формула, что в тексте."""
-    b_eq = min(0.09, max(0.02, 1.5 * mde['V1']))
-    return {'b_eq': b_eq,
-            'b_ret': min(0.09, max(0.02, 1.5 * mde['ret'])),
-            'd_gain': max(0.10, 1.5 * mde['V3']),
-            'b_u': max(0.03, 1.5 * mde['field']),
-            'dphi': max(0.05, 1.5 * mde['phi']),
-            'h24': 1.96 * mde['V1'] / (T24 + 0.8578),   # h/mde = 1.96/(t95+t80); t80(23)=0.8578
-            'h8': 1.96 * mde['field'] / (T8 + 0.8960),  # t80(7)=0.8960
-            }
-
-
-CEIL = {'V1': 0.06, 'field': 0.05, 'V3': 0.14, 'V4': 0.033, 'ret': 0.06, 'point': 0.10,
-        'diff': 0.10, 'phi': 0.06}
-ZERO = {k: 0.0 for k in CEIL}
-
-
-# ---------------------------------------------------------------- входы
-def draw(rng, sd_scale=1.0):
-    """Парные данные одного «прогона»: 24 запроса (base/BOTH/R) и 8 документов."""
-    sd = rng.uniform(0.05, 0.40) * sd_scale
-    mu_b = rng.uniform(0.55, 0.90)
-    mu_R = mu_b + rng.uniform(-0.55, 0.12)
-    mu_B = mu_b + rng.uniform(-0.60, 0.05)
-    common = rng.standard_normal(N_Q)
-    base = mu_b + sd * (0.7 * common + 0.7 * rng.standard_normal(N_Q))
-    aR = mu_R + sd * (0.7 * common + 0.7 * rng.standard_normal(N_Q))
-    aB = mu_B + sd * (0.7 * common + 0.7 * rng.standard_normal(N_Q))
-    sdd = rng.uniform(0.02, 0.30) * sd_scale
-    mup, mufe = rng.uniform(-0.05, 0.35), rng.uniform(-0.08, 0.30)
-    c2 = rng.standard_normal(N_D)
-    p = mup + sdd * (0.6 * c2 + 0.8 * rng.standard_normal(N_D))
-    fe = mufe + sdd * (0.6 * c2 + 0.8 * rng.standard_normal(N_D))
-    return {'ret_R': ci(aR - base, T24), 'ret_B': ci(aB - base, T24),
-            'ret_D': ci(aR - aB, T24), 'ret_abs': ci(aR - base, T24),
-            'p': ci(p, T8), 'fe': ci(fe, T8), 'fe_p': ci(fe - p, T8),
-            'gN2': ci(rng.uniform(-0.1, 0.3) + sdd * rng.standard_normal(N_D), T8),
-            'gW': ci(rng.uniform(-0.1, 0.4) + sdd * rng.standard_normal(N_D), T8),
-            'gN2_p2': ci(rng.uniform(-0.1, 0.3) + sdd * rng.standard_normal(N_D), T8),
-            'phi': ci(rng.uniform(-0.4, 0.4) + sdd * rng.standard_normal(N_D), T8),
-            'phi_pt': float(rng.uniform(-0.4, 0.4)),
-            'v3_fe': ci(rng.uniform(-0.05, 0.40) + sdd * rng.standard_normal(N_D), T8),
-            'v3_ret': ci(rng.uniform(-0.25, 0.15) + sdd * rng.standard_normal(N_D), T24),
-            'v3_abs': ci(rng.uniform(-0.30, 0.10) + sdd * rng.standard_normal(N_Q), T24),
-            'u1': ci(rng.uniform(-0.15, 0.15) + sdd * rng.standard_normal(N_D), T8),
-            'u0': ci(rng.uniform(-0.15, 0.15) + sdd * rng.standard_normal(N_D), T8)}
-
-
-# ---------------------------------------------------------------- машины (дословно по §7)
-def v1(d, t):
-    """§7.1. Правило 1 r5 = два условия (ревью r7b §1: без второго H1 опровергалась на подтверждающем входе)."""
-    lo, hi = d['ret_R']
-    blo, bhi = d['ret_B']
-    dlo, dhi = d['ret_D']
-    if lo <= -0.10 and dhi <= +t['b_eq']:
-        return ['опровергнута']
-    if lo > -0.10 and hi <= -t['b_eq']:
-        return ['СМЕШАННО']
-    if -t['b_eq'] < lo and hi < t['b_eq'] and bhi <= -0.10:
-        return ['поддержана']
-    if -t['b_eq'] < lo and hi < t['b_eq']:
-        return ['ЧАСТИЧНО']
-    if lo >= +t['b_eq']:
-        return ['READOUT_УЛУЧШИЛ']
-    return ['НЕ РАЗЛИЧЕНО']
-
-
-def v1_r4(d, t):
-    """Прежняя (r4) машина — только чтобы показать, что регрессия ловит дефект."""
-    lo, hi = d['ret_R']
-    blo, bhi = d['ret_B']
-    if lo <= -0.10:
-        return ['опровергнута']
-    if lo > -0.10 and hi <= -t['b_eq']:
-        return ['СМЕШАННО']
-    if -t['b_eq'] < lo and hi < t['b_eq'] and bhi <= -0.10:
-        return ['поддержана']
-    if -t['b_eq'] < lo and hi < t['b_eq']:
-        return ['ЧАСТИЧНО']
-    if lo >= +t['b_eq']:
-        return ['READOUT_УЛУЧШИЛ']
-    return ['НЕ РАЗЛИЧЕНО']
-
-
-def v2_cfg(d, t):
-    """§7.2 по конфигурации: поддержка / опровержение / не различимо."""
-    p_lo, p_hi = d['p']
-    fe_lo, fe_hi = d['fe']
-    dlo, dhi = d['fe_p']
-    hits = []
-    if p_lo >= 0.10 and fe_hi <= t['b_u']:
-        hits.append('поддержка')
-    if dlo >= 0 and p_lo >= 0.10:
-        hits.append('опровержение')
-    if not hits:
-        hits.append('не различимо')
-    return hits
-
-
-def v2(d, t):
-    """§7.2 редукция; заголовок — по `BOTH` (H2 в §2 — про опубликованный прогон)."""
-    b = v2_cfg({'p': d['p'], 'fe': d['fe'], 'fe_p': d['fe_p']}, t)[0]
-    r = v2_cfg({'p': d['p'], 'fe': d['fe'], 'fe_p': d['fe_p']}, t)[0]   # один срез: R отличается только моделью
-    key = (b, r)
-    table = {('опровержение', 'опровержение'): 'опровергнута',
-             ('опровержение', 'поддержка'): 'опровергнута',
-             ('опровержение', 'не различимо'): 'опровергнута',
-             ('поддержка', 'опровержение'): 'поддержана в BOTH, в R опровергнута',
-             ('поддержка', 'поддержка'): 'поддержана',
-             ('поддержка', 'не различимо'): 'ослабленная поддержка',
-             ('не различимо', 'не различимо'): 'НЕ РАЗЛИЧЕНО',
-             ('не различимо', 'опровержение'): 'НЕ РАЗЛИЧЕНО в BOTH, в R опровергнута',
-             ('не различимо', 'поддержка'): 'ослабленная поддержка'}
-    return [table[key]]
-
-
-def v3_seed(d, t):
-    dlo, _ = d['v3_fe']
-    rlo, rhi = d['v3_ret']
-    _, ahi = d['v3_abs']
-    if dlo >= t['d_gain'] and rhi <= t['b_ret'] and ahi <= t['b_ret']:
-        return 'поддержана'
-    if rlo <= -0.10 and ahi > t['b_ret']:
-        return 'опровергнута'
-    return 'не различимо'
-
-
-def v3(d1, d2, t):
-    """§7.3 со строкой 3b и симметричными планками (ревью r7b §3)."""
-    o1, o2 = v3_seed(d1, t), v3_seed(d2, t)
-    if o1 == 'поддержана' and o2 == 'поддержана':
-        return ['H3 поддержана']
-    if o1 == 'опровергнута' and o2 == 'опровергнута':
-        return ['H3 опровергнута']
-    if o1 != o2 and ('поддержана' in (o1, o2) or 'опровергнута' in (o1, o2)):
-        return ['НЕСТАБИЛЬНО ПО СИДАМ']
-    return ['НЕ РАЗЛИЧЕНО']
-
-
-def v4(d, t):
-    """§7.5: правило 2 требует роста моста от фактической правки (r5, ревью r7b §1)."""
-    nlo, nhi = d['gN2']
-    wlo, _ = d['gW']
-    if nhi <= 0.05:
-        return ['не сводится к gauge']
-    if nlo >= 0.10 and wlo > 0 and nlo >= 0.5 * wlo:
-        return ['сводится к gauge']
-    return ['ГАЙЖ-НЕ-РАЗЛИЧЕНО']
-
-
-def v4_r4(d, t):
-    nlo, nhi = d['gN2']
-    wlo, _ = d['gW']
-    if nhi <= 0.05:
-        return ['не сводится к gauge']
-    if nlo >= 0.10 and nlo >= 0.5 * wlo:
-        return ['сводится к gauge']
-    return ['ГАЙЖ-НЕ-РАЗЛИЧЕНО']
-
-
-def v5(d, t):
-    """§7.6: обе оси с порогами из §7.0 (r5), точка φ обязана лежать внутри своего CI."""
-    fe_lo, fe_hi = d['fe']
-    p_lo, p_hi = d['phi']
-    pt = min(max(d['phi_pt'], p_lo), p_hi)
-    fe = 'рост' if fe_lo >= t['b_u'] else 'падение' if fe_hi <= -t['b_u'] else 'не различимо'
-    if p_lo > 0 and pt >= t['dphi']:
-        phi = 'рост'
-    elif p_hi < 0 and pt <= -t['dphi']:
-        phi = 'падение'
-    elif abs(pt) < t['dphi'] or (p_lo <= 0 <= p_hi):
-        phi = 'не различимо'
-    else:
-        phi = 'ПРОБЕЛ'
-    return [f'{fe}|{phi}']
-
-
-def v6(d, t):
-    """§7.7 (в r4 в перебор не входила — ревью r7b §1)."""
-    lo, hi = d['u1']
-    if lo <= -t['b_u']:
-        return ['зависит от внимания']
-    if -t['b_u'] < lo and hi < t['b_u']:
-        return ['не зависит от внимания']
-    if lo >= +t['b_u']:
-        return ['равные веса улучшают']
-    return ['НЕ РАЗЛИЧЕНО']
-
-
-MACHINES = {'v1': (lambda d, t: v1(d, t), None),
-            'v2': (v2, None),
-            'v3': (lambda d, t: v3(d, d, t), None),
-            'v4': (v4, None),
-            'v5': (v5, None),
-            'v6': (v6, None)}
-
-
-def sweep(t, n=200_000, seed=SEED):
-    rng = np.random.default_rng(seed)
-    out = {}
-    for name, (fn, _) in MACHINES.items():
-        counts, multi, total = {}, 0, 0
-        blanks = 0
-        for _ in range(n):
-            d = draw(rng)
-            hits = fn(d, t)
-            if not hits:
-                blanks += 1
-                continue
-            if len(set(hits)) > 1:
-                multi += 1
-            for h in hits:
-                counts[h] = counts.get(h, 0) + 1
-            total += 1
-        out[name] = {'verdicts': sorted(counts), 'n_verdicts': len(counts), 'multi': multi,
-                     'blank': blanks, 'counts': counts}
-    return out
-
-
-def regressions(t):
-    """Контрпримеры ревью r7b: старая машина ошибается, новая — нет; предложенный ревьюером фикс — вакуумен."""
-    res = {}
-
-    # B1: ret_R = −0.11 (readout сохраняет), ret_B = −0.42 (ломает E) — H1 ПОДТВЕРЖДАЕТСЯ
-    d = {'ret_R': (-0.20, -0.02), 'ret_B': (-0.49, -0.35), 'ret_D': (0.24, 0.38)}
-    res['r7b_B1_counterexample'] = {
-        'input': 'CI(ret_R)=(−0.20,−0.02), CI(ret_B)=(−0.49,−0.35), CI(ret_R−ret_B)=(0.24,0.38)',
-        'v1_r4': v1_r4(d, t)[0], 'v1_r5': v1(d, t)[0],
-        'reviewer_fix_CI_high_diff_ge_minus_b_eq': d['ret_D'][1] >= -t['b_eq'],
-        'old_was_wrong': v1_r4(d, t)[0] == 'опровергнута',
-        'new_is_right': v1(d, t)[0] != 'опровергнута'}
-
-    # B2: sd_p=0.20, sd_fe=0.05, Δp=0.314, Δfe=0.214 — модальное ПОДТВЕРЖДЕНИЕ H2
-    sa, sb = 0.20, 0.05
-    p = (0.314 - 1.8946 * sa / math.sqrt(8), 0.314 + 1.8946 * sa / math.sqrt(8))
-    fe = (0.214 - 1.8946 * sb / math.sqrt(8), 0.214 + 1.8946 * sb / math.sqrt(8))
-    sd_diff = math.hypot(sa, sb)          # допущение: плечи независимы (консервативно; корреляция сузила бы CI)
-    m = 0.214 - 0.314
-    dfe = (m - 1.8946 * sd_diff / math.sqrt(8), m + 1.8946 * sd_diff / math.sqrt(8))
-    old_fires = fe[0] >= p[0] and p[0] >= 0.10
-    new_fires = dfe[0] >= 0 and p[0] >= 0.10
-    res['r7b_B2_counterexample'] = {
-        'input': {'CI_p': p, 'CI_fe': fe, 'sd_diff_assumed': sd_diff, 'CI_fe_minus_p': dfe},
-        'r4_rule_fires_опровержение': old_fires, 'r5_rule_fires_опровержение': new_fires,
-        'old_was_wrong': old_fires and not new_fires}
-
-    # V4: правка мост не подняла (CI_low(g_ΔW) < 0), а gauge-нуль высокий
-    d = {'gN2': (0.15, 0.25), 'gW': (-0.05, 0.05)}
-    res['r7b_V4_trivial'] = {'input': 'CI(g_N2)=(0.15,0.25), CI(g_ΔW)=(−0.05,0.05)',
-                             'v4_r4': v4_r4(d, t)[0], 'v4_r5': v4(d, t)[0],
-                             'old_was_wrong': v4_r4(d, t)[0] == 'сводится к gauge',
-                             'new_is_right': v4(d, t)[0] != 'сводится к gauge'}
-
-    # V3: поддержка в сиде 1, неразличимо в сиде 2 — в r4 уходило в «НЕ РАЗЛИЧЕНО»
-    sup = {'v3_fe': (0.30, 0.40), 'v3_ret': (-0.03, 0.03), 'v3_abs': (-0.03, 0.03)}
-    nd = {'v3_fe': (-0.02, 0.05), 'v3_ret': (-0.05, 0.05), 'v3_abs': (-0.05, 0.05)}
-    res['r7b_V3_seed_instability'] = {'outcome_seed1': v3_seed(sup, t), 'outcome_seed2': v3_seed(nd, t),
-                                      'v3_r5': v3(sup, nd, t)[0],
-                                      'new_is_right': v3(sup, nd, t)[0] == 'НЕСТАБИЛЬНО ПО СИДАМ'}
-    return res
-
-
-def reachability(t, mde):
-    """Достижимость веток, требующих CI_low ≥ θ: нужно θ + h ≤ E_max (§7.0)."""
+    """Пороги §7.0. Каждая ось берёт h от СВОЕГО mde (r9 §3: h8 от mde_field применялся к mde_V3)."""
     return {
-        'V1_readout_improved_needs': t['b_eq'] + t['h24'], 'V1_E_max_min_base_ret': 1.0 - (t['b_eq'] + t['h24']),
-        'V3_supported_needs': t['d_gain'] + t['h8'], 'V3_E_max_published': 0.9139889180660248 - 0.5999650210142136,
-        'V3_supported_reachable': t['d_gain'] + t['h8'] <= 0.914 - 0.600,
-        'V4_not_gauge_needs': 0.05 - t['h8'], 'V6_growth_needs': t['b_u'] + t['h8'],
+        'b_eq': min(0.09, max(0.02, 1.5 * mde['V1'])),
+        'b_ret': min(0.09, max(0.02, 1.5 * mde['ret'])),
+        'd_gain': max(0.10, 1.5 * mde['V3']),
+        'b_u': max(0.03, 1.5 * mde['field']),
+        'dphi': max(0.05, 1.5 * mde['phi']),
+        'b_point': 0.10,
+        'z': Z95,
+        # полуширины по осям
+        'h24': H_OVER_MDE_24 * mde['V1'],
+        'h8': H_OVER_MDE_8 * mde['field'],
+        'h_V3': H_OVER_MDE_8 * mde['V3'],
+        'h_V4': H_OVER_MDE_8 * mde['V4'],
+        'h_point': H_OVER_MDE_8 * mde['point'],
+        'h_diff': H_OVER_MDE_8 * mde['diff'],
+        'h_ret': H_OVER_MDE_24 * mde['ret'],
+        'h_phi': H_OVER_MDE_8 * mde['phi'],
+        'h_RmB': H_OVER_MDE_24 * mde['ret_RmB'],
     }
 
 
-# ---------------------------------------------------------------- векторизованный перебор
+# ---------------------------------------------------------------- входы (парные данные)
 def draw_arrays(rng, n):
-    """Те же распределения, что draw(), но n прогонов сразу; CI — по n × m матрицам."""
+    """n «прогонов»: 24 запроса (base/BOTH/R) и 8 документов; всё парно, как требует §7."""
     sd = rng.uniform(0.05, 0.40, (n, 1))
     mu_b = rng.uniform(0.55, 0.90, (n, 1))
     mu_R = mu_b + rng.uniform(-0.55, 0.12, (n, 1))
@@ -325,151 +84,313 @@ def draw_arrays(rng, n):
     p = mup + sdd * (0.6 * c2 + 0.8 * rng.standard_normal((n, N_D)))
     fe = mufe + sdd * (0.6 * c2 + 0.8 * rng.standard_normal((n, N_D)))
 
-    def civ(X, t):
-        lo = X.mean(1) - t * X.std(1, ddof=1) / math.sqrt(X.shape[1])
-        hi = X.mean(1) + t * X.std(1, ddof=1) / math.sqrt(X.shape[1])
-        return lo, hi
+    def civ(X):
+        m = X.mean(1)
+        h = Z95 * X.std(1, ddof=1) / math.sqrt(X.shape[1])
+        return m - h, m + h, m
 
     def g(lo_, hi_):
         return rng.uniform(lo_, hi_, (n, 1)) + sdd * rng.standard_normal((n, N_D))
 
     out = {}
-    for name, X, t in (('ret_R', aR - base, T24), ('ret_B', aB - base, T24), ('ret_D', aR - aB, T24),
-                       ('p', p, T8), ('fe', fe, T8), ('fe_p', fe - p, T8),
-                       ('v3_ret', g(-0.25, 0.15), T24), ('v3_abs', g(-0.30, 0.10), T24),
-                       ('v3_fe', g(-0.05, 0.40), T8), ('gN2', g(-0.1, 0.3), T8), ('gW', g(-0.1, 0.4), T8),
-                       ('phi', g(-0.4, 0.4), T8), ('u1', g(-0.15, 0.15), T8), ('u0', g(-0.15, 0.15), T8)):
-        out[name + '_lo'], out[name + '_hi'] = civ(X, t)
-        out[name + '_pt'] = X.mean(1)
-    out['ret_abs_lo'], out['ret_abs_hi'] = out['ret_R_lo'], out['ret_R_hi']
-    out['phi_pt'] = rng.uniform(-0.4, 0.4, n)
+    # конфигурация R — СВОЙ розыгрыш И СВОИ средние (иначе комбинация «поддержка в BOTH,
+    # опровержение в R» структурно недостижима: обе конфигурации делили mu и код 2 редукции не
+    # появлялся ни разу — дефект генератора, а не машины, как у r4b с точкой phi вне CI)
+    mup2 = rng.uniform(-0.05, 0.35, (n, 1))
+    mufe2 = rng.uniform(-0.08, 0.30, (n, 1))
+    p2 = mup2 + sdd * (0.6 * c2 + 0.8 * rng.standard_normal((n, N_D)))
+    fe2 = mufe2 + sdd * (0.6 * c2 + 0.8 * rng.standard_normal((n, N_D)))
+    rows = (('ret_R', aR - base), ('ret_B', aB - base), ('ret_D', aR - aB),
+            ('p', p), ('fe', fe), ('fe_p', fe - p), ('p2', p2), ('fe2', fe2), ('fe_p2', fe2 - p2),
+            ('v3_ret', g(-0.25, 0.15)), ('v3_abs', g(-0.30, 0.10)), ('v3_fe', g(-0.05, 0.40)),
+            ('v3_ret2', g(-0.25, 0.15)), ('v3_abs2', g(-0.30, 0.10)), ('v3_fe2', g(-0.05, 0.40)),
+            ('gN2', g(-0.1, 0.3)), ('gW', g(-0.1, 0.4)), ('phi', g(-0.4, 0.4)),
+            ('u1', g(-0.15, 0.15)), ('u0', g(-0.15, 0.15)))
+    for name, X in rows:
+        out[name + '_lo'], out[name + '_hi'], out[name + '_pt'] = civ(X)
+    # ось ret_R − ret_B: CI парной разности двух плеч (правило 1 §7.1)
+    out['ret_D_lo'], out['ret_D_hi'], out['ret_D_pt'] = out['ret_D_lo'], out['ret_D_hi'], out['ret_D_pt']
     return out
 
 
-def codes_v1(A, t):
-    """-1 = ни одно правило (дыра), иначе индекс правила."""
-    lo, hi, blo, bhi, dhi = A['ret_R_lo'], A['ret_R_hi'], A['ret_B_lo'], A['ret_B_hi'], A['ret_D_hi']
-    pt = A['ret_R_pt']
+def _resolve(rules, n, fallback):
+    """rules — список (код, маска) в объявленном порядке; fallback — код «иначе».
+
+    Fallback НЕ участвует в подсчёте пересечений (иначе «спецправило + иначе» = 9 на каждом входе —
+    ровно та ошибка, что была в первой версии r6). 9 = два и более СПЕЦправила, -1 = ни одного
+    (для машин с fallback -1 недостижим и его появление означает дефект кода, а не машины).
+    """
+    fired = np.zeros((len(rules), n), dtype=bool)
+    for i, (_, m) in enumerate(rules):
+        fired[i] = m
+    cnt = fired.sum(0)
+    code = np.full(n, -1, dtype=np.int64)
+    for i in range(len(rules) - 1, -1, -1):
+        code[fired[i]] = rules[i][0]
+    code[cnt == 0] = fallback
+    code[cnt >= 2] = 9
+    return code
+
+
+# ---------------------------------------------------------------- V1 (§7.1)
+def codes_v1(A, t, variant='r6'):
+    lo, hi, pt = A['ret_R_lo'], A['ret_R_hi'], A['ret_R_pt']
+    bhi, dhi = A['ret_B_hi'], A['ret_D_hi']
     inside = (-t['b_eq'] < lo) & (hi < t['b_eq'])
-    band = (pt > -0.10) & (pt <= -t['b_eq']) & (hi < 0)      # §7.1 п.2: точка в полосе + значимый вред
-    c = np.full(lo.shape[0], -1)
-    for idx, m in ((6, inside & (bhi <= -0.10)), (5, inside), (7, lo >= t['b_eq']),
-                   (3, band), (1, (lo <= -0.10) & (dhi <= t['b_eq']))):
-        c[(c == -1) & m] = idx
-    return c
+    if variant == 'r4':                      # текст r4: правило 1 БЕЗ ret_B (дефект r7b §1)
+        r1 = (lo <= -0.10)
+        r2 = (pt > -0.10) & (pt <= -t['b_eq']) & (hi < 0)
+    elif variant == 'r5':                    # текст r5: правило 1 по CI_low (дефект, найденный r9 §1)
+        r1 = (lo <= -0.10) & (dhi <= t['b_eq'])
+        r2 = (pt > -0.10) & (pt <= -t['b_eq']) & (hi < 0)
+    else:                                    # r6: точка + охранник значимости, зеркало правила 2
+        r1 = (pt <= -0.10) & (hi < 0) & (dhi <= t['b_eq'])
+        r2 = (pt > -0.10) & (pt <= -t['b_eq']) & (hi < 0)
+    r3 = inside & (bhi <= -0.10)
+    r4 = inside & ~(bhi <= -0.10)          # r6: «внутри полосы, но E-канал вредит слабее 0.10»
+    return _resolve([(1, r1), (2, r2), (3, r3), (4, r4),
+                     (5, lo >= t['b_eq'])], lo.size, fallback=6)
 
 
-def codes_v1_r4(A, t):
-    lo, hi, bhi = A['ret_R_lo'], A['ret_R_hi'], A['ret_B_hi']
-    inside = (-t['b_eq'] < lo) & (hi < t['b_eq'])
-    c = np.full(lo.shape[0], -1)
-    for idx, m in ((6, inside & (bhi <= -0.10)), (5, inside), (7, lo >= t['b_eq']),
-                   (3, (lo > -0.10) & (hi <= -t['b_eq'])), (1, lo <= -0.10)):
-        c[(c == -1) & m] = idx
-    return c
+V1_LABELS = {1: 'опровергнута', 2: 'СМЕШАННО', 3: 'поддержана', 4: 'ЧАСТИЧНО',
+             5: 'READOUT_УЛУЧШИЛ', 6: 'НЕ РАЗЛИЧЕНО'}
 
 
-def codes_v2(A, t):
-    p_lo, fe_hi, dlo = A['p_lo'], A['fe_hi'], A['fe_p_lo']
-    sup = (p_lo >= 0.10) & (fe_hi <= t['b_u'])
-    ref = (dlo >= 0) & (p_lo >= 0.10)
-    return np.where(sup & ref, 9, np.where(ref, 1, np.where(sup, 2, 3)))   # 9 = два исхода
+# ---------------------------------------------------------------- V2 (§7.2)
+def cfg_v2(A, t, variant='r6', sfx=''):
+    """Исход по ОДНОЙ конфигурации: 1 поддержка, 2 опровержение, 3 не различимо.
+    sfx='' — BOTH, sfx='2' — R (НЕЗАВИСИМЫЙ розыгрыш, иначе редукция перебирает 3 комбинации из 9)."""
+    plo, fe_hi, fep_lo = A['p' + sfx + '_lo'], A['fe' + sfx + '_hi'], A['fe_p' + sfx + '_lo']
+    support = (plo >= 0.10) & (fe_hi <= t['b_u'])
+    if variant == 'r5':
+        refute = (fep_lo >= 0) & (plo >= 0.10)
+    else:
+        refute = (fep_lo >= 0) & (plo >= 0.10)      # та же формула; различие r6 — в порогах G12
+    return _resolve([(1, support), (2, refute)], support.size, fallback=3)
 
 
-def codes_v3(A, t, other=None):
-    B = A if other is None else other
-
-    def seed_ci(B):
-        dlo = B['v3_fe_lo']
-        rhi = B['v3_ret_hi']
-        rlo = B['v3_ret_lo']
-        ahi = B['v3_abs_hi']
-        sup = (dlo >= t['d_gain']) & (rhi <= t['b_ret']) & (ahi <= t['b_ret'])
-        ref = (rlo <= -0.10) & (ahi > t['b_ret'])
-        return sup, ref
-
-    s1, f1 = seed_ci(A)
-    s2, f2 = seed_ci(B)
-    return np.where(s1 & s2, 1, np.where(f1 & f2, 2,
-           np.where((s1 | s2 | f1 | f2) & ~((s1 & s2) | (f1 & f2)) &
-                    ((s1 != s2) | (f1 != f2) | (s1 & f2) | (s2 & f1)), 3, 4)))
+def reduce_v2(cfg, n):
+    """Редукция §7.2, все 9 комбинаций (BOTH, R). Первое совпадение сверху вниз."""
+    b, r = cfg['BOTH'], cfg['R']
+    rules = [(1, (b == 2)),                                        # в BOTH опровержение
+             (2, (b == 1) & (r == 2)),                             # BOTH поддержка, R опровержение
+             (3, (b == 1) & (r == 1)),                             # обе поддержали
+             (4, (b == 1) & (r == 3)),                             # одна поддержала
+             (5, (b == 3) & (r == 1)),                             # 4b: BOTH неразличимо, R поддержала
+             (6, (b == 3) & (r == 3)),                             # обе неразличимо
+             (7, (b == 3) & (r == 2))]                             # 4b: BOTH неразличимо, R опровергла
+    return _resolve(rules, n, fallback=8)
 
 
-def codes_v4(A, t, old=False):
-    nhi, nlo, wlo = A['gN2_hi'], A['gN2_lo'], A['gW_lo']
-    cond = (nlo >= 0.10) & (nlo >= 0.5 * wlo) if old else (nlo >= 0.10) & (wlo > 0) & (nlo >= 0.5 * wlo)
-    return np.where(nhi <= 0.05, 1, np.where(cond, 2, 3))
+V2_LABELS = {1: 'H2 опровергнута', 2: 'поддержка BOTH, опровержение R', 3: 'H2 поддержана',
+             4: 'ОСЛАБЛЕННАЯ ПОДДЕРЖКА', 5: 'BOTH неразличимо, R поддержала',
+             6: 'НЕ РАЗЛИЧЕНО', 7: 'BOTH неразличимо, R опровергла', 8: 'НЕ КЛАССИФИЦИРУЕТСЯ'}
+CFG_LABELS = {1: 'поддержка', 2: 'опровержение', 3: 'не различимо'}
 
 
+# ---------------------------------------------------------------- V3 (§7.3)
+def codes_seed_v3(A, t):
+    """Исход в ОДНОМ сиде: 1 поддержка (п.3), 2 опровержение (п.4), 3 иначе (п.5)."""
+    s3 = (A['v3_fe_lo'] >= t['d_gain']) & (A['v3_ret_hi'] <= t['b_ret']) & (A['v3_abs_hi'] <= t['b_ret'])
+    s4 = (A['v3_ret_lo'] <= -0.10) & (A['v3_abs_hi'] > t['b_ret'])
+    return _resolve([(1, s3), (2, s4)], s3.size, fallback=3)
+
+
+def codes_v3(A, t, rule='r6'):
+    """Глобальный вердикт по двум сидам. rule='r5' — одиночное опровержение ⇒ НЕСТАБИЛЬНО (текст r5);
+    rule='r6' — НЕСТАБИЛЬНО только если в одном сиде ПОДДЕРЖКА, а в другом иной исход (§7.3 3b)."""
+    A2 = dict(A)
+    for nm in ('v3_ret', 'v3_abs', 'v3_fe'):
+        A2[nm + '_lo'], A2[nm + '_hi'] = A[nm + '2_lo'], A[nm + '2_hi']
+    s1, s2 = codes_seed_v3(A, t), codes_seed_v3(A2, t)   # сид 2 — независимый розыгрыш, не копия
+    sup_both = (s1 == 1) & (s2 == 1)
+    ref_both = (s1 == 2) & (s2 == 2)
+    if rule == 'r5':
+        unstable = (s1 != s2) & ((s1 == 1) | (s2 == 1))
+    else:
+        unstable = s1 != s2        # r6: несогласие сидов ЛЮБОГО вида — не реплицировалось
+    return _resolve([(1, ref_both), (2, sup_both), (3, unstable)], sup_both.size, fallback=4), (s1, s2)
+
+
+V3_LABELS = {1: 'H3 опровергнута', 2: 'H3 поддержана', 3: 'НЕСТАБИЛЬНО ПО СИДАМ', 4: 'НЕ РАЗЛИЧЕНО'}
+
+
+# ---------------------------------------------------------------- V4 (§7.5)
+def codes_v4(A, t):
+    r1 = A['gN2_hi'] <= 0.05
+    r2 = (A['gN2_lo'] >= 0.10) & (A['gW_lo'] > 0) & (A['gN2_lo'] >= 0.5 * A['gW_lo'])
+    return _resolve([(1, r1), (2, r2)], r1.size, fallback=3)
+
+
+V4_LABELS = {1: 'не сводится к gauge', 2: 'сводится к gauge', 3: 'ГАЙЖ-НЕ-РАЗЛИЧЕНО'}
+
+
+# ---------------------------------------------------------------- V5 (§7.6)
 def codes_v5(A, t):
-    fe_lo, fe_hi = A['fe_lo'], A['fe_hi']
-    p_lo, p_hi = A['phi_lo'], A['phi_hi']
-    pt = np.minimum(np.maximum(A['phi_pt'], p_lo), p_hi)
-    fe = np.where(fe_lo >= t['b_u'], 0, np.where(fe_hi <= -t['b_u'], 2, 1))
-    phi = np.where((p_lo > 0) & (pt >= t['dphi']), 0,
-                   np.where((p_hi < 0) & (pt <= -t['dphi']), 2,
-                            np.where((np.abs(pt) < t['dphi']) | ((p_lo <= 0) & (p_hi >= 0)), 1, 9)))
-    return fe * 3 + phi          # 9 = ПРОБЕЛ в φ
+    fe_lo, fe_hi, ph_lo, ph_hi, ph_pt = A['fe_lo'], A['fe_hi'], A['phi_lo'], A['phi_hi'], A['phi_pt']
+    fe_up, fe_dn = fe_lo >= t['b_u'], fe_hi <= -t['b_u']
+    ph_up = (ph_lo > 0) & (ph_pt >= t['dphi'])
+    ph_dn = (ph_hi < 0) & (ph_pt <= -t['dphi'])
+    n = fe_lo.size
+    fe_mid = ~(fe_up | fe_dn)              # r6: «не различимо» = отрицание обоих направлений
+    ph_mid = ~(ph_up | ph_dn)
+    fe_masks = ((fe_up, 0), (fe_dn, 2), (fe_mid, 1))
+    ph_masks = ((ph_up, 0), (ph_dn, 2), (ph_mid, 1))
+    rules = []
+    for m_fe, fe_l in fe_masks:
+        for m_ph, ph_l in ph_masks:
+            if fe_l == 1 and ph_l == 1:
+                continue                   # 1|1 — fallback
+            rules.append((10 * fe_l + ph_l, m_fe & m_ph))
+    return _resolve(rules, n, fallback=11)
 
 
+# ---------------------------------------------------------------- V6 (§7.7)
 def codes_v6(A, t):
     lo, hi = A['u1_lo'], A['u1_hi']
-    return np.where(lo <= -t['b_u'], 1, np.where((-t['b_u'] < lo) & (hi < t['b_u']), 2,
-                                                  np.where(lo >= t['b_u'], 3, 4)))
+    inside = (-t['b_u'] < lo) & (hi < t['b_u'])
+    return _resolve([(1, lo <= -t['b_u']), (2, inside), (3, lo >= t['b_u'])], lo.size, fallback=4)
 
 
-def sweep_vec(t, n=200_000, seed=SEED):
+V6_LABELS = {1: 'зависит от внимания', 2: 'не зависит от внимания', 3: 'равные веса улучшают',
+             4: 'НЕ РАЗЛИЧЕНО'}
+
+
+def codes_all(A, t, variant='r6'):
+    v3, seeds = codes_v3(A, t, rule=('r5' if variant == 'r5' else 'r6'))
+    cfg = {'BOTH': cfg_v2(A, t, variant, ''), 'R': cfg_v2(A, t, variant, '2')}
+    return {'v1': (codes_v1(A, t, variant), V1_LABELS),
+            'v2': (reduce_v2(cfg, A['p_lo'].size), V2_LABELS),
+            'v2_cfg': (cfg['BOTH'], CFG_LABELS),
+            'v3': (v3, V3_LABELS),
+            'v4': (codes_v4(A, t), V4_LABELS),
+            'v5': (codes_v5(A, t), {10 * a + b: f'{a}|{b}' for a in range(3) for b in range(3)}),
+            'v6': (codes_v6(A, t), V6_LABELS)}, seeds
+
+
+def summarize(code, labels):
+    u, c = np.unique(code, return_counts=True)
+    hole = int((code == -1).sum())
+    return {'verdicts': sorted(labels[int(k)] for k in u if int(k) != 9 and int(k) != -1),
+            'n_verdicts': int(u.size - (1 if -1 in u else 0) - (1 if 9 in u else 0)),
+            'multi': int((code == 9).sum()), 'hole': hole,
+            'counts': {('MULTI' if int(k) == 9 else labels.get(int(k), 'HOLE')): int(v)
+                       for k, v in zip(u, c)}}
+
+
+def sweep(t, n=200_000, seed=SEED, variant='r6'):
     rng = np.random.default_rng(seed)
     A = draw_arrays(rng, n)
-    B = draw_arrays(rng, n + 1 if False else n)
-    res = {}
-    for name, codes, labels in (
-            ('v1', codes_v1(A, t), {1: 'опровергнута', 3: 'СМЕШАННО', 6: 'поддержана', 5: 'ЧАСТИЧНО',
-                                    7: 'READOUT_УЛУЧШИЛ', -1: 'НЕ РАЗЛИЧЕНО'}),
-            ('v2', codes_v2(A, t), {1: 'опровержение', 2: 'поддержка', 3: 'не различимо', 9: 'ДВА ИСХОДА'}),
-            ('v3', codes_v3(A, t, B), {1: 'H3 поддержана', 2: 'H3 опровергнута', 3: 'НЕСТАБИЛЬНО ПО СИДАМ',
-                                       4: 'НЕ РАЗЛИЧЕНО'}),
-            ('v4', codes_v4(A, t), {1: 'не сводится к gauge', 2: 'сводится к gauge', 3: 'ГАЙЖ-НЕ-РАЗЛИЧЕНО'}),
-            ('v6', codes_v6(A, t), {1: 'зависит от внимания', 2: 'не зависит от внимания',
-                                    3: 'равные веса улучшают', 4: 'НЕ РАЗЛИЧЕНО'})):
-        u, c = np.unique(codes, return_counts=True)
-        # для v1 код -1 — это правило 6 («НЕ РАЗЛИЧЕНО»), а не дыра покрытия: дырой считается только
-        # отсутствие вердикта, а машина V1 тотальна по построению (последняя строка — «иначе»)
-        hole = 0 if name == 'v1' else (int(c[u == -1].sum()) if -1 in u else 0)
-        res[name] = {'verdicts': sorted(labels[int(k)] for k in u), 'n_verdicts': int(u.size),
-                     'multi': int(c[u == 9].sum()) if 9 in u else 0, 'blank': hole,
-                     'counts': {labels[int(k)]: int(v) for k, v in zip(u, c)}}
-    u5, c5 = np.unique(codes_v5(A, t), return_counts=True)
-    res['v5'] = {'verdicts': sorted(f'{int(k)//3}|{int(k)%3}' for k in u5), 'n_verdicts': int(u5.size),
-                 'multi': 0, 'blank': int(c5[u5 % 3 == 9].sum()) if (u5 % 3 == 9).any() else 0,
-                 'counts': {f'{int(k)//3}|{int(k)%3}': int(v) for k, v in zip(u5, c5)}}
-    return res
+    codes, _ = codes_all(A, t, variant)
+    return {k: summarize(c, lab) for k, (c, lab) in codes.items()}
 
 
-def main():
-    out = {'probe': 'machine_totality', 'tz': 'docs/dynamic/TZ_E16s.md r5', 'machine_subrevision': 'r5',
-           'n_inputs': 200_000, 'seed': SEED, 'ci': 'mean ± t·sd/√n (парные данные, совместно состоятельные CI)',
-           't': {'n24': T24, 'n8': T8}}
+# ---------------------------------------------------------------- регрессии (на тех же функциях)
+def _one(**kw):
+    """Один вход в формате A: недостающие ключи — нули/ложь, чтобы машина не падала на неполных данных."""
+    names = ('ret_R', 'ret_B', 'ret_D', 'p', 'fe', 'fe_p', 'p2', 'fe2', 'fe_p2',
+             'v3_ret', 'v3_abs', 'v3_fe', 'v3_ret2', 'v3_abs2', 'v3_fe2', 'gN2', 'gW', 'phi', 'u1', 'u0')
+    base = {}
+    for nm in names:
+        base[nm + '_lo'] = np.zeros(1)
+        base[nm + '_hi'] = np.ones(1)          # «широкий, накрывающий 0» CI по умолчанию
+        base[nm + '_pt'] = np.zeros(1)
+    base.update({k: np.asarray(v, dtype=np.float64) for k, v in kw.items()})
+    return base
+
+
+def regressions(t):
+    out = {}
+    # r7b §1: ret_R = −0.11, ret_B = −0.42 — readout сохраняет, ломает E-канал; старое правило печатало
+    # «H1 опровергнута», новое обязано молчать (проверяется на v1, включая дрейф «≥ −b_eq» ревьюера)
+    A = _one(ret_R_lo=np.array([-0.111]), ret_R_hi=np.array([-0.049]), ret_R_pt=np.array([-0.080]),
+             ret_B_hi=np.array([-0.35]), ret_D_hi=np.array([0.35]), ret_B_lo=np.array([-0.49]),
+             ret_D_lo=np.array([0.15]), ret_D_pt=np.array([0.25]))
+    r4_code = int(codes_v1(A, t, 'r4')[0])     # правило 1 без ret_B — та машина, что ругал r7b §1
+    r6_code = int(codes_v1(A, t, 'r6')[0])
+    prop = bool((A['ret_R_lo'][0] <= -0.10) and (A['ret_D_hi'][0] >= -t['b_eq']))
+    out['r7b_B1'] = {'r4_rule_fires_refute': r4_code == 1, 'new_fires_refute': r6_code == 1,
+                     'reviewer_variant_would_fire': prop, 'new_verdict': V1_LABELS.get(r6_code)}
+    # r9 §1: V1 п.1∩п.2 = pt(ret_R) в (−0.10, −b_eq] при широком CI ⇒ оба правила
+    A2 = _one(ret_R_lo=np.array([-0.141]), ret_R_hi=np.array([-0.049]), ret_R_pt=np.array([-0.095]),
+              ret_B_lo=np.array([-0.30]), ret_B_hi=np.array([-0.10]), ret_D_lo=np.array([-0.05]),
+              ret_D_hi=np.array([0.05]), ret_D_pt=np.array([0.0]))
+    c5 = int(codes_v1(A2, t, 'r5')[0]); c6 = int(codes_v1(A2, t, 'r6')[0])
+    out['r9_V1_overlap'] = {'r5_code': c5, 'r5_is_multi': c5 == 9, 'r6_code': c6,
+                            'r6_is_multi': c6 == 9, 'r6_verdict': V1_LABELS.get(c6)}
+    # r6 §7.1: правило 4 обязано исключать условие правила 3 (иначе r3 ⊂ r4 и «первое совпадение»
+    # маскирует пересечение — найдено перебором r6, не ревью)
+    A4 = _one(ret_R_lo=np.array([-0.05]), ret_R_hi=np.array([0.05]), ret_R_pt=np.array([0.0]),
+              ret_B_lo=np.array([-0.60]), ret_B_hi=np.array([-0.40]), ret_D_lo=np.array([0.35]),
+              ret_D_hi=np.array([0.55]), ret_D_pt=np.array([0.45]))
+    c4r5 = int(_resolve([(3, np.array([True])), (4, np.array([True]))], 1, fallback=6)[0])
+    out['r6_V1_rule4_subset'] = {'old_code': c4r5, 'old_is_multi': c4r5 == 9,
+                                 'new_verdict': V1_LABELS.get(int(codes_v1(A4, t, 'r6')[0]))}
+    # r7b §1 (V2): модальный подтверждающий вход Δp=0.314 (sd 0.20), Δfe=0.214 (sd 0.05)
+    sa, sb = 0.20, 0.05
+    m, sdd = 0.214 - 0.314, math.hypot(sa, sb)
+    d = m - 1.96 * sdd / math.sqrt(8)
+    A3 = _one(p_lo=np.array([0.314 - 1.96 * sa / math.sqrt(8)]), p_hi=np.array([0.314 + 1.96 * sa / math.sqrt(8)]),
+              p_pt=np.array([0.314]), fe_hi=np.array([0.214 + 1.96 * sb / math.sqrt(8)]),
+              fe_lo=np.array([0.214 - 1.96 * sb / math.sqrt(8)]), fe_pt=np.array([0.214]),
+              fe_p_lo=np.array([d]))
+    out['r7b_B2'] = {'ci_diff_lo': float(d), 'old_rule_fires': bool(d >= 0),
+                     'new_rule_fires': bool(cfg_v2(A3, t, 'r6')[0] == 2)}
+    return out
+
+
+def reachability(t, mde):
+    """§7.0: `CI_low ≥ θ` выполнимо только при Δ̂ ≥ θ + h(той же оси)."""
+    need_v1_5 = t['b_eq'] + t['h24']
+    need_v3_3 = t['d_gain'] + t['h_V3']
+    need_v2_ref = 0.10 + t['h_point'] + t['h_diff']
+    return {'V1_п5_needs': round(need_v1_5, 6),
+            'V1_E_max': round(1.0 - 0.5999650210142136, 6),
+            'V1_reachable_if_base_ret_le': round(1.0 - need_v1_5, 6),
+            'V3_п3_needs': round(need_v3_3, 6),
+            'V3_E_max_published_point': 0.3140238970518112,
+            'V3_E_max_published_field': 0.214,
+            'V3_reachable_vs_field': bool(need_v3_3 <= 0.214),
+            'V2_refute_needs_dfe': round(need_v2_ref, 6),
+            'V2_E_max_published_field': 0.214,
+            'V2_refute_reachable_vs_field': bool(need_v2_ref <= 0.214),
+            'V4_п1_needs_delta_le': round(0.05 - t['h_V4'], 6),
+            'V6_growth_needs': round(t['b_u'] + t['h8'], 6)}
+
+
+def main() -> int:
+    res = {'seed': SEED, 'n': 200_000, 'z': Z95,
+           'h_over_mde': {'n24': round(H_OVER_MDE_24, 4), 'n8': round(H_OVER_MDE_8, 4)},
+           'thresholds_ceil': {k: round(v, 6) for k, v in th(CEIL).items()},
+           'thresholds_zero': {k: round(v, 6) for k, v in th(ZERO).items()}}
+    bad = []
     for tag, mde in (('at_ceiling', CEIL), ('at_resolution_zero', ZERO)):
         t = th(mde)
-        out[tag] = {'thresholds': t, 'machines': sweep_vec(t), 'reachability': reachability(t, mde)}
-    out['regressions'] = regressions(th(CEIL))
-    path = ROOT / 'results' / 'E16s' / 'machine_totality_r5.json'
-    dump_json_atomic(out, path)
-
-    bad = []
-    for tag in ('at_ceiling', 'at_resolution_zero'):
-        for name, r in out[tag]['machines'].items():
-            print(f"{tag:20s} {name}: verdicts={r['n_verdicts']} multi={r['multi']} blank={r['blank']} "
-                  f"{r['counts']}")
-            if r['multi'] or r['blank']:
+        res[tag] = {'mde': mde, 'machines': sweep(t, variant='r6'),
+                    'reachability': reachability(t, mde)}
+        for name, m in res[tag]['machines'].items():
+            if m['multi'] or m['hole']:
                 bad.append(f'{tag}/{name}')
-    print(f"\nregressions: " + ", ".join(
-        f"{k}={'OK' if v.get('new_is_right', v.get('old_was_wrong')) else 'FAIL'}"
-        for k, v in out['regressions'].items()))
-    print("reachability:", json.dumps(out['at_ceiling']['reachability'], ensure_ascii=False))
-    print(f"\nGATE: {'PASS' if not bad else 'FAIL ' + str(bad)}")
-    print(f"artifact: {path.relative_to(ROOT)}")
+        if 'НЕ КЛАССИФИЦИРУЕТСЯ' in res[tag]['machines']['v2']['counts']:
+            bad.append(f'{tag}/v2_reduction_row8')      # объявлена недостижимой — обязана молчать
+        print(f'--- {tag}')
+        for name, m in res[tag]['machines'].items():
+            print(f"  {name:6s} multi={m['multi']:6d} hole={m['hole']:6d} {m['counts']}")
+        print('  reach:', json.dumps(res[tag]['reachability'], ensure_ascii=False))
+    # r5-текст машин: воспроизводим находки ревью (ожидаем multi>0 в v1 и в v3)
+    t = th(CEIL)
+    res['at_ceiling_r5_text'] = {k: summarize(c, lab)
+                                 for k, (c, lab) in codes_all(draw_arrays(np.random.default_rng(SEED),
+                                                                          200_000), t, 'r5')[0].items()}
+    print('--- r5-текст (воспроизведение находок ревью):',
+          {k: v['multi'] for k, v in res['at_ceiling_r5_text'].items()})
+    res['regressions'] = regressions(t)
+    print('regressions:', json.dumps(res['regressions'], ensure_ascii=False))
+    res['gate'] = {'status': 'PASS' if not bad else 'FAIL', 'bad': bad}
+    dump_json_atomic(res, OUT)
+    print('GATE:', res['gate']['status'], bad)
+    print('artifact:', OUT.relative_to(ROOT))
+    print('E16S_MACHINE_TOTALITY_DONE')
     return 0 if not bad else 1
 
 

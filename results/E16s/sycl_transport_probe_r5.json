@@ -1,0 +1,75 @@
+{
+ "device": {
+  "src_rev": "v18-20261117-newops",
+  "name": "Intel(R) Iris(R) Xe Graphics",
+  "backend": "unavailable-in-this-sycl",
+  "driver": "1.17.39758",
+  "device_type": "g",
+  "max_workgroup_size": 512,
+  "global_mem_bytes": 62592126976,
+  "local_mem_bytes": 65536,
+  "has_fp16": true,
+  "has_bf16": false,
+  "has_subgroups": false,
+  "sub_group_size": 0,
+  "barrier_form": "memory_scope (D: group_barrier(g, memory_scope::work_group))"
+ },
+ "shape_a": [
+  256,
+  2560,
+  248320
+ ],
+ "gflop_a": 325.4779904,
+ "scale": 0.02,
+ "mem_b_gb": 2.5427968,
+ "a_cpu_numpy": {
+  "median_s": 4.866690672002733,
+  "reps_s": [
+   4.0197,
+   4.8667,
+   5.2657
+  ],
+  "gflops": 66.87870923714571
+ },
+ "a_sycl_gemm": {
+  "median_s": 3.707855832995847,
+  "reps_s": [
+   3.7079,
+   3.558,
+   4.5632
+  ],
+  "gflops": 87.78064872522906
+ },
+ "a_norm_ratio_gpu_cpu": 1.0,
+ "accuracy_vs_fp64": {
+  "slice_n": 8192,
+  "rel_cpu_fp32": 3.221531392785768e-07,
+  "rel_sycl_fp32": 9.061607531637356e-07,
+  "gate_1e-6_pass_sycl": true,
+  "gate_1e-6_pass_cpu": true
+ },
+ "b_cpu_numpy": {
+  "median_s": 0.4582892570178956,
+  "reps_s": [
+   0.5801,
+   0.3619,
+   0.4583
+  ],
+  "gflops": 37.48695593649744,
+  "chunks": 4
+ },
+ "b_sycl_gemm": {
+  "error": "RuntimeError: prism_sycl: gemm: PS_ERR_ARG — ограничения размеров (1<=M<=65536, 1<=K<=4096, 1<=N<=262144), получено 256x8192x1024"
+ },
+ "verdict": {
+  "a_speedup_sycl_vs_cpu": 1.313,
+  "a_460_positions_min_cpu": 37.3,
+  "a_460_positions_min_sycl": 28.4,
+  "fp64_reference_on_sycl": "невозможно: gemm только fp32 (_contig32 бросает на не-fp32)",
+  "gates_needing_fp64": [
+   "G15b (отн. 1e-9)",
+   "d* дозы",
+   "G4b-эталон сверки"
+  ]
+ }
+}
