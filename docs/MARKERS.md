@@ -237,7 +237,51 @@
   `anchor_mismatch` (real_B ±1e-3), `b_nulls_drift` (≤1e-6), `null_mismatch` (пины ±0.01), `edx_align_mismatch`.
 - Реализация: `experiments/at11/AT11_t111.py`, артефакт `results/AT11/T11_THREAD_SPLIT.json`.
 
+## M19. S11 (T35) φ-теория r2c: оси, нуль, MDE, гейты (30.11)
+- **φ-сетка** — `fit_phi` (phi_lib.py): `np.arange(0.005, 0.95, 0.0025)` (шаг 0.0025,
+  нижняя граница 0.005 — не 0.005-шаг, см. TZ-ревью r4); пересчёт φ из доковых
+  распределений attention, без доп. forward.
+- **Ось A (перестановочный нуль):** носители `perm_w4` = окна (1,2,3,4), `perm_w4k` =
+  sink4, `perm_w4s` = (0,1,2,3); P=8 перестановок ключей на носитель, seed =
+  crc32(doc) % 2^31 + 17 (seed_base=17). **Механизм r2c.3:** key-gather
+  `p_new[i,j] = p[i, plan[i,j]]` — мультимножество весов на строке строго
+  сохраняется (dim-2 `gather(p,2,·)` — дефект спеки r2c §2.1, зафиксирован в
+  TZ_S11_fix_r2c_r2.md; юнит U2b + mutation-проверка U2B_MUT в s11_units.py).
+  Статистика: d_med (медиана per-doc φ_act − φ_perm), sd_perm, Z/Z_norm, sign_pos.
+- **Ось B (форма профиля):** парные контрасты `P34_minus_P25` = pair34−pair25, `P23_minus_P14`,
+  `P25_minus_P14`, `P34_minus_P23` (pair34=(3,4)@k4, pair25=(2,5)@k5, pair14=(1,4)@k4,
+  pair23=(2,3)@k4); t-тест per-doc (d_med, sd, t, p_t, sign_pos, rows).
+- **MDE (машина r2c, из данных финального прогона; n_model = n_docs_r2c факт):**
+  `mde_80_perm = 2.4866·sd·sqrt(1+1/P)/sqrt(n)`; `mde_80_t = (t.ppf(0.95,n-1)+0.8416)·sd/sqrt(n)`;
+  `mde_80_sign = norm.ppf(0.8^(1/n))·sd`. Кап: MDE > 0.03 → «не идентифицировано»
+  (мощности не хватает, не отрицание).
+- **Пороги решения (TZ §6.3):** |Z| ≥ z_crit=1.96 И Δ ≥ floor 0.03 И MDE ≤ 0.03
+  → H_alloc; ось B: p_t ≤ 0.05 → T35_shape. Агрегат: 3/3 одинаковых исхода →
+  универсальный; 2/3 → «модельно-зависимо»; <2 разрешённых → «вердикта нет»;
+  truncated → «частичный прогон». G7_dose — публикуется, в гейты не входит.
+- **Гейты (G4a_chain — live-цепочка):** (a) fp32: `identity_max_dev ≤ 0.0` (абсолютно);
+  bf16: `identity_max_dev_rel ≤ 1e-3` (относительное, TZ §6.2(a); детект по
+  нормализованной строке dtype — "torch.bfloat16" НЕ содержит "bf16", ревью r3
+  MAJOR-2; без rel-поля — absolute_fallback ≤ 1e-3); (b) `multiset_dev ≤ 1e-6`
+  (max по всем строкам с ≥2 слотами, все 3 PERM_ARMS); (c) `synth_recovery.
+  max_abs_err ≤ tol 0.05`. Прочие: G1_sel_size, G2_vs_s7, G3_fp32, G6_grid_complete.
+- **n_model (пилот, TZ §5.4):** min n∈[8,40] с mde_80_perm(n,P=8,sd_max.perm_w4) ≤ 0.03
+  И mde_80_t(n,sd_max.P34_minus_P25) ≤ 0.03; r2c.3: 26/40/40 (gpt2/opt/smol) из
+  sd_max по платформам (cpu:fp32 + cuda:bf16) — merged s11_pilot_r2c.json (a5f76015).
+- Реализация: стадия `experiments/_audit_checks/phi_s11_importance.py`
+  (r2c-режимы: env S11_R2C_MODE=8|full, S11_R2C_NMODEL), машина
+  `tools/phi_s11_analysis.py` (r1/r1b/r2c, machine_subrevision), чекер
+  `tools/phi_s11_artifact_check.py` (гейт по реальным полям ok/data_ok/truncated/
+  device/dtype/stage_sha256_16 — done_marker/platform в артефакте стадии НЕТ,
+  маркер S11_DONE — stdout-only, ревью r7/r8), обёртка T4 `tools/kaggle_s11_r2c_full.sh`
+  (artifact_ok единый гейт, slug из URL push-лога, wait-only/resume; 9 ревью-раундов).
+
 ## CHANGELOG
+- 30.11: +M19 (S11 T35 r2c: φ-сетка arange(0.005,0.95,0.0025), ось A key-gather
+  perm_w4/w4k/w4s P=8 seed_base=17, ось B парные контрасты P34−P25 и др., MDE
+  2.4866·sd·sqrt(1+1/P)/sqrt(n) и t-варианты + кап 0.03, пороги z_crit 1.96/floor
+  0.03/p_tol 0.05, агрегат 3/3|2/3|<2, гейты G1–G6 (G4a_chain: fp32 abs 0 / bf16
+  rel 1e-3 + multiset 1e-6 + synth 0.05), n_model из пилота §5.4 = 26/40/40).
 - 29.11: +M18 (AT11 T11.1: real_A/real_A_F/real_A_perp на 16 math, нули A по цели-16 (seeds 2024/2025,
   n_cd=n_sh=320), d^(n)/d_pool/excess + CI/alive, ref_pair √(l/l'), f_dc(g), edx-счётчик, статусы
   ext_npz_unverified/d4_mismatch/b_nulls_drift/edx_align_mismatch).

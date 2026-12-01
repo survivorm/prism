@@ -2879,6 +2879,58 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
   ΔF живо только на 17->23; J-кэш 32 дока, оба первичных представителя thread_mean/thread_pc1_centered),
   T11.4 (петлевая голономия).
 
+## S11 — T35 «φ-теория: "important" vs "close" при равном видимом счёте» (CPU+T4, 29–30.11)
+
+- **Вердикт (машина r2c, T4-главный прогон, 30.11): модельно-зависимо.**
+  Ось A (perm_w4 vs перестановочный нуль при фиксированном мультимножестве):
+  gpt2-124M = **H_alloc** (Z=21.10, d_med=0.0920, MDE_80_perm=0.0157),
+  SmolLM2-1.7B = **H_alloc** (Z=60.00, d_med=0.3834, MDE=0.0209),
+  opt-125m = **не идентифицировано** (MDE_80_perm=0.0321 > |d_med|=0.0233 —
+  мощности не хватает, не отрицание). 2-й исход (perm_w4k, sink4-носитель):
+  **H_alloc 3/3** (gap w4/w4k 0.0245/0.0475/0.2252). Ось B (P34−P25, форма
+  профиля без offset-1): **T35_shape 3/3** (Δ=0.4025/0.4975/0.1662, p=0.0000
+  все). Все 5 гейтов True по всем 3 моделям (G4a_chain — по измерению:
+  identity_max_dev=0.0 и multiset_dev=0.0, bf16-идентичность точная).
+  CPU-реплика (gpt2, fp32, 8 доков): ось A=H_alloc, ось B=T35_shape —
+  механизм согласован на обеих платформах (d_med 0.0695 vs 0.0920).
+- **История:** r1 (frozen, H_merged-чтение): gpt2 «маски near и important почти
+  совпадают», opt/smol — вердикта нет (гейты прибора G3_fp32/G5_composition).
+  r1b: gpt2 «не идентифицировано» (|Δ|=0.0038 < MDE_80_sign=0.0640). r2c:
+  перепроектирование под перестановочным нулём (ось A: перестановка ключей в
+  носителе, мультимножество весов фиксировано; ось B: парные контрасты формы).
+- **Дефект speки (30.11, STOP → решение (a)):** код оси A собирал
+  `torch.gather(p, 2, gidx)` (строки-запросы) при объявленном свойстве «мультимножество
+  сохраняется» — на самом деле dim 3 (ключи). dim-2-пилот опубликован как
+  «dim-2 механизм» (STOP-вердикт по нему valid; ось A не estimand). Фикс:
+  key-gather `p_new[i,j] = p[i, plan[i,j]]` (pilot+stage+юнит U2b с mutation-
+  проверкой; TZ-ревизия docs/TZ_S11_fix_r2c_r2.md, 5 ревью-раундов до PASS).
+- **Пилот r2c.3 (оба стека, 30.11):** STOP 1/2/3 PASS (identity 0.0, multiset 0.0
+  по измерению, знаки P34−P25 +1/+1/+1, floor_frac 0.0); самозапроверка vs dim-2
+  — точное совпадение (0 расхождений по 7 act + 4 контрастам, per-platform);
+  merged: sd_max perm_w4 0.0579/0.1056/0.0712, **n_model = 26/40/40** (gpt2 18→26
+  по правилу §5.4 из нового sd).
+- **Главный прогон (30.11):** T4/bf16: 4592.3 s (бюджет 32400 s), 26/40/40 доков
+  R2C_DOCS, stage_sha256_16=4ca4ee2bfff5b6ba (локальный/T4 идентичен),
+  ok=True data_ok=True truncated=False errors={}; CPU-реплика mode 8: 641.7 s.
+  Обёртка tools/kaggle_s11_r2c_full.sh: 3 инцидента исправлены в цикле ревью
+  (slug из URL push-лога + wait-only/resume; ok-check по реальным полям
+  ok/data_ok/truncated/device/dtype/stage_sha — done_marker в артефакте стадии
+  нет, только stdout).
+- **Ревью-цикл:** TZ-ревизия: 5 раундов (r1 1 MAJOR+6 MINOR+8 NOTE → r2/r3/r4
+  по 2/2/1 MINOR → r5 PASS). Code-ревью r2c.3: 9 раундов (r1: MAJOR-1 ok-check
+  18→26, MAJOR-2 bf16-детект "torch.bfloat16"≠"bf16", MINOR multiset [0]→max;
+  r3/r4 PASS; r5-r8 по обёртке: wait-only allowlist, RESUME, stage_sha-сверка,
+  гейт по реальным полям; r9 PASS — итог). Смоуки/регрессия/юниты зелёные
+  (S11_UNITS_OK с U2B_MUT_OK, S11_MACHINE_REGRESSION_OK).
+- **Артефакты:** T4: results/kaggle_out/phi-s11r2c/results/theory_phi/s11r2c.json
+  (60aa0de19228dfd3); CPU-реплика: results/local_probe/s11_main_cpu_r2c.json
+  (cb64c770c8a3a199); машина: s11_main_t4_r2c_machine.json / s11_main_cpu_r2c_machine.json
+  (+ r1 s11_analysis.json, r1b s11_analysis_r1b.json, смоук s11_analysis_r2c.json);
+  пилоты r2c.3: s11_pilot_r2c{,_cpu,_t4}.json (merged a5f76015); dim-2-стор:
+  s11_pilot_r2c*_dim2.json (закоммичен 825e8fb).
+- **Само-аудит:** docs/dynamic/S11_R2C_SELF_AUDIT.md; ТЗ: docs/TZ_S11_fix_r2c.md
+  + docs/TZ_S11_fix_r2c_r2.md (ревизия).
+
 ## Блок «Лист: ущерб, память, рамки» (4.10). Таблицы-записи E-45 / E-45b / E-46
 
 > **Зачем блок (05.11).** Развёрнутые документы серии — `docs/E45_damage.md` (431 строка) и
