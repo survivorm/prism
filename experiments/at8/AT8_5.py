@@ -27,8 +27,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from artifact_io import dump_json_atomic  # noqa: E402
 
-MACHINE = "at8_5-r2"
-SUBREV = "r2"
+MACHINE = "at8_5-r2"  # правило r2.1 (позитивный контроль — фикс прибора)
+SUBREV = "r2.1"
 SEED = 0
 DOSES = (2, 4, 8, 16)
 ZONES = {"Z1": (0, 3), "Z2": (4, 31), "Z3": (32, 96)}
@@ -206,7 +206,7 @@ def build(store, geo, d_com, problems):
     """Δ, ΔB, N по докам/дозам на d ∈ [0, d_com]; R_16; report_long."""
     dz, dzB, nz = {n: [] for n in DOSES}, {n: [] for n in DOSES}, \
         {n: [] for n in DOSES}
-    rz, long_docs = [], []
+    rz, ralt, rc_f, long_docs = [], [], [], []
     for name, g in geo.items():
         T, cut = g["T"], g["cut"]
         ser = store[name]["series"]
@@ -231,11 +231,16 @@ def build(store, geo, d_com, problems):
             nz[n].append(arr["fillerA"][idx] - arr["fillerB"][idx])
         ar = np.asarray(ser["n16"]["rand"]["ce"], dtype="float64")
         af = np.asarray(ser["n16"]["fillerA"]["ce"], dtype="float64")
-        if ar.size == series_lengths(T, 16)["rand"]:
+        ac = np.asarray(ser["ctrl"]["ce"], dtype="float64")
+        if ar.size == series_lengths(T, 16)["rand"] and ac.size == T - 1:
             idx16 = cut + 144 + np.arange(d_com + 1) - 1
-            rz.append(ar[idx16] - af[idx16])
+            idxc = cut + np.arange(d_com + 1) - 1
+            # позитивный контроль (r2.1): случайная вставка vs БЕЗ вставки
+            rz.append(ar[idx16] - ac[idxc])
+            ralt.append(ar[idx16] - af[idx16])       # старый контроль (r2)
+            rc_f.append(af[idx16] - ac[idxc])        # filler vs ctrl (note)
         else:
-            problems.append(f"S2: {name}: длина ce rand")
+            problems.append(f"S2: {name}: длина ce rand/ctrl")
         # report-only: d ∈ [97, 126] у доков с D_i = 127
         if g["D"] - 1 >= 97:
             a16 = np.asarray(ser["n16"]["loop"]["ce"], dtype="float64")
@@ -243,10 +248,11 @@ def build(store, geo, d_com, problems):
             idxl = cut + 144 + np.arange(97, 126) - 1
             if idxl.max() < a16.size:
                 long_docs.append((name, a16[idxl] - b16[idxl]))
-    return dz, dzB, nz, np.asarray(rz), long_docs
+    return dz, dzB, nz, np.asarray(rz), np.asarray(ralt), np.asarray(rc_f), \
+        long_docs
 
 
-def compute(dz, dzB, nz, rz, d_com, n_docs):
+def compute(dz, dzB, nz, rz, d_com, n_docs, ralt=None, rc_f=None):
     assert all(len(dz[n]) == len(nz[n]) == len(dzB[n]) == n_docs
                for n in DOSES), "S2: число рядов != числу доков"
     rng = np.random.default_rng(SEED)
@@ -344,7 +350,24 @@ def compute(dz, dzB, nz, rz, d_com, n_docs):
         res["pos_control"][z] = dict(k=sign_test(v)["k"], n=int(len(v)),
                                      p=pc_p[z], holm_p=pc_adj[z],
                                      mean=float(v.mean()))
-    res["pos_control_pass"] = bool(any(p < ALPHA for p in pc_adj.values()))
+    res["pos_control_pass"] = bool(
+        any(p < ALPHA for p in pc_adj.values()) and
+        all(res["pos_control"][z]["mean"] > 0 for z in ZONES))
+    # старый контроль (r2): rand − fillerA — публикуется, гейт не решает
+    res["pos_control_alt"] = {}
+    if ralt is not None:
+        for z, (lo, hi) in ZONES.items():
+            v = np.asarray([float(np.mean(x[lo:hi + 1])) for x in ralt])
+            st = sign_test(v)
+            res["pos_control_alt"][z] = dict(k=st["k"], n=int(len(v)),
+                                             p=st["p"], mean=float(v.mean()))
+    res["filler_vs_ctrl"] = {}
+    if rc_f is not None:
+        for z, (lo, hi) in ZONES.items():
+            v = np.asarray([float(np.mean(x[lo:hi + 1])) for x in rc_f])
+            res["filler_vs_ctrl"][z] = dict(mean=float(v.mean()),
+                                            k=sign_test(v)["k"],
+                                            p=sign_test(v)["p"])
     # нуль плоский: знаковый тест N̄ против 0 по 12 клеткам
     res["null_flat"] = {}
     for n in DOSES:
@@ -370,7 +393,7 @@ def decide(res):
     if res["gate_fail"]:
         return "INSTRUMENT_DEFECT", res["gate_fail"]
     if not res["pos_control_pass"]:
-        return "INSTRUMENT_DEFECT", "позитивный контроль rand−filler не значим"
+        return "INSTRUMENT_DEFECT", "позитивный контроль rand−ctrl не значим (ожидание >0)"
     per = res["per_dose"]
 
     def pred_branch(n):
@@ -437,9 +460,9 @@ def lodo(store, geo, d_com, full_verdict):
     for dom in domains:
         keep = {k: g for k, g in geo.items() if g["domain"] != dom}
         probs = []
-        dz, dzB, nz, rz, _ = build({k: store[k] for k in keep}, keep, d_com,
-                                   probs)
-        r, _ = compute(dz, dzB, nz, rz, d_com, len(keep))
+        dz, dzB, nz, rz, ralt, rcf, _ = build({k: store[k] for k in keep},
+                                              keep, d_com, probs)
+        r, _ = compute(dz, dzB, nz, rz, d_com, len(keep), ralt, rcf)
         r["gate_fail"] = None if not probs else "; ".join(probs)
         v, why = decide(r)
         out[dom] = dict(verdict=v, reason=why, same=bool(v == full_verdict))
@@ -497,13 +520,14 @@ def main():
                 if docs_sha.get(k) == g["sha"]:
                     n_sha_ok += 1
         logline(f"S3: sha доков совпало {n_sha_ok}/{len(geo)}")
-        dz, dzB, nz, rz, long_docs = build(store, geo, d_com, problems)
-        dz2, dzB2, nz2, rz2, _ = build(store, geo, d_com, [])
+        dz, dzB, nz, rz, ralt, rcf, long_docs = build(store, geo, d_com,
+                                                      problems)
+        dz2, dzB2, nz2, rz2, ralt2, rcf2, _ = build(store, geo, d_com, [])
         s9 = all(float(np.max(np.abs(np.asarray(dz[n]) - np.asarray(dz2[n]))))
                  == 0.0 for n in DOSES)
         logline(f"S2 problems: {problems if problems else 'нет'}; "
                 f"S9: {'PASS' if s9 else 'FAIL'}")
-        res, dbar = compute(dz, dzB, nz, rz, d_com, len(geo))
+        res, dbar = compute(dz, dzB, nz, rz, d_com, len(geo), ralt, rcf)
         gate_fail = None
         if problems:
             gate_fail = "; ".join(problems)
@@ -583,6 +607,8 @@ def main():
                           slope_sign="диагностика", seam_decay="вердиктная форма"),
             null_flat=res["null_flat"], null_shift=res["null_shift"],
             pos_control=res["pos_control"],
+            pos_control_alt=res["pos_control_alt"],
+            filler_vs_ctrl=res["filler_vs_ctrl"],
             pos_control_pass=res["pos_control_pass"],
             report_long=report_long,
             lodo=lodo_res, lodo_all_same=bool(all(v["same"] for v in

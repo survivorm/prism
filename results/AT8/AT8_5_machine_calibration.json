@@ -845,7 +845,7 @@
    "expect": "INSTRUMENT_DEFECT",
    "got": "INSTRUMENT_DEFECT",
    "ok": true,
-   "reason": "позитивный контроль rand−filler не значим"
+   "reason": "позитивный контроль rand−ctrl не значим (ожидание >0)"
   }
  ],
  "coverage": {

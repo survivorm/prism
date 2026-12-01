@@ -26,7 +26,7 @@ D_COM = 96
 D = D_COM + 1
 
 
-def make(signal_fn, null_sd=0.01, n_docs=N_DOCS, seed=0, rz_const=-1.0):
+def make(signal_fn, null_sd=0.01, n_docs=N_DOCS, seed=0, rz_const=1.0):
     rng = np.random.default_rng(seed)
     dz = {n: [signal_fn(n, np.arange(D)) + rng.normal(0, null_sd, D)
               for _ in range(n_docs)] for n in M.DOSES}
@@ -41,7 +41,9 @@ def make(signal_fn, null_sd=0.01, n_docs=N_DOCS, seed=0, rz_const=-1.0):
 
 def run(signal_fn, **kw):
     dz, dzB, nz, rz = make(signal_fn, **kw)
-    res, _ = M.compute(dz, dzB, nz, rz, D_COM, N_DOCS)
+    ralt = rz + 0.5   # старый контроль (rand−fillerA): отдельный ряд
+    rcf = np.abs(rz) * 0.5
+    res, _ = M.compute(dz, dzB, nz, rz, D_COM, N_DOCS, ralt, rcf)
     res["gate_fail"] = None
     v, why = M.decide(res)
     return v, why, res, dz
@@ -177,7 +179,9 @@ def main():
             fails.append((name, expect, got))
     # instrument defect (позитивный контроль мёртв)
     dz, dzB, nz, rz = make(lambda n, d: np.full(D, -0.5), rz_const=0.0)
-    res, _ = M.compute(dz, dzB, nz, rz, D_COM, N_DOCS)
+    ralt = rz.copy()
+    rcf = rz.copy()
+    res, _ = M.compute(dz, dzB, nz, rz, D_COM, N_DOCS, ralt, rcf)
     res["gate_fail"] = None
     got, why = M.decide(res)
     ok = got == "INSTRUMENT_DEFECT"

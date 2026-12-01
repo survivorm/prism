@@ -1,0 +1,19 @@
+[    1.1s] доков: 16
+[    3.8s] AT8_5 start machine=at8_5-r2 TZ=docs/TZ_AT8_5.md
+[    4.0s] S_sha: store 0c9e73099d74d927… vs claim r3 0c9e73099d74d927…; claim r3 sha fc75fab7aae368bc…
+[    7.2s] доков 16, d_com=96, D<127: ['wiki_1', 'wiki_2', 'math_2', 'code_0', 'code_1']
+[    7.2s] S3: sha доков совпало 16/16
+[    7.2s] S2 problems: нет; S9: PASS
+[    8.1s] verdict: INSTRUMENT_DEFECT — позитивный контроль rand−filler не значим
+[    8.1s] two-part: exploratory=CE_EDGE_SIGNAL (2/4), confirmatory=CE_TAIL_NULL (4/4)
+[    8.1s] n2: θ_pos=0.2048 m_slope=0.00054 Δz1=-0.6632 Δz2=-0.1306 Δz3=-0.0082 d*=21 flat=False down=False decay=True P96=-6.841
+[    8.1s] n4: θ_pos=0.2646 m_slope=0.00078 Δz1=-0.6173 Δz2=-0.1750 Δz3=-0.0109 d*=21 flat=False down=False decay=True P96=-8.074
+[    8.1s] n8: θ_pos=0.3534 m_slope=0.00093 Δz1=-0.2722 Δz2=-0.3167 Δz3=-0.0518 d*=23 flat=False down=False decay=True P96=-13.326
+[    8.1s] n16: θ_pos=0.3566 m_slope=0.00107 Δz1=+0.0104 Δz2=-0.3311 Δz3=-0.0564 d*=23 flat=False down=False decay=True P96=-12.897
+[    8.1s] q_closure: OPEN (долг: прибор, ≤30 мин, повтор)
+[    8.8s] LODO без chat: CE_NULL (РАСХОЖДЕНИЕ)
+[    9.4s] LODO без code: INSTRUMENT_DEFECT (совпал)
+[   10.1s] LODO без math: INSTRUMENT_DEFECT (совпал)
+[   10.9s] LODO без wiki: INSTRUMENT_DEFECT (совпал)
+[   10.9s] claim → results/AT8/AT8_5_CE_LOCALIZATION.json (sha 9492c057024f9135…); verdict=INSTRUMENT_DEFECT
+[   10.9s] AT8_5_DONE
