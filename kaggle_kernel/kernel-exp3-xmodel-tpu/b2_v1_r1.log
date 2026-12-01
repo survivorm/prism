@@ -1,0 +1,50 @@
+[{"stream_name":"stdout","time":5.824095933,"data":"Collecting transformers==5.15.1\n"}
+,{"stream_name":"stdout","time":5.929027523,"data":"  Downloading transformers-5.15.1-py3-none-any.whl.metadata (32 kB)\n"}
+,{"stream_name":"stdout","time":6.202922942,"data":"Collecting safetensors==0.8.0\n"}
+,{"stream_name":"stdout","time":6.225054462,"data":"  Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)\n"}
+,{"stream_name":"stdout","time":6.273538438,"data":"Downloading transformers-5.15.1-py3-none-any.whl (11.7 MB)\n"}
+,{"stream_name":"stdout","time":6.6478365,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.7/11.7 MB 37.8 MB/s  0:00:00\n"}
+,{"stream_name":"stdout","time":6.669788999,"data":"Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)\n"}
+,{"stream_name":"stdout","time":7.106483761,"data":"Installing collected packages: transformers, safetensors\n"}
+,{"stream_name":"stdout","time":7.107108431,"data":"  Attempting uninstall: transformers\n"}
+,{"stream_name":"stdout","time":7.132402549,"data":"    Found existing installation: transformers 5.12.1\n"}
+,{"stream_name":"stdout","time":8.268277707,"data":"    Uninstalling transformers-5.12.1:\n"}
+,{"stream_name":"stdout","time":12.051161153,"data":"      Successfully uninstalled transformers-5.12.1\n"}
+,{"stream_name":"stdout","time":18.733765687,"data":"  Attempting uninstall: safetensors\n"}
+,{"stream_name":"stdout","time":18.754219347,"data":"    Found existing installation: safetensors 0.7.0\n"}
+,{"stream_name":"stdout","time":18.760339764,"data":"    Uninstalling safetensors-0.7.0:\n"}
+,{"stream_name":"stdout","time":18.794262248,"data":"      Successfully uninstalled safetensors-0.7.0\n"}
+,{"stream_name":"stdout","time":18.836494028,"data":"\n"}
+,{"stream_name":"stdout","time":18.854134129,"data":"Successfully installed safetensors-0.8.0 transformers-5.15.1\n"}
+,{"stream_name":"stderr","time":18.854247789,"data":"WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n"}
+,{"stream_name":"stdout","time":26.88458377,"data":"  [pip] transformers=5.15.1\n"}
+,{"stream_name":"stderr","time":41.077585132,"data":"/usr/local/lib/python3.12/site-packages/torch_xla/experimental/gru.py:113: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":41.077615812,"data":"  * **h_n**: tensor of shape :math:`(D * \\text{num\\_layers}, H_{out})` or\n"}
+,{"stream_name":"stderr","time":46.954082683,"data":"/usr/local/lib/python3.12/site-packages/torch_xla/__init__.py:258: UserWarning: `tensorflow` can conflict with `torch-xla`. Prefer `tensorflow-cpu` when using PyTorch/XLA. To silence this warning, `pip uninstall -y tensorflow \u0026\u0026 pip install tensorflow-cpu`. If you are in a notebook environment such as Colab or Kaggle, restart your notebook runtime afterwards.\n"}
+,{"stream_name":"stderr","time":46.954109413,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":48.856474361,"data":"/kaggle/src/script.py:52: DeprecationWarning: Use torch_xla.device instead\n"}
+,{"stream_name":"stderr","time":48.856504041,"data":"  xdev = xm.xla_device()\n"}
+,{"stream_name":"stderr","time":52.38146969,"data":"WARNING: Logging before InitGoogle() is written to STDERR\n"}
+,{"stream_name":"stderr","time":52.38151087,"data":"E0000 00:00:1796092966.937722       7 common_lib.cc:648] Could not set metric server port: INVALID_ARGUMENT: Could not find SliceBuilder port 8471 in any of the 0 ports provided in `tpu_process_addresses`=\"local\"\n"}
+,{"stream_name":"stderr","time":52.38153133,"data":"=== Source Location Trace: === \n"}
+,{"stream_name":"stderr","time":52.38153407,"data":"learning/45eac/tfrc/runtime/common_lib.cc:238\n"}
+,{"stream_name":"stdout","time":62.320743813,"data":"[TPU] device=xla:0 torch=2.8.0+cpu transformers=5.15.1\n"}
+,{"stream_name":"stdout","time":62.320776204,"data":"STARTED_AT=2026-12-01T02:42:56+0000\n"}
+,{"stream_name":"stdout","time":62.320785284,"data":"STAGE: load_data\n"}
+,{"stream_name":"stderr","time":62.327414872,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":62.327428282,"data":"  File \"/kaggle/src/script.py\", line 112, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":62.327526052,"data":"    pool = torch.load(POOL, map_location='cpu', weights_only=False)\n"}
+,{"stream_name":"stderr","time":62.327654322,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":62.327689082,"data":"  File \"/usr/local/lib/python3.12/site-packages/torch/serialization.py\", line 1484, in load\n"}
+,{"stream_name":"stderr","time":62.327986822,"data":"    with _open_file_like(f, \"rb\") as opened_file:\n"}
+,{"stream_name":"stderr","time":62.328016352,"data":"         ^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":62.328026262,"data":"  File \"/usr/local/lib/python3.12/site-packages/torch/serialization.py\", line 759, in _open_file_like\n"}
+,{"stream_name":"stderr","time":62.328226202,"data":"    return _open_file(name_or_buffer, mode)\n"}
+,{"stream_name":"stderr","time":62.328268452,"data":"           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":62.328278602,"data":"  File \"/usr/local/lib/python3.12/site-packages/torch/serialization.py\", line 740, in __init__\n"}
+,{"stream_name":"stderr","time":62.328454322,"data":"    super().__init__(open(name, mode))\n"}
+,{"stream_name":"stderr","time":62.328485442,"data":"                     ^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":62.328583122,"data":"FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/input/prism-b2-pool/exp27b_pool_ids_L23.pt'\n"}
+,{"stream_name":"stderr","time":75.290603207,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":76.507461212,"data":"[NbConvertApp] Writing 395460 bytes to __results__.html\n"}
+]
