@@ -48,7 +48,8 @@ os.makedirs(RES, exist_ok=True)
 print(f"[TPU] device={xdev} torch={torch.__version__} transformers={_tf.__version__}", flush=True)
 
 STARTED = time.time()
-print(f"STARTED_AT={time.strftime('%Y-%m-%dT%H:%M:%S%z')}", flush=True)
+STARTED_ISO = time.strftime('%Y-%m-%dT%H:%M:%S%z')
+print(f"STARTED_AT={STARTED_ISO}", flush=True)
 
 def log_stage(name, t0):
     dt = time.time() - t0
@@ -230,6 +231,7 @@ def main():
     token_ids = torch.tensor(U128_IDS, dtype=torch.long, device=device)
     # per (layer, nc): список gap по 32 (doc,pos); doc-level: mean по 4 позиции (8 док)
     per_layer_nc = {l: {k: [] for k in NCOMP} for l in LAYERS}
+    timing = {"n_done": 0, "t0": time.time()}
     for (dom, doc, p) in DOCPOS:
         ids = pool['ids'][dom][doc]
         assert len(ids) == S
@@ -252,6 +254,17 @@ def main():
                 g, ok = gap_truncated(J, E, Gk[k], probs, THRESH)
                 per_layer_nc[l][k].append(g)
             del h, lg, J
+        timing["n_done"] += 1
+        if timing["n_done"] == 4:
+            # TZ-ревью B3 M2: timing-прогноз после первых 4 (док,pos); > 8 ч -> STOP
+            elapsed = time.time() - timing["t0"]
+            per_docpos = elapsed / 4.0
+            total_pred = per_docpos * len(DOCPOS)
+            print(f"  TIMING: {per_docpos:.1f} s/docpos (5 J/docpos), "
+                  f"predicted total = {total_pred/3600:.2f} h", flush=True)
+            if total_pred > 8 * 3600:
+                fail(f"timing > 8ч (predicted {total_pred/3600:.1f} h, {per_docpos:.0f} s/docpos) "
+                     f"— STOP + CANCEL, ревизия с P=2 (TZ §4)")
         log_stage(f"docpos ({dom},{doc},{p})", time.time())
     log_stage("jacobians+metrics", t0)
 
@@ -327,7 +340,7 @@ def main():
                     "N_docs": 8, "P_positions": POSM, "S": S, "weights": "probs (softmax финальных логитов, exp8)",
                     "threshold": THRESH, "pool_fp": pool_fp, "u128_sha256": u128_meta.get("source_sha256"),
                     "B_boot": B_BOOT, "seed": SEED, "dtype": str(DT), "device": str(xdev)},
-        "provenance": {"started_at": time.strftime('%Y-%m-%dT%H:%M:%S%z'),
+        "provenance": {"started_at": STARTED_ISO,
                         "finished_at": time.strftime('%Y-%m-%dT%H:%M:%S%z'),
                         "duration_s": round(time.time() - STARTED, 1), "status": "ok",
                         "pool_sha256": sha256_file(POOL), "u128_file_sha256": sha256_file(U128),
