@@ -1,0 +1,23 @@
+sign-test: TZ-пороги сверены (23/32=0.0201, 25/32=0.0021, 18/24=0.0227)
+holm-16: TZ-пороги сверены (25/32 pass, 24/32 fail, m=16)
+calib: null: expected NO_EFFECT, got NO_EFFECT OK
+calib: long_range_generic: expected LONG_RANGE_GENERIC, got LONG_RANGE_GENERIC OK
+calib: loop_specific: expected LOOP_SPECIFIC, got LOOP_SPECIFIC OK
+calib: hole_not_resolved: expected NOT_RESOLVED, got NOT_RESOLVED OK
+calib: seam_only: expected SEAM_ONLY, got SEAM_ONLY OK
+calib: generic_footprint: expected GENERIC_INSERTION_FOOTPRINT, got GENERIC_INSERTION_FOOTPRINT OK
+calib: inconclusive_controls: expected INCONCLUSIVE, got INCONCLUSIVE OK
+calib: inconclusive_nan: expected INCONCLUSIVE, got INCONCLUSIVE OK
+AT8_4_CALIB_DONE (все ветки машины получены на синтетике)
+=== AT8_4 run mode=--calib revision=r3 machine=at8_4-r1.5 pid=3993463 started=2026-11-30T15:37:20.391797+00:00 ===
+sign-test: TZ-пороги сверены (23/32=0.0201, 25/32=0.0021, 18/24=0.0227)
+holm-16: TZ-пороги сверены (25/32 pass, 24/32 fail, m=16)
+calib: null: expected NO_EFFECT, got NO_EFFECT OK
+calib: long_range_generic: expected LONG_RANGE_GENERIC, got LONG_RANGE_GENERIC OK
+calib: loop_specific: expected LOOP_SPECIFIC, got LOOP_SPECIFIC OK
+calib: hole_not_resolved: expected NOT_RESOLVED, got NOT_RESOLVED OK
+calib: seam_only: expected SEAM_ONLY, got SEAM_ONLY OK
+calib: generic_footprint: expected GENERIC_INSERTION_FOOTPRINT, got GENERIC_INSERTION_FOOTPRINT OK
+calib: inconclusive_controls: expected INCONCLUSIVE, got INCONCLUSIVE OK
+calib: inconclusive_nan: expected INCONCLUSIVE, got INCONCLUSIVE OK
+AT8_4_CALIB_DONE (все ветки машины получены на синтетике)

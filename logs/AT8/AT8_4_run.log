@@ -30,3 +30,88 @@ holm-16: loop_P2=[], loop_shuf=[], loop_text=[], loop_ctrl=[], text_ctrl=[]
 verdict r1.5: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': True}); r1.4: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': True}); r1.3: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': True})
 claim: /home/survivor/work/prism/results/AT8/AT8_4_LOOP_FUNCTIONAL_smoke.json
 AT8_4_SMOKE_DONE
+=== AT8_4 run mode=full revision=r3 machine=at8_4-r1.5 pid=886984 started=2026-11-30T21:45:26.838186+00:00 ===
+AT8_4 full: старт (TZ r1.2+r1.3, машина at8_4-r1.5)
+sign-test: TZ-пороги сверены (23/32=0.0201, 25/32=0.0021, 18/24=0.0227)
+holm-16: TZ-пороги сверены (25/32 pass, 24/32 fail, m=16)
+S4: P/P2-токены + sha rand-блока OK; P2 = ' The meeting will be held in the hall.' [561, 6236, 668, 381, 5467, 303, 279, 13592, 13]
+пул: 32 доков (full); S_base-отчёты: 2 с флагом
+S8: стимулы собраны (976 последовательностей, 48 строк проверок)
+S1: PASS (model_type=qwen3_5_text, full=[3,7,11,15,19,23], tied OK, vocab=248320, attn=sdpa, fla=None)
+S6: replay wiki_0 bit-identical (255 позиций)
+cost-stop: LA15=8.05, avail=18G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 1/32 (wiki_0), n_fwd=30, wall=366s
+cost-stop: LA15=8.04, avail=18G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 2/32 (wiki_1), n_fwd=58, wall=722s
+cost-stop: LA15=8.95, avail=18G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 3/32 (wiki_2), n_fwd=86, wall=1005s
+cost-stop: LA15=14.47, avail=17G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 4/32 (wiki_3), n_fwd=114, wall=1540s
+cost-stop: LA15=10.92, avail=18G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 5/32 (wiki_4), n_fwd=142, wall=1976s
+cost-stop: LA15=9.28, avail=16G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 6/32 (wiki_5), n_fwd=170, wall=2316s
+cost-stop: LA15=8.44, avail=16G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 7/32 (wiki_6), n_fwd=198, wall=2645s
+cost-stop: LA15=8.52, avail=16G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 8/32 (wiki_7), n_fwd=226, wall=2999s
+cost-stop: LA15=8.52, avail=17G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 9/32 (math_0), n_fwd=254, wall=3330s
+cost-stop: LA15=9.42, avail=16G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 10/32 (math_1), n_fwd=282, wall=3666s
+cost-stop: LA15=8.55, avail=16G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 11/32 (math_2), n_fwd=310, wall=3967s
+cost-stop: 338/978 фд, медиана-10 = 14.2 с/фд, прогноз 3.9 ч (стоп >6.4 ч)
+forwards: док 12/32 (math_3), n_fwd=338, wall=4294s
+cost-stop: LA15=8.10, avail=17G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 13/32 (math_4), n_fwd=366, wall=4625s
+cost-stop: LA15=8.76, avail=16G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 14/32 (math_5), n_fwd=394, wall=4951s
+cost-stop: LA15=8.58, avail=15G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 15/32 (math_6), n_fwd=422, wall=5315s
+cost-stop: LA15=8.55, avail=14G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 16/32 (math_7), n_fwd=450, wall=5666s
+cost-stop: LA15=9.03, avail=14G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 17/32 (code_0), n_fwd=478, wall=5953s
+cost-stop: LA15=11.11, avail=11G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 18/32 (code_1), n_fwd=506, wall=6242s
+cost-stop: LA15=9.53, avail=14G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 19/32 (code_2), n_fwd=534, wall=6585s
+cost-stop: LA15=8.76, avail=16G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 20/32 (code_3), n_fwd=562, wall=6966s
+cost-stop: LA15=8.31, avail=16G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 21/32 (code_4), n_fwd=590, wall=7313s
+cost-stop: LA15=8.01, avail=16G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 22/32 (code_5), n_fwd=618, wall=7660s
+cost-stop: LA15=8.65, avail=13G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 23/32 (code_6), n_fwd=646, wall=8049s
+cost-stop: LA15=8.71, avail=15G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 24/32 (code_7), n_fwd=674, wall=8298s
+cost-stop: LA15=9.27, avail=14G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 25/32 (chat_0), n_fwd=702, wall=8620s
+cost-stop: LA15=8.78, avail=12G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 26/32 (chat_1), n_fwd=730, wall=8937s
+cost-stop: LA15=9.05, avail=14G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 27/32 (chat_2), n_fwd=758, wall=9284s
+cost-stop: LA15=8.67, avail=15G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 28/32 (chat_3), n_fwd=786, wall=9640s
+cost-stop: LA15=8.20, avail=17G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 29/32 (chat_4), n_fwd=814, wall=10026s
+cost-stop: LA15=8.20, avail=16G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 30/32 (chat_5), n_fwd=842, wall=10353s
+cost-stop: 870/978 фд, медиана-10 = 14.6 с/фд, прогноз 4.0 ч (стоп >6.4 ч)
+forwards: док 31/32 (chat_6), n_fwd=870, wall=10719s
+cost-stop: LA15=9.55, avail=14G — замер недействителен (нужно LA15<8, avail≥12G); прогон продолжается
+forwards: док 32/32 (chat_7), n_fwd=898, wall=11121s
+S2: полнота стора OK (976 условий, длины ce, no-NaN)
+стор: 5.4 МБ, sha 1278d40bab386e84… (registered=False)
+margins: CE ['0.3980', '0.0712', '0.0500', '0.0500'] KL ['1.7918', '0.6094', '0.1985', '0.0974'] (S-null: CE 0/8, KL 12/12 значимых — r1.3 FAIL, r1.4 pass)
+S-pos r1.5 (CSPOS d=1..71): k_CE=32/32, Δ̄CE=-1.8199 нат, k_KL=0/32 (дескриптор) — PASS (нужно ≥23/32 и ≤−0.5)
+S-pos r1.4/r1.3 (V4): k_CE=17/32, k_KL=0/32 (дескриптор), Δ̄CE=-0.0819 — r1.3 FAIL, r1.4 FAIL
+S-cal: pass=True (per window: [8, 8, 8, 8] ≤ 16/128)
+тестируемые окна (N=8): CE ['V2', 'V3', 'V4'] / KL ['V2', 'V3', 'V4'] (V1 не тестируется — 4 позиции < 8; r1.3 п.3)
+holm-16: loop_P2=[], loop_shuf=[], loop_text=['16|V2', '16|V3', '4|V2', '8|V2', '8|V3'], loop_ctrl=['16|V2', '16|V3', '2|V2', '2|V3', '4|V2', '4|V3', '8|V2', '8|V3'], text_ctrl=['16|V2', '16|V3', '2|V2', '2|V3', '4|V2', '4|V3', '8|V2', '8|V3']
+машина r1.5: LONG_RANGE_GENERIC (controls: {'s_pos': True, 's_cal': True, 's_null': True}); r1.4: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': True}); r1.3: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': False}); LODO: {'wiki': {'n': 24, 'verdict': 'LONG_RANGE_GENERIC', 'same_as_base': True}, 'math': {'n': 24, 'verdict': 'LONG_RANGE_GENERIC', 'same_as_base': True}, 'code': {'n': 24, 'verdict': 'LONG_RANGE_GENERIC', 'same_as_base': True}, 'chat': {'n': 24, 'verdict': 'LONG_RANGE_GENERIC', 'same_as_base': True}}, DOMAIN_DEPENDENT r1.5/r1.4/r1.3 = False/False/False
+verdict r1.5: LONG_RANGE_GENERIC (controls: {'s_pos': True, 's_cal': True, 's_null': True}); r1.4: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': True}); r1.3: INCONCLUSIVE (controls: {'s_pos': False, 's_cal': True, 's_null': False})
+claim: /home/survivor/work/prism/results/AT8/AT8_4_LOOP_FUNCTIONAL_r3.json
+AT8_4_R3_DONE

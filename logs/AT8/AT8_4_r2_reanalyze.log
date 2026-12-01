@@ -1,0 +1,33 @@
+[13:43:07] sign-test: пороги сверены (23/32=0.0201, 24/32=0.0070, 25/32=0.0021, 18/24=0.0227)
+[13:43:07] holm: пороги сверены (m=16/4/2; 25-24, 24-23, 23-22)
+[13:43:07] windows: V1..V4 + W=[1,8] (8 позиций, пересечение с V2 = 5)
+[13:43:07] calib: null: expect {'strict': 'NO_EFFECT', 'loose': 'NO_EFFECT'}, got {'strict': 'NO_EFFECT', 'loose': 'NO_EFFECT'} OK
+[13:43:07] calib: long_range_generic: expect {'strict': 'LONG_RANGE_GENERIC', 'loose': 'LONG_RANGE_GENERIC'}, got {'strict': 'LONG_RANGE_GENERIC', 'loose': 'LONG_RANGE_GENERIC'} OK
+[13:43:07] calib: loop_specific_seam_window: expect {'strict': 'LOOP_SPECIFIC', 'loose': 'LOOP_SPECIFIC'}, got {'strict': 'LOOP_SPECIFIC', 'loose': 'LOOP_SPECIFIC'} OK
+[13:43:07] calib: loop_specific_induction: expect {'strict': 'LOOP_SPECIFIC', 'loose': 'LOOP_SPECIFIC'}, got {'strict': 'LOOP_SPECIFIC', 'loose': 'LOOP_SPECIFIC'} OK
+[13:43:07] calib: generic_not_loop_specific: expect {'strict': 'LONG_RANGE_GENERIC', 'loose': 'LONG_RANGE_GENERIC'}, got {'strict': 'LONG_RANGE_GENERIC', 'loose': 'LONG_RANGE_GENERIC'} OK
+[13:43:07] calib: hole_window_split: expect {'strict': 'NOT_RESOLVED', 'loose': 'LOOP_SPECIFIC'}, got {'strict': 'NOT_RESOLVED', 'loose': 'LOOP_SPECIFIC'} OK
+[13:43:07] calib: hole_p2_ind: expect {'strict': 'NOT_RESOLVED', 'loose': 'NOT_RESOLVED'}, got {'strict': 'NOT_RESOLVED', 'loose': 'NOT_RESOLVED'} OK
+[13:43:07] calib: seam_only: expect {'strict': 'SEAM_ONLY', 'loose': 'SEAM_ONLY'}, got {'strict': 'SEAM_ONLY', 'loose': 'SEAM_ONLY'} OK
+[13:43:07] calib: generic_footprint: expect {'strict': 'GENERIC_INSERTION_FOOTPRINT', 'loose': 'GENERIC_INSERTION_FOOTPRINT'}, got {'strict': 'GENERIC_INSERTION_FOOTPRINT', 'loose': 'GENERIC_INSERTION_FOOTPRINT'} OK
+[13:43:07] calib: inconclusive_s_pos: expect {'strict': 'INCONCLUSIVE', 'loose': 'INCONCLUSIVE'}, got {'strict': 'INCONCLUSIVE', 'loose': 'INCONCLUSIVE'} OK
+[13:43:07] calib: inconclusive_all_nan: expect {'strict': 'INCONCLUSIVE', 'loose': 'INCONCLUSIVE'}, got {'strict': 'INCONCLUSIVE', 'loose': 'INCONCLUSIVE'} OK
+[13:43:07] calib: lodo_all_same: expect ('LOOP_SPECIFIC', 'LOOP_SPECIFIC'), got ('LOOP_SPECIFIC', 'LOOP_SPECIFIC') OK
+[13:43:07] calib: lodo_one_differs: expect ('DOMAIN_DEPENDENT', 'LOOP_SPECIFIC'), got ('DOMAIN_DEPENDENT', 'LOOP_SPECIFIC') OK
+[13:43:07] AT8_4_R2_CALIB_DONE all_pass=True
+[13:43:07] === AT8_4 r2 (machine at8_4-r2, subrevision 2.1) reanalyze start ===
+[13:43:07] tz_r2 sha 3797fa0ca61c script sha b04456f99f0a
+[13:43:08] sign-test: пороги сверены (23/32=0.0201, 24/32=0.0070, 25/32=0.0021, 18/24=0.0227)
+[13:43:08] holm: пороги сверены (m=16/4/2; 25-24, 24-23, 23-22)
+[13:43:08] windows: V1..V4 + W=[1,8] (8 позиций, пересечение с V2 = 5)
+[13:43:08] prov: store 1278d40bab38 claim_r3 45b2f7f94762 margins a8b65e44a1b5
+[13:43:08] S2: 976 условий, длины и no-NaN — ok
+[13:43:08] S-null: n_sig_ce=0 (claim 0) ok=True
+[13:43:08] S-pos(CSPOS): k_neg=32/32 mean=-1.8199 ok=True
+[13:43:08] margins: V1: CE 0.3980 KL 1.7918, V2: CE 0.0712 KL 0.6094, V3: CE 0.0500 KL 0.1985, V4: CE 0.0500 KL 0.0974, W: CE 0.2069, IND: CE 0.0500
+[13:43:11] KL(W) report: margin 1.0532 vs max dKL(loop-shuf) 0.2838
+[13:43:11] verdict r2: LOOP_SPECIFIC {"basis": "seam_window", "window": ["W"], "window_rule": "same_window", "strict_window": true, "loop_text_holm_windows": ["V2", "V3"], "loop_P2_holm_windows": [], "loop_shuf_holm_windows": ["W"], "window_doses_holm": {"W": [4, 8, 16]}, "window_doses_raw": {"W": [4, 8, 16]}}
+[13:43:11] verdict r15 (пересчёт): LONG_RANGE_GENERIC
+[13:43:11] verdicts: r2=LOOP_SPECIFIC (base=LOOP_SPECIFIC, loose=LOOP_SPECIFIC) r15=LONG_RANGE_GENERIC domain_dependent=False/False
+[13:43:11] claim_sha256=d8341bc39a342ddf6ac983f7af2ff6a980c5c798b715f3679454b57df3ea6990
+[13:43:11] AT8_4_R2_DONE wall=4.2s claim=/home/survivor/work/prism/results/AT8/AT8_4_r2_REANALYSIS.json

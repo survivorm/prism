@@ -1,0 +1,10 @@
+{
+ "experiment": "AT8_4",
+ "machine": "at8_4-r1.4",
+ "mode": "full",
+ "verdict": null,
+ "stop_reason": "cost-stop: прогноз стоимости 11.7 ч > 2× сметы (4.3 ч) — останов и пересмотр (TZ §10)",
+ "status": "stop",
+ "finished_at": "2026-11-30T10:59:32.589787+00:00",
+ "wall_s": 1319.5
+}

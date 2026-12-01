@@ -1,0 +1,14 @@
+{
+ "experiment": "AT8_4",
+ "revision": "r2",
+ "machine": "at8_4-r2",
+ "machine_subrevision": 2.1,
+ "mode": "disk-only-reanalysis",
+ "store_sha256": "1278d40bab386e84d996b7e7d9975cff35fa9e87923d51ea90bbeb1b1a425fea",
+ "claim_r3_sha256": "45b2f7f947626172c03248801f017855d1bdefe96d74a97cff350c0b0844064d",
+ "claim_sha256": "d8341bc39a342ddf6ac983f7af2ff6a980c5c798b715f3679454b57df3ea6990",
+ "script_sha": "b04456f99f0a9e10ceee7892d61712089a3e0144ace0a0e80c311fc46cc8d35a",
+ "tz_sha256": "3797fa0ca61cf3a393f8cddceeeb7a830cd2a9479fabeae26c952a8c135028c8",
+ "n_docs": 32,
+ "created_at": "2026-12-01T10:43:11.644548+00:00"
+}

@@ -1,0 +1,388 @@
+{
+ "machine": "at8_4-r2",
+ "machine_subrevision": 2.1,
+ "lodo_scenarios": [
+  {
+   "name": "lodo_all_same",
+   "expected": {
+    "strict": "LOOP_SPECIFIC",
+    "loose": "LOOP_SPECIFIC"
+   },
+   "got": {
+    "strict": "LOOP_SPECIFIC",
+    "loose": "LOOP_SPECIFIC"
+   },
+   "ok": true,
+   "domain_dependent": {
+    "strict": false,
+    "loose": false
+   },
+   "info": {
+    "strict": {
+     "basis": "x"
+    },
+    "loose": {
+     "basis": "x"
+    }
+   }
+  },
+  {
+   "name": "lodo_one_differs",
+   "expected": {
+    "strict": "DOMAIN_DEPENDENT",
+    "loose": "LOOP_SPECIFIC"
+   },
+   "got": {
+    "strict": "DOMAIN_DEPENDENT",
+    "loose": "LOOP_SPECIFIC"
+   },
+   "ok": true,
+   "domain_dependent": {
+    "strict": true,
+    "loose": false
+   },
+   "info": {
+    "strict": {
+     "basis": "x",
+     "base_verdict": "LOOP_SPECIFIC",
+     "lodo": {
+      "chat": "LONG_RANGE_GENERIC",
+      "code": "LOOP_SPECIFIC",
+      "math": "LOOP_SPECIFIC",
+      "wiki": "LOOP_SPECIFIC"
+     },
+     "note": "вердикт меняется при leave-one-domain-out — публикуется вместе с базовым (TZ §5.2п.7)"
+    },
+    "loose": {
+     "basis": "x"
+    }
+   }
+  }
+ ],
+ "tz": "docs/dynamic/TZ_AT8_4_r2.md",
+ "tz_sha256": "3797fa0ca61cf3a393f8cddceeeb7a830cd2a9479fabeae26c952a8c135028c8",
+ "rule": "TZ r2 §5.2 (ветки 1-8, порядок фиксирован; basis=seam_window|induction для ветки 5)",
+ "scenarios": [
+  {
+   "name": "null",
+   "expected": {
+    "strict": "NO_EFFECT",
+    "loose": "NO_EFFECT"
+   },
+   "got": {
+    "strict": "NO_EFFECT",
+    "loose": "NO_EFFECT"
+   },
+   "ok": true,
+   "info": {
+    "strict": {},
+    "loose": {}
+   },
+   "note": "нулевой стор -> NO_EFFECT"
+  },
+  {
+   "name": "long_range_generic",
+   "expected": {
+    "strict": "LONG_RANGE_GENERIC",
+    "loose": "LONG_RANGE_GENERIC"
+   },
+   "got": {
+    "strict": "LONG_RANGE_GENERIC",
+    "loose": "LONG_RANGE_GENERIC"
+   },
+   "ok": true,
+   "info": {
+    "strict": {
+     "loop_text_holm_windows": [
+      "V2",
+      "V3"
+     ],
+     "loop_P2_holm_windows": [],
+     "loop_shuf_holm_windows": [],
+     "loop_shuf_ind_pass": false,
+     "loop_P2_ind_pass": false
+    },
+    "loose": {
+     "loop_text_holm_windows": [
+      "V2",
+      "V3"
+     ],
+     "loop_P2_holm_windows": [],
+     "loop_shuf_holm_windows": [],
+     "loop_shuf_ind_pass": false,
+     "loop_P2_ind_pass": false
+    }
+   },
+   "note": "только loop_text в V2..V4 -> LONG_RANGE_GENERIC"
+  },
+  {
+   "name": "loop_specific_seam_window",
+   "expected": {
+    "strict": "LOOP_SPECIFIC",
+    "loose": "LOOP_SPECIFIC"
+   },
+   "got": {
+    "strict": "LOOP_SPECIFIC",
+    "loose": "LOOP_SPECIFIC"
+   },
+   "ok": true,
+   "info": {
+    "strict": {
+     "basis": "seam_window",
+     "window": [
+      "W"
+     ],
+     "window_rule": "same_window",
+     "strict_window": true,
+     "loop_text_holm_windows": [
+      "V2"
+     ],
+     "loop_P2_holm_windows": [],
+     "loop_shuf_holm_windows": [
+      "W"
+     ]
+    },
+    "loose": {
+     "basis": "seam_window",
+     "window": [
+      "W"
+     ],
+     "window_rule": "same_window",
+     "strict_window": false,
+     "loop_text_holm_windows": [
+      "V2"
+     ],
+     "loop_P2_holm_windows": [],
+     "loop_shuf_holm_windows": [
+      "W"
+     ]
+    }
+   },
+   "note": "loop_shuf прошёл в W, loop_text тоже в W -> LOOP_SPECIFIC basis=seam_window (обе версии правила 5a)"
+  },
+  {
+   "name": "loop_specific_induction",
+   "expected": {
+    "strict": "LOOP_SPECIFIC",
+    "loose": "LOOP_SPECIFIC"
+   },
+   "got": {
+    "strict": "LOOP_SPECIFIC",
+    "loose": "LOOP_SPECIFIC"
+   },
+   "ok": true,
+   "info": {
+    "strict": {
+     "basis": "induction",
+     "loop_text_holm_windows": [
+      "V2"
+     ],
+     "loop_ind_shuf": true,
+     "note": "IND — механический контроль (копирование порядка), long-range подтверждён loop_text в V2..V4"
+    },
+    "loose": {
+     "basis": "induction",
+     "loop_text_holm_windows": [
+      "V2"
+     ],
+     "loop_ind_shuf": true,
+     "note": "IND — механический контроль (копирование порядка), long-range подтверждён loop_text в V2..V4"
+    }
+   },
+   "note": "loop_shuf только в IND -> LOOP_SPECIFIC basis=induction"
+  },
+  {
+   "name": "generic_not_loop_specific",
+   "expected": {
+    "strict": "LONG_RANGE_GENERIC",
+    "loose": "LONG_RANGE_GENERIC"
+   },
+   "got": {
+    "strict": "LONG_RANGE_GENERIC",
+    "loose": "LONG_RANGE_GENERIC"
+   },
+   "ok": true,
+   "info": {
+    "strict": {
+     "loop_text_holm_windows": [
+      "V2"
+     ],
+     "loop_P2_holm_windows": [],
+     "loop_shuf_holm_windows": [],
+     "loop_shuf_ind_pass": false,
+     "loop_P2_ind_pass": false
+    },
+    "loose": {
+     "loop_text_holm_windows": [
+      "V2"
+     ],
+     "loop_P2_holm_windows": [],
+     "loop_shuf_holm_windows": [],
+     "loop_shuf_ind_pass": false,
+     "loop_P2_ind_pass": false
+    }
+   },
+   "note": "raw-проход loop_shuf не выжил Holm -> LONG_RANGE_GENERIC"
+  },
+  {
+   "name": "hole_window_split",
+   "expected": {
+    "strict": "NOT_RESOLVED",
+    "loose": "LOOP_SPECIFIC"
+   },
+   "got": {
+    "strict": "NOT_RESOLVED",
+    "loose": "LOOP_SPECIFIC"
+   },
+   "ok": true,
+   "info": {
+    "strict": {
+     "reason": "пары проходят в разных окнах",
+     "loop_text_holm_windows": [
+      "V2"
+     ],
+     "loop_P2_holm_windows": [
+      "V3"
+     ],
+     "loop_shuf_holm_windows": []
+    },
+    "loose": {
+     "basis": "seam_window",
+     "window": [
+      "V3"
+     ],
+     "window_rule": "any_window",
+     "strict_window": false,
+     "loop_text_holm_windows": [
+      "V2"
+     ],
+     "loop_P2_holm_windows": [
+      "V3"
+     ],
+     "loop_shuf_holm_windows": []
+    }
+   },
+   "note": "пары в РАЗНЫХ окнах: strict -> NOT_RESOLVED (как r1.5), loose -> LOOP_SPECIFIC (разные профили затухания)"
+  },
+  {
+   "name": "hole_p2_ind",
+   "expected": {
+    "strict": "NOT_RESOLVED",
+    "loose": "NOT_RESOLVED"
+   },
+   "got": {
+    "strict": "NOT_RESOLVED",
+    "loose": "NOT_RESOLVED"
+   },
+   "ok": true,
+   "info": {
+    "strict": {
+     "reason": "пары проходят в разных окнах",
+     "loop_text_holm_windows": [
+      "V2"
+     ],
+     "loop_P2_holm_windows": [],
+     "loop_shuf_holm_windows": []
+    },
+    "loose": {
+     "reason": "пары проходят в разных окнах",
+     "loop_text_holm_windows": [
+      "V2"
+     ],
+     "loop_P2_holm_windows": [],
+     "loop_shuf_holm_windows": []
+    }
+   },
+   "note": "R1: matched-контроль loop_P2 прошёл в IND -> ветка 4 НЕ должна срабатывать (TZ §5.2п.4/п.5); окна пары специфичности нет -> NOT_RESOLVED в обоих вариантах правила 5a"
+  },
+  {
+   "name": "seam_only",
+   "expected": {
+    "strict": "SEAM_ONLY",
+    "loose": "SEAM_ONLY"
+   },
+   "got": {
+    "strict": "SEAM_ONLY",
+    "loose": "SEAM_ONLY"
+   },
+   "ok": true,
+   "info": {
+    "strict": {},
+    "loose": {}
+   },
+   "note": "шов (только V1) -> SEAM_ONLY"
+  },
+  {
+   "name": "generic_footprint",
+   "expected": {
+    "strict": "GENERIC_INSERTION_FOOTPRINT",
+    "loose": "GENERIC_INSERTION_FOOTPRINT"
+   },
+   "got": {
+    "strict": "GENERIC_INSERTION_FOOTPRINT",
+    "loose": "GENERIC_INSERTION_FOOTPRINT"
+   },
+   "ok": true,
+   "info": {
+    "strict": {
+     "loop_ctrl": [
+      "W"
+     ],
+     "text_ctrl": []
+    },
+    "loose": {
+     "loop_ctrl": [
+      "W"
+     ],
+     "text_ctrl": []
+    }
+   },
+   "note": "контраст с ctrl в W -> GENERIC_INSERTION_FOOTPRINT"
+  },
+  {
+   "name": "inconclusive_s_pos",
+   "expected": {
+    "strict": "INCONCLUSIVE",
+    "loose": "INCONCLUSIVE"
+   },
+   "got": {
+    "strict": "INCONCLUSIVE",
+    "loose": "INCONCLUSIVE"
+   },
+   "ok": true,
+   "info": {
+    "strict": {
+     "reason": "контроль(и) не пройдены: s_pos"
+    },
+    "loose": {
+     "reason": "контроль(и) не пройдены: s_pos"
+    }
+   },
+   "note": "провал S-pos -> INCONCLUSIVE"
+  },
+  {
+   "name": "inconclusive_all_nan",
+   "expected": {
+    "strict": "INCONCLUSIVE",
+    "loose": "INCONCLUSIVE"
+   },
+   "got": {
+    "strict": "INCONCLUSIVE",
+    "loose": "INCONCLUSIVE"
+   },
+   "ok": true,
+   "info": {
+    "strict": {
+     "reason": "degenerate: все клетки NaN"
+    },
+    "loose": {
+     "reason": "degenerate: все клетки NaN"
+    }
+   },
+   "note": "дегенеративный случай -> INCONCLUSIVE"
+  }
+ ],
+ "all_pass": true,
+ "done_marker": "AT8_4_R2_CALIB_DONE",
+ "created_at": "2026-12-01T10:43:07.287730+00:00"
+}

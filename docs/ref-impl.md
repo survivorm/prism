@@ -701,6 +701,8 @@ torch-модули (§5) оно не трогает. Числа, посчита�
 | AT0_13 4B (Kaggle T4 fp16) | `experiments/kaggle_at0_13/at0_13_4b.py` (билдер `build_kernel_4b.py`) | `results/kaggle_out/at0-13-4b-r5/…/at0_13_4b.json` (sha16 `63dbcc956db8cd73`) | at0_13_4b r5 | T4: 426 с (r1–r4 — abort/infra_fail: индекс `hidden_states[24]` ≠ финальный слой при 32 слоях) |
 | AT0_12 r3 (4 домена, блок B2) | `at0_12_generation.py` (r3) + `at0_12_r3_analysis.py` (общие формулы A/B/C/B2) | `at0_12_generation_r3.json` | at0_12 r3 | 4412.3 с (32 дока) |
 | AT0_13 проба фидельности | `at0_13_probe_fidelity.py` | `at0_13_probe_fidelity.json` | — | 92 с |
+| AT8_4 r1.5 (луп vs вырожденный блок vs чужой контекст) | `experiments/at8/AT8_4.py` (+`AT8_4.sh`, префлайт `at8_4_spos_preflight.py`) | `results/AT8/AT8_4_LOOP_FUNCTIONAL_r3.json` (+`_store.json`, `_margins.json`, `_manifest.json`, `_machine_calibration.json`) | at8_4-r1.5 (subrevision 1.5) | 978 форвардов, 3.33 ч; store sha `1278d40b…` — источник для r2 |
+| AT8_4 r2 (ревизия машины, disk-only) | `experiments/at8/AT8_4_r2_reanalyze.py` (+`AT8_4_r2.sh`) | `results/AT8/AT8_4_r2_REANALYSIS.json` (+`_margins.json`, `_machine_calibration.json`, `_manifest.json`) | at8_4-r2 (subrevision 2.0; `verdict` strict + `verdict_loose_window`) | 2.6 с, новых форвардов 0 (тот же store) |
 
 **Сторы (реанализ без форвардов).**
 - `results/_audit_checks/store/at0_11c_store/attentions.npz` — per-doc × per-head ряды внимания,

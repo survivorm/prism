@@ -2811,6 +2811,60 @@ E-34/E-37/E-39-suppl на 4.7 п.п.); KL-леваш на настоящем н�
 
 # Индекс экспериментов и реестр гипотез
 
+## AT8_4 — T8.4 «Луп vs вырожденный блок vs чужой контекст: что живёт за швом» (CPU, 01.12)
+
+- **Вердикт r1.5 (машина `at8_4-r1.5`): `LONG_RANGE_GENERIC`** — след за швом есть у
+  лупа, но он не отличается от «чужого невырожденного текста»: `loop−text` проходит в
+  V2/V3 (n=16, V2: CE −0.5002 нат, 25/32, Holm), `loop−P2` (другая фраза, тот же повтор)
+  ≈0 (−0.0079, 16/32, ns) и `loop−shuf` (те же токены, сломанная связность) в V2
+  −0.0583 (19/32, ns) — то есть в тестируемых окнах вердикт «длинный след не
+  специфичен для периодичности».
+- **Вердикт r2 (машина `at8_4-r2`, `machine_subrevision=2.1`, disk-only реанализ того же
+  стора): `LOOP_SPECIFIC`, basis=seam_window, окно W=[1,8]** — при окне, покрывающем
+  поддержку следа: `loop−shuf` −0.2839 (n=8, 26/32) / −0.3128 (n=16, 25/32),
+  |Δ̄| ≥ margin_CE(W)=0.2069, Holm-4 ✓; `loop−text` в W −0.6873/−0.8522 (29/32);
+  `loop−P2` в W ≤0.039 (ns). Рядом публикуется induction-клетка IND (CE внутри блока на
+  повторах ≥1): `loop−shuf` −3.0914 (n=8) / −2.7231 (n=16), 32/32, p=4.7e-10;
+  `loop−P2` +0.0016 — контент-matched контроль чист. r1.5-пересчёт из того же стора
+  даёт `LONG_RANGE_GENERIC` (совпал с опубликованным); LODO по любому домену →
+  LOOP_SPECIFIC (domain_dependent=false).
+- **Почему две машины на одном сторе:** в r1.5 проверка `LOOP_SPECIFIC` была
+  недостижима по построению — окно V2=[4,15] начиналось после самых информативных
+  позиций (d=1..3 не тестируются: 4 позиции < N=8), усреднение разбавляло эффект в
+  5.4× (−0.0583 вместо −0.3128), а margin_CE(V2)=0.0712 > |Δ̄| делал клетку
+  нереализуемой при любом p; KL-канал мёртв (`margin_KL`=0.61–1.79 нат против
+  KL-эффектов 0.09–0.28). r2 — новая ревизия машины по правилу 10 (стор не
+  перепускается, оба вердикта опубликованы, статус **exploratory**: окно W и клетка
+  IND объявлены после просмотра стора r3).
+- **Ограничения:** r2 подтверждает вердикт правилом, а не механизмом; IND —
+  механический контроль (копирование порядка), а не long-range; confirmatory —
+  AT8_4b (W/IND/margin-правило до прогона, N=64–128, KL-нуль `shufA−shufB`);
+  W ∩ V2 = {4..8} (клетки коррелированы, Holm-семейства раздельные).
+- **Доки:** ТЗ `docs/dynamic/TZ_AT8_4.md` (+патчи r1.3–r1.5, sha 16a76a21…),
+  **ТЗ r2 `docs/dynamic/TZ_AT8_4_r2.md`** (sha 3797fa0c…), ревью ТЗ r2
+  `docs/dynamic/AT8_4_R2_TZ_REVIEW.md` (PASS, B1–B4 применены), ревью r3
+  `docs/dynamic/AT8_4_REVIEW_r3.md` (FAIL → патч r1.5) и r4
+  `docs/dynamic/AT8_4_REVIEW_r4.md` (PASS), само-аудит r2
+  `docs/dynamic/AT8_4_R2_SELFAUDIT.md`, внешнее ревью артефакта r2
+  `docs/dynamic/AT8_4_R2_REVIEW.md` (REVISE R1–R12) и дельта
+  `docs/dynamic/AT8_4_R2_REVIEW_r2.md` (PASS, M1–M9 закрыты).
+- **Артефакты:** r1.5 — claim `results/AT8/AT8_4_LOOP_FUNCTIONAL_r3.json`
+  (sha 45b2f7f9…, машина r1.5, не переписан), store `results/AT8/AT8_4_store.json`
+  (sha 1278d40b…, единственный источник; не перепускался), `AT8_4_margins.json`
+  (sha a8b65e44…), `AT8_4_manifest.json`, `AT8_4_machine_calibration.json`, лог
+  `logs/AT8/AT8_4_run.log` (маркер AT8_4_R3_DONE, 978 форвардов, 3.33 ч).
+  r2 — claim `results/AT8/AT8_4_r2_REANALYSIS.json` (sha d8341bc3…), маржи
+  `results/AT8/AT8_4_r2_margins.json`, калибровка `AT8_4_r2_machine_calibration.json`
+  (12 сценариев дерева × strict/loose + 2 LODO-сценария, all_pass), манифест
+  `AT8_4_r2_manifest.json`, лог `logs/AT8/AT8_4_r2_reanalyze.log` (calib+reanalyze,
+  маркер AT8_4_R2_DONE, wall 4.2 s, disk-only; trackio run
+  `at8_4_r2_reanalyze_r2d`).
+  Код: `experiments/at8/AT8_4.py` (+`.sh`), `experiments/at8/AT8_4_r2_reanalyze.py`
+  (+`AT8_4_r2.sh`), префлайт `at8_4_spos_preflight.py`.
+- **Сохранено:** prereg/TZ (r1.2…r1.5, r2) + финальные ревью (r3 FAIL, r4 PASS,
+  TZ r2 PASS, артефакт r2); разовые промты/ответки — по docs-hygiene (48 ч).
+
+
 ## AT11 — T11 «Смешанная плакетка: несоответствие переносов (l,t)» (CPU, T11.0, 29.11)
 
 - **Вердикт (машина r1, T11.0, 29.11): (a) ось (l,t) жива (4/4 пар)** — E = 0.5943/0.7263/0.6680/0.6505
