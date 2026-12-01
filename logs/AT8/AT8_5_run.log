@@ -53,3 +53,21 @@
 [    6.6s] LODO без wiki: CE_NULL (РАСХОЖДЕНИЕ)
 [    6.7s] claim → results/AT8/AT8_5_CE_LOCALIZATION.json (sha 16763267cf665347…); verdict=CE_INCONSISTENT_ACROSS_DOSES
 [    6.7s] AT8_5_DONE
+[    1.5s] AT8_5 start machine=at8_5-r2 TZ=docs/TZ_AT8_5.md
+[    1.6s] S_sha: store 0c9e73099d74d927… vs claim r3 0c9e73099d74d927…; claim r3 sha fc75fab7aae368bc…
+[    2.9s] доков 16, d_com=96, D<127: ['wiki_1', 'wiki_2', 'math_2', 'code_0', 'code_1']
+[    2.9s] S3: sha доков совпало 16/16
+[    2.9s] S2 problems: нет; S9: PASS
+[    3.2s] verdict: CE_INCONSISTENT_ACROSS_DOSES — ни одна ветвь не набрала 3/4: ['CE_NULL', 'CE_NULL', 'CE_LOCALIZED_FINITE', 'CE_LOCALIZED_FINITE']
+[    3.2s] two-part: exploratory=TIE (ничья 2/4), confirmatory=CE_TAIL_NULL (4/4)
+[    3.2s] n2: θ_pos=0.2662 m_slope=0.00054 Δz1=-0.6632 Δz2=-0.1306 Δz3=-0.0082 d*=18 flat=False down=False decay=False P96=-6.841
+[    3.2s] n4: θ_pos=0.3114 m_slope=0.00078 Δz1=-0.6173 Δz2=-0.1750 Δz3=-0.0109 d*=21 flat=False down=False decay=False P96=-8.074
+[    3.2s] n8: θ_pos=0.4198 m_slope=0.00093 Δz1=-0.2722 Δz2=-0.3167 Δz3=-0.0518 d*=20 flat=False down=False decay=False P96=-13.326
+[    3.2s] n16: θ_pos=0.4361 m_slope=0.00107 Δz1=+0.0104 Δz2=-0.3311 Δz3=-0.0564 d*=23 flat=False down=False decay=False P96=-12.897
+[    3.2s] q_closure: OPEN (долг: доза-нарушитель, ≤30 мин)
+[    3.5s] LODO без chat: CE_NULL (РАСХОЖДЕНИЕ)
+[    3.8s] LODO без code: CE_NULL (РАСХОЖДЕНИЕ)
+[    4.5s] LODO без math: CE_NULL (РАСХОЖДЕНИЕ)
+[    4.8s] LODO без wiki: CE_NULL (РАСХОЖДЕНИЕ)
+[    4.8s] claim → results/AT8/AT8_5_CE_LOCALIZATION.json (sha 90e3fd11d1de32e3…); verdict=CE_INCONSISTENT_ACROSS_DOSES
+[    4.8s] AT8_5_DONE

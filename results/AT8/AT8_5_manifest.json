@@ -2,14 +2,14 @@
  "experiment": "AT8_5",
  "machine": "at8_5-r2",
  "tz": "docs/TZ_AT8_5.md",
- "tz_sha256": "4709b9b23ed9fa498c3e48f35525b2c73df1b229d00a8869ed5c55b9ff1eab83",
+ "tz_sha256": "180f8e5531969e3420031ed2602b96064a3168b3f4be1d5696735c1ed7f5a48c",
  "claim": "results/AT8/AT8_5_CE_LOCALIZATION.json",
- "claim_sha256": "16763267cf665347c8ff2fa9d9ccc112f5bc4b057b379615d72d087bead4cbb6",
+ "claim_sha256": "90e3fd11d1de32e3ff487286e480442d8c1403bb9250ca147f186d0531793c64",
  "store_sha256": "0c9e73099d74d927f374498ef985f952a4e6f990748dfab4e1c5686ec5c55823",
  "script": "experiments/at8/AT8_5.py",
- "script_sha256": "608b6690d122799d3033681a075ebb6bc9a6724803c27e3c112c8d9ef8034976",
+ "script_sha256": "16e19b4ba856d3741903ddd37c6ed2ca53bb2a42bde4c56468cbc9e5de1cf262",
  "log": "logs/AT8/AT8_5_run.log",
- "wall_s": 6.6,
+ "wall_s": 4.8,
  "forwards": 0,
  "verdict": "CE_INCONSISTENT_ACROSS_DOSES",
  "docs_D_lt_127": [
@@ -21,7 +21,7 @@
  ],
  "d_com": 96,
  "machine_calibration": "results/AT8/AT8_5_machine_calibration.json",
- "trackio_run": "expAT8_5_ce_loc_r2.2",
- "started_at": "2026-12-01T11:54:57.209586+00:00",
- "finished_at": "2026-12-01T11:55:03.870129+00:00"
+ "trackio_run": "expAT8_5_ce_loc_r2.3",
+ "started_at": "2026-12-01T12:15:13.608644+00:00",
+ "finished_at": "2026-12-01T12:15:18.449313+00:00"
 }

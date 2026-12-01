@@ -475,5 +475,25 @@
   ]
  },
  "specificity_ok": true,
- "three_of_four_ok": true
+ "three_of_four_ok": true,
+ "defect_cases": [
+  {
+   "name": "instrument_defect_builderror",
+   "expect": "INSTRUMENT_DEFECT без двойного S2",
+   "got": "INSTRUMENT_DEFECT",
+   "ok": true,
+   "rc": 1,
+   "reason": "S2: n2: рядов != доков 32",
+   "error": null
+  },
+  {
+   "name": "instrument_defect_geometry",
+   "expect": "INSTRUMENT_DEFECT + S2 в reason",
+   "got": "INSTRUMENT_DEFECT",
+   "ok": true,
+   "rc": 1,
+   "reason": "S2: chat_0: D != T-cut-1",
+   "error": null
+  }
+ ]
 }

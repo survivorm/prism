@@ -29,7 +29,7 @@ from artifact_io import dump_json_atomic  # noqa: E402
 import AT8_5 as A5  # noqa: E402
 
 MACHINE = "at8_5b-r1"
-SUBREV = "r3"
+SUBREV = "r4"
 SEED = 0
 DOSES = (2, 4, 8, 16)
 ZONES = {"Z1": (0, 7), "Z2": (8, 31), "Z3": (32, 96)}
@@ -485,7 +485,9 @@ def main():
             res = compute(dT, dS, nN, rz, d_com, len(geo))
         except BuildError as exc:      # M1: в claim, а не в трейсбек
             logline(f"FATAL-данные: {exc} → claim INSTRUMENT_DEFECT")
-            return write_instrument_defect(f"S2: {exc}", sha)
+            # РБ1: без двойного префикса "S2: S2:" (exc уже начинается с "S2: ")
+            status = "ok"      # claim записан — это штатный исход, не краш
+            return write_instrument_defect(str(exc), sha)
         # S3 (B4): совпадение sha общих документов со стором AT8_3 — публикуется
         s3 = common_docs_sha(geo)
         logline(f"S3: общих имён {s3['n_common']}, sha совпало "
@@ -576,10 +578,12 @@ def main():
                 f"(sha {sha256_file(OUT)[:16]}…)")
         status = "ok"
         logline("AT8_5B_DONE")
-        return 0
+        # RC=1, если опубликованный claim = INSTRUMENT_DEFECT (симметрично AT8_5,
+        # см. docs/dynamic/AT8_5_R2B_EXEC_NOTES.md п.1)
+        return 1 if va == "INSTRUMENT_DEFECT" else 0
     finally:
         finish_trackio(tr, status)
-        if status != "ok":
+        if status == "crash":
             logline("CRASH: status=crash")
 
 

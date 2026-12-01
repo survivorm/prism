@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from artifact_io import dump_json_atomic  # noqa: E402
 
 MACHINE = "at8_5-r2"  # правило r2.1 (позитивный контроль — фикс прибора)
-SUBREV = "r2.2"
+SUBREV = "r2.3"
 SEED = 0
 DOSES = (2, 4, 8, 16)
 ZONES = {"Z1": (0, 3), "Z2": (4, 31), "Z3": (32, 96)}
@@ -207,17 +207,32 @@ def fit_exp(d, y):
 
 
 # ------------------------------- данные ------------------------------------
-def doc_geometry(store):
-    """Per-doc геометрия (B1) + проверка D_i = T_i − cut_i − 1."""
+def doc_geometry(store, problems=None):
+    """Per-doc геометрия (B1) + проверка D_i = T_i − cut_i − 1 (гейт S2).
+
+    РБ2 (ревью r2): при переданном `problems` док с `D_i != T_i − cut_i − 1`
+    ОТБРАСЫВАЕТСЯ с записью в `problems` — дальше работает существующая ветка
+    `problems → gate_fail → INSTRUMENT_DEFECT` (§5 ТЗ: claim, а не SystemExit/
+    трейсбек). Вызов без `problems` сохраняет прежнее поведение (ValueError) для
+    внешних потребителей (experiments/at8/AT8_5_audit.py вызывает с одним аргументом).
+    Возвращает (geo, d_com); d_com is None — если валидных доков не осталось
+    (ветка исполняется в main → claim INSTRUMENT_DEFECT).
+    """
     geo = {}
     for name, d in store.items():
         if name == "__config__":
             continue
         T, cut, D = int(d["T"]), int(d["cut"]), int(d["D"])
         if D != T - cut - 1:
-            raise ValueError(f"S2: {name}: D={D} != T-cut-1={T - cut - 1}")
+            msg = f"S2: {name}: D={D} != T-cut-1={T - cut - 1}"
+            if problems is None:
+                raise ValueError(msg)
+            problems.append(msg)
+            continue
         geo[name] = dict(T=T, cut=cut, D=D, domain=d["domain"],
                          sha=d["sha"])
+    if not geo:
+        return geo, None
     d_com = min(g["D"] for g in geo.values()) - 1
     return geo, d_com
 
@@ -538,14 +553,21 @@ def main():
         logline(f"S_sha: store {got[:16]}… vs claim r3 {str(want)[:16]}…; "
                 f"claim r3 sha {sha256_file(CLAIM_R3)[:16]}…")
         if got != want:
+            status = "ok"      # claim записан — это штатный исход, не краш прогона
             return write_instrument_defect(
                 f"S_sha: store {got[:16]} != claim {str(want)[:16]}", got)
         store = json.load(open(STORE))
         tstage(tr, "load")
-        geo, d_com = doc_geometry(store)
-        logline(f"доков {len(geo)}, d_com={d_com}, "
-                f"D<127: {[k for k, g in geo.items() if g['D'] < 127]}")
+        # РБ2: геометрия пишется в problems (§5 ТЗ — claim, не исключение)
         problems = []
+        geo, d_com = doc_geometry(store, problems)
+        if d_com is None:      # ни одного дока с корректной геометрией
+            logline(f"S2 геометрия: {problems} → claim INSTRUMENT_DEFECT")
+            status = "ok"      # claim записан — это штатный исход, не краш
+            return write_instrument_defect("; ".join(problems), got)
+        logline(f"доков {len(geo)}, d_com={d_com}, "
+                f"D<127: {[k for k, g in geo.items() if g['D'] < 127]}"
+                + (f"; геометрия отброшена: {problems}" if problems else ""))
         # S3: sha документов против манифеста r3
         m3 = json.load(open(MANIFEST_R3))
         docs_sha = m3.get("docs_sha256") or m3.get("docs") or {}
@@ -566,7 +588,10 @@ def main():
             res, dbar = compute(dz, dzB, nz, rz, d_com, len(geo), ralt, rcf)
         except BuildError as exc:      # M1: в claim, а не в трейсбек
             logline(f"FATAL-данные: {exc} → claim INSTRUMENT_DEFECT")
-            return write_instrument_defect(f"S2: {exc}", got_sha)
+            # РБ1: локаль main называется `got` (был NameError: got_sha — имя
+            # параметра write_instrument_defect); exc уже начинается с "S2: "
+            status = "ok"      # claim записан — это штатный исход, не краш
+            return write_instrument_defect(str(exc), got)
         gate_fail = None
         if problems:
             gate_fail = "; ".join(problems)
@@ -685,10 +710,12 @@ def main():
                 f"(sha {sha256_file(OUT)[:16]}…); verdict={verdict}")
         status = "ok"
         logline("AT8_5_DONE")
-        return 0
+        # RC=1, если опубликованный claim = INSTRUMENT_DEFECT (claim записан,
+        # вердикта по вопросу нет); см. docs/dynamic/AT8_5_R2B_EXEC_NOTES.md п.1
+        return 1 if verdict == "INSTRUMENT_DEFECT" else 0
     finally:
         finish_trackio(tr, status)
-        if status != "ok":
+        if status == "crash":
             logline("CRASH: status=crash")
 
 

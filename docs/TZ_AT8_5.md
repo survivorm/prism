@@ -265,3 +265,31 @@ trackio: `expAT8_5_ce_loc_r2`, stage-точки `load/stats/verdict/lodo`, `stat
   профиле), M1 (`assert` уровня данных ⇒ `BuildError` ⇒ claim `INSTRUMENT_DEFECT`).
   Вердикт не изменился: `CE_INCONSISTENT_ACROSS_DOSES` (LODO: все 4 фолда `CE_NULL`).
   Claim r2.1 сохранён: sha `24d5f945f8366731…`.
+- **r2.3** (та же машина `at8_5-r2`, под-ревизия `machine_subrevision=r2.3`, 02.12): фикс двух
+  блокеров дельта-ревью r2 (`docs/dynamic/AT8_5_AT8_5B_REVIEW_R2.md`, VERDICT: REVISE) —
+  **вердиктные правила, зоны, пороги и статистика не менялись**.
+  (РБ1) в `main` ветка `except BuildError` передавала в `write_instrument_defect` неопределённую
+  в `main` переменную `got_sha` (это имя параметра функции) → `NameError`: claim не писался, а в
+  `results/` оставался claim предыдущего прогона, помеченный манифестом как текущий. Исправлено
+  на локаль `got`; снята двойная префиксация `S2: S2:` в `verdict_reason`.
+  (РБ2) `doc_geometry` бросала `ValueError` вне защиты, поэтому при `D_i != T_i − cut_i − 1`
+  процесс умирал без claim'а; теперь несоответствие пишется в `problems` с отбрасыванием дока
+  (§5: гейт `S2` ⇒ claim `INSTRUMENT_DEFECT`, не `SystemExit`/трейсбек), а если валидных доков не
+  осталось (`d_com is None`) — claim пишется сразу. Опубликованный `INSTRUMENT_DEFECT` даёт RC=1
+  (claim есть, вердикта по вопросу нет); на этом пути в логе больше не строка «CRASH».
+  Обе ветки **исполнены** тестами валидатора (`validate_at8_5_machine.py`, `main()` на tmp-копии
+  стора с перенаправленными `OUT/MANIFEST/LOG/CLAIM_R3`): `instrument_defect_builderror` (срез
+  хвоста `series.n2.loop.ce` у `chat_0`), `instrument_defect_geometry` (`chat_0.D := 999`),
+  `instrument_defect_geometry_all` (битая геометрия у всех доков) — `all 12 проверок машины: PASS`.
+  (РБ3, провенанс) `claim.tz_sha256` r2.2 (`4709b9b23ed9fa49…`) не совпадает ни с одной версией
+  этого файла в git (ТЗ правился после прогона). r2.3 — disk-only перепуск на ТОМ ЖЕ сторе AT8_3
+  (`store_sha256 = 0c9e73099d74d927…`, стор не перепускался), `tz_sha256` = sha256 текста этого
+  файла, прочитанного на старте прогона; настоящая запись §10 написана ДО прогона, правок ТЗ
+  после прогона нет.
+  **Правило приёмки перепуска** (правила не менялись ⇒ поля обязаны совпасть): вердикт
+  `CE_INCONSISTENT_ACROSS_DOSES`, все верхнеуровневые поля совпадают с r2.2 кроме
+  `machine_subrevision, script_sha256, tz_sha256, wall_s, started_at`; любое иное расхождение —
+  STOP и новая ревизия машины. Факт приёмки (вердикт, список расхождений, sha claim'а r2.3) —
+  `docs/dynamic/AT8_5_R2B_EXEC_REPORT.md` и `results/AT8/AT8_5_manifest.json` (`claim_sha256`):
+  sha собственного claim'а в этот текст сознательно не вписан, т.к. любая правка ТЗ после
+  прогона снова рассогласует `tz_sha256` (это и есть предмет РБ3).

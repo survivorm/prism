@@ -979,5 +979,35 @@
    "CE_PERSISTENT"
   ]
  },
- "three_of_four_ok": true
+ "three_of_four_ok": true,
+ "defect_cases": [
+  {
+   "name": "instrument_defect_builderror",
+   "expect": "INSTRUMENT_DEFECT",
+   "got": "INSTRUMENT_DEFECT",
+   "ok": true,
+   "rc": 1,
+   "reason": "S2: n2: рядов 15/15/15 != доков 16",
+   "error": null
+  },
+  {
+   "name": "instrument_defect_geometry",
+   "expect": "INSTRUMENT_DEFECT + S2 в reason",
+   "got": "INSTRUMENT_DEFECT",
+   "ok": true,
+   "rc": 1,
+   "reason": "S2: chat_0: D=999 != T-cut-1=127",
+   "strict": "ValueError: S2: x: D=999 != T-cut-1=4",
+   "error": null
+  },
+  {
+   "name": "instrument_defect_geometry_all",
+   "expect": "INSTRUMENT_DEFECT (d_com=None)",
+   "got": "INSTRUMENT_DEFECT",
+   "ok": true,
+   "rc": 1,
+   "reason": "S2: a: D=999 != T-cut-1=49; S2: b: D=999 != T-cut-1=49",
+   "error": null
+  }
+ ]
 }

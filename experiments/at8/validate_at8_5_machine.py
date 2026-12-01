@@ -5,7 +5,10 @@
 2. `coverage` — перебор предикатов профилей: каждый профиль получает вердикт,
    ветвь `CE_LOCALIZED_STABLE` достижима и не поглощается `CE_PERSISTENT` (B4).
 3. `3of4_vs_2of4` — пограничная агрегация по дозам (B5).
-4. Пишет калибровочный артефакт `results/AT8/AT8_5_machine_calibration.json` (M9).
+4. `instrument_defect_*` (РБ1/РБ2) — ИСПОЛНЕНИЕ `main()` на копии стора в tmp:
+   `BuildError` и битая геометрия обязаны становиться claim'ом INSTRUMENT_DEFECT,
+   а не трейсбеком (процесс обязан доходить до записи claim).
+5. Пишет калибровочный артефакт `results/AT8/AT8_5_machine_calibration.json` (M9).
 
 Запуск: python experiments/at8/validate_at8_5_machine.py
 """
@@ -14,7 +17,9 @@ from __future__ import annotations
 import itertools
 import json
 import os
+import shutil
 import sys
+import tempfile
 
 import numpy as np
 
@@ -166,6 +171,136 @@ def three_of_four():
             v2 == "CE_INCONSISTENT_ACROSS_DOSES")
 
 
+# ---------------------- РБ1/РБ2: claim вместо трейсбека ---------------------
+_PATCHED = ("STORE", "OUT", "MANIFEST", "LOG", "CLAIM_R3", "init_trackio")
+
+
+def _main_on_store(mutate, tmp, store_src=None):
+    """Вызвать `main()` на копии стора с путями в tmp; вернуть (rc, claim, err).
+
+    Оригинал стора только читается. `CLAIM_R3` подменяется tmp-файлом с sha
+    мутированной копии: иначе гейт `S_sha` отсекает порчу стора раньше
+    тестируемой ветки (AGENTS п.2 — ветку надо ИСПОЛНИТЬ). `MANIFEST_R3`
+    остаётся настоящим — гейт S3 работает по реальным sha. `init_trackio`
+    заглушен, чтобы валидатор не писал в `.trackio`.
+    """
+    store_src = store_src or M.STORE
+    saved = {k: getattr(M, k) for k in _PATCHED}
+    out = os.path.join(tmp, "claim.json")
+    try:
+        store = json.load(open(store_src))
+        mutate(store)
+        st = os.path.join(tmp, "store.json")
+        with open(st, "w", encoding="utf-8") as f:
+            json.dump(store, f)
+        cr = os.path.join(tmp, "claim_r3.json")
+        with open(cr, "w", encoding="utf-8") as f:
+            json.dump({"store_sha256": M.sha256_file(st)}, f)
+        M.STORE, M.OUT, M.MANIFEST = st, out, os.path.join(tmp, "manifest.json")
+        M.LOG, M.CLAIM_R3 = os.path.join(tmp, "run.log"), cr
+        M.init_trackio = lambda: None
+        try:
+            rc = M.main()
+        except Exception as exc:                       # noqa: BLE001
+            return None, None, f"{type(exc).__name__}: {exc}"
+        claim = json.load(open(out)) if os.path.exists(out) else None
+        return rc, claim, None
+    finally:
+        for k, v in saved.items():
+            setattr(M, k, v)
+
+
+def defect_builderror():
+    """РБ1: BuildError уровня данных → claim INSTRUMENT_DEFECT (был NameError)."""
+    tmp = tempfile.mkdtemp(prefix="at8_5_defect_ce_")
+    try:
+        def mut(store):
+            ce = store["chat_0"]["series"]["n2"]["loop"]["ce"]
+            store["chat_0"]["series"]["n2"]["loop"]["ce"] = ce[:-40]
+        rc, claim, err = _main_on_store(mut, tmp)
+        ok = (err is None and rc == 1 and isinstance(claim, dict)
+              and claim.get("verdict") == "INSTRUMENT_DEFECT"
+              and "gate_fail" in (claim.get("gates") or {}))
+        why = (claim or {}).get("verdict_reason")
+        print(f"{'PASS' if ok else 'FAIL'} instrument_defect_builderror: "
+              f"rc={rc} claim={'yes' if claim else 'NO'} "
+              f"verdict={(claim or {}).get('verdict')} "
+              f"gates={sorted((claim or {}).get('gates') or {})} "
+              f"reason={why}" + (f" err={err}" if err else ""))
+        return ok, dict(name="instrument_defect_builderror",
+                        expect="INSTRUMENT_DEFECT", got=(claim or {}).get(
+                            "verdict"), ok=ok, rc=rc, reason=why, error=err)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def defect_geometry():
+    """РБ2: D != T-cut-1 → problems → claim, а не ValueError мимо claim'а."""
+    tmp = tempfile.mkdtemp(prefix="at8_5_defect_geo_")
+    try:
+        def mut(store):
+            store["chat_0"]["D"] = 999
+        # (а) обратная совместимость контракта: вызов без problems бросает
+        strict_err = None
+        try:
+            M.doc_geometry({"__config__": {},
+                            "x": {"T": 10, "cut": 5, "D": 999, "domain": "d",
+                                  "sha": "0" * 64}})
+            strict_err = "ValueError не брошен"
+        except ValueError as exc:
+            strict_err = f"ValueError: {exc}"
+        except Exception as exc:                       # noqa: BLE001
+            strict_err = f"{type(exc).__name__}: {exc}"
+        rc, claim, err = _main_on_store(mut, tmp)
+        reason = (claim or {}).get("verdict_reason") or ""
+        ok = (err is None and rc == 1 and isinstance(claim, dict)
+              and claim.get("verdict") == "INSTRUMENT_DEFECT"
+              and "S2" in reason
+              and strict_err.startswith("ValueError: S2: x: D=999"))
+        print(f"{'PASS' if ok else 'FAIL'} instrument_defect_geometry: "
+              f"rc={rc} verdict={(claim or {}).get('verdict')} reason={reason} "
+              f"| strict(без problems)={strict_err}" + (f" err={err}" if err
+                                                        else ""))
+        return ok, dict(name="instrument_defect_geometry",
+                        expect="INSTRUMENT_DEFECT + S2 в reason", got=(
+                            claim or {}).get("verdict"), ok=ok, rc=rc,
+                        reason=reason, strict=strict_err, error=err)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def defect_geometry_all():
+    """Guard `d_com is None`: не осталось ни одного валидного дока → claim."""
+    tmp = tempfile.mkdtemp(prefix="at8_5_defect_geoall_")
+    try:
+        mini = {"__config__": {"revision": "synthetic"},
+                "a": {"T": 100, "cut": 50, "D": 999, "domain": "x",
+                      "sha": "a" * 64},
+                "b": {"T": 100, "cut": 50, "D": 999, "domain": "y",
+                      "sha": "b" * 64}}
+
+        def mut(store):
+            store.clear()
+            store.update(mini)
+        rc, claim, err = _main_on_store(mut, tmp)
+        reason = (claim or {}).get("verdict_reason") or ""
+        ok = (err is None and rc == 1 and isinstance(claim, dict)
+              and claim.get("verdict") == "INSTRUMENT_DEFECT"
+              and "S2" in reason)
+        print(f"{'PASS' if ok else 'FAIL'} instrument_defect_geometry_all: "
+              f"rc={rc} verdict={(claim or {}).get('verdict')} reason={reason}"
+              + (f" err={err}" if err else ""))
+        return ok, dict(name="instrument_defect_geometry_all",
+                        expect="INSTRUMENT_DEFECT (d_com=None)", got=(
+                            claim or {}).get("verdict"), ok=ok, rc=rc,
+                        reason=reason, error=err)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+DEFECT_CASES = (defect_builderror, defect_geometry, defect_geometry_all)
+
+
 def main():
     fails, records = [], []
     for name, expect, fn in CASES:
@@ -197,10 +332,16 @@ def main():
     t34 = three_of_four()
     if not t34:
         fails.append(("3of4_vs_2of4", "3/4 finite, 2/4 catch-all", "mismatch"))
+    defect_records = []
+    for fn in DEFECT_CASES:           # РБ1/РБ2: claim вместо трейсбека
+        ok, rec = fn()
+        defect_records.append(rec)
+        if not ok:
+            fails.append((rec["name"], rec["expect"], rec.get("got")))
     calib = dict(machine=M.MACHINE, tail=dict(d_com=D_COM, zones=M.ZONES),
                  cases=records, coverage=dict(ok=cov_ok,
                                               verdicts=sorted(seen)),
-                 three_of_four_ok=t34)
+                 three_of_four_ok=t34, defect_cases=defect_records)
     out = os.path.join(M.ROOT, "results", "AT8", "AT8_5_machine_calibration.json")
     from artifact_io import dump_json_atomic  # noqa: PLC0415
     dump_json_atomic(calib, out)
@@ -208,7 +349,7 @@ def main():
     if fails:
         print(f"FAILED: {fails}")
         return 1
-    print(f"\nall {len(CASES) + 3} проверок машины: PASS")
+    print(f"\nall {len(CASES) + 3 + len(DEFECT_CASES)} проверок машины: PASS")
     return 0
 
 

@@ -2,13 +2,20 @@
 """Валидация машины AT8_5b ДО прогона (ТЗ §9): 7 design-сценариев + coverage + 3/4.
 
 Гоняет НАСТОЯЩИЕ compute()/decide_A()/decide_B() AT8_5b на синтетических рядах.
+`instrument_defect_*` (РБ1/РБ2) исполняют `main()` на копии стора AT8_4 в tmp:
+битый `ctrl` и битая геометрия (`D != T-cut-1`) обязаны становиться claim'
+INSTRUMENT_DEFECT, а не трейсбеком, и reason не должен содержать "S2: S2:".
+
 Запуск: python experiments/at8/validate_at8_5b_machine.py
 """
 from __future__ import annotations
 
 import itertools
+import json
 import os
+import shutil
 import sys
+import tempfile
 
 import numpy as np
 
@@ -156,6 +163,92 @@ def specificity():
     return vb == "LOOP_SPECIFIC"
 
 
+# ---------------------- РБ1/РБ2: claim вместо трейсбека ---------------------
+_PATCHED = ("STORE", "OUT", "MANIFEST", "LOG", "init_trackio")
+
+
+def _main_on_store(mutate, tmp):
+    """Вызвать `main()` на копии стора AT8_4 с путями в tmp → (rc, claim, err).
+
+    Оригинал стора только читается; `STORE_AT8_3` (сверка s3) остаётся настоящим.
+    `init_trackio` заглушен, чтобы валидатор не писал в `.trackio`.
+    """
+    saved = {k: getattr(B, k) for k in _PATCHED}
+    out = os.path.join(tmp, "claim.json")
+    try:
+        store = json.load(open(B.STORE))
+        mutate(store)
+        st = os.path.join(tmp, "store.json")
+        with open(st, "w", encoding="utf-8") as f:
+            json.dump(store, f)
+        B.STORE, B.OUT, B.MANIFEST = st, out, os.path.join(tmp, "manifest.json")
+        B.LOG = os.path.join(tmp, "run.log")
+        B.init_trackio = lambda: None
+        try:
+            rc = B.main()
+        except Exception as exc:                       # noqa: BLE001
+            return None, None, f"{type(exc).__name__}: {exc}"
+        claim = json.load(open(out)) if os.path.exists(out) else None
+        return rc, claim, None
+    finally:
+        for k, v in saved.items():
+            setattr(B, k, v)
+
+
+def defect_builderror():
+    """РБ1: BuildError уровня данных → claim INSTRUMENT_DEFECT, reason без "S2: S2:"."""
+    tmp = tempfile.mkdtemp(prefix="at8_5b_defect_ctrl_")
+    try:
+        def mut(store):
+            k = "chat_0|primary|ctrl|0"
+            ce = store["conds_ce"][k]
+            store["conds_ce"][k] = ce[:-1]
+        rc, claim, err = _main_on_store(mut, tmp)
+        reason = (claim or {}).get("verdict_reason") or ""
+        ok = (err is None and rc == 1 and isinstance(claim, dict)
+              and claim.get("verdict") == "INSTRUMENT_DEFECT"
+              and "gate_fail" in (claim.get("gates") or {})
+              and "S2" in reason and "S2: S2:" not in reason)
+        print(f"{'PASS' if ok else 'FAIL'} instrument_defect_builderror: "
+              f"rc={rc} claim={'yes' if claim else 'NO'} "
+              f"verdict={(claim or {}).get('verdict')} "
+              f"gates={sorted((claim or {}).get('gates') or {})} "
+              f"reason={reason!r}" + (f" err={err}" if err else ""))
+        return ok, dict(name="instrument_defect_builderror",
+                        expect="INSTRUMENT_DEFECT без двойного S2", got=(
+                            claim or {}).get("verdict"), ok=ok, rc=rc,
+                        reason=reason, error=err)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def defect_geometry():
+    """РБ2 (контракт 5b): D != T-cut-1 → probs → claim INSTRUMENT_DEFECT."""
+    tmp = tempfile.mkdtemp(prefix="at8_5b_defect_geo_")
+    try:
+        def mut(store):
+            for d in store["config"]["pool"]:
+                if d["name"] == "chat_0":
+                    d["D"] = 999
+        rc, claim, err = _main_on_store(mut, tmp)
+        reason = (claim or {}).get("verdict_reason") or ""
+        ok = (err is None and rc == 1 and isinstance(claim, dict)
+              and claim.get("verdict") == "INSTRUMENT_DEFECT"
+              and "S2" in reason)
+        print(f"{'PASS' if ok else 'FAIL'} instrument_defect_geometry: "
+              f"rc={rc} verdict={(claim or {}).get('verdict')} "
+              f"reason={reason!r}" + (f" err={err}" if err else ""))
+        return ok, dict(name="instrument_defect_geometry",
+                        expect="INSTRUMENT_DEFECT + S2 в reason", got=(
+                            claim or {}).get("verdict"), ok=ok, rc=rc,
+                        reason=reason, error=err)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+DEFECT_CASES = (defect_builderror, defect_geometry)
+
+
 def main():
     fails, records = [], []
     for name, expect, fn in CASES:
@@ -186,17 +279,24 @@ def main():
         fails.append(("specificity", "LOOP_SPECIFIC", "fail"))
     if not t34:
         fails.append(("3of4_vs_2of4", "finite/catch-all", "fail"))
+    defect_records = []
+    for fn in DEFECT_CASES:           # РБ1/РБ2: claim вместо трейсбека
+        ok, rec = fn()
+        defect_records.append(rec)
+        if not ok:
+            fails.append((rec["name"], rec["expect"], rec.get("got")))
     dump_json_atomic(dict(machine=B.MACHINE, tail=dict(d_com=D_COM,
                                                       zones=B.ZONES),
                           cases=records,
                           coverage=dict(ok=cov_ok, verdicts=sorted(seen)),
-                          specificity_ok=spec_ok, three_of_four_ok=t34),
+                          specificity_ok=spec_ok, three_of_four_ok=t34,
+                          defect_cases=defect_records),
                      B.CALIB)
     print(f"calibration → {os.path.relpath(B.CALIB, B.ROOT)}")
     if fails:
         print(f"FAILED: {fails}")
         return 1
-    print(f"\nall {len(CASES) + 4} проверок машины AT8_5b: PASS")
+    print(f"\nall {len(CASES) + 4 + len(DEFECT_CASES)} проверок машины AT8_5b: PASS")
     return 0
 
 
