@@ -1,0 +1,45 @@
+# s11_v2_uniform_null probe r2 | model=gpt2 dev=cpu docs=8 offsets=(1, 2, 3, 4) rowmin=4 meas_layer=mid1 out=results/local_probe/s11_v2_uniform_null.json
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|##########| 148/148 [00:00<00:00, 3481.57it/s]
+{
+ "n": 8,
+ "median_d": 0.0062500000000000056,
+ "sd": 0.024458419526091336,
+ "t_stat": 0.7227641798688513,
+ "n_pos": 7,
+ "mde_80": 0.04116142004353106,
+ "phi_fact_median": 0.27499999999999997,
+ "phi_uniform_median": 0.27999999999999997
+}
+dose: [(0.0, 0.27749999999999997), (0.25, 0.27749999999999997), (0.5, 0.27999999999999997), (0.75, 0.27999999999999997), (1.0, 0.2825)]
+per_doc d: [0.005, 0.0725, 0.0075, 0.02, -0.005, 0.005, 0.0225, 0.0025]
+per_doc maxdH_mid1: [13.152275085449219, 21.730083465576172, 25.61456298828125, 12.737113952636719, 20.121566772460938, 10.561277389526367, 16.01305389404297, 19.925527572631836]
+per_doc maxdH_all: [74.86750030517578, 143.49671936035156, 287.27294921875, 102.41023254394531, 225.1615753173828, 63.243011474609375, 65.7072982788086, 119.16050720214844]
+per_doc maxdH_mid: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+BITCHECK ref=results/local_probe/s11_v2_uniform_null.r1_tmp_20261130.json sha256=a19531c845e0367c fields=summary.median_d,summary.mde_80,per_doc[*].d
+BITCHECK_FIELD summary.median_d identical=True ref=[0.0062500000000000056] new=[0.0062500000000000056]
+BITCHECK_FIELD summary.mde_80 identical=True ref=[0.04116142004353106] new=[0.04116142004353106]
+BITCHECK_FIELD per_doc[*].d identical=True ref=[0.0050000000000000044, 0.07250000000000001, 0.007500000000000007, 0.01999999999999999, -0.004999999999999998, 0.0050000000000000044, 0.02250000000000002, 0.0025000000000000022] new=[0.0050000000000000044, 0.07250000000000001, 0.007500000000000007, 0.01999999999999999, -0.004999999999999998, 0.0050000000000000044, 0.02250000000000002, 0.0025000000000000022]
+BITCHECK_RESULT required_identical=True changed=17 added=2 removed=0 unresolved=[] full_diff_worst_rel=2.977392763085349e-06
+BITCHECK_DIFF /dose_ladder[1]/maxdH_meas
+BITCHECK_DIFF /dose_ladder[2]/maxdH_meas
+BITCHECK_DIFF /dose_ladder[3]/maxdH_meas
+BITCHECK_DIFF /dose_ladder[4]/maxdH_meas
+BITCHECK_DIFF /note
+BITCHECK_DIFF /per_doc[0]/maxdH_all
+BITCHECK_DIFF /per_doc[0]/maxdH_mid1
+BITCHECK_DIFF /per_doc[1]/maxdH_all
+BITCHECK_DIFF /per_doc[1]/maxdH_mid1
+BITCHECK_DIFF /per_doc[2]/maxdH_all
+BITCHECK_DIFF /per_doc[2]/maxdH_mid1
+BITCHECK_DIFF /per_doc[3]/maxdH_all
+BITCHECK_DIFF /per_doc[3]/maxdH_mid1
+BITCHECK_DIFF /per_doc[4]/maxdH_all
+BITCHECK_DIFF /per_doc[4]/maxdH_mid1
+BITCHECK_DIFF /per_doc[7]/maxdH_all
+BITCHECK_DIFF /per_doc[7]/maxdH_mid1
+LOG_MD5_FROZEN: md5 ниже считается по байтам лога включительно по эту строку; строки после неё (ARTIFACT/*_DONE, пишутся через post()) в хэш не входят
+ARTIFACT results/local_probe/s11_v2_uniform_null.json bytes=9450 sha256=ad38c266b8de056e8f99a987867eda4e99178ec5132a177f6d985923fa886a2e
+LOG logs/S11/s11_v2_uniform_null.log md5=545bfba959b8c8a520079fd33f1f3c6f
+REQUIRED_BIT_IDENTICAL=True
+S11_V2_UNIFORM_NULL_PROBE_DONE
+S11_V2_UNIFORM_PROBE_DONE

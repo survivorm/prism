@@ -1,0 +1,351 @@
+{
+ "probe": "s11_v2_uniform_null",
+ "probe_revision": "r2",
+ "date": "2026-11-30",
+ "model": "gpt2",
+ "meas_layer": "mid1",
+ "device": "cpu",
+ "dtype": "torch.float32",
+ "mid": 6,
+ "n_layers": 12,
+ "rowmin": 4,
+ "offsets": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "n_docs": 8,
+ "seed": null,
+ "identity_zero": 0.0,
+ "summary": {
+  "n": 8,
+  "median_d": 0.0062500000000000056,
+  "sd": 0.024458419526091336,
+  "t_stat": 0.7227641798688513,
+  "n_pos": 7,
+  "mde_80": 0.04116142004353106,
+  "phi_fact_median": 0.27499999999999997,
+  "phi_uniform_median": 0.27999999999999997
+ },
+ "per_doc": [
+  {
+   "doc": "prose_river",
+   "T": 107,
+   "phi_fact": 0.27749999999999997,
+   "phi_uniform": 0.2825,
+   "d": 0.0050000000000000044,
+   "max_dp": 0.7496452331542969,
+   "maxdH_all": 74.86750030517578,
+   "maxdH_mid": 0.0,
+   "maxdH_mid1": 13.152275085449219,
+   "per_layer": {
+    "mid": {
+     "phi_fact": 0.20499999999999996,
+     "phi_uniform": 0.20499999999999996
+    },
+    "mid1": {
+     "phi_fact": 0.27749999999999997,
+     "phi_uniform": 0.2825
+    },
+    "last": {
+     "phi_fact": 0.575,
+     "phi_uniform": 0.22249999999999998
+    }
+   }
+  },
+  {
+   "doc": "code_loop",
+   "T": 320,
+   "phi_fact": 0.4124999999999999,
+   "phi_uniform": 0.48499999999999993,
+   "d": 0.07250000000000001,
+   "max_dp": 0.749988317489624,
+   "maxdH_all": 143.49671936035156,
+   "maxdH_mid": 0.0,
+   "maxdH_mid1": 21.730083465576172,
+   "per_layer": {
+    "mid": {
+     "phi_fact": 0.3475,
+     "phi_uniform": 0.3475
+    },
+    "mid1": {
+     "phi_fact": 0.4124999999999999,
+     "phi_uniform": 0.48499999999999993
+    },
+    "last": {
+     "phi_fact": 0.37749999999999995,
+     "phi_uniform": 0.5325
+    }
+   }
+  },
+  {
+   "doc": "list_steps",
+   "T": 239,
+   "phi_fact": 0.16999999999999998,
+   "phi_uniform": 0.1775,
+   "d": 0.007500000000000007,
+   "max_dp": 0.7483177185058594,
+   "maxdH_all": 287.27294921875,
+   "maxdH_mid": 0.0,
+   "maxdH_mid1": 25.61456298828125,
+   "per_layer": {
+    "mid": {
+     "phi_fact": 0.1025,
+     "phi_uniform": 0.1025
+    },
+    "mid1": {
+     "phi_fact": 0.16999999999999998,
+     "phi_uniform": 0.1775
+    },
+    "last": {
+     "phi_fact": 0.26999999999999996,
+     "phi_uniform": 0.31249999999999994
+    }
+   }
+  },
+  {
+   "doc": "chat_pair",
+   "T": 126,
+   "phi_fact": 0.22249999999999998,
+   "phi_uniform": 0.24249999999999997,
+   "d": 0.01999999999999999,
+   "max_dp": 0.7498626708984375,
+   "maxdH_all": 102.41023254394531,
+   "maxdH_mid": 0.0,
+   "maxdH_mid1": 12.737113952636719,
+   "per_layer": {
+    "mid": {
+     "phi_fact": 0.15499999999999997,
+     "phi_uniform": 0.15499999999999997
+    },
+    "mid1": {
+     "phi_fact": 0.22249999999999998,
+     "phi_uniform": 0.24249999999999997
+    },
+    "last": {
+     "phi_fact": 0.19249999999999998,
+     "phi_uniform": 0.2825
+    }
+   }
+  },
+  {
+   "doc": "csv_table",
+   "T": 297,
+   "phi_fact": 0.009999999999999998,
+   "phi_uniform": 0.005,
+   "d": -0.004999999999999998,
+   "max_dp": 0.7499983310699463,
+   "maxdH_all": 225.1615753173828,
+   "maxdH_mid": 0.0,
+   "maxdH_mid1": 20.121566772460938,
+   "per_layer": {
+    "mid": {
+     "phi_fact": 0.005,
+     "phi_uniform": 0.005
+    },
+    "mid1": {
+     "phi_fact": 0.009999999999999998,
+     "phi_uniform": 0.005
+    },
+    "last": {
+     "phi_fact": 0.005,
+     "phi_uniform": 0.005
+    }
+   }
+  },
+  {
+   "doc": "verse",
+   "T": 76,
+   "phi_fact": 0.27249999999999996,
+   "phi_uniform": 0.27749999999999997,
+   "d": 0.0050000000000000044,
+   "max_dp": 0.7489367127418518,
+   "maxdH_all": 63.243011474609375,
+   "maxdH_mid": 0.0,
+   "maxdH_mid1": 10.561277389526367,
+   "per_layer": {
+    "mid": {
+     "phi_fact": 0.18749999999999997,
+     "phi_uniform": 0.18749999999999997
+    },
+    "mid1": {
+     "phi_fact": 0.27249999999999996,
+     "phi_uniform": 0.27749999999999997
+    },
+    "last": {
+     "phi_fact": 0.42499999999999993,
+     "phi_uniform": 0.24499999999999997
+    }
+   }
+  },
+  {
+   "doc": "tech_para",
+   "T": 90,
+   "phi_fact": 0.31499999999999995,
+   "phi_uniform": 0.33749999999999997,
+   "d": 0.02250000000000002,
+   "max_dp": 0.7497647404670715,
+   "maxdH_all": 65.7072982788086,
+   "maxdH_mid": 0.0,
+   "maxdH_mid1": 16.01305389404297,
+   "per_layer": {
+    "mid": {
+     "phi_fact": 0.25499999999999995,
+     "phi_uniform": 0.25499999999999995
+    },
+    "mid1": {
+     "phi_fact": 0.31499999999999995,
+     "phi_uniform": 0.33749999999999997
+    },
+    "last": {
+     "phi_fact": 0.5049999999999999,
+     "phi_uniform": 0.57
+    }
+   }
+  },
+  {
+   "doc": "repeated_block",
+   "T": 199,
+   "phi_fact": 0.31249999999999994,
+   "phi_uniform": 0.31499999999999995,
+   "d": 0.0025000000000000022,
+   "max_dp": 0.7496918439865112,
+   "maxdH_all": 119.16050720214844,
+   "maxdH_mid": 0.0,
+   "maxdH_mid1": 19.925527572631836,
+   "per_layer": {
+    "mid": {
+     "phi_fact": 0.22749999999999998,
+     "phi_uniform": 0.22749999999999998
+    },
+    "mid1": {
+     "phi_fact": 0.31249999999999994,
+     "phi_uniform": 0.31499999999999995
+    },
+    "last": {
+     "phi_fact": 0.6999999999999998,
+     "phi_uniform": 0.6024999999999999
+    }
+   }
+  }
+ ],
+ "dose_ladder": [
+  {
+   "t": 0.0,
+   "phi": 0.27749999999999997,
+   "max_dp": 0.0,
+   "maxdH_meas": 0.0
+  },
+  {
+   "t": 0.25,
+   "phi": 0.27749999999999997,
+   "max_dp": 0.18741130828857422,
+   "maxdH_meas": 2.830273151397705
+  },
+  {
+   "t": 0.5,
+   "phi": 0.27999999999999997,
+   "max_dp": 0.37482261657714844,
+   "maxdH_meas": 5.380069732666016
+  },
+  {
+   "t": 0.75,
+   "phi": 0.27999999999999997,
+   "max_dp": 0.5622339248657227,
+   "maxdH_meas": 8.806245803833008
+  },
+  {
+   "t": 1.0,
+   "phi": 0.2825,
+   "max_dp": 0.7496452331542969,
+   "maxdH_meas": 13.152275085449219
+  }
+ ],
+ "note": "Нуль v2 — равные веса по тому же носителю (детерминированный, без перестановок). d = phi_uniform - phi_fact. G8 проверяется по dose_ladder: phi монотонен по t. maxdH_* — сырые максимумы |ΔH|: между ПРОЦЕССАМИ воспроизводимы лишь до ~1e-6 (замер 02.12, см. bitcheck.full_diff), значения phi — бит-в-бит.",
+ "bitcheck": {
+  "ref": "results/local_probe/s11_v2_uniform_null.r1_tmp_20261130.json",
+  "required_fields": [
+   "summary.median_d",
+   "summary.mde_80",
+   "per_doc[*].d"
+  ],
+  "ref_sha256": "a19531c845e0367c19bd47b1ce0bdcbba0a3fe5bd9da6a13656f15f7ffc0a957",
+  "ran": true,
+  "required_identical": true,
+  "fields": {
+   "summary.median_d": {
+    "identical": true,
+    "ref": "[0.0062500000000000056]",
+    "new": "[0.0062500000000000056]"
+   },
+   "summary.mde_80": {
+    "identical": true,
+    "ref": "[0.04116142004353106]",
+    "new": "[0.04116142004353106]"
+   },
+   "per_doc[*].d": {
+    "identical": true,
+    "ref": "[0.0050000000000000044, 0.07250000000000001, 0.007500000000000007, 0.01999999999999999, -0.004999999999999998, 0.0050000000000000044, 0.02250000000000002, 0.0025000000000000022]",
+    "new": "[0.0050000000000000044, 0.07250000000000001, 0.007500000000000007, 0.01999999999999999, -0.004999999999999998, 0.0050000000000000044, 0.02250000000000002, 0.0025000000000000022]"
+   }
+  },
+  "unresolved_fields": [],
+  "full_diff_n": 19,
+  "full_diff_changed_n": 17,
+  "full_diff_added_n": 2,
+  "full_diff_removed_n": 0,
+  "full_diff_worst_rel": 2.977392763085349e-06,
+  "full_diff_changed_paths": [
+   "/dose_ladder[1]/maxdH_meas",
+   "/dose_ladder[2]/maxdH_meas",
+   "/dose_ladder[3]/maxdH_meas",
+   "/dose_ladder[4]/maxdH_meas",
+   "/note",
+   "/per_doc[0]/maxdH_all",
+   "/per_doc[0]/maxdH_mid1",
+   "/per_doc[1]/maxdH_all",
+   "/per_doc[1]/maxdH_mid1",
+   "/per_doc[2]/maxdH_all",
+   "/per_doc[2]/maxdH_mid1",
+   "/per_doc[3]/maxdH_all",
+   "/per_doc[3]/maxdH_mid1",
+   "/per_doc[4]/maxdH_all",
+   "/per_doc[4]/maxdH_mid1",
+   "/per_doc[7]/maxdH_all",
+   "/per_doc[7]/maxdH_mid1"
+  ],
+  "full_diff_added_paths": [
+   "/probe_revision",
+   "/seed"
+  ],
+  "full_diff_removed_paths": [],
+  "note": "required_identical — приёмка (допуск 0) по полям, на которые ссылается дизайн; full_diff_changed — поля, которые НЕ воспроизводимы бит-в-бит (публикуются); added/removed — различия схемы r1→r2, не чисел."
+ },
+ "provenance": {
+  "script": "experiments/_audit_checks/s11_v2_uniform_null_probe.py",
+  "script_sha256": "ce48b5a5f0a59dd0d9db97bb843b8d304affd64908497566adc44bab5ba0cab5",
+  "git_head": "c5521e9027afa303073d64a65fbd96ee38ac36f0",
+  "git_script_dirty": false,
+  "started_at": "2026-12-01T15:47:45+0300",
+  "finished_at": "2026-12-01T15:53:18+0300",
+  "wall_s": 333.064,
+  "log": "logs/S11/s11_v2_uniform_null.log",
+  "log_md5": "545bfba959b8c8a520079fd33f1f3c6f",
+  "log_md5_scope": "байты лога включительно по строку, начинающемуся с LOG_MD5_FROZEN; строки после неё (ARTIFACT, *_DONE) в хэш не входят",
+  "device": "cpu",
+  "model": "gpt2",
+  "seed": null,
+  "seed_note": "seed намеренно null: rng не вызывается, dropout игнорируется кастомной attention-реализацией, модель в .eval(), перестановок нет",
+  "n_docs": 8,
+  "threads": {
+   "OMP_NUM_THREADS": "6",
+   "torch_get_num_threads": 6,
+   "torch_get_num_interop_threads": 10
+  },
+  "libs": {
+   "torch": "2.13.0+cu130",
+   "numpy": "2.5.2"
+  }
+ }
+}
