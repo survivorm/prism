@@ -71,6 +71,18 @@ machine_subrevision, built_at`; `machine`/`machine_subrevision` взяты из 
 Guard-ветки протестированы исполнением точного фрагмента: `find_n(<лог p1b_r2>, "0"*32) → None`
 (в артефакт ушло бы `NO_MATCH`, а не тихий 0); ветка `MISSING` срабатывает на отсутствующем логе.
 
+
+Контроль §1.5 «md5 префикса == опубликованное в артефакте» (значения `trackio.log_md5_at_artifact`
+выписаны из артефактов, правая колонка — `N < size` (префикс строгий, DONE не включён):
+
+| артефакт | trackio.log_md5_at_artifact | N | md5(log[:N]) | равно | log_md5_final | N < size |
+|---|---|---|---|---|---|---|
+| `replay_r1` | `4d7ca886eccc86979de68015a21090ef` | 1103 | `4d7ca886eccc86979de68015a21090ef` | RAVENO | `fbedb7583416ba614a651be70f828760` | True |
+| `replay_r2` | `8aa024bbaea899fc7435699b07c6b685` | 1105 | `8aa024bbaea899fc7435699b07c6b685` | RAVENO | `cba2b52d561575316bcf5e2bc545a46b` | True |
+| `p1_teacher_r1` | `01b41bb8780e59682a18b3426ef6e32f` | 2187 | `01b41bb8780e59682a18b3426ef6e32f` | RAVENO | `75c58f7de0f1d43e8b9156f503c3a437` | True |
+| `p1_teacher_r2` | `dfdef4e8e872e02b25cbedaf9525b987` | 1731 | `dfdef4e8e872e02b25cbedaf9525b987` | RAVENO | `980a794f0305ca1e77b46c0d740307bf` | True |
+| `p1b_r2` | `05fb13e9307c7cb29570ea9ffa97ff40` | 489 | `05fb13e9307c7cb29570ea9ffa97ff40` | RAVENO | `14edcde8049c6c5d601c98b406e0402c` | True |
+
 ## 3. `tz_sha256` (§1.4)
 
     $ git log --format='%h|%cI' -1 -- docs/dynamic/TZ_E16s.md
