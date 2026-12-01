@@ -1,0 +1,279 @@
+{
+ "phase": "P1-teacher",
+ "revision": "run1",
+ "machine": "e16s",
+ "machine_subrevision": "r21",
+ "tz": "docs/dynamic/TZ_E16s.md @ r21",
+ "started_at": "2026-12-01T09:19:29.623420",
+ "python": "3.13.14",
+ "torch": "2.13.0+cu130",
+ "threads": 6,
+ "loadavg_at_start": [
+  "4.85",
+  "4.48",
+  "4.34"
+ ],
+ "field_pin": {
+  "path": "/home/survivor/work/prism/data/calib_pins/wiki__Qwen_Qwen3.5_0.8B__n8__min32__max64__plain.json",
+  "sha256": "2a34a08fda3c32467db97dfb12a53ebea236f8163f6adba57771da71691104d4",
+  "pool_fp": "b786760ba3d93547"
+ },
+ "retention_pin": {
+  "path": "/home/survivor/work/prism/data/calib_pins/e16s_retention_q24.json",
+  "sha256": "505b741598b0ae42f772f1a47a3c2e2cc534d84cd82d34ab690da6c1919168fd",
+  "fp": "06522118bae694d5",
+  "n": 24,
+  "declared_lengths": [
+   5,
+   6,
+   8,
+   6,
+   6,
+   6,
+   4,
+   6,
+   7,
+   8,
+   7,
+   10,
+   5,
+   5,
+   8,
+   8,
+   11,
+   5,
+   5,
+   5,
+   9,
+   7,
+   11,
+   7
+  ]
+ },
+ "token_set": {
+  "n": 256,
+  "source": "/home/survivor/work/prism/results/exp16_deltas/exp16_dW_snapshots.pt"
+ },
+ "E_S": {
+  "shape": [
+   248320,
+   1024
+  ],
+  "dtype": "torch.float32",
+  "sha": "91b62c11c47aa68048a8db37998b1796686ba78465155874a82d7852661bdd66",
+  "G_S_cond_est": 1684.0064345768396,
+  "s": 8.4
+ },
+ "stage_rss": {
+  "E_S_G": 2.07,
+  "M": 3.32
+ },
+ "teacher_object": {
+  "n_layers": 32,
+  "hidden": 2560,
+  "tie_word_embeddings": true,
+  "E_L_dtype": "torch.bfloat16",
+  "load_s": 1.3,
+  "rss_after_load_gb": 2.09
+ },
+ "M": {
+  "shape": [
+   2560,
+   1024
+  ],
+  "dtype": "torch.float64",
+  "s": 42.2,
+  "chunk": 8192,
+  "peak_chunk_numel": 29360128,
+  "sha_fp32": "f27f532bffe194a8c179287efab113783ce29cb1bb25f9f6c3c2bf9374f3dfa7",
+  "fro_rel_vs_fp64": 2.5298498680196202e-08
+ },
+ "teacher_docs": {
+  "0": {
+   "T": 64,
+   "forward_s": 60.6,
+   "rss_gb": 10.07
+  },
+  "1": {
+   "T": 64,
+   "forward_s": 30.3,
+   "rss_gb": 10.13
+  },
+  "2": {
+   "T": 42,
+   "forward_s": 20.2,
+   "rss_gb": 10.2
+  },
+  "3": {
+   "T": 64,
+   "forward_s": 26.6,
+   "rss_gb": 10.31
+  },
+  "4": {
+   "T": 64,
+   "forward_s": 25.6,
+   "rss_gb": 10.39
+  },
+  "5": {
+   "T": 64,
+   "forward_s": 26.4,
+   "rss_gb": 10.49
+  },
+  "6": {
+   "T": 50,
+   "forward_s": 20.8,
+   "rss_gb": 10.55
+  },
+  "7": {
+   "T": 64,
+   "forward_s": 29.2,
+   "rss_gb": 10.64
+  }
+ },
+ "G16_no_dense": {
+  "guard_limit_numel": 63569919,
+  "guard_calls": 1388,
+  "max_intermediate_numel": 15892480,
+  "M_computed_once": true,
+  "M_shape": [
+   2560,
+   1024
+  ],
+  "n_positions": 460
+ },
+ "targets_cache": {
+  "path": "/tmp/e16s_p1_teacher_targets.pt",
+  "size_mb": 460.7,
+  "sha256": "900e5d2a5bfc6df257b9af931ca9f0378b9568d680ea3b1989ecc11690117e42",
+  "n_positions": 460
+ },
+ "ret24_token_lengths_measured": [
+  5,
+  6,
+  8,
+  6,
+  6,
+  6,
+  4,
+  6,
+  7,
+  8,
+  7,
+  10,
+  5,
+  5,
+  8,
+  8,
+  11,
+  5,
+  5,
+  5,
+  9,
+  7,
+  11,
+  7
+ ],
+ "ret24_cache": {
+  "path": "/tmp/e16s_p1_ret24_teacher.pt",
+  "size_mb": 22.7,
+  "sha256": "40b2afcd4d0fa27ac17aaf518a80fbc494d0cb15859dbfaa2d60ec0f66e7d744",
+  "s": 155.6
+ },
+ "G4_teacher_fused": {
+  "positions": {
+   "63": {
+    "rel_fro": 6.035403376856592e-08,
+    "J_ref_fro": 10.315073870125909,
+    "h_norm": 159.205078125
+   },
+   "7": {
+    "rel_fro": 5.756122547575802e-08,
+    "J_ref_fro": 10.23904779100275,
+    "h_norm": 161.23367309570312
+   },
+   "20": {
+    "rel_fro": 5.78848701231162e-08,
+    "J_ref_fro": 10.317188325233943,
+    "h_norm": 159.80140686035156
+   }
+  },
+  "T": 64
+ },
+ "G4b_teacher_transport": {
+  "chunk_v": 8192,
+  "V": 248320,
+  "positions": {
+   "63": {
+    "rel_fro_fp64_exec_vs_literal": 6.761909149858288e-16,
+    "literal_fro": 5.134141973939725,
+    "peak_chunk_numel": 2097152
+   },
+   "7": {
+    "rel_fro_fp64_exec_vs_literal": 6.876000366742454e-16,
+    "literal_fro": 5.120072803736318,
+    "peak_chunk_numel": 2097152
+   }
+  }
+ },
+ "G4b_note": "эталон — V-чанковый fp64 (ч. 8192), [256,V] не материализуется (G16)",
+ "G16b_peak_loop": {
+  "rss_before_gb": 9.96,
+  "rss_after_gb": 9.11,
+  "delta_gb": -0.85,
+  "threshold_gb": 1.1,
+  "n_positions": 460,
+  "peak_before_free_gb": 10.94,
+  "freeing": "цели + E_S/M/G + gc.collect() + malloc_trim(0)",
+  "note": "обе точки — после первого форварда (веса резидентны)"
+ },
+ "G17_memory_A": {
+  "teacher_peak_gb": 10.64,
+  "gate_A_gb": 14.0,
+  "ru_maxrss_gb": 11.09,
+  "measure": "/proc/self/statm на границах этапов (не ru_maxrss: high-water mark процесса)"
+ },
+ "finished_at": "2026-12-01T09:28:17.092956",
+ "elapsed_s": 528.2,
+ "trackio": {
+  "run_name": "e16s_p1_teacher_run1",
+  "stages": [
+   {
+    "stage": "load",
+    "stage_s": 0.0
+   },
+   {
+    "stage": "E_S_G",
+    "stage_s": 1.1
+   },
+   {
+    "stage": "teacher_load",
+    "stage_s": 9.4
+   },
+   {
+    "stage": "M_build",
+    "stage_s": 10.7
+   },
+   {
+    "stage": "teacher_field",
+    "stage_s": 53.0
+   },
+   {
+    "stage": "ret24",
+    "stage_s": 293.7
+   },
+   {
+    "stage": "g4_g4b",
+    "stage_s": 449.4
+   },
+   {
+    "stage": "g16b",
+    "stage_s": 527.0
+   }
+  ],
+  "log_md5_at_artifact": "01b41bb8780e59682a18b3426ef6e32f"
+ },
+ "gate": {
+  "status": "PASS",
+  "bad": []
+ }
+}

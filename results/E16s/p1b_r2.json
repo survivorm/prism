@@ -1,0 +1,312 @@
+{
+ "phase": "P1b",
+ "revision": "run2",
+ "machine": "e16s",
+ "machine_subrevision": "r22",
+ "tz": "docs/dynamic/TZ_E16s.md @ r21",
+ "started_at": "2026-12-01T10:58:39.961086",
+ "disk_only": true,
+ "sources": {
+  "replay": {
+   "path": "/home/survivor/work/prism/results/E16s/replay_r2.json",
+   "sha256": "a6fc7b4d924abd92540f882a4744746636beab48a63a0e843d4e944bb124df07",
+   "gate": "PASS"
+  },
+  "teacher": {
+   "path": "/home/survivor/work/prism/results/E16s/p1_teacher_r2.json",
+   "sha256": "d0c73fb60cdf98137cd1184b2bd2c676b01a0fd42a3e6a333c79f92c4a854cd5",
+   "gate": "PASS"
+  }
+ },
+ "G12_resolution": {
+  "mde_V1": 0.2395095875017932,
+  "mde_ret": 0.2395095875017932,
+  "mde_ret_RmB": 0.17464405732248695,
+  "mde_field": 0.032460352780616715,
+  "mde_point": 0.06706525001273851,
+  "mde_V3": 0.03279580405790939,
+  "mde_diff": 0.0701509119231208,
+  "mde_V4": 0.014820926288432408,
+  "mde_phi": 0.06230842429654106,
+  "axes": {
+   "ret24_V1": {
+    "sd": 0.4563086498792728,
+    "n": 24,
+    "mde": 0.2395095875017932,
+    "t_q": 2.5714010814350834
+   },
+   "ret_RmB": {
+    "sd": 0.3327282003091659,
+    "n": 24,
+    "mde": 0.17464405732248695,
+    "t_q": 2.5714010814350834
+   },
+   "field8": {
+    "sd": 0.032900261906393634,
+    "n": 8,
+    "mde": 0.032460352780616715,
+    "t_q": 2.7906082494037716
+   },
+   "point8": {
+    "sd": 0.06797413155516992,
+    "n": 8,
+    "mde": 0.06706525001273851,
+    "t_q": 2.7906082494037716
+   },
+   "fe8_V3": {
+    "sd": 0.033240259285792224,
+    "n": 8,
+    "mde": 0.03279580405790939,
+    "t_q": 2.7906082494037716
+   },
+   "diff8": {
+    "sd": 0.07110161096650831,
+    "n": 8,
+    "mde": 0.0701509119231208,
+    "t_q": 2.7906082494037716
+   },
+   "g_N2_V4": {
+    "sd": 0.015021782415006662,
+    "n": 8,
+    "mde": 0.014820926288432408,
+    "t_q": 2.7906082494037716
+   },
+   "dphi8": {
+    "sd": 0.06315284039534563,
+    "n": 8,
+    "mde": 0.06230842429654106,
+    "t_q": 2.7906082494037716
+   }
+  },
+  "b_eq": 0.09,
+  "b_u": 0.048690529170925076,
+  "dphi_min": 0.09346263644481159,
+  "delta_ret": 0.09,
+  "delta_gain": 0.1,
+  "B": 2000,
+  "seed": 0,
+  "bootstrap": "percentile, resampling unit: запрос (24) / документ (8) — §7.0",
+  "caps": {
+   "mde_V1": {
+    "value": 0.2395095875017932,
+    "cap": 0.06,
+    "ok": false
+   },
+   "mde_field": {
+    "value": 0.032460352780616715,
+    "cap": 0.05,
+    "ok": true
+   },
+   "mde_V3": {
+    "value": 0.03279580405790939,
+    "cap": 0.095,
+    "ok": true
+   },
+   "mde_V4": {
+    "value": 0.014820926288432408,
+    "cap": 0.033,
+    "ok": true
+   },
+   "mde_ret": {
+    "value": 0.2395095875017932,
+    "cap": 0.06,
+    "ok": false
+   },
+   "mde_point": {
+    "value": 0.06706525001273851,
+    "cap": 0.05,
+    "ok": false
+   },
+   "mde_diff": {
+    "value": 0.0701509119231208,
+    "cap": 0.05,
+    "ok": false
+   },
+   "mde_ret_RmB": {
+    "value": 0.17464405732248695,
+    "cap": 0.1,
+    "ok": false
+   },
+   "mde_phi": {
+    "value": 0.06230842429654106,
+    "cap": 0.06,
+    "ok": false
+   }
+  },
+  "INSTRUMENT_TOO_COARSE": [
+   "INSTRUMENT_TOO_COARSE(mde=mde_V1=0.239510 > 0.06)",
+   "INSTRUMENT_TOO_COARSE(mde=mde_ret=0.239510 > 0.06)",
+   "INSTRUMENT_TOO_COARSE(mde=mde_point=0.067065 > 0.05)",
+   "INSTRUMENT_TOO_COARSE(mde=mde_diff=0.070151 > 0.05)",
+   "INSTRUMENT_TOO_COARSE(mde=mde_ret_RmB=0.174644 > 0.1)",
+   "INSTRUMENT_TOO_COARSE(mde=mde_phi=0.062308 > 0.06)"
+  ]
+ },
+ "G10_dose": {
+  "BOTH": {
+   "bridge_field_by_dose": {
+    "s=0.0": 0.5877335296873685,
+    "s=0.1": 0.6331755426572135,
+    "s=0.25": 0.6948305377859362,
+    "s=0.5": 0.7709719311871556,
+    "s=0.75": 0.8164351623340119,
+    "s=1.0": 0.8320290694460123
+   },
+   "max_drop": -0.015593907112000371,
+   "tol": 0.0032460352780616718,
+   "ok": true
+  },
+  "R": {
+   "bridge_field_by_dose": {
+    "s=0.0": 0.5877335296873685,
+    "s=0.1": 0.6336028216486816,
+    "s=0.25": 0.6950882254100795,
+    "s=0.5": 0.7718073150516057,
+    "s=0.75": 0.8143036613021777,
+    "s=1.0": 0.827824635351307
+   },
+   "max_drop": -0.01352097404912933,
+   "tol": 0.0032460352780616718,
+   "ok": true
+  }
+ },
+ "G13_behavior": {
+  "retention_BOTH_by_dose": {
+   "s=0.0": 0.784539115467472,
+   "s=0.1": 0.822483585936728,
+   "s=0.25": 0.7749234430880002,
+   "s=0.5": 0.6100822824165142,
+   "s=0.75": 0.4631458941259799,
+   "s=1.0": 0.36767071746715124
+  },
+  "non_increasing_tol_1e-6": false,
+  "base_ret": 0.784539115467472,
+  "delta_ret_s1": 0.4168683980003208,
+  "band": [
+   0.25,
+   0.9
+  ],
+  "in_band": true
+ },
+ "G19_phi_res": {
+  "defined": "144/144",
+  "all_defined": true,
+  "phi_rerun_bitwise": true,
+  "phi_bag": 0.8699999999999999,
+  "phi_base_mean": 0.25687499999999996,
+  "gap": 0.6131249999999999,
+  "sanity_gap_gt_0.10": true
+ },
+ "G20_phi_layer": {
+  "primary_layer": "mid (12)",
+  "rows": [
+   {
+    "doc": 0,
+    "phi_mid": 0.22999999999999998,
+    "phi_last": 0.21999999999999997,
+    "abs_diff": 0.010000000000000009
+   },
+   {
+    "doc": 1,
+    "phi_mid": 0.33249999999999996,
+    "phi_last": 0.29999999999999993,
+    "abs_diff": 0.03250000000000003
+   },
+   {
+    "doc": 2,
+    "phi_mid": 0.15249999999999997,
+    "phi_last": 0.1025,
+    "abs_diff": 0.049999999999999975
+   },
+   {
+    "doc": 3,
+    "phi_mid": 0.30249999999999994,
+    "phi_last": 0.21249999999999997,
+    "abs_diff": 0.08999999999999997
+   },
+   {
+    "doc": 4,
+    "phi_mid": 0.26249999999999996,
+    "phi_last": 0.20249999999999999,
+    "abs_diff": 0.05999999999999997
+   },
+   {
+    "doc": 5,
+    "phi_mid": 0.20249999999999999,
+    "phi_last": 0.10749999999999998,
+    "abs_diff": 0.095
+   },
+   {
+    "doc": 6,
+    "phi_mid": 0.31249999999999994,
+    "phi_last": 0.13749999999999998,
+    "abs_diff": 0.17499999999999996
+   },
+   {
+    "doc": 7,
+    "phi_mid": 0.25999999999999995,
+    "phi_last": 0.10749999999999998,
+    "abs_diff": 0.15249999999999997
+   }
+  ],
+  "all_differ": true
+ },
+ "consistency_v6": {
+  "BOTH/s=0.0": {
+   "ok": true
+  },
+  "BOTH/s=1.0": {
+   "ok": true
+  },
+  "R/s=0.0": {
+   "ok": true
+  },
+  "R/s=1.0": {
+   "ok": true
+  }
+ },
+ "finished_at": "2026-12-01T10:58:40.107526",
+ "elapsed_s": 0.9,
+ "trackio": {
+  "run_name": "e16s_p1b_run2",
+  "stages": [
+   {
+    "stage": "load_artifacts",
+    "stage_s": 0.0
+   },
+   {
+    "stage": "g12",
+    "stage_s": 0.0
+   },
+   {
+    "stage": "g10",
+    "stage_s": 0.0
+   },
+   {
+    "stage": "g13",
+    "stage_s": 0.0
+   },
+   {
+    "stage": "g19_g20",
+    "stage_s": 0.0
+   },
+   {
+    "stage": "consistency",
+    "stage_s": 0.0
+   }
+  ],
+  "log_md5_at_artifact": "05fb13e9307c7cb29570ea9ffa97ff40"
+ },
+ "gate": {
+  "status": "FAIL",
+  "bad": [
+   "INSTRUMENT_TOO_COARSE(mde=mde_V1=0.239510 > 0.06)",
+   "INSTRUMENT_TOO_COARSE(mde=mde_ret=0.239510 > 0.06)",
+   "INSTRUMENT_TOO_COARSE(mde=mde_point=0.067065 > 0.05)",
+   "INSTRUMENT_TOO_COARSE(mde=mde_diff=0.070151 > 0.05)",
+   "INSTRUMENT_TOO_COARSE(mde=mde_ret_RmB=0.174644 > 0.1)",
+   "INSTRUMENT_TOO_COARSE(mde=mde_phi=0.062308 > 0.06)",
+   "G13a: retention(BOTH,s) возрастает по s: [0.784539115467472, 0.822483585936728, 0.7749234430880002, 0.6100822824165142, 0.4631458941259799, 0.36767071746715124]"
+  ]
+ }
+}

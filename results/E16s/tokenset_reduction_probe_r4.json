@@ -1,0 +1,27 @@
+{
+ "probe": "tokenset_reduction",
+ "snapshot": "results/exp16_deltas/exp16_dW_snapshots.pt",
+ "final": "results/exp16_lm_head_final.pt",
+ "K": 256,
+ "K_unique": 256,
+ "K_min": 198,
+ "K_max": 91309,
+ "V": 248320,
+ "d_star_fp64": 161.85190737449375,
+ "row_norm": {
+  "fp64": 13.955305058783392,
+  "fp32_sum": 13.95530487153961,
+  "fp16_norm": 13.953125,
+  "fsum_of_squares": 13.955305058783392,
+  "fsum_literal_of_values_WRONG": 13.059773331660615
+ },
+ "rho_fp64": 0.007434350377873547,
+ "designed_negative_random_256": {
+  "row_norm": 5.476375889252588,
+  "rho": 0.0011448559771287381
+ },
+ "tz_constant": 13.95531,
+ "tz_constant_rel_err_vs_fp64": 3.5407442466883765e-07,
+ "g15b_tolerance": 1e-09,
+ "g15b_hardcoded_constant_passes": false
+}
