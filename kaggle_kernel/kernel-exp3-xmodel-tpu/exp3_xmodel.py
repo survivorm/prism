@@ -94,9 +94,15 @@ CHUNK = 4096
 DT = torch.float16   # модели + E в fp16 (прецедент exp19); J и A-матрицы — fp32
 
 INPUT = "/kaggle/input"
-POOL = os.path.join(INPUT, "prism-b2-pool", "exp27b_pool_ids_L23.pt")
-U128 = os.path.join(INPUT, "prism-b2-pool", "u128_ids.json")
-JCACHE = os.path.join(INPUT, "prism-b2-pool", "jcache_L23_subset.pt")
+DS_OWNER, DS_SLUG = "voroninmichael", "prism-b2-pool"
+# Kaggle монтирует датасеты в /kaggle/input/datasets/<owner>/<slug> (новая конвенция);
+# legacy /kaggle/input/<slug> — fallback (проверено diag-ядром 2026-12-01).
+_DS = next((c for c in (os.path.join(INPUT, "datasets", DS_OWNER, DS_SLUG),
+                        os.path.join(INPUT, DS_SLUG)) if os.path.isdir(c)),
+           os.path.join(INPUT, "datasets", DS_OWNER, DS_SLUG))
+POOL = os.path.join(_DS, "exp27b_pool_ids_L23.pt")
+U128 = os.path.join(_DS, "u128_ids.json")
+JCACHE = os.path.join(_DS, "jcache_L23_subset.pt")
 
 # ---------------------------------------------------------------------------
 # Данные + STOP-гейты (до моделей)
@@ -480,7 +486,7 @@ def main():
 
     artifact = {
         "machine": "e3_xmodel_gap",
-        "machine_subrevision": "r1",
+        "machine_subrevision": "r3",
         "experiment": "B2 (E-3 cross-model: цена G^-1 в боевом режиме)",
         "verdict": verdict,
         "verdict_rule": vrule,

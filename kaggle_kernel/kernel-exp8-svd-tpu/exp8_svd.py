@@ -80,8 +80,14 @@ THRESH = 1e-6                 # порог mask — дословно exp8
 DT = torch.float16
 
 INPUT = "/kaggle/input"
-POOL = os.path.join(INPUT, "prism-b2-pool", "exp27b_pool_ids_L23.pt")
-U128 = os.path.join(INPUT, "prism-b2-pool", "u128_ids.json")
+DS_OWNER, DS_SLUG = "voroninmichael", "prism-b2-pool"
+# Kaggle монтирует датасеты в /kaggle/input/datasets/<owner>/<slug> (новая конвенция);
+# legacy /kaggle/input/<slug> — fallback (проверено diag-ядром 2026-12-01).
+_DS = next((c for c in (os.path.join(INPUT, "datasets", DS_OWNER, DS_SLUG),
+                        os.path.join(INPUT, DS_SLUG)) if os.path.isdir(c)),
+           os.path.join(INPUT, "datasets", DS_OWNER, DS_SLUG))
+POOL = os.path.join(_DS, "exp27b_pool_ids_L23.pt")
+U128 = os.path.join(_DS, "u128_ids.json")
 
 # ---------------- Данные + STOP-гейты (до моделей) ----------------
 def sha256_file(p):
