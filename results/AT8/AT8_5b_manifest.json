@@ -1,0 +1,22 @@
+{
+ "experiment": "AT8_5b",
+ "machine": "at8_5b-r1",
+ "tz": "docs/TZ_AT8_5b.md",
+ "tz_sha256": "024bbe63ea33d9512f57632bd9b3858320b1388eacd00c6f51a66fb01be9f484",
+ "claim": "results/AT8/AT8_5b_CE_LOCALIZATION.json",
+ "claim_sha256": "721d828ca5399cc772f4f3bfed5b1e89dc103cb4b46773dde9afc154d826f9e7",
+ "store_sha256": "1278d40bab386e84d996b7e7d9975cff35fa9e87923d51ea90bbeb1b1a425fea",
+ "script": "experiments/at8/AT8_5b.py",
+ "script_sha256": "2dab9f1a5845fa1a0721222af4b2d3bf3456ec845c4c7bda6f791ba0912ee0b1",
+ "log": "logs/AT8/AT8_5b_run.log",
+ "wall_s": 4.3,
+ "forwards": 0,
+ "verdict": "CE_INCONSISTENT_ACROSS_DOSES",
+ "verdict_full": "CE_INCONSISTENT_ACROSS_DOSES·UNDETERMINED",
+ "d_com": 96,
+ "docs_D_lt_97": [],
+ "machine_calibration": "results/AT8/AT8_5b_machine_calibration.json",
+ "trackio_run": "expAT8_5b_ce_loc_r1",
+ "started_at": "2026-12-01T11:40:09.082612+00:00",
+ "finished_at": "2026-12-01T11:40:13.357190+00:00"
+}

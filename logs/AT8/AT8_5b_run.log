@@ -1,0 +1,17 @@
+[    2.5s] AT8_5b start machine=at8_5b-r1 TZ=docs/TZ_AT8_5b.md
+[    2.7s] store sha 1278d40bab386e84…
+[    2.7s] доков 32, d_com=96, D<97: []
+[    2.7s] S2 problems: нет; S9: PASS
+[    3.1s] verdict A: CE_INCONSISTENT_ACROSS_DOSES — ни одна ветвь не набрала 3/4: ['CE_LOCALIZED_FINITE', None, None, None]
+[    3.1s] verdict B: UNDETERMINED — ΔS ниже порога/незначима
+[    3.1s] n2: ΔT Z1=-0.1423 Z2=-0.0034 (k=11/32 θ=0.0032) Z3=-0.0008 | ΔS Z2=+0.0005 (k=17/32)
+[    3.1s] n4: ΔT Z1=-0.1728 Z2=-0.0076 (k=8/32 θ=0.0066) Z3=-0.0027 | ΔS Z2=-0.0010 (k=8/32)
+[    3.1s] n8: ΔT Z1=-0.1542 Z2=-0.0238 (k=9/32 θ=0.0085) Z3=-0.0046 | ΔS Z2=-0.0011 (k=11/32)
+[    3.1s] n16: ΔT Z1=-0.2031 Z2=-0.0242 (k=8/32 θ=0.0099) Z3=-0.0062 | ΔS Z2=-0.0003 (k=14/32)
+[    3.1s] q_closure: OPEN (долг: доза-нарушитель, ≤30 мин) (spec=UNDETERMINED)
+[    3.4s] LODO без chat: CE_INCONSISTENT_ACROSS_DOSES (совпал)
+[    3.7s] LODO без code: CE_LOCALIZED_FINITE (РАСХОЖДЕНИЕ)
+[    3.9s] LODO без math: CE_INCONSISTENT_ACROSS_DOSES (совпал)
+[    4.2s] LODO без wiki: CE_INCONSISTENT_ACROSS_DOSES (совпал)
+[    4.3s] claim → results/AT8/AT8_5b_CE_LOCALIZATION.json (sha 721d828ca5399cc7…)
+[    4.3s] AT8_5B_DONE

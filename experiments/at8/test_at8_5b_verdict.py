@@ -98,6 +98,7 @@ def synth_res(states_by_dose, pos_ok=True):
                 k = f"{est}|n{n}|{z}"
                 res["holm"][k] = 0.001 if st else 0.9
                 res["est"][k] = dict(pass_abs=bool(st), med=-0.3 if st else 0.0,
+                                     mean=-0.3 if st else 0.0,
                                      p=0.001 if st else 0.9, k=28, n=32)
         res["per_dose"][str(n)] = dict(
             flat=shape == "flat", down=shape == "down", up=shape == "up",

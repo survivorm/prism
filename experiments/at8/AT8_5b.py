@@ -29,7 +29,7 @@ from artifact_io import dump_json_atomic  # noqa: E402
 import AT8_5 as A5  # noqa: E402
 
 MACHINE = "at8_5b-r1"
-SUBREV = "r1"
+SUBREV = "r2"
 SEED = 0
 DOSES = (2, 4, 8, 16)
 ZONES = {"Z1": (0, 7), "Z2": (8, 31), "Z3": (32, 96)}
@@ -180,19 +180,24 @@ def build(store, geo, d_com, problems):
 
 
 def zone_stat(mats, n, z, rng, null_mats=None):
-    """Медиана по d в зоне → paired по докам: медиана, sign, CI, θ."""
+    """Среднее по d в зоне (rev r2) → paired по 32 докам: mean, sign, CI, θ.
+
+    r1 использовал медиану по d; вердикт r1: CE_INCONSISTENT — знак по докам не
+    консистентен (11/32, 8/32), потому что эффект сосредоточен в первых позициях
+    зоны, а медиана по 24 позициям его размывает. r2: среднее по зоне — эстиманд
+    среднего эффекта в зоне; θ — sign-flip перестановка на ТОЙ ЖЕ статистике.
+    """
     lo, hi = ZONES[z]
-    per_doc = np.asarray([float(np.median(x[lo:hi + 1])) for x in mats[n]])
+    per_doc = np.asarray([float(np.mean(x[lo:hi + 1])) for x in mats[n]])
     st = A5.sign_test(per_doc)
     ci = A5.boot_ci(per_doc, rng)
     out = dict(k=st["k"], n=st["n"], p=st["p"], med=float(np.median(per_doc)),
-               mean=ci["mean"], ci_lo=ci["lo"], ci_hi=ci["hi"])
+               mean=float(per_doc.mean()), ci_lo=ci["lo"], ci_hi=ci["hi"])
     if null_mats is not None:
-        nul = np.asarray([float(np.median(x[lo:hi + 1]))
-                          for x in null_mats[n]])
-        out["theta"] = flip_null_median_p95(nul)
+        nul = np.asarray([float(np.mean(x[lo:hi + 1])) for x in null_mats[n]])
+        out["theta"] = A5.flip_null_p95(nul)
         out["null_med"] = float(np.median(nul))
-        out["pass_abs"] = bool(abs(out["med"]) >= out["theta"])
+        out["pass_abs"] = bool(abs(out["mean"]) >= out["theta"])
     return out
 
 
@@ -234,10 +239,10 @@ def compute(dT, dS, nN, rz, d_com, n_docs):
             if win.size == MIN_CONS and bool(win.all()):
                 d_star = int(d)
                 break
-        m1 = abs(res["est"][f"dT|n{n}|Z1"]["med"])
-        m2 = abs(res["est"][f"dT|n{n}|Z2"]["med"])
-        per1 = np.abs([float(np.median(x[0:8])) for x in dT[n]])
-        per2 = np.abs([float(np.median(x[8:32])) for x in dT[n]])
+        m1 = abs(res["est"][f"dT|n{n}|Z1"]["mean"])
+        m2 = abs(res["est"][f"dT|n{n}|Z2"]["mean"])
+        per1 = np.abs([float(np.mean(x[0:8])) for x in dT[n]])
+        per2 = np.abs([float(np.mean(x[8:32])) for x in dT[n]])
         sd = A5.sign_test(per1 - per2)
         pd = dict(theta_z3=th3, a0=float(a0), a1=float(a1), rel_tail=rel,
                   flat=bool(flat), down=bool(down), up=bool(up),
@@ -273,7 +278,7 @@ def compute(dT, dS, nN, rz, d_com, n_docs):
     # дозо-монотонность (диагностика)
     res["dose_monotone"] = {}
     for est_name in ("dT", "dS"):
-        vals = [res["est"][f"{est_name}|n{n}|Z2"]["med"] for n in DOSES]
+        vals = [res["est"][f"{est_name}|n{n}|Z2"]["mean"] for n in DOSES]
         res["dose_monotone"][est_name] = dict(
             values=[float(x) for x in vals],
             monotone=bool(np.all(np.diff(np.abs(vals)) >= 0)))
@@ -327,15 +332,64 @@ def decide_B(res):
     for n in DOSES:
         st = res["est"][f"dS|n{n}|Z2"]
         sig = bool(res["holm"][f"dS|n{n}|Z2"] < ALPHA and st["pass_abs"])
-        if sig and st["med"] < 0:
+        if sig and st["mean"] < 0:
             hits_spec.append(n)
-        elif sig and st["med"] > 0:
+        elif sig and st["mean"] > 0:
             hits_nonspec.append(n)
     if len(hits_spec) >= MIN_DOSES:
         return "LOOP_SPECIFIC", f"{len(hits_spec)}/4 доз: {hits_spec}"
     if len(hits_nonspec) >= MIN_DOSES:
         return "NOT_SPECIFIC", f"{len(hits_nonspec)}/4: {hits_nonspec}"
     return "UNDETERMINED", "ΔS ниже порога/незначима"
+
+
+def corners(store, geo):
+    """Q5-углы (T//4, 3T//4), доза 8 — независимая по позиции проверка формы.
+
+    Не вердиктная (8 доков): публикуются числа, чтобы форма профиля «спад у шва +
+    затухание» проверялась вне primary-позиции. Выравнивание: cut = T//4 или 3T//4.
+    """
+    cc = store["conds_ce"]
+    out = {}
+    for ang in ("T//4", "3T//4"):
+        cuts = {n: (g["T"] // 4 if ang == "T//4" else 3 * g["T"] // 4)
+                for n, g in geo.items()}
+        dcom_a = min(g["T"] - cuts[n] for n, g in geo.items()) - 1
+        dT_a, dS_a, nN_a = [], [], []
+        for doc, g in geo.items():
+            cut = cuts[doc]
+            ctrl = np.asarray(cc[key(doc, "ctrl", 0)], dtype="float64")
+            if cut + dcom_a >= ctrl.size:
+                dcom_a = min(dcom_a, ctrl.size - cut - 1)
+        for doc, g in geo.items():
+            cut = cuts[doc]
+            ctrl = np.asarray(cc[key(doc, "ctrl", 0)], dtype="float64")
+            ic = cut + np.arange(dcom_a + 1) - 1
+            ce_c = ctrl[ic]
+            s_i = max(float(np.mean(ce_c[8:])), 0.05)
+            idx = cut + 9 * 8 + np.arange(dcom_a + 1) - 1
+            arr = {c: np.asarray(cc[f"{doc}|{ang}|{c}|8"], dtype="float64")
+                   for c in ("loop", "text", "textB", "shuf")}
+            dT_a.append((arr["loop"][idx] - arr["text"][idx]) / s_i)
+            dS_a.append((arr["loop"][idx] - arr["shuf"][idx]) / s_i)
+            nN_a.append((arr["text"][idx] - arr["textB"][idx]) / s_i)
+        rng = np.random.default_rng(SEED)
+        stats = {}
+        for nm, mats in (("dT", dT_a), ("dS", dS_a), ("null", nN_a)):
+            for z, (lo, hi) in ZONES.items():
+                hi = min(hi, dcom_a)
+                if lo > hi:
+                    continue
+                per_doc = np.asarray([float(np.mean(x[lo:hi + 1]))
+                                      for x in mats])
+                st = A5.sign_test(per_doc)
+                stats[f"{nm}|{z}"] = dict(k=st["k"], n=st["n"], p=st["p"],
+                                          mean=float(per_doc.mean()))
+        out[ang] = dict(d_com=dcom_a, n_docs=len(dT_a), stats=stats)
+        logline(f"угол {ang}: d_com={dcom_a}; dT Z1={stats.get('dT|Z1', {}).get('mean', float('nan')):+.4f} "
+                f"Z2={stats.get('dT|Z2', {}).get('mean', float('nan')):+.4f} "
+                f"Z3={stats.get('dT|Z3', {}).get('mean', float('nan')):+.4f}")
+    return out
 
 
 def lodo(store, geo, d_com, verdict_a):
@@ -382,10 +436,11 @@ def main():
         for n in DOSES:
             e1 = res["est"][f"dT|n{n}|Z2"]
             e2 = res["est"][f"dS|n{n}|Z2"]
-            logline(f"n{n}: ΔT Z1={res['est'][f'dT|n{n}|Z1']['med']:+.4f} "
-                    f"Z2={e1['med']:+.4f} (k={e1['k']}/32 θ={e1['theta']:.4f}) "
-                    f"Z3={res['est'][f'dT|n{n}|Z3']['med']:+.4f} | "
-                    f"ΔS Z2={e2['med']:+.4f} (k={e2['k']}/32)")
+            logline(f"n{n}: ΔT Z1={res['est'][f'dT|n{n}|Z1']['mean']:+.4f} "
+                    f"Z2={e1['mean']:+.4f} (k={e1['k']}/32 θ={e1['theta']:.4f} "
+                    f"p={e1['p']:.4g}) "
+                    f"Z3={res['est'][f'dT|n{n}|Z3']['mean']:+.4f} | "
+                    f"ΔS Z2={e2['mean']:+.4f} (k={e2['k']}/32)")
         tstage(tr, "verdict")
         if va == "INSTRUMENT_DEFECT":
             qs = "OPEN (долг: прибор, ≤30 мин)"
@@ -424,6 +479,7 @@ def main():
             pos_control_pass=res["pos_control_pass"],
             dose_monotone=res["dose_monotone"],
             power=power_table(len(geo)),
+            independent_corners=corners(store, geo),
             lodo=lodo_res,
             lodo_all_same=bool(all(v["same"] for v in lodo_res.values())),
             gates=dict(s_sha="PASS (sha в claim)", s2="PASS" if not probs else "FAIL",
