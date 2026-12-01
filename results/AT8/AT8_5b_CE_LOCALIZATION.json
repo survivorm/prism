@@ -1,7 +1,7 @@
 {
  "experiment": "AT8_5b",
  "machine": "at8_5b-r1",
- "machine_subrevision": "r2",
+ "machine_subrevision": "r3",
  "mode": "reanalysis-disk-only",
  "channel": "ce_next_token",
  "scope": "insertion_effect_ce_confirmatory",
@@ -12,8 +12,8 @@
   "pos": "rand-ctrl"
  },
  "tz": "docs/TZ_AT8_5b.md",
- "tz_sha256": "b1bcd31e07c19a7ab75082d534cde553b28608b6f0233201363099d91f1dcbea",
- "script_sha256": "a372d0928fef5ceef7cb12ccb006d3b1e948056aea111d188ac56dbfa3c0bf90",
+ "tz_sha256": "2a80f41028990811850b8f2bf15c05d111cc76f4d6daa35fc42e1038c2e8dfc4",
+ "script_sha256": "e39eb9edcd4c1bb73388bd79adbd229483b5bbeb8af6ddf2d5b8215d18206bce",
  "store_sha256": "1278d40bab386e84d996b7e7d9975cff35fa9e87923d51ea90bbeb1b1a425fea",
  "log": "logs/AT8/AT8_5b_run.log",
  "alignment": {
@@ -418,7 +418,7 @@
    "tail_nonzero": true,
    "seam_decay": true,
    "seam_decay_p": 0.0070003666914999485,
-   "d_star": 36,
+   "d_star": 15,
    "slope_abs_z3": -0.0009035293520854356,
    "P96": -16.937466055392335,
    "P31": -13.857100880667533
@@ -757,9 +757,32 @@
   }
  },
  "lodo_all_same": false,
+ "theta_pos": {
+  "2": 0.24715345653749857,
+  "4": 0.27735077163190636,
+  "8": 0.3415833012758137,
+  "16": 0.44806023208339735
+ },
+ "s3_common_docs": {
+  "n_common": 16,
+  "n_same": 14,
+  "mismatch": [
+   {
+    "doc": "code_2",
+    "at8_3": "e09f33b644fb",
+    "at8_4": "69235d4e3475"
+   },
+   {
+    "doc": "code_3",
+    "at8_3": "bc352b995bc6",
+    "at8_4": "e09f33b644fb"
+   }
+  ]
+ },
  "gates": {
   "s_sha": "PASS (sha в claim)",
   "s2": "PASS",
+  "s3": "14/16",
   "s9": "PASS",
   "s_pos": "PASS",
   "s_null_flat": "PASS"
@@ -771,8 +794,8 @@
   "math",
   "wiki"
  ],
- "wall_s": 5.7,
- "started_at": "2026-12-01T11:46:56.880358+00:00",
+ "wall_s": 4.8,
+ "started_at": "2026-12-01T11:55:34.809035+00:00",
  "notes": [
   "loop-text: знакомый повтор vs чужой текст; loop-shuf: периодичность vs перемешанный тот же словарь",
   "нормировка s_i на стабильном участке хвоста (Z1 исключён)",

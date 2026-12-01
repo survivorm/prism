@@ -2,7 +2,7 @@
 """Валидация машины AT8_5b ДО прогона (ТЗ §9): 7 design-сценариев + coverage + 3/4.
 
 Гоняет НАСТОЯЩИЕ compute()/decide_A()/decide_B() AT8_5b на синтетических рядах.
-Запуск: python experiments/at8/test_at8_5b_verdict.py
+Запуск: python experiments/at8/validate_at8_5b_machine.py
 """
 from __future__ import annotations
 

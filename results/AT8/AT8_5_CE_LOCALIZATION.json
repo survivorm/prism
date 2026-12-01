@@ -1,14 +1,14 @@
 {
  "experiment": "AT8_5",
  "machine": "at8_5-r2",
- "machine_subrevision": "r2",
+ "machine_subrevision": "r2.2",
  "mode": "reanalysis-disk-only",
  "channel": "ce_next_token",
  "scope": "insertion_effect_ce",
  "estimator": "loop_vs_fillerA",
  "tz": "docs/TZ_AT8_5.md",
- "tz_sha256": "5cc9312da3b59dcd8097072e8739707a97c80a55efd1144dacd76bb118add8c8",
- "script_sha256": "11810e505bd65dccc7bd856890057b268fa63df3fe1a067dc978b3816eb5588e",
+ "tz_sha256": "4709b9b23ed9fa498c3e48f35525b2c73df1b229d00a8869ed5c55b9ff1eab83",
+ "script_sha256": "608b6690d122799d3033681a075ebb6bc9a6724803c27e3c112c8d9ef8034976",
  "store_sha256": "0c9e73099d74d927f374498ef985f952a4e6f990748dfab4e1c5686ec5c55823",
  "claim_r3_sha256": "fc75fab7aae368bc60a943fc0349d25b61b41845726379472bf3e1b72a42ee4c",
  "manifest_r3_sha256": "0d0e35875473b3335e65f6e807750b7434b04d07447557d9f09b3a0cf0ade4bc",
@@ -86,13 +86,13 @@
   },
   "d_com": 96
  },
- "verdict": "INSTRUMENT_DEFECT",
- "verdict_reason": "позитивный контроль rand−filler не значим",
- "verdict_exploratory": "CE_EDGE_SIGNAL",
+ "verdict": "CE_INCONSISTENT_ACROSS_DOSES",
+ "verdict_reason": "ни одна ветвь не набрала 3/4: ['CE_NULL', 'CE_NULL', 'CE_LOCALIZED_FINITE', 'CE_LOCALIZED_FINITE']",
+ "verdict_exploratory": "TIE",
  "verdict_confirmatory": "CE_TAIL_NULL",
  "two_part": {
-  "exploratory": "CE_EDGE_SIGNAL",
-  "exploratory_hits": "2/4",
+  "exploratory": "TIE",
+  "exploratory_hits": "ничья 2/4",
   "confirmatory": "CE_TAIL_NULL",
   "confirmatory_hits": "4/4",
   "labels": [
@@ -108,7 +108,7 @@
    "CE_TAIL_NULL"
   ]
  },
- "q_closure_status": "OPEN (долг: прибор, ≤30 мин, повтор)",
+ "q_closure_status": "OPEN (долг: доза-нарушитель, ≤30 мин)",
  "zones": {
   "Z1": [
    0,
@@ -144,19 +144,19 @@
   "16": 0.0010659344940744358
  },
  "theta_pos": {
-  "2": 0.20482073981958754,
-  "4": 0.26460078002577303,
-  "8": 0.35340367036082443,
-  "16": 0.3565905677835051
+  "2": 0.266237190625,
+  "4": 0.3113706124999999,
+  "8": 0.4198209718749997,
+  "16": 0.43610134999999994
  },
  "per_dose": {
   "2": {
-   "theta_pos": 0.20482073981958754,
+   "theta_pos": 0.266237190625,
    "m_slope": 0.0005372691051472569,
    "dz1": -0.663173625,
    "dz2": -0.13064979017857145,
    "dz3": -0.008161997115384614,
-   "d_star": 21,
+   "d_star": 18,
    "xi": 7.358231307587335,
    "c": 0.05785667764734166,
    "r2": 0.4948265636417304,
@@ -171,9 +171,14 @@
    "flat": false,
    "down": false,
    "up": false,
-   "seam_decay": true,
-   "seam_decay_p": 0.004180908203125,
-   "seam_decay_D1": 1.2121830535714286,
+   "seam_decay": false,
+   "seam_decay_p": 0.19590204897551225,
+   "seam_decay_D1": 0.5325238348214285,
+   "seam_decay_k_vs": {
+    "k": 0,
+    "n": 16,
+    "rule": "D1=|mean(Z1)|-|mean(Z2)|; p=sign-flip по докам"
+   },
    "slope_sign": {
     "k": 5,
     "n": 16,
@@ -183,7 +188,7 @@
    "dzB2": -0.10259056919642855
   },
   "4": {
-   "theta_pos": 0.26460078002577303,
+   "theta_pos": 0.3113706124999999,
    "m_slope": 0.0007786493617494283,
    "dz1": -0.6173143281250001,
    "dz2": -0.17496302901785712,
@@ -203,9 +208,14 @@
    "flat": false,
    "down": false,
    "up": false,
-   "seam_decay": true,
-   "seam_decay_p": 0.004180908203125,
-   "seam_decay_D1": 1.0701251071428572,
+   "seam_decay": false,
+   "seam_decay_p": 0.2613693153423288,
+   "seam_decay_D1": 0.4423512991071429,
+   "seam_decay_k_vs": {
+    "k": 0,
+    "n": 16,
+    "rule": "D1=|mean(Z1)|-|mean(Z2)|; p=sign-flip по докам"
+   },
    "slope_sign": {
     "k": 2,
     "n": 16,
@@ -215,12 +225,12 @@
    "dzB2": -0.12293272544642855
   },
   "8": {
-   "theta_pos": 0.35340367036082443,
+   "theta_pos": 0.4198209718749997,
    "m_slope": 0.0009251085818148196,
    "dz1": -0.2721921406250001,
    "dz2": -0.316719125,
    "dz3": -0.05183962115384616,
-   "d_star": 23,
+   "d_star": 20,
    "xi": 9.47895994812536,
    "c": 0.09337956509606331,
    "r2": 0.6572947826333335,
@@ -235,9 +245,14 @@
    "flat": false,
    "down": false,
    "up": false,
-   "seam_decay": true,
-   "seam_decay_p": 0.021270751953125,
-   "seam_decay_D1": 1.2006233370535715,
+   "seam_decay": false,
+   "seam_decay_p": 0.9105447276361819,
+   "seam_decay_D1": -0.044526984374999856,
+   "seam_decay_k_vs": {
+    "k": 0,
+    "n": 16,
+    "rule": "D1=|mean(Z1)|-|mean(Z2)|; p=sign-flip по докам"
+   },
    "slope_sign": {
     "k": 6,
     "n": 16,
@@ -247,7 +262,7 @@
    "dzB2": -0.2191723013392857
   },
   "16": {
-   "theta_pos": 0.3565905677835051,
+   "theta_pos": 0.43610134999999994,
    "m_slope": 0.0010659344940744358,
    "dz1": 0.010415187499999867,
    "dz2": -0.33106078571428565,
@@ -267,9 +282,14 @@
    "flat": false,
    "down": false,
    "up": false,
-   "seam_decay": true,
-   "seam_decay_p": 0.021270751953125,
-   "seam_decay_D1": 1.0611951383928573,
+   "seam_decay": false,
+   "seam_decay_p": 1.0,
+   "seam_decay_D1": -0.3206455982142858,
+   "seam_decay_k_vs": {
+    "k": 1,
+    "n": 16,
+    "rule": "D1=|mean(Z1)|-|mean(Z2)|; p=sign-flip по докам"
+   },
    "slope_sign": {
     "k": 5,
     "n": 16,
@@ -498,28 +518,65 @@
  "null_shift": false,
  "pos_control": {
   "Z1": {
+   "k": 16,
+   "n": 16,
+   "p": 3.0517578125e-05,
+   "holm_p": 9.1552734375e-05,
+   "mean": 4.47233415625
+  },
+  "Z2": {
+   "k": 15,
+   "n": 16,
+   "p": 0.000518798828125,
+   "holm_p": 0.00103759765625,
+   "mean": 0.25207226116071424
+  },
+  "Z3": {
+   "k": 14,
+   "n": 16,
+   "p": 0.004180908203125,
+   "holm_p": 0.004180908203125,
+   "mean": 0.048526257692307694
+  }
+ },
+ "pos_control_alt": {
+  "Z1": {
    "k": 5,
    "n": 16,
    "p": 0.210113525390625,
-   "holm_p": 0.42022705078125,
    "mean": -0.634023609375
   },
   "Z2": {
    "k": 3,
    "n": 16,
    "p": 0.021270751953125,
-   "holm_p": 0.063812255859375,
    "mean": -0.2611605915178572
   },
   "Z3": {
    "k": 7,
    "n": 16,
    "p": 0.803619384765625,
-   "holm_p": 0.803619384765625,
    "mean": -0.04307599807692307
   }
  },
- "pos_control_pass": false,
+ "filler_vs_ctrl": {
+  "Z1": {
+   "mean": 5.106357765625001,
+   "k": 16,
+   "p": 3.0517578125e-05
+  },
+  "Z2": {
+   "mean": 0.5132328526785714,
+   "k": 15,
+   "p": 0.000518798828125
+  },
+  "Z3": {
+   "mean": 0.09160225576923076,
+   "k": 13,
+   "p": 0.021270751953125
+  }
+ },
+ "pos_control_pass": true,
  "report_long": {
   "n_docs": 12,
   "d_range": [
@@ -535,19 +592,19 @@
    "same": false
   },
   "code": {
-   "verdict": "INSTRUMENT_DEFECT",
-   "reason": "позитивный контроль rand−filler не значим",
-   "same": true
+   "verdict": "CE_NULL",
+   "reason": "4/4 доз: [2, 4, 8, 16]",
+   "same": false
   },
   "math": {
-   "verdict": "INSTRUMENT_DEFECT",
-   "reason": "позитивный контроль rand−filler не значим",
-   "same": true
+   "verdict": "CE_NULL",
+   "reason": "4/4 доз: [2, 4, 8, 16]",
+   "same": false
   },
   "wiki": {
-   "verdict": "INSTRUMENT_DEFECT",
-   "reason": "позитивный контроль rand−filler не значим",
-   "same": true
+   "verdict": "CE_NULL",
+   "reason": "4/4 доз: [2, 4, 8, 16]",
+   "same": false
   }
  },
  "lodo_all_same": false,
@@ -1352,7 +1409,7 @@
   "s2": "PASS",
   "s3": "PASS (sha доков 16/16)",
   "s9": "PASS",
-  "s_pos": "FAIL",
+  "s_pos": "PASS",
   "s_null_flat": "PASS"
  },
  "n_docs": 16,
@@ -1362,8 +1419,8 @@
   "math",
   "wiki"
  ],
- "wall_s": 10.9,
- "started_at": "2026-12-01T11:34:29.085681+00:00",
+ "wall_s": 6.6,
+ "started_at": "2026-12-01T11:54:57.209586+00:00",
  "notes": [
   "эстиманд: вставка лупа vs вставка чужого текста; специфичность к периодичности не устанавливается (AT8_4)",
   "d* определён как 9 подряд позиций ниже θ_pos",

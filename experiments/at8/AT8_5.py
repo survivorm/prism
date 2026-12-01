@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from artifact_io import dump_json_atomic  # noqa: E402
 
 MACHINE = "at8_5-r2"  # правило r2.1 (позитивный контроль — фикс прибора)
-SUBREV = "r2.1"
+SUBREV = "r2.2"
 SEED = 0
 DOSES = (2, 4, 8, 16)
 ZONES = {"Z1": (0, 3), "Z2": (4, 31), "Z3": (32, 96)}
@@ -161,6 +161,31 @@ def flip_null_slope_p95(profile, lo, hi, n_perm=N_PERM, seed=SEED):
     return float(np.percentile(np.abs(slopes), 95))
 
 
+def flip_null_pos_p95(per_doc_profiles, n_perm=N_PERM, seed=SEED):
+    """p95 |mean_i(pi_i * x_i(d))| по пулу (перестановки x позиции) — нуль ТОЙ ЖЕ
+    статистики для позиционного профиля (M2: как записано в ТЗ §3)."""
+    X = np.asarray(per_doc_profiles, dtype="float64")   # [n_docs, d]
+    rng = np.random.default_rng(seed)
+    signs = rng.choice(np.array([-1.0, 1.0]), size=(n_perm, X.shape[0]))
+    prof = np.einsum("bd,dn->bn", signs, X) / X.shape[0]
+    return float(np.percentile(np.abs(prof), 95))
+
+
+def seam_decay_test(per_a, per_b, n_perm=N_PERM, seed=SEED):
+    """D1 = |mean_i a_i| - |mean_i b_i| с p из знаковой перестановки ПО ДОКАМ
+    (пара (a_i, b_i) умножается на один знак) — как записано в ТЗ §3."""
+    a = np.asarray(per_a, dtype="float64")
+    b = np.asarray(per_b, dtype="float64")
+    d1 = abs(a.mean()) - abs(b.mean())
+    rng = np.random.default_rng(seed)
+    signs = rng.choice(np.array([-1.0, 1.0]), size=(n_perm, a.size))
+    pa = (signs * a).mean(axis=1)
+    pb = (signs * b).mean(axis=1)
+    perm = np.abs(pa) - np.abs(pb)
+    p = float((1 + int(np.sum(perm >= d1))) / (n_perm + 1))
+    return dict(D1=float(d1), p=p, k=int(np.sum(per_a > per_b)), n=int(a.size))
+
+
 def fit_exp(d, y):
     d = np.asarray(d, dtype="float64")
     y = np.abs(np.asarray(y, dtype="float64"))
@@ -200,6 +225,10 @@ def doc_geometry(store):
 def series_lengths(T, n):
     return {"loop": T + 9 * n - 1, "fillerA": T + 9 * n - 1,
             "fillerB": T + 9 * n - 1, "rand": T + 144 - 1, "ctrl": T - 1}
+
+
+class BuildError(RuntimeError):
+    """Ассерт уровня данных, который обязан стать claim INSTRUMENT_DEFECT (M1)."""
 
 
 def build(store, geo, d_com, problems):
@@ -253,8 +282,11 @@ def build(store, geo, d_com, problems):
 
 
 def compute(dz, dzB, nz, rz, d_com, n_docs, ralt=None, rc_f=None):
-    assert all(len(dz[n]) == len(nz[n]) == len(dzB[n]) == n_docs
-               for n in DOSES), "S2: число рядов != числу доков"
+    # M1: рассинхрон рядов не должен убивать процесс — возвращаемся в problems
+    for n in DOSES:
+        if not (len(dz[n]) == len(nz[n]) == len(dzB[n]) == n_docs):
+            raise BuildError(f"S2: n{n}: рядов {len(dz[n])}/{len(nz[n])}/"
+                             f"{len(dzB[n])} != доков {n_docs}")
     rng = np.random.default_rng(SEED)
     theta, m_slope, theta_pos = {}, {}, {}
     dbar = {n: np.mean(np.asarray(dz[n]), axis=0) for n in DOSES}
@@ -264,8 +296,7 @@ def compute(dz, dzB, nz, rz, d_com, n_docs, ralt=None, rc_f=None):
             per_doc = np.asarray([float(np.mean(x[lo:hi + 1]))
                                   for x in nz[n]])
             theta[(n, z)] = flip_null_p95(per_doc)
-        nn = nbar[n] - nbar[n].mean()
-        theta_pos[n] = float(np.percentile(np.abs(nn), 95))
+        theta_pos[n] = flip_null_pos_p95(nz[n])
         m_slope[n] = flip_null_slope_p95(np.abs(nbar[n]), ZONES["Z3"][0],
                                          ZONES["Z3"][1])
     pvals, zstats = {}, {}
@@ -308,12 +339,11 @@ def compute(dz, dzB, nz, rz, d_com, n_docs, ralt=None, rc_f=None):
             flat = down = up = False
         ms = m_slope[n]
         fit = fit_exp(dgrid, dbar[n])
-        # спад у шва
-        per_a = np.abs([float(np.mean(x[0:4])) for x in dz[n]])
-        per_b = np.abs([float(np.mean(x[4:32])) for x in dz[n]])
-        d1 = per_a - per_b
-        sd = sign_test(d1)
-        decay = bool(sd["p"] < ALPHA and float(d1.mean()) > 0)
+        # спад у шва: D1 = |Δ̄(Z1)| − |Δ̄(Z2)|, p — sign-flip по докам (ТЗ §3, B1)
+        per_a = [float(np.mean(x[0:4])) for x in dz[n]]
+        per_b = [float(np.mean(x[4:32])) for x in dz[n]]
+        sdt = seam_decay_test(per_a, per_b)
+        decay = bool(sdt["p"] < ALPHA and sdt["D1"] > 0)
         res["per_dose"][str(n)] = dict(
             theta_pos=th, m_slope=ms,
             dz1=float(np.mean(dbar[n][0:4])),
@@ -330,7 +360,9 @@ def compute(dz, dzB, nz, rz, d_com, n_docs, ralt=None, rc_f=None):
             tail_nonzero=bool(a1 >= th), tail_absent=bool(a0 < th),
             flat=flat, down=down, up=up,
             seam_decay=decay,
-            seam_decay_p=float(sd["p"]), seam_decay_D1=float(d1.mean()),
+            seam_decay_p=float(sdt["p"]), seam_decay_D1=float(sdt["D1"]),
+            seam_decay_k_vs=dict(k=int(sdt["k"]), n=int(sdt["n"]),
+                                 rule="D1=|mean(Z1)|-|mean(Z2)|; p=sign-flip по докам"),
             slope_sign=sign_test([ols_slope(dgrid[z3lo:],
                                             np.abs(np.asarray(x)[z3lo:]))
                                   for x in dz[n]]))
@@ -445,8 +477,11 @@ def two_part(res):
         else:
             conf_hits.append("CE_TAIL_NULL")
     def majority(labels):
-        best = max(set(labels), key=labels.count)
-        return best, f"{labels.count(best)}/4"
+        # B2: строгое большинство; ничья не решается порядком обхода set
+        for lab in sorted(set(labels)):
+            if labels.count(lab) * 2 > len(labels):
+                return lab, f"{labels.count(lab)}/{len(labels)}"
+        return "TIE", f"ничья {len(labels)//2}/{len(labels)}"
     return dict(exploratory=majority(exp_hits)[0],
                 exploratory_hits=majority(exp_hits)[1],
                 confirmatory=majority(conf_hits)[0],
@@ -527,7 +562,11 @@ def main():
                  == 0.0 for n in DOSES)
         logline(f"S2 problems: {problems if problems else 'нет'}; "
                 f"S9: {'PASS' if s9 else 'FAIL'}")
-        res, dbar = compute(dz, dzB, nz, rz, d_com, len(geo), ralt, rcf)
+        try:
+            res, dbar = compute(dz, dzB, nz, rz, d_com, len(geo), ralt, rcf)
+        except BuildError as exc:      # M1: в claim, а не в трейсбек
+            logline(f"FATAL-данные: {exc} → claim INSTRUMENT_DEFECT")
+            return write_instrument_defect(f"S2: {exc}", got_sha)
         gate_fail = None
         if problems:
             gate_fail = "; ".join(problems)

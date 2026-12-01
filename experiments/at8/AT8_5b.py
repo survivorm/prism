@@ -29,7 +29,7 @@ from artifact_io import dump_json_atomic  # noqa: E402
 import AT8_5 as A5  # noqa: E402
 
 MACHINE = "at8_5b-r1"
-SUBREV = "r2"
+SUBREV = "r3"
 SEED = 0
 DOSES = (2, 4, 8, 16)
 ZONES = {"Z1": (0, 7), "Z2": (8, 31), "Z3": (32, 96)}
@@ -43,6 +43,7 @@ STORE = os.path.join(ROOT, "results", "AT8", "AT8_4_store.json")
 TZ = os.path.join(ROOT, "docs", "TZ_AT8_5b.md")
 OUT = os.path.join(ROOT, "results", "AT8", "AT8_5b_CE_LOCALIZATION.json")
 MANIFEST = os.path.join(ROOT, "results", "AT8", "AT8_5b_manifest.json")
+STORE_AT8_3 = os.path.join(ROOT, "results", "AT8", "AT8_3_LOCALIZATION_store.json")
 CALIB = os.path.join(ROOT, "results", "AT8", "AT8_5b_machine_calibration.json")
 LOG = os.path.join(ROOT, "logs", "AT8", "AT8_5b_run.log")
 
@@ -201,9 +202,14 @@ def zone_stat(mats, n, z, rng, null_mats=None):
     return out
 
 
+class BuildError(RuntimeError):
+    """Ассерт уровня данных → claim INSTRUMENT_DEFECT, не трейсбек (M1)."""
+
+
 def compute(dT, dS, nN, rz, d_com, n_docs):
-    assert all(len(dT[n]) == len(dS[n]) == len(nN[n]) == n_docs
-               for n in DOSES), "S2: число рядов != числу доков"
+    for n in DOSES:
+        if not (len(dT[n]) == len(dS[n]) == len(nN[n]) == n_docs):
+            raise BuildError(f"S2: n{n}: рядов != доков {n_docs}")
     rng = np.random.default_rng(SEED)
     res = dict(est={}, holm={}, per_dose={}, theta_pos={})
     pvals = {}
@@ -214,11 +220,10 @@ def compute(dT, dS, nN, rz, d_com, n_docs):
                 res["est"][f"{est_name}|n{n}|{z}"] = st
                 pvals[f"{est_name}|n{n}|{z}"] = st["p"]
     res["holm"] = A5.holm(pvals)
-    # позиционный порог для d* (как в AT8_5): p95 центрированного |N̄(d)|
+    # позиционный порог для d*: нуль ТОЙ ЖЕ статистики (sign-flip по докам
+    # на N̄(d), p95 по пулу перестановок × позиции) — как в AT8_5 (M2/M3)
     for n in DOSES:
-        nb = np.mean(np.asarray(nN[n]), axis=0)
-        nb = nb - nb.mean()
-        res["theta_pos"][str(n)] = float(np.percentile(np.abs(nb), 95))
+        res["theta_pos"][str(n)] = A5.flip_null_pos_p95(nN[n])
     dgrid = np.arange(d_com + 1)
     for n in DOSES:
         pd = {}
@@ -343,6 +348,34 @@ def decide_B(res):
     return "UNDETERMINED", "ΔS ниже порога/незначима"
 
 
+def common_docs_sha(geo):
+    """B4: сколько общих имён с AT8_3 совпадает по sha (публикуется, не гейт)."""
+    try:
+        st3 = json.load(open(STORE_AT8_3))
+    except Exception as exc:                     # noqa: BLE001
+        return dict(n_common=0, n_same=0, mismatch=[], error=str(exc))
+    out = dict(n_common=0, n_same=0, mismatch=[])
+    for name, g in geo.items():
+        rec = st3.get(name)
+        if not isinstance(rec, dict) or "sha" not in rec:
+            continue
+        out["n_common"] += 1
+        if rec["sha"] == g["sha"]:
+            out["n_same"] += 1
+        else:
+            out["mismatch"].append(dict(doc=name, at8_3=rec["sha"][:12],
+                                        at8_4=g["sha"][:12]))
+    return out
+
+
+def corner_block(store, geo):
+    """M1: диагностика не должна сносить claim — ошибка публикуется как error."""
+    try:
+        return corners(store, geo)
+    except Exception as exc:                     # noqa: BLE001
+        return dict(error=f"{type(exc).__name__}: {exc}", report_only=True)
+
+
 def corners(store, geo):
     """Q5-углы (T//4, 3T//4), доза 8 — независимая по позиции проверка формы.
 
@@ -410,6 +443,25 @@ def lodo(store, geo, d_com, verdict_a):
     return out
 
 
+def write_instrument_defect(reason, got_sha):
+    claim = dict(experiment="AT8_5b", machine=MACHINE,
+                 machine_subrevision=SUBREV, mode="reanalysis-disk-only",
+                 channel="ce_next_token",
+                 scope="insertion_effect_ce_confirmatory",
+                 tz=os.path.relpath(TZ, ROOT), tz_sha256=sha256_file(TZ),
+                 script_sha256=sha256_file(__file__), store_sha256=got_sha,
+                 verdict="INSTRUMENT_DEFECT", verdict_reason=reason,
+                 q_closure_status="OPEN (долг: починить прибор, ≤30 мин, повтор)",
+                 gates={"gate_fail": reason})
+    dump_json_atomic(claim, OUT)
+    dump_json_atomic(dict(experiment="AT8_5b", machine=MACHINE,
+                          claim=os.path.relpath(OUT, ROOT),
+                          claim_sha256=sha256_file(OUT),
+                          verdict="INSTRUMENT_DEFECT", gate_fail=reason,
+                          store_sha256=got_sha), MANIFEST)
+    return 1
+
+
 def main():
     t_start = datetime.now(timezone.utc).isoformat()
     tr = init_trackio()
@@ -429,7 +481,16 @@ def main():
                  == 0.0 for n in DOSES)
         logline(f"S2 problems: {probs if probs else 'нет'}; "
                 f"S9: {'PASS' if s9 else 'FAIL'}")
-        res = compute(dT, dS, nN, rz, d_com, len(geo))
+        try:
+            res = compute(dT, dS, nN, rz, d_com, len(geo))
+        except BuildError as exc:      # M1: в claim, а не в трейсбек
+            logline(f"FATAL-данные: {exc} → claim INSTRUMENT_DEFECT")
+            return write_instrument_defect(f"S2: {exc}", sha)
+        # S3 (B4): совпадение sha общих документов со стором AT8_3 — публикуется
+        s3 = common_docs_sha(geo)
+        logline(f"S3: общих имён {s3['n_common']}, sha совпало "
+                f"{s3['n_same']}/{s3['n_common']}, "
+                f"расходятся {s3['mismatch']}")
         res["gate_fail"] = "; ".join(probs) if probs else (
             None if s9 else "S9: пересчёт не бит-идентичен")
         tstage(tr, "stats")
@@ -483,10 +544,12 @@ def main():
             pos_control_pass=res["pos_control_pass"],
             dose_monotone=res["dose_monotone"],
             power=power_table(len(geo)),
-            independent_corners=corners(store, geo),
+            independent_corners=corner_block(store, geo),
             lodo=lodo_res,
             lodo_all_same=bool(all(v["same"] for v in lodo_res.values())),
+            theta_pos=res["theta_pos"], s3_common_docs=s3,
             gates=dict(s_sha="PASS (sha в claim)", s2="PASS" if not probs else "FAIL",
+                       s3=f"{s3['n_same']}/{s3['n_common']}",
                        s9="PASS" if s9 else "FAIL",
                        s_pos="PASS" if res["pos_control_pass"] else "FAIL",
                        s_null_flat="PASS" if not res["null_shift"] else "FAIL (note)"),

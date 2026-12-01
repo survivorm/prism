@@ -7,7 +7,7 @@
 3. `3of4_vs_2of4` — пограничная агрегация по дозам (B5).
 4. Пишет калибровочный артефакт `results/AT8/AT8_5_machine_calibration.json` (M9).
 
-Запуск: python experiments/at8/test_at8_5_verdict.py
+Запуск: python experiments/at8/validate_at8_5_machine.py
 """
 from __future__ import annotations
 
