@@ -317,3 +317,22 @@
   g2_offline_check (max prompt_n со 2-го запроса документа, медианы wall last32/first32),
   device_gate_source ("live"/"reused_raw", рядом с fd_first_request), --from-raw с
   idempotence (2 пересборки, canonical sha256).
+
+## M20. S11 v3 r3: influence T35 (машина s11_v3_influence, 02.12)
+
+- TZ: `docs/TZ_S11_r3_influence.md` (machine_subrevision r3; ревью R1..R6 —
+  `docs/dynamic/TZ_S11_r3_REVIEW_R*.md`; вердикт TЗ — из R6, маркер TZ_R6_REVIEW_DONE).
+- Код: `experiments/s11/s11_v3_influence.py` (замеры, статистика, MC, вердикт, claim),
+  `experiments/s11/s11_pool_structure.py` (model-free структура (doc,d)-пар, STRUCTURE_OK),
+  `experiments/_audit_checks/s11_v3_reanalyze.py` (disk-only реанализ, REANALYZE_OK),
+  `experiments/_audit_checks/s11_v3_units.py` (юниты + негативные тесты G1/G2/G6/G8,
+  S11_V3_UNITS_DONE), `docs/dynamic/S11_V3_SELF_AUDIT.md` (само-аудит по 10 пунктам,
+  S11_V3_SELF_AUDIT_DONE).
+- Заморожено (r3): SEED=20261202, SEED_MC=20261203, B_MC=20000, K_FLOOR=0.1, WIN=32,
+  t ∈ {128,224,320}, d ∈ {1,2,4,8,16,32}, пул sha 251ea70a…, main доки 6..15, пилот 0..3,
+  класс-бакеты B1/B2/B3, основной тест — 2^10 sign-permutation стандартизованного S
+  (p_min = 0.00195), FLOOR r_d = 0.1·median|inf|(d), mde_global — MC, SmolLM2-1.7B T4/bf16
+  (noise-гейт).
+- Артефакты: results/local_probe/s11_v3_influence_{pilot,main}.json (+_machine.json),
+  logs/S11/s11_v3_{pilot,main}.log (маркеры S11_V3_PILOT_DONE / S11_V3_MAIN_DONE),
+  trackio expS11_v3_influence_{pilot,main}_r3.
