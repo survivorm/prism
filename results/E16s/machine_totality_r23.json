@@ -1,0 +1,1774 @@
+{
+ "machine": "e16s",
+ "machine_subrevision": "r23",
+ "script_sha": "40d7b8238d1321933ac9f127e8e23572979462fdb2596b50e4338ab0b35ff489",
+ "seed": 42,
+ "n": 200000,
+ "z": 1.96,
+ "h_over_mde": {
+  "n24": 0.7622,
+  "n8": 0.7024
+ },
+ "thresholds_ceil": {
+  "b_eq": 0.09,
+  "b_ret": 0.09,
+  "d_gain": 0.1425,
+  "b_u": 0.075,
+  "dphi": 0.09,
+  "z": 1.96,
+  "h24": 0.045733,
+  "h8": 0.035118,
+  "h_V3": 0.066724,
+  "h_V4": 0.023178,
+  "h_point": 0.035118,
+  "h_diff": 0.035118,
+  "h_RmB": 0.076222
+ },
+ "thresholds_zero": {
+  "b_eq": 0.02,
+  "b_ret": 0.02,
+  "d_gain": 0.1,
+  "b_u": 0.03,
+  "dphi": 0.05,
+  "z": 1.96,
+  "h24": 0.0,
+  "h8": 0.0,
+  "h_V3": 0.0,
+  "h_V4": 0.0,
+  "h_point": 0.0,
+  "h_diff": 0.0,
+  "h_RmB": 0.0
+ },
+ "at_ceiling": {
+  "mde": {
+   "V1": 0.06,
+   "field": 0.05,
+   "V3": 0.095,
+   "V4": 0.033,
+   "ret": 0.06,
+   "point": 0.05,
+   "diff": 0.05,
+   "phi": 0.06,
+   "ret_RmB": 0.1
+  },
+  "machines": {
+   "v1": {
+    "verdicts": [
+     "READOUT_УЛУЧШИЛ",
+     "НЕ РАЗЛИЧЕНО",
+     "СМЕШАННО",
+     "ЧАСТИЧНО",
+     "опровергнута",
+     "поддержана"
+    ],
+    "n_verdicts": 6,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "опровергнута": 77510,
+     "СМЕШАННО": 1675,
+     "поддержана": 7760,
+     "ЧАСТИЧНО": 3410,
+     "READOUT_УЛУЧШИЛ": 934,
+     "НЕ РАЗЛИЧЕНО": 108711
+    }
+   },
+   "v2": {
+    "verdicts": [
+     "BOTH неразличимо, R опровергла",
+     "BOTH неразличимо, R поддержала",
+     "H2 опровергнута",
+     "H2 поддержана",
+     "НЕ РАЗЛИЧЕНО",
+     "ОСЛАБЛЕННАЯ ПОДДЕРЖКА",
+     "поддержка BOTH, опровержение R"
+    ],
+    "n_verdicts": 7,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "H2 опровергнута": 3394,
+     "поддержка BOTH, опровержение R": 570,
+     "H2 поддержана": 1838,
+     "ОСЛАБЛЕННАЯ ПОДДЕРЖКА": 12011,
+     "BOTH неразличимо, R поддержала": 11880,
+     "НЕ РАЗЛИЧЕНО": 167518,
+     "BOTH неразличимо, R опровергла": 2789
+    }
+   },
+   "v2_cfg": {
+    "verdicts": [
+     "не различимо",
+     "опровержение",
+     "поддержка"
+    ],
+    "n_verdicts": 3,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "поддержка": 14419,
+     "опровержение": 3394,
+     "не различимо": 182187
+    }
+   },
+   "v3": {
+    "verdicts": [
+     "H3 опровергнута",
+     "H3 поддержана",
+     "НЕ РАЗЛИЧЕНО",
+     "НЕСТАБИЛЬНО ПО СИДАМ"
+    ],
+    "n_verdicts": 4,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "H3 опровергнута": 10928,
+     "H3 поддержана": 8239,
+     "НЕСТАБИЛЬНО ПО СИДАМ": 100588,
+     "НЕ РАЗЛИЧЕНО": 80245
+    }
+   },
+   "v4": {
+    "verdicts": [
+     "ГАЙЖ-НЕ-РАЗЛИЧЕНО",
+     "не сводится к gauge",
+     "сводится к gauge"
+    ],
+    "n_verdicts": 3,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "не сводится к gauge": 32027,
+     "сводится к gauge": 29345,
+     "ГАЙЖ-НЕ-РАЗЛИЧЕНО": 138628
+    }
+   },
+   "v5": {
+    "verdicts": [
+     "0|0",
+     "0|1",
+     "0|2",
+     "1|0",
+     "1|1",
+     "1|2",
+     "2|0",
+     "2|1",
+     "2|2"
+    ],
+    "n_verdicts": 9,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "0|0": 23748,
+     "0|1": 18296,
+     "0|2": 23683,
+     "1|0": 44964,
+     "1|1": 43665,
+     "1|2": 44863,
+     "2|0": 285,
+     "2|1": 251,
+     "2|2": 245
+    }
+   },
+   "v6": {
+    "verdicts": [
+     "НЕ РАЗЛИЧЕНО",
+     "зависит от внимания",
+     "не зависит от внимания",
+     "равные веса улучшают"
+    ],
+    "n_verdicts": 4,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "зависит от внимания": 116420,
+     "не зависит от внимания": 15249,
+     "равные веса улучшают": 12668,
+     "НЕ РАЗЛИЧЕНО": 55663
+    }
+   }
+  },
+  "reachability": {
+   "V1_п5_needs": 0.135733308,
+   "V1_1mbase_ret_range": [
+    0.05,
+    0.4
+   ],
+   "V1_п5_reachable_iff_base_ret_le": 0.864266692,
+   "V1_п5_guaranteed": false,
+   "V3_п3_needs": 0.209224002,
+   "V3_E_max_published_point": 0.314,
+   "V3_E_max_published_field": 0.214,
+   "V3_reachable_vs_field": true,
+   "V2_refute_needs_dfe": 0.170235792,
+   "V2_E_max_published_field": 0.214,
+   "V2_refute_reachable_vs_field": true,
+   "V6_growth_needs": 0.110117896,
+   "V6_growth_E_max": "нет опубликованного (ось Δu)",
+   "V5_growth_needs": 0.110117896,
+   "V5_growth_reachable_vs_field": true,
+   "V4_п1_needs_delta_le": 0.026822,
+   "V4_п1_positive": true,
+   "V1_п1_h_RmB": 0.076222,
+   "V1_п1_pt_max_if_ci_in_band": 0.013778,
+   "V1_п1_cap_hides_branch_above": 0.118076
+  }
+ },
+ "at_resolution_zero": {
+  "mde": {
+   "V1": 0.0,
+   "field": 0.0,
+   "V3": 0.0,
+   "V4": 0.0,
+   "ret": 0.0,
+   "point": 0.0,
+   "diff": 0.0,
+   "phi": 0.0,
+   "ret_RmB": 0.0
+  },
+  "machines": {
+   "v1": {
+    "verdicts": [
+     "READOUT_УЛУЧШИЛ",
+     "НЕ РАЗЛИЧЕНО",
+     "СМЕШАННО",
+     "ЧАСТИЧНО",
+     "опровергнута",
+     "поддержана"
+    ],
+    "n_verdicts": 6,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "опровергнута": 63282,
+     "СМЕШАННО": 7161,
+     "поддержана": 11,
+     "ЧАСТИЧНО": 2,
+     "READOUT_УЛУЧШИЛ": 9790,
+     "НЕ РАЗЛИЧЕНО": 119754
+    }
+   },
+   "v2": {
+    "verdicts": [
+     "BOTH неразличимо, R опровергла",
+     "BOTH неразличимо, R поддержала",
+     "H2 опровергнута",
+     "H2 поддержана",
+     "НЕ РАЗЛИЧЕНО",
+     "ОСЛАБЛЕННАЯ ПОДДЕРЖКА",
+     "поддержка BOTH, опровержение R"
+    ],
+    "n_verdicts": 7,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "H2 опровергнута": 3394,
+     "поддержка BOTH, опровержение R": 324,
+     "H2 поддержана": 690,
+     "ОСЛАБЛЕННАЯ ПОДДЕРЖКА": 7015,
+     "BOTH неразличимо, R поддержала": 6987,
+     "НЕ РАЗЛИЧЕНО": 178555,
+     "BOTH неразличимо, R опровергла": 3035
+    }
+   },
+   "v2_cfg": {
+    "verdicts": [
+     "не различимо",
+     "опровержение",
+     "поддержка"
+    ],
+    "n_verdicts": 3,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "поддержка": 8029,
+     "опровержение": 3394,
+     "не различимо": 188577
+    }
+   },
+   "v3": {
+    "verdicts": [
+     "H3 опровергнута",
+     "H3 поддержана",
+     "НЕ РАЗЛИЧЕНО",
+     "НЕСТАБИЛЬНО ПО СИДАМ"
+    ],
+    "n_verdicts": 4,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "H3 опровергнута": 22825,
+     "H3 поддержана": 4263,
+     "НЕСТАБИЛЬНО ПО СИДАМ": 106222,
+     "НЕ РАЗЛИЧЕНО": 66690
+    }
+   },
+   "v4": {
+    "verdicts": [
+     "ГАЙЖ-НЕ-РАЗЛИЧЕНО",
+     "не сводится к gauge",
+     "сводится к gauge"
+    ],
+    "n_verdicts": 3,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "не сводится к gauge": 32027,
+     "сводится к gauge": 29345,
+     "ГАЙЖ-НЕ-РАЗЛИЧЕНО": 138628
+    }
+   },
+   "v5": {
+    "verdicts": [
+     "0|0",
+     "0|1",
+     "0|2",
+     "1|0",
+     "1|1",
+     "1|2",
+     "2|0",
+     "2|1",
+     "2|2"
+    ],
+    "n_verdicts": 9,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "0|0": 33295,
+     "0|1": 21111,
+     "0|2": 33120,
+     "1|0": 37137,
+     "1|1": 33272,
+     "1|2": 37084,
+     "2|0": 1963,
+     "2|1": 1109,
+     "2|2": 1909
+    }
+   },
+   "v6": {
+    "verdicts": [
+     "НЕ РАЗЛИЧЕНО",
+     "зависит от внимания",
+     "не зависит от внимания",
+     "равные веса улучшают"
+    ],
+    "n_verdicts": 4,
+    "multi": 0,
+    "hole": 0,
+    "counts": {
+     "зависит от внимания": 141883,
+     "не зависит от внимания": 1248,
+     "равные веса улучшают": 29005,
+     "НЕ РАЗЛИЧЕНО": 27864
+    }
+   }
+  },
+  "reachability": {
+   "V1_п5_needs": 0.02,
+   "V1_1mbase_ret_range": [
+    0.05,
+    0.4
+   ],
+   "V1_п5_reachable_iff_base_ret_le": 0.98,
+   "V1_п5_guaranteed": true,
+   "V3_п3_needs": 0.1,
+   "V3_E_max_published_point": 0.314,
+   "V3_E_max_published_field": 0.214,
+   "V3_reachable_vs_field": true,
+   "V2_refute_needs_dfe": 0.1,
+   "V2_E_max_published_field": 0.214,
+   "V2_refute_reachable_vs_field": true,
+   "V6_growth_needs": 0.03,
+   "V6_growth_E_max": "нет опубликованного (ось Δu)",
+   "V5_growth_needs": 0.03,
+   "V5_growth_reachable_vs_field": true,
+   "V4_п1_needs_delta_le": 0.05,
+   "V4_п1_positive": true,
+   "V1_п1_h_RmB": 0.0,
+   "V1_п1_pt_max_if_ci_in_band": 0.02,
+   "V1_п1_cap_hides_branch_above": 0.026239
+  }
+ },
+ "threshold_vs_1p5mde": {
+  "V1": {
+   "threshold": 0.09,
+   "needs_ge": 0.09,
+   "ok": true,
+   "canonical": 0.09,
+   "published_ge_lower_knee": true,
+   "checked_at": [
+    0.0,
+    0.000937,
+    0.001875,
+    0.002812,
+    0.00375,
+    0.004687,
+    0.005625,
+    0.006562,
+    0.0075,
+    0.008438,
+    0.009375,
+    0.010312,
+    0.01125,
+    0.012188,
+    0.013125,
+    0.013333,
+    0.014062,
+    0.015,
+    0.015938,
+    0.016875,
+    0.017812,
+    0.01875,
+    0.019688,
+    0.020625,
+    0.021562,
+    0.0225,
+    0.023438,
+    0.024375,
+    0.025312,
+    0.02625,
+    0.027187,
+    0.028125,
+    0.029062,
+    0.03,
+    0.030937,
+    0.031875,
+    0.032813,
+    0.03375,
+    0.034687,
+    0.035625,
+    0.036562,
+    0.0375,
+    0.038437,
+    0.039375,
+    0.040313,
+    0.04125,
+    0.042187,
+    0.043125,
+    0.044062,
+    0.045,
+    0.045937,
+    0.046875,
+    0.047813,
+    0.04875,
+    0.049687,
+    0.050625,
+    0.051562,
+    0.0525,
+    0.053437,
+    0.054375,
+    0.055313,
+    0.05625,
+    0.057187,
+    0.058125,
+    0.059062,
+    0.06,
+    0.060937,
+    0.061875,
+    0.062812,
+    0.06375,
+    0.064687,
+    0.065625,
+    0.066562,
+    0.0675,
+    0.068437,
+    0.069375,
+    0.070312,
+    0.07125,
+    0.072188,
+    0.073125,
+    0.074063,
+    0.075,
+    0.075937,
+    0.076875,
+    0.077812,
+    0.07875,
+    0.079687,
+    0.080625,
+    0.081562,
+    0.0825,
+    0.083437,
+    0.084375,
+    0.085312,
+    0.08625,
+    0.087188,
+    0.088125,
+    0.089063,
+    0.09,
+    0.090937,
+    0.091875,
+    0.092812,
+    0.09375,
+    0.094687,
+    0.095625,
+    0.096562,
+    0.0975,
+    0.098437,
+    0.099375,
+    0.100312,
+    0.10125,
+    0.102188,
+    0.103125,
+    0.104063,
+    0.105,
+    0.105937,
+    0.106875,
+    0.107812,
+    0.10875,
+    0.109687,
+    0.110625,
+    0.111562,
+    0.1125,
+    0.113437,
+    0.114375,
+    0.115312,
+    0.11625,
+    0.117188,
+    0.118125,
+    0.119063,
+    0.12
+   ]
+  },
+  "ret": {
+   "threshold": 0.09,
+   "needs_ge": 0.09,
+   "ok": true,
+   "canonical": 0.09,
+   "published_ge_lower_knee": true,
+   "checked_at": [
+    0.0,
+    0.000937,
+    0.001875,
+    0.002812,
+    0.00375,
+    0.004687,
+    0.005625,
+    0.006562,
+    0.0075,
+    0.008438,
+    0.009375,
+    0.010312,
+    0.01125,
+    0.012188,
+    0.013125,
+    0.013333,
+    0.014062,
+    0.015,
+    0.015938,
+    0.016875,
+    0.017812,
+    0.01875,
+    0.019688,
+    0.020625,
+    0.021562,
+    0.0225,
+    0.023438,
+    0.024375,
+    0.025312,
+    0.02625,
+    0.027187,
+    0.028125,
+    0.029062,
+    0.03,
+    0.030937,
+    0.031875,
+    0.032813,
+    0.03375,
+    0.034687,
+    0.035625,
+    0.036562,
+    0.0375,
+    0.038437,
+    0.039375,
+    0.040313,
+    0.04125,
+    0.042187,
+    0.043125,
+    0.044062,
+    0.045,
+    0.045937,
+    0.046875,
+    0.047813,
+    0.04875,
+    0.049687,
+    0.050625,
+    0.051562,
+    0.0525,
+    0.053437,
+    0.054375,
+    0.055313,
+    0.05625,
+    0.057187,
+    0.058125,
+    0.059062,
+    0.06,
+    0.060937,
+    0.061875,
+    0.062812,
+    0.06375,
+    0.064687,
+    0.065625,
+    0.066562,
+    0.0675,
+    0.068437,
+    0.069375,
+    0.070312,
+    0.07125,
+    0.072188,
+    0.073125,
+    0.074063,
+    0.075,
+    0.075937,
+    0.076875,
+    0.077812,
+    0.07875,
+    0.079687,
+    0.080625,
+    0.081562,
+    0.0825,
+    0.083437,
+    0.084375,
+    0.085312,
+    0.08625,
+    0.087188,
+    0.088125,
+    0.089063,
+    0.09,
+    0.090937,
+    0.091875,
+    0.092812,
+    0.09375,
+    0.094687,
+    0.095625,
+    0.096562,
+    0.0975,
+    0.098437,
+    0.099375,
+    0.100312,
+    0.10125,
+    0.102188,
+    0.103125,
+    0.104063,
+    0.105,
+    0.105937,
+    0.106875,
+    0.107812,
+    0.10875,
+    0.109687,
+    0.110625,
+    0.111562,
+    0.1125,
+    0.113437,
+    0.114375,
+    0.115312,
+    0.11625,
+    0.117188,
+    0.118125,
+    0.119063,
+    0.12
+   ]
+  }
+ },
+ "cap_sensitivity": {
+  "n": 200000,
+  "decides": {
+   "V1": true,
+   "V3": true,
+   "V4": false,
+   "diff": false,
+   "field": true,
+   "phi": true,
+   "point": false,
+   "ret": true,
+   "ret_RmB": false
+  },
+  "changed_by_mult": {
+   "V1": [
+    true,
+    false
+   ],
+   "V3": [
+    true,
+    true
+   ],
+   "V4": [
+    false,
+    false
+   ],
+   "diff": [
+    false,
+    false
+   ],
+   "field": [
+    true,
+    true
+   ],
+   "phi": [
+    true,
+    true
+   ],
+   "point": [
+    false,
+    false
+   ],
+   "ret": [
+    true,
+    false
+   ],
+   "ret_RmB": [
+    false,
+    false
+   ]
+  },
+  "cap_condition": {
+   "V4": "V4 п.1 требует 0.05 − h_V4 > 0 (порог остаётся положительным)",
+   "diff": "то же правило, второе плечо: кап должен удерживать сумму полуширин под E_max",
+   "point": "V2 «опровержение» требует 0.10 + h_point + h_diff ≤ E_max поля 0.214",
+   "ret_RmB": "нога правила 1 V1 требует h_RmB ≤ b_eq: иначе Δfe-полоса влезает в CI только при pt < 0"
+  },
+  "one_sided": {
+   "V1": {
+    "knee_hi": 0.06,
+    "knee_lo": 0.0133,
+    "inert_up": true,
+    "inert_down": false,
+    "invisible_band_up": [
+     0.06,
+     0.12
+    ],
+    "invisible_band_down": null
+   },
+   "ret": {
+    "knee_hi": 0.06,
+    "knee_lo": 0.0133,
+    "inert_up": true,
+    "inert_down": false,
+    "invisible_band_up": [
+     0.06,
+     0.12
+    ],
+    "invisible_band_down": null
+   }
+  },
+  "condition_violated_by_mult": {
+   "V4": [
+    4.0
+   ],
+   "diff": [
+    4.0
+   ],
+   "point": [
+    4.0
+   ],
+   "ret_RmB": [
+    2.0,
+    4.0
+   ]
+  },
+  "flag_flips_by_mult": {
+   "V4": [
+    4.0
+   ],
+   "diff": [
+    4.0
+   ],
+   "point": [
+    4.0
+   ]
+  },
+  "ret_RmB_flag": "флага нет: условие h_RmB ≤ b_eq проверяется напрямую"
+ },
+ "tz_caps": {
+  "g12": {
+   "V1": [
+    0.06
+   ],
+   "field": [
+    0.05
+   ],
+   "V3": [
+    0.095
+   ],
+   "V4": [
+    0.033
+   ],
+   "ret": [
+    0.06
+   ],
+   "point": [
+    0.05
+   ],
+   "diff": [
+    0.05
+   ],
+   "ret_RmB": [
+    0.1
+   ],
+   "φ": [
+    0.06
+   ]
+  },
+  "s70": {
+   "V1": [
+    0.06
+   ],
+   "field": [
+    0.05
+   ],
+   "V3": [
+    0.095
+   ],
+   "V4": [
+    0.033
+   ],
+   "ret": [
+    0.06
+   ],
+   "point": [
+    0.05
+   ],
+   "diff": [
+    0.05
+   ],
+   "ret_RmB": [
+    0.1
+   ],
+   "φ": [
+    0.06
+   ]
+  }
+ },
+ "tz_cap_strays": {
+  "V1": [
+   {
+    "val": 0.08,
+    "historical": true
+   },
+   {
+    "val": 0.08,
+    "historical": true
+   }
+  ],
+  "V3": [
+   {
+    "val": 0.144,
+    "historical": true
+   }
+  ]
+ },
+ "quoted_numbers": {
+  "V1": {
+   "published": "0.8642",
+   "computed_floor": "0.8642"
+  },
+  "V3": {
+   "published": "0.2092",
+   "computed_floor": "0.2092"
+  },
+  "point": {
+   "published": "0.1702",
+   "computed_floor": "0.1702"
+  },
+  "V4": {
+   "published": "0.0268",
+   "computed_floor": "0.0268"
+  },
+  "ret_RmB": {
+   "published": "0.0137",
+   "computed_floor": "0.0137"
+  },
+  "branch": {
+   "published": "0.1180",
+   "computed_floor": "0.1180"
+  },
+  "growth": {
+   "published": "0.1101",
+   "computed_floor": "0.1101"
+  },
+  "b_u": {
+   "published": "0.0750",
+   "computed_floor": "0.0750"
+  },
+  "h8": {
+   "published": "0.0351",
+   "computed_floor": "0.0351"
+  }
+ },
+ "quoted_required": [
+  "V1",
+  "V3",
+  "V4",
+  "b_u",
+  "branch",
+  "growth",
+  "h8",
+  "point",
+  "ret_RmB"
+ ],
+ "at_ceiling_r5_text": {
+  "v1": {
+   "verdicts": [
+    "READOUT_УЛУЧШИЛ",
+    "НЕ РАЗЛИЧЕНО",
+    "СМЕШАННО",
+    "ЧАСТИЧНО",
+    "опровергнута",
+    "поддержана"
+   ],
+   "n_verdicts": 6,
+   "multi": 457,
+   "hole": 0,
+   "counts": {
+    "опровергнута": 81332,
+    "СМЕШАННО": 1218,
+    "поддержана": 7760,
+    "ЧАСТИЧНО": 3410,
+    "READOUT_УЛУЧШИЛ": 934,
+    "НЕ РАЗЛИЧЕНО": 104889,
+    "MULTI": 457
+   }
+  },
+  "v2": {
+   "verdicts": [
+    "BOTH неразличимо, R опровергла",
+    "BOTH неразличимо, R поддержала",
+    "H2 опровергнута",
+    "H2 поддержана",
+    "НЕ РАЗЛИЧЕНО",
+    "ОСЛАБЛЕННАЯ ПОДДЕРЖКА",
+    "поддержка BOTH, опровержение R"
+   ],
+   "n_verdicts": 7,
+   "multi": 0,
+   "hole": 0,
+   "counts": {
+    "H2 опровергнута": 9443,
+    "поддержка BOTH, опровержение R": 1071,
+    "H2 поддержана": 1838,
+    "ОСЛАБЛЕННАЯ ПОДДЕРЖКА": 11510,
+    "BOTH неразличимо, R поддержала": 11400,
+    "НЕ РАЗЛИЧЕНО": 156889,
+    "BOTH неразличимо, R опровергла": 7849
+   }
+  },
+  "v2_cfg": {
+   "verdicts": [
+    "не различимо",
+    "опровержение",
+    "поддержка"
+   ],
+   "n_verdicts": 3,
+   "multi": 0,
+   "hole": 0,
+   "counts": {
+    "поддержка": 14419,
+    "опровержение": 9443,
+    "не различимо": 176138
+   }
+  },
+  "v3": {
+   "verdicts": [
+    "H3 опровергнута",
+    "H3 поддержана",
+    "НЕ РАЗЛИЧЕНО",
+    "НЕСТАБИЛЬНО ПО СИДАМ"
+   ],
+   "n_verdicts": 4,
+   "multi": 0,
+   "hole": 0,
+   "counts": {
+    "H3 опровергнута": 10928,
+    "H3 поддержана": 8239,
+    "НЕСТАБИЛЬНО ПО СИДАМ": 50359,
+    "НЕ РАЗЛИЧЕНО": 130474
+   }
+  },
+  "v4": {
+   "verdicts": [
+    "ГАЙЖ-НЕ-РАЗЛИЧЕНО",
+    "не сводится к gauge",
+    "сводится к gauge"
+   ],
+   "n_verdicts": 3,
+   "multi": 0,
+   "hole": 0,
+   "counts": {
+    "не сводится к gauge": 32027,
+    "сводится к gauge": 29345,
+    "ГАЙЖ-НЕ-РАЗЛИЧЕНО": 138628
+   }
+  },
+  "v5": {
+   "verdicts": [
+    "0|0",
+    "0|1",
+    "0|2",
+    "1|0",
+    "1|1",
+    "1|2",
+    "2|0",
+    "2|1",
+    "2|2"
+   ],
+   "n_verdicts": 9,
+   "multi": 0,
+   "hole": 0,
+   "counts": {
+    "0|0": 23748,
+    "0|1": 18296,
+    "0|2": 23683,
+    "1|0": 44964,
+    "1|1": 43665,
+    "1|2": 44863,
+    "2|0": 285,
+    "2|1": 251,
+    "2|2": 245
+   }
+  },
+  "v6": {
+   "verdicts": [
+    "НЕ РАЗЛИЧЕНО",
+    "зависит от внимания",
+    "не зависит от внимания",
+    "равные веса улучшают"
+   ],
+   "n_verdicts": 4,
+   "multi": 0,
+   "hole": 0,
+   "counts": {
+    "зависит от внимания": 116420,
+    "не зависит от внимания": 15249,
+    "равные веса улучшают": 12668,
+    "НЕ РАЗЛИЧЕНО": 55663
+   }
+  }
+ },
+ "regressions": {
+  "r7b_B1": {
+   "r4_rule_fires_refute": true,
+   "new_fires_refute": false,
+   "reviewer_variant_would_fire": true,
+   "new_verdict": "НЕ РАЗЛИЧЕНО"
+  },
+  "r9_V1_overlap": {
+   "r5_code": 9,
+   "r5_is_multi": true,
+   "r6_code": 2,
+   "r6_is_multi": false,
+   "r6_verdict": "СМЕШАННО"
+  },
+  "r6_V1_rule4_subset": {
+   "old_code": 9,
+   "old_is_multi": true,
+   "new_verdict": "поддержана"
+  },
+  "r7b_B2": {
+   "ci_diff_lo": -0.24285832142370986,
+   "ci_fe_lo": 0.17935176772185918,
+   "ci_p_lo": 0.17540707088743668,
+   "old_rule_fires": true,
+   "new_rule_fires": false
+  }
+ },
+ "checks_run": {
+  "caps_two_way": [
+   "V1",
+   "V3",
+   "V4",
+   "diff",
+   "field",
+   "phi",
+   "point",
+   "ret",
+   "ret_RmB"
+  ],
+  "caps_missing": [],
+  "caps_extra": [],
+  "clamp_axes_declared": [
+   "V1",
+   "ret"
+  ],
+  "clamp_points": {
+   "V1": [
+    0.0,
+    0.000937,
+    0.001875,
+    0.002812,
+    0.00375,
+    0.004687,
+    0.005625,
+    0.006562,
+    0.0075,
+    0.008438,
+    0.009375,
+    0.010312,
+    0.01125,
+    0.012188,
+    0.013125,
+    0.013333,
+    0.014062,
+    0.015,
+    0.015938,
+    0.016875,
+    0.017812,
+    0.01875,
+    0.019688,
+    0.020625,
+    0.021562,
+    0.0225,
+    0.023438,
+    0.024375,
+    0.025312,
+    0.02625,
+    0.027187,
+    0.028125,
+    0.029062,
+    0.03,
+    0.030937,
+    0.031875,
+    0.032813,
+    0.03375,
+    0.034687,
+    0.035625,
+    0.036562,
+    0.0375,
+    0.038437,
+    0.039375,
+    0.040313,
+    0.04125,
+    0.042187,
+    0.043125,
+    0.044062,
+    0.045,
+    0.045937,
+    0.046875,
+    0.047813,
+    0.04875,
+    0.049687,
+    0.050625,
+    0.051562,
+    0.0525,
+    0.053437,
+    0.054375,
+    0.055313,
+    0.05625,
+    0.057187,
+    0.058125,
+    0.059062,
+    0.06,
+    0.060937,
+    0.061875,
+    0.062812,
+    0.06375,
+    0.064687,
+    0.065625,
+    0.066562,
+    0.0675,
+    0.068437,
+    0.069375,
+    0.070312,
+    0.07125,
+    0.072188,
+    0.073125,
+    0.074063,
+    0.075,
+    0.075937,
+    0.076875,
+    0.077812,
+    0.07875,
+    0.079687,
+    0.080625,
+    0.081562,
+    0.0825,
+    0.083437,
+    0.084375,
+    0.085312,
+    0.08625,
+    0.087188,
+    0.088125,
+    0.089063,
+    0.09,
+    0.090937,
+    0.091875,
+    0.092812,
+    0.09375,
+    0.094687,
+    0.095625,
+    0.096562,
+    0.0975,
+    0.098437,
+    0.099375,
+    0.100312,
+    0.10125,
+    0.102188,
+    0.103125,
+    0.104063,
+    0.105,
+    0.105937,
+    0.106875,
+    0.107812,
+    0.10875,
+    0.109687,
+    0.110625,
+    0.111562,
+    0.1125,
+    0.113437,
+    0.114375,
+    0.115312,
+    0.11625,
+    0.117188,
+    0.118125,
+    0.119063,
+    0.12
+   ],
+   "ret": [
+    0.0,
+    0.000937,
+    0.001875,
+    0.002812,
+    0.00375,
+    0.004687,
+    0.005625,
+    0.006562,
+    0.0075,
+    0.008438,
+    0.009375,
+    0.010312,
+    0.01125,
+    0.012188,
+    0.013125,
+    0.013333,
+    0.014062,
+    0.015,
+    0.015938,
+    0.016875,
+    0.017812,
+    0.01875,
+    0.019688,
+    0.020625,
+    0.021562,
+    0.0225,
+    0.023438,
+    0.024375,
+    0.025312,
+    0.02625,
+    0.027187,
+    0.028125,
+    0.029062,
+    0.03,
+    0.030937,
+    0.031875,
+    0.032813,
+    0.03375,
+    0.034687,
+    0.035625,
+    0.036562,
+    0.0375,
+    0.038437,
+    0.039375,
+    0.040313,
+    0.04125,
+    0.042187,
+    0.043125,
+    0.044062,
+    0.045,
+    0.045937,
+    0.046875,
+    0.047813,
+    0.04875,
+    0.049687,
+    0.050625,
+    0.051562,
+    0.0525,
+    0.053437,
+    0.054375,
+    0.055313,
+    0.05625,
+    0.057187,
+    0.058125,
+    0.059062,
+    0.06,
+    0.060937,
+    0.061875,
+    0.062812,
+    0.06375,
+    0.064687,
+    0.065625,
+    0.066562,
+    0.0675,
+    0.068437,
+    0.069375,
+    0.070312,
+    0.07125,
+    0.072188,
+    0.073125,
+    0.074063,
+    0.075,
+    0.075937,
+    0.076875,
+    0.077812,
+    0.07875,
+    0.079687,
+    0.080625,
+    0.081562,
+    0.0825,
+    0.083437,
+    0.084375,
+    0.085312,
+    0.08625,
+    0.087188,
+    0.088125,
+    0.089063,
+    0.09,
+    0.090937,
+    0.091875,
+    0.092812,
+    0.09375,
+    0.094687,
+    0.095625,
+    0.096562,
+    0.0975,
+    0.098437,
+    0.099375,
+    0.100312,
+    0.10125,
+    0.102188,
+    0.103125,
+    0.104063,
+    0.105,
+    0.105937,
+    0.106875,
+    0.107812,
+    0.10875,
+    0.109687,
+    0.110625,
+    0.111562,
+    0.1125,
+    0.113437,
+    0.114375,
+    0.115312,
+    0.11625,
+    0.117188,
+    0.118125,
+    0.119063,
+    0.12
+   ]
+  },
+  "floors": {
+   "b_u": 0.03,
+   "d_gain": 0.1,
+   "dphi": 0.05
+  },
+  "floors_live_constants": {
+   "d_gain": 0.1,
+   "b_u": 0.03,
+   "dphi": 0.05
+  },
+  "knee_lo_with_CLAMP_LO": 0.013333333,
+  "quoted_required": [
+   "V1",
+   "V3",
+   "V4",
+   "b_u",
+   "branch",
+   "growth",
+   "h8",
+   "point",
+   "ret_RmB"
+  ],
+  "tz_sources": [
+   "g12",
+   "s70",
+   "strays"
+  ]
+ },
+ "p0_objects": {
+  "experiments/_audit_checks/e16s_p0_student.py": "aa08d498f166af1d8a83578bb0e863edf1098d6fb55453428b96a8b73bfe489b",
+  "experiments/_audit_checks/e16s_p0_teacher.py": "ba55f03767c98b1d428bf26fa95cefe95ac602b8d2bbd9645a9d33a0faea9e8c",
+  "experiments/_audit_checks/e16s_p0_bridge.py": "35eec91675c8f97b4aabbdbc708b9bf1907e23ef1f9f13220ce23dfb04675ef7",
+  "experiments/_audit_checks/e16s_p0_retention.py": "cd6033c2f4c7f376e2f2a548045571e83f6c5a08236794c366aa2f07c11a712e",
+  "experiments/_audit_checks/e16s_p0_uniform.py": "fab204b7d50426205714c830f22ab4226d9b09f8794bf0b434c5284695793808",
+  "results/E16s/p0_student_probe_r1.json": "db3162091e2255256d67ecb5b6d950d5f7a7a74e1870299bb927b1b9078b9848",
+  "results/E16s/p0_teacher_probe_r1.json": "b52bdc1753a508fad55532946beb26c72ef060f72c9796c34b26b014712bf740",
+  "results/E16s/p0_bridge_probe_r1.json": "106973f6782b3fcb7215052439db23c9216287140fc39a88041ed0516f446b7a",
+  "results/E16s/p0_uniform_probe_r1.json": "a12a9d8d27b911599fdc551560785332a77b206ab93dc811e39226a51bd770ea",
+  "results/E16s/p0_retention_teacher_r1.json": "8410094192ba5461f222e9a754e61cb3f69a338d2a8306d874d09f841d180e2d",
+  "results/E16s/p0_retention_student_r1.json": "57c6f45c102e89fe4bcc907b32709a9005718c8737bda89c7e0c2052db97aaaf"
+ },
+ "tz_sha256": "613be0add0e8017f8eaf9ec69b3084bd9668658a8cff0f95b23703d29a352c3a",
+ "p0_facts": {
+  "checked_objects": 11,
+  "tz": "613be0add0e8"
+ },
+ "gate_spec": {
+  "V1": {
+   "gate_id": "V1",
+   "source_file": "experiments/_audit_checks/e16s_machine_totality.py",
+   "predicate_functions": [
+    "codes_v1"
+   ],
+   "predicate_source": "sha256:472f1643d351081cd65200c81c287f3bad7a8cd6aa874e542fb1b3dee8167fe9",
+   "threshold_value": {
+    "cap_V1": 0.06,
+    "cap_ret": 0.06,
+    "clamp_hi": 0.09,
+    "clamp_lo": 0.02,
+    "slope": 1.5,
+    "z": 1.96,
+    "h_over_mde_n24": 0.7622217987656674
+   }
+  },
+  "V2": {
+   "gate_id": "V2",
+   "source_file": "experiments/_audit_checks/e16s_machine_totality.py",
+   "predicate_functions": [
+    "cfg_v2",
+    "reduce_v2"
+   ],
+   "predicate_source": "sha256:0ff52e29aa0d9cf39a5e663af81410ad03521066229b6fb87674dc3a43f54162",
+   "threshold_value": {
+    "cap_point": 0.05,
+    "cap_diff": 0.05
+   }
+  },
+  "V3": {
+   "gate_id": "V3",
+   "source_file": "experiments/_audit_checks/e16s_machine_totality.py",
+   "predicate_functions": [
+    "codes_v3"
+   ],
+   "predicate_source": "sha256:4c7b592faba84fc99d3833a09926480c471e5178065aecdac56a8b8918a8ee89",
+   "threshold_value": {
+    "cap_V3": 0.095,
+    "gain_floor": 0.1
+   }
+  },
+  "V4": {
+   "gate_id": "V4",
+   "source_file": "experiments/_audit_checks/e16s_machine_totality.py",
+   "predicate_functions": [
+    "codes_v4"
+   ],
+   "predicate_source": "sha256:d46dffd265b839f87b555b2e42d05c7932b35fc3f5a989ae2f5c8f31cd7a28bd",
+   "threshold_value": {
+    "cap_V4": 0.033
+   }
+  },
+  "V5": {
+   "gate_id": "V5",
+   "source_file": "experiments/_audit_checks/e16s_machine_totality.py",
+   "predicate_functions": [
+    "codes_v5"
+   ],
+   "predicate_source": "sha256:e1f3b308c28256b9aa711258c0b68465fa2ee1b3e428ceb8f49c94d213557e83",
+   "threshold_value": {
+    "cap_field": 0.05,
+    "bu_floor": 0.03
+   }
+  },
+  "V6": {
+   "gate_id": "V6",
+   "source_file": "experiments/_audit_checks/e16s_machine_totality.py",
+   "predicate_functions": [
+    "codes_v6"
+   ],
+   "predicate_source": "sha256:2b79a46e729e81e41a5b6c4331bc1427af8357c1134be216f44623475d589e38",
+   "threshold_value": {}
+  },
+  "G1": {
+   "gate_id": "G1",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_replay",
+    "per_pos_bridge"
+   ],
+   "predicate_source": "sha256:8060dfb747c49ed7175ab37df6d1d9cb186196a44eb268507687e403de47f0c8",
+   "threshold_value": {}
+  },
+  "G2": {
+   "gate_id": "G2",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_replay"
+   ],
+   "predicate_source": "sha256:8b9d7448746ded83d07c26204eb29b5b6267612a4798fc050cd11cc9beead94a",
+   "threshold_value": {}
+  },
+  "G3": {
+   "gate_id": "G3",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_replay"
+   ],
+   "predicate_source": "sha256:8b9d7448746ded83d07c26204eb29b5b6267612a4798fc050cd11cc9beead94a",
+   "threshold_value": {}
+  },
+  "G4": {
+   "gate_id": "G4",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_teacher"
+   ],
+   "predicate_source": "sha256:c542b38049e9ed7ed36b4d287534aae2009f23c0cf4532f4baaa9dc2ac8e9a78",
+   "threshold_value": {}
+  },
+  "G5": {
+   "gate_id": "G5",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_replay",
+    "cmd_teacher",
+    "load_field_checked"
+   ],
+   "predicate_source": "sha256:66965333143f3d35c0a4b794d65db919c6e2264acd7ff82f291d3aced82edcf8",
+   "threshold_value": {}
+  },
+  "G6": {
+   "gate_id": "G6",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_replay"
+   ],
+   "predicate_source": "sha256:8b9d7448746ded83d07c26204eb29b5b6267612a4798fc050cd11cc9beead94a",
+   "threshold_value": {}
+  },
+  "G7": {
+   "gate_id": "G7",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_replay"
+   ],
+   "predicate_source": "sha256:8b9d7448746ded83d07c26204eb29b5b6267612a4798fc050cd11cc9beead94a",
+   "threshold_value": {}
+  },
+  "G8": {
+   "gate_id": "G8",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_replay"
+   ],
+   "predicate_source": "sha256:8b9d7448746ded83d07c26204eb29b5b6267612a4798fc050cd11cc9beead94a",
+   "threshold_value": {}
+  },
+  "G9": {
+   "gate_id": "G9",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_replay",
+    "per_pos_bridge"
+   ],
+   "predicate_source": "sha256:8060dfb747c49ed7175ab37df6d1d9cb186196a44eb268507687e403de47f0c8",
+   "threshold_value": {}
+  },
+  "G10": {
+   "gate_id": "G10",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_p1b",
+    "cmd_replay"
+   ],
+   "predicate_source": "sha256:71d9a6166385b952b1aa72b7dd570614ad7f965335a38ffe7b3bbdfdb6721be0",
+   "threshold_value": {}
+  },
+  "G12": {
+   "gate_id": "G12",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_p1b",
+    "cmd_replay"
+   ],
+   "predicate_source": "sha256:71d9a6166385b952b1aa72b7dd570614ad7f965335a38ffe7b3bbdfdb6721be0",
+   "threshold_value": {}
+  },
+  "G13": {
+   "gate_id": "G13",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_p1b",
+    "cmd_replay"
+   ],
+   "predicate_source": "sha256:71d9a6166385b952b1aa72b7dd570614ad7f965335a38ffe7b3bbdfdb6721be0",
+   "threshold_value": {}
+  },
+  "G14": {
+   "gate_id": "G14",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_p1b",
+    "cmd_replay"
+   ],
+   "predicate_source": "sha256:71d9a6166385b952b1aa72b7dd570614ad7f965335a38ffe7b3bbdfdb6721be0",
+   "threshold_value": {}
+  },
+  "G16": {
+   "gate_id": "G16",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_replay",
+    "cmd_teacher",
+    "per_pos_bridge"
+   ],
+   "predicate_source": "sha256:9688dcd64c6e4d6a2dc9afac77a4ee2b348183ded210db23054a5faf7998cf48",
+   "threshold_value": {}
+  },
+  "G17": {
+   "gate_id": "G17",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_replay",
+    "cmd_teacher"
+   ],
+   "predicate_source": "sha256:0f47f3092471487dd97ce0437dae93cf11b83d02e0bcf5e57950aa6ffcde37cb",
+   "threshold_value": {}
+  },
+  "G18": {
+   "gate_id": "G18",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_replay"
+   ],
+   "predicate_source": "sha256:8b9d7448746ded83d07c26204eb29b5b6267612a4798fc050cd11cc9beead94a",
+   "threshold_value": {}
+  },
+  "G19": {
+   "gate_id": "G19",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_p1b",
+    "cmd_replay"
+   ],
+   "predicate_source": "sha256:71d9a6166385b952b1aa72b7dd570614ad7f965335a38ffe7b3bbdfdb6721be0",
+   "threshold_value": {}
+  },
+  "G20": {
+   "gate_id": "G20",
+   "source_file": "experiments/e16/e16s_replay.py",
+   "predicate_functions": [
+    "cmd_p1b",
+    "cmd_replay"
+   ],
+   "predicate_source": "sha256:71d9a6166385b952b1aa72b7dd570614ad7f965335a38ffe7b3bbdfdb6721be0",
+   "threshold_value": {}
+  }
+ },
+ "gate_spec_sha256": "4597035a6b2f66a0814f388b96c1b829504942509c46e99d3d74443c2fc9b58e",
+ "gate_spec_absent": [
+  "G11",
+  "G15"
+ ],
+ "gate_spec_scope": {
+  "V": [
+   "V1",
+   "V2",
+   "V3",
+   "V4",
+   "V5",
+   "V6"
+  ],
+  "G": [
+   "G1",
+   "G2",
+   "G3",
+   "G4",
+   "G5",
+   "G6",
+   "G7",
+   "G8",
+   "G9",
+   "G10",
+   "G11",
+   "G12",
+   "G13",
+   "G14",
+   "G15",
+   "G16",
+   "G17",
+   "G18",
+   "G19",
+   "G20"
+  ],
+  "excluded": [
+   "G15b"
+  ]
+ },
+ "peaks_rss": {
+  "A": {
+   "statm_peak_gb": 10.68,
+   "ru_maxrss_gb": 11.05,
+   "n_samples": 10,
+   "n_samples_rule": "len(stage_rss) + len(teacher_docs) в p1_teacher_r2.json",
+   "cap_gb": 14.0,
+   "measure": "G17 читает /proc/self/statm на границах этапов (rss_now_gb) — нижняя оценка пика; ru_maxrss — high-water всего процесса, гейтом НЕ читается, публикуется для контроля",
+   "j_of": "statm_peak_gb",
+   "source_path": "results/E16s/p1_teacher_r2.json",
+   "source_key": "G17_memory_A"
+  },
+  "A′": {
+   "taken": false,
+   "reason": "fallback A ≥ 14 ГБ не взят"
+  },
+  "B": {
+   "statm_peak_gb": 7.67,
+   "ru_maxrss_gb": 8.59,
+   "n_samples": 31,
+   "cap_gb": 8.0,
+   "measure": "G17 читает /proc/self/statm на границах этапов (rss_now_gb) — нижняя оценка пика; ru_maxrss — high-water всего процесса, гейтом НЕ читается, публикуется для контроля",
+   "j_of": "statm_peak_gb",
+   "ru_maxrss_exceeds_cap": true,
+   "over_by_gb": 0.59,
+   "over_by_gb_rule": "raw ru_maxrss_gb − g17_b_gb",
+   "source_path": "results/E16s/replay_r2.json",
+   "source_key": "peaks_rss"
+  },
+  "C": {
+   "taken": false,
+   "reason": "P2/P3 — не в P1"
+  },
+  "B_peak_gb": 7.67,
+  "ru_maxrss_gb": 8.59,
+  "teacher_peak_gb": 10.68,
+  "checks": {
+   "gate_reads": "statm_peak_gb",
+   "B_pass_by_gate": true,
+   "B_ru_exceeds": true,
+   "over_by_gb": 0.59,
+   "A_fallback_needed": false
+  }
+ },
+ "g13_resolution": {
+  "source_path": "results/E16s/replay_r2.json",
+  "step": {
+   "s_from": 0.0,
+   "s_to": 0.1
+  },
+  "n": 24,
+  "growth": 0.037944,
+  "sd": 0.092457,
+  "t": 2.0106,
+  "p": 0.05624,
+  "ci95": [
+   -0.0011,
+   0.077
+  ],
+  "mde": 0.04853,
+  "verdict": {
+   "gate": "G13a",
+   "p1b_r2_gate": "FAIL",
+   "verdict_changed": false,
+   "tolerance_executed": 1e-06,
+   "note": "правило G13(a) читает допуск 1e-6 (монотонность по дозам) и исполнилось как записано; здесь публикуется РАЗРЕШЕНИЕ прибора на шаге 0.0→0.1"
+  },
+  "tolerance_vs_resolution": {
+   "tolerance": 1e-06,
+   "mde": 0.04853,
+   "ratio": 48530.0,
+   "line": "допуск жёстче разрешения в ~48 000 раз"
+  }
+ },
+ "tz_rev": "1877ddef",
+ "tz_sha256_prereg": "eee054233a4bf05b8f3e3c3ed44da184f7099f23cf3e5211ebb9e1a8677300f8",
+ "gate": {
+  "status": "PASS",
+  "bad": []
+ }
+}

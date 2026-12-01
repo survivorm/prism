@@ -58,7 +58,9 @@ SEED = 42
 # Куда писать артефакт. Переопределяется E16S_MACHINE_OUT: инъекционные/красные прогоны ОБЯЗАНЫ
 # писать в /tmp, иначе копия скрипта из репо затирает закоммиченный артефакт (произошло дважды:
 # r11-инъекция оставила FAIL в machine_totality_r7.json, r13-инъекция — в r6.json).
-SUBREV = 'r21'                                     # подревизия машины: в артефакт и в сверку с ТЗ
+# r22 зарезервировано под p0_pins_probe (E16S_P0_REVIEW_r3.md:194), работа НЕ сделана; r23 — номер
+# ревизии машины (комментарий про r22 в прежней версии кода был ошибочен, ТЗ E16S r2 §2.1).
+SUBREV = 'r23'                                     # подревизия машины: в артефакт и в сверку с ТЗ
 ARTIFACT_NAME = f'machine_totality_{SUBREV}.json'  # канон; E16S_MACHINE_OUT меняет только путь записи
 OUT = Path(os.environ.get("E16S_MACHINE_OUT", ROOT / "results" / "E16s" / ARTIFACT_NAME))
 N_SENS = 200_000          # входов на кап в тесте чувствительности (r8); кап ⇒ все 9 капов = 10 прогонов
@@ -618,6 +620,245 @@ def reachability(t):
             'V1_п1_cap_hides_branch_above': round(t['b_eq'] / H_OVER_MDE_24, 6)}
 
 
+# ------------------------------------------------- G17 (измеритель) и gate_spec_sha256 (ТЗ E16S r2)
+REPLAY_PATH = ROOT / 'experiments' / 'e16' / 'e16s_replay.py'
+GATE_SCOPE_V = ('V1', 'V2', 'V3', 'V4', 'V5', 'V6')
+GATE_SCOPE_G = tuple(f'G{i}' for i in range(1, 21))
+# B-R3-2: порог G15b меняется по M6, это откладывается в r24; в r23 G15b — прежний, из scope исключён
+GATE_SPEC_EXCLUDE = {'G15b'}
+# V-машины §7.1–§7.7 реализованы функциями ниже; маппинг явный (токен `V2` в теле не обязан встречаться)
+VMAP = {'V1': ('codes_v1',), 'V2': ('cfg_v2', 'reduce_v2'), 'V3': ('codes_v3',),
+        'V4': ('codes_v4',), 'V5': ('codes_v5',), 'V6': ('codes_v6',)}
+# Явные пороги V-машин (§7.1–§7.7): капы §7.0 и кламп берутся из констант кода; правило внутри
+# функции ловится sha256 её текста. V6 порога-константы не имеет (правило читает пороги из t[]).
+VTH = {'V1': lambda: {'cap_V1': CEIL['V1'], 'cap_ret': CEIL['ret'], 'clamp_hi': CLAMP_HI,
+                      'clamp_lo': CLAMP_LO, 'slope': SLOPE, 'z': Z95,
+                      'h_over_mde_n24': H_OVER_MDE_24},
+       'V2': lambda: {'cap_point': CEIL['point'], 'cap_diff': CEIL['diff']},
+       'V3': lambda: {'cap_V3': CEIL['V3'], 'gain_floor': GAIN_FLOOR},
+       'V4': lambda: {'cap_V4': CEIL['V4']},
+       'V5': lambda: {'cap_field': CEIL['field'], 'bu_floor': BU_FLOOR}}
+G17_MEASURE = ('G17 читает /proc/self/statm на границах этапов (rss_now_gb) — нижняя оценка пика; '
+               'ru_maxrss — high-water всего процесса, гейтом НЕ читается, публикуется для контроля')
+
+
+def _func_sources(src_text):
+    import ast
+    tree = ast.parse(src_text)
+    return {n.name: (ast.get_source_segment(src_text, n) or '')
+            for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+
+
+def _named_consts(body, globs):
+    """Числовые КОНСТАНТЫ, которые реализующая функция реально читает (по именам, не по смыслу)."""
+    pat = re.compile(r"\b(CEIL|PUBLISHED_CAPS|PUBLISHED_FLOORS|CLAMP_HI|CLAMP_LO|SLOPE|GAIN_FLOOR|"
+                     r"BU_FLOOR|DPHI_FLOOR|Z95|H_OVER_MDE_24|H_OVER_MDE_8)\b"
+                     r"(?:\[\s*'([^']+)'\s*\])?")
+    out = {}
+    for m in pat.finditer(body):
+        nm, key = m.group(1), m.group(2)
+        val = globs.get(nm)
+        if val is None:
+            continue
+        if key:
+            if isinstance(val, dict) and key in val:
+                out[f'{nm}[{key}]'] = val[key]
+        else:
+            out[nm] = val
+    return {k: out[k] for k in sorted(out)}
+
+
+def _gate_spec(msrc=None, rsrc=None):
+    """`gate_spec_sha256` (ТЗ E16S r2 §2.4, scope B-R3-2): sha256 от ОТСОРТИРОВАННОГО списка
+    (gate_id, predicate_source, threshold_value). `predicate_source` — sha256 исходного текста
+    функций, реализующих предикат (непрозрачные предикаты: правила V1–V6 и гейты G1..G20 живут
+    кодом, а не таблицей), `threshold_value` — именованные константы, которые этот код читает.
+    Любая правка правила/порога внутри этих функций меняет хэш. G15b вне scope (M6 → r24).
+    """
+    msrc = Path(__file__).read_text(encoding='utf-8') if msrc is None else msrc
+    if rsrc is None:
+        rsrc = REPLAY_PATH.read_text(encoding='utf-8') if REPLAY_PATH.exists() else ''
+    globs = dict(globals())
+    spec, absent = {}, []
+    mfun = _func_sources(msrc)
+    rfun = _func_sources(rsrc) if rsrc else {}
+    jobs = []
+    for gid, fnames in VMAP.items():
+        jobs.append((gid, fnames, 'experiments/_audit_checks/e16s_machine_totality.py', mfun))
+    for gid in GATE_SCOPE_G:
+        if gid in GATE_SPEC_EXCLUDE:
+            continue
+        pat = re.compile(rf'(?<![A-Za-z0-9]){re.escape(gid)}(?![A-Za-z0-9])')
+        hit = sorted(n for n, seg in rfun.items() if pat.search(seg))
+        jobs.append((gid, hit, 'experiments/e16/e16s_replay.py', rfun))
+    for gid, fnames, src_file, pool in jobs:
+        hit = [n for n in fnames if n in pool and pool[n]]
+        if not hit and gid in GATE_SCOPE_G:
+            # гейт мог жить в другом объекте (машина/скрипт): ищем в ОБОИХ источниках, прежде чем
+            # объявить отсутствие — иначе выпавший из scope гейт молчал бы
+            _alt = sorted(n for n, seg in {**rfun, **mfun}.items()
+                          if re.search(rf'(?<![A-Za-z0-9]){re.escape(gid)}(?![A-Za-z0-9])', seg))
+            if _alt:
+                hit = [n for n in _alt if mfun.get(n) == {**rfun, **mfun}[n]]
+                pool, src_file = {**rfun, **mfun}, 'e16s_replay.py + e16s_machine_totality.py'
+        if not hit:
+            absent.append(gid)
+            continue
+        body = '\n\n'.join(f'# {n}\n{pool[n]}' for n in sorted(hit))
+        spec[gid] = {'gate_id': gid, 'source_file': src_file,
+                     'predicate_functions': sorted(hit),
+                     'predicate_source': 'sha256:' + hashlib.sha256(body.encode('utf-8')).hexdigest(),
+                     'threshold_value': {**(VTH[gid]() if gid in VTH else {}),
+                                         **_named_consts(body, globs)}}
+    # отсутствующие в коде гейты входят в хэш отдельной записью: сужение scope = смена хэша
+    canon = json.dumps([[g, spec[g]['predicate_source'], spec[g]['threshold_value']]
+                        for g in sorted(spec)] + [['__absent__', sorted(absent)]],
+                       sort_keys=True, ensure_ascii=False)
+    return spec, hashlib.sha256(canon.encode('utf-8')).hexdigest(), absent
+
+
+def _peaks_rss(bad):
+    """G17 (ТЗ E16S r2 §3.2): объявление измерителя по A/A′/B/C. Числа — из артефактов P1, не
+    выдумываются; старые агрегатные ключи (`B_peak_gb`, `ru_maxrss_gb`, `teacher_peak_gb`) несут
+    прежние значения и публикуются рядом (Q_num/deep-equal старых объектов не затрагивается)."""
+    def _j(rel):
+        fp = ROOT / rel
+        if not fp.exists():
+            bad.append(f'g17_source_absent/{rel}')
+            return None
+        return json.loads(fp.read_text(encoding='utf-8'))
+
+    r2 = _j('results/E16s/replay_r2.json')
+    t2 = _j('results/E16s/p1_teacher_r2.json')
+    if r2 is None or t2 is None:
+        return {'taken': False, 'reason': 'источники G17 отсутствуют'}
+    bp = r2.get('peaks_rss', {})
+    ga = t2.get('G17_memory_A', {})
+    for k in ('B_peak_gb', 'B_gate_gb', 'ru_maxrss_gb', 'samples', 'A_peak_gb'):
+        if k not in bp:
+            bad.append(f'g17_source_key_absent/replay_r2.peaks_rss.{k}')
+            return {'taken': False, 'reason': f'нет ключа replay_r2.peaks_rss.{k}'}
+    for k in ('teacher_peak_gb', 'gate_A_gb', 'ru_maxrss_gb'):
+        if k not in ga:
+            bad.append(f'g17_source_key_absent/p1_teacher_r2.G17_memory_A.{k}')
+            return {'taken': False, 'reason': f'нет ключа p1_teacher_r2.G17_memory_A.{k}'}
+    cap_b, cap_a = float(bp['B_gate_gb']), float(ga['gate_A_gb'])
+    over = float(bp['ru_maxrss_gb']) - cap_b          # raw ru_maxrss − кап, не 8.59 − 8.0
+    a_n = len(t2.get('stage_rss', {})) + len(t2.get('teacher_docs', {}))
+    statue = {
+        'A': {'statm_peak_gb': round(float(ga['teacher_peak_gb']), 4),
+              'ru_maxrss_gb': round(float(ga['ru_maxrss_gb']), 4),
+              'n_samples': a_n,
+              'n_samples_rule': 'len(stage_rss) + len(teacher_docs) в p1_teacher_r2.json',
+              'cap_gb': cap_a, 'measure': G17_MEASURE, 'j_of': 'statm_peak_gb',
+              'source_path': 'results/E16s/p1_teacher_r2.json', 'source_key': 'G17_memory_A'},
+        'A\u2032': {'taken': False, 'reason': 'fallback A ≥ 14 ГБ не взят'},
+        'B': {'statm_peak_gb': round(float(bp['B_peak_gb']), 4),
+              'ru_maxrss_gb': round(float(bp['ru_maxrss_gb']), 4),
+              'n_samples': len(bp['samples']), 'cap_gb': cap_b, 'measure': G17_MEASURE,
+              'j_of': 'statm_peak_gb',
+              'ru_maxrss_exceeds_cap': bool(over > 0),
+              'over_by_gb': round(over, 4),
+              'over_by_gb_rule': 'raw ru_maxrss_gb − g17_b_gb',
+              'source_path': 'results/E16s/replay_r2.json', 'source_key': 'peaks_rss'},
+        'C': {'taken': False, 'reason': 'P2/P3 — не в P1'},
+        # старые агрегатные ключи — прежние значения, перенесены как есть
+        'B_peak_gb': float(bp['B_peak_gb']), 'ru_maxrss_gb': float(bp['ru_maxrss_gb']),
+        'teacher_peak_gb': float(ga['teacher_peak_gb']),
+    }
+    statue['checks'] = {
+        'gate_reads': 'statm_peak_gb', 'B_pass_by_gate': bool(statue['B']['statm_peak_gb'] <= cap_b),
+        'B_ru_exceeds': statue['B']['ru_maxrss_exceeds_cap'], 'over_by_gb': statue['B']['over_by_gb'],
+        'A_fallback_needed': bool(statue['A']['statm_peak_gb'] >= cap_a)}
+    return statue
+
+
+# ---------------------------------------------------------------- M3: G13(a), disk-only (r23)
+TZ_REV = '1877ddef'          # последний коммит с committer-date ≤ started_at прогонов r2 (§1.4)
+TZ_SHA_REV = 'eee054233a4bf05b8f3e3c3ed44da184f7099f23cf3e5211ebb9e1a8677300f8'
+G13_SRC = 'results/E16s/replay_r2.json'
+G13_OUT = ROOT / 'results' / 'E16s' / 'g13_resolution_r23.json'
+
+
+def _g13_resolution(bad):
+    """M3 (ТЗ E16S r2 §4.1): шаг `s = 0 → 0.1` retention(BOTH), парный по 24 запросам.
+
+    Публикуется рост и разрешение прибора РЯДОМ: правило G13(a) читает допуск 1e-6, разрешение —
+    0.048529, т.е. допуск жёстче разрешения в ~48 000 раз. Вердикт не меняется (правило исполнилось),
+    разрешенческий допуск — только отдельной ревизией (r24, как прецедент G10 `max(1e-6, 0.1·mde_field)`).
+    """
+    fp = ROOT / G13_SRC
+    if not fp.exists():
+        bad.append(f'g13_source_absent/{G13_SRC}')
+        return {'taken': False, 'reason': f'нет {G13_SRC}'}
+    d = json.loads(fp.read_text(encoding='utf-8'))
+    both = d.get('retention', {}).get('BOTH', {})
+    if '0.0' not in both or '0.1' not in both:
+        bad.append('g13_source_key_absent/retention.BOTH.{0.0,0.1}')
+        return {'taken': False, 'reason': 'нет per_query для 0.0/0.1'}
+    a = [float(r['retention']) for r in both['0.0']['per_query']]
+    b = [float(r['retention']) for r in both['0.1']['per_query']]
+    diff = [y - x for x, y in zip(a, b)]
+    n = len(diff)
+    growth = sum(diff) / n
+    sd = math.sqrt(sum((x - growth) ** 2 for x in diff) / (n - 1))
+    se = sd / math.sqrt(n)
+    nu = n - 1
+    t = growth / se
+    try:
+        from scipy import stats
+        p = float(2 * stats.t.sf(abs(t), nu))
+        tq = float(stats.t.ppf(0.975, nu))
+        p_method = 'scipy.stats.t, двусторонний, ν=n−1'
+    except Exception:                      # без scipy p не публикуется выдуманным
+        p, tq, p_method = None, None, 'scipy недоступен — p/CI не посчитаны'
+    ci = [growth - tq * se, growth + tq * se] if tq is not None else None
+    # разрешение по §7.0: h = 0.76223·mde при z = 1.96 ⇒ mde = z·sd/√n / (h/mde)_24
+    mde = Z95 * se / H_OVER_MDE_24
+    # сверка с опубликованными (ТЗ r2 §4.1) числами; допуск — половина единицы ОПУБЛИКОВАННОГО
+    # разряда для округляемых полей (t 3 знака, p/CI 4), а для 6-знаковых — ЕДИНИЦА разряда (1e-6),
+    # потому что публикация этих величин УСЕЧЕНА: усечение даёт остаток < 1e-6 (факт: mde 7.65e-7),
+    # а половина разряда (5e-7) усечённое значение формально не пропускает. Единый 1e-5 — завышение в 10×.
+    exp = {'growth': (0.037944, 1e-6), 'sd': (0.092457, 1e-6), 't': (2.011, 5e-4),
+           'p': (0.0562, 5e-5), 'mde': (0.048529, 1e-6),
+           'ci_lo': (-0.0011, 5e-5), 'ci_hi': (0.0770, 5e-5)}
+    got = {'growth': growth, 'sd': sd, 't': t, 'p': p, 'mde': mde,
+           'ci_lo': ci[0] if ci else None, 'ci_hi': ci[1] if ci else None}
+    for k, (want, tol) in exp.items():
+        if got[k] is None or abs(got[k] - want) > tol:
+            bad.append(f'g13_recompute_mismatch/{k}: {got[k]} ≠ {want}')
+    artifact = {
+        'machine': 'e16s', 'machine_subrevision': SUBREV,
+        'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'tz_sha256': TZ_SHA_REV, 'tz_rev': TZ_REV, 'seed': SEED,
+        'source_path': G13_SRC, 'source_keys': ['retention.BOTH.0.0.per_query[].retention',
+                                                'retention.BOTH.0.1.per_query[].retention'],
+        'step': {'s_from': 0.0, 's_to': 0.1}, 'n': n, 'per_query_diff': diff,
+        'growth': round(growth, 6), 'sd': round(sd, 6), 'se': round(se, 6),
+        't': round(t, 4), 'p': round(p, 6) if p is not None else None,
+        'ci95': [round(ci[0], 4), round(ci[1], 4)] if ci else None,
+        'ci95_rule': 'mean ± t(0.975, n−1)·sd/√n', 'p_rule': p_method,
+        't_quantile_975': round(tq, 6) if tq is not None else None,
+        'mde': round(mde, 6), 'mde_rule': 'mde = z·sd/√n / (h/mde)_24, z=1.96, h/mde=0.76223 (§7.0)',
+        'z': Z95, 'h_over_mde_24': round(H_OVER_MDE_24, 5),
+        'verdict': {'gate': 'G13a', 'p1b_r2_gate': 'FAIL', 'verdict_changed': False,
+                    'tolerance_executed': 1e-6,
+                    'note': 'правило G13(a) читает допуск 1e-6 (монотонность по дозам) и исполнилось '
+                            'как записано; здесь публикуется РАЗРЕШЕНИЕ прибора на шаге 0.0→0.1'},
+        'tolerance_vs_resolution': {'tolerance': 1e-6, 'mde': round(mde, 6),
+                                    'ratio': round(mde / 1e-6, 0),
+                                    'line': 'допуск жёстче разрешения в ~48 000 раз'},
+        'precedent': 'G10: разрешенческий допуск max(1e-6, 0.1·mde_field) введён ОТДЕЛЬНОЙ ревизией; '
+                     'применение того же класса допуска к G13(a) — r24 с публикацией обоих вердиктов',
+        'recompute_check': {k: {'got': got[k], 'expected': exp[k][0], 'tol': exp[k][1]}
+                            for k in exp},
+    }
+    dump_json_atomic(artifact, G13_OUT)
+    print('--- M3 g13_resolution:', json.dumps({k: artifact[k] for k in
+          ('growth', 'sd', 't', 'p', 'ci95', 'mde')}, ensure_ascii=False))
+    return artifact
+
+
 def main() -> int:
     # окно §7.0: хвост списка обещаний (обещания перечисляют те же числа и прикрывали подмену)
     txt_tz = TZ_PATH.read_text(encoding='utf-8') if TZ_PATH.exists() else ''
@@ -1127,6 +1368,17 @@ def main() -> int:
     res['p0_facts'] = {'checked_objects': len(res['p0_objects']), 'tz': res['tz_sha256'][:12]}
     print('--- P0-факты (r21):', json.dumps(res['p0_facts'], ensure_ascii=False))
 
+    # r23 (§2.4, §3.2 ТЗ E16S r2): исполнимая публикация «правила не изменились» + измеритель G17
+    res['gate_spec'], res['gate_spec_sha256'], res['gate_spec_absent'] = _gate_spec()
+    res['gate_spec_scope'] = {'V': list(GATE_SCOPE_V), 'G': list(GATE_SCOPE_G),
+                              'excluded': sorted(GATE_SPEC_EXCLUDE)}
+    res['peaks_rss'] = _peaks_rss(bad)
+    res['g13_resolution'] = {k: v for k, v in _g13_resolution(bad).items()
+                             if k in ('source_path', 'step', 'n', 'growth', 'sd', 't', 'p',
+                                      'ci95', 'mde', 'verdict', 'tolerance_vs_resolution')}
+    res['tz_rev'], res['tz_sha256_prereg'] = TZ_REV, TZ_SHA_REV
+    print('--- gate_spec_sha256:', res['gate_spec_sha256'], 'gate_spec_absent:',
+          res['gate_spec_absent'])
     res['gate'] = {'status': 'PASS' if not bad else 'FAIL', 'bad': bad}
     dump_json_atomic(res, OUT)
     print('GATE:', res['gate']['status'], bad)
