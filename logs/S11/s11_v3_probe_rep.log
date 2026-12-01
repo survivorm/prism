@@ -1,0 +1,119 @@
+S11_V3_PROBE_REP start 2026-12-01T18:36:55 model=gpt2 docs=4 k_rep=4 seed=20261202 script_sha=168cc38568c87e5f
+pool sha=251ea70a8c6925a2 fp=36f68b77ea1c6707 (ожидаемый sha16=251ea70a8c6925a2)
+tokenized T=[387, 469, 2557, 994] (gpt2, add_special_tokens=False)
+grid: cells=36 ok=36 no_bucket_sub=0 j_negative=0 forwards_plan=144 (max без дублей j' = 168)
+  cell doc=0 t=128 d= 1 j=128 cnt=2 resid=0 w=low  n_cand=11 jps=[1053, 11169, 257, 22296] n_unique_jp=4
+  cell doc=0 t=128 d= 8 j=121 cnt=1 resid=0 w=low  n_cand=82 jps=[1813, 7294, 10361, 7294] n_unique_jp=3
+  cell doc=0 t=128 d=32 j=97 cnt=7 resid=1 w=high n_cand=2 jps=[198, 13, 13, 198] n_unique_jp=2
+  cell doc=0 t=224 d= 1 j=224 cnt=2 resid=0 w=low  n_cand=25 jps=[4833, 366, 11898, 878] n_unique_jp=4
+  cell doc=0 t=224 d= 8 j=217 cnt=3 resid=0 w=low  n_cand=25 jps=[18398, 314, 287, 470] n_unique_jp=4
+  cell doc=0 t=224 d=32 j=193 cnt=2 resid=0 w=low  n_cand=25 jps=[327, 4866, 357, 22296] n_unique_jp=4
+  cell doc=0 t=320 d= 1 j=320 cnt=1 resid=0 w=low  n_cand=120 jps=[976, 4213, 65, 810] n_unique_jp=4
+  cell doc=0 t=320 d= 8 j=313 cnt=1 resid=0 w=low  n_cand=120 jps=[3673, 351, 1839, 2491] n_unique_jp=4
+  cell doc=0 t=320 d=32 j=289 cnt=12 resid=1 w=high n_cand=17 jps=[198, 13, 13, 345] n_unique_jp=3
+  cell doc=1 t=128 d= 1 j=128 cnt=2 resid=1 w=high n_cand=11 jps=[12, 12, 893, 1510] n_unique_jp=3
+  cell doc=1 t=128 d= 8 j=121 cnt=4 resid=0 w=low  n_cand=7 jps=[257, 11, 720, 257] n_unique_jp=3
+  cell doc=1 t=128 d=32 j=97 cnt=2 resid=1 w=high n_cand=11 jps=[18, 893, 311, 2997] n_unique_jp=4
+  cell doc=1 t=224 d= 1 j=224 cnt=1 resid=0 w=low  n_cand=108 jps=[531, 286, 1085, 481] n_unique_jp=4
+  cell doc=1 t=224 d= 8 j=217 cnt=1 resid=0 w=low  n_cand=108 jps=[379, 15193, 7189, 1524] n_unique_jp=4
+  cell doc=1 t=224 d=32 j=193 cnt=1 resid=0 w=low  n_cand=108 jps=[4987, 2575, 5449, 812] n_unique_jp=4
+  cell doc=1 t=320 d= 1 j=320 cnt=2 resid=0 w=low  n_cand=28 jps=[44387, 64, 4283, 340] n_unique_jp=4
+  cell doc=1 t=320 d= 8 j=313 cnt=1 resid=0 w=low  n_cand=143 jps=[8691, 546, 4786, 247] n_unique_jp=4
+  cell doc=1 t=320 d=32 j=289 cnt=2 resid=0 w=low  n_cand=28 jps=[706, 10226, 4536, 10226] n_unique_jp=3
+  cell doc=2 t=128 d= 1 j=128 cnt=1 resid=0 w=low  n_cand=77 jps=[465, 347, 550, 1016] n_unique_jp=4
+  cell doc=2 t=128 d= 8 j=121 cnt=6 resid=2 w=high n_cand=2 jps=[284, 284, 11, 284] n_unique_jp=2
+  cell doc=2 t=128 d=32 j=97 cnt=2 resid=0 w=low  n_cand=14 jps=[318, 393, 616, 318] n_unique_jp=3
+  cell doc=2 t=224 d= 1 j=224 cnt=1 resid=0 w=low  n_cand=122 jps=[1109, 481, 416, 1998] n_unique_jp=4
+  cell doc=2 t=224 d= 8 j=217 cnt=8 resid=0 w=low  n_cand=8 jps=[13, 13, 262, 257] n_unique_jp=3
+  cell doc=2 t=224 d=32 j=193 cnt=1 resid=0 w=low  n_cand=122 jps=[416, 47199, 784, 1661] n_unique_jp=4
+  cell doc=2 t=320 d= 1 j=320 cnt=1 resid=0 w=low  n_cand=149 jps=[828, 1917, 910, 572] n_unique_jp=4
+  cell doc=2 t=320 d= 8 j=313 cnt=1 resid=0 w=low  n_cand=149 jps=[1306, 27268, 8, 1109] n_unique_jp=4
+  cell doc=2 t=320 d=32 j=289 cnt=1 resid=0 w=low  n_cand=149 jps=[303, 1016, 1201, 16871] n_unique_jp=4
+  cell doc=3 t=128 d= 1 j=128 cnt=1 resid=0 w=low  n_cand=78 jps=[7846, 11294, 2073, 887] n_unique_jp=4
+  cell doc=3 t=128 d= 8 j=121 cnt=1 resid=0 w=low  n_cand=78 jps=[649, 42124, 784, 4364] n_unique_jp=4
+  cell doc=3 t=128 d=32 j=97 cnt=1 resid=0 w=low  n_cand=78 jps=[554, 887, 14022, 12268] n_unique_jp=4
+  cell doc=3 t=224 d= 1 j=224 cnt=3 resid=0 w=low  n_cand=21 jps=[534, 531, 303, 818] n_unique_jp=4
+  cell doc=3 t=224 d= 8 j=217 cnt=5 resid=0 w=low  n_cand=9 jps=[2646, 11, 11, 345] n_unique_jp=3
+  cell doc=3 t=224 d=32 j=193 cnt=3 resid=0 w=low  n_cand=21 jps=[22041, 30, 303, 531] n_unique_jp=4
+  cell doc=3 t=320 d= 1 j=320 cnt=1 resid=0 w=low  n_cand=136 jps=[1029, 2073, 1364, 6918] n_unique_jp=4
+  cell doc=3 t=320 d= 8 j=313 cnt=15 resid=2 w=high n_cand=15 jps=[247, 447, 284, 198] n_unique_jp=4
+  cell doc=3 t=320 d=32 j=289 cnt=1 resid=0 w=low  n_cand=136 jps=[555, 4964, 940, 547] n_unique_jp=4
+model loaded wall=7.6s
+calibration: 20 fwd rate=0.68 s/fwd (ctx len 129..321) projection(168 fwd)=1.9 min
+  doc=0 t=128 ce0=0.0630 m0=5.205 n_fwd=11 wall=26.9s
+  doc=0 t=224 ce0=0.9089 m0=1.885 n_fwd=25 wall=39.0s
+  doc=0 t=320 ce0=2.0239 m0=1.217 n_fwd=38 wall=69.9s
+  doc=1 t=128 ce0=11.4488 m0=-9.321 n_fwd=50 wall=92.1s
+  doc=1 t=224 ce0=0.7832 m0=0.860 n_fwd=64 wall=116.6s
+  doc=1 t=320 ce0=2.1803 m0=0.025 n_fwd=77 wall=149.1s
+  doc=2 t=128 ce0=0.2022 m0=3.445 n_fwd=88 wall=167.4s
+  doc=2 t=224 ce0=0.9819 m0=0.633 n_fwd=101 wall=198.9s
+  doc=2 t=320 ce0=4.5898 m0=-3.915 n_fwd=115 wall=254.5s
+  doc=3 t=128 ce0=5.6545 m0=-3.772 n_fwd=129 wall=281.7s
+  doc=3 t=224 ce0=1.5915 m0=0.560 n_fwd=142 wall=308.3s
+  doc=3 t=320 ce0=3.5190 m0=-1.977 n_fwd=156 wall=349.9s
+rows=36 ok=36 n_fwd=156 rate=2.24
+  ok doc=0 t=128 d= 1 w=low  inf_mean=-3.3609 inf_sd=1.6613406962087356 sign_agree=1.00 | margin_mean=+6.2121 margin_sd=1.1558786944394956 m_agree=1.00 |inf_reps|=[3.113, 1.666, 5.647, 3.018]
+  ok doc=0 t=128 d= 8 w=low  inf_mean=-0.0041 inf_sd=0.0018433763489974274 sign_agree=1.00 | margin_mean=+0.1034 margin_sd=0.1223859916812217 m_agree=1.00 |inf_reps|=[0.007, 0.003, 0.003, 0.003]
+  ok doc=0 t=128 d=32 w=high inf_mean=-0.0037 inf_sd=0.0020564977973225556 sign_agree=1.00 | margin_mean=+0.1365 margin_sd=0.008245838747297172 m_agree=1.00 |inf_reps|=[0.002, 0.005, 0.005, 0.002]
+  ok doc=0 t=224 d= 1 w=low  inf_mean=-1.9311 inf_sd=2.9889304023002055 sign_agree=1.00 | margin_mean=+2.0528 margin_sd=3.1763851567355292 m_agree=1.00 |inf_reps|=[0.529, 6.403, 0.643, 0.149]
+  ok doc=0 t=224 d= 8 w=low  inf_mean=+0.1599 inf_sd=0.11094768661003498 sign_agree=1.00 | margin_mean=-0.3053 margin_sd=0.24994901563864272 m_agree=1.00 |inf_reps|=[0.052, 0.082, 0.285, 0.22]
+  ok doc=0 t=224 d=32 w=low  inf_mean=-0.0204 inf_sd=0.016764039457925577 sign_agree=0.75 | margin_mean=-0.0265 margin_sd=0.028296246533788847 m_agree=0.75 |inf_reps|=[0.003, 0.021, 0.033, 0.031]
+  ok doc=0 t=320 d= 1 w=low  inf_mean=-5.2426 inf_sd=0.30723177112093614 sign_agree=1.00 | margin_mean=+6.6170 margin_sd=0.9768637552401731 m_agree=1.00 |inf_reps|=[5.206, 5.075, 5.003, 5.686]
+  ok doc=0 t=320 d= 8 w=low  inf_mean=+0.2059 inf_sd=0.16623747621471643 sign_agree=0.75 | margin_mean=-0.4882 margin_sd=0.08875216925336557 m_agree=1.00 |inf_reps|=[0.335, 0.318, 0.026, 0.197]
+  ok doc=0 t=320 d=32 w=high inf_mean=-0.0562 inf_sd=0.08035883341635647 sign_agree=0.75 | margin_mean=+0.1502 margin_sd=0.11500122270234289 m_agree=1.00 |inf_reps|=[0.035, 0.124, 0.124, 0.012]
+  ok doc=1 t=128 d= 1 w=high inf_mean=-4.3295 inf_sd=2.371231624904892 sign_agree=1.00 | margin_mean=+4.6364 margin_sd=2.8285395891940754 m_agree=1.00 |inf_reps|=[5.836, 5.836, 0.849, 4.797]
+  ok doc=1 t=128 d= 8 w=low  inf_mean=+0.3900 inf_sd=0.21209619735205806 sign_agree=1.00 | margin_mean=-0.3827 margin_sd=0.20907136191525896 m_agree=1.00 |inf_reps|=[0.426, 0.609, 0.099, 0.426]
+  ok doc=1 t=128 d=32 w=high inf_mean=+0.0209 inf_sd=0.05025062234441625 sign_agree=0.75 | margin_mean=+0.0503 margin_sd=0.05039160771017027 m_agree=0.75 |inf_reps|=[0.028, 0.033, 0.049, 0.071]
+  ok doc=1 t=224 d= 1 w=low  inf_mean=-7.1345 inf_sd=1.1186294573187443 sign_agree=1.00 | margin_mean=+7.3399 margin_sd=1.6474707725423865 m_agree=1.00 |inf_reps|=[7.032, 7.782, 5.602, 8.123]
+  ok doc=1 t=224 d= 8 w=low  inf_mean=-0.0471 inf_sd=0.13241363782850968 sign_agree=0.50 | margin_mean=-0.0172 margin_sd=0.21593201108006946 m_agree=0.50 |inf_reps|=[0.088, 0.016, 0.074, 0.219]
+  ok doc=1 t=224 d=32 w=low  inf_mean=-0.0040 inf_sd=0.011150670131730581 sign_agree=0.75 | margin_mean=+0.0045 margin_sd=0.026692831668974203 m_agree=0.75 |inf_reps|=[0.018, 0.002, 0.009, 0.005]
+  ok doc=1 t=320 d= 1 w=low  inf_mean=-14.8050 inf_sd=8.734071926258462 sign_agree=1.00 | margin_mean=+15.5425 margin_sd=9.708756131736266 m_agree=1.00 |inf_reps|=[26.429, 5.241, 14.031, 13.519]
+  ok doc=1 t=320 d= 8 w=low  inf_mean=-1.7841 inf_sd=0.05871276970503715 sign_agree=1.00 | margin_mean=+2.8446 margin_sd=0.09832145400316346 m_agree=1.00 |inf_reps|=[1.75, 1.76, 1.755, 1.872]
+  ok doc=1 t=320 d=32 w=low  inf_mean=-0.0038 inf_sd=0.04529870735574841 sign_agree=0.50 | margin_mean=-0.0420 margin_sd=0.15174317309259286 m_agree=0.50 |inf_reps|=[0.039, 0.035, 0.047, 0.035]
+  ok doc=2 t=128 d= 1 w=low  inf_mean=-4.0979 inf_sd=2.1107216824705874 sign_agree=1.00 | margin_mean=+6.3061 margin_sd=2.73898820784385 m_agree=1.00 |inf_reps|=[4.807, 6.543, 3.499, 1.544]
+  ok doc=2 t=128 d= 8 w=high inf_mean=-0.0321 inf_sd=0.007767051458358765 sign_agree=1.00 | margin_mean=+0.0337 margin_sd=0.07576188445091248 m_agree=0.75 |inf_reps|=[0.036, 0.036, 0.02, 0.036]
+  ok doc=2 t=128 d=32 w=low  inf_mean=-0.0489 inf_sd=0.014341929150154389 sign_agree=1.00 | margin_mean=+0.0089 margin_sd=0.0738304275511083 m_agree=0.50 |inf_reps|=[0.061, 0.036, 0.037, 0.061]
+  ok doc=2 t=224 d= 1 w=low  inf_mean=-4.0569 inf_sd=0.8257646430652128 sign_agree=1.00 | margin_mean=+3.6427 margin_sd=0.7241520317359734 m_agree=1.00 |inf_reps|=[3.986, 3.424, 5.243, 3.575]
+  ok doc=2 t=224 d= 8 w=low  inf_mean=-0.0648 inf_sd=0.052160631457098004 sign_agree=0.75 | margin_mean=-0.1089 margin_sd=0.3332115347074618 m_agree=0.75 |inf_reps|=[0.093, 0.093, 0.087, 0.013]
+  ok doc=2 t=224 d=32 w=low  inf_mean=+0.0350 inf_sd=0.019776061499991754 sign_agree=1.00 | margin_mean=-0.0742 margin_sd=0.014336283995346455 m_agree=1.00 |inf_reps|=[0.058, 0.011, 0.029, 0.042]
+  ok doc=2 t=320 d= 1 w=low  inf_mean=-1.7097 inf_sd=2.5947773185746303 sign_agree=0.75 | margin_mean=+0.8597 margin_sd=2.857447128696714 m_agree=0.75 |inf_reps|=[1.159, 1.386, 1.465, 5.146]
+  ok doc=2 t=320 d= 8 w=low  inf_mean=+0.2913 inf_sd=0.22726121295245036 sign_agree=1.00 | margin_mean=-0.3801 margin_sd=0.28635368309653464 m_agree=1.00 |inf_reps|=[0.585, 0.035, 0.303, 0.242]
+  ok doc=2 t=320 d=32 w=low  inf_mean=+0.0175 inf_sd=0.023444423174886982 sign_agree=1.00 | margin_mean=-0.0286 margin_sd=0.03169310263639125 m_agree=1.00 |inf_reps|=[0.009, 0.007, 0.052, 0.001]
+  ok doc=3 t=128 d= 1 w=low  inf_mean=-6.4658 inf_sd=4.712031404140192 sign_agree=1.00 | margin_mean=+6.7250 margin_sd=5.871979152470091 m_agree=1.00 |inf_reps|=[5.282, 13.428, 3.443, 3.71]
+  ok doc=3 t=128 d= 8 w=low  inf_mean=+0.4044 inf_sd=0.04667467269334505 sign_agree=1.00 | margin_mean=-1.6530 margin_sd=0.5456942421747257 m_agree=1.00 |inf_reps|=[0.347, 0.4, 0.41, 0.46]
+  ok doc=3 t=128 d=32 w=low  inf_mean=-0.0250 inf_sd=0.05072287144167965 sign_agree=0.75 | margin_mean=+0.0481 margin_sd=0.14370986120143214 m_agree=0.75 |inf_reps|=[0.084, 0.008, 0.035, 0.044]
+  ok doc=3 t=224 d= 1 w=low  inf_mean=-4.9748 inf_sd=1.7410983888493021 sign_agree=1.00 | margin_mean=+5.8448 margin_sd=1.3188567944042366 m_agree=1.00 |inf_reps|=[2.423, 5.336, 6.231, 5.909]
+  ok doc=3 t=224 d= 8 w=low  inf_mean=-0.0483 inf_sd=0.17897659435081714 sign_agree=0.75 | margin_mean=+0.0353 margin_sd=0.19494930590031578 m_agree=0.75 |inf_reps|=[0.285, 0.029, 0.029, 0.15]
+  ok doc=3 t=224 d=32 w=low  inf_mean=+0.0564 inf_sd=0.03421064353998594 sign_agree=1.00 | margin_mean=-0.0402 margin_sd=0.0551942438234756 m_agree=0.75 |inf_reps|=[0.087, 0.07, 0.008, 0.06]
+  ok doc=3 t=320 d= 1 w=low  inf_mean=-4.4552 inf_sd=2.243164058613796 sign_agree=1.00 | margin_mean=+4.5937 margin_sd=2.2161589206082537 m_agree=1.00 |inf_reps|=[1.305, 5.238, 4.701, 6.577]
+  ok doc=3 t=320 d= 8 w=high inf_mean=+0.3416 inf_sd=0.07424240979206116 sign_agree=1.00 | margin_mean=-0.5638 margin_sd=0.08718315185658225 m_agree=1.00 |inf_reps|=[0.375, 0.418, 0.244, 0.329]
+  ok doc=3 t=320 d=32 w=low  inf_mean=+0.0080 inf_sd=0.02311385753165862 sign_agree=0.50 | margin_mean=-0.0253 margin_sd=0.057623758334873036 m_agree=0.75 |inf_reps|=[0.004, 0.034, 0.02, 0.018]
+=== агрегаты: d | w | n | sd_between | sd_within | ICC | sd_mean_k4 | median|inf_mean| | k_треб (inf) ===
+  1|high   n= 1 sd_b=None sd_w=None ICC=None sd_k4=None med|inf|=4.329522609710693 k_req=None k_req_cons=None agree_med=1.0 || margin: sd_b=None ICC=None med|mar|=4.636423751711845 k_req=None
+  1|low    n=11 sd_b=3.1145647844192133 sd_w=3.4570066484590196 ICC=0.4480315300567294 sd_k4=3.5620552407587347 med|inf|=4.4551942348480225 k_req=None k_req_cons=None agree_med=1.0 || margin: sd_b=3.2491872957165753 ICC=0.4106333293855379 med|mar|=6.212055064737797 k_req=None
+  1|all    n=12 sd_b=2.959121454069637 sd_w=3.3798740615262775 ICC=0.43391586459636167 sd_k4=3.407680581844451 med|inf|=4.392358422279358 k_req=None k_req_cons=None agree_med=1.0 || margin: sd_b=3.0905727310245252 ICC=0.3962013979054582 med|mar|=6.028449978679419 k_req=None
+  1|uniq4  n=11 sd_b=3.1145647844192133 sd_w=3.4570066484590196 ICC=0.4480315300567294 sd_k4=3.5620552407587347 med|inf|=4.4551942348480225 k_req=None k_req_cons=None agree_med=1.0 || margin: sd_b=3.2491872957165753 ICC=0.4106333293855379 med|mar|=6.212055064737797 k_req=None
+  8|high   n= 2 sd_b=0.2629748963936612 sd_w=0.05278381617545823 ICC=0.9612724964233963 sd_k4=0.2642959117083879 med|inf|=0.18688543140888214 k_req=None k_req_cons=None agree_med=1.0 || margin: sd_b=0.42053491264241055 ICC=0.9636531019925308 med|mar|=0.298761785030365 k_req=None
+  8|low    n=10 sd_b=0.631720206067065 sd_w=0.13946059666529848 ICC=0.9535284501505847 sd_k4=0.6355570259693266 med|inf|=0.18291021883487701 k_req=None k_req_cons=None agree_med=1.0 || margin: sd_b=1.1203874342325073 ICC=0.9461702493113009 med|mar|=0.3426894545555115 k_req=None
+  8|all    n=12 sd_b=0.5822412308665383 sd_w=0.1291203710762751 ICC=0.953125802559609 sd_k4=0.5858095838049258 med|inf|=0.18291021883487701 k_req=None k_req_cons=None agree_med=1.0 || margin: sd_b=1.0250462302925263 ICC=0.9454496151533625 med|mar|=0.3426894545555115 k_req=None
+  8|uniq4  n= 7 sd_b=0.7709542133780688 sd_w=0.13107411636559765 ICC=0.9719067928095444 sd_k4=0.7737347769879885 med|inf|=0.29134654998779297 k_req=None k_req_cons=None agree_med=1.0 || margin: sd_b=1.3821872995108435 ICC=0.9629853575274855 med|mar|=0.4881801903247833 k_req=None
+  32|high  n= 3 sd_b=0.02836239858994283 sd_w=0.0547323680504485 ICC=0.21168774352145592 sd_k4=0.03941235443204618 med|inf|=0.02091073989868164 k_req=None k_req_cons=None agree_med=0.75 || margin: sd_b=0.040173281914361536 ICC=0.23418860517841014 med|mar|=0.1364818662405014 k_req=None
+  32|low   n= 9 sd_b=0.02842564562400743 sd_w=0.02959203364710195 ICC=0.4799041118549284 sd_k4=0.03204589588363003 med|inf|=0.020386487245559692 k_req=None k_req_cons=None agree_med=0.75 || margin: sd_b=0.0 ICC=0.0 med|mar|=0.028638720512390137 k_req=435.98561362231993
+  32|all   n=12 sd_b=0.02686679641621939 sd_w=0.03749232414282755 ICC=0.3392832190255348 sd_k4=0.032760392886506895 med|inf|=0.020648613572120667 k_req=None k_req_cons=None agree_med=0.75 || margin: sd_b=0.058793596038106063 ICC=0.3590357502300108 med|mar|=0.041086241602897644 k_req=None
+  32|uniq4 n= 8 sd_b=0.02240623179514675 sd_w=0.03191523406715884 ICC=0.33015399293287007 sd_k4=0.027507903676002452 med|inf|=0.020648613572120667 k_req=None k_req_cons=None agree_med=0.75 || margin: sd_b=0.029339761904416718 ICC=0.1758192561421318 med|mar|=0.03440569341182709 k_req=None
+=== требуемое k: mde_80(5)=1.6625*sd_mean_k/sqrt(5) <= 0.1*median|inf_mean| ===
+  1|all      arm=inf    n=12 median|.=4.392358422279358 floor0.1=0.4392358422279358 thresh_sd=0.5907736549630299 sd_b=2.959121454069637 sd_w=3.3798740615262775 ICC=0.43391586459636167 k_треб=inf (консерв.=inf) mde80_k4=2.5335853043479006 mde80_k16=2.2880218170924724 => k=∞ НЕДОСТИЖИМО (sd_b сам > порога)
+  1|all      arm=margin n=12 median|.=6.028449978679419 floor0.1=0.6028449978679419 thresh_sd=0.8108285083479301 sd_b=3.0905727310245252 sd_w=3.8152852910987125 ICC=0.3962013979054582 k_треб=inf (консерв.=inf) mde80_k4=2.700295149470112 mde80_k16=2.4047606985089236 => k=∞ НЕДОСТИЖИМО (sd_b сам > порога)
+  1|uniq4    arm=inf    n=11 median|.=4.4551942348480225 floor0.1=0.4455194234848023 thresh_sd=0.5992250924562611 sd_b=3.1145647844192133 sd_w=3.4570066484590196 ICC=0.4480315300567294 k_треб=inf (консерв.=inf) mde80_k4=2.648361721267015 mde80_k16=2.403154501516118 => k=∞ НЕДОСТИЖИМО (sd_b сам > порога)
+  1|uniq4    arm=margin n=11 median|.=6.212055064737797 floor0.1=0.6212055064737797 thresh_sd=0.8355234529158239 sd_b=3.2491872957165753 sd_w=3.8926058813421216 ICC=0.4106333293855379 k_треб=inf (консерв.=inf) mde80_k4=2.8159936386864777 mde80_k16=2.5217710442199976 => k=∞ НЕДОСТИЖИМО (sd_b сам > порога)
+  8|all      arm=inf    n=12 median|.=0.18291021883487701 floor0.1=0.0182910218834877 thresh_sd=0.024601484697392324 sd_b=0.5822412308665383 sd_w=0.1291203710762751 ICC=0.953125802559609 k_треб=inf (консерв.=inf) mde80_k4=0.43554509204350905 mde80_k16=0.43355683103477927 => k=∞ НЕДОСТИЖИМО (sd_b сам > порога)
+  8|all      arm=margin n=12 median|.=0.3426894545555115 floor0.1=0.03426894545555115 thresh_sd=0.046091844544869094 sd_b=1.0250462302925263 sd_w=0.24621990960438497 ICC=0.9454496151533625 k_треб=inf (консерв.=inf) mde80_k4=0.7675911519365288 mde80_k16=0.7634871883565651 => k=∞ НЕДОСТИЖИМО (sd_b сам > порога)
+  8|uniq4    arm=inf    n= 7 median|.=0.29134654998779297 floor0.1=0.029134654998779298 thresh_sd=0.03918620696437568 sd_b=0.7709542133780688 sd_w=0.13107411636559765 ICC=0.9719067928095444 k_треб=inf (консерв.=inf) mde80_k4=0.5752660830020101 mde80_k16=0.5737162850283847 => k=∞ НЕДОСТИЖИМО (sd_b сам > порога)
+  8|uniq4    arm=margin n= 7 median|.=0.4881801903247833 floor0.1=0.04881801903247834 thresh_sd=0.06566039644120306 sd_b=1.3821872995108435 sd_w=0.2709841164099925 ICC=0.9629853575274855 k_треб=inf (консерв.=inf) mde80_k4=1.032571731331481 mde80_k16=1.0288796679605334 => k=∞ НЕДОСТИЖИМО (sd_b сам > порога)
+  32|all     arm=inf    n=12 median|.=0.020648613572120667 floor0.1=0.0020648613572120667 thresh_sd=0.002777245328624756 sd_b=0.02686679641621939 sd_w=0.03749232414282755 ICC=0.3392832190255348 k_треб=inf (консерв.=inf) mde80_k4=0.024357109766723468 mde80_k16=0.021155982359605377 => k=∞ НЕДОСТИЖИМО (sd_b сам > порога)
+  32|all     arm=margin n=12 median|.=0.041086241602897644 floor0.1=0.004108624160289765 thresh_sd=0.005526113032424605 sd_b=0.058793596038106063 sd_w=0.07855576826169698 ICC=0.3590357502300108 k_треб=inf (консерв.=inf) mde80_k4=0.052569917294327605 mde80_k16=0.04608679685888606 => k=∞ НЕДОСТИЖИМО (sd_b сам > порога)
+  32|uniq4   arm=inf    n= 8 median|.=0.020648613572120667 floor0.1=0.0020648613572120667 thresh_sd=0.002777245328624756 sd_b=0.02240623179514675 sd_w=0.03191523406715884 ICC=0.33015399293287007 k_треб=inf (консерв.=inf) mde80_k4=0.02045192289390423 mde80_k16=0.01768357117639637 => k=∞ НЕДОСТИЖИМО (sd_b сам > порога)
+  32|uniq4   arm=margin n= 8 median|.=0.03440569341182709 floor0.1=0.003440569341182709 thresh_sd=0.004627577099660875 sd_b=0.029339761904416718 sd_w=0.0635235261871113 ICC=0.1758192561421318 k_треб=inf (консерв.=inf) mde80_k4=0.03214804946992264 mde80_k16=0.024804411162065824 => k=∞ НЕДОСТИЖИМО (sd_b сам > порога)
+ARTIFACT /home/survivor/work/prism/results/local_probe/s11_v3_probe_rep.json sha=e8ca6bc8f8b73bb7 copy=/tmp/s11_rep.json log_copy=/home/survivor/work/prism/logs/S11/s11_v3_probe_rep.log log_md5=c021eafb15de7f20a447f52187a626a3 wall=349.9s
+S11_V3_PROBE_REP_DONE
