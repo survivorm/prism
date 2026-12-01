@@ -1,0 +1,100 @@
+[    0.0s] AT8_5_AUDIT start machine=at8_5_audit-r2_r3 log=logs/AT8/AT8_5_audit_run.log
+[    1.1s] stores: AT8_3 0c9e73099d74d927… (75.7 MB) AT8_4 1278d40bab386e84… (5.7 MB)
+[    2.1s] data: AT8_3 16 доков d_com=96; AT8_4 32 доков d_com=96 (строки матриц упорядочены по имени дока — G_order)
+[    2.1s] G_order: PASS AT8_5_abs: rows_sorted=True native_sorted=False (из места 16 из 16) AT8_5b_norm: rows_sorted=True native_sorted=False (из места 32 из 32)
+[    2.1s] G_sha: PASS AT8_5:True AT8_5b:True
+[    2.1s] G_claim_script: PASS AT8_5:True (16e19b4b… vs 16e19b4b…) AT8_5b:True (a23c50fe… vs a23c50fe…)
+[    2.1s] claim_tz_matches_committed=True AT8_5: claim=180f8e55… vs disk=180f8e55… matches_current=True matches_committed=True (версий в git 4) AT8_5b: claim=bb381867… vs disk=bb381867… matches_current=True matches_committed=True (версий в git 4)
+[    2.2s] A: units — различий приборов=11, структурных строк A2=12, зоны Z1 5=[0, 3] vs 5b=[0, 7], MIN_CONS 9 vs 8, MIN_DOSES 3 vs 3, DOSES [2, 4, 8, 16], N_PERM 2000, общая статистика=True
+[    2.8s] B: seam AT8_5_abs n2: значим 3/13nondeg границ b∈[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 31, 32] (degenerate: [1]); sign_neg_all=True; b=4 k=5/16 p=0.2101 mean=-0.6632 θ=0.7553 | D1=+0.5325 p_D1=0.1909 p_D1_persign=0.004181
+[    2.8s] B: seam AT8_5_abs n4: значим 4/13nondeg границ b∈[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 31, 32] (degenerate: [1]); sign_neg_all=True; b=4 k=6/16 p=0.4545 mean=-0.6173 θ=0.4691 | D1=+0.4424 p_D1=0.2639 p_D1_persign=0.004181
+[    2.8s] B: seam AT8_5_abs n8: значим 3/13nondeg границ b∈[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 31, 32] (degenerate: [1]); sign_neg_all=False; b=4 k=8/16 p=1 mean=-0.2722 θ=0.6727 | D1=-0.0445 p_D1=0.904 p_D1_persign=0.02127
+[    2.8s] B: seam AT8_5_abs n16: значим 3/13nondeg границ b∈[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 31, 32] (degenerate: [1]); sign_neg_all=False; b=4 k=10/16 p=0.4545 mean=+0.0104 θ=0.8193 | D1=-0.3206 p_D1=1 p_D1_persign=0.02127
+[    2.8s] B: rho_D1_sides AT8_5_abs n2=0.7032967032967032 (по 13nondeg границам)
+[    2.8s] B: tail AT8_5_abs n2: значим 0/5 границ c∈[24, 28, 32, 36, 48]; c=48 k=9/16 p=0.8036 mean=-0.0132 θ=0.024 | D1_tail=+0.1159 p_D1=0.01649 p_D1_persign=0.2101
+[    2.8s] B: tail AT8_5_abs n4: значим 0/5 границ c∈[24, 28, 32, 36, 48]; c=48 k=10/16 p=0.4545 mean=-0.0171 θ=0.0281 | D1_tail=+0.1337 p_D1=0.002999 p_D1_persign=0.02127
+[    2.8s] B: tail AT8_5_abs n8: значим 1/5 границ c∈[24, 28, 32, 36, 48]; c=48 k=8/16 p=1 mean=-0.0546 θ=0.055 | D1_tail=+0.1672 p_D1=0.009495 p_D1_persign=0.02127
+[    2.8s] B: tail AT8_5_abs n16: значим 0/5 границ c∈[24, 28, 32, 36, 48]; c=48 k=9/16 p=0.8036 mean=-0.0538 θ=0.0594 | D1_tail=+0.1600 p_D1=0.01249 p_D1_persign=0.004181
+[    2.8s] B: seam AT8_5b_norm n2: значим 12/13nondeg границ b∈[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 31, 32] (degenerate: [1]); sign_neg_all=True; b=4 k=6/32 p=0.0005351 mean=-1.5082 θ=0.3941 | D1=+1.3571 p_D1=0.0004998 p_D1_persign=0.0005351
+[    2.8s] B: seam AT8_5b_norm n4: значим 11/13nondeg границ b∈[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 31, 32] (degenerate: [1]); sign_neg_all=True; b=4 k=7/32 p=0.002102 mean=-1.8921 θ=0.5075 | D1=+1.6633 p_D1=0.008496 p_D1_persign=2.556e-06
+[    2.8s] B: seam AT8_5b_norm n8: значим 9/13nondeg границ b∈[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 31, 32] (degenerate: [1]); sign_neg_all=True; b=4 k=13/32 p=0.3771 mean=-1.3073 θ=0.5424 | D1=+1.0376 p_D1=0.1354 p_D1_persign=0.0005351
+[    2.8s] B: seam AT8_5b_norm n16: значим 6/13nondeg границ b∈[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 31, 32] (degenerate: [1]); sign_neg_all=False; b=4 k=18/32 p=0.5966 mean=-1.0812 θ=0.8858 | D1=+0.7408 p_D1=0.3433 p_D1_persign=1.93e-05
+[    2.8s] B: rho_D1_sides AT8_5b_norm n2=0.7032967032967032 (по 13nondeg границам)
+[    2.8s] B: tail AT8_5b_norm n2: значим 0/5 границ c∈[24, 28, 32, 36, 48]; c=48 k=18/32 p=0.5966 mean=+0.0023 θ=0.0106 | D1_tail=+0.2206 p_D1=0.0004998 p_D1_persign=0.0001131
+[    2.8s] B: tail AT8_5b_norm n4: значим 0/5 границ c∈[24, 28, 32, 36, 48]; c=48 k=14/32 p=0.5966 mean=-0.0113 θ=0.0118 | D1_tail=+0.2982 p_D1=0.0004998 p_D1_persign=2.463e-07
+[    2.8s] B: tail AT8_5b_norm n8: значим 3/5 границ c∈[24, 28, 32, 36, 48]; c=48 k=11/32 p=0.1102 mean=-0.0251 θ=0.0251 | D1_tail=+0.2721 p_D1=0.0004998 p_D1_persign=2.463e-07
+[    2.8s] B: tail AT8_5b_norm n16: значим 3/5 границ c∈[24, 28, 32, 36, 48]; c=48 k=14/32 p=0.5966 mean=-0.0282 θ=0.0366 | D1_tail=+0.2960 p_D1=0.0004998 p_D1_persign=2.463e-07
+[    2.8s] B: согласованность сторон rho_D1_sides(n16)=-0.04395604395604395, по хвосту rho_D1_sides_tail=0.9999999999999999
+[    3.9s] C: agg=mean AT8_5_abs Z1 n=16 | n2 k=5/16 p=0.21 m=-0.6632 θ=0.7553 | n4 k=6/16 p=0.454 m=-0.6173 θ=0.4691 | n8 k=8/16 p=1 m=-0.2722 θ=0.6727 | n16 k=10/16 p=0.454 m=+0.0104 θ=0.8193
+[    3.9s] C: agg=median AT8_5_abs Z1 n=16 | n2 k=4/16 p=0.0768 m=-0.5150 θ=0.4981 | n4 k=5/16 p=0.21 m=-0.5540 θ=0.4675 | n8 k=5/16 p=0.21 m=-0.4230 θ=0.6075 | n16 k=6/16 p=0.454 m=-0.3573 θ=0.5201
+[    3.9s] C: agg=trimmed10 AT8_5_abs Z1 n=16 | n2 k=5/16 p=0.21 m=-0.6632 θ=0.7553 | n4 k=6/16 p=0.454 m=-0.6173 θ=0.4691 | n8 k=8/16 p=1 m=-0.2722 θ=0.6727 | n16 k=10/16 p=0.454 m=+0.0104 θ=0.8193
+[    3.9s] C: agg=winsor5 AT8_5_abs Z1 n=16 | n2 k=5/16 p=0.21 m=-0.6410 θ=0.7037 | n4 k=6/16 p=0.454 m=-0.6078 θ=0.4350 | n8 k=8/16 p=1 m=-0.2948 θ=0.6417 | n16 k=9/16 p=0.804 m=-0.0447 θ=0.7476
+[    3.9s] C: agg=w_decay AT8_5_abs Z1 n=16 | n2 k=3/16 p=0.0213 m=-0.8635 θ=1.3894 | n4 k=8/16 p=1 m=-0.4896 θ=0.6879 | n8 k=10/16 p=0.454 m=+0.2046 θ=1.0591 | n16 k=12/16 p=0.0768 m=+1.0283 θ=1.4663
+[    3.9s] C: alias AT8_5_abs Z1: trimmed10 ≡ mean (дегенерат на 4 позициях, дозы ['2', '4', '8', '16'])
+[    3.9s] C: agg=mean AT8_5_abs Z2 n=16 | n2 k=4/16 p=0.0768 m=-0.1306 θ=0.0865 | n4 k=3/16 p=0.0213 m=-0.1750 θ=0.0869 | n8 k=2/16 p=0.00418 m=-0.3167 θ=0.1691 | n16 k=1/16 p=0.000519 m=-0.3311 θ=0.1155
+[    3.9s] C: agg=median AT8_5_abs Z2 n=16 | n2 k=2/16 p=0.00418 m=-0.0323 θ=0.0234 | n4 k=3/16 p=0.0213 m=-0.0482 θ=0.0276 | n8 k=3/16 p=0.0213 m=-0.0778 θ=0.0491 | n16 k=2/16 p=0.00418 m=-0.0972 θ=0.0383
+[    3.9s] C: agg=trimmed10 AT8_5_abs Z2 n=16 | n2 k=3/16 p=0.0213 m=-0.1035 θ=0.0683 | n4 k=3/16 p=0.0213 m=-0.1355 θ=0.0644 | n8 k=2/16 p=0.00418 m=-0.2215 θ=0.1214 | n16 k=2/16 p=0.00418 m=-0.2555 θ=0.0996
+[    3.9s] C: agg=winsor5 AT8_5_abs Z2 n=16 | n2 k=3/16 p=0.0213 m=-0.1196 θ=0.0822 | n4 k=3/16 p=0.0213 m=-0.1648 θ=0.0820 | n8 k=2/16 p=0.00418 m=-0.2751 θ=0.1558 | n16 k=2/16 p=0.00418 m=-0.3007 θ=0.1145
+[    3.9s] C: agg=w_decay AT8_5_abs Z2 n=16 | n2 k=2/16 p=0.00418 m=-0.2590 θ=0.1483 | n4 k=2/16 p=0.00418 m=-0.2815 θ=0.1245 | n8 k=3/16 p=0.0213 m=-0.5145 θ=0.3086 | n16 k=3/16 p=0.0213 m=-0.4866 θ=0.2427
+[    3.9s] C: agg=mean AT8_5_abs Z3 n=16 | n2 k=8/16 p=1 m=-0.0082 θ=0.0178 | n4 k=10/16 p=0.454 m=-0.0109 θ=0.0223 | n8 k=6/16 p=0.454 m=-0.0518 θ=0.0457 | n16 k=7/16 p=0.804 m=-0.0564 θ=0.0477
+[    3.9s] C: agg=median AT8_5_abs Z3 n=16 | n2 k=4/16 p=0.0768 m=-0.0047 θ=0.0061 | n4 k=4/16 p=0.0768 m=-0.0038 θ=0.0066 | n8 k=3/16 p=0.0213 m=-0.0188 θ=0.0120 | n16 k=3/16 p=0.0213 m=-0.0183 θ=0.0215
+[    3.9s] C: agg=trimmed10 AT8_5_abs Z3 n=16 | n2 k=7/16 p=0.804 m=-0.0073 θ=0.0123 | n4 k=6/16 p=0.454 m=-0.0075 θ=0.0128 | n8 k=5/16 p=0.21 m=-0.0320 θ=0.0290 | n16 k=8/16 p=1 m=-0.0344 θ=0.0337
+[    3.9s] C: agg=winsor5 AT8_5_abs Z3 n=16 | n2 k=9/16 p=0.804 m=-0.0074 θ=0.0153 | n4 k=9/16 p=0.804 m=-0.0094 θ=0.0180 | n8 k=5/16 p=0.21 m=-0.0427 θ=0.0428 | n16 k=7/16 p=0.804 m=-0.0485 θ=0.0400
+[    3.9s] C: agg=w_decay AT8_5_abs Z3 n=16 | n2 k=8/16 p=1 m=-0.0171 θ=0.0395 | n4 k=3/16 p=0.0213 m=-0.0155 θ=0.0410 | n8 k=4/16 p=0.0768 m=-0.0420 θ=0.0654 | n16 k=4/16 p=0.0768 m=-0.0506 θ=0.0580
+[    3.9s] C: magnitude(magnitude-канал, mean_abs) AT8_5_abs Z1 | n2 mean|Δ|=+1.9776 vs p95|null|=+3.9977 exceed=False | n4 mean|Δ|=+2.5812 vs p95|null|=+4.7311 exceed=False | n8 mean|Δ|=+2.5834 vs p95|null|=+3.1275 exceed=False | n16 mean|Δ|=+2.7307 vs p95|null|=+5.8317 exceed=False
+[    3.9s] C: magnitude(magnitude-канал, mean_abs) AT8_5_abs Z2 | n2 mean|Δ|=+0.4063 vs p95|null|=+0.6396 exceed=False | n4 mean|Δ|=+0.4353 vs p95|null|=+0.7324 exceed=False | n8 mean|Δ|=+0.5808 vs p95|null|=+1.0336 exceed=False | n16 mean|Δ|=+0.5991 vs p95|null|=+1.0110 exceed=False
+[    3.9s] C: magnitude(magnitude-канал, mean_abs) AT8_5_abs Z3 | n2 mean|Δ|=+0.1577 vs p95|null|=+0.1914 exceed=False | n4 mean|Δ|=+0.1855 vs p95|null|=+0.2877 exceed=False | n8 mean|Δ|=+0.2411 vs p95|null|=+0.3801 exceed=False | n16 mean|Δ|=+0.2750 vs p95|null|=+0.4595 exceed=False
+[    3.9s] C: agg=mean AT8_5b_norm Z1 n=32 | n2 k=4/32 p=1.93e-05 m=-0.9911 θ=0.2266 | n4 k=5/32 p=0.000113 m=-1.2303 θ=0.2318 | n8 k=7/32 p=0.0021 m=-0.9622 θ=0.3556 | n16 k=10/32 p=0.0501 m=-1.0122 θ=0.4729
+[    3.9s] C: agg=median AT8_5b_norm Z1 n=32 | n2 k=3/32 p=2.56e-06 m=-0.3707 θ=0.1207 | n4 k=2/32 p=2.46e-07 m=-0.6241 θ=0.1727 | n8 k=6/32 p=0.000535 m=-0.5289 θ=0.2759 | n16 k=7/32 p=0.0021 m=-0.5443 θ=0.2918
+[    3.9s] C: agg=trimmed10 AT8_5b_norm Z1 n=32 | n2 k=4/32 p=1.93e-05 m=-0.9911 θ=0.2266 | n4 k=5/32 p=0.000113 m=-1.2303 θ=0.2318 | n8 k=7/32 p=0.0021 m=-0.9622 θ=0.3556 | n16 k=10/32 p=0.0501 m=-1.0122 θ=0.4729
+[    3.9s] C: agg=winsor5 AT8_5b_norm Z1 n=32 | n2 k=4/32 p=1.93e-05 m=-0.8667 θ=0.1945 | n4 k=5/32 p=0.000113 m=-1.1448 θ=0.1365 | n8 k=7/32 p=0.0021 m=-0.9447 θ=0.3289 | n16 k=9/32 p=0.0201 m=-1.0472 θ=0.4708
+[    3.9s] C: agg=w_decay AT8_5b_norm Z1 n=32 | n2 k=8/32 p=0.007 m=-1.1379 θ=0.7656 | n4 k=13/32 p=0.377 m=-1.6690 θ=1.0532 | n8 k=18/32 p=0.597 m=-0.8634 θ=0.8234 | n16 k=20/32 p=0.215 m=+0.0022 θ=1.0354
+[    3.9s] C: alias AT8_5b_norm Z1: trimmed10 ≡ mean (дегенерат на 8 позициях, дозы ['2', '4', '8', '16'])
+[    3.9s] C: agg=mean AT8_5b_norm Z2 n=32 | n2 k=13/32 p=0.377 m=-0.0974 θ=0.0456 | n4 k=9/32 p=0.0201 m=-0.1722 θ=0.0622 | n8 k=7/32 p=0.0021 m=-0.2118 θ=0.0807 | n16 k=5/32 p=0.000113 m=-0.2400 θ=0.1008
+[    3.9s] C: agg=median AT8_5b_norm Z2 n=32 | n2 k=11/32 p=0.11 m=-0.0161 θ=0.0105 | n4 k=8/32 p=0.007 m=-0.0328 θ=0.0217 | n8 k=9/32 p=0.0201 m=-0.0613 θ=0.0169 | n16 k=8/32 p=0.007 m=-0.0695 θ=0.0205
+[    3.9s] C: agg=trimmed10 AT8_5b_norm Z2 n=32 | n2 k=15/32 p=0.86 m=-0.0577 θ=0.0321 | n4 k=10/32 p=0.0501 m=-0.1049 θ=0.0402 | n8 k=7/32 p=0.0021 m=-0.1370 θ=0.0532 | n16 k=9/32 p=0.0201 m=-0.1585 θ=0.0729
+[    3.9s] C: agg=winsor5 AT8_5b_norm Z2 n=32 | n2 k=16/32 p=1 m=-0.0753 θ=0.0439 | n4 k=11/32 p=0.11 m=-0.1462 θ=0.0537 | n8 k=6/32 p=0.000535 m=-0.1828 θ=0.0691 | n16 k=10/32 p=0.0501 m=-0.1937 θ=0.1047
+[    3.9s] C: agg=w_decay AT8_5b_norm Z2 n=32 | n2 k=14/32 p=0.597 m=-0.1810 θ=0.0660 | n4 k=9/32 p=0.0201 m=-0.3396 θ=0.1356 | n8 k=8/32 p=0.007 m=-0.3649 θ=0.1139 | n16 k=10/32 p=0.0501 m=-0.3935 θ=0.1633
+[    3.9s] C: agg=mean AT8_5b_norm Z3 n=32 | n2 k=14/32 p=0.597 m=-0.0050 θ=0.0089 | n4 k=13/32 p=0.377 m=-0.0221 θ=0.0125 | n8 k=7/32 p=0.0021 m=-0.0418 θ=0.0257 | n16 k=9/32 p=0.0201 m=-0.0474 θ=0.0354
+[    3.9s] C: agg=median AT8_5b_norm Z3 n=32 | n2 k=8/32 p=0.007 m=-0.0035 θ=0.0015 | n4 k=7/32 p=0.0021 m=-0.0050 θ=0.0019 | n8 k=6/32 p=0.000535 m=-0.0120 θ=0.0062 | n16 k=4/32 p=1.93e-05 m=-0.0127 θ=0.0066
+[    3.9s] C: agg=trimmed10 AT8_5b_norm Z3 n=32 | n2 k=11/32 p=0.11 m=-0.0087 θ=0.0052 | n4 k=9/32 p=0.0201 m=-0.0154 θ=0.0078 | n8 k=7/32 p=0.0021 m=-0.0283 θ=0.0147 | n16 k=10/32 p=0.0501 m=-0.0347 θ=0.0198
+[    3.9s] C: agg=winsor5 AT8_5b_norm Z3 n=32 | n2 k=16/32 p=1 m=-0.0080 θ=0.0075 | n4 k=13/32 p=0.377 m=-0.0209 θ=0.0118 | n8 k=9/32 p=0.0201 m=-0.0379 θ=0.0228 | n16 k=8/32 p=0.007 m=-0.0485 θ=0.0297
+[    3.9s] C: agg=w_decay AT8_5b_norm Z3 n=32 | n2 k=14/32 p=0.597 m=-0.0245 θ=0.0187 | n4 k=5/32 p=0.000113 m=-0.0454 θ=0.0239 | n8 k=4/32 p=1.93e-05 m=-0.0694 θ=0.0407 | n16 k=6/32 p=0.000535 m=-0.0746 θ=0.0579
+[    3.9s] C: magnitude(magnitude-канал, mean_abs) AT8_5b_norm Z1 | n2 mean|Δ|=+1.5416 vs p95|null|=+4.0518 exceed=False | n4 mean|Δ|=+1.9014 vs p95|null|=+4.1317 exceed=False | n8 mean|Δ|=+1.8697 vs p95|null|=+4.3513 exceed=False | n16 mean|Δ|=+2.5485 vs p95|null|=+6.2049 exceed=False
+[    3.9s] C: magnitude(magnitude-канал, mean_abs) AT8_5b_norm Z2 | n2 mean|Δ|=+0.2706 vs p95|null|=+0.5955 exceed=False | n4 mean|Δ|=+0.3508 vs p95|null|=+0.7240 exceed=False | n8 mean|Δ|=+0.3937 vs p95|null|=+0.9884 exceed=False | n16 mean|Δ|=+0.4288 vs p95|null|=+1.4016 exceed=False
+[    3.9s] C: magnitude(magnitude-канал, mean_abs) AT8_5b_norm Z3 | n2 mean|Δ|=+0.1001 vs p95|null|=+0.2105 exceed=False | n4 mean|Δ|=+0.1208 vs p95|null|=+0.2527 exceed=False | n8 mean|Δ|=+0.1559 vs p95|null|=+0.3796 exceed=False | n16 mean|Δ|=+0.1826 vs p95|null|=+0.4896 exceed=False
+[    3.9s] C: decide_verdict agg=mean → AT8_5_abs=CE_INCONSISTENT_ACROSS_DOSES(holm12, совпал_с_опубл=True); AT8_5b_norm=CE_LOCALIZED_FINITE·UNDETERMINED(holm24, совпал_с_опубл=True)
+[    3.9s] C: decide_verdict agg=median → AT8_5_abs=CE_NULL(holm12, совпал_с_опубл=False); AT8_5b_norm=CE_INCONSISTENT_ACROSS_DOSES·UNDETERMINED(holm24, совпал_с_опубл=False)
+[    3.9s] C: decide_verdict agg=trimmed10 → AT8_5_abs=CE_NULL(holm12, совпал_с_опубл=False); AT8_5b_norm=CE_INCONSISTENT_ACROSS_DOSES·UNDETERMINED(holm24, совпал_с_опубл=False)
+[    3.9s] C: decide_verdict agg=winsor5 → AT8_5_abs=CE_NULL(holm12, совпал_с_опубл=False); AT8_5b_norm=CE_LOCALIZED_FINITE·UNDETERMINED(holm24, совпал_с_опубл=True)
+[    3.9s] C: decide_verdict agg=w_decay → AT8_5_abs=CE_NULL(holm12, совпал_с_опубл=False); AT8_5b_norm=CE_INCONSISTENT_ACROSS_DOSES·UNDETERMINED(holm24, совпал_с_опубл=False)
+[    3.9s] C: verdict-метка AT8_5_abs: CHOICE-DEPENDENT (вердиктов 2: {'mean': 'CE_INCONSISTENT_ACROSS_DOSES', 'median': 'CE_NULL', 'trimmed10': 'CE_NULL', 'winsor5': 'CE_NULL', 'w_decay': 'CE_NULL'})
+[    3.9s] C: verdict-метка AT8_5b_norm: CHOICE-DEPENDENT (вердиктов 2: {'mean': 'CE_LOCALIZED_FINITE·UNDETERMINED', 'median': 'CE_INCONSISTENT_ACROSS_DOSES·UNDETERMINED', 'trimmed10': 'CE_INCONSISTENT_ACROSS_DOSES·UNDETERMINED', 'winsor5': 'CE_LOCALIZED_FINITE·UNDETERMINED', 'w_decay': 'CE_INCONSISTENT_ACROSS_DOSES·UNDETERMINED'})
+[    4.8s] D: weights s_raw_8 min=0.1584 med=2.1218 max=3.8682; у порога 0.05: 0/32; rho_rawZ1=-0.05131964809384164 rho_normZ1=-0.5641495601173019 rho_rawZ2=0.03995601173020528 rho_normZ2=-0.40799120234604097 rho_rawZ3=0.20381231671554248 rho_normZ3=-0.28042521994134895; s_8==машина: True; s_i(AT8_3-стор) med=2.1370
+[    4.8s] D: norm=no_norm: Z2 n16 k=5/32 p=0.0001131 mean=-0.2140 θ=0.0943 → verdict CE_LOCALIZED_FINITE·UNDETERMINED (published=CE_LOCALIZED_FINITE·UNDETERMINED, совпал=True)
+[    4.8s] D: norm=s_8: Z2 n16 k=5/32 p=0.0001131 mean=-0.2400 θ=0.1008 → verdict CE_LOCALIZED_FINITE·UNDETERMINED (published=CE_LOCALIZED_FINITE·UNDETERMINED, совпал=True)
+[    4.8s] D: norm=s_32: Z2 n16 k=5/32 p=0.0001131 mean=-0.2767 θ=0.1396 → verdict CE_LOCALIZED_FINITE·UNDETERMINED (published=CE_LOCALIZED_FINITE·UNDETERMINED, совпал=True)
+[    4.8s] D: norm=s_all: Z2 n16 k=5/32 p=0.0001131 mean=-0.2218 θ=0.0922 → verdict CE_LOCALIZED_FINITE·UNDETERMINED (published=CE_LOCALIZED_FINITE·UNDETERMINED, совпал=True)
+[    4.8s] D: norm=s_rms: Z2 n16 k=5/32 p=0.0001131 mean=-0.1038 θ=0.041 → verdict CE_LOCALIZED_FINITE·UNDETERMINED (published=CE_LOCALIZED_FINITE·UNDETERMINED, совпал=True)
+[    7.7s] E1: доли доменов (ΔT/s_i, Z1, n16): chat:n=8/m=-0.3020/p=0.29 code:n=8/m=-0.2542/p=1 math:n=8/m=-3.3133/p=0.29 wiki:n=8/m=-0.1794/p=0.29
+[    7.7s] E2: best_k=1 (raw 2, sil_max=0.4324103121449928), sil_null95=0.4626064517787882 по 200 нулевым ансамблям (seed 12345, sil_null95_by_k={'2': 0.4610959824915054, '3': 0.4129145665065002, '4': 0.4054504638361447}); accepted=False; длина профиля=65@dose16; label=SINGLE_PHENOMENON (силуэт не превысил нулевой ансамбль: sil_max=0.4324103121449928 ≤ sil_null95=0.4626064517787882 ⇒ k_best=1 (ТЗ §2E2))
+[    7.7s] E3/E4: rho(dT,dS)Z1=0.09567448680351906 [MIXED], rho(Z1,Z3)=0.2631964809384164 [SINGLE_PHENOMENON], rho_null(Z1,Z3)=-0.18401759530791786, rho(Z1,Z2)=0.14369501466275658
+[    7.7s] E5: BC=0.918089165049697 (bc_null95=0.8721728513962179 по 2000 bootstrap-нулям, порог 0.555); frac_center=0.8125 vs centre_null=0.75 (порог 0.25); pos/neg=10/22; hist=[1, 0, 0, 0, 0, 0, 0, 1, 4, 26] → SINGLE_PHENOMENON
+[    7.7s] E6: группы neg0:n=3, neg2:n=4, neg3:n=6, neg4:n=19; share_all_neg=0.59375 share_le1_neg=0.09375; shape-тесты neg0~neg4:obs=1.185p=0.417910447761194, neg4~neg3:obs=1.001p=0.6567164179104478 → SINGLE_PHENOMENON
+[    7.7s] E: флаги {'H1': False, 'H2': False, 'H3': True, 'H4': False, 'H5': False, 'H6': False}, ΣH=1 → phenomenon_label=SINGLE_PHENOMENON (undefined: []); next_step=при MIXED — отдельное ТЗ на разъвязку кластеров по доменам/масштабу (блок E2 не …
+[    8.1s] F: AT8_5b_norm n2 (min_cons=8): θ_zone 0.2207..0.2359, θ_pos 0.2452..0.2504, d* seed0=18 claims=18 совпал=True range=18..18 values=[18, 18, 18, 18, 18, 18, 18, 18, 18, 18]
+[    8.1s] F: AT8_5b_norm n4 (min_cons=8): θ_zone 0.2205..0.2323, θ_pos 0.2747..0.2772, d* seed0=18 claims=18 совпал=True range=18..18 values=[18, 18, 18, 18, 18, 18, 18, 18, 18, 18]
+[    8.1s] F: AT8_5b_norm n8 (min_cons=8): θ_zone 0.3446..0.3602, θ_pos 0.3407..0.3443, d* seed0=25 claims=25 совпал=True range=25..25 values=[25, 25, 25, 25, 25, 25, 25, 25, 25, 25]
+[    8.1s] F: AT8_5b_norm n16 (min_cons=8): θ_zone 0.4729..0.4947, θ_pos 0.4390..0.4475, d* seed0=15 claims=15 совпал=True range=15..15 values=[15, 15, 15, 15, 15, 15, 15, 15, 15, 15]
+[    8.1s] F: AT8_5_abs n2 (min_cons=9): θ_zone 0.7525..0.7803, θ_pos 0.2639..0.2678, d* seed0=18 claims=18 совпал=True range=18..21 values=[18, 21, 18, 18, 18, 18, 18, 18, 18, 18]
+[    8.1s] F: AT8_5_abs n4 (min_cons=9): θ_zone 0.4636..0.4958, θ_pos 0.3105..0.3127, d* seed0=21 claims=21 совпал=True range=21..21 values=[21, 21, 21, 21, 21, 21, 21, 21, 21, 21]
+[    8.1s] F: AT8_5_abs n8 (min_cons=9): θ_zone 0.6508..0.6727, θ_pos 0.4169..0.4224, d* seed0=20 claims=20 совпал=True range=20..20 values=[20, 20, 20, 20, 20, 20, 20, 20, 20, 20]
+[    8.1s] F: AT8_5_abs n16 (min_cons=9): θ_zone 0.7868..0.8480, θ_pos 0.4380..0.4436, d* seed0=23 claims=23 совпал=True range=23..23 values=[23, 23, 23, 23, 23, 23, 23, 23, 23, 23]
+[    8.1s] G: summary zone_sweep AT8_5_abs/n2:CHOICE-DEPENDENT AT8_5_abs/n4:CHOICE-DEPENDENT AT8_5_abs/n8:UNSTABLE AT8_5_abs/n16:UNSTABLE AT8_5b_norm/n2:CHOICE-DEPENDENT AT8_5b_norm/n4:CHOICE-DEPENDENT AT8_5b_norm/n8:CHOICE-DEPENDENT AT8_5b_norm/n16:UNSTABLE; tail AT8_5_abs/n2:CHOICE-DEPENDENT AT8_5_abs/n4:CHOICE-DEPENDENT AT8_5_abs/n8:CHOICE-DEPENDENT AT8_5_abs/n16:CHOICE-DEPENDENT AT8_5b_norm/n2:UNSTABLE AT8_5b_norm/n4:CHOICE-DEPENDENT AT8_5b_norm/n8:CHOICE-DEPENDENT AT8_5b_norm/n16:CHOICE-DEPENDENT; agg AT8_5_abs/Z1:UNSTABLE AT8_5_abs/Z2:ROBUST AT8_5_abs/Z3:CHOICE-DEPENDENT AT8_5b_norm/Z1:UNSTABLE AT8_5b_norm/Z2:CHOICE-DEPENDENT AT8_5b_norm/Z3:CHOICE-DEPENDENT; verdict_tree {'AT8_5_abs': 'CHOICE-DEPENDENT', 'AT8_5b_norm': 'CHOICE-DEPENDENT'} ; weights ROBUST (вердиктов 1) | гетерогенность SINGLE_PHENOMENON (ΣH=1) | счётчик меток {'CHOICE-DEPENDENT': 31, 'UNSTABLE': 10, 'ROBUST': 15}
+[   10.7s] G_repro: PASS (дочерний процесс, b=4, rc=0, маркер=True, 2.5 с, чисел 254, расхождений 0) [] 
+[   10.7s] G_units: PASS (полей 10: запись≠конфиг 0, конфиг≠импорт 0, структура 0) []
+[   10.7s] G_units_struct: PASS (строк 24: сниппет не найден 0, sha не совпал 0, публикация 0) []
+[   10.7s] G_zero: PASS (свёртки в summary=['mean', 'median', 'trimmed10', 'w_decay', 'winsor5'], magnitude=['mean_abs'], нарушений 0) []
+[   10.7s] G_nan: PASS (плохих полей 0) []
+[   10.7s] artifact → results/AT8/AT8_5_audit.json (sha 36c82364284eebe8…), manifest → results/AT8/AT8_5_audit_manifest.json, peak_rss=334.2265625 MB, log_md5=b181d591d200737f2a7e2ddc74f56948
+[   10.7s] wall=10.7s peak_rss_mb=334.2265625 AT8_5_AUDIT_DONE

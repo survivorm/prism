@@ -1,0 +1,76 @@
+{
+ "experiment": "AT8_5_AUDIT",
+ "machine": "at8_5_audit-r2",
+ "machine_subrevision": "r3",
+ "artifact": "results/AT8/AT8_5_audit.json",
+ "artifact_sha256": "36c82364284eebe8ca1f5a42aa8b762c76dd0cdd418f9f7d90a4c2a0a7d936bf",
+ "tz": "docs/dynamic/TZ_AT8_5_AUDIT.md",
+ "tz_sha256": "5d7ecf7955c833864727b1fd999f6ff2b409bd16e61a07412b1c86ca77a7452a",
+ "script": "experiments/at8/AT8_5_audit.py",
+ "script_sha256": "b341de54c62ce80a73de2f7735e6032416238c80ac93fd9fcab4a83010bbdac4",
+ "inputs": {
+  "at8_3": {
+   "path": "results/AT8/AT8_3_LOCALIZATION_store.json",
+   "sha256": "0c9e73099d74d927f374498ef985f952a4e6f990748dfab4e1c5686ec5c55823"
+  },
+  "at8_4": {
+   "path": "results/AT8/AT8_4_store.json",
+   "sha256": "1278d40bab386e84d996b7e7d9975cff35fa9e87923d51ea90bbeb1b1a425fea"
+  },
+  "claim_at8_5": {
+   "path": "results/AT8/AT8_5_CE_LOCALIZATION.json",
+   "sha256": "90e3fd11d1de32e3ff487286e480442d8c1403bb9250ca147f186d0531793c64"
+  },
+  "claim_at8_5b": {
+   "path": "results/AT8/AT8_5b_CE_LOCALIZATION.json",
+   "sha256": "2efe4c640bf2aba4fc97b5ddc9d08ef90ebe32b1d17ed7a1d96aba310051bc9d"
+  },
+  "code_at8_5": {
+   "path": "experiments/at8/AT8_5.py",
+   "sha256": "16e19b4ba856d3741903ddd37c6ed2ca53bb2a42bde4c56468cbc9e5de1cf262"
+  },
+  "code_at8_5b": {
+   "path": "experiments/at8/AT8_5b.py",
+   "sha256": "a23c50fea0617b447f9ed101366878d61fe6ac3c658ae5ab2f4b4c38827ecbfd"
+  },
+  "tz_at8_5": {
+   "path": "docs/TZ_AT8_5.md",
+   "sha256": "180f8e5531969e3420031ed2602b96064a3168b3f4be1d5696735c1ed7f5a48c"
+  },
+  "tz_at8_5b": {
+   "path": "docs/TZ_AT8_5b.md",
+   "sha256": "bb38186781fcb43ba31ddeab7fd5f5be57f1a6ef2aa653179df1f60dc2e12c7c"
+  },
+  "tz_audit": {
+   "path": "docs/dynamic/TZ_AT8_5_AUDIT.md",
+   "sha256": "5d7ecf7955c833864727b1fd999f6ff2b409bd16e61a07412b1c86ca77a7452a"
+  },
+  "audit": {
+   "path": "experiments/at8/AT8_5_audit.py",
+   "sha256": "b341de54c62ce80a73de2f7735e6032416238c80ac93fd9fcab4a83010bbdac4"
+  }
+ },
+ "claim_tz_matches_committed": true,
+ "peak_rss_mb": 334.2265625,
+ "phenomenon_label": "SINGLE_PHENOMENON",
+ "sum_h": 1,
+ "gates": {
+  "G_sha": true,
+  "G_units": true,
+  "G_units_struct": true,
+  "G_claim_script": true,
+  "G_repro": true,
+  "G_order": true,
+  "G_zero": true,
+  "G_nan": true
+ },
+ "all_hard_gates_pass": true,
+ "log": "logs/AT8/AT8_5_audit_run.log",
+ "log_md5": "b181d591d200737f2a7e2ddc74f56948",
+ "status": "ok",
+ "wall_s": 10.7,
+ "forwards": 0,
+ "trackio_run": "expAT8_5_audit_r3",
+ "started_at": "2026-12-01T13:26:50.401897+00:00",
+ "finished_at": "2026-12-01T13:27:01.085799+00:00"
+}

@@ -17,8 +17,13 @@
 | манифест `/tmp/at8_5_audit_r3/manifest.json` | см. `artifact_sha256` = `dac2e6bc…` |
 
 Ревизия машины: `at8_5_audit-r2` / `machine_subrevision = r3`, trackio-имя `expAT8_5_audit_r3`.
-Официального артефакта в `results/AT8/` и лога в `logs/AT8/` **нет** — прогон делался в `/tmp`
-(дельта-задание: «не запускать в `results/`»); официальный запуск — отдельным шагом архитектора.
+Официальный прогон выполнен через `./run_one.sh at8_5_audit "python3 experiments/at8/AT8_5_audit.py"`:
+артефакт `results/AT8/AT8_5_audit.json` (sha `36c82364284eebe8…`), манифест
+`results/AT8/AT8_5_audit_manifest.json`, лог `logs/AT8/AT8_5_audit_run.log`, trackio
+`expAT8_5_audit_r3`. Числа официального прогона: `wall_s = 10.7`, `peak_rss_mb = 334.23`,
+8/8 тяжёлых гейтов PASS, `claim_tz_matches_committed = True` (стало возможным после коммита
+ТЗ обеих машин `95f9c2b`: у AT8_5 и AT8_5b `matches_current = matches_committed = True`, по 4
+закоммиченные версии ТЗ), метка и вердикт-дерево совпадают с прогоном в `/tmp`.
 
 ---
 
@@ -121,7 +126,7 @@ peak_rss_mb = 291.65  |  peak_rss_total_mb = 300.54  (resource.getrusage, КБ�
    свёртка даст `CE_NULL`».
 3. `G_repro` доказывает воспроизводимость чисел в дочернем процессе, а не семантику эстиманда
    (loop−text vs loop−fillerA, выравнивание `cut+9n+d−1`).
-4. Официального артефакта нет: прогон r3 — в `/tmp`; он станет публикуемым после запуска
-   через `./run_one.sh` в `results/AT8/` + `logs/AT8/`.
+4. Прогон в `/tmp` (9.4 с, 291.65 MB) и официальный (`results/`, 10.7 с, 334.23 MB) отличаются
+   только памятью/временем: числа метки и вердикт-дерева бит-идентичны (сверено).
 
 AT8_5_AUDIT_DELTA_R3_DONE
