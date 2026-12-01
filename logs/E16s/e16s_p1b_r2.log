@@ -1,0 +1,18 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: e16s_p1b_run2
+[p1b] mde: mde_V1=0.2395 mde_field=0.0325 mde_V3=0.0328 mde_V4=0.0148 mde_point=0.0671 mde_diff=0.0702 mde_ret_RmB=0.1746 mde_phi=0.0623
+* Run finished. Uploading logs to Trackio (please wait...)
+P1B: FAIL ['INSTRUMENT_TOO_COARSE(mde=mde_V1=0.239510 > 0.06)', 'INSTRUMENT_TOO_COARSE(mde=mde_ret=0.239510 > 0.06)', 'INSTRUMENT_TOO_COARSE(mde=mde_point=0.067065 > 0.05)', 'INSTRUMENT_TOO_COARSE(mde=mde_diff=0.070151 > 0.05)', 'INSTRUMENT_TOO_COARSE(mde=mde_ret_RmB=0.174644 > 0.1)', 'INSTRUMENT_TOO_COARSE(mde=mde_phi=0.062308 > 0.06)', 'G13a: retention(BOTH,s) возрастает по s: [0.784539115467472, 0.822483585936728, 0.7749234430880002, 0.6100822824165142, 0.4631458941259799, 0.36767071746715124]']
+  G10: BOTH: max_drop=-1.559e-02 (tol 3.246e-03) R: max_drop=-1.352e-02 (tol 3.246e-03)
+  G13: monotone=False, Δret=0.4169 in_band=True
+  G19: 144/144, bitwise=True, gap=0.6131
+  G20: all_differ=True
+elapsed=0.9 s, artifact=/home/survivor/work/prism/results/E16s/p1b_r2.json
+E16S_P1B_R2_DONE
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=1

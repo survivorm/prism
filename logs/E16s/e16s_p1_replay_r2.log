@@ -1,0 +1,26 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: e16s_p1_replay_run2
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:00<03:40,  1.45it/s]Loading weights:  66%|██████▌   | 210/320 [00:00<00:00, 336.08it/s]Loading weights:  93%|█████████▎| 298/320 [00:01<00:00, 337.02it/s]Loading weights: 100%|██████████| 320/320 [00:01<00:00, 277.52it/s]
+[replay] сетка BOTH готова
+[replay] сетка R готова
+[replay] сетка E готова
+[n5] BOTH_s0.0: rms_rel=3.489e-01 dp=9.730e-01 Δbridge=+0.000516
+[n5] BOTH_s1.0: rms_rel=5.289e-01 dp=9.987e-01 Δbridge=-0.001778
+[n5] R_s0.0: rms_rel=3.489e-01 dp=9.730e-01 Δbridge=+0.000516
+[n5] R_s1.0: rms_rel=3.489e-01 dp=9.338e-01 Δbridge=+0.000208
+* Run finished. Uploading logs to Trackio (please wait...)
+P1_REPLAY: PASS []
+  G9 base=0.599217832088 Δ=-7.472e-04; G1 s1=0.913452938199 Δ=-5.360e-04
+  d*=161.851907374494 (Δ=0.000e+00), d_K=13.955305058783
+  base_ret=0.784539, G14 bitwise=True
+  field_icc BOTH_s1 ICC=0.7444 n_eff=10.68
+  peaks B=7.67 GB (гейт 8)
+elapsed=1184.3 s, artifact=/home/survivor/work/prism/results/E16s/replay_r2.json
+E16S_P1_REPLAY_R2_DONE
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0

@@ -1,0 +1,55 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: e16s_p1_teacher_run2
+[teacher] поле: 8 док, T_d=[64, 64, 42, 64, 64, 64, 50, 64], pool_fp=b786760ba3d93547
+[teacher] E_S/G_S_inv: 10.0s, cond≈1.68e+03
+Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]Loading weights:  92%|█████████▏| 390/426 [00:00<00:00, 3894.58it/s]Loading weights: 100%|██████████| 426/426 [00:00<00:00, 3885.48it/s]
+[teacher] M: 40.4s, sha=f27f532bffe1…
+[teacher] doc 0: T=64 33.4s
+[teacher] doc 1: T=64 39.2s
+[teacher] doc 2: T=42 35.4s
+[teacher] doc 3: T=64 54.8s
+[teacher] doc 4: T=64 45.0s
+[teacher] doc 5: T=64 37.3s
+[teacher] doc 6: T=50 29.6s
+[teacher] doc 7: T=64 40.6s
+[teacher] кэш целей: 460.7 MB, sha=900e5d2a5bfc…
+[teacher] ret q0: T=5 7.6s
+[teacher] ret q1: T=6 7.7s
+[teacher] ret q2: T=8 11.3s
+[teacher] ret q3: T=6 9.8s
+[teacher] ret q4: T=6 10.2s
+[teacher] ret q5: T=6 10.2s
+[teacher] ret q6: T=4 8.6s
+[teacher] ret q7: T=6 10.3s
+[teacher] ret q8: T=7 11.0s
+[teacher] ret q9: T=8 11.8s
+[teacher] ret q10: T=7 10.0s
+[teacher] ret q11: T=10 12.9s
+[teacher] ret q12: T=5 9.3s
+[teacher] ret q13: T=5 7.9s
+[teacher] ret q14: T=8 8.6s
+[teacher] ret q15: T=8 9.6s
+[teacher] ret q16: T=11 11.8s
+[teacher] ret q17: T=5 8.1s
+[teacher] ret q18: T=5 8.7s
+[teacher] ret q19: T=5 8.9s
+[teacher] ret q20: T=9 9.9s
+[teacher] ret q21: T=7 8.9s
+[teacher] ret q22: T=11 9.8s
+[teacher] ret q23: T=7 8.4s
+* Run finished. Uploading logs to Trackio (please wait...)
+P1_TEACHER: PASS []
+  G4 rel={'63': 6e-08, '7': 5.8e-08, '20': 5.8e-08}
+  G4b rel64={'63': 6.761909149858288e-16, '7': 6.876000366742454e-16}
+  G16 max_numel=15892480 (limit 63569919), G16b Δrss=-0.87
+  G17/A teacher_peak=10.68 GB (гейт 14.0)
+  goals: {'path': '/tmp/e16s_p1_teacher_targets.pt', 'size_mb': 460.7, 'sha256': '900e5d2a5bfc6df257b9af931ca9f0378b9568d680ea3b1989ecc11690117e42', 'n_positions': 460}; ret24: {'path': '/tmp/e16s_p1_ret24_teacher.pt', 'size_mb': 22.7, 'sha256': '40b2afcd4d0fa27ac17aaf518a80fbc494d0cb15859dbfaa2d60ec0f66e7d744', 's': 233.0}
+elapsed=711.5 s, artifact=/home/survivor/work/prism/results/E16s/p1_teacher_r2.json
+E16S_P1_TEACHER_R2_DONE
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0
