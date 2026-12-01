@@ -1,0 +1,20 @@
+{
+ "machine": "at8_5c-r1",
+ "machine_subrevision": "r1",
+ "experiment": "T8.3d",
+ "artifact_sha256": "2ddf2e9abdffb2cd960de5d88eaefd5f4f09dc1d804bc577d2b856a06b68ca97",
+ "store_sha256": "6d207fca42840f1224b26c6f9456599f7b67f013f902d2f8cc66221afac9bb2a",
+ "tz_sha256": "a30ea470dab0d40a15620ca16c3be1f02a598e910b37e70839702a0442e1a85a",
+ "script_sha256": "dc85b9ad1588da1294a478b68e192d6711b3f3253bd1957e8478907d761ef0bc",
+ "holdout_sha256": "7527ca5daac931c3a0e931f7538f96392e8fa919a71e0d853487a480fcc20bc3",
+ "verdict": "CE_NULL",
+ "verdict_full": "CE_NULL·UNDETERMINED",
+ "inv": false,
+ "all_hard_gates_pass": true,
+ "n_docs": 32,
+ "n_fwd": 576,
+ "wall_s": 4932.43,
+ "peak_rss_mb": 5790.56640625,
+ "log": "logs/AT8/AT8_5c_run.log",
+ "built_at": "2026-12-01T19:59:32"
+}

@@ -1,0 +1,56 @@
+[18:37:38] holdout: wiki wiki___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=8 T=256 sha=454027660fbd8def
+[18:37:38] holdout: wiki wiki___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=9 T=256 sha=f406c36316bf1ece
+[18:37:38] holdout: wiki wiki___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=10 T=256 sha=0f7c23854a513817
+[18:37:38] holdout: wiki wiki___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=11 T=233 sha=aad2e724a6f0b2b6
+[18:37:38] holdout: wiki wiki___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=6 T=256 sha=67e96a18ef6e219b
+[18:37:38] holdout: wiki wiki___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=7 T=256 sha=7ab4612b12380e2b
+[18:37:38] holdout: wiki wiki___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=8 T=256 sha=ff94a05b394c6951
+[18:37:38] holdout: wiki wiki___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=9 T=256 sha=3573e1769b6b12e0
+[18:37:38] holdout: math math___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=8 T=256 sha=434b6b38ed89a3aa
+[18:37:38] holdout: math math___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=9 T=256 sha=d08733f8f2de3999
+[18:37:38] holdout: math math___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=11 T=256 sha=9f9112a38c0a686c
+[18:37:38] holdout: math math___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=5 T=256 sha=f68cc79fd8f40b47
+[18:37:38] holdout: math math___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=6 T=256 sha=64138c68af5ad929
+[18:37:38] holdout: math math___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=9 T=256 sha=ff9937e718f64d06
+[18:37:38] holdout: math math___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=10 T=256 sha=0165ab5141970eca
+[18:37:38] holdout: math math___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=11 T=256 sha=c80fe91d308cc5be
+[18:37:38] holdout: code code___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=8 T=220 sha=68160fc28193cbb0
+[18:37:38] holdout: code code___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=9 T=249 sha=824c04411947835e
+[18:37:38] holdout: code code___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=10 T=256 sha=91dd985bd81956a1
+[18:37:38] holdout: code code___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=11 T=256 sha=466d788262a32efb
+[18:37:38] holdout: code code___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=2 T=256 sha=a592789378f864c4
+[18:37:38] holdout: code code___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=3 T=256 sha=5538c33af09e2ebe
+[18:37:38] holdout: code code___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=4 T=256 sha=1a2cd202f7be7517
+[18:37:38] holdout: code code___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=5 T=256 sha=12b13761b5ec3707
+[18:37:38] holdout: chat chat___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=8 T=256 sha=151c4e1d52f74b3c
+[18:37:38] holdout: chat chat___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=9 T=256 sha=2586c5f321d22111
+[18:37:38] holdout: chat chat___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=10 T=256 sha=f523ef6c8588b627
+[18:37:38] holdout: chat chat___data_Qwen_Qwen3.5_0.8B__n12__min192__max512__plain.json pin_idx=11 T=256 sha=3181ac0fa13f0491
+[18:37:38] holdout: chat chat___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=12 T=256 sha=f0014c9e4f5e1a0f
+[18:37:38] holdout: chat chat___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=13 T=256 sha=7cf9130fe4c0143a
+[18:37:38] holdout: chat chat___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=14 T=256 sha=9d33f68f85d05329
+[18:37:38] holdout: chat chat___data_Qwen_Qwen3.5_0.8B__n16__min384__max512__plain.json pin_idx=15 T=256 sha=9348710dffa2a5b3
+[18:37:38] стимулы: 576 условий, S8: 32 доков OK
+[18:38:00] fwd 1/576 (wiki_0 ctrl0)
+[18:45:06] fwd 33/576 (wiki_0 loop2)
+[18:48:41] fwd 65/576 (wiki_0 text2)
+[18:52:32] fwd 97/576 (wiki_0 textB2)
+[18:58:22] fwd 129/576 (wiki_0 shuf2)
+[19:05:49] fwd 161/576 (wiki_0 loop4)
+[19:10:20] fwd 193/576 (wiki_0 text4)
+[19:14:03] fwd 225/576 (wiki_0 textB4)
+[19:17:53] fwd 257/576 (wiki_0 shuf4)
+[19:21:05] fwd 289/576 (wiki_0 loop8)
+[19:24:46] fwd 321/576 (wiki_0 text8)
+[19:28:19] fwd 353/576 (wiki_0 textB8)
+[19:31:55] fwd 385/576 (wiki_0 shuf8)
+[19:35:29] fwd 417/576 (wiki_0 loop16)
+[19:40:07] fwd 449/576 (wiki_0 text16)
+[19:44:38] fwd 481/576 (wiki_0 textB16)
+[19:49:02] fwd 513/576 (wiki_0 shuf16)
+[19:54:29] fwd 545/576 (wiki_0 rand16)
+[19:59:29] store → /home/survivor/work/prism/results/AT8/AT8_5c_store.json (sha 6d207fca42840f12, tensor 0c5ad619c5bf602b, n_fwd=576)
+[19:59:32] verdict=CE_NULL·UNDETERMINED (ни одно условие: primary=False INV=False form=FINITE p=0.002102) INV=False form=FINITE rel=0.23199072404995702 primary={'zone': 'Z2', 'dose': 16, 'agg': 'mean', 'p': 0.0021024015732109547, 'pass_abs': False, 'ok': False}
+[19:59:32] artifact → /home/survivor/work/prism/results/AT8/AT8_5c_CE_HOLDOUT.json (sha 2ddf2e9abdffb2cd), peak_rss=5790.57 MB
+[19:59:32] manifest → /home/survivor/work/prism/results/AT8/AT8_5c_manifest.json
+[19:59:32] wall=4932.43s peak_rss_mb=5790.57 AT8_5C_DONE
