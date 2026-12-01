@@ -1,0 +1,23 @@
+S11_V3_PROBE start 2026-12-01T15:52:15 model=gpt2 docs=4
+pool sha=251ea70a8c6925a2 fp=36f68b77ea1c6707 T=[387, 469, 2557, 994]
+  doc=0 t=128 ce0=0.0630 rows=6 wall=154.6s
+  doc=0 t=224 ce0=0.9089 rows=12 wall=317.1s
+  doc=0 t=320 ce0=2.0239 rows=18 wall=395.5s
+  doc=1 t=128 ce0=11.4488 rows=24 wall=400.8s
+  doc=1 t=224 ce0=0.7832 rows=30 wall=405.9s
+  doc=1 t=320 ce0=2.1803 rows=36 wall=413.1s
+  doc=2 t=128 ce0=0.2022 rows=42 wall=414.9s
+  doc=2 t=224 ce0=0.9819 rows=48 wall=420.2s
+  doc=2 t=320 ce0=4.5898 rows=54 wall=440.6s
+  doc=3 t=128 ce0=5.6545 rows=60 wall=449.9s
+  doc=3 t=224 ce0=1.5915 rows=66 wall=465.3s
+  doc=3 t=320 ce0=3.5190 rows=72 wall=473.0s
+rows total=72 ok=32 no_freq=22 no_sub=18
+ARTIFACT /home/survivor/work/prism/results/local_probe/s11_v3_probe_inf.json sha=a1fa6ee309b39007 wall=473.0s
+  d= 1 n_pairs=1 delta_med=3.19775652885437 mde80=None absmed=5.257558681070805 rel=0.6082207965395613
+  d= 2 n_pairs=0 delta_med=None mde80=None absmed=3.271045956760645 rel=None
+  d= 4 n_pairs=0 delta_med=None mde80=None absmed=0.5674295425415039 rel=None
+  d= 8 n_pairs=0 delta_med=None mde80=None absmed=0.2904181480407715 rel=None
+  d=16 n_pairs=1 delta_med=-0.07932837307453156 mde80=None absmed=0.06049451231956482 rel=-1.3113317230408614
+  d=32 n_pairs=2 delta_med=-0.05665808916091919 mde80=0.15118587017059326 absmed=0.054572880268096924 rel=-1.0382096177181483
+S11_V3_PROBE S11_V3_PROBE_DONE

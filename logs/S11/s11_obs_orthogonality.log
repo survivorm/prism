@@ -1,0 +1,224 @@
+[S11_ORTH] start 2026-12-01T15:50:08+00:00
+[S11_ORTH] input  results/local_probe/s11_v3_probe_rep.json sha256=e8ca6bc8f8b73bb7484ce0413dcd080499d59b95391d8b65fccba894a6b85c9d
+[S11_ORTH] script sha256=54197c9cac012e4f9906900d875660cae9fee40281329e40a3148eaab300d1c3
+[S11_ORTH] CV_b threshold = 0.1*sqrt(5)/1.6625 = 0.134500
+[S11_ORTH] GATE_MEAN max|mean(rep) − *_mean| = 0.000e+00
+
+=== 1. УРОВНИ (средние по клеткам) ===
+-- all: n=36
+   inf~inf            n=36  r=1.0000 p=0 rho=1.0000 p_s=0
+   inf~kl             n=36  r=-0.9516 p=5.4e-19 rho=-0.6690 p_s=8.18e-06
+   inf~margin         n=36  r=-0.9818 p=3.93e-26 rho=-0.9135 p_s=7.75e-15
+   kl~kl              n=36  r=1.0000 p=1.38e-262 rho=1.0000 p_s=0
+   kl~margin          n=36  r=0.9322 p=1.42e-16 rho=0.5704 p_s=0.000281
+   margin~margin      n=36  r=1.0000 p=0 rho=1.0000 p_s=0
+-- high: n=6
+   inf~inf            n=6   r=1.0000 p=0 rho=1.0000 p_s=0
+   inf~kl             n=6   r=-0.9966 p=1.76e-05 rho=-0.0857 p_s=0.872
+   inf~margin         n=6   r=-0.9982 p=5.12e-06 rho=-0.8286 p_s=0.0416
+   kl~kl              n=6   r=1.0000 p=0 rho=1.0000 p_s=0
+   kl~margin          n=6   r=0.9902 p=0.000144 rho=0.0857 p_s=0.872
+   margin~margin      n=6   r=1.0000 p=0 rho=1.0000 p_s=0
+-- low: n=30
+   inf~inf            n=30  r=1.0000 p=1.73e-216 rho=1.0000 p_s=0
+   inf~kl             n=30  r=-0.9638 p=1.3e-17 rho=-0.7388 p_s=3.13e-06
+   inf~margin         n=30  r=-0.9806 p=2.25e-21 rho=-0.9408 p_s=1.1e-14
+   kl~kl              n=30  r=1.0000 p=0 rho=1.0000 p_s=0
+   kl~margin          n=30  r=0.9443 p=4.77e-15 rho=0.6289 p_s=0.000197
+   margin~margin      n=30  r=1.0000 p=0 rho=1.0000 p_s=0
+-- d=1: n=12
+   inf~inf            n=12  r=1.0000 p=1.36e-76 rho=1.0000 p_s=0
+   inf~kl             n=12  r=-0.8920 p=9.64e-05 rho=-0.7483 p_s=0.00512
+   inf~margin         n=12  r=-0.9571 p=1.07e-06 rho=-0.8601 p_s=0.000332
+   kl~kl              n=12  r=1.0000 p=0 rho=1.0000 p_s=0
+   kl~margin          n=12  r=0.8316 p=0.000799 rho=0.6084 p_s=0.0358
+   margin~margin      n=12  r=1.0000 p=0 rho=1.0000 p_s=0
+-- d=8: n=12
+   inf~inf            n=12  r=1.0000 p=0 rho=1.0000 p_s=0
+   inf~kl             n=12  r=-0.4466 p=0.146 rho=-0.1259 p_s=0.697
+   inf~margin         n=12  r=-0.9551 p=1.33e-06 rho=-0.8462 p_s=0.000521
+   kl~kl              n=12  r=1.0000 p=0 rho=1.0000 p_s=0
+   kl~margin          n=12  r=0.2725 p=0.392 rho=-0.2448 p_s=0.443
+   margin~margin      n=12  r=1.0000 p=1.36e-76 rho=1.0000 p_s=0
+-- d=32: n=12
+   inf~inf            n=12  r=1.0000 p=0 rho=1.0000 p_s=0
+   inf~kl             n=12  r=-0.0331 p=0.919 rho=0.0140 p_s=0.966
+   inf~margin         n=12  r=-0.5534 p=0.062 rho=-0.5385 p_s=0.0709
+   kl~kl              n=12  r=1.0000 p=1.36e-76 rho=1.0000 p_s=0
+   kl~margin          n=12  r=-0.0485 p=0.881 rho=-0.0070 p_s=0.983
+   margin~margin      n=12  r=1.0000 p=0 rho=1.0000 p_s=0
+
+=== 2. ШУМ ЗАМЕНЫ (dev = x_rep − mean_cells, пул 144 строк) ===
+GATE_SIGMA_W vs зонд: max|diff| = 0.00e+00 (порог 1e-9) — OK
+   inf~inf            n=144  r=1.0000 p=0 rho=1.0000
+   inf~kl             n=144  r=-0.9413 p=7.16e-69 rho=-0.5164
+   inf~margin         n=144  r=-0.9747 p=2.89e-94 rho=-0.8143
+   kl~kl              n=144  r=1.0000 p=0 rho=1.0000
+   kl~margin          n=144  r=0.9410 p=1.12e-68 rho=0.5467
+   margin~margin      n=144  r=1.0000 p=0 rho=1.0000
+   sigma_within[inf   ] = 1.952915   (dev-RMS 1.691274)
+   sigma_within[kl    ] = 1.595337   (dev-RMS 1.381602)
+   sigma_within[margin] = 2.207804   (dev-RMS 1.912014)
+   sigma_within[z_comp]  = 0.195040  rho_bar(ошибки, исходные знаки) = -0.3250
+   sigma_within[z_align] = 0.548262  rho_bar_align = 0.9523  m_eff(k=3) = 1.0328  (знаки: kl×-1, margin×-1)
+
+=== 3. МЕЖКЛЕТОЧНАЯ КОМПОНЕНТА (σ_b = sd средних; σ_w — из той же группы) ===
+  d   arm     coll   n      sd_b sd_b_ANOVA   sigma_w med|mean|    CV_b  ok sd_b/thr    m_req
+  1   all      inf  12    3.4077     3.2650    3.3799    4.3924   0.776  no     5.77      inf
+  1   all       kl  12    2.0868     1.9285    2.7618    4.5763   0.456  no     3.39      inf
+  1   all   margin  12    3.6319     3.4609    3.8153    6.0284   0.602  no     4.48      inf
+  1   all   z_comp  12    0.2320     0.2105    0.3375    0.4180   0.555  no     4.13      inf
+  1   all  z_align  12    0.8416     0.7957    0.9491    0.9027   0.932  no     6.93      inf
+  8   all      inf  12    0.5858     0.5846    0.1291    0.1829   3.203  no    23.81      inf
+  8   all       kl  12    0.2112     0.2097    0.0881    0.0269   7.846  no    58.33      inf
+  8   all   margin  12    1.0324     1.0300    0.2462    0.3427   3.013  no    22.40      inf
+  8   all   z_comp  12    0.0447     0.0445    0.0140    0.1879   0.238  no     1.77      inf
+  8   all  z_align  12    0.1504     0.1501    0.0282    0.5267   0.285  no     2.12      inf
+ 32   all      inf  12    0.0328     0.0309    0.0375    0.0206   1.587  no    11.80      inf
+ 32   all       kl  12    0.0055     0.0054    0.0042    0.0024   2.287  no    17.00      inf
+ 32   all   margin  12    0.0707     0.0670    0.0786    0.0411   1.721  no    12.80      inf
+ 32   all   z_comp  12    0.0049     0.0048    0.0044    0.1869   0.026 YES     0.20      0.0
+ 32   all  z_align  12    0.0081     0.0075    0.0097    0.5132   0.016 YES     0.12      0.0
+  1  high      inf   1                                   4.3295                           inf
+  1  high       kl   1                                   6.1111                           inf
+  1  high   margin   1                                   4.6364                           inf
+  1  high   z_comp   1                                   0.5198                           inf
+  1  high  z_align   1                                   1.0051                           inf
+  8  high      inf   2    0.2643     0.2616    0.0528    0.1869   1.414  no    10.51      inf
+  8  high       kl   2    0.0024     0.0000    0.0041    0.0131   0.182  no     1.36      inf
+  8  high   margin   2    0.4225     0.4185    0.0817    0.2988   1.414  no    10.51      inf
+  8  high   z_comp   2    0.0103     0.0095    0.0056    0.1927   0.053 YES     0.40      0.1
+  8  high  z_align   2    0.0599     0.0594    0.0108    0.5490   0.109 YES     0.81      0.1
+ 32  high      inf   3    0.0394     0.0236    0.0547    0.0209   1.885  no    14.01      inf
+ 32  high       kl   3    0.0087     0.0081    0.0051    0.0030   2.903  no    21.58      inf
+ 32  high   margin   3    0.0542     0.0343    0.0726    0.1365   0.397  no     2.95      inf
+ 32  high   z_comp   3    0.0019     0.0000    0.0036    0.1785   0.011 YES     0.08      0.0
+ 32  high  z_align   3    0.0070     0.0029    0.0111    0.5020   0.014 YES     0.10      0.0
+  1   low      inf  11    3.5621     3.4061    3.4570    4.4552   0.800  no     5.94      inf
+  1   low       kl  11    2.1325     1.9511    2.8546    4.0517   0.526  no     3.91      inf
+  1   low   margin  11    3.7875     3.6011    3.8926    6.2121   0.610  no     4.53      inf
+  1   low   z_comp  11    0.2377     0.2133    0.3480    0.3987   0.596  no     4.43      inf
+  1   low  z_align  11    0.8827     0.8324    0.9737    0.8979   0.983  no     7.31      inf
+  8   low      inf  10    0.6356     0.6340    0.1395    0.1829   3.475  no    25.83      inf
+  8   low       kl  10    0.2243     0.2223    0.0965    0.0498   4.505  no    33.49      inf
+  8   low   margin  10    1.1283     1.1252    0.2672    0.3427   3.293  no    24.48      inf
+  8   low   z_comp  10    0.0487     0.0484    0.0151    0.1879   0.259  no     1.93      inf
+  8   low  z_align  10    0.1632     0.1630    0.0305    0.5267   0.310  no     2.30      inf
+ 32   low      inf   9    0.0320     0.0305    0.0296    0.0204   1.572  no    11.69      inf
+ 32   low       kl   9    0.0046     0.0044    0.0038    0.0018   2.509  no    18.66      inf
+ 32   low   margin   9    0.0354     0.0232    0.0804    0.0286   1.237  no     9.20      inf
+ 32   low   z_comp   9    0.0021     0.0015    0.0047    0.1879   0.011 YES     0.08      0.0
+ 32   low  z_align   9    0.0056     0.0047    0.0092    0.5166   0.011 YES     0.08      0.0
+
+=== 3b. КОМПОЗИТЫ С ВНУТРИ-d СТАНДАРТИЗАЦИЕЙ (сопоставимый CV_b) ===
+  d   arm      coll   n      sd_b   sigma_w med|mean|    CV_b  ok sd_b/thr    m_req
+  1   all     z_inf  12    0.4927    0.4887    0.6326   0.779  no     5.79      inf
+  1   all    z_comp  12    0.1410    0.1957    0.0858   1.644  no    12.22      inf
+  1   all   z_align  12    0.4562    0.5111    0.4772   0.956  no     7.11      inf
+  1  high     z_inf   1              0.3429    0.6235                           inf
+  1  high    z_comp   1              0.1150    0.0974                           inf
+  1  high   z_align   1              0.3367    0.5131                           inf
+  1   low     z_inf  11    0.5151    0.4999    0.6417   0.803  no     5.97      inf
+  1   low    z_comp  11    0.1463    0.2015    0.0826   1.771  no    13.17      inf
+  1   low   z_align  11    0.4785    0.5241    0.4694   1.019  no     7.58      inf
+  8   all     z_inf  12    0.8713    0.1921    0.2246   3.879  no    28.84      inf
+  8   all    z_comp  12    0.2181    0.0724    0.0428   5.095  no    37.88      inf
+  8   all   z_align  12    0.7769    0.1473    0.2791   2.784  no    20.70      inf
+  8  high     z_inf   2    0.3931    0.0785    0.2780   1.414  no    10.51      inf
+  8  high    z_comp   2    0.0518    0.0291    0.0583   0.888  no     6.60      inf
+  8  high   z_align   2    0.3139    0.0566    0.2219   1.414  no    10.51      inf
+  8   low     z_inf  10    0.9453    0.2074    0.2246   4.208  no    31.29      inf
+  8   low    z_comp  10    0.2382    0.0783    0.0428   5.565  no    41.37      inf
+  8   low   z_align  10    0.8440    0.1593    0.2791   3.024  no    22.48      inf
+ 32   all     z_inf  12    0.5195    0.5945    0.3274   1.587  no    11.80      inf
+ 32   all    z_comp  12    0.3023    0.2772    0.2317   1.305  no     9.70      inf
+ 32   all   z_align  12    0.4806    0.5764    0.3101   1.550  no    11.52      inf
+ 32  high     z_inf   3    0.6250    0.8679    0.2504   2.496  no    18.56      inf
+ 32  high    z_comp   3    0.1197    0.2192    0.3999   0.299  no     2.23      inf
+ 32  high   z_align   3    0.4227    0.6498    0.6858   0.616  no     4.58      inf
+ 32   low     z_inf   9    0.5082    0.4693    0.4045   1.256  no     9.34      inf
+ 32   low    z_comp   9    0.1284    0.2940    0.1738   0.739  no     5.49      inf
+ 32   low   z_align   9    0.3275    0.5498    0.2725   1.202  no     8.94      inf
+-- измеренные смещения глобальной шкалы (mean_d − mean_global)/sd_global и внутригрупповая шкала сигнала median|x|/sd_global:
+   d= 1 offsets={'inf': -0.006, 'kl': 0.416, 'margin': 0.515} in-group signal={'inf': 1.2175, 'kl': 1.4338, 'margin': 1.2809}
+   d= 8 offsets={'inf': 0.006, 'kl': -0.204, 'margin': -0.26} in-group signal={'inf': 0.0472, 'kl': 0.0221, 'margin': 0.0523}
+   d=32 offsets={'inf': -0.0, 'kl': -0.211, 'margin': -0.255} in-group signal={'inf': 0.0043, 'kl': 0.0022, 'margin': 0.0085}
+
+=== 4. ОРТОГОНАЛИЗАЦИЯ (OLS; global = 36 клеток, by_d = 12 клеток) ===
+-- GLOBAL margin~inf: n=36 b=-1.0972 a=0.0215 R2=0.9640 r=-0.9818 p=3.93e-26
+   sd_e=0.6687 med|e|=0.1007 CV_b(e)=6.643 CV_b(base)=10.286 sd_e/sd_base=0.190 med_e/med_base=0.294 sd_e/thr=49.39 corr(e,kl)=-0.0110 p=0.949
+-- GLOBAL kl~inf: n=36 b=-0.7459 a=0.2869 R2=0.9055 r=-0.9516 p=5.4e-19
+   sd_e=0.7599 med|e|=0.2927 CV_b(e)=2.596 CV_b(base)=91.830 sd_e/sd_base=0.307 med_e/med_base=10.870 sd_e/thr=19.30 corr(e,margin)=-0.0068 p=0.969
+-- GLOBAL kl~margin: n=36 b=0.6539 a=0.3225 R2=0.8691 r=0.9322 p=1.42e-16
+   sd_e=0.8947 med|e|=0.3521 CV_b(e)=2.541 CV_b(base)=91.830 sd_e/sd_base=0.362 med_e/med_base=13.078 sd_e/thr=18.89 corr(e,margin)=-0.0000 p=1
+  d          fit         b     R2      sd_e  CV_b(e) CV_b(base) med_e/med_b sd_e/thr m_req(e)
+  1   margin~inf   -1.0200  0.916    1.0528    2.147      0.602       0.081    15.96      inf
+  1       kl~inf   -0.5462  0.796    0.9435    1.586      0.456       0.130    11.79      inf
+  1    kl~margin    0.4778  0.691    1.1591    1.486      0.456       0.170    11.05      inf
+  8   margin~inf   -1.6833  0.912    0.3057    3.209      3.013       0.278    23.86      inf
+  8       kl~inf   -0.1611  0.199    0.1890    2.055      7.846       3.416    15.28      inf
+  8    kl~margin    0.0557  0.074    0.2032    1.702      7.846       4.435    12.66      inf
+ 32   margin~inf   -1.1945  0.306    0.0589    1.167      1.721       1.229     8.67      inf
+ 32       kl~inf   -0.0055  0.001    0.0055    1.482      2.287       1.542    11.02      inf
+ 32    kl~margin   -0.0038  0.002    0.0055    1.470      2.287       1.553    10.93      inf
+
+=== 4b. КОМПОЗИТ ОРТОГОНАЛИЗОВАННЫХ {inf, e_margin, e_kl} ===
+   dev inf~inf                n=144  r=1.0000 rho=1.0000
+   dev inf~e_margin           n=144  r=-0.0186 rho=-0.0223
+   dev inf~e_kl               n=144  r=-0.0835 rho=0.2289
+   dev e_margin~e_margin      n=144  r=1.0000 rho=1.0000
+   dev e_margin~e_kl          n=144  r=0.3113 rho=0.2147
+   dev e_kl~e_kl              n=144  r=1.0000 rho=1.0000
+   sigma_within: e_margin=0.493755 e_kl=0.540217 z_orth=0.370353
+   d= 1 n=12 sd_b=0.8615 med|m|=0.4949 CV_b=1.741 sd_b/thr=12.94 m_req=inf
+   d= 8 n=12 sd_b=0.1121 med|m|=0.0856 CV_b=1.310 sd_b/thr=9.74 m_req=inf
+   d=32 n=12 sd_b=0.0271 med|m|=0.0471 CV_b=0.575 sd_b/thr=4.28 m_req=inf
+
+=== 5. m_треб (независимые наблюдаемые; m=∞ ⇔ σ_b ≥ порог) ===
+    coll   d   n      sd_b   sigma_w    med|m|    CV_b sd_b/thr   m_треб
+     inf   1  12    3.4077    3.3799    4.3924   0.776     5.77      inf
+     inf   8  12    0.5858    0.1291    0.1829   3.203    23.81      inf
+     inf  32  12    0.0328    0.0375    0.0206   1.587    11.80      inf
+      kl   1  12    2.0868    2.7618    4.5763   0.456     3.39      inf
+      kl   8  12    0.2112    0.0881    0.0269   7.846    58.33      inf
+      kl  32  12    0.0055    0.0042    0.0024   2.287    17.00      inf
+  margin   1  12    3.6319    3.8153    6.0284   0.602     4.48      inf
+  margin   8  12    1.0324    0.2462    0.3427   3.013    22.40      inf
+  margin  32  12    0.0707    0.0786    0.0411   1.721    12.80      inf
+  z_comp   1  12    0.2320    0.3375    0.4180   0.555     4.13      inf
+  z_comp   8  12    0.0447    0.0140    0.1879   0.238     1.77      inf
+  z_comp  32  12    0.0049    0.0044    0.1869   0.026     0.20      0.0
+ z_align   1  12    0.8416    0.9491    0.9027   0.932     6.93      inf
+ z_align   8  12    0.1504    0.0282    0.5267   0.285     2.12      inf
+ z_align  32  12    0.0081    0.0097    0.5132   0.016     0.12      0.0
+  z_orth   1  12    0.8615    0.6355    0.4949   1.741    12.94      inf
+  z_orth   8  12    0.1121    0.0848    0.0856   1.310     9.74      inf
+  z_orth  32  12    0.0271    0.0210    0.0471   0.575     4.28      inf
+z_comp_d   1  12    0.1410    0.1957    0.0858   1.644    12.22      inf
+z_comp_d   8  12    0.2181    0.0724    0.0428   5.095    37.88      inf
+z_comp_d  32  12    0.3023    0.2772    0.2317   1.305     9.70      inf
+z_align_d   1  12    0.4562    0.5111    0.4772   0.956     7.11      inf
+z_align_d   8  12    0.7769    0.1473    0.2791   2.784    20.70      inf
+z_align_d  32  12    0.4806    0.5764    0.3101   1.550    11.52      inf
+ z_inf_d   1  12    0.4927    0.4887    0.6326   0.779     5.79      inf
+ z_inf_d   8  12    0.8713    0.1921    0.2246   3.879    28.84      inf
+ z_inf_d  32  12    0.5195    0.5945    0.3274   1.587    11.80      inf
+-- траектория по ρ ошибок (k=3 наблюдаемых, шкала inf, d|all):
+   rho=0.00 m_eff=3.000  d1:CV=0.8940(ok=False)  d8:CV=3.2285(ok=False)  d32:CV=1.9016(ok=False)
+   rho=0.25 m_eff=2.000  d1:CV=0.9476(ok=False)  d8:CV=3.2414(ok=False)  d32:CV=2.0410(ok=False)
+   rho=0.50 m_eff=1.500  d1:CV=0.9983(ok=False)  d8:CV=3.2542(ok=False)  d32:CV=2.1714(ok=False)
+   rho=0.75 m_eff=1.200  d1:CV=1.0466(ok=False)  d8:CV=3.2669(ok=False)  d32:CV=2.2945(ok=False)
+   rho=0.90 m_eff=1.071  d1:CV=1.0745(ok=False)  d8:CV=3.2745(ok=False)  d32:CV=2.3652(ok=False)
+   rho=0.95 m_eff=1.034  d1:CV=1.0836(ok=False)  d8:CV=3.2771(ok=False)  d32:CV=2.3883(ok=False)
+   rho=0.99 m_eff=1.007  d1:CV=1.0909(ok=False)  d8:CV=3.2791(ok=False)  d32:CV=2.4067(ok=False)
+   rho=1.00 m_eff=1.000  d1:CV=1.0927(ok=False)  d8:CV=3.2796(ok=False)  d32:CV=2.4112(ok=False)
+
+=== 6. ЗНАК/ШКАЛА (те же 36 клеток, что в зонде) ===
+sign(inf)==sign(margin): 0.1389 (n=36, disagree=0.8611)
+   d= 1 n=12 agree=0.000 med|inf|=4.3924 med|margin|=6.0284 med|kl|=4.5763 ratio_mg/inf=1.372 med|z_comp|/med|z_inf|=0.561 med|z_align|/med|z_inf|=1.211
+   d= 8 n=12 agree=0.167 med|inf|=0.1829 med|margin|=0.3427 med|kl|=0.0269 ratio_mg/inf=1.874 med|z_comp|/med|z_inf|=0.366 med|z_align|/med|z_inf|=1.027
+   d=32 n=12 agree=0.250 med|inf|=0.0206 med|margin|=0.0411 med|kl|=0.0024 ratio_mg/inf=1.990 med|z_comp|/med|z_inf|=0.382 med|z_align|/med|z_inf|=1.048
+
+[ARTIFACT] results/local_probe/s11_obs_orthogonality.json sha256=9ce51362b51f99c543f9fb41e2edfbdf459a963937268124d62ba03be21be093
+[S11_ORTH] wall=0.3s
+S11_OBS_ORTHOGONALITY_DONE
