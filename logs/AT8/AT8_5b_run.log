@@ -15,3 +15,40 @@
 [    4.2s] LODO без wiki: CE_INCONSISTENT_ACROSS_DOSES (совпал)
 [    4.3s] claim → results/AT8/AT8_5b_CE_LOCALIZATION.json (sha 721d828ca5399cc7…)
 [    4.3s] AT8_5B_DONE
+[    2.4s] AT8_5b start machine=at8_5b-r1 TZ=docs/TZ_AT8_5b.md
+[    2.6s] store sha 1278d40bab386e84…
+[    2.6s] доков 32, d_com=96, D<97: []
+[    2.6s] S2 problems: нет; S9: PASS
+[    3.1s] verdict A: CE_LOCALIZED_FINITE — 3/4 доз: [2, 4, 16]
+[    3.1s] verdict B: UNDETERMINED — ΔS ниже порога/незначима
+[    3.1s] n2: ΔT Z1=-0.9911 Z2=-0.0974 (k=13/32 θ=0.0457 p=0.3771) Z3=-0.0050 | ΔS Z2=+0.0110 (k=20/32)
+[    3.1s] n4: ΔT Z1=-1.2303 Z2=-0.1722 (k=9/32 θ=0.0614 p=0.02006) Z3=-0.0221 | ΔS Z2=-0.0189 (k=18/32)
+[    3.1s] n8: ΔT Z1=-0.9622 Z2=-0.2118 (k=7/32 θ=0.0813 p=0.002102) Z3=-0.0418 | ΔS Z2=-0.0236 (k=18/32)
+[    3.1s] n16: ΔT Z1=-1.0122 Z2=-0.2400 (k=5/32 θ=0.1041 p=0.0001131) Z3=-0.0474 | ΔS Z2=-0.0229 (k=16/32)
+[    3.1s] q_closure: ANSWER_NO по устойчивости/локализации (канал CE, loop-vs-text, d<=96): след не солитон (spec=UNDETERMINED)
+[    3.5s] LODO без chat: CE_LOCALIZED_FINITE (совпал)
+[    3.8s] LODO без code: CE_LOCALIZED_FINITE (совпал)
+[    4.2s] LODO без math: CE_INCONSISTENT_ACROSS_DOSES (РАСХОЖДЕНИЕ)
+[    4.6s] LODO без wiki: CE_LOCALIZED_FINITE (совпал)
+[    4.7s] CRASH: status=crash
+[    0.2s] угол T//4: d_com=145; dT Z1=-1.2324 Z2=-0.2510 Z3=-0.0450
+[    0.3s] угол 3T//4: d_com=47; dT Z1=-2.2334 Z2=-0.3289 Z3=-0.1059
+[    2.8s] AT8_5b start machine=at8_5b-r1 TZ=docs/TZ_AT8_5b.md
+[    3.3s] store sha 1278d40bab386e84…
+[    3.3s] доков 32, d_com=96, D<97: []
+[    3.4s] S2 problems: нет; S9: PASS
+[    4.0s] verdict A: CE_LOCALIZED_FINITE — 3/4 доз: [2, 4, 16]
+[    4.0s] verdict B: UNDETERMINED — ΔS ниже порога/незначима
+[    4.0s] n2: ΔT Z1=-0.9911 Z2=-0.0974 (k=13/32 θ=0.0457 p=0.3771) Z3=-0.0050 | ΔS Z2=+0.0110 (k=20/32)
+[    4.0s] n4: ΔT Z1=-1.2303 Z2=-0.1722 (k=9/32 θ=0.0614 p=0.02006) Z3=-0.0221 | ΔS Z2=-0.0189 (k=18/32)
+[    4.0s] n8: ΔT Z1=-0.9622 Z2=-0.2118 (k=7/32 θ=0.0813 p=0.002102) Z3=-0.0418 | ΔS Z2=-0.0236 (k=18/32)
+[    4.0s] n16: ΔT Z1=-1.0122 Z2=-0.2400 (k=5/32 θ=0.1041 p=0.0001131) Z3=-0.0474 | ΔS Z2=-0.0229 (k=16/32)
+[    4.0s] q_closure: ANSWER_NO по устойчивости/локализации (канал CE, loop-vs-text, d<=96): след не солитон (spec=UNDETERMINED)
+[    4.4s] LODO без chat: CE_LOCALIZED_FINITE (совпал)
+[    4.8s] LODO без code: CE_LOCALIZED_FINITE (совпал)
+[    5.2s] LODO без math: CE_INCONSISTENT_ACROSS_DOSES (РАСХОЖДЕНИЕ)
+[    5.6s] LODO без wiki: CE_LOCALIZED_FINITE (совпал)
+[    5.7s] угол T//4: d_com=145; dT Z1=-1.2324 Z2=-0.2510 Z3=-0.0450
+[    5.7s] угол 3T//4: d_com=47; dT Z1=-2.2334 Z2=-0.3289 Z3=-0.1059
+[    5.8s] claim → results/AT8/AT8_5b_CE_LOCALIZATION.json (sha 1900886a5ec9722e…)
+[    5.8s] AT8_5B_DONE

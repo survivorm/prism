@@ -352,27 +352,30 @@ def corners(store, geo):
     cc = store["conds_ce"]
     out = {}
     for ang in ("T//4", "3T//4"):
+        # на Q5-углах есть только 8 доков (по 2 на домен)
+        docs_a = sorted({k.split("|")[0] for k in cc if f"|{ang}|loop|8" in k})
+        geo_a = {n: geo[n] for n in docs_a}
         cuts = {n: (g["T"] // 4 if ang == "T//4" else 3 * g["T"] // 4)
-                for n, g in geo.items()}
-        dcom_a = min(g["T"] - cuts[n] for n, g in geo.items()) - 1
+                for n, g in geo_a.items()}
+        dcom_a = min(g["T"] - cuts[n] for n, g in geo_a.items()) - 1
         dT_a, dS_a, nN_a = [], [], []
-        for doc, g in geo.items():
+        for doc, g in geo_a.items():
             cut = cuts[doc]
             ctrl = np.asarray(cc[key(doc, "ctrl", 0)], dtype="float64")
-            if cut + dcom_a >= ctrl.size:
-                dcom_a = min(dcom_a, ctrl.size - cut - 1)
-        for doc, g in geo.items():
+            dcom_a = min(dcom_a, ctrl.size - cut - 1)
+        for doc, g in geo_a.items():
             cut = cuts[doc]
             ctrl = np.asarray(cc[key(doc, "ctrl", 0)], dtype="float64")
             ic = cut + np.arange(dcom_a + 1) - 1
             ce_c = ctrl[ic]
             s_i = max(float(np.mean(ce_c[8:])), 0.05)
             idx = cut + 9 * 8 + np.arange(dcom_a + 1) - 1
+            # на Q5-углах нет textB: нуль = text − P2 (другой чужой текст)
             arr = {c: np.asarray(cc[f"{doc}|{ang}|{c}|8"], dtype="float64")
-                   for c in ("loop", "text", "textB", "shuf")}
+                   for c in ("loop", "text", "P2", "shuf")}
             dT_a.append((arr["loop"][idx] - arr["text"][idx]) / s_i)
             dS_a.append((arr["loop"][idx] - arr["shuf"][idx]) / s_i)
-            nN_a.append((arr["text"][idx] - arr["textB"][idx]) / s_i)
+            nN_a.append((arr["text"][idx] - arr["P2"][idx]) / s_i)
         rng = np.random.default_rng(SEED)
         stats = {}
         for nm, mats in (("dT", dT_a), ("dS", dS_a), ("null", nN_a)):
@@ -385,7 +388,8 @@ def corners(store, geo):
                 st = A5.sign_test(per_doc)
                 stats[f"{nm}|{z}"] = dict(k=st["k"], n=st["n"], p=st["p"],
                                           mean=float(per_doc.mean()))
-        out[ang] = dict(d_com=dcom_a, n_docs=len(dT_a), stats=stats)
+        out[ang] = dict(d_com=dcom_a, n_docs=len(dT_a),
+                        docs=docs_a, null="text-P2", stats=stats)
         logline(f"угол {ang}: d_com={dcom_a}; dT Z1={stats.get('dT|Z1', {}).get('mean', float('nan')):+.4f} "
                 f"Z2={stats.get('dT|Z2', {}).get('mean', float('nan')):+.4f} "
                 f"Z3={stats.get('dT|Z3', {}).get('mean', float('nan')):+.4f}")

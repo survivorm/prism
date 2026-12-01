@@ -703,6 +703,8 @@ torch-модули (§5) оно не трогает. Числа, посчита�
 | AT0_13 проба фидельности | `at0_13_probe_fidelity.py` | `at0_13_probe_fidelity.json` | — | 92 с |
 | AT8_4 r1.5 (луп vs вырожденный блок vs чужой контекст) | `experiments/at8/AT8_4.py` (+`AT8_4.sh`, префлайт `at8_4_spos_preflight.py`) | `results/AT8/AT8_4_LOOP_FUNCTIONAL_r3.json` (+`_store.json`, `_margins.json`, `_manifest.json`, `_machine_calibration.json`) | at8_4-r1.5 (subrevision 1.5) | 978 форвардов, 3.33 ч; store sha `1278d40b…` — источник для r2 |
 | AT8_4 r2 (ревизия машины, disk-only) | `experiments/at8/AT8_4_r2_reanalyze.py` (+`AT8_4_r2.sh`) | `results/AT8/AT8_4_r2_REANALYSIS.json` (+`_margins.json`, `_machine_calibration.json`, `_manifest.json`) | at8_4-r2 (subrevision 2.0; `verdict` strict + `verdict_loose_window`) | 2.6 с, новых форвардов 0 (тот же store) |
+| AT8_5 (T8.3b, CE-локализация, disk-only) | `experiments/at8/AT8_5.py` | `results/AT8/AT8_5_CE_LOCALIZATION.json` (+`_manifest.json`, `_machine_calibration.json`) | at8_5-r2 (правило r2.1: позитивный контроль `rand−ctrl`) | 11 с, форвардов 0 (стор AT8_3) |
+| AT8_5b (T8.3c, confirmatory, disk-only) | `experiments/at8/AT8_5b.py` | `results/AT8/AT8_5b_CE_LOCALIZATION.json` (+`_manifest.json`, `_machine_calibration.json`) | at8_5b-r2 (правило r2: `mean` по зоне) | 6 с, форвардов 0 (стор AT8_4, 32 дока) |
 
 **Сторы (реанализ без форвардов).**
 - `results/_audit_checks/store/at0_11c_store/attentions.npz` — per-doc × per-head ряды внимания,
