@@ -41,7 +41,7 @@ import torch
 torch.set_num_threads(1)
 import torch_xla.core.xla_model as xm
 xdev = xm.xla_device()
-device = "xla"
+device = xdev   # XLA device-object (эталон exp19): все модели/тензоры на нём; str(device)="xla:0"
 WORKING = "/kaggle/working" if os.path.isdir("/kaggle/working") else os.path.expanduser("~/.kaggle_test")
 RES = os.path.join(WORKING, "results")
 os.makedirs(RES, exist_ok=True)
@@ -211,7 +211,7 @@ def main():
     t0 = time.time()
     print(f"STAGE: load_model", flush=True)
     kw = {"torch_dtype": DT, "attn_implementation": "eager"}
-    mS = AutoModelForCausalLM.from_pretrained(SMALL, **kw).eval()
+    mS = AutoModelForCausalLM.from_pretrained(SMALL, **kw).to(device).eval()
     n_S = _n_layers(mS)
     print(f"  0.8B: {n_S} layers, D={_lm_module(mS).config.hidden_size}", flush=True)
     assert n_S == 24
@@ -220,15 +220,16 @@ def main():
 
     t0 = time.time()
     print(f"STAGE: gramian_eigh", flush=True)
-    E = extract_embeddings(mS)          # [248320, 1024] fp32
-    G = E.T @ E                          # [1024, 1024] полный ранг
-    eigvals, eigvecs = torch.linalg.eigh(G)   # ascending
+    E = extract_embeddings(mS)          # [248320, 1024] fp32 (на device)
+    G = E.T @ E                          # [1024, 1024] полный ранг (на device)
+    # eigh на CPU (torch_xla linalg.eigh может быть не поддержан / падать в CPU), Gk вернуть на device
+    eigvals, eigvecs = torch.linalg.eigh(G.to("cpu"))   # ascending
     Gk = {}
     for k in NCOMP:
         idx = torch.arange(len(eigvals) - k, len(eigvals))
         vk = eigvecs[:, idx]
         dinv = 1.0 / (eigvals[idx] + 1e-12)
-        Gk[k] = (vk * dinv) @ vk.T       # [1024, 1024]
+        Gk[k] = ((vk * dinv) @ vk.T).to(device)       # [1024, 1024] на device
     del eigvals, eigvecs
     log_stage("gramian_eigh", t0)
 

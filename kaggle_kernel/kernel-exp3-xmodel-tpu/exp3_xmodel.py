@@ -50,7 +50,7 @@ import torch
 torch.set_num_threads(1)
 import torch_xla.core.xla_model as xm
 xdev = xm.xla_device()
-device = "xla"
+device = xdev   # XLA device-object (эталон exp19): все модели/тензоры на нём; str(device)="xla:0"
 WORKING = "/kaggle/working" if os.path.isdir("/kaggle/working") else os.path.expanduser("~/.kaggle_test")
 RES = os.path.join(WORKING, "results")
 os.makedirs(RES, exist_ok=True)
@@ -244,12 +244,13 @@ def compute_j_for_layers(model, input_ids, attention_mask, layers, token_set):
 # ---------------------------------------------------------------------------
 def random_orthogonal_matrix(rows, cols, device, seed=0):
     g = torch.Generator().manual_seed(seed)
-    M = torch.randn(rows, cols, generator=g).to(device=device, dtype=torch.float32)
+    # QR на CPU (torch_xla linalg.qr может быть не поддержан / падать в CPU), затем move на device
+    M = torch.randn(rows, cols, generator=g, dtype=torch.float32)
     Q, R = torch.linalg.qr(M)
     Q = Q * torch.where(torch.diagonal(R) >= 0, 1.0, -1.0).to(Q.dtype)
-    err = float((Q @ Q.T - torch.eye(rows, device=device)).abs().max())
+    err = float((Q @ Q.T - torch.eye(rows)).abs().max())
     assert err < 1e-3, f"QR sign-lock сломан: max|QQ^T-I| = {err:.3e}"
-    return Q
+    return Q.to(device=device, dtype=torch.float32)
 
 def gap_metric(J_S, J_target, threshold=0.0):
     """uniform gap = 1 - mean_k cos по valid-строкам (norm > threshold, mask).
@@ -307,8 +308,8 @@ def main():
     t0 = time.time()
     print(f"STAGE: load_models", flush=True)
     kw = {"torch_dtype": DT, "attn_implementation": "eager"}
-    m4 = AutoModelForCausalLM.from_pretrained(LARGE, **kw).eval()
-    mS = AutoModelForCausalLM.from_pretrained(SMALL, **kw).eval()
+    m4 = AutoModelForCausalLM.from_pretrained(LARGE, **kw).to(device).eval()
+    mS = AutoModelForCausalLM.from_pretrained(SMALL, **kw).to(device).eval()
     n_L = _n_layers(m4); n_S = _n_layers(mS)
     D_L = int(_lm_module(m4).config.hidden_size)
     D_S = int(_lm_module(mS).config.hidden_size)
@@ -327,7 +328,7 @@ def main():
     assert E_S.shape == (248320, 1024), f"E_S shape {E_S.shape}"
     # G_inv = pinv(E_S^T E_S) [1024, 1024] (полный ранг: V > D)
     G = matmul_chunks(E_S.T.contiguous(), E_S)   # [1024, 248320]@[248320, 1024]
-    G_inv = torch.linalg.pinv(G)
+    G_inv = torch.linalg.pinv(G).to(G.device)   # XLA pinv может падать в CPU — держим на device G
     # sanity: G @ G_inv ~ I
     gi_err = float((G @ G_inv - torch.eye(1024, device=G.device)).abs().max())
     print(f"  G@G_inv - I max = {gi_err:.2e}", flush=True)
@@ -369,7 +370,7 @@ def main():
         if k not in JC_JR:
             continue
         J_kernel = JS[k][23].float()
-        J_ref = JC_JR[k].float()
+        J_ref = JC_JR[k].float().to(device)   # jcache на CPU -> device для сравнения с J_kernel (XLA)
         rel = float((J_kernel - J_ref).abs().max() / (J_ref.abs().max() + 1e-8))
         max_rel = max(max_rel, rel); n_cmp += 1
     cc = {"n_compared": n_cmp, "max_rel_diff": max_rel, "pass": bool(max_rel < 1e-3 and n_cmp >= 8)}
@@ -486,7 +487,7 @@ def main():
 
     artifact = {
         "machine": "e3_xmodel_gap",
-        "machine_subrevision": "r3",
+        "machine_subrevision": "r4",
         "experiment": "B2 (E-3 cross-model: цена G^-1 в боевом режиме)",
         "verdict": verdict,
         "verdict_rule": vrule,
