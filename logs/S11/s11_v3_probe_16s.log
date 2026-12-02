@@ -1,0 +1,495 @@
+S11_V3_PROBE_16S start 2026-12-02T04:11:41 model=gpt2 docs=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] t=224 d=[1, 8, 16] arms=4x2 window=48/96 seed=20261202 batch=1 threads=4 eager channels=['inf', 'kl', 'margin', 'd_top1p'] K=100.0 S=0.5 trunc_topn=20 budget_stage2=12000
+tz=/home/survivor/work/prism/docs/TZ_S11_R4_B_16S.md sha=843753fdee22107f zoo_art=/home/survivor/work/prism/results/local_probe/s11_v3_probe_zoo.json sha=d99e2c1645ace89b enum_r3=/home/survivor/work/prism/results/local_probe/s11_v3_probe_enum_r3.json sha=980876e2e5fba30b script_sha=8342f791ab45a524
+floors (zoo-панель, константы): d1:0.0146276072 d8:0.002745638 d16:0.0015278324 | enum-панель (описательно): d1:0.016791 d8:0.003159 d16:0.00332 | K=100.0 S=0.5
+pool sha=251ea70a8c6925a2 fp=36f68b77ea1c6707 (ожидаемый sha16=251ea70a8c6925a2)
+tokenized T(doc0..3)=[387, 469, 2557, 994, 438, 1664, 410, 429, 669, 380, 925, 1282, 554, 605, 458, 508] (model=gpt2, add_special_tokens=False)
+G-plan16: docs=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] пилот=[0, 1, 2, 3] строк=384 (ожидалось 384); пилот-96 vs план zoo: расхождений=0 zoo_art=/home/survivor/work/prism/results/local_probe/s11_v3_probe_zoo.json sha=d99e2c1645ace89b
+n_fwd_plan=7548 = base/identity 2*16 + скрин 384 + пилот-перебор Σ n_cand(док 0..3) + верхняя граница top-20 * max n_cand (факт зависит от числа screen-событий; ТЗ §6)
+  cell doc=0 d= 1 window=48 elig=48 nH=12 nL=36 => sel 4H/4L thin=False i_sel=[6, 12, 21, 23, 25, 28, 40, 46] j=[218, 212, 203, 201, 199, 196, 184, 178]
+  cell doc=1 d= 1 window=48 elig=48 nH=8 nL=40 => sel 4H/4L thin=False i_sel=[2, 20, 21, 27, 28, 31, 41, 43] j=[222, 204, 203, 197, 196, 193, 183, 181]
+  cell doc=2 d= 1 window=48 elig=48 nH=7 nL=41 => sel 4H/4L thin=False i_sel=[6, 10, 18, 23, 25, 35, 38, 45] j=[218, 214, 206, 201, 199, 189, 186, 179]
+  cell doc=3 d= 1 window=48 elig=48 nH=14 nL=34 => sel 4H/4L thin=False i_sel=[0, 7, 25, 31, 37, 40, 45, 46] j=[224, 217, 199, 193, 187, 184, 179, 178]
+  cell doc=4 d= 1 window=48 elig=48 nH=7 nL=41 => sel 4H/4L thin=False i_sel=[10, 12, 18, 19, 22, 36, 44, 47] j=[214, 212, 206, 205, 202, 188, 180, 177]
+  cell doc=5 d= 1 window=48 elig=48 nH=17 nL=31 => sel 4H/4L thin=False i_sel=[0, 20, 25, 26, 32, 35, 39, 45] j=[224, 204, 199, 198, 192, 189, 185, 179]
+  cell doc=6 d= 1 window=48 elig=48 nH=9 nL=39 => sel 4H/4L thin=False i_sel=[1, 8, 9, 10, 18, 27, 33, 40] j=[223, 216, 215, 214, 206, 197, 191, 184]
+  cell doc=7 d= 1 window=48 elig=48 nH=15 nL=33 => sel 4H/4L thin=False i_sel=[0, 2, 5, 10, 18, 24, 39, 44] j=[224, 222, 219, 214, 206, 200, 185, 180]
+  cell doc=8 d= 1 window=48 elig=48 nH=12 nL=36 => sel 4H/4L thin=False i_sel=[1, 15, 22, 27, 32, 35, 37, 47] j=[223, 209, 202, 197, 192, 189, 187, 177]
+  cell doc=9 d= 1 window=48 elig=48 nH=6 nL=42 => sel 4H/4L thin=False i_sel=[9, 11, 16, 18, 27, 32, 41, 46] j=[215, 213, 208, 206, 197, 192, 183, 178]
+  cell doc=10 d= 1 window=48 elig=48 nH=12 nL=36 => sel 4H/4L thin=False i_sel=[15, 16, 26, 30, 40, 41, 42, 45] j=[209, 208, 198, 194, 184, 183, 182, 179]
+  cell doc=11 d= 1 window=48 elig=48 nH=9 nL=39 => sel 4H/4L thin=False i_sel=[2, 4, 8, 10, 24, 30, 34, 37] j=[222, 220, 216, 214, 200, 194, 190, 187]
+  cell doc=12 d= 1 window=48 elig=48 nH=4 nL=44 => sel 4H/4L thin=False i_sel=[2, 9, 12, 13, 24, 32, 34, 42] j=[222, 215, 212, 211, 200, 192, 190, 182]
+  cell doc=13 d= 1 window=48 elig=48 nH=18 nL=30 => sel 4H/4L thin=False i_sel=[6, 12, 15, 38, 39, 42, 44, 46] j=[218, 212, 209, 186, 185, 182, 180, 178]
+  cell doc=14 d= 1 window=48 elig=48 nH=18 nL=30 => sel 4H/4L thin=False i_sel=[0, 4, 14, 24, 30, 40, 42, 45] j=[224, 220, 210, 200, 194, 184, 182, 179]
+  cell doc=15 d= 1 window=48 elig=48 nH=4 nL=44 => sel 4H/4L thin=False i_sel=[0, 9, 12, 13, 29, 35, 37, 43] j=[224, 215, 212, 211, 195, 189, 187, 181]
+  cell doc=0 d= 8 window=48 elig=48 nH=11 nL=37 => sel 4H/4L thin=False i_sel=[0, 5, 8, 28, 30, 33, 35, 38] j=[217, 212, 209, 189, 187, 184, 182, 179]
+  cell doc=1 d= 8 window=48 elig=48 nH=9 nL=39 => sel 4H/4L thin=False i_sel=[4, 14, 22, 23, 32, 34, 42, 45] j=[213, 203, 195, 194, 185, 183, 175, 172]
+  cell doc=2 d= 8 window=48 elig=48 nH=8 nL=40 => sel 4H/4L thin=False i_sel=[3, 16, 23, 28, 29, 36, 39, 46] j=[214, 201, 194, 189, 188, 181, 178, 171]
+  cell doc=3 d= 8 window=48 elig=48 nH=15 nL=33 => sel 4H/4L thin=False i_sel=[0, 11, 12, 20, 23, 29, 30, 34] j=[217, 206, 205, 197, 194, 188, 187, 183]
+  cell doc=4 d= 8 window=48 elig=48 nH=10 nL=38 => sel 4H/4L thin=False i_sel=[3, 5, 8, 14, 15, 20, 28, 41] j=[214, 212, 209, 203, 202, 197, 189, 176]
+  cell doc=5 d= 8 window=48 elig=48 nH=17 nL=31 => sel 4H/4L thin=False i_sel=[0, 17, 22, 36, 37, 38, 39, 47] j=[217, 200, 195, 181, 180, 179, 178, 170]
+  cell doc=6 d= 8 window=48 elig=48 nH=9 nL=39 => sel 4H/4L thin=False i_sel=[14, 20, 28, 29, 30, 33, 34, 45] j=[203, 197, 189, 188, 187, 184, 183, 172]
+  cell doc=7 d= 8 window=48 elig=48 nH=14 nL=34 => sel 4H/4L thin=False i_sel=[0, 3, 6, 21, 32, 34, 41, 44] j=[217, 214, 211, 196, 185, 183, 176, 173]
+  cell doc=8 d= 8 window=48 elig=48 nH=13 nL=35 => sel 4H/4L thin=False i_sel=[5, 9, 17, 21, 22, 25, 26, 29] j=[212, 208, 200, 196, 195, 192, 191, 188]
+  cell doc=9 d= 8 window=48 elig=48 nH=8 nL=40 => sel 4H/4L thin=False i_sel=[2, 4, 9, 12, 15, 27, 35, 39] j=[215, 213, 208, 205, 202, 190, 182, 178]
+  cell doc=10 d= 8 window=48 elig=48 nH=13 nL=35 => sel 4H/4L thin=False i_sel=[0, 12, 17, 21, 25, 34, 37, 45] j=[217, 205, 200, 196, 192, 183, 180, 172]
+  cell doc=11 d= 8 window=48 elig=48 nH=8 nL=40 => sel 4H/4L thin=False i_sel=[1, 6, 12, 20, 39, 42, 45, 46] j=[216, 211, 205, 197, 178, 175, 172, 171]
+  cell doc=12 d= 8 window=48 elig=48 nH=5 nL=43 => sel 4H/4L thin=False i_sel=[2, 11, 21, 26, 27, 32, 35, 44] j=[215, 206, 196, 191, 190, 185, 182, 173]
+  cell doc=13 d= 8 window=48 elig=48 nH=16 nL=32 => sel 4H/4L thin=False i_sel=[1, 3, 12, 13, 21, 33, 34, 47] j=[216, 214, 205, 204, 196, 184, 183, 170]
+  cell doc=14 d= 8 window=48 elig=48 nH=16 nL=32 => sel 4H/4L thin=False i_sel=[7, 9, 10, 12, 27, 30, 36, 38] j=[210, 208, 207, 205, 190, 187, 181, 179]
+  cell doc=15 d= 8 window=48 elig=48 nH=6 nL=42 => sel 4H/4L thin=False i_sel=[2, 16, 27, 28, 32, 41, 44, 45] j=[215, 201, 190, 189, 185, 176, 173, 172]
+  cell doc=0 d=16 window=48 elig=48 nH=13 nL=35 => sel 4H/4L thin=False i_sel=[6, 7, 13, 27, 33, 37, 41, 46] j=[203, 202, 196, 182, 176, 172, 168, 163]
+  cell doc=1 d=16 window=48 elig=48 nH=12 nL=36 => sel 4H/4L thin=False i_sel=[0, 6, 11, 19, 27, 29, 34, 45] j=[209, 203, 198, 190, 182, 180, 175, 164]
+  cell doc=2 d=16 window=48 elig=48 nH=12 nL=36 => sel 4H/4L thin=False i_sel=[1, 6, 15, 19, 29, 37, 40, 45] j=[208, 203, 194, 190, 180, 172, 169, 164]
+  cell doc=3 d=16 window=48 elig=48 nH=18 nL=30 => sel 4H/4L thin=False i_sel=[5, 13, 15, 18, 23, 25, 28, 37] j=[204, 196, 194, 191, 186, 184, 181, 172]
+  cell doc=4 d=16 window=48 elig=48 nH=11 nL=37 => sel 4H/4L thin=False i_sel=[23, 31, 35, 36, 38, 39, 42, 46] j=[186, 178, 174, 173, 171, 170, 167, 163]
+  cell doc=5 d=16 window=48 elig=48 nH=15 nL=33 => sel 4H/4L thin=False i_sel=[1, 11, 26, 31, 35, 36, 42, 43] j=[208, 198, 183, 178, 174, 173, 167, 166]
+  cell doc=6 d=16 window=48 elig=48 nH=9 nL=39 => sel 4H/4L thin=False i_sel=[3, 4, 12, 17, 23, 25, 34, 41] j=[206, 205, 197, 192, 186, 184, 175, 168]
+  cell doc=7 d=16 window=48 elig=48 nH=17 nL=31 => sel 4H/4L thin=False i_sel=[0, 3, 4, 15, 18, 43, 44, 46] j=[209, 206, 205, 194, 191, 166, 165, 163]
+  cell doc=8 d=16 window=48 elig=48 nH=13 nL=35 => sel 4H/4L thin=False i_sel=[0, 13, 31, 33, 34, 37, 39, 43] j=[209, 196, 178, 176, 175, 172, 170, 166]
+  cell doc=9 d=16 window=48 elig=48 nH=7 nL=41 => sel 4H/4L thin=False i_sel=[0, 1, 3, 21, 29, 30, 35, 37] j=[209, 208, 206, 188, 180, 179, 174, 172]
+  cell doc=10 d=16 window=48 elig=48 nH=14 nL=34 => sel 4H/4L thin=False i_sel=[4, 12, 15, 23, 27, 28, 29, 45] j=[205, 197, 194, 186, 182, 181, 180, 164]
+  cell doc=11 d=16 window=48 elig=48 nH=8 nL=40 => sel 4H/4L thin=False i_sel=[7, 12, 14, 23, 24, 34, 38, 40] j=[202, 197, 195, 186, 185, 175, 171, 169]
+  cell doc=12 d=16 window=48 elig=48 nH=6 nL=42 => sel 4H/4L thin=False i_sel=[1, 4, 21, 27, 34, 36, 41, 42] j=[208, 205, 188, 182, 175, 173, 168, 167]
+  cell doc=13 d=16 window=48 elig=48 nH=15 nL=33 => sel 4H/4L thin=False i_sel=[1, 5, 9, 10, 22, 28, 34, 37] j=[208, 204, 200, 199, 187, 181, 175, 172]
+  cell doc=14 d=16 window=48 elig=48 nH=14 nL=34 => sel 4H/4L thin=False i_sel=[0, 2, 11, 14, 18, 25, 30, 46] j=[209, 207, 198, 195, 191, 184, 179, 163]
+  cell doc=15 d=16 window=48 elig=48 nH=6 nL=42 => sel 4H/4L thin=False i_sel=[8, 9, 14, 20, 36, 39, 40, 41] j=[201, 200, 195, 189, 173, 170, 169, 168]
+  sel doc= 0 d= 1 i= 6 j=218 tok=257 cnt=6 B3 resid=2 high n_cand=8 jp=11
+  sel doc= 0 d= 1 i=12 j=212 tok=345 cnt=4 B3 resid=1 high n_cand=8 jp=3708
+  sel doc= 0 d= 1 i=21 j=203 tok=4632 cnt=1 B1 resid=0 low  n_cand=109 jp=4196
+  sel doc= 0 d= 1 i=23 j=201 tok=5562 cnt=1 B1 resid=0 low  n_cand=109 jp=1016
+  sel doc= 0 d= 1 i=25 j=199 tok=3708 cnt=7 B3 resid=2 high n_cand=8 jp=11
+  sel doc= 0 d= 1 i=28 j=196 tok=4866 cnt=2 B2 resid=0 low  n_cand=25 jp=17271
+  sel doc= 0 d= 1 i=40 j=184 tok=4093 cnt=3 B2 resid=1 high n_cand=25 jp=878
+  sel doc= 0 d= 1 i=46 j=178 tok=470 cnt=2 B2 resid=0 low  n_cand=25 jp=1002
+  sel doc= 0 d= 8 i= 0 j=217 tok=17271 cnt=3 B2 resid=0 low  n_cand=25 jp=22296
+  sel doc= 0 d= 8 i= 5 j=212 tok=345 cnt=4 B3 resid=1 high n_cand=8 jp=3708
+  sel doc= 0 d= 8 i= 8 j=209 tok=3708 cnt=7 B3 resid=2 high n_cand=8 jp=11
+  sel doc= 0 d= 8 i=28 j=189 tok=7753 cnt=1 B1 resid=0 low  n_cand=109 jp=3538
+  sel doc= 0 d= 8 i=30 j=187 tok=287 cnt=2 B2 resid=0 low  n_cand=25 jp=466
+  sel doc= 0 d= 8 i=33 j=184 tok=4093 cnt=3 B2 resid=1 high n_cand=25 jp=878
+  sel doc= 0 d= 8 i=35 j=182 tok=13 cnt=8 B3 resid=1 high n_cand=8 jp=345
+  sel doc= 0 d= 8 i=38 j=179 tok=307 cnt=1 B1 resid=0 low  n_cand=109 jp=460
+  sel doc= 0 d=16 i= 6 j=203 tok=4632 cnt=1 B1 resid=0 low  n_cand=109 jp=4196
+  sel doc= 0 d=16 i= 7 j=202 tok=338 cnt=1 B1 resid=0 low  n_cand=109 jp=4213
+  sel doc= 0 d=16 i=13 j=196 tok=4866 cnt=2 B2 resid=0 low  n_cand=25 jp=17271
+  sel doc= 0 d=16 i=27 j=182 tok=13 cnt=8 B3 resid=1 high n_cand=8 jp=345
+  sel doc= 0 d=16 i=33 j=176 tok=3708 cnt=7 B3 resid=3 high n_cand=8 jp=198
+  sel doc= 0 d=16 i=37 j=172 tok=17271 cnt=3 B2 resid=1 high n_cand=25 jp=366
+  sel doc= 0 d=16 i=41 j=168 tok=327 cnt=3 B2 resid=1 high n_cand=25 jp=1053
+  sel doc= 0 d=16 i=46 j=163 tok=11 cnt=4 B3 resid=0 low  n_cand=8 jp=21252
+  sel doc= 1 d= 1 i= 2 j=222 tok=10653 cnt=1 B1 resid=0 low  n_cand=108 jp=614
+  sel doc= 1 d= 1 i=20 j=204 tok=10808 cnt=1 B1 resid=0 low  n_cand=108 jp=20933
+  sel doc= 1 d= 1 i=21 j=203 tok=11 cnt=11 B3 resid=2 high n_cand=12 jp=13
+  sel doc= 1 d= 1 i=27 j=197 tok=543 cnt=3 B2 resid=0 low  n_cand=13 jp=198
+  sel doc= 1 d= 1 i=28 j=196 tok=11 cnt=11 B3 resid=2 high n_cand=12 jp=1294
+  sel doc= 1 d= 1 i=31 j=193 tok=1370 cnt=1 B1 resid=0 low  n_cand=108 jp=340
+  sel doc= 1 d= 1 i=41 j=183 tok=1073 cnt=7 B3 resid=1 high n_cand=12 jp=1294
+  sel doc= 1 d= 1 i=43 j=181 tok=311 cnt=5 B3 resid=1 high n_cand=12 jp=262
+  sel doc= 1 d= 8 i= 4 j=213 tok=326 cnt=1 B1 resid=0 low  n_cand=108 jp=517
+  sel doc= 1 d= 8 i=14 j=203 tok=11 cnt=11 B3 resid=2 high n_cand=12 jp=13
+  sel doc= 1 d= 8 i=22 j=195 tok=15271 cnt=1 B1 resid=0 low  n_cand=108 jp=7291
+  sel doc= 1 d= 8 i=23 j=194 tok=2057 cnt=1 B1 resid=0 low  n_cand=108 jp=18505
+  sel doc= 1 d= 8 i=32 j=185 tok=1294 cnt=5 B3 resid=0 low  n_cand=12 jp=262
+  sel doc= 1 d= 8 i=34 j=183 tok=1073 cnt=7 B3 resid=1 high n_cand=12 jp=1294
+  sel doc= 1 d= 8 i=42 j=175 tok=290 cnt=4 B3 resid=1 high n_cand=12 jp=11
+  sel doc= 1 d= 8 i=45 j=172 tok=561 cnt=2 B2 resid=1 high n_cand=13 jp=329
+  sel doc= 1 d=16 i= 0 j=209 tok=893 cnt=5 B3 resid=0 low  n_cand=12 jp=311
+  sel doc= 1 d=16 i= 6 j=203 tok=11 cnt=11 B3 resid=2 high n_cand=12 jp=13
+  sel doc= 1 d=16 i=11 j=198 tok=9416 cnt=1 B1 resid=0 low  n_cand=108 jp=4461
+  sel doc= 1 d=16 i=19 j=190 tok=1900 cnt=1 B1 resid=0 low  n_cand=108 jp=23083
+  sel doc= 1 d=16 i=27 j=182 tok=893 cnt=5 B3 resid=1 high n_cand=12 jp=11
+  sel doc= 1 d=16 i=29 j=180 tok=13 cnt=12 B3 resid=1 high n_cand=12 jp=284
+  sel doc= 1 d=16 i=34 j=175 tok=290 cnt=4 B3 resid=1 high n_cand=12 jp=11
+  sel doc= 1 d=16 i=45 j=164 tok=329 cnt=2 B2 resid=0 low  n_cand=13 jp=468
+  sel doc= 2 d= 1 i= 6 j=218 tok=836 cnt=1 B1 resid=0 low  n_cand=122 jp=868
+  sel doc= 2 d= 1 i=10 j=214 tok=510 cnt=2 B2 resid=1 high n_cand=20 jp=644
+  sel doc= 2 d= 1 i=18 j=206 tok=8061 cnt=1 B1 resid=0 low  n_cand=122 jp=582
+  sel doc= 2 d= 1 i=23 j=201 tok=510 cnt=2 B2 resid=1 high n_cand=20 jp=4859
+  sel doc= 2 d= 1 i=25 j=199 tok=5543 cnt=1 B1 resid=0 low  n_cand=122 jp=3152
+  sel doc= 2 d= 1 i=35 j=189 tok=2300 cnt=1 B1 resid=0 low  n_cand=122 jp=6067
+  sel doc= 2 d= 1 i=38 j=186 tok=11 cnt=9 B3 resid=1 high n_cand=8 jp=284
+  sel doc= 2 d= 1 i=45 j=179 tok=11 cnt=9 B3 resid=1 high n_cand=8 jp=326
+  sel doc= 2 d= 8 i= 3 j=214 tok=510 cnt=2 B2 resid=1 high n_cand=20 jp=644
+  sel doc= 2 d= 8 i=16 j=201 tok=510 cnt=2 B2 resid=1 high n_cand=20 jp=4859
+  sel doc= 2 d= 8 i=23 j=194 tok=326 cnt=4 B3 resid=1 high n_cand=8 jp=262
+  sel doc= 2 d= 8 i=28 j=189 tok=2300 cnt=1 B1 resid=0 low  n_cand=122 jp=6067
+  sel doc= 2 d= 8 i=29 j=188 tok=257 cnt=4 B3 resid=0 low  n_cand=8 jp=340
+  sel doc= 2 d= 8 i=36 j=181 tok=597 cnt=1 B1 resid=0 low  n_cand=122 jp=8
+  sel doc= 2 d= 8 i=39 j=178 tok=35010 cnt=1 B1 resid=0 low  n_cand=122 jp=465
+  sel doc= 2 d= 8 i=46 j=171 tok=314 cnt=8 B3 resid=1 high n_cand=8 jp=340
+  sel doc= 2 d=16 i= 1 j=208 tok=8494 cnt=1 B1 resid=0 low  n_cand=122 jp=1
+  sel doc= 2 d=16 i= 6 j=203 tok=8055 cnt=1 B1 resid=0 low  n_cand=122 jp=8410
+  sel doc= 2 d=16 i=15 j=194 tok=326 cnt=4 B3 resid=1 high n_cand=8 jp=262
+  sel doc= 2 d=16 i=19 j=190 tok=286 cnt=3 B2 resid=0 low  n_cand=20 jp=28450
+  sel doc= 2 d=16 i=29 j=180 tok=475 cnt=2 B2 resid=1 high n_cand=20 jp=357
+  sel doc= 2 d=16 i=37 j=172 tok=466 cnt=3 B2 resid=0 low  n_cand=20 jp=447
+  sel doc= 2 d=16 i=40 j=169 tok=340 cnt=4 B3 resid=1 high n_cand=8 jp=198
+  sel doc= 2 d=16 i=45 j=164 tok=447 cnt=3 B2 resid=1 high n_cand=20 jp=357
+  sel doc= 3 d= 1 i= 0 j=224 tok=257 cnt=3 B2 resid=0 low  n_cand=21 jp=611
+  sel doc= 3 d= 1 i= 7 j=217 tok=247 cnt=5 B3 resid=0 low  n_cand=9 jp=447
+  sel doc= 3 d= 1 i=25 j=199 tok=262 cnt=11 B3 resid=1 high n_cand=9 jp=247
+  sel doc= 3 d= 1 i=31 j=193 tok=33122 cnt=3 B2 resid=0 low  n_cand=21 jp=649
+  sel doc= 3 d= 1 i=37 j=187 tok=11 cnt=5 B3 resid=1 high n_cand=9 jp=13
+  sel doc= 3 d= 1 i=40 j=184 tok=11 cnt=5 B3 resid=1 high n_cand=9 jp=447
+  sel doc= 3 d= 1 i=45 j=179 tok=11 cnt=5 B3 resid=1 high n_cand=9 jp=2646
+  sel doc= 3 d= 1 i=46 j=178 tok=6254 cnt=1 B1 resid=0 low  n_cand=113 jp=4364
+  sel doc= 3 d= 8 i= 0 j=217 tok=247 cnt=5 B3 resid=0 low  n_cand=9 jp=447
+  sel doc= 3 d= 8 i=11 j=206 tok=13 cnt=10 B3 resid=1 high n_cand=9 jp=262
+  sel doc= 3 d= 8 i=12 j=205 tok=2227 cnt=1 B1 resid=0 low  n_cand=113 jp=18373
+  sel doc= 3 d= 8 i=20 j=197 tok=517 cnt=1 B1 resid=0 low  n_cand=113 jp=523
+  sel doc= 3 d= 8 i=23 j=194 tok=423 cnt=3 B2 resid=1 high n_cand=21 jp=649
+  sel doc= 3 d= 8 i=29 j=188 tok=468 cnt=2 B2 resid=0 low  n_cand=21 jp=33122
+  sel doc= 3 d= 8 i=30 j=187 tok=11 cnt=5 B3 resid=1 high n_cand=9 jp=13
+  sel doc= 3 d= 8 i=34 j=183 tok=2646 cnt=6 B3 resid=1 high n_cand=9 jp=11
+  sel doc= 3 d=16 i= 5 j=204 tok=423 cnt=3 B2 resid=1 high n_cand=21 jp=351
+  sel doc= 3 d=16 i=13 j=196 tok=1290 cnt=1 B1 resid=0 low  n_cand=113 jp=618
+  sel doc= 3 d=16 i=15 j=194 tok=423 cnt=3 B2 resid=1 high n_cand=21 jp=649
+  sel doc= 3 d=16 i=18 j=191 tok=892 cnt=1 B1 resid=0 low  n_cand=113 jp=1870
+  sel doc= 3 d=16 i=23 j=186 tok=2159 cnt=1 B1 resid=0 low  n_cand=113 jp=290
+  sel doc= 3 d=16 i=25 j=184 tok=11 cnt=5 B3 resid=1 high n_cand=9 jp=447
+  sel doc= 3 d=16 i=28 j=181 tok=286 cnt=3 B2 resid=2 high n_cand=21 jp=12268
+  sel doc= 3 d=16 i=37 j=172 tok=13445 cnt=1 B1 resid=0 low  n_cand=113 jp=1690
+  sel doc= 4 d= 1 i=10 j=214 tok=12 cnt=4 B3 resid=0 low  n_cand=6 jp=286
+  sel doc= 4 d= 1 i=12 j=212 tok=262 cnt=15 B3 resid=1 high n_cand=6 jp=12
+  sel doc= 4 d= 1 i=18 j=206 tok=5564 cnt=1 B1 resid=0 low  n_cand=114 jp=1306
+  sel doc= 4 d= 1 i=19 j=205 tok=286 cnt=8 B3 resid=0 low  n_cand=6 jp=11
+  sel doc= 4 d= 1 i=22 j=202 tok=284 cnt=5 B3 resid=1 high n_cand=6 jp=12
+  sel doc= 4 d= 1 i=36 j=188 tok=286 cnt=8 B3 resid=1 high n_cand=6 jp=12
+  sel doc= 4 d= 1 i=44 j=180 tok=11 cnt=10 B3 resid=1 high n_cand=6 jp=13
+  sel doc= 4 d= 1 i=47 j=177 tok=670 cnt=1 B1 resid=0 low  n_cand=114 jp=3386
+  sel doc= 4 d= 8 i= 3 j=214 tok=12 cnt=4 B3 resid=0 low  n_cand=6 jp=286
+  sel doc= 4 d= 8 i= 5 j=212 tok=262 cnt=15 B3 resid=1 high n_cand=6 jp=12
+  sel doc= 4 d= 8 i= 8 j=209 tok=83 cnt=1 B1 resid=0 low  n_cand=114 jp=29518
+  sel doc= 4 d= 8 i=14 j=203 tok=262 cnt=15 B3 resid=1 high n_cand=6 jp=13
+  sel doc= 4 d= 8 i=15 j=202 tok=284 cnt=5 B3 resid=1 high n_cand=6 jp=12
+  sel doc= 4 d= 8 i=20 j=197 tok=447 cnt=2 B2 resid=0 low  n_cand=25 jp=383
+  sel doc= 4 d= 8 i=28 j=189 tok=23698 cnt=1 B1 resid=0 low  n_cand=114 jp=1633
+  sel doc= 4 d= 8 i=41 j=176 tok=286 cnt=8 B3 resid=1 high n_cand=6 jp=257
+  sel doc= 4 d=16 i=23 j=186 tok=464 cnt=1 B1 resid=0 low  n_cand=114 jp=40604
+  sel doc= 4 d=16 i=31 j=178 tok=11 cnt=10 B3 resid=1 high n_cand=6 jp=13
+  sel doc= 4 d=16 i=35 j=174 tok=5448 cnt=1 B1 resid=0 low  n_cand=114 jp=777
+  sel doc= 4 d=16 i=36 j=173 tok=257 cnt=5 B3 resid=1 high n_cand=6 jp=12
+  sel doc= 4 d=16 i=38 j=171 tok=6079 cnt=1 B1 resid=0 low  n_cand=114 jp=47566
+  sel doc= 4 d=16 i=39 j=170 tok=11 cnt=10 B3 resid=1 high n_cand=6 jp=286
+  sel doc= 4 d=16 i=42 j=167 tok=12 cnt=4 B3 resid=1 high n_cand=6 jp=262
+  sel doc= 4 d=16 i=46 j=163 tok=1904 cnt=1 B1 resid=0 low  n_cand=114 jp=290
+  sel doc= 5 d= 1 i= 0 j=224 tok=1690 cnt=1 B1 resid=0 low  n_cand=87 jp=16069
+  sel doc= 5 d= 1 i=20 j=204 tok=16396 cnt=1 B1 resid=0 low  n_cand=87 jp=1593
+  sel doc= 5 d= 1 i=25 j=199 tok=45976 cnt=7 B3 resid=1 high n_cand=10 jp=290
+  sel doc= 5 d= 1 i=26 j=198 tok=286 cnt=6 B3 resid=1 high n_cand=10 jp=749
+  sel doc= 5 d= 1 i=32 j=192 tok=393 cnt=3 B2 resid=2 high n_cand=23 jp=20328
+  sel doc= 5 d= 1 i=35 j=189 tok=11 cnt=13 B3 resid=0 low  n_cand=10 jp=749
+  sel doc= 5 d= 1 i=39 j=185 tok=7640 cnt=3 B2 resid=1 high n_cand=23 jp=198
+  sel doc= 5 d= 1 i=45 j=179 tok=517 cnt=1 B1 resid=0 low  n_cand=87 jp=543
+  sel doc= 5 d= 8 i= 0 j=217 tok=7872 cnt=3 B2 resid=1 high n_cand=23 jp=1647
+  sel doc= 5 d= 8 i=17 j=200 tok=13 cnt=12 B3 resid=1 high n_cand=10 jp=318
+  sel doc= 5 d= 8 i=22 j=195 tok=12 cnt=1 B1 resid=0 low  n_cand=87 jp=416
+  sel doc= 5 d= 8 i=36 j=181 tok=13 cnt=12 B3 resid=2 high n_cand=10 jp=286
+  sel doc= 5 d= 8 i=37 j=180 tok=3307 cnt=1 B1 resid=0 low  n_cand=87 jp=517
+  sel doc= 5 d= 8 i=38 j=179 tok=517 cnt=1 B1 resid=0 low  n_cand=87 jp=543
+  sel doc= 5 d= 8 i=39 j=178 tok=329 cnt=2 B2 resid=0 low  n_cand=23 jp=7640
+  sel doc= 5 d= 8 i=47 j=170 tok=13 cnt=12 B3 resid=2 high n_cand=10 jp=1703
+  sel doc= 5 d=16 i= 1 j=208 tok=286 cnt=6 B3 resid=1 high n_cand=10 jp=11
+  sel doc= 5 d=16 i=11 j=198 tok=286 cnt=6 B3 resid=1 high n_cand=10 jp=749
+  sel doc= 5 d=16 i=26 j=183 tok=34 cnt=1 B1 resid=0 low  n_cand=87 jp=287
+  sel doc= 5 d=16 i=31 j=178 tok=329 cnt=2 B2 resid=0 low  n_cand=23 jp=7640
+  sel doc= 5 d=16 i=35 j=174 tok=44166 cnt=5 B3 resid=1 high n_cand=10 jp=749
+  sel doc= 5 d=16 i=36 j=173 tok=1703 cnt=4 B3 resid=1 high n_cand=10 jp=749
+  sel doc= 5 d=16 i=42 j=167 tok=284 cnt=1 B1 resid=0 low  n_cand=87 jp=8477
+  sel doc= 5 d=16 i=43 j=166 tok=1657 cnt=1 B1 resid=0 low  n_cand=87 jp=27856
+  sel doc= 6 d= 1 i= 1 j=223 tok=356 cnt=2 B2 resid=1 high n_cand=29 jp=2104
+  sel doc= 6 d= 1 i= 8 j=216 tok=635 cnt=4 B3 resid=0 low  n_cand=8 jp=262
+  sel doc= 6 d= 1 i= 9 j=215 tok=356 cnt=2 B2 resid=1 high n_cand=29 jp=714
+  sel doc= 6 d= 1 i=10 j=214 tok=7735 cnt=2 B2 resid=0 low  n_cand=29 jp=584
+  sel doc= 6 d= 1 i=18 j=206 tok=11 cnt=6 B3 resid=1 high n_cand=8 jp=286
+  sel doc= 6 d= 1 i=27 j=197 tok=2688 cnt=3 B2 resid=1 high n_cand=29 jp=423
+  sel doc= 6 d= 1 i=33 j=191 tok=290 cnt=8 B3 resid=0 low  n_cand=8 jp=287
+  sel doc= 6 d= 1 i=40 j=184 tok=775 cnt=1 B1 resid=0 low  n_cand=95 jp=1266
+  sel doc= 6 d= 8 i=14 j=203 tok=11 cnt=6 B3 resid=1 high n_cand=8 jp=262
+  sel doc= 6 d= 8 i=20 j=197 tok=2688 cnt=3 B2 resid=1 high n_cand=29 jp=423
+  sel doc= 6 d= 8 i=28 j=189 tok=11 cnt=6 B3 resid=2 high n_cand=8 jp=290
+  sel doc= 6 d= 8 i=29 j=188 tok=5924 cnt=1 B1 resid=0 low  n_cand=95 jp=1854
+  sel doc= 6 d= 8 i=30 j=187 tok=281 cnt=1 B1 resid=0 low  n_cand=95 jp=3853
+  sel doc= 6 d= 8 i=33 j=184 tok=775 cnt=1 B1 resid=0 low  n_cand=95 jp=1266
+  sel doc= 6 d= 8 i=34 j=183 tok=13 cnt=9 B3 resid=1 high n_cand=8 jp=262
+  sel doc= 6 d= 8 i=45 j=172 tok=345 cnt=5 B3 resid=0 low  n_cand=8 jp=286
+  sel doc= 6 d=16 i= 3 j=206 tok=11 cnt=6 B3 resid=1 high n_cand=8 jp=286
+  sel doc= 6 d=16 i= 4 j=205 tok=2688 cnt=3 B2 resid=1 high n_cand=29 jp=318
+  sel doc= 6 d=16 i=12 j=197 tok=2688 cnt=3 B2 resid=1 high n_cand=29 jp=423
+  sel doc= 6 d=16 i=17 j=192 tok=880 cnt=1 B1 resid=0 low  n_cand=95 jp=1854
+  sel doc= 6 d=16 i=23 j=186 tok=3177 cnt=1 B1 resid=0 low  n_cand=95 jp=1748
+  sel doc= 6 d=16 i=25 j=184 tok=775 cnt=1 B1 resid=0 low  n_cand=95 jp=1266
+  sel doc= 6 d=16 i=34 j=175 tok=617 cnt=3 B2 resid=0 low  n_cand=29 jp=351
+  sel doc= 6 d=16 i=41 j=168 tok=287 cnt=5 B3 resid=1 high n_cand=8 jp=286
+  sel doc= 7 d= 1 i= 0 j=224 tok=393 cnt=3 B2 resid=1 high n_cand=28 jp=329
+  sel doc= 7 d= 1 i= 2 j=222 tok=1957 cnt=2 B2 resid=0 low  n_cand=28 jp=262
+  sel doc= 7 d= 1 i= 5 j=219 tok=12420 cnt=2 B2 resid=0 low  n_cand=28 jp=355
+  sel doc= 7 d= 1 i=10 j=214 tok=393 cnt=3 B2 resid=1 high n_cand=28 jp=319
+  sel doc= 7 d= 1 i=18 j=206 tok=1971 cnt=10 B3 resid=0 low  n_cand=12 jp=968
+  sel doc= 7 d= 1 i=24 j=200 tok=1479 cnt=2 B2 resid=0 low  n_cand=28 jp=2594
+  sel doc= 7 d= 1 i=39 j=185 tok=13 cnt=5 B3 resid=1 high n_cand=12 jp=1445
+  sel doc= 7 d= 1 i=44 j=180 tok=4244 cnt=10 B3 resid=1 high n_cand=12 jp=290
+  sel doc= 7 d= 8 i= 0 j=217 tok=3574 cnt=2 B2 resid=0 low  n_cand=28 jp=44
+  sel doc= 7 d= 8 i= 3 j=214 tok=393 cnt=3 B2 resid=1 high n_cand=28 jp=319
+  sel doc= 7 d= 8 i= 6 j=211 tok=284 cnt=5 B3 resid=0 low  n_cand=12 jp=1971
+  sel doc= 7 d= 8 i=21 j=196 tok=3867 cnt=12 B3 resid=1 high n_cand=12 jp=290
+  sel doc= 7 d= 8 i=32 j=185 tok=13 cnt=5 B3 resid=1 high n_cand=12 jp=1445
+  sel doc= 7 d= 8 i=34 j=183 tok=1971 cnt=10 B3 resid=1 high n_cand=12 jp=690
+  sel doc= 7 d= 8 i=41 j=176 tok=534 cnt=3 B2 resid=0 low  n_cand=28 jp=262
+  sel doc= 7 d= 8 i=44 j=173 tok=761 cnt=2 B2 resid=0 low  n_cand=28 jp=3574
+  sel doc= 7 d=16 i= 0 j=209 tok=6143 cnt=1 B1 resid=0 low  n_cand=59 jp=1410
+  sel doc= 7 d=16 i= 3 j=206 tok=1971 cnt=10 B3 resid=0 low  n_cand=12 jp=968
+  sel doc= 7 d=16 i= 4 j=205 tok=968 cnt=10 B3 resid=0 low  n_cand=12 jp=690
+  sel doc= 7 d=16 i=15 j=194 tok=290 cnt=4 B3 resid=2 high n_cand=12 jp=13
+  sel doc= 7 d=16 i=18 j=191 tok=12420 cnt=2 B2 resid=1 high n_cand=28 jp=3574
+  sel doc= 7 d=16 i=43 j=166 tok=2594 cnt=2 B2 resid=0 low  n_cand=28 jp=286
+  sel doc= 7 d=16 i=44 j=165 tok=3867 cnt=12 B3 resid=2 high n_cand=12 jp=8790
+  sel doc= 7 d=16 i=46 j=163 tok=968 cnt=10 B3 resid=1 high n_cand=12 jp=690
+  sel doc= 8 d= 1 i= 1 j=223 tok=284 cnt=7 B3 resid=2 high n_cand=13 jp=345
+  sel doc= 8 d= 1 i=15 j=209 tok=407 cnt=2 B2 resid=1 high n_cand=23 jp=569
+  sel doc= 8 d= 1 i=22 j=202 tok=14 cnt=1 B1 resid=0 low  n_cand=100 jp=428
+  sel doc= 8 d= 1 i=27 j=197 tok=765 cnt=1 B1 resid=0 low  n_cand=100 jp=5573
+  sel doc= 8 d= 1 i=32 j=192 tok=466 cnt=2 B2 resid=1 high n_cand=23 jp=283
+  sel doc= 8 d= 1 i=35 j=189 tok=617 cnt=1 B1 resid=0 low  n_cand=100 jp=307
+  sel doc= 8 d= 1 i=37 j=187 tok=13 cnt=5 B3 resid=1 high n_cand=13 jp=19173
+  sel doc= 8 d= 1 i=47 j=177 tok=1793 cnt=1 B1 resid=0 low  n_cand=100 jp=4843
+  sel doc= 8 d= 8 i= 5 j=212 tok=12361 cnt=1 B1 resid=0 low  n_cand=100 jp=17416
+  sel doc= 8 d= 8 i= 9 j=208 tok=318 cnt=7 B3 resid=1 high n_cand=13 jp=326
+  sel doc= 8 d= 8 i=17 j=200 tok=787 cnt=1 B1 resid=0 low  n_cand=100 jp=4548
+  sel doc= 8 d= 8 i=21 j=196 tok=318 cnt=7 B3 resid=1 high n_cand=13 jp=329
+  sel doc= 8 d= 8 i=22 j=195 tok=4601 cnt=1 B1 resid=0 low  n_cand=100 jp=16492
+  sel doc= 8 d= 8 i=25 j=192 tok=466 cnt=2 B2 resid=1 high n_cand=23 jp=283
+  sel doc= 8 d= 8 i=26 j=191 tok=284 cnt=7 B3 resid=3 high n_cand=13 jp=287
+  sel doc= 8 d= 8 i=29 j=188 tok=8076 cnt=1 B1 resid=0 low  n_cand=100 jp=5212
+  sel doc= 8 d=16 i= 0 j=209 tok=407 cnt=2 B2 resid=1 high n_cand=23 jp=569
+  sel doc= 8 d=16 i=13 j=196 tok=318 cnt=7 B3 resid=1 high n_cand=13 jp=329
+  sel doc= 8 d=16 i=31 j=178 tok=290 cnt=3 B2 resid=0 low  n_cand=23 jp=466
+  sel doc= 8 d=16 i=33 j=176 tok=318 cnt=7 B3 resid=2 high n_cand=13 jp=13
+  sel doc= 8 d=16 i=34 j=175 tok=5896 cnt=1 B1 resid=0 low  n_cand=100 jp=17427
+  sel doc= 8 d=16 i=37 j=172 tok=1439 cnt=1 B1 resid=0 low  n_cand=100 jp=465
+  sel doc= 8 d=16 i=39 j=170 tok=13 cnt=5 B3 resid=1 high n_cand=13 jp=326
+  sel doc= 8 d=16 i=43 j=166 tok=23162 cnt=1 B1 resid=0 low  n_cand=100 jp=2042
+  sel doc= 9 d= 1 i= 9 j=215 tok=13 cnt=9 B3 resid=1 high n_cand=5 jp=287
+  sel doc= 9 d= 1 i=11 j=213 tok=284 cnt=3 B2 resid=1 high n_cand=25 jp=289
+  sel doc= 9 d= 1 i=16 j=208 tok=13 cnt=9 B3 resid=1 high n_cand=5 jp=290
+  sel doc= 9 d= 1 i=18 j=206 tok=44553 cnt=1 B1 resid=0 low  n_cand=130 jp=46078
+  sel doc= 9 d= 1 i=27 j=197 tok=257 cnt=5 B3 resid=0 low  n_cand=5 jp=11
+  sel doc= 9 d= 1 i=32 j=192 tok=286 cnt=3 B2 resid=0 low  n_cand=25 jp=262
+  sel doc= 9 d= 1 i=41 j=183 tok=18 cnt=1 B1 resid=0 low  n_cand=130 jp=867
+  sel doc= 9 d= 1 i=46 j=178 tok=416 cnt=2 B2 resid=1 high n_cand=25 jp=2854
+  sel doc= 9 d= 8 i= 2 j=215 tok=13 cnt=9 B3 resid=1 high n_cand=5 jp=287
+  sel doc= 9 d= 8 i= 4 j=213 tok=284 cnt=3 B2 resid=1 high n_cand=25 jp=289
+  sel doc= 9 d= 8 i= 9 j=208 tok=13 cnt=9 B3 resid=1 high n_cand=5 jp=290
+  sel doc= 9 d= 8 i=12 j=205 tok=546 cnt=1 B1 resid=0 low  n_cand=130 jp=2292
+  sel doc= 9 d= 8 i=15 j=202 tok=1194 cnt=1 B1 resid=0 low  n_cand=130 jp=1751
+  sel doc= 9 d= 8 i=27 j=190 tok=5617 cnt=1 B1 resid=0 low  n_cand=130 jp=7301
+  sel doc= 9 d= 8 i=35 j=182 tok=294 cnt=1 B1 resid=0 low  n_cand=130 jp=50
+  sel doc= 9 d= 8 i=39 j=178 tok=416 cnt=2 B2 resid=1 high n_cand=25 jp=2854
+  sel doc= 9 d=16 i= 0 j=209 tok=43141 cnt=1 B1 resid=0 low  n_cand=130 jp=903
+  sel doc= 9 d=16 i= 1 j=208 tok=13 cnt=9 B3 resid=1 high n_cand=5 jp=290
+  sel doc= 9 d=16 i= 3 j=206 tok=44553 cnt=1 B1 resid=0 low  n_cand=130 jp=46078
+  sel doc= 9 d=16 i=21 j=188 tok=26 cnt=1 B1 resid=0 low  n_cand=130 jp=3584
+  sel doc= 9 d=16 i=29 j=180 tok=13 cnt=9 B3 resid=2 high n_cand=5 jp=318
+  sel doc= 9 d=16 i=30 j=179 tok=3592 cnt=1 B1 resid=0 low  n_cand=130 jp=468
+  sel doc= 9 d=16 i=35 j=174 tok=257 cnt=5 B3 resid=1 high n_cand=5 jp=318
+  sel doc= 9 d=16 i=37 j=172 tok=635 cnt=2 B2 resid=1 high n_cand=25 jp=1
+  sel doc=10 d= 1 i=15 j=209 tok=383 cnt=1 B1 resid=0 low  n_cand=139 jp=11202
+  sel doc=10 d= 1 i=16 j=208 tok=284 cnt=4 B3 resid=1 high n_cand=7 jp=262
+  sel doc=10 d= 1 i=26 j=198 tok=262 cnt=11 B3 resid=1 high n_cand=7 jp=12
+  sel doc=10 d= 1 i=30 j=194 tok=3181 cnt=1 B1 resid=0 low  n_cand=139 jp=16452
+  sel doc=10 d= 1 i=40 j=184 tok=499 cnt=2 B2 resid=1 high n_cand=12 jp=6754
+  sel doc=10 d= 1 i=41 j=183 tok=5 cnt=2 B2 resid=1 high n_cand=12 jp=6186
+  sel doc=10 d= 1 i=42 j=182 tok=995 cnt=1 B1 resid=0 low  n_cand=139 jp=11701
+  sel doc=10 d= 1 i=45 j=179 tok=530 cnt=1 B1 resid=0 low  n_cand=139 jp=464
+  sel doc=10 d= 8 i= 0 j=217 tok=1626 cnt=1 B1 resid=0 low  n_cand=139 jp=326
+  sel doc=10 d= 8 i=12 j=205 tok=287 cnt=1 B1 resid=0 low  n_cand=139 jp=835
+  sel doc=10 d= 8 i=17 j=200 tok=286 cnt=9 B3 resid=0 low  n_cand=7 jp=290
+  sel doc=10 d= 8 i=21 j=196 tok=7183 cnt=1 B1 resid=0 low  n_cand=139 jp=304
+  sel doc=10 d= 8 i=25 j=192 tok=11 cnt=10 B3 resid=1 high n_cand=7 jp=284
+  sel doc=10 d= 8 i=34 j=183 tok=5 cnt=2 B2 resid=1 high n_cand=12 jp=6186
+  sel doc=10 d= 8 i=37 j=180 tok=286 cnt=9 B3 resid=1 high n_cand=7 jp=11
+  sel doc=10 d= 8 i=45 j=172 tok=11 cnt=10 B3 resid=2 high n_cand=7 jp=13
+  sel doc=10 d=16 i= 4 j=205 tok=287 cnt=1 B1 resid=0 low  n_cand=139 jp=835
+  sel doc=10 d=16 i=12 j=197 tok=284 cnt=4 B3 resid=1 high n_cand=7 jp=12
+  sel doc=10 d=16 i=15 j=194 tok=3181 cnt=1 B1 resid=0 low  n_cand=139 jp=16452
+  sel doc=10 d=16 i=23 j=186 tok=26 cnt=2 B2 resid=1 high n_cand=12 jp=198
+  sel doc=10 d=16 i=27 j=182 tok=995 cnt=1 B1 resid=0 low  n_cand=139 jp=11701
+  sel doc=10 d=16 i=28 j=181 tok=867 cnt=1 B1 resid=0 low  n_cand=139 jp=22317
+  sel doc=10 d=16 i=29 j=180 tok=286 cnt=9 B3 resid=1 high n_cand=7 jp=11
+  sel doc=10 d=16 i=45 j=164 tok=13 cnt=6 B3 resid=1 high n_cand=7 jp=257
+  sel doc=11 d= 1 i= 2 j=222 tok=286 cnt=5 B3 resid=1 high n_cand=8 jp=262
+  sel doc=11 d= 1 i= 4 j=220 tok=26 cnt=1 B1 resid=0 low  n_cand=108 jp=18232
+  sel doc=11 d= 1 i= 8 j=216 tok=290 cnt=6 B3 resid=2 high n_cand=8 jp=262
+  sel doc=11 d= 1 i=10 j=214 tok=692 cnt=1 B1 resid=0 low  n_cand=108 jp=563
+  sel doc=11 d= 1 i=24 j=200 tok=286 cnt=5 B3 resid=1 high n_cand=8 jp=837
+  sel doc=11 d= 1 i=30 j=194 tok=290 cnt=6 B3 resid=2 high n_cand=8 jp=25
+  sel doc=11 d= 1 i=34 j=190 tok=281 cnt=1 B1 resid=0 low  n_cand=108 jp=39874
+  sel doc=11 d= 1 i=37 j=187 tok=198 cnt=4 B3 resid=0 low  n_cand=8 jp=11
+  sel doc=11 d= 8 i= 1 j=216 tok=290 cnt=6 B3 resid=2 high n_cand=8 jp=262
+  sel doc=11 d= 8 i= 6 j=211 tok=64 cnt=2 B2 resid=0 low  n_cand=27 jp=29025
+  sel doc=11 d= 8 i=12 j=205 tok=2688 cnt=3 B2 resid=0 low  n_cand=27 jp=1544
+  sel doc=11 d= 8 i=20 j=197 tok=290 cnt=6 B3 resid=2 high n_cand=8 jp=262
+  sel doc=11 d= 8 i=39 j=178 tok=11 cnt=6 B3 resid=1 high n_cand=8 jp=25
+  sel doc=11 d= 8 i=42 j=175 tok=11 cnt=6 B3 resid=1 high n_cand=8 jp=262
+  sel doc=11 d= 8 i=45 j=172 tok=7536 cnt=1 B1 resid=0 low  n_cand=108 jp=40273
+  sel doc=11 d= 8 i=46 j=171 tok=18232 cnt=1 B1 resid=0 low  n_cand=108 jp=1104
+  sel doc=11 d=16 i= 7 j=202 tok=12946 cnt=1 B1 resid=0 low  n_cand=108 jp=3392
+  sel doc=11 d=16 i=12 j=197 tok=290 cnt=6 B3 resid=2 high n_cand=8 jp=262
+  sel doc=11 d=16 i=14 j=195 tok=25837 cnt=1 B1 resid=0 low  n_cand=108 jp=3502
+  sel doc=11 d=16 i=23 j=186 tok=13 cnt=8 B3 resid=1 high n_cand=8 jp=837
+  sel doc=11 d=16 i=24 j=185 tok=3232 cnt=1 B1 resid=0 low  n_cand=108 jp=36139
+  sel doc=11 d=16 i=34 j=175 tok=11 cnt=6 B3 resid=1 high n_cand=8 jp=262
+  sel doc=11 d=16 i=38 j=171 tok=18232 cnt=1 B1 resid=0 low  n_cand=108 jp=1104
+  sel doc=11 d=16 i=40 j=169 tok=11 cnt=6 B3 resid=1 high n_cand=8 jp=290
+  sel doc=12 d= 1 i= 2 j=222 tok=447 cnt=3 B2 resid=1 high n_cand=28 jp=1919
+  sel doc=12 d= 1 i= 9 j=215 tok=447 cnt=3 B2 resid=1 high n_cand=28 jp=3644
+  sel doc=12 d= 1 i=12 j=212 tok=286 cnt=3 B2 resid=0 low  n_cand=28 jp=7534
+  sel doc=12 d= 1 i=13 j=211 tok=6041 cnt=1 B1 resid=0 low  n_cand=101 jp=640
+  sel doc=12 d= 1 i=24 j=200 tok=428 cnt=1 B1 resid=0 low  n_cand=101 jp=938
+  sel doc=12 d= 1 i=32 j=192 tok=41434 cnt=2 B2 resid=0 low  n_cand=28 jp=42521
+  sel doc=12 d= 1 i=34 j=190 tok=281 cnt=2 B2 resid=1 high n_cand=28 jp=674
+  sel doc=12 d= 1 i=42 j=182 tok=13 cnt=7 B3 resid=1 high n_cand=9 jp=661
+  sel doc=12 d= 8 i= 2 j=215 tok=447 cnt=3 B2 resid=1 high n_cand=28 jp=3644
+  sel doc=12 d= 8 i=11 j=206 tok=1011 cnt=2 B2 resid=0 low  n_cand=28 jp=247
+  sel doc=12 d= 8 i=21 j=196 tok=3041 cnt=3 B2 resid=0 low  n_cand=28 jp=281
+  sel doc=12 d= 8 i=26 j=191 tok=6672 cnt=1 B1 resid=0 low  n_cand=101 jp=5339
+  sel doc=12 d= 8 i=27 j=190 tok=281 cnt=2 B2 resid=1 high n_cand=28 jp=674
+  sel doc=12 d= 8 i=32 j=185 tok=529 cnt=2 B2 resid=0 low  n_cand=28 jp=25146
+  sel doc=12 d= 8 i=35 j=182 tok=13 cnt=7 B3 resid=1 high n_cand=9 jp=661
+  sel doc=12 d= 8 i=44 j=173 tok=11 cnt=8 B3 resid=1 high n_cand=9 jp=198
+  sel doc=12 d=16 i= 1 j=208 tok=329 cnt=2 B2 resid=0 low  n_cand=28 jp=247
+  sel doc=12 d=16 i= 4 j=205 tok=1639 cnt=1 B1 resid=0 low  n_cand=101 jp=1223
+  sel doc=12 d=16 i=21 j=188 tok=30236 cnt=1 B1 resid=0 low  n_cand=101 jp=303
+  sel doc=12 d=16 i=27 j=182 tok=13 cnt=7 B3 resid=1 high n_cand=9 jp=661
+  sel doc=12 d=16 i=34 j=175 tok=460 cnt=3 B2 resid=1 high n_cand=28 jp=1011
+  sel doc=12 d=16 i=36 j=173 tok=11 cnt=8 B3 resid=1 high n_cand=9 jp=198
+  sel doc=12 d=16 i=41 j=168 tok=1895 cnt=1 B1 resid=0 low  n_cand=101 jp=351
+  sel doc=12 d=16 i=42 j=167 tok=460 cnt=3 B2 resid=1 high n_cand=28 jp=7534
+  sel doc=13 d= 1 i= 6 j=218 tok=11 cnt=18 B3 resid=6 high n_cand=10 jp=284
+  sel doc=13 d= 1 i=12 j=212 tok=11 cnt=18 B3 resid=6 high n_cand=10 jp=345
+  sel doc=13 d= 1 i=15 j=209 tok=6589 cnt=1 B1 resid=0 low  n_cand=90 jp=663
+  sel doc=13 d= 1 i=38 j=186 tok=9716 cnt=1 B1 resid=0 low  n_cand=90 jp=554
+  sel doc=13 d= 1 i=39 j=185 tok=11 cnt=18 B3 resid=7 high n_cand=10 jp=9738
+  sel doc=13 d= 1 i=42 j=182 tok=13 cnt=11 B3 resid=2 high n_cand=10 jp=393
+  sel doc=13 d= 1 i=44 j=180 tok=262 cnt=7 B3 resid=0 low  n_cand=10 jp=11
+  sel doc=13 d= 1 i=46 j=178 tok=9619 cnt=1 B1 resid=0 low  n_cand=90 jp=1578
+  sel doc=13 d= 8 i= 1 j=216 tok=11 cnt=18 B3 resid=6 high n_cand=10 jp=198
+  sel doc=13 d= 8 i= 3 j=214 tok=11 cnt=18 B3 resid=6 high n_cand=10 jp=198
+  sel doc=13 d= 8 i=12 j=205 tok=33883 cnt=2 B2 resid=0 low  n_cand=19 jp=319
+  sel doc=13 d= 8 i=13 j=204 tok=198 cnt=4 B3 resid=1 high n_cand=10 jp=3482
+  sel doc=13 d= 8 i=21 j=196 tok=39739 cnt=1 B1 resid=0 low  n_cand=90 jp=3275
+  sel doc=13 d= 8 i=33 j=184 tok=9738 cnt=9 B3 resid=0 low  n_cand=10 jp=262
+  sel doc=13 d= 8 i=34 j=183 tok=6305 cnt=2 B2 resid=0 low  n_cand=19 jp=21669
+  sel doc=13 d= 8 i=47 j=170 tok=33883 cnt=2 B2 resid=1 high n_cand=19 jp=4217
+  sel doc=13 d=16 i= 1 j=208 tok=307 cnt=2 B2 resid=0 low  n_cand=19 jp=4217
+  sel doc=13 d=16 i= 5 j=204 tok=198 cnt=4 B3 resid=1 high n_cand=10 jp=3482
+  sel doc=13 d=16 i= 9 j=200 tok=393 cnt=4 B3 resid=1 high n_cand=10 jp=287
+  sel doc=13 d=16 i=10 j=199 tok=11 cnt=18 B3 resid=6 high n_cand=10 jp=284
+  sel doc=13 d=16 i=22 j=187 tok=11 cnt=18 B3 resid=7 high n_cand=10 jp=345
+  sel doc=13 d=16 i=28 j=181 tok=3482 cnt=7 B3 resid=0 low  n_cand=10 jp=287
+  sel doc=13 d=16 i=34 j=175 tok=9967 cnt=2 B2 resid=0 low  n_cand=19 jp=6305
+  sel doc=13 d=16 i=37 j=172 tok=345 cnt=9 B3 resid=0 low  n_cand=10 jp=262
+  sel doc=14 d= 1 i= 0 j=224 tok=262 cnt=19 B3 resid=4 high n_cand=15 jp=830
+  sel doc=14 d= 1 i= 4 j=220 tok=1201 cnt=1 B1 resid=0 low  n_cand=79 jp=371
+  sel doc=14 d= 1 i=14 j=210 tok=3151 cnt=1 B1 resid=0 low  n_cand=79 jp=1680
+  sel doc=14 d= 1 i=24 j=200 tok=262 cnt=19 B3 resid=4 high n_cand=15 jp=830
+  sel doc=14 d= 1 i=30 j=194 tok=3296 cnt=1 B1 resid=0 low  n_cand=79 jp=1201
+  sel doc=14 d= 1 i=40 j=184 tok=318 cnt=8 B3 resid=2 high n_cand=15 jp=13
+  sel doc=14 d= 1 i=42 j=182 tok=31220 cnt=1 B1 resid=0 low  n_cand=79 jp=1201
+  sel doc=14 d= 1 i=45 j=179 tok=262 cnt=19 B3 resid=5 high n_cand=15 jp=419
+  sel doc=14 d= 8 i= 7 j=210 tok=3151 cnt=1 B1 resid=0 low  n_cand=79 jp=1680
+  sel doc=14 d= 8 i= 9 j=208 tok=546 cnt=1 B1 resid=0 low  n_cand=79 jp=6955
+  sel doc=14 d= 8 i=10 j=207 tok=318 cnt=8 B3 resid=1 high n_cand=15 jp=286
+  sel doc=14 d= 8 i=12 j=205 tok=11 cnt=7 B3 resid=2 high n_cand=15 jp=13
+  sel doc=14 d= 8 i=27 j=190 tok=273 cnt=2 B2 resid=0 low  n_cand=20 jp=783
+  sel doc=14 d= 8 i=30 j=187 tok=6317 cnt=1 B1 resid=0 low  n_cand=79 jp=47652
+  sel doc=14 d= 8 i=36 j=181 tok=284 cnt=4 B3 resid=1 high n_cand=15 jp=2129
+  sel doc=14 d= 8 i=38 j=179 tok=262 cnt=19 B3 resid=5 high n_cand=15 jp=419
+  sel doc=14 d=16 i= 0 j=209 tok=284 cnt=4 B3 resid=0 low  n_cand=15 jp=23593
+  sel doc=14 d=16 i= 2 j=207 tok=318 cnt=8 B3 resid=1 high n_cand=15 jp=286
+  sel doc=14 d=16 i=11 j=198 tok=1672 cnt=1 B1 resid=0 low  n_cand=79 jp=5057
+  sel doc=14 d=16 i=14 j=195 tok=26 cnt=2 B2 resid=0 low  n_cand=20 jp=783
+  sel doc=14 d=16 i=18 j=191 tok=447 cnt=4 B3 resid=0 low  n_cand=15 jp=318
+  sel doc=14 d=16 i=25 j=184 tok=318 cnt=8 B3 resid=2 high n_cand=15 jp=13
+  sel doc=14 d=16 i=30 j=179 tok=262 cnt=19 B3 resid=5 high n_cand=15 jp=419
+  sel doc=14 d=16 i=46 j=163 tok=262 cnt=19 B3 resid=5 high n_cand=15 jp=521
+  sel doc=15 d= 1 i= 0 j=224 tok=11 cnt=8 B3 resid=0 low  n_cand=9 jp=247
+  sel doc=15 d= 1 i= 9 j=215 tok=447 cnt=5 B3 resid=1 high n_cand=9 jp=82
+  sel doc=15 d= 1 i=12 j=212 tok=30888 cnt=1 B1 resid=0 low  n_cand=115 jp=614
+  sel doc=15 d= 1 i=13 j=211 tok=250 cnt=1 B1 resid=0 low  n_cand=115 jp=20
+  sel doc=15 d= 1 i=29 j=195 tok=447 cnt=5 B3 resid=1 high n_cand=9 jp=198
+  sel doc=15 d= 1 i=35 j=189 tok=13 cnt=8 B3 resid=1 high n_cand=9 jp=247
+  sel doc=15 d= 1 i=37 j=187 tok=17389 cnt=6 B3 resid=0 low  n_cand=9 jp=12
+  sel doc=15 d= 1 i=43 j=181 tok=11 cnt=8 B3 resid=1 high n_cand=9 jp=617
+  sel doc=15 d= 8 i= 2 j=215 tok=447 cnt=5 B3 resid=1 high n_cand=9 jp=82
+  sel doc=15 d= 8 i=16 j=201 tok=5134 cnt=3 B2 resid=0 low  n_cand=23 jp=3635
+  sel doc=15 d= 8 i=27 j=190 tok=198 cnt=5 B3 resid=0 low  n_cand=9 jp=17389
+  sel doc=15 d= 8 i=28 j=189 tok=13 cnt=8 B3 resid=1 high n_cand=9 jp=247
+  sel doc=15 d= 8 i=32 j=185 tok=27426 cnt=1 B1 resid=0 low  n_cand=115 jp=477
+  sel doc=15 d= 8 i=41 j=176 tok=351 cnt=2 B2 resid=1 high n_cand=23 jp=416
+  sel doc=15 d= 8 i=44 j=173 tok=11 cnt=8 B3 resid=1 high n_cand=9 jp=13
+  sel doc=15 d= 8 i=45 j=172 tok=21532 cnt=2 B2 resid=0 low  n_cand=23 jp=3635
+  sel doc=15 d=16 i= 8 j=201 tok=5134 cnt=3 B2 resid=0 low  n_cand=23 jp=3635
+  sel doc=15 d=16 i= 9 j=200 tok=790 cnt=1 B1 resid=0 low  n_cand=115 jp=8618
+  sel doc=15 d=16 i=14 j=195 tok=447 cnt=5 B3 resid=1 high n_cand=9 jp=198
+  sel doc=15 d=16 i=20 j=189 tok=13 cnt=8 B3 resid=1 high n_cand=9 jp=247
+  sel doc=15 d=16 i=36 j=173 tok=11 cnt=8 B3 resid=1 high n_cand=9 jp=13
+  sel doc=15 d=16 i=39 j=170 tok=736 cnt=1 B1 resid=0 low  n_cand=115 jp=6154
+  sel doc=15 d=16 i=40 j=169 tok=2491 cnt=1 B1 resid=0 low  n_cand=115 jp=13301
+  sel doc=15 d=16 i=41 j=168 tok=11 cnt=8 B3 resid=1 high n_cand=9 jp=198
+model loaded wall=7.0s threads=4 dtype=fp32 batch=1
+  stage1 doc=0 ce0=0.908858 ce0_repeat=0.908858 identity_dev=0.0e+00 new_fwd=19 n_fwd_total=21 wall=16.1s
+  stage1 doc=1 ce0=0.783240 ce0_repeat=0.783240 identity_dev=0.0e+00 new_fwd=20 n_fwd_total=43 wall=18.5s
+  stage1 doc=2 ce0=0.981947 ce0_repeat=0.981947 identity_dev=0.0e+00 new_fwd=20 n_fwd_total=65 wall=18.8s
+  stage1 doc=3 ce0=1.591490 ce0_repeat=1.591490 identity_dev=0.0e+00 new_fwd=20 n_fwd_total=87 wall=19.1s
+  stage1 doc=4 ce0=7.514875 ce0_repeat=7.514875 identity_dev=0.0e+00 new_fwd=21 n_fwd_total=110 wall=18.3s
+  stage1 doc=5 ce0=3.009093 ce0_repeat=3.009093 identity_dev=0.0e+00 new_fwd=21 n_fwd_total=133 wall=17.4s
+  stage1 doc=6 ce0=3.903015 ce0_repeat=3.903015 identity_dev=0.0e+00 new_fwd=19 n_fwd_total=154 wall=16.0s
+  stage1 doc=7 ce0=4.468661 ce0_repeat=4.468661 identity_dev=0.0e+00 new_fwd=21 n_fwd_total=177 wall=16.9s
+  stage1 doc=8 ce0=5.010725 ce0_repeat=5.010725 identity_dev=0.0e+00 new_fwd=21 n_fwd_total=200 wall=16.4s
+  stage1 doc=9 ce0=9.544878 ce0_repeat=9.544878 identity_dev=0.0e+00 new_fwd=18 n_fwd_total=220 wall=14.1s
+  stage1 doc=10 ce0=0.365463 ce0_repeat=0.365463 identity_dev=0.0e+00 new_fwd=19 n_fwd_total=241 wall=14.8s
+  stage1 doc=11 ce0=6.917544 ce0_repeat=6.917544 identity_dev=0.0e+00 new_fwd=20 n_fwd_total=263 wall=16.5s
+  stage1 doc=12 ce0=0.962636 ce0_repeat=0.962636 identity_dev=0.0e+00 new_fwd=19 n_fwd_total=284 wall=16.1s
+  stage1 doc=13 ce0=6.141950 ce0_repeat=6.141950 identity_dev=0.0e+00 new_fwd=23 n_fwd_total=309 wall=18.1s
+  stage1 doc=14 ce0=5.971147 ce0_repeat=5.971147 identity_dev=0.0e+00 new_fwd=19 n_fwd_total=330 wall=14.3s
+  stage1 doc=15 ce0=2.126354 ce0_repeat=2.126354 identity_dev=0.0e+00 new_fwd=18 n_fwd_total=350 wall=14.1s
+stage1 done: rows=384 candidate-вызовов=318 всего вызовов=350 wall=298.4s
+G-zoo16: n_checked=96 (ожидалось 96) пропусков=0 max|inf-zoo.inf|=0.0 tol=1e-06 ok=True miss=[]
+гейты после stage 1: G-plan16=True G2=True (assert'ы в циклах) G3-identity=True (max_dev=0.0) G3-coverage(stage1)=True G-zoo16 ok=True n_forwards=350
+screen(|inf|>=100*floor_d): пилот=6 (перебираются ВСЕ), новые: screened=22 → перебор 20 (top-20), усечено=2; пороги d = d1:1.46276 d8:0.274564 d16:0.152783
+  truncated: doc=13 d=16 i=28 arm=low rank=21 inf=-0.190490
+  truncated: doc=9 d=16 i=0 arm=low rank=22 inf=+0.183643
+  stage2[new] doc=5 d= 1 i= 0 arm=low  j=224 jp=16069 n_cand=87 inf_screen=-10.957831 mean_inf=-7.636109324707382 sd_inf=3.301200109096891 sign_same=True >=S*K*floor=True STABLE=True new_fwd=86 n_fwd_total=436
+  stage2[new] doc=10 d=16 i=23 arm=high j=186 jp=198 n_cand=12 inf_screen=-3.319810 mean_inf=-3.247357815504074 sd_inf=0.3952835564733269 sign_same=True >=S*K*floor=True STABLE=True new_fwd=11 n_fwd_total=447
+  stage2[new] doc=14 d= 1 i= 0 arm=high j=224 jp=830 n_cand=15 inf_screen=-3.290311 mean_inf=-5.681546052296956 sd_inf=6.093876756686519 sign_same=True >=S*K*floor=True STABLE=True new_fwd=14 n_fwd_total=461
+  stage2[new] doc=15 d= 1 i= 0 arm=low  j=224 jp=247 n_cand=9 inf_screen=-3.184231 mean_inf=-6.583227237065633 sd_inf=3.7395545918841537 sign_same=True >=S*K*floor=True STABLE=True new_fwd=8 n_fwd_total=469
+  stage2[new] doc=6 d= 1 i= 1 arm=high j=223 jp=2104 n_cand=29 inf_screen=-2.586861 mean_inf=-0.8620309007578882 sd_inf=1.2472243463556163 sign_same=True >=S*K*floor=True STABLE=True new_fwd=28 n_fwd_total=497
+  stage2[new] doc=7 d= 1 i= 2 arm=low  j=222 jp=262 n_cand=28 inf_screen=-1.928319 mean_inf=-0.4350149376051767 sd_inf=0.7251822257990179 sign_same=True >=S*K*floor=False STABLE=False new_fwd=27 n_fwd_total=524
+  stage2[new] doc=11 d= 8 i= 6 arm=low  j=211 jp=29025 n_cand=27 inf_screen=-0.780518 mean_inf=-0.8094727728101943 sd_inf=0.5148079185415912 sign_same=True >=S*K*floor=True STABLE=True new_fwd=26 n_fwd_total=550
+  stage2[new] doc=13 d=16 i= 1 arm=low  j=208 jp=4217 n_cand=19 inf_screen=+0.662215 mean_inf=0.7501893796418843 sd_inf=0.32787479547083415 sign_same=True >=S*K*floor=True STABLE=True new_fwd=18 n_fwd_total=568
+  stage2[new] doc=13 d= 8 i=12 arm=low  j=205 jp=319 n_cand=19 inf_screen=-0.612858 mean_inf=-0.8847777717991879 sd_inf=0.4165679488020978 sign_same=True >=S*K*floor=True STABLE=True new_fwd=18 n_fwd_total=586
+  stage2[new] doc=13 d= 8 i= 3 arm=high j=214 jp=198 n_cand=10 inf_screen=+0.475778 mean_inf=-0.060537862777709964 sd_inf=0.289809700742874 sign_same=False >=S*K*floor=False STABLE=False new_fwd=9 n_fwd_total=595
+  stage2[new] doc=13 d= 8 i=47 arm=high j=170 jp=4217 n_cand=19 inf_screen=-0.356953 mean_inf=-0.4179947752701609 sd_inf=0.25832629019760817 sign_same=True >=S*K*floor=True STABLE=True new_fwd=18 n_fwd_total=613
+  stage2[new] doc=10 d= 8 i=34 arm=high j=183 jp=6186 n_cand=12 inf_screen=-0.331984 mean_inf=-0.5121852507193884 sd_inf=0.2758028813369245 sign_same=True >=S*K*floor=True STABLE=True new_fwd=11 n_fwd_total=624
+  stage2[new] doc=8 d=16 i=33 arm=high j=176 jp=13 n_cand=13 inf_screen=+0.322244 mean_inf=0.08985556088961087 sd_inf=0.07811403552253642 sign_same=True >=S*K*floor=True STABLE=True new_fwd=12 n_fwd_total=636
+  stage2[new] doc=9 d= 8 i=35 arm=low  j=182 jp=50 n_cand=130 inf_screen=-0.316566 mean_inf=-0.1911681028512808 sd_inf=0.15460751780529638 sign_same=True >=S*K*floor=True STABLE=True new_fwd=129 n_fwd_total=765
+  stage2[new] doc=14 d=16 i= 0 arm=low  j=209 jp=23593 n_cand=15 inf_screen=+0.226553 mean_inf=0.10370817184448242 sd_inf=0.11095665038980691 sign_same=True >=S*K*floor=True STABLE=True new_fwd=14 n_fwd_total=779
+  stage2[new] doc=13 d=16 i=37 arm=low  j=172 jp=262 n_cand=10 inf_screen=-0.219896 mean_inf=-0.09422140121459961 sd_inf=0.1942141618058884 sign_same=True >=S*K*floor=True STABLE=True new_fwd=9 n_fwd_total=788
+  stage2[new] doc=8 d=16 i=39 arm=high j=170 jp=326 n_cand=13 inf_screen=-0.217441 mean_inf=-0.21689627720759466 sd_inf=0.05150650400444331 sign_same=True >=S*K*floor=True STABLE=True new_fwd=12 n_fwd_total=800
+  stage2[new] doc=13 d=16 i=10 arm=high j=199 jp=284 n_cand=10 inf_screen=-0.216791 mean_inf=-0.0029439926147460938 sd_inf=0.15177665657344377 sign_same=True >=S*K*floor=False STABLE=False new_fwd=9 n_fwd_total=809
+  stage2[new] doc=14 d=16 i=30 arm=high j=179 jp=419 n_cand=15 inf_screen=-0.201855 mean_inf=-0.07091604868570964 sd_inf=0.11136751393709379 sign_same=True >=S*K*floor=False STABLE=False new_fwd=14 n_fwd_total=823
+  stage2[new] doc=5 d=16 i=26 arm=low  j=183 jp=287 n_cand=87 inf_screen=-0.199571 mean_inf=-0.27414225435805045 sd_inf=0.08744721670421149 sign_same=True >=S*K*floor=True STABLE=True new_fwd=86 n_fwd_total=909
+  stage2[pilot] doc=3 d= 1 i= 0 arm=low  j=224 jp=611 n_cand=21 inf_screen=-8.168661 mean_inf=-6.977743602934337 sd_inf=3.755614224930825 sign_same=True >=S*K*floor=True STABLE=True new_fwd=20 n_fwd_total=929
+  stage2[pilot] doc=1 d=16 i= 0 arm=low  j=209 jp=311 n_cand=12 inf_screen=-0.308037 mean_inf=-0.4422895858685176 sd_inf=0.5000957728887445 sign_same=True >=S*K*floor=True STABLE=True new_fwd=11 n_fwd_total=940
+  stage2[pilot] doc=0 d=16 i=46 arm=low  j=163 jp=21252 n_cand=8 inf_screen=-0.282857 mean_inf=-0.3772193342447281 sd_inf=0.1533351293857732 sign_same=True >=S*K*floor=True STABLE=True new_fwd=7 n_fwd_total=947
+  stage2[pilot] doc=3 d=16 i=28 arm=high j=181 jp=12268 n_cand=21 inf_screen=-0.180419 mean_inf=-0.043829974674043204 sd_inf=0.045233938876767014 sign_same=True >=S*K*floor=False STABLE=False new_fwd=20 n_fwd_total=967
+  stage2[pilot] doc=0 d=16 i=27 arm=high j=182 jp=345 n_cand=8 inf_screen=-0.176877 mean_inf=-0.1376744583249092 sd_inf=0.06197730641902135 sign_same=True >=S*K*floor=True STABLE=True new_fwd=7 n_fwd_total=974
+  stage2[pilot] doc=0 d=16 i=37 arm=high j=172 jp=366 n_cand=25 inf_screen=-0.157263 mean_inf=-0.07378919839859009 sd_inf=0.05489722278961944 sign_same=True >=S*K*floor=False STABLE=False new_fwd=24 n_fwd_total=998
+stage2 done: перебрано new=20 pilot=6 forward new = 559/89 (new/pilot), всего вызовов=998 wall=809.7s
+нулль (описательный, MAJOR-6/NEW-4): n_events=22 count_null=11 (ожидание при 1 extreme-j' в бачкете ~ n_events/mean n_cand = 22/32.68181818181818)
+пилот-контроль (описательный, MINOR-5): screened=6/6 stable=4/4 совпадение=True (на вердикт не влияет)
+verdict(inf)=DETECTED_STABLE truncated=True n_screened_new=22 n_enum_new=20 n_stable_new=16 gate_fail=False status=ANSWER_YES
+verdict=DETECTED_STABLE status=ANSWER_YES events_new=screened/22 enumerated/20 stable/16 pilot=6/4 count_null=11 gates={"g_plan16": true, "g_zoo16": true, "g2": true, "g3_identity": true, "g3_coverage": true, "g_stage2_budget": true}
+ARTIFACT /home/survivor/work/prism/results/local_probe/s11_v3_probe_16s.json sha=ca6719818e5e2128 copy=/tmp/s11_16s.json report=/home/survivor/work/prism/docs/dynamic/S11_V3_PROBE_16S_REPORT.md log_copy=/home/survivor/work/prism/logs/S11/s11_v3_probe_16s.log log_md5=88b2840ecaa297db55ba7c298278e118 wall=811.4s
+S11_V3_PROBE_16S_DONE
