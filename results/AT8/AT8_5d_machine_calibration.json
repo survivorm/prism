@@ -1,0 +1,95 @@
+{
+ "machine": "at8_5d-r1",
+ "machine_subrevision": "r1.2",
+ "seed_synth": 40,
+ "synth_outlier": -6.0,
+ "calibration": {
+  "n_ok": 5,
+  "scenarios": [
+   {
+    "name": "known_effect",
+    "verdict": "CONFIRMED·ABSENT·SOLITON_PRESENT",
+    "assert_ok": true,
+    "h1": "CONFIRMED",
+    "n_pass": 4,
+    "h2_present": false,
+    "h3": "SOLITON_PRESENT",
+    "detail": "H1 CONFIRMED (n_pass=4/4); H2 ABSENT (D=-0.0187, p=0.498, n_cross=19/32); H3 SOLITON_PRESENT (|mean|/θ_robust ≤ 0.86)"
+   },
+   {
+    "name": "pure_null",
+    "verdict": "NULL·ABSENT·SOLITON_NULL",
+    "assert_ok": true,
+    "h1": "NULL",
+    "n_pass": 0,
+    "h2_present": false,
+    "h3": "SOLITON_NULL",
+    "detail": "H1 NULL (n_pass=0/4); H2 ABSENT (D=0.0298, p=0.144, n_cross=11/32); H3 SOLITON_NULL (|mean|/θ_robust ≤ 0.46)"
+   },
+   {
+    "name": "outlier_null",
+    "verdict": "CONFIRMED·ABSENT·SOLITON_NULL",
+    "assert_ok": true,
+    "h1": "CONFIRMED",
+    "n_pass": 4,
+    "h2_present": false,
+    "h3": "SOLITON_NULL",
+    "detail": "H1 CONFIRMED (n_pass=4/4; при θ_raw: NULL (n_pass=0/4)); H2 ABSENT (D=0.0046, p=0.787, n_cross=18/32); H3 SOLITON_NULL (|mean|/θ_robust ≤ 0.33)",
+    "per_dose": {
+     "2": {
+      "macro_mean": 0.15664695830888797,
+      "theta_robust": 0.028876791095224605,
+      "theta_raw": 0.21474597821574404,
+      "pass_robust": true,
+      "b_raw_check": false
+     },
+     "4": {
+      "macro_mean": 0.13969198886826462,
+      "theta_robust": 0.031620307862839946,
+      "theta_raw": 0.21479793844018402,
+      "pass_robust": true,
+      "b_raw_check": false
+     },
+     "8": {
+      "macro_mean": 0.16169130923195932,
+      "theta_robust": 0.0345821708137289,
+      "theta_raw": 0.21700579881873489,
+      "pass_robust": true,
+      "b_raw_check": false
+     },
+     "16": {
+      "macro_mean": 0.15428609580642447,
+      "theta_robust": 0.02345393721875224,
+      "theta_raw": 0.20895672833506482,
+      "pass_robust": true,
+      "b_raw_check": false
+     }
+    }
+   },
+   {
+    "name": "soliton_present",
+    "verdict": "NULL·ABSENT·SOLITON_PRESENT",
+    "assert_ok": true,
+    "h1": "NULL",
+    "n_pass": 1,
+    "h2_present": false,
+    "h3": "SOLITON_PRESENT",
+    "detail": "H1 NULL (n_pass=1/4); H2 ABSENT (D=-0.0010, p=0.966, n_cross=19/32); H3 SOLITON_PRESENT (|mean|/θ_robust ≤ 17.36)"
+   },
+   {
+    "name": "localization_absent",
+    "verdict": "CONFIRMED·ABSENT·SOLITON_NULL",
+    "assert_ok": true,
+    "h1": "CONFIRMED",
+    "n_pass": 4,
+    "h2_present": false,
+    "h3": "SOLITON_NULL",
+    "detail": "H1 CONFIRMED (n_pass=4/4); H2 ABSENT (D=0.0043, p=0.7935, n_cross=12/32); H3 SOLITON_NULL (|mean|/θ_robust ≤ 0.49)"
+   }
+  ],
+  "ok": true
+ },
+ "deviations": [
+  "D6_synthetic_outlier: амплитуда аутлайнера сценария 3 = −6.0 (в TZ v1.0 было −3.0, где дискриминация pass-robust/fail-raw математически невозможна: θ_raw ≈ 0.113–0.122 < |macro| ≈ 0.140–0.162 на 4/4 дозах, seed 42 (=SEED_SYNTH+2) — численно реверифицировано 02.12 по S3-r1); TZ v1.1 зафиксировал −6.0 (θ_raw ≈ 0.209–0.217 при том же seed), v1.2 публикует per-dose-числа сценария в калибровочном JSON"
+ ]
+}

@@ -1,0 +1,26 @@
+[02:25:04] === AT8_5d: machine=at8_5d-r1 subrev=r1.1 mode=reanalyze started_at=2026-12-02T02:25:04 ===
+[02:25:04] reanalyze: 5d-стор results/AT8/AT8_5d_store.json sha=fde91c71eb45c538
+[02:25:06] verdict=MARGINAL·PRESENT·SOLITON_PRESENT (H1 MARGINAL (n_pass=2/4); H2 PRESENT (D=-0.1330, p=0.007, n_cross=21/32); H3 SOLITON_PRESENT)
+[02:25:06] artifact → results/AT8/AT8_5d_CE_CONTENT.json (sha 86276de09f48aaa8), peak_rss=311.68 MB
+[02:25:06] wall=1.96s peak_rss_mb=311.68 AT8_5D_DONE
+[02:30:19] === AT8_5d: machine=at8_5d-r1 subrev=r1.1 mode=reanalyze started_at=2026-12-02T02:30:19 ===
+[02:30:19] reanalyze: 5d-стор results/AT8/AT8_5d_store.json sha=fde91c71eb45c538
+[02:30:21] calibration → /home/survivor/work/prism/results/AT8/AT8_5d_machine_calibration.json (5/5)
+[02:30:21] verdict=MARGINAL·PRESENT·SOLITON_PRESENT (H1 MARGINAL (n_pass=2/4); H2 PRESENT (D=-0.1330, p=0.007, n_cross=21/32); H3 SOLITON_PRESENT)
+[02:30:21] artifact → results/AT8/AT8_5d_CE_CONTENT.json (sha 4b0dcd12d1807ae3), peak_rss=311.67 MB
+[02:30:21] manifest → /home/survivor/work/prism/results/AT8/AT8_5d_manifest.json
+[02:30:21] wall=2.12s peak_rss_mb=311.67 AT8_5D_DONE
+[03:06:04] === AT8_5d: machine=at8_5d-r1 subrev=r1.2 mode=reanalyze started_at=2026-12-02T03:06:04 ===
+[03:06:05] reanalyze: 5d-стор results/AT8/AT8_5d_store.json sha=fde91c71eb45c538
+[03:06:06] calibration → /home/survivor/work/prism/results/AT8/AT8_5d_machine_calibration.json (5/5)
+[03:06:06] verdict=MARGINAL·PRESENT·SOLITON_PRESENT (H1 MARGINAL (n_pass=2/4; при θ_raw: CONFIRMED (n_pass=3/4)); H2 PRESENT (D=-0.1330, p=0.007, n_cross=21/32); H3 SOLITON_PRESENT (|mean|/θ_robust ≤ 1.26))
+[03:06:06] artifact → results/AT8/AT8_5d_CE_CONTENT.json (sha 723dcff9e9e86db4), peak_rss=311.70 MB
+[03:06:06] manifest → /home/survivor/work/prism/results/AT8/AT8_5d_manifest.json
+[03:06:06] wall=2.06s peak_rss_mb=311.70 AT8_5D_DONE
+[03:07:19] === AT8_5d: machine=at8_5d-r1 subrev=r1.2 mode=reanalyze started_at=2026-12-02T03:07:19 ===
+[03:07:20] reanalyze: 5d-стор results/AT8/AT8_5d_store.json sha=fde91c71eb45c538
+[03:07:22] calibration → /home/survivor/work/prism/results/AT8/AT8_5d_machine_calibration.json (5/5)
+[03:07:22] verdict=MARGINAL·PRESENT·SOLITON_PRESENT (H1 MARGINAL (n_pass=2/4; при θ_raw: NULL (n_pass=1/4)); H2 PRESENT (D=-0.1330, p=0.007, n_cross=21/32); H3 SOLITON_PRESENT (|mean|/θ_robust ≤ 1.26))
+[03:07:22] artifact → results/AT8/AT8_5d_CE_CONTENT.json (sha aeffd914272205fb), peak_rss=311.95 MB
+[03:07:22] manifest → /home/survivor/work/prism/results/AT8/AT8_5d_manifest.json
+[03:07:22] wall=2.58s peak_rss_mb=311.95 AT8_5D_DONE

@@ -1,0 +1,19 @@
+{
+ "machine": "at8_5d-r1",
+ "machine_subrevision": "r1.2",
+ "experiment": "T8.3e",
+ "artifact_sha256": "aeffd914272205fbc052cb9e863830fed02bb7e2c601af48f9427254f1eaa2a4",
+ "store_sha256": "fde91c71eb45c538a4b39225fea05af3aa57a8196368dbc36ecfe5d7902cf370",
+ "store5c_sha256": "6d207fca42840f1224b26c6f9456599f7b67f013f902d2f8cc66221afac9bb2a",
+ "tz_sha256": "a35dad9d2118838eafa47aa5c447b7566bc13ed57aed097d9b154a0bc1663606",
+ "script_sha256": "44df5f0b7ea35e138b35da1f9aa548f0f97a5f30796bea5c7f3e436bb596e755",
+ "holdout_sha256": "7527ca5daac931c3a0e931f7538f96392e8fa919a71e0d853487a480fcc20bc3",
+ "verdict": "MARGINAL·PRESENT·SOLITON_PRESENT",
+ "all_hard_gates_pass": true,
+ "n_docs": 32,
+ "n_fwd": 128,
+ "wall_s": 2.58,
+ "peak_rss_mb": 311.94921875,
+ "log": "results/AT8/AT8_5d_reanalyze.log",
+ "built_at": "2026-12-02T03:07:22"
+}
