@@ -1,0 +1,143 @@
+15:48:21 входы: 5c/5d/5e сторы sha OK (пины)
+15:48:24 holdout: 32 доков, идентичны 5c-стору (C2 OK)
+15:48:24 P3: выбор OK ( The project will be completed before the end.)
+15:48:26 smoke r4: 256 условий (guards 256), fwd на 8 (wiki_0)
+15:48:44 smoke r4 wiki_0|nb1|8: CE len=327, mean=3.9140
+15:49:03 smoke r4 wiki_0|nb2|8: CE len=327, mean=3.7029
+15:49:22 smoke r4 wiki_0|nb3|8: CE len=327, mean=4.2590
+15:49:49 smoke r4 wiki_0|nb4|8: CE len=327, mean=3.8898
+15:50:08 smoke r4 wiki_0|nb1|16: CE len=399, mean=3.8453
+15:50:34 smoke r4 wiki_0|nb2|16: CE len=399, mean=3.2946
+15:51:24 smoke r4 wiki_0|nb3|16: CE len=399, mean=4.3943
+15:51:58 smoke r4 wiki_0|nb4|16: CE len=399, mean=3.7256
+15:51:58 smoke r4 → /tmp/at8_5f_r4_smoke_store.json
+15:51:58 smoke r5: 128 условий (guards 128), fwd на 4 (wiki_0)
+15:52:15 smoke r5 wiki_0|p_doc|4: CE len=291, mean=3.0523
+15:52:33 smoke r5 wiki_0|r_doc|4: CE len=291, mean=6.1542
+15:52:46 smoke r5 wiki_0|p_cont|4: CE len=199, mean=0.5083
+15:53:05 smoke r5 wiki_0|r_cont|4: CE len=199, mean=8.0861
+15:53:05 smoke r5 → /tmp/at8_5f_r5_smoke_store.json
+15:53:05 smoke r6: 384 условий (guards 384), fwd на 12 (wiki_0)
+15:53:25 smoke r6 wiki_0|ph1|2: CE len=273, mean=3.4718
+15:53:52 smoke r6 wiki_0|ph1|4: CE len=291, mean=3.0956
+15:54:23 smoke r6 wiki_0|ph1|8: CE len=327, mean=2.5544
+15:54:55 smoke r6 wiki_0|ph1|16: CE len=399, mean=1.8897
+15:55:10 smoke r6 wiki_0|ph2|2: CE len=273, mean=3.4212
+15:55:24 smoke r6 wiki_0|ph2|4: CE len=291, mean=3.0523
+15:55:42 smoke r6 wiki_0|ph2|8: CE len=327, mean=2.5189
+15:56:12 smoke r6 wiki_0|ph2|16: CE len=399, mean=1.8649
+15:56:30 smoke r6 wiki_0|ph3|2: CE len=273, mean=3.4349
+15:56:53 smoke r6 wiki_0|ph3|4: CE len=291, mean=3.0850
+15:57:15 smoke r6 wiki_0|ph3|8: CE len=327, mean=2.5485
+15:57:40 smoke r6 wiki_0|ph3|16: CE len=399, mean=1.8847
+15:57:40 smoke r6 → /tmp/at8_5f_r6_smoke_store.json
+15:57:40 AT8_5F_SMOKE_DONE (wall 572.7 s)
+
+16:00:57 входы: 5c/5d/5e сторы sha OK (пины)
+16:01:00 holdout: 32 доков, идентичны 5c-стору (C2 OK)
+16:01:00 P3: выбор OK ( The project will be completed before the end.)
+16:01:02 r4: 256 условий, guards OK: 256
+16:01:04 trackio: expAT8_5f_r4_r1
+16:14:08 r4: 32/256 fwd (новых 32) [чекпоинт]
+16:20:35 r4: 64/256 fwd (новых 64) [чекпоинт]
+16:24:18 r4: 96/256 fwd (новых 96) [чекпоинт]
+16:27:35 r4: 128/256 fwd (новых 128) [чекпоинт]
+16:32:04 r4: 160/256 fwd (новых 160) [чекпоинт]
+16:37:44 r4: 192/256 fwd (новых 192) [чекпоинт]
+16:44:34 r4: 224/256 fwd (новых 224) [чекпоинт]
+16:53:51 r4: 256/256 fwd (новых 256)
+16:53:51 r4: done (новых fwd: 256, wall 3169.0 s)
+16:53:51 r5: 128 условий, guards OK: 128
+16:53:51 trackio: expAT8_5f_r5_r1
+17:00:21 r5: 32/128 fwd (новых 32) [чекпоинт]
+17:06:58 r5: 64/128 fwd (новых 64) [чекпоинт]
+17:11:18 r5: 96/128 fwd (новых 96) [чекпоинт]
+17:15:12 r5: 128/128 fwd (новых 128)
+17:15:12 r5: done (новых fwd: 128, wall 1280.4 s)
+17:15:12 r6: стор завершён — фаза пропускается (не перепускается, правило 10)
+
+17:47:35 входы: 5c/5d/5e сторы sha OK (пины)
+17:47:35 reanalyze r4: STOP: R4 n=8: N̄_open 0.0279 != ожидаемого 0.0894 (>0.01) — стоп (C2-регрессия)
+
+18:30:40 входы: 5c/5d/5e сторы sha OK (пины)
+18:30:41 R4: verdict UNKNOWN_POWER (r8=-0.592, r16=0.810) → /home/survivor/work/prism/results/AT8/AT8_5f_R4_VERDICT.json
+
+18:30:44 входы: 5c/5d/5e сторы sha OK (пины)
+18:30:44 R5: mech ATTRACTOR, profile NO_SEAM_PROFILE (d*=0, Δdoc=+0.1289, Δcont=-1.1951) → /home/survivor/work/prism/results/AT8/AT8_5f_R5_VERDICT.json
+
+18:33:05 входы: 5c/5d/5e сторы sha OK (пины)
+18:33:06 R4: verdict UNKNOWN_POWER (r8=-0.592, r16=0.810) → /home/survivor/work/prism/results/AT8/AT8_5f_R4_VERDICT.json
+
+18:33:08 входы: 5c/5d/5e сторы sha OK (пины)
+18:33:09 R5: mech ATTRACTOR, profile NO_SEAM_PROFILE (d*=0, Δdoc=+0.1289, Δcont=-1.1951) → /home/survivor/work/prism/results/AT8/AT8_5f_R5_VERDICT.json
+
+18:33:33 входы: 5c/5d/5e сторы sha OK (пины)
+18:33:34 R4: verdict UNKNOWN_POWER (r8=-0.592, r16=0.810) → /home/survivor/work/prism/results/AT8/AT8_5f_R4_VERDICT.json
+
+18:33:36 входы: 5c/5d/5e сторы sha OK (пины)
+18:33:36 R5: mech ATTRACTOR, profile NO_SEAM_PROFILE (d*=0, Δdoc=+0.1289, Δcont=-1.1951) → /home/survivor/work/prism/results/AT8/AT8_5f_R5_VERDICT.json
+
+18:34:31 входы: 5c/5d/5e сторы sha OK (пины)
+18:34:33 R4: verdict UNKNOWN_POWER (r8=-0.592, r16=0.810) → /home/survivor/work/prism/results/AT8/AT8_5f_R4_VERDICT.json
+
+18:34:35 входы: 5c/5d/5e сторы sha OK (пины)
+18:34:37 R4: verdict UNKNOWN_POWER (r8=-0.592, r16=0.810) → /home/survivor/work/prism/results/AT8/AT8_5f_R4_VERDICT.json
+
+18:34:40 входы: 5c/5d/5e сторы sha OK (пины)
+18:34:40 R5: mech ATTRACTOR, profile NO_SEAM_PROFILE (d*=0, Δdoc=+0.1289, Δcont=-1.1951) → /home/survivor/work/prism/results/AT8/AT8_5f_R5_VERDICT.json
+
+18:34:43 входы: 5c/5d/5e сторы sha OK (пины)
+18:34:43 R5: mech ATTRACTOR, profile NO_SEAM_PROFILE (d*=0, Δdoc=+0.1289, Δcont=-1.1951) → /home/survivor/work/prism/results/AT8/AT8_5f_R5_VERDICT.json
+
+17:46:55 входы: 5c/5d/5e сторы sha OK (пины)
+17:46:56 holdout: 32 доков, идентичны 5c-стору (C2 OK)
+17:46:56 P3: выбор OK ( The project will be completed before the end.)
+17:46:57 r6: 384 условий, guards OK: 384
+17:46:57 trackio: expAT8_5f_r6_r1
+17:50:57 r6: 32/384 fwd (новых 32) [чекпоинт]
+17:55:20 r6: 64/384 fwd (новых 64) [чекпоинт]
+17:59:34 r6: 96/384 fwd (новых 96) [чекпоинт]
+18:04:42 r6: 128/384 fwd (новых 128) [чекпоинт]
+18:08:44 r6: 160/384 fwd (новых 160) [чекпоинт]
+18:14:09 r6: 192/384 fwd (новых 192) [чекпоинт]
+18:20:28 r6: 224/384 fwd (новых 224) [чекпоинт]
+18:27:36 r6: 256/384 fwd (новых 256) [чекпоинт]
+18:32:05 r6: 288/384 fwd (новых 288) [чекпоинт]
+18:37:38 r6: 320/384 fwd (новых 320) [чекпоинт]
+18:44:51 r6: 352/384 fwd (новых 352) [чекпоинт]
+18:50:41 r6: 384/384 fwd (новых 384)
+18:50:41 r6: done (новых fwd: 384, wall 3824.2 s)
+
+18:51:42 входы: 5c/5d/5e сторы sha OK (пины)
+18:51:42 R6: verdict PHRASE_GENERALIZES (passes: ph1, ph2, ph3) → /home/survivor/work/prism/results/AT8/AT8_5f_R6_VERDICT.json
+
+18:57:04 входы: 5c/5d/5e сторы sha OK (пины)
+18:57:05 R4: verdict UNKNOWN_POWER (r8=-0.592, r16=0.810) → /home/survivor/work/prism/results/AT8/AT8_5f_R4_VERDICT.json
+
+18:57:06 входы: 5c/5d/5e сторы sha OK (пины)
+18:57:07 R4: verdict UNKNOWN_POWER (r8=-0.592, r16=0.810) → /home/survivor/work/prism/results/AT8/AT8_5f_R4_VERDICT.json
+
+18:57:08 входы: 5c/5d/5e сторы sha OK (пины)
+18:57:08 R5: mech ATTRACTOR, profile NO_SEAM_PROFILE (d*=0, Δdoc=+0.1289, Δcont=-1.1951) → /home/survivor/work/prism/results/AT8/AT8_5f_R5_VERDICT.json
+
+18:57:09 входы: 5c/5d/5e сторы sha OK (пины)
+18:57:09 R5: mech ATTRACTOR, profile NO_SEAM_PROFILE (d*=0, Δdoc=+0.1289, Δcont=-1.1951) → /home/survivor/work/prism/results/AT8/AT8_5f_R5_VERDICT.json
+
+18:57:22 входы: 5c/5d/5e сторы sha OK (пины)
+18:57:23 R4: verdict UNKNOWN_POWER (r8=-0.592, r16=0.810) → /home/survivor/work/prism/results/AT8/AT8_5f_R4_VERDICT.json
+
+18:57:24 входы: 5c/5d/5e сторы sha OK (пины)
+18:57:25 R4: verdict UNKNOWN_POWER (r8=-0.592, r16=0.810) → /home/survivor/work/prism/results/AT8/AT8_5f_R4_VERDICT.json
+
+18:57:26 входы: 5c/5d/5e сторы sha OK (пины)
+18:57:26 R5: mech ATTRACTOR, profile NO_SEAM_PROFILE (d*=0, Δdoc=+0.1289, Δcont=-1.1951) → /home/survivor/work/prism/results/AT8/AT8_5f_R5_VERDICT.json
+
+18:57:27 входы: 5c/5d/5e сторы sha OK (пины)
+18:57:27 R5: mech ATTRACTOR, profile NO_SEAM_PROFILE (d*=0, Δdoc=+0.1289, Δcont=-1.1951) → /home/survivor/work/prism/results/AT8/AT8_5f_R5_VERDICT.json
+
+18:57:29 входы: 5c/5d/5e сторы sha OK (пины)
+18:57:29 R6: verdict PHRASE_GENERALIZES (passes: ph1, ph2, ph3) → /home/survivor/work/prism/results/AT8/AT8_5f_R6_VERDICT.json
+
+18:57:30 входы: 5c/5d/5e сторы sha OK (пины)
+18:57:31 R6: verdict PHRASE_GENERALIZES (passes: ph1, ph2, ph3) → /home/survivor/work/prism/results/AT8/AT8_5f_R6_VERDICT.json
+

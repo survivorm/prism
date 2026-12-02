@@ -18,6 +18,8 @@ R6 (at8_5h-r1): 3 фразы (P/P2/P3) × 4 дозы × 32 дока — 384 fwd
 5d-стор (P2|n), 5e-стор (rand|2/4/8). Holdout == 5c (C2, 32/32).
 Строки p_doc/r_doc (R5, n=4) и ph2 (R6) — идентичные последовательности 5e —
 C3-кросс-чек пер-док < 0.01 (fail-loud).
+Ревью R1 (docs/dynamic/AT8_5FGH_REVIEW_R1.md): субревизия r1.1 (M1–M4, m1–m9;
+ТЗ v1.1).
 """
 import argparse
 import hashlib
@@ -44,6 +46,17 @@ S5E = os.path.join(ROOT, "results", "AT8", "AT8_5e_store.json")
 S5C_SHA = "6d207fca42840f1224b26c6f9456599f7b67f013f902d2f8cc66221afac9bb2a"
 S5D_SHA = "fde91c71eb45c538a4b39225fea05af3aa57a8196368dbc36ecfe5d7902cf370"
 S5E_SHA = "54cc532e30b5280e12e45df29922ee6e56fef362c6aba6e5e826d2337c574866"
+S5D_ART = os.path.join(ROOT, "results", "AT8", "AT8_5d_CE_CONTENT.json")  # артефакт 5d-машины (d_com)
+_L5D = None
+
+
+def get_l5d():
+    """L5D = d_com + 1 — длина окна продолжения 5d (факт из артефакта машины, не константа)."""
+    global _L5D
+    if _L5D is None:
+        _L5D = int(json.load(open(S5D_ART, encoding="utf-8"))["geometry"]["d_com"]) + 1
+    return _L5D
+
 
 PHRASE_IDS = list(A4.PHRASE_IDS)
 P2_IDS = list(A4.P2_IDS)
@@ -55,7 +68,7 @@ NEB_OFFS = (1, 2, 3, 4)
 DOSES_R4 = (8, 16)
 R5_N = 4
 DOSES_R6 = (2, 4, 8, 16)
-LWIN = 32        # W_full: d = 0..31 — окно продолжения дока (как в 5d/5e)
+LWIN = 32        # окно R5/R6: позиции продолжения d = 0..31 (своё окно; первичное 5d — W_seam [8,23])
 LCONT = 36       # окно продолжения фразы (P2*4), только R5
 MIN_S = 0.05
 B_BOOT = 10000
@@ -66,6 +79,7 @@ C3_TOL_MACRO = 0.005
 
 PHASES = ("r4", "r5", "r6")
 MACHINES = {"r4": "at8_5f-r1", "r5": "at8_5g-r1", "r6": "at8_5h-r1"}
+SUBREV = "r1.1"   # ревью R1 (AT8_5FGH_REVIEW_R1): M1–M4, m1–m9; ТЗ v1.1
 TZ = {
     "r4": os.path.join(ROOT, "docs", "TZ_AT8_5f.md"),
     "r5": os.path.join(ROOT, "docs", "TZ_AT8_5g.md"),
@@ -253,14 +267,19 @@ def build_seqs_r6(docs):
                 continue
             if tuple(i1) in [tuple((i2 * 4)[j:j + 9]) for j in range(9 * 4 - 8)]:
                 raise SystemExit(f"R6: {k1} — подстрока {k2}*4 — стоп")
+    # m7: перепроверка правила выбора P3 на стор-уровне (4-граммное условие было
+    # только в pick_p3, билдер его не проверял)
+    if _grams4(P3_IDS) & (_grams4(PHRASE_IDS) | _grams4(P2_IDS)):
+        raise SystemExit("R6: у P3 общий 4-грамм с P/P2 — нарушение правила "
+                         "выбора (б) — стоп")
     seqs, ok = {}, []
     for doc in docs:
         cut, T = doc["cut"], doc["T"]
         for k, ids in phrases.items():
             # фраза — не подстрока дока (9-грамма)
             t9 = tuple(ids)
-            if any(t9 in [tuple(f[j:j + 9]) for j in range(len(f) - 8)]
-                   for f in (doc["ids"],)):
+            fids = doc["ids"]
+            if t9 in [tuple(fids[j:j + 9]) for j in range(len(fids) - 8)]:
                 raise SystemExit(f"R6 {doc['name']} {k}: фраза — подстрока дока — стоп")
             for n in DOSES_R6:
                 L = 9 * n
@@ -304,11 +323,13 @@ ORDERS = {"r4": order_r4, "r5": order_r5, "r6": order_r6}
 
 def geo_r4(docs):
     return {
-        "window_rule": "start = T_nb // 4 (четверть соседа); блок = nb[start:start+9n]",
+        "window_rule": ("start = T_nb // 4 (четверть соседа); блок = "
+                        "nb[start:start+9n]; первичное окно — W_seam d=8..23 (как в 5d)"),
         "offsets": list(NEB_OFFS),
         "doses": list(DOSES_R4),
-        "win": [0, LWIN - 1],
-        "starts": {d["name"]: d["T"] // 4 for d in docs},
+        "win": [8, 23],
+        "starts": {f"{d['name']}|nb{off}": neighbor_of(d, docs, off)["T"] // 4
+                   for d in docs for off in NEB_OFFS},
         "neighbors": {d["name"]: {f"nb{off}": neighbor_of(d, docs, off)["name"]}
                       for d in docs for off in NEB_OFFS},
     }
@@ -361,7 +382,7 @@ def dump_store(ph, ce_data, docs, n_new, wall, partial, out_path=None):
     store = {
         "experiment": f"AT8_5f_{ph.upper()}",
         "machine": MACHINES[ph],
-        "machine_subrevision": "r1",
+        "machine_subrevision": SUBREV,
         "model": MODEL,
         "seed": SEED,
         "script_sha256": sha256_file(os.path.abspath(__file__)),
@@ -386,9 +407,9 @@ def dump_store(ph, ce_data, docs, n_new, wall, partial, out_path=None):
 
 def run_phase(ph, m, torch, docs, seqs, order, resume):
     t0 = time.time()
-    cfg = dict(machine=MACHINES[ph], machine_subrevision="r1",
+    cfg = dict(machine=MACHINES[ph], machine_subrevision=SUBREV,
                experiment=f"AT8_5f_{ph.upper()}", model=MODEL, seed=SEED,
-               revision="r1", device="cpu", tz_sha256=sha256_file(TZ[ph]),
+               revision=SUBREV, device="cpu", tz_sha256=sha256_file(TZ[ph]),
                script_sha=sha256_file(os.path.abspath(__file__)),
                started_at=time.strftime("%Y-%m-%dT%H:%M:%S"), log=LOG_OUT,
                resume=bool(resume))
@@ -420,6 +441,9 @@ def run_phase(ph, m, torch, docs, seqs, order, resume):
                            partial=not done)
                 logline(f"{ph}: {j + 1}/{len(order)} fwd (новых {n_new})"
                         + ("" if done else " [чекпоинт]"))
+        # m2: обязательный финальный dump — на резюме, где все ключи уже в сторе,
+        # цикл не делает ни одного dump, и стор застрянет partial=True (не читается)
+        dump_store(ph, ce_data, docs, n_new, time.time() - t0, partial=False)
         tstage(tr, t0, "forwards", n_fwd=n_new)
         tstage(tr, t0, "store", n_total=len(ce_data))
         status = "ok"
@@ -609,14 +633,15 @@ def load_inputs():
 
 
 def s_i_map(s5c, docs):
-    """s_i = max(mean(ctrl[ic][8:]), MIN_S) — точно как в 5d (одна шкала)."""
+    """s_i = max(mean(ctrl[ic][8:]), MIN_S), ic по L5D (окно продолжения 5d/5e — одна шкала на все фазы)."""
+    l5d = get_l5d()
     out = {}
     for d in docs:
         T, cut = d["T"], d["cut"]
         ctrl = np.asarray(s5c["conds_ce"][f"{d['name']}|ctrl|0"], dtype="float64")
         if ctrl.size != T - 1:
             raise SystemExit(f"{d['name']}: ctrl len {ctrl.size} != {T - 1} — стоп")
-        ic = cut + np.arange(LWIN) - 1
+        ic = cut + np.arange(l5d) - 1
         if ic.max() >= ctrl.size:
             raise SystemExit(f"{d['name']}: ctrl index вне диапазона — стоп")
         out[d["name"]] = max(float(np.mean(ctrl[ic][8:])), MIN_S)
@@ -640,14 +665,17 @@ def reanalyze_r4():
     t0 = time.time()
     st = load_store(STORES["r4"])
     s5c, s5d, s5e = load_inputs()
+    art5d = json.load(open(S5D_ART, encoding="utf-8"))
     docs = store_docs(st)
     for d in docs:
         if s5c["docs"][d["name"]]["sha"] != d["sha"]:
             raise SystemExit(f"R4 C2: {d['name']} sha != 5c-стор — стоп")
     si = s_i_map(s5c, docs)
+    l5d = get_l5d()
+    seam = (8, 23)   # W_seam, как в 5d (TZ_AT8_5f §4, правка v1.1)
     cc, cc5c = st["conds_ce"], s5c["conds_ce"]
     pairs = (("nb1", "nb2"), ("nb2", "nb3"), ("nb3", "nb4"), ("nb4", "nb1"))
-    res, per_doc_all = {}, {}
+    res, per_doc_all, refs = {}, {}, {}
     for n in DOSES_R4:
         L = 9 * n
         per_doc = {}
@@ -659,26 +687,33 @@ def reanalyze_r4():
                 cb = np.asarray(cc[f"{name}|{b}|{n}"], dtype="float64")
                 if ca.size != d["T"] + L - 1 or cb.size != d["T"] + L - 1:
                     raise SystemExit(f"R4 {name} {a}/{b} n={n}: len != T+{L}−1 — стоп")
-                idx = d["cut"] + L + np.arange(LWIN) - 1
-                vals.append(float(np.mean(ca[idx] - cb[idx]) / si[name]))
+                idx = d["cut"] + L + np.arange(l5d) - 1
+                w = idx[seam[0]:seam[1] + 1]
+                vals.append(float(np.mean(ca[w] - cb[w]) / si[name]))
             per_doc[f"{a}-{b}"] = vals
         vals_open = []
         for d in docs:
             name = d["name"]
             ca = np.asarray(cc5c[f"{name}|text|{n}"], dtype="float64")
             cb = np.asarray(cc5c[f"{name}|textB|{n}"], dtype="float64")
-            idx = d["cut"] + L + np.arange(LWIN) - 1
-            vals_open.append(float(np.mean(ca[idx] - cb[idx]) / si[name]))
+            idx = d["cut"] + L + np.arange(l5d) - 1
+            w = idx[seam[0]:seam[1] + 1]
+            vals_open.append(float(np.mean(ca[w] - cb[w]) / si[name]))
         nbar_open = float(np.mean(vals_open))
         ci_open = boot_mean_ci(vals_open, SEED + 1)
-        # кросс-чек: N̄_open == N̄ из 5d-ре-аудита (W_full) — детерминированный пересчёт
-        exp_open = {8: 0.0894, 16: -0.1587}[n]
-        if abs(nbar_open - exp_open) > 0.01:
-            raise SystemExit(f"R4 n={n}: N̄_open {nbar_open:.4f} != "
-                             f"ожидаемого {exp_open} (>0.01) — стоп (C2-регрессия)")
+        se_open = float(np.std(vals_open, ddof=1) / math.sqrt(len(vals_open)))
+        # кросс-чек (M4): референс не хардкодом — null[n].n_mean из 5d-артефакта
+        # (W_seam, s_i(L5D)); tol 1e-6: обе стороны — детерминированные пересчёты
+        # из зафиксированных (sha-пинов) сторов
+        ref_open = float(art5d["null"][str(n)]["n_mean"])
+        refs[str(n)] = ref_open
+        if abs(nbar_open - ref_open) > 1e-6:
+            raise SystemExit(f"R4 n={n}: N̄_open {nbar_open:.6f} != 5d null "
+                             f"{ref_open:.6f} (>1e-6) — стоп (C2-регрессия)")
         res[str(n)] = {
             "nbar_open": nbar_open,
             "nbar_open_ci95": [ci_open["lo"], ci_open["hi"]],
+            "nbar_open_se": se_open,
             "nbar_open_per_doc": vals_open,
             "nbar_int": {},
         }
@@ -704,31 +739,68 @@ def reanalyze_r4():
             "ci95": [float(np.percentile(ratio_b, 2.5)),
                      float(np.percentile(ratio_b, 97.5))],
             "n_ratio_samples": int(len(ratio_b)),
+            "denominator_significant": bool(ci_open["lo"] > 0.0
+                                            or ci_open["hi"] < 0.0),
+            "power": ("ok" if (ci_open["lo"] > 0.0 or ci_open["hi"] < 0.0)
+                      else "UNKNOWN(POWER)"),
         }
-    r8 = res["8"]["ratio_12"]["value"]
-    r16 = res["16"]["ratio_12"]["value"]
-    if abs(r8) <= 0.5 and abs(r16) <= 0.5:
-        verdict = "OPENING_CONFOUND"
-    elif abs(r8) >= 0.5 and abs(r16) >= 0.5:
-        verdict = "CONTENT_VARIANCE"
+        # первичная статистика (M3): парный контраст C_int − C_open, per-doc
+        c_int = np.asarray(per_doc["nb1-nb2"], dtype="float64")
+        c_op = np.asarray(vals_open, dtype="float64")
+        diff = c_int - c_op
+        ci_delta = boot_mean_ci(diff, SEED)
+        res[str(n)]["delta_paired"] = {
+            "macro": float(diff.mean()),
+            "ci95": [ci_delta["lo"], ci_delta["hi"]],
+            "se": float(np.std(diff, ddof=1) / math.sqrt(len(diff))),
+            "per_doc": diff.tolist(),
+        }
+        res[str(n)]["sd_ratio"] = float(np.std(c_int, ddof=1)
+                                        / np.std(c_op, ddof=1))
+    def _dver(k):
+        lo, hi = res[k]["delta_paired"]["ci95"]
+        if lo > 0.0:
+            return "NOT_CONTRACTED"
+        if hi < 0.0:
+            return "CONTRACTED"
+        return "UNKNOWN_POWER"
+    v8, v16 = _dver("8"), _dver("16")
+    if v8 == v16:
+        verdict = v8
+    elif "UNKNOWN_POWER" in (v8, v16):
+        verdict = "UNKNOWN_POWER"
     else:
         verdict = "MIXED"
+    r8 = res["8"]["ratio_12"]["value"]
+    r16 = res["16"]["ratio_12"]["value"]
     claim = {
-        "machine": MACHINES["r4"], "machine_subrevision": "r1",
-        "rule": ("OPENING_CONFOUND: |r(8)|<=0.5 и |r(16)|<=0.5; CONTENT_VARIANCE: "
-                 "оба >= 0.5; MIXED: иначе. r(n) = N̄_int(n,(nb1-nb2)) / N̄_open(n); "
-                 "N̄ — W_full d=0..31, /s_i, 32 доков (TZ_AT8_5f §4–§5)"),
+        "machine": MACHINES["r4"], "machine_subrevision": SUBREV,
+        "store_subrevision": "r1",
+        "rule": ("r1.1 (ревью R1, M3): первичная — парный контраст "
+                 "Δ(n) = mean_d[C_int(n,(nb1-nb2),d) − C_open(n,d)], per-doc bootstrap "
+                 "CI95 (B=10000, seed 0). CONTRACTED: Δ<0 на обеих дозах и CI95 "
+                 "исключает 0; NOT_CONTRACTED: Δ>0 на обеих дозах и CI95 исключает 0; "
+                 "MIXED: знаки конфликтуют; UNKNOWN_POWER: CI95 хотя бы одной дозы "
+                 "содержит 0. r(n) = N̄_int/N̄_open — дескриптор, интерпретируем только "
+                 "при CI95(N̄_open), исключающем 0 (иначе UNKNOWN(POWER)); "
+                 "sd_ratio = sd(C_int)/sd(C_open) — дескриптор. N̄ — W_seam d=8..23, "
+                 "/s_i(L5D=d_com+1), 32 доков (TZ_AT8_5f §4–§5, v1.1)"),
         "stores": {"AT8_5f_R4_store": sha256_file(STORES["r4"]),
                    "AT8_5c_store": S5C_SHA},
         "res": res,
         "per_doc": per_doc_all,
-        "crosscheck_nbar_open": {8: 0.0894, 16: -0.1587,
-                                 "source": "5d-ре-аудит §5 (W_full)"},
+        "crosscheck_nbar_open": {**refs, "tol": 1e-6,
+                                 "source": ("5d-артефакт null[n].n_mean "
+                                            "(results/AT8/AT8_5d_CE_CONTENT.json; "
+                                            "W_seam, s_i(L5D)); не хардкод (M4)")},
         "verdict": verdict,
         "descriptors": {
             "note": "N̄_open — открытия соседей (5c); N̄_int — внутренние окна "
                     "T_nb//4; пара (nb1-nb2) = та же, что (text, textB) в 5c",
             "pairs_otherwise": "остальные пары — дескрипторы, не правило",
+            "starts_note": ("geometry.starts в сторе устарел (собственный T//4); "
+                            "фактический start = T_nb//4 соседа (ключи 'name|nb{off}') "
+                            "— m1"),
         },
         "wall_s": round(time.time() - t0, 1),
     }
@@ -787,8 +859,12 @@ def reanalyze_r5():
     ci_hi = np.percentile(means_b, 97.5, axis=0)
     d_star = int(np.argmax(prof_mean))
     fit = _exp_fit(prof_mean)
-    soliton = (d_star <= 2 and prof_mean.max() > 0.0
-               and bool(all(ci_lo[i] <= 0.0 <= ci_hi[i] for i in range(8, LCONT))))
+    # m3: дискриминирующее условие — хвост (d≥8) не просто «CI содержит 0», а мал
+    # относительно пика у шва: CI_hi(d) < 0.5·max S̄
+    smax = float(prof_mean.max())
+    seam_loc = (d_star <= 2 and smax > 0.0
+                and bool(all(ci_lo[i] <= 0.0 <= ci_hi[i] for i in range(8, LCONT)))
+                and bool(all(ci_hi[i] < 0.5 * smax for i in range(8, LCONT))))
     if ci_cont["hi"] < 0.0 and ci_doc["lo"] > 0.0:
         mech = "ATTRACTOR"
     elif ci_doc["hi"] < 0.0 and ci_cont["lo"] > 0.0:
@@ -799,11 +875,15 @@ def reanalyze_r5():
     else:
         mech = "MIXED"
     claim = {
-        "machine": MACHINES["r5"], "machine_subrevision": "r1",
+        "machine": MACHINES["r5"], "machine_subrevision": SUBREV,
+        "store_subrevision": "r1",
         "rule": ("ATTRACTOR: Δcont CI_hi<0 и Δdoc CI_lo>0; DRIFT: Δdoc CI_hi<0 и "
                  "Δcont CI_lo>0; NEUTRAL: оба CI содержат 0; MIXED: иначе. "
-                 "SOLITON_SIGNATURE: d*<=2, max S̄>0, CI95(d) содержит 0 для всех d>=8 "
-                 "(TZ_AT8_5g §6)"),
+                 "Δcont = PHRASE_REPEAT_INDUCTION: CE продолжения фразы после "
+                 "фразового блока (индукционная задача; само по себе не подтверждение "
+                 "«притяжения»). SEAM_LOCALIZED_PROFILE: d*<=2, max S̄>0, CI95(d) "
+                 "содержит 0 для всех d>=8 и CI_hi(d) < 0.5·max S̄ (дискриминатор, m3) "
+                 "(TZ_AT8_5g §6, v1.1)"),
         "stores": {"AT8_5f_R5_store": sha256_file(STORES["r5"]),
                    "AT8_5c_store": S5C_SHA, "AT8_5d_store": S5D_SHA,
                    "AT8_5e_store": S5E_SHA},
@@ -823,20 +903,27 @@ def reanalyze_r5():
             "ci_hi": ci_hi.tolist(),
             "d_star": d_star,
             "exp_fit": fit,
-            "soliton_signature": soliton,
+            "seam_localized_profile": seam_loc,
         },
         "verdict_mechanism": mech,
-        "verdict_soliton": ("SOLITON_SIGNATURE" if soliton else "NO_SOLITON_PROFILE"),
+        "verdict_profile": ("SEAM_LOCALIZED_PROFILE" if seam_loc
+                            else "NO_SEAM_PROFILE"),
+        "descriptors": {
+            "delta_cont_note": ("p_cont = doc[:cut]+P2B+P2B: предсказание фразы после "
+                                "ее же копий (индукция); знаки Δcont и Δdoc сравнимы, "
+                                "magnitudes — нет (разные цели) — m4"),
+        },
         "wall_s": round(time.time() - t0, 1),
     }
     dump_json_atomic(_clean(claim), CLAIMS["r5"])
-    logline(f"R5: mech {mech}, soliton {claim['verdict_soliton']} "
+    logline(f"R5: mech {mech}, profile {claim['verdict_profile']} "
             f"(d*={d_star}, Δdoc={ci_doc['mean']:+.4f}, "
             f"Δcont={ci_cont['mean']:+.4f}) → {CLAIMS['r5']}")
 
 
 def _exp_fit(y):
-    """S̄(d) ≈ A·exp(−d/τ)+c — least squares; при несходимости — None (TZ_AT8_5g §6)."""
+    """S̄(d) ≈ A·exp(−d/τ)+c — least squares (TZ_AT8_5g §6).
+    m8: status ok / no_convergence; τ=None только с причиной (r2_none_reason/error)."""
     try:
         from scipy.optimize import curve_fit
         d = np.arange(len(y), dtype="float64")
@@ -847,11 +934,16 @@ def _exp_fit(y):
                                     [np.inf, 100.0, np.inf]), maxfev=20000)
         pred = popt[0] * np.exp(-d / popt[1]) + popt[2]
         ss_tot = float(np.sum((y - y.mean()) ** 2))
-        r2 = 1.0 - float(np.sum((y - pred) ** 2)) / ss_tot if ss_tot > 0 else None
-        return {"A": float(popt[0]), "tau": float(popt[1]),
-                "c": float(popt[2]), "r2": r2}
+        if ss_tot > 0:
+            r2 = 1.0 - float(np.sum((y - pred) ** 2)) / ss_tot
+            return {"status": "ok", "A": float(popt[0]), "tau": float(popt[1]),
+                    "c": float(popt[2]), "r2": r2}
+        return {"status": "ok", "A": float(popt[0]), "tau": float(popt[1]),
+                "c": float(popt[2]), "r2": None,
+                "r2_none_reason": "ss_tot == 0 (профиль константен — R² не определена)"}
     except Exception as e:
-        return {"A": None, "tau": None, "c": None, "r2": None, "error": str(e)}
+        return {"status": "no_convergence", "A": None, "tau": None, "c": None,
+                "r2": None, "error": str(e)}
 
 
 def reanalyze_r6():
@@ -933,8 +1025,10 @@ def reanalyze_r6():
         ci_lo = np.percentile(means_b, 2.5, axis=0)
         ci_hi = np.percentile(means_b, 97.5, axis=0)
         d_star = int(np.argmax(prof_mean))
-        sol = (d_star <= 2 and prof_mean.max() > 0.0
-               and bool(all(ci_lo[i] <= 0.0 <= ci_hi[i] for i in range(8, LWIN))))
+        smax = float(prof_mean.max())
+        sol = (d_star <= 2 and smax > 0.0
+               and bool(all(ci_lo[i] <= 0.0 <= ci_hi[i] for i in range(8, LWIN)))
+               and bool(all(ci_hi[i] < 0.5 * smax for i in range(8, LWIN))))
         S_profiles[k] = {
             "d": list(range(LWIN)),
             "mean": prof_mean.tolist(),
@@ -942,7 +1036,7 @@ def reanalyze_r6():
             "ci_hi": ci_hi.tolist(),
             "d_star": d_star,
             "exp_fit": _exp_fit(prof_mean),
-            "soliton_signature": sol,
+            "seam_localized_profile": sol,
         }
     # PASS (TZ_AT8_5h §7): CI_lo macro_r(n=2) > 0
     passes = {k: bool(res[k]["2"]["ci95_r"][0] > 0.0) for k in ("ph1", "ph2", "ph3")}
@@ -957,11 +1051,12 @@ def reanalyze_r6():
     else:
         verdict = "PHRASE_SPECIFIC"
     claim = {
-        "machine": MACHINES["r6"], "machine_subrevision": "r1",
+        "machine": MACHINES["r6"], "machine_subrevision": SUBREV,
+        "store_subrevision": "r1",
         "rule": ("PASS(k): CI95_lo macro_r(n=2) > 0 (анкор ph2 обязан пройти). "
                  "PHRASE_GENERALIZES: PASS(ph1) и PASS(ph3); PARTIAL: 1 из 2; "
-                 "PHRASE_SPECIFIC: 0 из 2. macro_r = (ph−rand)/s_i, W_full d=0..31 "
-                 "(TZ_AT8_5h §7)"),
+                 "PHRASE_SPECIFIC: 0 из 2. macro_r = (ph−rand)/s_i, окно продолжения "
+                 "d=0..31 (своё окно R6; TZ_AT8_5h §7, v1.1)"),
         "stores": {"AT8_5f_R6_store": sha256_file(STORES["r6"]),
                    "AT8_5c_store": S5C_SHA, "AT8_5d_store": S5D_SHA,
                    "AT8_5e_store": S5E_SHA},
@@ -975,6 +1070,9 @@ def reanalyze_r6():
             "rand_ref": "5e-стор rand|n (n=2,4,8); 5c-стор rand|16",
             "text_ref": "5c-стор text|n (открытие соседа, сравнимость с 5d ΔP2T)",
             "S_profile_dose": "n=2 (пре-зарегистрировано)",
+            "store_provenance": ("script_sha256 в сторе — снапшот последнего dump; "
+                                 "процесс запущен под a5147df6 (fwd-ветка побайтово "
+                                 "идентична во всех версиях — git diff), store_subrevision r1"),
         },
         "wall_s": round(time.time() - t0, 1),
     }

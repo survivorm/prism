@@ -1,6 +1,6 @@
 # TZ AT8_5h (R6): три фразы-аттрактора — «эффект фразы» vs «эффект этой фразы»
 
-v1.0, 02.12. Источник: `docs/dynamic/AT8_5d_RECOMMENDATIONS.md` §8–§9 (R6, 384 fwd).
+v1.1, 02.12 (ревью R1: m7 — 4-граммный гейт P3 на стор-уровне; m3 — флаг seam-localized; m5 — стоимость). Источник: `docs/dynamic/AT8_5d_RECOMMENDATIONS.md` §8–§9 (R6, 384 fwd).
 Машина: `at8_5h-r1`. Модель: `/data/Qwen/Qwen3.5-0.8B` (fp32, CPU, sdpa, 6 тредов).
 Скрипт: `experiments/at8/AT8_5f.py --phase r6`. Стор: `results/AT8/AT8_5f_R6_store.json`.
 Claim: `results/AT8/AT8_5f_R6_VERDICT.json`. Trackio: `expAT8_5f_r6_r1`.
@@ -33,6 +33,8 @@ RECOMMENDATIONS §8: «Репликация фраз: ≥3 независимы�
 - `ids_k*n ≠ doc.ids[cut : cut+9n]` (сам-продолжение) на всех (k, n, doc).
 - Фразы не пересекаются (никакой общей 9-граммы); каждая — не подстрока holdout-дока
   (ассерты при выборе).
+- P3: ни одного общего 4-грамма с P и P2 — **перепроверяется в build_seqs_r6**
+  (fail-loud; m7: в pick_p3 правило было, в билдере — нет).
 - `len(seq) = T + 9n`; суффикс-ассерты. C2: 32/32.
 
 ## 5. Наблюдаемые (одинаковые окна — AGENTS п.1)
@@ -59,12 +61,19 @@ RECOMMENDATIONS §8: «Репликация фраз: ≥3 независимы�
 - **PARTIAL**: ровно 1 из 2.
 - **PHRASE_SPECIFIC**: 0 из 2 (эффект специфичен для P2).
 - Спутники (дескрипторы, не правило): `S(d)`-профиль каждой фразы (pик d*, затухание,
-  SOLITON-флаг по правилу R5), `macro_t` по дозам, PASS-статусы по дозам n=4 (вторично).
+  флаг SEAM_LOCALIZED_PROFILE по правилу R5 v1.1 — с дискриминатором m3),
+  `macro_t` по дозам, PASS-статусы по дозам n=4 (вторично).
 - Правило не меняется после прогона (правило 10).
 
 ## 8. Провенанс
 Стор: `conds_ce`, `docs`, `phrases` (тексты+иды+правило выбора), `geometry`,
 `tensor_sha256`, `script_sha256`, `tz_sha256`, `input_shas` (5c/5d/5e), `n_fwd`, `wall_s`.
 Реанализ disk-only. Чекпоинт каждые 32 fwd; resume как в R4.
+
+## 9. Стоимость и лонч (m5)
+384 fwd ≈ 57 мин (8.9 s/fwd, скорость 5e); весь пакет 5f/5g/5h — 768 fwd ≈ 2 ч wall,
+один прогон `setsid nohup ./run_one.sh at8_5f
+.venv/bin/python experiments/at8/AT8_5f.py --phase all &` (AGENTS п.5–6; гейт памяти —
+в run_one.sh).
 
 AT8_5H_TZ_DONE
