@@ -323,8 +323,8 @@ def reanalyze(store_path, art_out):
            if not (out["doses"][str(n)]["P2_minus_rand"]["ci_lo"] <= 0.0
                    <= out["doses"][str(n)]["P2_minus_rand"]["ci_hi"])]
     out["descriptors"] = dict(
-        descriptors_version=("d1 — добавлено 2026-12-02 после AT8_5e_REVIEW_R1 (M1/M2); "
-                             "правило вердикта не менялось"),
+        descriptors_version=("d2 — 2026-12-02: M1/M2 (d1) + m3 (null дозо-зависим); "
+                             "AT8_5e_REVIEW_R1; правило вердикта не менялось"),
         contrast_semantics=("(P2−rand)_n = периодический повтор 9-токеновой фразы n раз "
                             "vs RND[:9n] при равном размере блока; это НЕ контраст "
                             "«связный текст vs шум» (фраза периодична при любом n)"),
@@ -336,6 +336,12 @@ def reanalyze(store_path, art_out):
                                for n, v in _nz],
         cross_store_cell="n16: rand из 5c-стора, P2 из 5d-стора",
         run_wall_s=s5e.get("wall_s"),
+        # m3: null (N̄ = text−textB) дозо-зависим; в n16 — по величине сравним с эффектом
+        null_dose_dependent=(
+            "N̄ = " + "/".join(f"{out['doses'][str(n)]['nbar']:+.4f}" for n in DOSES_ALL)
+            + " (по n=2/4/8/16) — null дозо-зависим, в n16 по величине сравним с "
+            "эффектом (самый шумный); specificity/theta_robust интерпретировать с этим "
+            "учётом (AT8_5e_REVIEW_R1 m3)"),
     )
     out["wall_s"] = round(time.time() - t0, 1)
     dump_json_atomic(out, art_out)

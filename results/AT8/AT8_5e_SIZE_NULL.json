@@ -578,7 +578,7 @@
   "16": "SIZE_ARTIFACT"
  },
  "descriptors": {
-  "descriptors_version": "d1 — добавлено 2026-12-02 после AT8_5e_REVIEW_R1 (M1/M2); правило вердикта не менялось",
+  "descriptors_version": "d2 — 2026-12-02: M1/M2 (d1) + m3 (null дозо-зависим); AT8_5e_REVIEW_R1; правило вердикта не менялось",
   "contrast_semantics": "(P2−rand)_n = периодический повтор 9-токеновой фразы n раз vs RND[:9n] при равном размере блока; это НЕ контраст «связный текст vs шум» (фраза периодична при любом n)",
   "size_matched": true,
   "dose_response": {
@@ -606,6 +606,7 @@
    }
   ],
   "cross_store_cell": "n16: rand из 5c-стора, P2 из 5d-стора",
-  "run_wall_s": 858.4
+  "run_wall_s": 858.4,
+  "null_dose_dependent": "N̄ = -0.0081/+0.0314/+0.0894/-0.1587 (по n=2/4/8/16) — null дозо-зависим, в n16 по величине сравним с эффектом (самый шумный); specificity/theta_robust интерпретировать с этим учётом (AT8_5e_REVIEW_R1 m3)"
  }
 }
