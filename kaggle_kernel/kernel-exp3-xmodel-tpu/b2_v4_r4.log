@@ -1,0 +1,58 @@
+[{"stream_name":"stdout","time":3.469966292,"data":"Collecting transformers==5.15.1\n"}
+,{"stream_name":"stdout","time":3.54120884,"data":"  Downloading transformers-5.15.1-py3-none-any.whl.metadata (32 kB)\n"}
+,{"stream_name":"stdout","time":3.753891913,"data":"Collecting safetensors==0.8.0\n"}
+,{"stream_name":"stdout","time":3.767793614,"data":"  Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)\n"}
+,{"stream_name":"stdout","time":3.806812218,"data":"Downloading transformers-5.15.1-py3-none-any.whl (11.7 MB)\n"}
+,{"stream_name":"stdout","time":4.015349601,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.7/11.7 MB 71.7 MB/s  0:00:00\n"}
+,{"stream_name":"stdout","time":4.029294922,"data":"Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)\n"}
+,{"stream_name":"stdout","time":4.260356097,"data":"Installing collected packages: transformers, safetensors\n"}
+,{"stream_name":"stdout","time":4.261020897,"data":"  Attempting uninstall: transformers\n"}
+,{"stream_name":"stdout","time":4.28683484,"data":"    Found existing installation: transformers 5.12.1\n"}
+,{"stream_name":"stdout","time":5.41049137,"data":"    Uninstalling transformers-5.12.1:\n"}
+,{"stream_name":"stdout","time":9.555126985,"data":"      Successfully uninstalled transformers-5.12.1\n"}
+,{"stream_name":"stdout","time":16.121125189,"data":"  Attempting uninstall: safetensors\n"}
+,{"stream_name":"stdout","time":16.141197322,"data":"    Found existing installation: safetensors 0.7.0\n"}
+,{"stream_name":"stdout","time":16.147387322,"data":"    Uninstalling safetensors-0.7.0:\n"}
+,{"stream_name":"stdout","time":16.183203646,"data":"      Successfully uninstalled safetensors-0.7.0\n"}
+,{"stream_name":"stdout","time":16.227607161,"data":"\n"}
+,{"stream_name":"stdout","time":16.245507833,"data":"Successfully installed safetensors-0.8.0 transformers-5.15.1\n"}
+,{"stream_name":"stderr","time":16.245654823,"data":"WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n"}
+,{"stream_name":"stdout","time":25.337992188,"data":"  [pip] transformers=5.15.1\n"}
+,{"stream_name":"stderr","time":38.464555106,"data":"/usr/local/lib/python3.12/site-packages/torch_xla/experimental/gru.py:113: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":38.464582237,"data":"  * **h_n**: tensor of shape :math:`(D * \\text{num\\_layers}, H_{out})` or\n"}
+,{"stream_name":"stderr","time":44.4572848,"data":"/usr/local/lib/python3.12/site-packages/torch_xla/__init__.py:258: UserWarning: `tensorflow` can conflict with `torch-xla`. Prefer `tensorflow-cpu` when using PyTorch/XLA. To silence this warning, `pip uninstall -y tensorflow \u0026\u0026 pip install tensorflow-cpu`. If you are in a notebook environment such as Colab or Kaggle, restart your notebook runtime afterwards.\n"}
+,{"stream_name":"stderr","time":44.457325309,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":46.32669253,"data":"/kaggle/src/script.py:52: DeprecationWarning: Use torch_xla.device instead\n"}
+,{"stream_name":"stderr","time":46.32672322,"data":"  xdev = xm.xla_device()\n"}
+,{"stream_name":"stderr","time":49.49712845,"data":"WARNING: Logging before InitGoogle() is written to STDERR\n"}
+,{"stream_name":"stderr","time":49.497179009999996,"data":"E0000 00:00:1796238725.102078       7 common_lib.cc:648] Could not set metric server port: INVALID_ARGUMENT: Could not find SliceBuilder port 8471 in any of the 0 ports provided in `tpu_process_addresses`=\"local\"\n"}
+,{"stream_name":"stderr","time":49.49720017,"data":"=== Source Location Trace: === \n"}
+,{"stream_name":"stderr","time":49.49720382,"data":"learning/45eac/tfrc/runtime/common_lib.cc:238\n"}
+,{"stream_name":"stdout","time":59.142185524,"data":"[TPU] device=xla:0 torch=2.8.0+cpu transformers=5.15.1\n"}
+,{"stream_name":"stdout","time":59.142216674,"data":"STARTED_AT=2026-12-02T19:12:14+0000\n"}
+,{"stream_name":"stdout","time":59.142222224,"data":"STAGE: load_data\n"}
+,{"stream_name":"stdout","time":59.715031292,"data":"STAGE: load_data  (0.6s, total 1s)\n"}
+,{"stream_name":"stdout","time":68.237978851,"data":"STAGE: load_models\n"}
+,{"stream_name":"stderr","time":68.430090934,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":68.430114714,"data":"WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":68.480643892,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":156.639955276,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [01:26\u003c01:26, 86.29s/it]\rFetching 2 files: 100%|██████████| 2/2 [01:26\u003c00:00, 43.15s/it]\n"}
+,{"stream_name":"stderr","time":158.440753127,"data":"\rLoading weights:   0%|          | 0/426 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/426 [00:00\u003c06:20,  1.12it/s]\rLoading weights:  56%|█████▌    | 238/426 [00:01\u003c00:00, 318.11it/s]\rLoading weights:  83%|████████▎ | 354/426 [00:01\u003c00:00, 315.90it/s]\rLoading weights: 100%|██████████| 426/426 [00:01\u003c00:00, 258.10it/s]\n"}
+,{"stream_name":"stderr","time":182.078776889,"data":"\rLoading weights:   0%|          | 0/320 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/320 [00:00\u003c01:56,  2.74it/s]\rLoading weights: 100%|██████████| 320/320 [00:00\u003c00:00, 852.98it/s]\n"}
+,{"stream_name":"stdout","time":183.025289724,"data":"  4B: 32 layers, D_L=2560; 0.8B: 24 layers, D_S=1024\n"}
+,{"stream_name":"stdout","time":183.025338354,"data":"STAGE: load_models  (114.8s, total 124s)\n"}
+,{"stream_name":"stdout","time":183.025343814,"data":"STAGE: embeddings_gramian\n"}
+,{"stream_name":"stdout","time":294.039801486,"data":"  G@G_inv - I max = 5.72e-02\n"}
+,{"stream_name":"stdout","time":294.039834536,"data":"STATUS: crash\n"}
+,{"stream_name":"stdout","time":294.039845616,"data":"[FAIL] unhandled: G@G_inv != I: 5.72e-02\n"}
+,{"stream_name":"stdout","time":294.040346006,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":294.040367226,"data":"  File \"/kaggle/src/script.py\", line 537, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":294.040376246,"data":"    main()\n"}
+,{"stream_name":"stdout","time":294.040382846,"data":"  File \"/kaggle/src/script.py\", line 335, in main\n"}
+,{"stream_name":"stdout","time":294.040389216,"data":"    assert gi_err \u003c 1e-3, f\"G@G_inv != I: {gi_err:.2e}\"\n"}
+,{"stream_name":"stdout","time":294.040397806,"data":"           ^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":294.040404836,"data":"AssertionError: G@G_inv != I: 5.72e-02\n"}
+,{"stream_name":"stdout","time":294.040411296,"data":"\n"}
+,{"stream_name":"stderr","time":307.284723325,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":308.47626049,"data":"[NbConvertApp] Writing 398161 bytes to __results__.html\n"}
+]
