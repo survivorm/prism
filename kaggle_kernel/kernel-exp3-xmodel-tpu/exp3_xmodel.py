@@ -322,25 +322,31 @@ def main():
 
     t0 = time.time()
     print(f"STAGE: embeddings_gramian", flush=True)
-    E_L = extract_embeddings(m4)   # [248320, 2560] fp16
-    E_S = extract_embeddings(mS)   # [248320, 1024] fp16
+    E_L = extract_embeddings(m4)   # [248320, 2560] fp16 (XLA)
+    E_S = extract_embeddings(mS)   # [248320, 1024] fp16 (XLA)
     assert E_L.shape == (248320, 2560), f"E_L shape {E_L.shape}"
     assert E_S.shape == (248320, 1024), f"E_S shape {E_S.shape}"
+    # Грамиан + пинв + bridge — на CPU (XLA fp32/pinv неточен: G@G_inv-I = 5.7e-2 на TPU vs 1e-4 на CPU, v4-инцидент).
+    # E->CPU->fp32, точная линалка, bridge-матрицы вернуть на XLA для downstream-матмулов.
+    E_L_c = E_L.to("cpu").float()
+    E_S_c = E_S.to("cpu").float()
     # G_inv = pinv(E_S^T E_S) [1024, 1024] (полный ранг: V > D)
-    G = matmul_chunks(E_S.T.contiguous(), E_S)   # [1024, 248320]@[248320, 1024]
-    G_inv = torch.linalg.pinv(G).to(G.device)   # XLA pinv может падать в CPU — держим на device G
-    # sanity: G @ G_inv ~ I
-    gi_err = float((G @ G_inv - torch.eye(1024, device=G.device)).abs().max())
+    G = matmul_chunks(E_S_c.T.contiguous(), E_S_c)   # [1024, 248320]@[248320, 1024] CPU fp32
+    G_inv = torch.linalg.pinv(G)                       # CPU, точный
+    # sanity: G @ G_inv ~ I (CPU)
+    gi_err = float((G @ G_inv - torch.eye(1024)).abs().max())
     print(f"  G@G_inv - I max = {gi_err:.2e}", flush=True)
     assert gi_err < 1e-3, f"G@G_inv != I: {gi_err:.2e}"
-    # A_CR = E_L^T @ E_S [2560, 1024]; A_CL = A_CR @ G_inv; A_ID = G @ G_inv
-    A_CR = matmul_chunks(E_L.T.contiguous(), E_S)
+    # A_CR = E_L^T @ E_S [2560, 1024]; A_CL = A_CR @ G_inv; A_ID = G @ G_inv (CPU)
+    A_CR = matmul_chunks(E_L_c.T.contiguous(), E_S_c)
     A_CL = A_CR @ G_inv
     A_ID = (G @ G_inv).float()
-    # R (F7, ОДНА на все) + A_RL = R^T @ A_CL
+    # bridge-матрицы -> XLA для downstream (J_Lx @ A_CL и др.)
+    A_CR = A_CR.to(device); A_CL = A_CL.to(device); A_ID = A_ID.to(device)
+    # R (F7, ОДНА на все) + A_RL = R^T @ A_CL (оба XLA)
     R = random_orthogonal_matrix(D_L, D_L, device, seed=0)
     A_RL = R.T @ A_CL
-    del E_L, E_S, G
+    del E_L, E_S, E_L_c, E_S_c, G, G_inv, A_CR
     log_stage("embeddings_gramian", t0)
 
     t0 = time.time()
@@ -487,7 +493,7 @@ def main():
 
     artifact = {
         "machine": "e3_xmodel_gap",
-        "machine_subrevision": "r4",
+        "machine_subrevision": "r5",
         "experiment": "B2 (E-3 cross-model: цена G^-1 в боевом режиме)",
         "verdict": verdict,
         "verdict_rule": vrule,

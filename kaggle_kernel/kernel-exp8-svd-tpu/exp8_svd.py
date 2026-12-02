@@ -220,10 +220,11 @@ def main():
 
     t0 = time.time()
     print(f"STAGE: gramian_eigh", flush=True)
-    E = extract_embeddings(mS)          # [248320, 1024] fp32 (на device)
-    G = E.T @ E                          # [1024, 1024] полный ранг (на device)
-    # eigh на CPU (torch_xla linalg.eigh может быть не поддержан / падать в CPU), Gk вернуть на device
-    eigvals, eigvecs = torch.linalg.eigh(G.to("cpu"))   # ascending
+    E = extract_embeddings(mS)          # [248320, 1024] fp32 (на device, для downstream J@E.T)
+    # Грамиан на CPU (XLA fp32 неточен, прецедент B2 v4: G@G_inv-I 5.7e-2 vs 1e-4) — точный G для eigh
+    G = E.to("cpu").T @ E.to("cpu")     # [1024, 1024] CPU fp32, полный ранг
+    # eigh на CPU, Gk вернуть на device
+    eigvals, eigvecs = torch.linalg.eigh(G)   # ascending
     Gk = {}
     for k in NCOMP:
         idx = torch.arange(len(eigvals) - k, len(eigvals))
