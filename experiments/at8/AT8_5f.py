@@ -79,7 +79,7 @@ C3_TOL_MACRO = 0.005
 
 PHASES = ("r4", "r5", "r6")
 MACHINES = {"r4": "at8_5f-r1", "r5": "at8_5g-r1", "r6": "at8_5h-r1"}
-SUBREV = "r1.1"   # ревью R1 (AT8_5FGH_REVIEW_R1): M1–M4, m1–m9; ТЗ v1.1
+SUBREV = "r1.2"   # r1.1 — ревью R1 (M1–M4, m1–m9); r1.2 — self-audit: τ-флаг, win_note (только дескрипторы)
 TZ = {
     "r4": os.path.join(ROOT, "docs", "TZ_AT8_5f.md"),
     "r5": os.path.join(ROOT, "docs", "TZ_AT8_5g.md"),
@@ -600,11 +600,12 @@ def main(argv=None):
             rc = run_phase(ph, m, torch, docs, seqs, order, resume)
             if rc != 0:
                 return rc
+        # self-audit (r1.2): маркер до finally-flush — раньше он шёл только в stdout
+        logline(f"AT8_5F_RUN_DONE phases={phs} (total wall {time.time() - t0:.1f} s)")
     finally:
         del m
         with open(LOG_OUT, "a", encoding="utf-8") as f:
             f.write("\n".join(_log_buf) + "\n\n")
-    logline(f"AT8_5F_RUN_DONE phases={phs} (total wall {time.time() - t0:.1f} s)")
     return 0
 
 
@@ -801,6 +802,8 @@ def reanalyze_r4():
             "starts_note": ("geometry.starts в сторе устарел (собственный T//4); "
                             "фактический start = T_nb//4 соседа (ключи 'name|nb{off}') "
                             "— m1"),
+            "win_note": ("geometry.win в сторе = [0,31] (r1-метаданные); первичное "
+                         "окно анализа — W_seam d=8..23 (TZ v1.1 §4, M2) — self-audit"),
         },
         "wall_s": round(time.time() - t0, 1),
     }
@@ -937,9 +940,11 @@ def _exp_fit(y):
         if ss_tot > 0:
             r2 = 1.0 - float(np.sum((y - pred) ** 2)) / ss_tot
             return {"status": "ok", "A": float(popt[0]), "tau": float(popt[1]),
-                    "c": float(popt[2]), "r2": r2}
+                    "c": float(popt[2]), "r2": r2,
+                    "tau_at_lower_bound": bool(popt[1] <= 0.1 + 1e-9)}
         return {"status": "ok", "A": float(popt[0]), "tau": float(popt[1]),
                 "c": float(popt[2]), "r2": None,
+                "tau_at_lower_bound": bool(popt[1] <= 0.1 + 1e-9),
                 "r2_none_reason": "ss_tot == 0 (профиль константен — R² не определена)"}
     except Exception as e:
         return {"status": "no_convergence", "A": None, "tau": None, "c": None,

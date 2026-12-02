@@ -1,6 +1,7 @@
 # TZ AT8_5h (R6): три фразы-аттрактора — «эффект фразы» vs «эффект этой фразы»
 
-v1.1, 02.12 (ревью R1: m7 — 4-граммный гейт P3 на стор-уровне; m3 — флаг seam-localized; m5 — стоимость). Источник: `docs/dynamic/AT8_5d_RECOMMENDATIONS.md` §8–§9 (R6, 384 fwd).
+v1.2, 02.12 (ревью R1: m7, m3, m5; self-audit r1.2: только дескрипторы —
+τ-флаг экспоненциального фита; вердикты неизменны). Источник: `docs/dynamic/AT8_5d_RECOMMENDATIONS.md` §8–§9 (R6, 384 fwd).
 Машина: `at8_5h-r1`. Модель: `/data/Qwen/Qwen3.5-0.8B` (fp32, CPU, sdpa, 6 тредов).
 Скрипт: `experiments/at8/AT8_5f.py --phase r6`. Стор: `results/AT8/AT8_5f_R6_store.json`.
 Claim: `results/AT8/AT8_5f_R6_VERDICT.json`. Trackio: `expAT8_5f_r6_r1`.

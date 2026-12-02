@@ -1,6 +1,7 @@
 # TZ AT8_5g (R5): двух-целевой 2×2 + профиль S(d)
 
-v1.1, 02.12 (ревью R1: m3, m4 — профиль seam-localized с дискриминатором, честное имя Δcont). Источник: `docs/dynamic/AT8_5d_RECOMMENDATIONS.md` §8–§9 (R5, 128 fwd).
+v1.2, 02.12 (ревью R1: m3, m4; self-audit r1.2: только дескрипторы —
+τ-флаг экспоненциального фита; вердикты неизменны). Источник: `docs/dynamic/AT8_5d_RECOMMENDATIONS.md` §8–§9 (R5, 128 fwd).
 Машина: `at8_5g-r1`. Модель: `/data/Qwen/Qwen3.5-0.8B` (fp32, CPU, sdpa, 6 тредов).
 Скрипт: `experiments/at8/AT8_5f.py --phase r5`. Стор: `results/AT8/AT8_5f_R5_store.json`.
 Claim: `results/AT8/AT8_5f_R5_VERDICT.json`. Trackio: `expAT8_5f_r5_r1`.

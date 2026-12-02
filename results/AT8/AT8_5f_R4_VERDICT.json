@@ -1,6 +1,6 @@
 {
  "machine": "at8_5f-r1",
- "machine_subrevision": "r1.1",
+ "machine_subrevision": "r1.2",
  "store_subrevision": "r1",
  "rule": "r1.1 (ревью R1, M3): первичная — парный контраст Δ(n) = mean_d[C_int(n,(nb1-nb2),d) − C_open(n,d)], per-doc bootstrap CI95 (B=10000, seed 0). CONTRACTED: Δ<0 на обеих дозах и CI95 исключает 0; NOT_CONTRACTED: Δ>0 на обеих дозах и CI95 исключает 0; MIXED: знаки конфликтуют; UNKNOWN_POWER: CI95 хотя бы одной дозы содержит 0. r(n) = N̄_int/N̄_open — дескриптор, интерпретируем только при CI95(N̄_open), исключающем 0 (иначе UNKNOWN(POWER)); sd_ratio = sd(C_int)/sd(C_open) — дескриптор. N̄ — W_seam d=8..23, /s_i(L5D=d_com+1), 32 доков (TZ_AT8_5f §4–§5, v1.1)",
  "stores": {
@@ -555,7 +555,8 @@
  "descriptors": {
   "note": "N̄_open — открытия соседей (5c); N̄_int — внутренние окна T_nb//4; пара (nb1-nb2) = та же, что (text, textB) в 5c",
   "pairs_otherwise": "остальные пары — дескрипторы, не правило",
-  "starts_note": "geometry.starts в сторе устарел (собственный T//4); фактический start = T_nb//4 соседа (ключи 'name|nb{off}') — m1"
+  "starts_note": "geometry.starts в сторе устарел (собственный T//4); фактический start = T_nb//4 соседа (ключи 'name|nb{off}') — m1",
+  "win_note": "geometry.win в сторе = [0,31] (r1-метаданные); первичное окно анализа — W_seam d=8..23 (TZ v1.1 §4, M2) — self-audit"
  },
- "wall_s": 0.4
+ "wall_s": 0.5
 }

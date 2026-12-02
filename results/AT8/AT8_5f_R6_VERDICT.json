@@ -1,6 +1,6 @@
 {
  "machine": "at8_5h-r1",
- "machine_subrevision": "r1.1",
+ "machine_subrevision": "r1.2",
  "store_subrevision": "r1",
  "rule": "PASS(k): CI95_lo macro_r(n=2) > 0 (анкор ph2 обязан пройти). PHRASE_GENERALIZES: PASS(ph1) и PASS(ph3); PARTIAL: 1 из 2; PHRASE_SPECIFIC: 0 из 2. macro_r = (ph−rand)/s_i, окно продолжения d=0..31 (своё окно R6; TZ_AT8_5h §7, v1.1)",
  "stores": {
@@ -776,7 +776,8 @@
     "A": -2.7112398914432245,
     "tau": 0.10000000000000255,
     "c": -0.10486677969898753,
-    "r2": 0.9308130700474011
+    "r2": 0.9308130700474011,
+    "tau_at_lower_bound": true
    },
    "seam_localized_profile": false
   },
@@ -923,7 +924,8 @@
     "A": -2.341424867090336,
     "tau": 0.10000000000000002,
     "c": -0.13515750535340307,
-    "r2": 0.880951078916427
+    "r2": 0.880951078916427,
+    "tau_at_lower_bound": true
    },
    "seam_localized_profile": false
   },
@@ -1070,7 +1072,8 @@
     "A": -2.7574261064008185,
     "tau": 0.10000000000101,
     "c": -0.0803485707332738,
-    "r2": 0.9496630219630127
+    "r2": 0.9496630219630127,
+    "tau_at_lower_bound": true
    },
    "seam_localized_profile": false
   }
@@ -1087,5 +1090,5 @@
   "S_profile_dose": "n=2 (пре-зарегистрировано)",
   "store_provenance": "script_sha256 в сторе — снапшот последнего dump; процесс запущен под a5147df6 (fwd-ветка побайтово идентична во всех версиях — git diff), store_subrevision r1"
  },
- "wall_s": 0.4
+ "wall_s": 0.8
 }

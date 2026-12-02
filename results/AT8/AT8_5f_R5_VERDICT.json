@@ -1,6 +1,6 @@
 {
  "machine": "at8_5g-r1",
- "machine_subrevision": "r1.1",
+ "machine_subrevision": "r1.2",
  "store_subrevision": "r1",
  "rule": "ATTRACTOR: Δcont CI_hi<0 и Δdoc CI_lo>0; DRIFT: Δdoc CI_hi<0 и Δcont CI_lo>0; NEUTRAL: оба CI содержат 0; MIXED: иначе. Δcont = PHRASE_REPEAT_INDUCTION: CE продолжения фразы после фразового блока (индукционная задача; само по себе не подтверждение «притяжения»). SEAM_LOCALIZED_PROFILE: d*<=2, max S̄>0, CI95(d) содержит 0 для всех d>=8 и CI_hi(d) < 0.5·max S̄ (дискриминатор, m3) (TZ_AT8_5g §6, v1.1)",
  "stores": {
@@ -257,7 +257,8 @@
    "A": 9.827222988143438,
    "tau": 2.598188847800909,
    "c": 0.1976291878162332,
-   "r2": 0.8567774840900955
+   "r2": 0.8567774840900955,
+   "tau_at_lower_bound": false
   },
   "seam_localized_profile": false
  },
@@ -266,5 +267,5 @@
  "descriptors": {
   "delta_cont_note": "p_cont = doc[:cut]+P2B+P2B: предсказание фразы после ее же копий (индукция); знаки Δcont и Δdoc сравнимы, magnitudes — нет (разные цели) — m4"
  },
- "wall_s": 0.2
+ "wall_s": 0.3
 }
