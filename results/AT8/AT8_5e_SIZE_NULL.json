@@ -17,6 +17,7 @@
     "ci_hi": 0.1578,
     "k_pos": 25,
     "p": 0.0021,
+    "p_exact": 0.0021024015732109547,
     "pd": [
      -0.0385,
      0.1316,
@@ -60,6 +61,7 @@
     "ci_hi": -0.0981,
     "k_pos": 7,
     "p": 0.0021,
+    "p_exact": 0.0021024015732109547,
     "pd": [
      0.0198,
      -0.4683,
@@ -103,6 +105,7 @@
     "ci_hi": 0.0698,
     "k_pos": 21,
     "p": 0.1102,
+    "p_exact": 0.11018416518345475,
     "pd": [
      -0.0361,
      0.0278,
@@ -140,7 +143,8 @@
    },
    "nbar": -0.0081,
    "theta_robust": 0.0369,
-   "specificity_P2rand": 13.203,
+   "specificity_P2rand": null,
+   "nbar_abs_floor": 0.05,
    "verdict": "MIXED",
    "source": "5e-store"
   },
@@ -153,6 +157,7 @@
     "ci_hi": 0.1344,
     "k_pos": 23,
     "p": 0.0201,
+    "p_exact": 0.020061607006937265,
     "pd": [
      -0.0794,
      0.1106,
@@ -196,6 +201,7 @@
     "ci_hi": -0.1091,
     "k_pos": 3,
     "p": 0.0,
+    "p_exact": 2.5560148060321808e-06,
     "pd": [
      0.0874,
      -0.4818,
@@ -239,6 +245,7 @@
     "ci_hi": 0.0877,
     "k_pos": 22,
     "p": 0.0501,
+    "p_exact": 0.050102459732443094,
     "pd": [
      -0.0376,
      -0.0021,
@@ -276,7 +283,8 @@
    },
    "nbar": 0.0314,
    "theta_robust": 0.0549,
-   "specificity_P2rand": 2.039,
+   "specificity_P2rand": null,
+   "nbar_abs_floor": 0.05,
    "verdict": "SIZE_ARTIFACT",
    "source": "5e-store"
   },
@@ -289,6 +297,7 @@
     "ci_hi": 0.1022,
     "k_pos": 18,
     "p": 0.5966,
+    "p_exact": 0.5966148958541453,
     "pd": [
      -0.0953,
      0.1514,
@@ -332,6 +341,7 @@
     "ci_hi": -0.1202,
     "k_pos": 5,
     "p": 0.0001,
+    "p_exact": 0.00011307420209050179,
     "pd": [
      0.0305,
      -0.4952,
@@ -375,6 +385,7 @@
     "ci_hi": 0.0442,
     "k_pos": 20,
     "p": 0.2153,
+    "p_exact": 0.21532714972272515,
     "pd": [
      -0.0748,
      0.0098,
@@ -413,6 +424,7 @@
    "nbar": 0.0894,
    "theta_robust": 0.0777,
    "specificity_P2rand": 0.324,
+   "nbar_abs_floor": 0.05,
    "verdict": "SIZE_ARTIFACT",
    "source": "5e-store"
   },
@@ -425,6 +437,7 @@
     "ci_hi": 0.0229,
     "k_pos": 14,
     "p": 0.5966,
+    "p_exact": 0.5966148958541453,
     "pd": [
      -0.0994,
      -0.0574,
@@ -468,6 +481,7 @@
     "ci_hi": 0.038,
     "k_pos": 12,
     "p": 0.2153,
+    "p_exact": 0.21532714972272515,
     "pd": [
      0.0464,
      -0.2327,
@@ -511,6 +525,7 @@
     "ci_hi": 0.0106,
     "k_pos": 16,
     "p": 1.0,
+    "p_exact": 1.0,
     "pd": [
      -0.0445,
      -0.1076,
@@ -549,16 +564,48 @@
    "nbar": -0.1587,
    "theta_robust": 0.0703,
    "specificity_P2rand": 0.406,
+   "nbar_abs_floor": 0.05,
    "verdict": "SIZE_ARTIFACT",
    "source": "5c-store rand16"
   }
  },
  "verdict": "MIXED",
- "wall_s": 0.2,
+ "wall_s": 0.3,
  "verdict_detail": {
   "2": "MIXED",
   "4": "SIZE_ARTIFACT",
   "8": "SIZE_ARTIFACT",
   "16": "SIZE_ARTIFACT"
+ },
+ "descriptors": {
+  "descriptors_version": "d1 — добавлено 2026-12-02 после AT8_5e_REVIEW_R1 (M1/M2); правило вердикта не менялось",
+  "contrast_semantics": "(P2−rand)_n = периодический повтор 9-токеновой фразы n раз vs RND[:9n] при равном размере блока; это НЕ контраст «связный текст vs шум» (фраза периодична при любом n)",
+  "size_matched": true,
+  "dose_response": {
+   "n": [
+    2,
+    4,
+    8,
+    16
+   ],
+   "macro": [
+    0.1064,
+    0.0641,
+    0.029,
+    -0.0644
+   ],
+   "spearman_rho": -1.0
+  },
+  "only_nonzero_ci_cells": [
+   {
+    "n": 2,
+    "macro": 0.1064,
+    "ci_lo": 0.0616,
+    "ci_hi": 0.1578,
+    "sign": "positive"
+   }
+  ],
+  "cross_store_cell": "n16: rand из 5c-стора, P2 из 5d-стора",
+  "run_wall_s": 858.4
  }
 }

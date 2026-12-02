@@ -48,6 +48,7 @@ N_BOOT = 10000
 SEED = 0
 SEAM = (8, 23)
 MIN_S = 0.05
+SPEC_FLOOR = 0.05     # |N̄| ниже этого — уровень шума нуля; specificity не публикуется
 COST_STOP_MEDIAN = 10
 COST_STOP_LA = 8.0
 COST_STOP_AVAIL = 12.0
@@ -280,6 +281,8 @@ def reanalyze(store_path, art_out):
                 median=round(float(np.median(v)), 4),
                 ci_lo=round(ci["lo"], 4), ci_hi=round(ci["hi"], 4),
                 k_pos=int(st["k"]), p=round(float(st["p"]), 4),
+                # p без округления: при k=3 двусторонний p = 1.9e-6 и round(...,4) даёт 0.0
+                p_exact=float(st["p"]),
                 pd=[round(float(x), 4) for x in v])
         r = rec["P2_minus_rand"]
         if r["ci_lo"] <= 0.0 <= r["ci_hi"]:
@@ -296,8 +299,10 @@ def reanalyze(store_path, art_out):
             **rec,
             nbar=round(float(nd.mean()), 4),
             theta_robust=round(th_rob, 4),
-            specificity_P2rand=round(abs(r["macro"]) / abs(float(nd.mean())), 3)
-            if float(nd.mean()) != 0 else None,
+            # специфичность |macro|/|N̄| имеет смысл только когда нуль не на уровне шума
+            specificity_P2rand=(round(abs(r["macro"]) / abs(float(nd.mean())), 3)
+                                if abs(float(nd.mean())) >= SPEC_FLOOR else None),
+            nbar_abs_floor=SPEC_FLOOR,
             verdict=dose_verd,
             source=("5e-store" if n != 16 else "5c-store rand16"),
         )
@@ -309,6 +314,29 @@ def reanalyze(store_path, art_out):
     else:
         out["verdict"] = "MIXED"
     out["verdict_detail"] = {str(n): out["doses"][str(n)]["verdict"] for n in DOSES_ALL}
+    # ---- дескрипторы (НЕ правило; вердикт считается выше и не меняется). Внесены после
+    # внешнего ревью docs/dynamic/AT8_5e_REVIEW_R1.md (M1: семантика контраста; M2: доза-ответ).
+    from scipy import stats as _st
+    _ns = np.asarray(DOSES_ALL, dtype="float64")
+    _macros = np.asarray([out["doses"][str(n)]["P2_minus_rand"]["macro"] for n in DOSES_ALL])
+    _nz = [(n, out["doses"][str(n)]["P2_minus_rand"]) for n in DOSES_ALL
+           if not (out["doses"][str(n)]["P2_minus_rand"]["ci_lo"] <= 0.0
+                   <= out["doses"][str(n)]["P2_minus_rand"]["ci_hi"])]
+    out["descriptors"] = dict(
+        descriptors_version=("d1 — добавлено 2026-12-02 после AT8_5e_REVIEW_R1 (M1/M2); "
+                             "правило вердикта не менялось"),
+        contrast_semantics=("(P2−rand)_n = периодический повтор 9-токеновой фразы n раз "
+                            "vs RND[:9n] при равном размере блока; это НЕ контраст "
+                            "«связный текст vs шум» (фраза периодична при любом n)"),
+        size_matched=True,
+        dose_response=dict(n=list(DOSES_ALL), macro=[round(float(m), 4) for m in _macros],
+                           spearman_rho=float(_st.spearmanr(_ns, _macros).statistic)),
+        only_nonzero_ci_cells=[dict(n=int(n), macro=v["macro"], ci_lo=v["ci_lo"],
+                                    ci_hi=v["ci_hi"], sign=("positive" if v["macro"] > 0 else "negative"))
+                               for n, v in _nz],
+        cross_store_cell="n16: rand из 5c-стора, P2 из 5d-стора",
+        run_wall_s=s5e.get("wall_s"),
+    )
     out["wall_s"] = round(time.time() - t0, 1)
     dump_json_atomic(out, art_out)
     logline(f"R3-артефакт → {art_out}")
