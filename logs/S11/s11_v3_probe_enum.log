@@ -1,0 +1,256 @@
+S11_V3_PROBE_ENUM start 2026-12-02T00:49:59 model=gpt2 docs=[0, 1, 2, 3] t=224 d=[1, 8, 16] arms=4x2 window=48/96 seed=20261202 batch=1 threads=4 eager channels=['inf', 'kl', 'margin', 'd_top1p']
+tz=/home/survivor/work/prism/docs/TZ_S11_R4_ENUM.md sha=565d17b5da380db3 zoo_art=/home/survivor/work/prism/results/local_probe/s11_v3_probe_zoo.json sha=d99e2c1645ace89b script_sha=46b2b0dca6c635c2 mde: coef_frozen=1.6625 coef_of_n(10)=3.1456 floor_rel=0.1 n_main=10 (coef_fallback=2.8016)
+pool sha=251ea70a8c6925a2 fp=36f68b77ea1c6707 (ожидаемый sha16=251ea70a8c6925a2)
+tokenized T(doc0..3)=[387, 469, 2557, 994] (model=gpt2, add_special_tokens=False)
+G-plan: docs=[0, 1, 2, 3] (zoo docs=[0, 1, 2, 3]) строк выбрано=96 (zoo в этих доках=96, ожидалось=96) расхождений=0 zoo_art=/home/survivor/work/prism/results/local_probe/s11_v3_probe_zoo.json sha=d99e2c1645ace89b
+  cell doc=0 d= 1 window=48 elig48=48 n_high48=12 n_low48=36 => sel 4H/4L thin=False i_sel=[6, 12, 21, 23, 25, 28, 40, 46] j=[218, 212, 203, 201, 199, 196, 184, 178]
+  cell doc=1 d= 1 window=48 elig48=48 n_high48=8 n_low48=40 => sel 4H/4L thin=False i_sel=[2, 20, 21, 27, 28, 31, 41, 43] j=[222, 204, 203, 197, 196, 193, 183, 181]
+  cell doc=2 d= 1 window=48 elig48=48 n_high48=7 n_low48=41 => sel 4H/4L thin=False i_sel=[6, 10, 18, 23, 25, 35, 38, 45] j=[218, 214, 206, 201, 199, 189, 186, 179]
+  cell doc=3 d= 1 window=48 elig48=48 n_high48=14 n_low48=34 => sel 4H/4L thin=False i_sel=[0, 7, 25, 31, 37, 40, 45, 46] j=[224, 217, 199, 193, 187, 184, 179, 178]
+  cell doc=0 d= 8 window=48 elig48=48 n_high48=11 n_low48=37 => sel 4H/4L thin=False i_sel=[0, 5, 8, 28, 30, 33, 35, 38] j=[217, 212, 209, 189, 187, 184, 182, 179]
+  cell doc=1 d= 8 window=48 elig48=48 n_high48=9 n_low48=39 => sel 4H/4L thin=False i_sel=[4, 14, 22, 23, 32, 34, 42, 45] j=[213, 203, 195, 194, 185, 183, 175, 172]
+  cell doc=2 d= 8 window=48 elig48=48 n_high48=8 n_low48=40 => sel 4H/4L thin=False i_sel=[3, 16, 23, 28, 29, 36, 39, 46] j=[214, 201, 194, 189, 188, 181, 178, 171]
+  cell doc=3 d= 8 window=48 elig48=48 n_high48=15 n_low48=33 => sel 4H/4L thin=False i_sel=[0, 11, 12, 20, 23, 29, 30, 34] j=[217, 206, 205, 197, 194, 188, 187, 183]
+  cell doc=0 d=16 window=48 elig48=48 n_high48=13 n_low48=35 => sel 4H/4L thin=False i_sel=[6, 7, 13, 27, 33, 37, 41, 46] j=[203, 202, 196, 182, 176, 172, 168, 163]
+  cell doc=1 d=16 window=48 elig48=48 n_high48=12 n_low48=36 => sel 4H/4L thin=False i_sel=[0, 6, 11, 19, 27, 29, 34, 45] j=[209, 203, 198, 190, 182, 180, 175, 164]
+  cell doc=2 d=16 window=48 elig48=48 n_high48=12 n_low48=36 => sel 4H/4L thin=False i_sel=[1, 6, 15, 19, 29, 37, 40, 45] j=[208, 203, 194, 190, 180, 172, 169, 164]
+  cell doc=3 d=16 window=48 elig48=48 n_high48=18 n_low48=30 => sel 4H/4L thin=False i_sel=[5, 13, 15, 18, 23, 25, 28, 37] j=[204, 196, 194, 191, 186, 184, 181, 172]
+  sel doc=0 d= 1 i= 6 j=218 tok=257 cnt=6 B3 resid=2 high n_cand=8 jp=11
+  sel doc=0 d= 1 i=12 j=212 tok=345 cnt=4 B3 resid=1 high n_cand=8 jp=3708
+  sel doc=0 d= 1 i=21 j=203 tok=4632 cnt=1 B1 resid=0 low  n_cand=109 jp=4196
+  sel doc=0 d= 1 i=23 j=201 tok=5562 cnt=1 B1 resid=0 low  n_cand=109 jp=1016
+  sel doc=0 d= 1 i=25 j=199 tok=3708 cnt=7 B3 resid=2 high n_cand=8 jp=11
+  sel doc=0 d= 1 i=28 j=196 tok=4866 cnt=2 B2 resid=0 low  n_cand=25 jp=17271
+  sel doc=0 d= 1 i=40 j=184 tok=4093 cnt=3 B2 resid=1 high n_cand=25 jp=878
+  sel doc=0 d= 1 i=46 j=178 tok=470 cnt=2 B2 resid=0 low  n_cand=25 jp=1002
+  sel doc=0 d= 8 i= 0 j=217 tok=17271 cnt=3 B2 resid=0 low  n_cand=25 jp=22296
+  sel doc=0 d= 8 i= 5 j=212 tok=345 cnt=4 B3 resid=1 high n_cand=8 jp=3708
+  sel doc=0 d= 8 i= 8 j=209 tok=3708 cnt=7 B3 resid=2 high n_cand=8 jp=11
+  sel doc=0 d= 8 i=28 j=189 tok=7753 cnt=1 B1 resid=0 low  n_cand=109 jp=3538
+  sel doc=0 d= 8 i=30 j=187 tok=287 cnt=2 B2 resid=0 low  n_cand=25 jp=466
+  sel doc=0 d= 8 i=33 j=184 tok=4093 cnt=3 B2 resid=1 high n_cand=25 jp=878
+  sel doc=0 d= 8 i=35 j=182 tok=13 cnt=8 B3 resid=1 high n_cand=8 jp=345
+  sel doc=0 d= 8 i=38 j=179 tok=307 cnt=1 B1 resid=0 low  n_cand=109 jp=460
+  sel doc=0 d=16 i= 6 j=203 tok=4632 cnt=1 B1 resid=0 low  n_cand=109 jp=4196
+  sel doc=0 d=16 i= 7 j=202 tok=338 cnt=1 B1 resid=0 low  n_cand=109 jp=4213
+  sel doc=0 d=16 i=13 j=196 tok=4866 cnt=2 B2 resid=0 low  n_cand=25 jp=17271
+  sel doc=0 d=16 i=27 j=182 tok=13 cnt=8 B3 resid=1 high n_cand=8 jp=345
+  sel doc=0 d=16 i=33 j=176 tok=3708 cnt=7 B3 resid=3 high n_cand=8 jp=198
+  sel doc=0 d=16 i=37 j=172 tok=17271 cnt=3 B2 resid=1 high n_cand=25 jp=366
+  sel doc=0 d=16 i=41 j=168 tok=327 cnt=3 B2 resid=1 high n_cand=25 jp=1053
+  sel doc=0 d=16 i=46 j=163 tok=11 cnt=4 B3 resid=0 low  n_cand=8 jp=21252
+  sel doc=1 d= 1 i= 2 j=222 tok=10653 cnt=1 B1 resid=0 low  n_cand=108 jp=614
+  sel doc=1 d= 1 i=20 j=204 tok=10808 cnt=1 B1 resid=0 low  n_cand=108 jp=20933
+  sel doc=1 d= 1 i=21 j=203 tok=11 cnt=11 B3 resid=2 high n_cand=12 jp=13
+  sel doc=1 d= 1 i=27 j=197 tok=543 cnt=3 B2 resid=0 low  n_cand=13 jp=198
+  sel doc=1 d= 1 i=28 j=196 tok=11 cnt=11 B3 resid=2 high n_cand=12 jp=1294
+  sel doc=1 d= 1 i=31 j=193 tok=1370 cnt=1 B1 resid=0 low  n_cand=108 jp=340
+  sel doc=1 d= 1 i=41 j=183 tok=1073 cnt=7 B3 resid=1 high n_cand=12 jp=1294
+  sel doc=1 d= 1 i=43 j=181 tok=311 cnt=5 B3 resid=1 high n_cand=12 jp=262
+  sel doc=1 d= 8 i= 4 j=213 tok=326 cnt=1 B1 resid=0 low  n_cand=108 jp=517
+  sel doc=1 d= 8 i=14 j=203 tok=11 cnt=11 B3 resid=2 high n_cand=12 jp=13
+  sel doc=1 d= 8 i=22 j=195 tok=15271 cnt=1 B1 resid=0 low  n_cand=108 jp=7291
+  sel doc=1 d= 8 i=23 j=194 tok=2057 cnt=1 B1 resid=0 low  n_cand=108 jp=18505
+  sel doc=1 d= 8 i=32 j=185 tok=1294 cnt=5 B3 resid=0 low  n_cand=12 jp=262
+  sel doc=1 d= 8 i=34 j=183 tok=1073 cnt=7 B3 resid=1 high n_cand=12 jp=1294
+  sel doc=1 d= 8 i=42 j=175 tok=290 cnt=4 B3 resid=1 high n_cand=12 jp=11
+  sel doc=1 d= 8 i=45 j=172 tok=561 cnt=2 B2 resid=1 high n_cand=13 jp=329
+  sel doc=1 d=16 i= 0 j=209 tok=893 cnt=5 B3 resid=0 low  n_cand=12 jp=311
+  sel doc=1 d=16 i= 6 j=203 tok=11 cnt=11 B3 resid=2 high n_cand=12 jp=13
+  sel doc=1 d=16 i=11 j=198 tok=9416 cnt=1 B1 resid=0 low  n_cand=108 jp=4461
+  sel doc=1 d=16 i=19 j=190 tok=1900 cnt=1 B1 resid=0 low  n_cand=108 jp=23083
+  sel doc=1 d=16 i=27 j=182 tok=893 cnt=5 B3 resid=1 high n_cand=12 jp=11
+  sel doc=1 d=16 i=29 j=180 tok=13 cnt=12 B3 resid=1 high n_cand=12 jp=284
+  sel doc=1 d=16 i=34 j=175 tok=290 cnt=4 B3 resid=1 high n_cand=12 jp=11
+  sel doc=1 d=16 i=45 j=164 tok=329 cnt=2 B2 resid=0 low  n_cand=13 jp=468
+  sel doc=2 d= 1 i= 6 j=218 tok=836 cnt=1 B1 resid=0 low  n_cand=122 jp=868
+  sel doc=2 d= 1 i=10 j=214 tok=510 cnt=2 B2 resid=1 high n_cand=20 jp=644
+  sel doc=2 d= 1 i=18 j=206 tok=8061 cnt=1 B1 resid=0 low  n_cand=122 jp=582
+  sel doc=2 d= 1 i=23 j=201 tok=510 cnt=2 B2 resid=1 high n_cand=20 jp=4859
+  sel doc=2 d= 1 i=25 j=199 tok=5543 cnt=1 B1 resid=0 low  n_cand=122 jp=3152
+  sel doc=2 d= 1 i=35 j=189 tok=2300 cnt=1 B1 resid=0 low  n_cand=122 jp=6067
+  sel doc=2 d= 1 i=38 j=186 tok=11 cnt=9 B3 resid=1 high n_cand=8 jp=284
+  sel doc=2 d= 1 i=45 j=179 tok=11 cnt=9 B3 resid=1 high n_cand=8 jp=326
+  sel doc=2 d= 8 i= 3 j=214 tok=510 cnt=2 B2 resid=1 high n_cand=20 jp=644
+  sel doc=2 d= 8 i=16 j=201 tok=510 cnt=2 B2 resid=1 high n_cand=20 jp=4859
+  sel doc=2 d= 8 i=23 j=194 tok=326 cnt=4 B3 resid=1 high n_cand=8 jp=262
+  sel doc=2 d= 8 i=28 j=189 tok=2300 cnt=1 B1 resid=0 low  n_cand=122 jp=6067
+  sel doc=2 d= 8 i=29 j=188 tok=257 cnt=4 B3 resid=0 low  n_cand=8 jp=340
+  sel doc=2 d= 8 i=36 j=181 tok=597 cnt=1 B1 resid=0 low  n_cand=122 jp=8
+  sel doc=2 d= 8 i=39 j=178 tok=35010 cnt=1 B1 resid=0 low  n_cand=122 jp=465
+  sel doc=2 d= 8 i=46 j=171 tok=314 cnt=8 B3 resid=1 high n_cand=8 jp=340
+  sel doc=2 d=16 i= 1 j=208 tok=8494 cnt=1 B1 resid=0 low  n_cand=122 jp=1
+  sel doc=2 d=16 i= 6 j=203 tok=8055 cnt=1 B1 resid=0 low  n_cand=122 jp=8410
+  sel doc=2 d=16 i=15 j=194 tok=326 cnt=4 B3 resid=1 high n_cand=8 jp=262
+  sel doc=2 d=16 i=19 j=190 tok=286 cnt=3 B2 resid=0 low  n_cand=20 jp=28450
+  sel doc=2 d=16 i=29 j=180 tok=475 cnt=2 B2 resid=1 high n_cand=20 jp=357
+  sel doc=2 d=16 i=37 j=172 tok=466 cnt=3 B2 resid=0 low  n_cand=20 jp=447
+  sel doc=2 d=16 i=40 j=169 tok=340 cnt=4 B3 resid=1 high n_cand=8 jp=198
+  sel doc=2 d=16 i=45 j=164 tok=447 cnt=3 B2 resid=1 high n_cand=20 jp=357
+  sel doc=3 d= 1 i= 0 j=224 tok=257 cnt=3 B2 resid=0 low  n_cand=21 jp=611
+  sel doc=3 d= 1 i= 7 j=217 tok=247 cnt=5 B3 resid=0 low  n_cand=9 jp=447
+  sel doc=3 d= 1 i=25 j=199 tok=262 cnt=11 B3 resid=1 high n_cand=9 jp=247
+  sel doc=3 d= 1 i=31 j=193 tok=33122 cnt=3 B2 resid=0 low  n_cand=21 jp=649
+  sel doc=3 d= 1 i=37 j=187 tok=11 cnt=5 B3 resid=1 high n_cand=9 jp=13
+  sel doc=3 d= 1 i=40 j=184 tok=11 cnt=5 B3 resid=1 high n_cand=9 jp=447
+  sel doc=3 d= 1 i=45 j=179 tok=11 cnt=5 B3 resid=1 high n_cand=9 jp=2646
+  sel doc=3 d= 1 i=46 j=178 tok=6254 cnt=1 B1 resid=0 low  n_cand=113 jp=4364
+  sel doc=3 d= 8 i= 0 j=217 tok=247 cnt=5 B3 resid=0 low  n_cand=9 jp=447
+  sel doc=3 d= 8 i=11 j=206 tok=13 cnt=10 B3 resid=1 high n_cand=9 jp=262
+  sel doc=3 d= 8 i=12 j=205 tok=2227 cnt=1 B1 resid=0 low  n_cand=113 jp=18373
+  sel doc=3 d= 8 i=20 j=197 tok=517 cnt=1 B1 resid=0 low  n_cand=113 jp=523
+  sel doc=3 d= 8 i=23 j=194 tok=423 cnt=3 B2 resid=1 high n_cand=21 jp=649
+  sel doc=3 d= 8 i=29 j=188 tok=468 cnt=2 B2 resid=0 low  n_cand=21 jp=33122
+  sel doc=3 d= 8 i=30 j=187 tok=11 cnt=5 B3 resid=1 high n_cand=9 jp=13
+  sel doc=3 d= 8 i=34 j=183 tok=2646 cnt=6 B3 resid=1 high n_cand=9 jp=11
+  sel doc=3 d=16 i= 5 j=204 tok=423 cnt=3 B2 resid=1 high n_cand=21 jp=351
+  sel doc=3 d=16 i=13 j=196 tok=1290 cnt=1 B1 resid=0 low  n_cand=113 jp=618
+  sel doc=3 d=16 i=15 j=194 tok=423 cnt=3 B2 resid=1 high n_cand=21 jp=649
+  sel doc=3 d=16 i=18 j=191 tok=892 cnt=1 B1 resid=0 low  n_cand=113 jp=1870
+  sel doc=3 d=16 i=23 j=186 tok=2159 cnt=1 B1 resid=0 low  n_cand=113 jp=290
+  sel doc=3 d=16 i=25 j=184 tok=11 cnt=5 B3 resid=1 high n_cand=9 jp=447
+  sel doc=3 d=16 i=28 j=181 tok=286 cnt=3 B2 resid=2 high n_cand=21 jp=12268
+  sel doc=3 d=16 i=37 j=172 tok=13445 cnt=1 B1 resid=0 low  n_cand=113 jp=1690
+n_fwd_plan=4360 (Σ n_cand по выбранным + 2 base-форварда на дока)
+model loaded wall=8.8s threads=4
+  doc=0 ce0=0.908858 ce0_repeat=0.908858 identity_dev=0.0e+00 new_fwd=776 rows=24 n_fwd_total=778 wall=713.6s
+  doc=1 ce0=0.783240 ce0_repeat=0.783240 identity_dev=0.0e+00 new_fwd=1011 rows=24 n_fwd_total=1791 wall=905.0s
+  doc=2 ce0=0.981947 ce0_repeat=0.981947 identity_dev=0.0e+00 new_fwd=1144 rows=24 n_fwd_total=2937 wall=1019.8s
+  doc=3 ce0=1.591490 ce0_repeat=1.591490 identity_dev=0.0e+00 new_fwd=980 rows=24 n_fwd_total=3919 wall=805.0s
+forwards: реальных вызовов=3919 (переиспользовано кэшем (j,jp)=8)
+forwards done n=3919 wall=3459.5s rate=0.883 s/fwd
+G-zoo: n_checked=96 n_zoo_rows=96 пропусков=0 max|dev|=0.0 tol=1e-06 ok=True miss=[]
+G3-coverage ok (строк=96), G2 ok, identity_dev_max=0.0, n_nan_total=0 (форварды выполнены, значения отброшены)
+  decomp d= 1 high n=16 med_sd_jp=0.03142036030708071 Var_MC=0.03273063828682978 Var_zoo_rows=0.07635409900328177 Var_enum_rows=0.04486195576502395 mc_frac=0.4286690395681702 residual=-0.0012384950485719581
+  decomp d= 1 low  n=16 med_sd_jp=0.03600048399970449 Var_MC=0.9332939289101988 Var_zoo_rows=4.195697462534395 Var_enum_rows=3.0020192439594324 mc_frac=0.22244071152509795 residual=0.26038428966476357
+  decomp d= 8 high n=16 med_sd_jp=0.03363286294418344 Var_MC=0.01051982635800909 Var_zoo_rows=0.003186956738499077 Var_enum_rows=0.00802175065797453 mc_frac=3.300900269817747 residual=-0.015354620277484543
+  decomp d= 8 low  n=16 med_sd_jp=0.03576782006946096 Var_MC=0.024695716399473662 Var_zoo_rows=0.002810978977944482 Var_enum_rows=0.0020462679497313886 mc_frac=8.78545040473135 residual=-0.02393100537126057
+  decomp d=16 high n=16 med_sd_jp=0.031461191099478876 Var_MC=0.0013123700186319469 Var_zoo_rows=0.00516751134139839 Var_enum_rows=0.0014500325367530662 mc_frac=0.2539655807077153 residual=0.002405108786013377
+  decomp d=16 low  n=16 med_sd_jp=0.04238627492951848 Var_MC=0.01896894147076954 Var_zoo_rows=0.010597378779470394 Var_enum_rows=0.018722434656557423 mc_frac=1.7899654117786963 residual=-0.02709399734785657
+=== клетки (enum bucket-means) ===
+  cell doc=0 d= 1 n=8 nh=4 nl=4 thin=False n_cand=[8, 8, 109, 109, 8, 25, 25, 25] | inf=-0.26116328458925453 kl=0.1404687689659857 margin=0.4505597764943991 d_top1p=-0.06421851037903219
+  cell doc=1 d= 1 n=8 nh=4 nl=4 thin=False n_cand=[108, 108, 12, 13, 12, 108, 12, 12] | inf=0.06323911462966193 kl=-0.05854786072323647 margin=-0.02834678952850167 d_top1p=0.009537611523940975
+  cell doc=2 d= 1 n=8 nh=4 nl=4 thin=False n_cand=[122, 20, 122, 20, 122, 122, 8, 8] | inf=0.0746661463599713 kl=-0.025560188289403075 margin=-0.10091083221992508 d_top1p=0.020045095999709897
+  cell doc=3 d= 1 n=8 nh=4 nl=4 thin=False n_cand=[21, 9, 9, 21, 9, 9, 9, 113] | inf=1.737326063258642 kl=-1.6545156379590917 margin=-1.9477224340755244 d_top1p=0.04798740454842568
+  cell doc=0 d= 8 n=8 nh=4 nl=4 thin=False n_cand=[25, 8, 8, 109, 25, 25, 8, 109] | inf=-0.08984482756243385 kl=-0.02750856207389439 margin=0.12918819106295018 d_top1p=-0.03378380259686927
+  cell doc=1 d= 8 n=8 nh=4 nl=4 thin=False n_cand=[108, 12, 108, 108, 12, 12, 12, 13] | inf=0.020917070620929415 kl=-0.016206089344291092 margin=-0.04077956558038027 d_top1p=0.004537243206993259
+  cell doc=2 d= 8 n=8 nh=4 nl=4 thin=False n_cand=[20, 20, 8, 122, 8, 122, 122, 8] | inf=0.04225545366157274 kl=0.006654095573290373 margin=-0.07576050881113186 d_top1p=0.017128998129704934
+  cell doc=3 d= 8 n=8 nh=4 nl=4 thin=False n_cand=[9, 9, 113, 113, 21, 21, 9, 9] | inf=0.006323964450278628 kl=-0.002461823174043621 margin=-0.01828878719429234 d_top1p=0.0006704337142427784
+  cell doc=0 d=16 n=8 nh=4 nl=4 thin=False n_cand=[109, 109, 25, 8, 8, 25, 25, 8] | inf=0.048986730197564166 kl=-0.007938119988612016 margin=-0.06909840471085607 d_top1p=0.014173983327463405
+  cell doc=1 d=16 n=8 nh=4 nl=4 thin=False n_cand=[12, 12, 108, 108, 12, 12, 12, 13] | inf=0.11378324299286574 kl=-0.030358394676495874 margin=-0.14381363302299438 d_top1p=0.03575141981185714
+  cell doc=2 d=16 n=8 nh=4 nl=4 thin=False n_cand=[122, 122, 8, 20, 20, 20, 8, 20] | inf=-0.017414374087677625 kl=0.0003786849771206073 margin=0.01633149431865723 d_top1p=-0.00657527599422658
+  cell doc=3 d=16 n=8 nh=4 nl=4 thin=False n_cand=[21, 113, 21, 113, 113, 9, 21, 113] | inf=-0.012502675935414622 kl=-0.0010564883709652756 margin=0.02243152879516569 d_top1p=-0.002701142691112432
+=== панель mde per (d, channel) на ENUM-панели ===
+  panel d= 1 inf      ncell=4 sd=0.9027325962809498 med|d_in|=0.16791471547461292 floor=0.016791471547461294 mde80_10=0.4745923990865392 mde_coef=0.8979605125616031 mde/floor=28.263895617790148 ok=False n_req=7989 | zoo_floor=0.014627607166767122 mde/zoo_floor=32.444978435350606
+  panel d= 1 kl       ncell=4 sd=0.8411717741817402 med|d_in|=0.09950831484461109 floor=0.00995083148446111 mde80_10=0.4422281105140783 mde_coef=0.8367251172810324 mde/floor=44.441322436687535 ok=False n_req=19751 | zoo_floor=0.014627607166767122 mde/zoo_floor=30.232430053138764
+  panel d= 1 margin   ncell=4 sd=1.0561411833774963 med|d_in|=0.2757353043571621 floor=0.027573530435716212 mde80_10=0.5552436901671677 mde_coef=1.0505581412149658 mde/floor=20.13683708227497 ok=False n_req=4055 | zoo_floor=0.014627607166767122 mde/zoo_floor=37.9586137251923
+  panel d= 1 d_top1p  ncell=4 sd=0.04787140294884794 med|d_in|=0.03401625027406779 floor=0.003401625027406779 mde80_10=0.02516736857263256 mde_coef=0.04761834202740163 mde/floor=7.39863105717412 ok=False n_req=548 | zoo_floor=0.014627607166767122 mde/zoo_floor=1.7205389976435121
+  panel d= 8 inf      ncell=4 sd=0.05839982605658039 med|d_in|=0.03158626214125108 floor=0.0031586262141251077 mde80_10=0.03070246235553371 mde_coef=0.058091109100656325 mde/floor=9.720194880367583 ok=False n_req=945 | zoo_floor=0.00274563804268837 mde/zoo_floor=11.182268703369084
+  panel d= 8 kl       ncell=4 sd=0.015046497594878184 med|d_in|=0.011430092458790732 floor=0.0011430092458790733 mde80_10=0.007910375033340062 mde_coef=0.014966957821415345 mde/floor=6.920657082923505 ok=False n_req=479 | zoo_floor=0.00274563804268837 mde/zoo_floor=2.8810698680422857
+  panel d= 8 margin   ncell=4 sd=0.0902196242887594 med|d_in|=0.05827003719575606 floor=0.0058270037195756064 mde80_10=0.04743104227352259 mde_coef=0.08974269944744132 mde/floor=8.139868199187815 ok=False n_req=663 | zoo_floor=0.00274563804268837 mde/zoo_floor=17.27505284239173
+  panel d= 8 d_top1p  ncell=4 sd=0.021779384517268296 med|d_in|=0.010833120668349096 floor=0.0010833120668349097 mde80_10=0.011450046659732779 mde_coef=0.0216642529193838 mde/floor=10.569481325160664 ok=False n_req=1118 | zoo_floor=0.00274563804268837 mde/zoo_floor=4.170268069465396
+  panel d=16 inf      ncell=4 sd=0.06162637058193896 med|d_in|=0.033200552142620895 floor=0.0033200552142620895 mde80_10=0.03239874928851701 mde_coef=0.06130059725665077 mde/floor=9.7584971326201 ok=False n_req=953 | zoo_floor=0.0015278324484825135 mde/zoo_floor=21.205695245376134
+  panel d=16 kl       ncell=4 sd=0.014214500568518959 med|d_in|=0.0044973041797886455 floor=0.0004497304179788646 mde80_10=0.0074729703507137556 mde_coef=0.014139358951808621 mde/floor=16.6165552783778 ok=False n_req=2762 | zoo_floor=0.0015278324484825135 mde/zoo_floor=4.89122374520591
+  panel d=16 margin   ncell=4 sd=0.07883500056942727 med|d_in|=0.04576496675301088 floor=0.004576496675301088 mde80_10=0.04144581928953519 mde_coef=0.07841825786590474 mde/floor=9.056232797723702 ok=False n_req=821 | zoo_floor=0.0015278324484825135 mde/zoo_floor=27.12720189357174
+  panel d=16 d_top1p  ncell=4 sd=0.019291718982366986 med|d_in|=0.010374629660844993 floor=0.0010374629660844994 mde80_10=0.01014220958904582 mde_coef=0.01918973784370728 mde/floor=9.775972656955311 ok=False n_req=956 | zoo_floor=0.0015278324484825135 mde/zoo_floor=6.638299637580907
+enum-vs-zoo (rows, inf): n=96 pearson=0.9924720217749867
+  ok doc=0 d= 1 i= 6 j=218 w=high n_cand=8 n_nan=0 val_inf=-0.8144779428839684 sd_jp_inf=0.6019532914460355 val_kl=0.4222130679991096 val_margin=1.4241799786686897 val_d_top1p=-0.19786252966150641 inf_at_jp=-1.1084145903587341
+  ok doc=0 d= 1 i=12 j=212 w=high n_cand=8 n_nan=0 val_inf=-0.3201376348733902 sd_jp_inf=0.3667415860712812 val_kl=0.14682183042168617 val_margin=0.5563067942857742 val_d_top1p=-0.09447126090526581 inf_at_jp=-0.026440680027008057
+  ok doc=0 d= 1 i=21 j=203 w=low  n_cand=109 n_nan=0 val_inf=-0.018091336849632614 sd_jp_inf=0.018775351227159214 val_kl=0.0025123889353622923 val_margin=0.005447124669311244 val_d_top1p=-0.007156121348022321 inf_at_jp=-0.022967159748077393
+  ok doc=0 d= 1 i=23 j=201 w=low  n_cand=109 n_nan=0 val_inf=-0.05785035977669812 sd_jp_inf=0.016072205445367277 val_kl=0.0035241511789227435 val_margin=0.12542115767067724 val_d_top1p=-0.022602537903217 inf_at_jp=-0.06373131275177002
+  ok doc=0 d= 1 i=25 j=199 w=high n_cand=8 n_nan=0 val_inf=-0.041678622364997864 sd_jp_inf=0.03270197586301262 val_kl=0.0032315989665221423 val_margin=0.06224338710308075 val_d_top1p=-0.016267336905002594 inf_at_jp=0.03034418821334839
+  ok doc=0 d= 1 i=28 j=196 w=low  n_cand=25 n_nan=0 val_inf=-0.04751399755477905 sd_jp_inf=0.026911673239421483 val_kl=0.00456659724470228 val_margin=0.08351159811019898 val_d_top1p=-0.018566375970840453 inf_at_jp=-0.007405579090118408
+  ok doc=0 d= 1 i=40 j=184 w=high n_cand=25 n_nan=0 val_inf=-0.05647226810455322 sd_jp_inf=0.045078917903745304 val_kl=0.0041350017930381 val_margin=0.08122824192047119 val_d_top1p=-0.02176882863044739 inf_at_jp=-0.040862858295440674
+  ok doc=0 d= 1 i=46 j=178 w=low  n_cand=25 n_nan=0 val_inf=-0.06465763568878174 sd_jp_inf=0.0182913768072175 val_kl=0.0039232859574258325 val_margin=0.10733941555023194 val_d_top1p=-0.025170879364013674 inf_at_jp=-0.10675376653671265
+  ok doc=0 d= 8 i= 0 j=217 w=low  n_cand=25 n_nan=0 val_inf=-0.11207237482070923 sd_jp_inf=0.44787458171223393 val_kl=0.2718954449146986 val_margin=0.39205225467681887 val_d_top1p=-0.015202567279338837 inf_at_jp=0.05668807029724121
+  ok doc=0 d= 8 i= 5 j=212 w=high n_cand=8 n_nan=0 val_inf=-0.3201376348733902 sd_jp_inf=0.3667415860712812 val_kl=0.14682183042168617 val_margin=0.5563067942857742 val_d_top1p=-0.09447126090526581 inf_at_jp=-0.026440680027008057
+  ok doc=0 d= 8 i= 8 j=209 w=high n_cand=8 n_nan=0 val_inf=-0.04675756394863129 sd_jp_inf=0.04483951539856862 val_kl=0.004910051036858931 val_margin=0.17337216436862946 val_d_top1p=-0.018068838864564896 inf_at_jp=0.031186580657958984
+  ok doc=0 d= 8 i=28 j=189 w=low  n_cand=109 n_nan=0 val_inf=-0.017571783940726463 sd_jp_inf=0.01570079760593014 val_kl=0.0022423026459547904 val_margin=0.06442449508457009 val_d_top1p=-0.0069707908214779075 inf_at_jp=-0.025209665298461914
+  ok doc=0 d= 8 i=30 j=187 w=low  n_cand=25 n_nan=0 val_inf=-0.042836344242095946 sd_jp_inf=0.029742222055091434 val_kl=0.0036876973835751415 val_margin=0.04181326150894165 val_d_top1p=-0.016736212968826294 inf_at_jp=-0.10204249620437622
+  ok doc=0 d= 8 i=33 j=184 w=high n_cand=25 n_nan=0 val_inf=-0.05647226810455322 sd_jp_inf=0.045078917903745304 val_kl=0.0041350017930381 val_margin=0.08122824192047119 val_d_top1p=-0.02176882863044739 inf_at_jp=-0.040862858295440674
+  ok doc=0 d= 8 i=35 j=182 w=high n_cand=8 n_nan=0 val_inf=-0.1376744583249092 sd_jp_inf=0.06197730641902135 val_kl=0.013862508872989565 val_margin=0.23452464491128922 val_d_top1p=-0.051230333745479584 inf_at_jp=-0.17687684297561646
+  ok doc=0 d= 8 i=38 j=179 w=low  n_cand=109 n_nan=0 val_inf=-0.029182111998216822 sd_jp_inf=0.022361579454158374 val_kl=0.001938195475921838 val_margin=0.030389069964032654 val_d_top1p=-0.01149448068863755 inf_at_jp=-0.05369359254837036
+  ok doc=0 d=16 i= 6 j=203 w=low  n_cand=109 n_nan=0 val_inf=-0.018091336849632614 sd_jp_inf=0.018775351227159214 val_kl=0.0025123889353622923 val_margin=0.005447124669311244 val_d_top1p=-0.007156121348022321 inf_at_jp=-0.022967159748077393
+  ok doc=0 d=16 i= 7 j=202 w=low  n_cand=109 n_nan=0 val_inf=-0.03185548148023973 sd_jp_inf=0.018945146181796418 val_kl=0.0019225134529491648 val_margin=0.07672909749757259 val_d_top1p=-0.012565854765953274 inf_at_jp=-0.041646480560302734
+  ok doc=0 d=16 i=13 j=196 w=low  n_cand=25 n_nan=0 val_inf=-0.04751399755477905 sd_jp_inf=0.026911673239421483 val_kl=0.00456659724470228 val_margin=0.08351159811019898 val_d_top1p=-0.018566375970840453 inf_at_jp=-0.007405579090118408
+  ok doc=0 d=16 i=27 j=182 w=high n_cand=8 n_nan=0 val_inf=-0.1376744583249092 sd_jp_inf=0.06197730641902135 val_kl=0.013862508872989565 val_margin=0.23452464491128922 val_d_top1p=-0.051230333745479584 inf_at_jp=-0.17687684297561646
+  ok doc=0 d=16 i=33 j=176 w=high n_cand=8 n_nan=0 val_inf=-0.046256229281425476 sd_jp_inf=0.03574779563502641 val_kl=0.0025923787470674142 val_margin=0.06439115107059479 val_d_top1p=-0.018002334982156754 inf_at_jp=-0.033251941204071045
+  ok doc=0 d=16 i=37 j=172 w=high n_cand=25 n_nan=0 val_inf=-0.07378919839859009 sd_jp_inf=0.05489722278961944 val_kl=0.005206555374898016 val_margin=0.13931361436843873 val_d_top1p=-0.028126450777053832 inf_at_jp=-0.15726274251937866
+  ok doc=0 d=16 i=41 j=168 w=high n_cand=25 n_nan=0 val_inf=-0.021013343334198 sd_jp_inf=0.03740327044410257 val_kl=0.00511767047457397 val_margin=0.06087366819381714 val_d_top1p=-0.008119010925292968 inf_at_jp=-0.003466188907623291
+  ok doc=0 d=16 i=46 j=163 w=low  n_cand=8 n_nan=0 val_inf=-0.3772193342447281 sd_jp_inf=0.1533351293857732 val_kl=0.04953009379096329 val_margin=0.6098088771104813 val_d_top1p=-0.12388571165502071 inf_at_jp=-0.28285688161849976
+  ok doc=1 d= 1 i= 2 j=222 w=low  n_cand=108 n_nan=0 val_inf=-0.3055568955562733 sd_jp_inf=0.7277287979613193 val_kl=0.2326869439394041 val_margin=0.26948073009649914 val_d_top1p=-0.06528242477819461 inf_at_jp=0.05026519298553467
+  ok doc=1 d= 1 i=20 j=204 w=low  n_cand=108 n_nan=0 val_inf=-0.04003298172244319 sd_jp_inf=0.18127376414193497 val_kl=0.010456218349308646 val_margin=0.02171670397122701 val_d_top1p=-0.013629181586481907 inf_at_jp=-0.006725013256072998
+  ok doc=1 d= 1 i=21 j=203 w=high n_cand=12 n_nan=0 val_inf=-0.03867443402608236 sd_jp_inf=0.03045955258790241 val_kl=0.0025017158992947466 val_margin=0.03818073868751526 val_d_top1p=-0.017145258684953053 inf_at_jp=0.027049124240875244
+  ok doc=1 d= 1 i=27 j=197 w=low  n_cand=13 n_nan=0 val_inf=-0.008544481717623197 sd_jp_inf=0.03115103036632419 val_kl=0.00168012998228033 val_margin=-0.03137786571796124 val_d_top1p=-0.003683956769796518 inf_at_jp=0.03146469593048096
+  ok doc=1 d= 1 i=28 j=196 w=high n_cand=12 n_nan=0 val_inf=-0.017177651325861614 sd_jp_inf=0.032381168026259004 val_kl=0.0011182332236785442 val_margin=0.028565774361292522 val_d_top1p=-0.007563290496667226 inf_at_jp=-0.0467911958694458
+  ok doc=1 d= 1 i=31 j=193 w=low  n_cand=108 n_nan=0 val_inf=-0.009162158325866417 sd_jp_inf=0.040849937633084796 val_kl=0.002508933886996669 val_margin=0.01166921798829679 val_d_top1p=-0.003829583801605083 inf_at_jp=0.01949089765548706
+  ok doc=1 d= 1 i=41 j=183 w=high n_cand=12 n_nan=0 val_inf=-0.0056442320346832275 sd_jp_inf=0.03353061171143985 val_kl=0.0027133193652844056 val_margin=0.006153802076975505 val_d_top1p=-0.0023339067896207175 inf_at_jp=0.007194995880126953
+  ok doc=1 d= 1 i=43 j=181 w=high n_cand=12 n_nan=0 val_inf=-0.04884374141693115 sd_jp_inf=0.05302096167126623 val_kl=0.006807514776786168 val_margin=0.08520131309827168 val_d_top1p=-0.02123224486907323 inf_at_jp=-0.04749321937561035
+  ok doc=1 d= 8 i= 4 j=213 w=low  n_cand=108 n_nan=0 val_inf=-0.14475426574548086 sd_jp_inf=0.1565986777203181 val_kl=0.024505897928503582 val_margin=0.20870623930736823 val_d_top1p=-0.057391766044828624 inf_at_jp=-0.12575030326843262
+  ok doc=1 d= 8 i=14 j=203 w=high n_cand=12 n_nan=0 val_inf=-0.03867443402608236 sd_jp_inf=0.03045955258790241 val_kl=0.0025017158992947466 val_margin=0.03818073868751526 val_d_top1p=-0.017145258684953053 inf_at_jp=0.027049124240875244
+  ok doc=1 d= 8 i=22 j=195 w=low  n_cand=108 n_nan=0 val_inf=-0.024023312661382887 sd_jp_inf=0.04939928343422471 val_kl=0.003091196458828765 val_margin=0.03541401304580547 val_d_top1p=-0.010345564120345645 inf_at_jp=-0.004651546478271484
+  ok doc=1 d= 8 i=23 j=194 w=low  n_cand=108 n_nan=0 val_inf=-0.06465793594166085 sd_jp_inf=0.37027298612433945 val_kl=0.02965589472646739 val_margin=0.0767549502628821 val_d_top1p=-0.01700364767263333 inf_at_jp=-0.04898720979690552
+  ok doc=1 d= 8 i=32 j=185 w=low  n_cand=12 n_nan=0 val_inf=0.01676066219806671 sd_jp_inf=0.03586750227650604 val_kl=0.019602841697633266 val_margin=-0.03157863517602285 val_d_top1p=0.007995386918385824 inf_at_jp=0.02961498498916626
+  ok doc=1 d= 8 i=34 j=183 w=high n_cand=12 n_nan=0 val_inf=-0.0056442320346832275 sd_jp_inf=0.03353061171143985 val_kl=0.0027133193652844056 val_margin=0.006153802076975505 val_d_top1p=-0.0023339067896207175 inf_at_jp=0.007194995880126953
+  ok doc=1 d= 8 i=42 j=175 w=high n_cand=12 n_nan=0 val_inf=-0.049303919076919556 sd_jp_inf=0.04257538630833229 val_kl=0.004937721968114299 val_margin=0.03769181172053019 val_d_top1p=-0.02162780612707138 inf_at_jp=-0.00232696533203125
+  ok doc=1 d= 8 i=45 j=172 w=high n_cand=13 n_nan=0 val_inf=-0.03938398452905508 sd_jp_inf=0.027808115788620216 val_kl=0.0018787162015751863 val_margin=0.04415195263349093 val_d_top1p=-0.01748964648980361 inf_at_jp=-0.05077630281448364
+  ok doc=1 d=16 i= 0 j=209 w=low  n_cand=12 n_nan=0 val_inf=-0.4422895858685176 sd_jp_inf=0.5000957728887445 val_kl=0.1222747834593368 val_margin=0.556695356965065 val_d_top1p=-0.13808191753923893 inf_at_jp=-0.3080368638038635
+  ok doc=1 d=16 i= 6 j=203 w=high n_cand=12 n_nan=0 val_inf=-0.03867443402608236 sd_jp_inf=0.03045955258790241 val_kl=0.0025017158992947466 val_margin=0.03818073868751526 val_d_top1p=-0.017145258684953053 inf_at_jp=0.027049124240875244
+  ok doc=1 d=16 i=11 j=198 w=low  n_cand=108 n_nan=0 val_inf=-0.05395778572117841 sd_jp_inf=0.09905593550027873 val_kl=0.011008678414833007 val_margin=0.046570657579987136 val_d_top1p=-0.02232392477216544 inf_at_jp=-0.030418574810028076
+  ok doc=1 d=16 i=19 j=190 w=low  n_cand=108 n_nan=0 val_inf=-0.00412300670588458 sd_jp_inf=0.04009680889198281 val_kl=0.005569509904253883 val_margin=-0.016367605438938847 val_d_top1p=-0.0015296428291885942 inf_at_jp=0.024339377880096436
+  ok doc=1 d=16 i=27 j=182 w=high n_cand=12 n_nan=0 val_inf=0.003970781962076823 sd_jp_inf=0.02533099870022178 val_kl=0.00264568940231887 val_margin=-0.010738303263982138 val_d_top1p=0.0019511158267656963 inf_at_jp=0.028589069843292236
+  ok doc=1 d=16 i=29 j=180 w=high n_cand=12 n_nan=0 val_inf=0.022215579946835835 sd_jp_inf=0.03246282961105534 val_kl=0.008299874617174888 val_margin=-0.028519893685976665 val_d_top1p=0.010489347080389658 inf_at_jp=-0.020243406295776367
+  ok doc=1 d=16 i=34 j=175 w=high n_cand=12 n_nan=0 val_inf=-0.049303919076919556 sd_jp_inf=0.04257538630833229 val_kl=0.004937721968114299 val_margin=0.03769181172053019 val_d_top1p=-0.02162780612707138 inf_at_jp=-0.00232696533203125
+  ok doc=1 d=16 i=45 j=164 w=low  n_cand=13 n_nan=0 val_inf=-0.01655458486997164 sd_jp_inf=0.021804027219501226 val_kl=0.0009656088144625896 val_margin=0.024970476443950947 val_d_top1p=-0.007402796011704665 inf_at_jp=-0.030649781227111816
+  ok doc=2 d= 1 i= 6 j=218 w=low  n_cand=122 n_nan=0 val_inf=-0.20261729130002318 sd_jp_inf=0.48450054555854005 val_kl=0.10930162855924 val_margin=0.2692607243041523 val_d_top1p=-0.03957251954029818 inf_at_jp=0.3797479271888733
+  ok doc=2 d= 1 i=10 j=214 w=high n_cand=20 n_nan=0 val_inf=0.09986729919910431 sd_jp_inf=0.12361364596763999 val_kl=0.02167513684835285 val_margin=-0.18558545410633087 val_d_top1p=0.0424060121178627 inf_at_jp=0.0180472731590271
+  ok doc=2 d= 1 i=18 j=206 w=low  n_cand=122 n_nan=0 val_inf=-0.02689190526477626 sd_jp_inf=0.057431499434618574 val_kl=0.01750475037881158 val_margin=-0.024858441020621628 val_d_top1p=-0.009338430938173513 inf_at_jp=-0.09056168794631958
+  ok doc=2 d= 1 i=23 j=201 w=high n_cand=20 n_nan=0 val_inf=0.014877867698669434 sd_jp_inf=0.01299941006645709 val_kl=0.001852016746852314 val_margin=-0.02851492166519165 val_d_top1p=0.005645324289798736 inf_at_jp=0.0539889931678772
+  ok doc=2 d= 1 i=25 j=199 w=low  n_cand=122 n_nan=0 val_inf=-0.002858682734067323 sd_jp_inf=0.01924795382295385 val_kl=0.0015021403353292968 val_margin=-0.019886450689347066 val_d_top1p=-0.0010015319605342677 inf_at_jp=-0.04562884569168091
+  ok doc=2 d= 1 i=35 j=189 w=low  n_cand=122 n_nan=0 val_inf=-0.0016974484334226513 sd_jp_inf=0.006487775772612844 val_kl=0.0002331383666089215 val_margin=-0.001125204758565934 val_d_top1p=-0.0006274676225224479 inf_at_jp=-0.006458759307861328
+  ok doc=2 d= 1 i=38 j=186 w=high n_cand=8 n_nan=0 val_inf=-0.014806874096393585 sd_jp_inf=0.01806620377982198 val_kl=0.0005944894610365736 val_margin=0.01812642067670822 val_d_top1p=-0.005453228950500488 inf_at_jp=0.0010021328926086426
+  ok doc=2 d= 1 i=45 j=179 w=high n_cand=8 n_nan=0 val_inf=-0.03533903509378433 sd_jp_inf=0.017485991954435592 val_kl=0.0021792614261357812 val_margin=0.01572125405073166 val_d_top1p=-0.012957673519849777 inf_at_jp=-0.06163221597671509
+  ok doc=2 d= 8 i= 3 j=214 w=high n_cand=20 n_nan=0 val_inf=0.09986729919910431 sd_jp_inf=0.12361364596763999 val_kl=0.02167513684835285 val_margin=-0.18558545410633087 val_d_top1p=0.0424060121178627 inf_at_jp=0.0180472731590271
+  ok doc=2 d= 8 i=16 j=201 w=high n_cand=20 n_nan=0 val_inf=0.014877867698669434 sd_jp_inf=0.01299941006645709 val_kl=0.001852016746852314 val_margin=-0.02851492166519165 val_d_top1p=0.005645324289798736 inf_at_jp=0.0539889931678772
+  ok doc=2 d= 8 i=23 j=194 w=high n_cand=8 n_nan=0 val_inf=0.022410668432712555 sd_jp_inf=0.0464540172335107 val_kl=0.006552779901539907 val_margin=-0.02192883938550949 val_d_top1p=0.008846394717693329 inf_at_jp=0.018679678440093994
+  ok doc=2 d= 8 i=28 j=189 w=low  n_cand=122 n_nan=0 val_inf=-0.0016974484334226513 sd_jp_inf=0.006487775772612844 val_kl=0.0002331383666089215 val_margin=-0.001125204758565934 val_d_top1p=-0.0006274676225224479 inf_at_jp=-0.006458759307861328
+  ok doc=2 d= 8 i=29 j=188 w=low  n_cand=8 n_nan=0 val_inf=-0.009997650980949402 sd_jp_inf=0.019337535952208725 val_kl=0.0006549409654326155 val_margin=0.011677667498588562 val_d_top1p=-0.0036661624908447266 inf_at_jp=0.005358874797821045
+  ok doc=2 d= 8 i=36 j=181 w=low  n_cand=122 n_nan=0 val_inf=-0.02570665029228711 sd_jp_inf=0.02009855741792749 val_kl=0.003642442938203725 val_margin=0.012243685663723554 val_d_top1p=-0.009433786155747586 inf_at_jp=-0.07678848505020142
+  ok doc=2 d= 8 i=39 j=178 w=low  n_cand=122 n_nan=0 val_inf=0.01741683873973909 sd_jp_inf=0.016990669209721823 val_kl=0.0009708911326969592 val_margin=-0.03862524618867968 val_d_top1p=0.006634633804931015 inf_at_jp=0.02698349952697754
+  ok doc=2 d= 8 i=46 j=171 w=high n_cand=8 n_nan=0 val_inf=0.011881068348884583 sd_jp_inf=0.01701219501175239 val_kl=0.002037862199358642 val_margin=-0.0828419178724289 val_d_top1p=0.004525478929281235 inf_at_jp=0.05255061388015747
+  ok doc=2 d=16 i= 1 j=208 w=low  n_cand=122 n_nan=0 val_inf=0.03136330158984075 sd_jp_inf=0.06463623285306465 val_kl=0.008194728359412097 val_margin=-0.053475237283550324 val_d_top1p=0.012758843234327973 inf_at_jp=0.04461795091629028
+  ok doc=2 d=16 i= 6 j=203 w=low  n_cand=122 n_nan=0 val_inf=0.0018530712753045753 sd_jp_inf=0.017717965373359196 val_kl=0.0012968728736521998 val_margin=-0.009880752837071653 val_d_top1p=0.0007532080177400933 inf_at_jp=-0.014044642448425293
+  ok doc=2 d=16 i=15 j=194 w=high n_cand=8 n_nan=0 val_inf=0.022410668432712555 sd_jp_inf=0.0464540172335107 val_kl=0.006552779901539907 val_margin=-0.02192883938550949 val_d_top1p=0.008846394717693329 inf_at_jp=0.018679678440093994
+  ok doc=2 d=16 i=19 j=190 w=low  n_cand=20 n_nan=0 val_inf=-0.0021206527948379517 sd_jp_inf=0.00538963666825538 val_kl=0.00023408380548062269 val_margin=0.005080363154411316 val_d_top1p=-0.0007883429527282715 inf_at_jp=-0.0033536553382873535
+  ok doc=2 d=16 i=29 j=180 w=high n_cand=20 n_nan=0 val_inf=-0.013965928554534912 sd_jp_inf=0.009294238130448107 val_kl=0.0017752159241354094 val_margin=-0.030530601739883423 val_d_top1p=-0.005179804563522339 inf_at_jp=0.011996209621429443
+  ok doc=2 d=16 i=37 j=172 w=low  n_cand=20 n_nan=0 val_inf=-0.004383981227874756 sd_jp_inf=0.016117346021742942 val_kl=0.0009025641084008384 val_margin=0.026866477727890015 val_d_top1p=-0.001592327654361725 inf_at_jp=0.004328429698944092
+  ok doc=2 d=16 i=40 j=169 w=high n_cand=8 n_nan=0 val_inf=-0.03528391569852829 sd_jp_inf=0.025128769487538 val_kl=0.002141888217011001 val_margin=0.05449003726243973 val_d_top1p=-0.012887366116046906 inf_at_jp=-0.08757215738296509
+  ok doc=2 d=16 i=45 j=164 w=high n_cand=20 n_nan=0 val_inf=-0.016106581687927245 sd_jp_inf=0.01431087478254144 val_kl=0.0016731050127418712 val_margin=0.03188623189926147 val_d_top1p=-0.005948947370052337 inf_at_jp=0.01552724838256836
+  ok doc=3 d= 1 i= 0 j=224 w=low  n_cand=21 n_nan=0 val_inf=-6.977743602934337 sd_jp_inf=3.755614224930825 val_kl=6.60625942548116 val_margin=7.867440338645663 val_d_top1p=-0.20049559930913285 inf_at_jp=-8.168661117553711
+  ok doc=3 d= 1 i= 7 j=217 w=low  n_cand=9 n_nan=0 val_inf=-0.0833919710583157 sd_jp_inf=0.14283334549664 val_kl=0.009386570891365409 val_margin=0.07022180822160509 val_d_top1p=-0.01458870205614302 inf_at_jp=0.003726363182067871
+  ok doc=3 d= 1 i=25 j=199 w=high n_cand=9 n_nan=0 val_inf=-0.020669685469733343 sd_jp_inf=0.01860629933966169 val_kl=0.0009821546765225423 val_margin=0.05115764670901828 val_d_top1p=-0.004135006003909641 inf_at_jp=-0.02592313289642334
+  ok doc=3 d= 1 i=31 j=193 w=low  n_cand=21 n_nan=0 val_inf=0.05924351442427862 sd_jp_inf=0.02716740516518299 val_kl=0.0036830963300807135 val_margin=-0.04286339737120129 val_d_top1p=0.012503247885476975 inf_at_jp=0.07106339931488037
+  ok doc=3 d= 1 i=37 j=187 w=high n_cand=9 n_nan=0 val_inf=-0.02008329497443305 sd_jp_inf=0.026175100547563338 val_kl=0.0005170796891131128 val_margin=0.04805074797736274 val_d_top1p=-0.003988358709547255 inf_at_jp=-0.0014499425888061523
+  ok doc=3 d= 1 i=40 j=184 w=high n_cand=9 n_nan=0 val_inf=-0.017904374334547255 sd_jp_inf=0.016227907474573564 val_kl=0.00029380985425733443 val_margin=0.00873145792219374 val_d_top1p=-0.0035899761650297376 inf_at_jp=-0.023816227912902832
+  ok doc=3 d= 1 i=45 j=179 w=high n_cand=9 n_nan=0 val_inf=-0.021270778444078233 sd_jp_inf=0.021296450242839247 val_kl=0.0006066583866615676 val_margin=0.06010439660814074 val_d_top1p=-0.004245327578650581 inf_at_jp=-0.023711681365966797
+  ok doc=3 d= 1 i=46 j=178 w=low  n_cand=113 n_nan=0 val_inf=-0.027340326688985908 sd_jp_inf=0.04141697196820452 val_kl=0.0011331617403159894 val_margin=0.06413523602274666 val_d_top1p=-0.005327233171041033 inf_at_jp=-0.008019685745239258
+  ok doc=3 d= 8 i= 0 j=217 w=low  n_cand=9 n_nan=0 val_inf=-0.0833919710583157 sd_jp_inf=0.14283334549664 val_kl=0.009386570891365409 val_margin=0.07022180822160509 val_d_top1p=-0.01458870205614302 inf_at_jp=0.003726363182067871
+  ok doc=3 d= 8 i=11 j=206 w=high n_cand=9 n_nan=0 val_inf=-0.05799995528327094 sd_jp_inf=0.03373511417692703 val_kl=0.0016427210874907258 val_margin=0.06328246328565809 val_d_top1p=-0.01137632131576538 inf_at_jp=-0.07100403308868408
+  ok doc=3 d= 8 i=12 j=205 w=low  n_cand=113 n_nan=0 val_inf=-0.0002204295808235101 sd_jp_inf=0.05029359346939729 val_kl=0.001540660659063492 val_margin=0.00949076424657771 val_d_top1p=0.00022584437269025144 inf_at_jp=-0.004177451133728027
+  ok doc=3 d= 8 i=20 j=197 w=low  n_cand=113 n_nan=0 val_inf=-0.04509757261360641 sd_jp_inf=0.04738118596169674 val_kl=0.0016851504883199386 val_margin=0.08997568936474555 val_d_top1p=-0.008754702400317234 inf_at_jp=-0.03451812267303467
+  ok doc=3 d= 8 i=23 j=194 w=high n_cand=21 n_nan=0 val_inf=-0.02474684374673026 sd_jp_inf=0.027329139028449047 val_kl=0.000823908865381132 val_margin=0.05653672558920724 val_d_top1p=-0.004906626684325082 inf_at_jp=-0.01587677001953125
+  ok doc=3 d= 8 i=29 j=188 w=low  n_cand=21 n_nan=0 val_inf=-0.014115901220412482 sd_jp_inf=0.035668137862415863 val_kl=0.0008740971101187391 val_margin=0.05819735072907947 val_d_top1p=-0.002733621568906875 inf_at_jp=-0.10806357860565186
+  ok doc=3 d= 8 i=30 j=187 w=high n_cand=9 n_nan=0 val_inf=-0.02008329497443305 sd_jp_inf=0.026175100547563338 val_kl=0.0005170796891131128 val_margin=0.04805074797736274 val_d_top1p=-0.003988358709547255 inf_at_jp=-0.0014499425888061523
+  ok doc=3 d= 8 i=34 j=183 w=high n_cand=9 n_nan=0 val_inf=-0.014699922667609321 sd_jp_inf=0.028794581243052453 val_kl=0.0006554768107081247 val_margin=-0.013139473067389594 val_d_top1p=-0.0028981400860680472 inf_at_jp=0.00454401969909668
+  ok doc=3 d=16 i= 5 j=204 w=high n_cand=21 n_nan=0 val_inf=-0.03288521085466657 sd_jp_inf=0.029886881735865543 val_kl=0.0005194487021071836 val_margin=0.04895347640627906 val_d_top1p=-0.0065050699881144935 inf_at_jp=-0.015029668807983398
+  ok doc=3 d=16 i=13 j=196 w=low  n_cand=113 n_nan=0 val_inf=-0.03145113982985505 sd_jp_inf=0.050087776778185086 val_kl=0.001508787135924295 val_margin=0.045843403951256675 val_d_top1p=-0.006035114020372914 inf_at_jp=-0.026909708976745605
+  ok doc=3 d=16 i=15 j=194 w=high n_cand=21 n_nan=0 val_inf=-0.02474684374673026 sd_jp_inf=0.027329139028449047 val_kl=0.000823908865381132 val_margin=0.05653672558920724 val_d_top1p=-0.004906626684325082 inf_at_jp=-0.01587677001953125
+  ok doc=3 d=16 i=18 j=191 w=low  n_cand=113 n_nan=0 val_inf=-0.028906834863983426 sd_jp_inf=0.0654173788701068 val_kl=0.0024129291487686682 val_margin=0.038084642022056914 val_d_top1p=-0.005398418787306389 inf_at_jp=-0.14716053009033203
+  ok doc=3 d=16 i=23 j=186 w=low  n_cand=113 n_nan=0 val_inf=-0.011507878261329853 sd_jp_inf=0.04467574096705415 val_kl=0.0009732482225589858 val_margin=0.02513987195175306 val_d_top1p=-0.0021271746506733176 inf_at_jp=-0.015854954719543457
+  ok doc=3 d=16 i=25 j=184 w=high n_cand=9 n_nan=0 val_inf=-0.017904374334547255 sd_jp_inf=0.016227907474573564 val_kl=0.00029380985425733443 val_margin=0.00873145792219374 val_d_top1p=-0.0035899761650297376 inf_at_jp=-0.023816227912902832
+  ok doc=3 d=16 i=28 j=181 w=high n_cand=21 n_nan=0 val_inf=-0.043829974674043204 sd_jp_inf=0.045233938876767014 val_kl=0.001207031257633519 val_margin=0.07727737653823126 val_d_top1p=-0.008547171950340271 inf_at_jp=-0.18041932582855225
+  ok doc=3 d=16 i=37 j=172 w=low  n_cand=113 n_nan=0 val_inf=0.002510153086839524 sd_jp_inf=0.05477202202537622 val_kl=0.0021751876559883226 val_margin=-0.007294996649818083 val_d_top1p=0.0008164334349927649 inf_at_jp=0.004092693328857422
+verdict(inf)=FAIL-ENUM usable_per_d={'1': True, '8': True, '16': True} ok_frozen={'1': False, '8': False, '16': False} ok_coef={'1': False, '8': False, '16': False} gate_fail=False | d_top1p_pass(both)=False signal=False
+verdict=FAIL-ENUM d_top1p_signal=False gates={"g_plan": true, "g_zoo": true, "g3_coverage": true, "g2": true, "identity": true}
+ARTIFACT /home/survivor/work/prism/results/local_probe/s11_v3_probe_enum.json sha=dd98babe7867d7ef copy=/tmp/s11_enum.json report=/home/survivor/work/prism/docs/dynamic/S11_V3_PROBE_ENUM_REPORT.md log_copy=/home/survivor/work/prism/logs/S11/s11_v3_probe_enum.log log_md5=5ec85ea17fb79e4a7854b3ef3affe064 wall=3459.6s
+S11_V3_PROBE_ENUM_DONE
