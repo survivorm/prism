@@ -1,0 +1,24 @@
+11:14:30 AT8_5d машина at8_5d-r1 subrev r1.3: disk-only reanalysis (P1–P6)
+11:14:30 store 5d sha=fab0ef99a6f3e8fc p2_ce=128 | 5c-стор: docs=32 ce=576
+11:14:30 store-ша: 5d=fde91c71 5c=6d207fca (pinned, совпадение)
+11:14:30 r1.2 (функции машины): MARGINAL·PRESENT·SOLITON_PRESENT (H1 MARGINAL (n_pass=2/4; при θ_raw: NULL (n_pass=1/4)); H2 PRESENT (D=-0.1330, p=0.007, n_cross=21/32); H3 SOLITON_PRESENT (|mean|/θ_robust ≤ 1.26))
+11:14:30 r1.2 per-dose сверка с артефактом: {'2': True, '4': True, '8': True, '16': True}
+11:14:30 A = dP2T + dloopP2 − dS == прямое (shuf−text)/s_i: 1e-12 OK
+11:14:30 |N̄| (null n_mean) = 0.0081 / 0.0314 / 0.0894 / 0.1587 (кросс-чек §5 OK, машина==пересчёт 1e-9)
+11:14:30 артефакт → /home/survivor/work/prism/results/AT8/AT8_5d_r13_REANALYSIS.json
+11:14:30 VERDICT r1.2: MARGINAL·PRESENT·SOLITON_PRESENT
+11:14:30 VERDICT r1.3: NULL·PRESENT·SOLITON_PRESENT·DOSE_LIMITED
+11:14:30 wall 0.4 s
+
+11:15:40 AT8_5d машина at8_5d-r1 subrev r1.3: disk-only reanalysis (P1–P6)
+11:15:40 store 5d sha=fab0ef99a6f3e8fc p2_ce=128 | 5c-стор: docs=32 ce=576
+11:15:41 store-ша: 5d=fde91c71 5c=6d207fca (pinned, совпадение)
+11:15:41 r1.2 (функции машины): MARGINAL·PRESENT·SOLITON_PRESENT (H1 MARGINAL (n_pass=2/4; при θ_raw: NULL (n_pass=1/4)); H2 PRESENT (D=-0.1330, p=0.007, n_cross=21/32); H3 SOLITON_PRESENT (|mean|/θ_robust ≤ 1.26))
+11:15:41 r1.2 per-dose сверка с артефактом: {'2': True, '4': True, '8': True, '16': True}
+11:15:41 A = dP2T + dloopP2 − dS == прямое (shuf−text)/s_i: 1e-12 OK
+11:15:41 |N̄| (null n_mean) = 0.0081 / 0.0314 / 0.0894 / 0.1587 (кросс-чек §5 OK, машина==пересчёт 1e-9)
+11:15:41 артефакт → /home/survivor/work/prism/results/AT8/AT8_5d_r13_REANALYSIS.json
+11:15:41 VERDICT r1.2: MARGINAL·PRESENT·SOLITON_PRESENT
+11:15:41 VERDICT r1.3: NULL·PRESENT·SOLITON_PRESENT·DOSE_LIMITED
+11:15:41 wall 0.4 s
+

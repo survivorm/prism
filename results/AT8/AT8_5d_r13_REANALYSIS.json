@@ -1,0 +1,382 @@
+{
+ "machine": "at8_5d-r1",
+ "machine_subrevision": "r1.3",
+ "rules": "r1.3 = P1–P6 (RECOMMENDATIONS §7) + уточнения ответов (R2 порог −0.05 и responder share, R3 порог 12 — предзаписи); R1–R12 в docstring скрипта",
+ "stores": {
+  "s5d_file_sha": "fde91c71eb45c538a4b39225fea05af3aa57a8196368dbc36ecfe5d7902cf370",
+  "s5c_file_sha": "6d207fca42840f1224b26c6f9456599f7b67f013f902d2f8cc66221afac9bb2a"
+ },
+ "r12": {
+  "verdict": "MARGINAL·PRESENT·SOLITON_PRESENT",
+  "why": "H1 MARGINAL (n_pass=2/4; при θ_raw: NULL (n_pass=1/4)); H2 PRESENT (D=-0.1330, p=0.007, n_cross=21/32); H3 SOLITON_PRESENT (|mean|/θ_robust ≤ 1.26)",
+  "per_dose": {
+   "2": true,
+   "4": true,
+   "8": true,
+   "16": true
+  },
+  "content": "MARGINAL",
+  "n_pass": 2,
+  "loc": "PRESENT",
+  "soliton": "SOLITON_PRESENT"
+ },
+ "doses": {
+  "2": {
+   "dP2T": {
+    "macro": -0.09501468583970582,
+    "macro_w5": -0.07953884944564227,
+    "median": -0.010864261636000062,
+    "ci_lo": -0.1914248607565328,
+    "ci_hi": -0.019293345882180114,
+    "k_pos": 15,
+    "sign_p": 0.860050065908581,
+    "e_kpos": 20.68,
+    "p_neg": 0.3539,
+    "sign_test_unfit": true,
+    "theta_robust": 0.03690178380129016,
+    "theta_raw": 0.05442477937972701,
+    "specificity_raw": 11.789894358412473,
+    "specificity_w5": 7.376101547997324
+   },
+   "a_strat": {
+    "S1_A_lt_-0.05": {
+     "n_docs": 15,
+     "macro": -0.21583616601288974,
+     "pass": true
+    },
+    "S2_A_ge_-0.05": {
+     "n_docs": 17,
+     "macro": 0.01159250254839766,
+     "pass": false
+    }
+   },
+   "a_pass": false,
+   "responder": {
+    "n_neg": 17,
+    "share": 0.53125,
+    "ci_lo": 0.3474368092863929,
+    "ci_hi": 0.7090601770939847
+   },
+   "b_raw": true,
+   "b_winsor_report": true,
+   "c_ci": true,
+   "d_median": true,
+   "p4_specificity": true,
+   "pass_": false
+  },
+  "4": {
+   "dP2T": {
+    "macro": -0.2362593782781941,
+    "macro_w5": -0.10181038091905721,
+    "median": -0.04718002211433486,
+    "ci_lo": -0.5932511196128069,
+    "ci_hi": -0.02420917457905261,
+    "k_pos": 10,
+    "sign_p": 0.050102459732443094,
+    "e_kpos": 19.28,
+    "p_neg": 0.3974,
+    "sign_test_unfit": true,
+    "theta_robust": 0.0548763424817798,
+    "theta_raw": 0.1490790015883686,
+    "specificity_raw": 7.513720124586194,
+    "specificity_w5": 24.35527230553828
+   },
+   "a_strat": {
+    "S1_A_lt_-0.05": {
+     "n_docs": 16,
+     "macro": -0.520412224099969,
+     "pass": true
+    },
+    "S2_A_ge_-0.05": {
+     "n_docs": 16,
+     "macro": 0.04789346754358077,
+     "pass": false
+    }
+   },
+   "a_pass": false,
+   "responder": {
+    "n_neg": 22,
+    "share": 0.6875,
+    "ci_lo": 0.4999224183678304,
+    "ci_hi": 0.8388152759117995
+   },
+   "b_raw": true,
+   "b_winsor_report": true,
+   "c_ci": true,
+   "d_median": true,
+   "p4_specificity": true,
+   "pass_": false
+  },
+  "8": {
+   "dP2T": {
+    "macro": -0.22066005401275995,
+    "macro_w5": -0.21931463952564603,
+    "median": -0.11865919391147772,
+    "ci_lo": -0.36259077545880836,
+    "ci_hi": -0.10095246466921758,
+    "k_pos": 8,
+    "sign_p": 0.0070003666914999485,
+    "e_kpos": 23.09,
+    "p_neg": 0.2785,
+    "sign_test_unfit": true,
+    "theta_robust": 0.07767565113443871,
+    "theta_raw": 0.09880047715316671,
+    "specificity_raw": 2.467537207904517,
+    "specificity_w5": 2.990286269683371
+   },
+   "a_strat": {
+    "S1_A_lt_-0.05": {
+     "n_docs": 20,
+     "macro": -0.36690535951126013,
+     "pass": true
+    },
+    "S2_A_ge_-0.05": {
+     "n_docs": 12,
+     "macro": 0.023082121818073665,
+     "pass": false
+    }
+   },
+   "a_pass": false,
+   "responder": {
+    "n_neg": 24,
+    "share": 0.75,
+    "ci_lo": 0.5659506250777572,
+    "ci_hi": 0.8853839948974118
+   },
+   "b_raw": true,
+   "b_winsor_report": true,
+   "c_ci": true,
+   "d_median": true,
+   "p4_specificity": true,
+   "pass_": false
+  },
+  "16": {
+   "dP2T": {
+    "macro": -0.13131045427783872,
+    "macro_w5": -0.10879159150518929,
+    "median": -0.07355641913244643,
+    "ci_lo": -0.2653373133488231,
+    "ci_hi": -0.01862085896558461,
+    "k_pos": 7,
+    "sign_p": 0.0021024015732109547,
+    "e_kpos": 20.66,
+    "p_neg": 0.3545,
+    "sign_test_unfit": true,
+    "theta_robust": 0.07034594994150223,
+    "theta_raw": 0.21342488457872089,
+    "specificity_raw": 0.8275876459235585,
+    "specificity_w5": 4.575883952416335
+   },
+   "a_strat": {
+    "S1_A_lt_-0.05": {
+     "n_docs": 16,
+     "macro": -0.32544379087664776,
+     "pass": true
+    },
+    "S2_A_ge_-0.05": {
+     "n_docs": 16,
+     "macro": 0.06282288232097041,
+     "pass": false
+    }
+   },
+   "a_pass": false,
+   "responder": {
+    "n_neg": 25,
+    "share": 0.78125,
+    "ci_lo": 0.6002717362878924,
+    "ci_hi": 0.9072284677152807
+   },
+   "b_raw": false,
+   "b_winsor_report": true,
+   "c_ci": true,
+   "d_median": true,
+   "p4_specificity": false,
+   "pass_": false
+  }
+ },
+ "A": {
+  "2": {
+   "macro": -0.16778671302190376,
+   "macro_w5": -0.11939169946577916,
+   "median": -0.03075938604922354,
+   "ci_lo": -0.32221348630072955,
+   "ci_hi": -0.05903119295212563,
+   "k_pos": 11,
+   "sign_p": 0.11018416518345475,
+   "e_kpos": 21.33,
+   "a_sign": false,
+   "a_sign_report_only": true,
+   "b": true,
+   "c_ci": true,
+   "d_median": true,
+   "pass_": true
+  },
+  "4": {
+   "macro": -0.29285178655814526,
+   "macro_w5": -0.14351905949834962,
+   "median": -0.054410815543323526,
+   "ci_lo": -0.6826776417004684,
+   "ci_hi": -0.06352032913524311,
+   "k_pos": 8,
+   "sign_p": 0.0070003666914999485,
+   "e_kpos": 19.69,
+   "a_sign": true,
+   "a_sign_report_only": true,
+   "b": true,
+   "c_ci": true,
+   "d_median": true,
+   "pass_": true
+  },
+  "8": {
+   "macro": -0.29587506833798394,
+   "macro_w5": -0.27171871022678806,
+   "median": -0.11434516732948774,
+   "ci_lo": -0.4958562939583989,
+   "ci_hi": -0.13662563871650607,
+   "k_pos": 4,
+   "sign_p": 1.9301194697618484e-05,
+   "e_kpos": 22.9,
+   "a_sign": true,
+   "a_sign_report_only": true,
+   "b": true,
+   "c_ci": true,
+   "d_median": true,
+   "pass_": true
+  },
+  "16": {
+   "macro": -0.16480616950850102,
+   "macro_w5": -0.12021273376873613,
+   "median": -0.05242783095754843,
+   "ci_lo": -0.3393615698278484,
+   "ci_hi": -0.03424204727615102,
+   "k_pos": 10,
+   "sign_p": 0.050102459732443094,
+   "e_kpos": 20.58,
+   "a_sign": false,
+   "a_sign_report_only": true,
+   "b": true,
+   "c_ci": true,
+   "d_median": true,
+   "pass_": true
+  }
+ },
+ "B": {
+  "2": {
+   "macro": 0.04647978269542552,
+   "ci_lo": 0.009054280122478768,
+   "ci_hi": 0.10277358946213007,
+   "k_pos": 22,
+   "p": 0.050102459732443094,
+   "contains_0": false,
+   "mean_over_theta_robust": 1.2596
+  },
+  "4": {
+   "macro": 0.02652418663935489,
+   "ci_lo": -0.010553092853189136,
+   "ci_hi": 0.07136097552447575,
+   "k_pos": 15,
+   "p": 0.860050065908581,
+   "contains_0": true,
+   "mean_over_theta_robust": 0.4833
+  },
+  "8": {
+   "macro": 0.04550118569932684,
+   "ci_lo": -0.0061909790005169486,
+   "ci_hi": 0.1293859963619863,
+   "k_pos": 16,
+   "p": 1.0,
+   "contains_0": true,
+   "mean_over_theta_robust": 0.5858
+  },
+  "16": {
+   "macro": -0.001003404864493379,
+   "ci_lo": -0.04423062361725081,
+   "ci_hi": 0.06480824581856723,
+   "k_pos": 8,
+   "p": 0.0070003666914999485,
+   "contains_0": true,
+   "mean_over_theta_robust": 0.0143
+  },
+  "verdict": "ABSENT",
+  "n_present": 1
+ },
+ "C": {
+  "2": {
+   "macro": -0.026292244486772434,
+   "ci_lo": -0.047563089433263796,
+   "ci_hi": -0.007652570209191803,
+   "k_pos": 13,
+   "p": 0.37708558747544885,
+   "contains_0": false,
+   "mean_over_theta_robust": 0.7125
+  },
+  "4": {
+   "macro": -0.030068221640596228,
+   "ci_lo": -0.05691515549352732,
+   "ci_hi": -0.007933843043308427,
+   "k_pos": 12,
+   "p": 0.21532714972272515,
+   "contains_0": false,
+   "mean_over_theta_robust": 0.5479
+  },
+  "8": {
+   "macro": -0.02971382862589713,
+   "ci_lo": -0.06115986673541684,
+   "ci_hi": -0.004325337384556597,
+   "k_pos": 13,
+   "p": 0.37708558747544885,
+   "contains_0": false,
+   "mean_over_theta_robust": 0.3825
+  },
+  "16": {
+   "macro": -0.0344991200951557,
+   "ci_lo": -0.06875816995152442,
+   "ci_hi": -0.008569482651994293,
+   "k_pos": 11,
+   "p": 0.11018416518345475,
+   "contains_0": false,
+   "mean_over_theta_robust": 0.4904
+  },
+  "verdict": "PRESENT",
+  "n_present": 4
+ },
+ "dose_gate": {
+  "verdict": "DOSE_LIMITED",
+  "rule": "R8: |macro| неубывающий, допуск падения <=20 % (предзапись)",
+  "steps": [
+   {
+    "step": "2->4",
+    "v1": 0.095,
+    "v2": 0.2363,
+    "pass_": true
+   },
+   {
+    "step": "4->8",
+    "v1": 0.2363,
+    "v2": 0.2207,
+    "pass_": true
+   },
+   {
+    "step": "8->16",
+    "v1": 0.2207,
+    "v2": 0.1313,
+    "pass_": false
+   }
+  ]
+ },
+ "h1_final": {
+  "H1": "NULL",
+  "H1_n_pass": 0,
+  "A": "CONFIRMED",
+  "A_n_pass": 4,
+  "final": "NULL",
+  "rule": "R1: min(H1, A) в порядке NULL<MARGINAL<CONFIRMED"
+ },
+ "verdict_r13": "NULL·PRESENT·SOLITON_PRESENT·DOSE_LIMITED",
+ "verdicts_published": [
+  "MARGINAL·PRESENT·SOLITON_PRESENT",
+  "NULL·PRESENT·SOLITON_PRESENT·DOSE_LIMITED"
+ ],
+ "wall_s": 0.4,
+ "note": "r1.3 — ревизия правил (P1–P6), данные те же (store не перепускается); r1.2 = MARGINAL·PRESENT·SOLITON_PRESENT остаётся опубликованным (правило 10). Trackio: disk-only reanalysis ~секунды, wall_s в артефакте (exemption, как мета-артефакты E-40)."
+}
