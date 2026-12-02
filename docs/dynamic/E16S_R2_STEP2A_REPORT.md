@@ -13,7 +13,7 @@
 | `Q_num` | **PASS** (шаг 1, не перепроверялся) | deep-equal 5/5 + якоря 6/6; `*_r2_prov.json`/`manifest.json` — `git diff` пуст ⇒ значения предсуществующих ключей не сдвинуты (новые данные писались только в **новые** файлы `machine_totality_r23.json`, `g13_resolution_r23.json`) |
 | `Q_rev` | **PASS** | `machine_subrevision = "r23"` в `machine_totality_r23.json` и в `g13_resolution_r23.json`; `r22` не занят — в §11 ТЗ две строки («`r22` зарезервировано под `p0_pins_probe`, работа НЕ сделана» / «r23 — номер ревизии машины + G17-измеритель + `gate_spec_sha256`»). Парсер проверен **фактическим запуском**: точный фрагмент `e16s_machine_totality.py:849-853` на живом тексте ТЗ → `PASS` (`_decl == {"r23"}`); designed-negative (в шапке `r21`←`r22`) → `tz_machine_subrevision_conflict: ТЗ объявляет ['r22', 'r23'] ≠ r23`. Полный прогон машины: `GATE: PASS []`, ни одного `tz_*` в `bad`. `r22` не занимали |
 | `Q_g17` | **PASS** | `peaks_rss` содержит все 4 ветки (`A`, `A′`, `B`, `C`); `B.j_of = "statm_peak_gb"`, `B.ru_maxrss_exceeds_cap = true`, `B.over_by_gb = 0.59` (+ правило `raw ru_maxrss_gb − g17_b_gb`), `A′.taken = false`; старые ключи с прежними значениями: `B_peak_gb = 7.67`, `ru_maxrss_gb = 8.59`, `teacher_peak_gb = 10.68` |
-| `Q_det` | **PASS** | три прогона r23 (`/tmp/mt_a.json`, `/tmp/mt_b.json`, `results/E16s/machine_totality_r23.json`) — **один sha256 `616fb4b1b981633bc0451b6d9fcb1b4e9159da7937821f6c378d03b3cb2154bf`**, т.е. бит-идентичны целиком. Игнорируемые поля по спецификации — `loadavg_at_start`, `built_at`: в артефакте машины их **нет** (машина disk-only, процесс не меряет), поэтому исключения не понадобились; релаксация объявлена, но не использована (детерминизм строже требуемого) |
+| `Q_det` | **PASS** | три прогона r23 (`/tmp/mt_a.json`, `/tmp/mt_b.json`, `results/E16s/machine_totality_r23.json`) — **один sha256** (на момент прогона — сборка до правок U2/U3: `616fb4b1…`; пост-фикс перепрогон 2026-12-02 даёт бит-идентичный `ec0eac46…`), т.е. бит-идентичны целиком. Игнорируемые поля по спецификации — `loadavg_at_start`, `built_at`: в артефакте машины их **нет** (машина disk-only, процесс не меряет), поэтому исключения не понадобились; релаксация объявлена, но не использована (детерминизм строже требуемого) |
 
 ## 2. `gate_spec_sha256` (ТЗ §2.4, scope B-R3-2)
 
@@ -91,12 +91,19 @@
 
 | файл | sha256 |
 |---|---|
-| `experiments/_audit_checks/e16s_machine_totality.py` | `f883a5857e954e4277f99da4b3260584938d4960aae2dd269c688f508c33bcc0` |
+| `experiments/_audit_checks/e16s_machine_totality.py` | `40d7b8238d1321933ac9f127e8e23572979462fdb2596b50e4338ab0b35ff489` |
 | `docs/dynamic/TZ_E16s.md` | `613be0add0e8017f8eaf9ec69b3084bd9668658a8cff0f95b23703d29a352c3a` |
-| `results/E16s/machine_totality_r23.json` | `616fb4b1b981633bc0451b6d9fcb1b4e9159da7937821f6c378d03b3cb2154bf` |
-| `results/E16s/g13_resolution_r23.json` | `20bb8919f595004f7152c03172e3b50657dbbd1e9148479a7b4828c940b2e299` |
-| `docs/dynamic/E16S_VERDICTS.md` | `7322e993ed9adac4b4354570933f35e278f4baa5a2486d7095bbaffe1b46f4bd` |
+| `results/E16s/machine_totality_r23.json` | `ec0eac461fae643a4de11c7083ad640109da4d2dc36363d13cb412c24f76c5dc` |
+| `results/E16s/g13_resolution_r23.json` | `41f04390b5cf9d3eb4709e8fdcd73c8bbe6aaf28057be92b040bf051ad3433d0` |
+| `docs/dynamic/E16S_VERDICTS.md` | `5e7e8420c30d5b3a60e39f175443775161f94858f1c3965cc35ce5e19edfc931` (до правки §3.1 02.12 — `7322e993…`) |
 | `docs/dynamic/E16S_R2_STEP2A_REPORT.md` | — (self-sha невозможен; `sha256sum` после записи) |
+
+**Re-anchor 2026-12-02 (после правок по ревью U2/U3).** Первая редакция этой таблицы цитировала sha
+сборки **до** правок допуска M3 (`f883a585…`) и её артефактов (`616fb4b1…`, `20bb8919…`). После правок
+(`tolerance_executed = 1e-6`, per-field допуски; см. §4.3) байты сменились — актуальные sha в таблице
+выше. Числа и вердикты не менялись: перепрогон машины на пост-фикс коде даёт бит-идентичный
+`machine_totality_r23.json` с sha `ec0eac46…` (`GATE: PASS []`), `g13_resolution_r23.json` —
+`41f04390…` до и после.
 
 Файлы `results/E16s/{replay_*,p1_teacher_*,p1b_*,tokenset_*}.json`, `results/E16s/manifest.json`,
 `results/E16s/*_r2_prov.json` — **не изменялись**.

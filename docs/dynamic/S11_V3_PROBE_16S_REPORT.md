@@ -6,7 +6,12 @@
 - провенанс sha256: script `8342f791ab45a524`, tz `843753fdee22107f`, zoo-artifact `d99e2c1645ace89b`, enum-r3 `980876e2e5fba30b`, pool `251ea70a8c6925a2` (fp `36f68b77ea1c6707`)
 - start `2026-12-02T04:11:41` → finish `2026-12-02T04:25:12`, wall 811.4 s; model `gpt2` device `cpu` dtype `fp32` threads 4, batch=1, eager
 - строк stage 1: 384 (ожидалось 384); форвардов план/факт 7548/1000 (base/identity 32, candidate-вызовов 968, переиспользовано кэшем 112); stage 2: new 559, pilot 89, нулль 2
-- артефакт `/home/survivor/work/prism/results/local_probe/s11_v3_probe_16s.json` (копия `/tmp/s11_16s.json`), лог `/tmp/s11_16s.log` (md5 до финальных 3 строк `88b2840ecaa297db55ba7c298278e118`; строка `verdict(inf)=…` в разрез входит), копия лога `/home/survivor/work/prism/logs/S11/s11_v3_probe_16s.log`
+- артефакт `/home/survivor/work/prism/results/local_probe/s11_v3_probe_16s.json` (копия `/tmp/s11_16s.json`), лог (канон) `logs/S11/s11_v3_probe_16s.log` — md5 префикса до финальных 3 строк `88b2840ecaa297db55ba7c298278e118` (строка `verdict(inf)=…` в разрез входит); рабочая копия прогона — `/tmp/s11_16s.log` (эфемерна, канон выше)
+- артефакт `md5_snapshot_len = 46449` — **символы** (тот же префикс = 46803 байт); md5 считается по байтам, поэтому публикуются обе величины
+
+**trackio:** ран `expS11_probe_16s_r1` (12 точек, t=0 → 811.53, `finished_at` + `status: "ok"`,
+`md5_log`) исторически пишет `config.log = /tmp/s11_16s.log`; канон — `logs/S11/s11_v3_probe_16s.log`.
+БД trackio — регенерируемый кэш от логов, задним числом не правится.
 
 ## Гейты машины (ТЗ §3)
 
@@ -115,10 +120,20 @@ count_null = 11 случайных j' (из бачкетов screen-событи
 event: stage-1 row (doc,d,i,arm,j,jp) with single-throw inf_screen = ce0 - cej(jp) and |inf_screen| >= K*floor_d (K=100.0, floor_d from the zoo r2 panel, see event_rule). Confirmation (stage 2, exact enumeration of the whole count-class bucket): mean_inf = mean over ALL j' in the bucket of (ce0 - cej(j')); stable iff sign(mean_inf)==sign(inf_screen) AND |mean_inf| >= S*K*floor_d (S=0.5). Truncation (TZ rev3 §2, imperative): n_events_screened counts screen events in the UNSEEN docs [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] ONLY (pilot docs [0, 1, 2, 3] are never counted); if n_events_screened > 20 exactly 20 events with the largest |inf_screen| are enumerated (tie-break (-|inf|, doc, d, i, arm)), otherwise all are enumerated; n_events_truncated = n_events_screened - n_events_enumerated. Pilot events are ALWAYS enumerated, outside the top-20 and outside all n_events_* counters (published as pilot: screened/enumerated). Budget: stage-2 forwards > 12000 is an instrumental failure (STOP). Branch order (deterministic, exactly one branch): (1) INSTRUMENT_DEFECT if any gate in {g_plan16, g_zoo16, g2, g3_identity, g3_coverage, g_stage2_budget} is not ok (g_zoo16 ok=null, i.e. --skip-gzoo16, counts as not ok: a run that did not reproduce the zoo single-throw values publishes no verdict); (2) DETECTED_STABLE if at least one stable event exists in the UNSEEN docs (a positive answer is valid regardless of truncation); (3) INSUFFICIENT_STAGE2 if truncation happened (n_events_screened > 20) and 0 of the enumerated unseen events are stable; (4) NO_STABLE_EXTREME if there was no truncation and 0 stable unseen events. Pilot stability (expected 6 screened / 4 stable) is a DESCRIPTIVE control only: it never enters branches 2-4. 'DETECTED_STABLE => S11 is executable' is NOT allowed (TZ §4).
 ```
 
+## Ограничение специфичности (ревью 2026-12-02)
+
+`DETECTED_STABLE` — это «в пуле есть устойчивое экстремальное влияние», а не «детектор с измеренным
+FPR». Нулль (11/22) считается в **тех же** позициях, которые уже отобрала screen-стадия, с одним
+случайным `j'` на событие, и сравнивается с **screen**-порогом `K·floor_d`, а не с порогом
+устойчивости `0.5·K·floor_d` — поэтому 11/22 нельзя читать как долю ложных срабатываний детектора.
+Следующая машина S11 обязана нести: (а) нулль на уровне bucket-mean по **неотобранным** позициям;
+(б) явную marginal-полосу (расстояние до порога устойчивости); (в) floor-панель с двумя
+реализациями (zoo vs enum: 22 → 13 событий).
+
 ## Следующий шаг
 
 следующий шаг (не в этом ТЗ): дизайн детектирующей машины S11-T35 (критерий события, контроль перестановок, power на detection). «DETECTED_STABLE ⇒ S11 исполнен» — НЕ ДОПУСКАЕТСЯ (ТЗ §4).
 
-Числа взяты из артефакта `s11_v3_probe_16s.json`; лог — `s11_16s.log` (md5 до финальных 3 строк 88b2840ecaa297db55ba7c298278e118).
+Числа взяты из артефакта `s11_v3_probe_16s.json`; лог — `logs/S11/s11_v3_probe_16s.log` (канон; рабочая копия `/tmp/s11_16s.log`), md5 префикса 492 строк = `88b2840ecaa297db55ba7c298278e118` (46803 байт / 46449 символов).
 
 S11_V3_PROBE_16S_DONE
