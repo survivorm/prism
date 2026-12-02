@@ -1,0 +1,130 @@
+[{"stream_name":"stdout","time":3.299753184,"data":"Collecting transformers==5.15.1\n"}
+,{"stream_name":"stdout","time":3.3978604150000002,"data":"  Downloading transformers-5.15.1-py3-none-any.whl.metadata (32 kB)\n"}
+,{"stream_name":"stdout","time":3.618559228,"data":"Collecting safetensors==0.8.0\n"}
+,{"stream_name":"stdout","time":3.638855611,"data":"  Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)\n"}
+,{"stream_name":"stdout","time":3.681368215,"data":"Downloading transformers-5.15.1-py3-none-any.whl (11.7 MB)\n"}
+,{"stream_name":"stdout","time":4.021625632,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.7/11.7 MB 41.3 MB/s  0:00:00\n"}
+,{"stream_name":"stdout","time":4.041486004,"data":"Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)\n"}
+,{"stream_name":"stdout","time":4.269463768,"data":"Installing collected packages: transformers, safetensors\n"}
+,{"stream_name":"stdout","time":4.270050338,"data":"  Attempting uninstall: transformers\n"}
+,{"stream_name":"stdout","time":4.296931281,"data":"    Found existing installation: transformers 5.12.1\n"}
+,{"stream_name":"stdout","time":5.188809687,"data":"    Uninstalling transformers-5.12.1:\n"}
+,{"stream_name":"stdout","time":9.341274122,"data":"      Successfully uninstalled transformers-5.12.1\n"}
+,{"stream_name":"stdout","time":16.490334369,"data":"  Attempting uninstall: safetensors\n"}
+,{"stream_name":"stdout","time":16.605333622,"data":"    Found existing installation: safetensors 0.7.0\n"}
+,{"stream_name":"stdout","time":16.610497732,"data":"    Uninstalling safetensors-0.7.0:\n"}
+,{"stream_name":"stdout","time":16.764078099,"data":"      Successfully uninstalled safetensors-0.7.0\n"}
+,{"stream_name":"stdout","time":16.890476342,"data":"\n"}
+,{"stream_name":"stdout","time":16.909124644,"data":"Successfully installed safetensors-0.8.0 transformers-5.15.1\n"}
+,{"stream_name":"stderr","time":16.909267884,"data":"WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n"}
+,{"stream_name":"stdout","time":24.832108584,"data":"  [pip] transformers=5.15.1\n"}
+,{"stream_name":"stderr","time":38.420809552,"data":"/usr/local/lib/python3.12/site-packages/torch_xla/experimental/gru.py:113: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":38.420839072,"data":"  * **h_n**: tensor of shape :math:`(D * \\text{num\\_layers}, H_{out})` or\n"}
+,{"stream_name":"stderr","time":44.382917012,"data":"/usr/local/lib/python3.12/site-packages/torch_xla/__init__.py:258: UserWarning: `tensorflow` can conflict with `torch-xla`. Prefer `tensorflow-cpu` when using PyTorch/XLA. To silence this warning, `pip uninstall -y tensorflow \u0026\u0026 pip install tensorflow-cpu`. If you are in a notebook environment such as Colab or Kaggle, restart your notebook runtime afterwards.\n"}
+,{"stream_name":"stderr","time":44.382946622,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":46.225046096,"data":"/kaggle/src/script.py:52: DeprecationWarning: Use torch_xla.device instead\n"}
+,{"stream_name":"stderr","time":46.225071226,"data":"  xdev = xm.xla_device()\n"}
+,{"stream_name":"stderr","time":49.620015527,"data":"WARNING: Logging before InitGoogle() is written to STDERR\n"}
+,{"stream_name":"stderr","time":49.620041927,"data":"E0000 00:00:1796192243.657635       7 common_lib.cc:648] Could not set metric server port: INVALID_ARGUMENT: Could not find SliceBuilder port 8471 in any of the 0 ports provided in `tpu_process_addresses`=\"local\"\n"}
+,{"stream_name":"stderr","time":49.620073307,"data":"=== Source Location Trace: === \n"}
+,{"stream_name":"stderr","time":49.620076617,"data":"learning/45eac/tfrc/runtime/common_lib.cc:238\n"}
+,{"stream_name":"stdout","time":60.002129947,"data":"[TPU] device=xla:0 torch=2.8.0+cpu transformers=5.15.1\n"}
+,{"stream_name":"stdout","time":60.002158627,"data":"STARTED_AT=2026-12-02T06:17:34+0000\n"}
+,{"stream_name":"stdout","time":60.002163127,"data":"STAGE: load_data\n"}
+,{"stream_name":"stdout","time":60.658391984,"data":"STAGE: load_data  (0.7s, total 1s)\n"}
+,{"stream_name":"stdout","time":69.045778664,"data":"STAGE: load_models\n"}
+,{"stream_name":"stderr","time":69.217228293,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":69.217254893,"data":"WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":69.267058159,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":156.614161144,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [01:25\u003c01:25, 85.41s/it]\rFetching 2 files: 100%|██████████| 2/2 [01:25\u003c00:00, 42.71s/it]\n"}
+,{"stream_name":"stderr","time":158.53827404,"data":"\rLoading weights:   0%|          | 0/426 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/426 [00:00\u003c06:41,  1.06it/s]\rLoading weights:  56%|█████▌    | 237/426 [00:01\u003c00:00, 310.41it/s]\rLoading weights:  88%|████████▊ | 375/426 [00:01\u003c00:00, 288.32it/s]\rLoading weights: 100%|██████████| 426/426 [00:01\u003c00:00, 241.94it/s]\n"}
+,{"stream_name":"stderr","time":176.781365293,"data":"\rLoading weights:   0%|          | 0/320 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/320 [00:00\u003c02:06,  2.52it/s]\rLoading weights: 100%|██████████| 320/320 [00:00\u003c00:00, 781.24it/s]\n"}
+,{"stream_name":"stdout","time":177.100857391,"data":"  4B: 32 layers, D_L=2560; 0.8B: 24 layers, D_S=1024\n"}
+,{"stream_name":"stdout","time":177.100886291,"data":"STAGE: load_models  (108.1s, total 117s)\n"}
+,{"stream_name":"stdout","time":177.100890671,"data":"STAGE: embeddings_gramian\n"}
+,{"stream_name":"stdout","time":183.279770011,"data":"  G@G_inv - I max = 1.01e-04\n"}
+,{"stream_name":"stdout","time":200.510125724,"data":"STATUS: crash\n"}
+,{"stream_name":"stdout","time":200.510177224,"data":"[FAIL] unhandled: torch_xla/csrc/aten_xla_bridge.cpp:110 : Check failed: xtensor \n"}
+,{"stream_name":"stdout","time":200.510183284,"data":"*** Begin stack trace ***\n"}
+,{"stream_name":"stdout","time":200.510187794,"data":"\ttsl::CurrentStackTrace[abi:cxx11]()\n"}
+,{"stream_name":"stdout","time":200.510192474,"data":"\ttorch_xla::bridge::GetXlaTensor(at::Tensor const\u0026)\n"}
+,{"stream_name":"stdout","time":200.510196914,"data":"\ttorch_xla::XLANativeFunctions::mm(at::Tensor const\u0026, at::Tensor const\u0026)\n"}
+,{"stream_name":"stdout","time":200.510201544,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510205654,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510209844,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510214124,"data":"\tat::_ops::mm::redispatch(c10::DispatchKeySet, at::Tensor const\u0026, at::Tensor const\u0026)\n"}
+,{"stream_name":"stdout","time":200.510237444,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510240524,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510243344,"data":"\tat::_ops::mm::call(at::Tensor const\u0026, at::Tensor const\u0026)\n"}
+,{"stream_name":"stdout","time":200.510246314,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510249104,"data":"\tat::native::matmul(at::Tensor const\u0026, at::Tensor const\u0026)\n"}
+,{"stream_name":"stdout","time":200.510252194,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510255404,"data":"\tat::_ops::matmul::call(at::Tensor const\u0026, at::Tensor const\u0026)\n"}
+,{"stream_name":"stdout","time":200.510259584,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510262444,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510265174,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510267914,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510270654,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510273374,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510276104,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510278834,"data":"\t_PyEval_EvalFrameDefault\n"}
+,{"stream_name":"stdout","time":200.510281694,"data":"\tPyEval_EvalCode\n"}
+,{"stream_name":"stdout","time":200.510284534,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510287274,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510290004,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510292754,"data":"\t_PyRun_SimpleFileObject\n"}
+,{"stream_name":"stdout","time":200.510295574,"data":"\t_PyRun_AnyFileObject\n"}
+,{"stream_name":"stdout","time":200.510298354,"data":"\tPy_RunMain\n"}
+,{"stream_name":"stdout","time":200.510301154,"data":"\tPy_BytesMain\n"}
+,{"stream_name":"stdout","time":200.510303914,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510306674,"data":"\t__libc_start_main\n"}
+,{"stream_name":"stdout","time":200.510309444,"data":"\t_start\n"}
+,{"stream_name":"stdout","time":200.510312234,"data":"*** End stack trace ***\n"}
+,{"stream_name":"stdout","time":200.510315084,"data":"Input tensor is not an XLA tensor: torch.FloatTensor\n"}
+,{"stream_name":"stdout","time":200.510594514,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":200.510599444,"data":"  File \"/kaggle/src/script.py\", line 536, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":200.510602154,"data":"    main()\n"}
+,{"stream_name":"stdout","time":200.510604454,"data":"  File \"/kaggle/src/script.py\", line 341, in main\n"}
+,{"stream_name":"stdout","time":200.510606864,"data":"    A_RL = R.T @ A_CL\n"}
+,{"stream_name":"stdout","time":200.510609104,"data":"           ~~~~^~~~~~\n"}
+,{"stream_name":"stdout","time":200.510611344,"data":"RuntimeError: torch_xla/csrc/aten_xla_bridge.cpp:110 : Check failed: xtensor \n"}
+,{"stream_name":"stdout","time":200.510613634,"data":"*** Begin stack trace ***\n"}
+,{"stream_name":"stdout","time":200.510615894,"data":"\ttsl::CurrentStackTrace[abi:cxx11]()\n"}
+,{"stream_name":"stdout","time":200.510618234,"data":"\ttorch_xla::bridge::GetXlaTensor(at::Tensor const\u0026)\n"}
+,{"stream_name":"stdout","time":200.510620614,"data":"\ttorch_xla::XLANativeFunctions::mm(at::Tensor const\u0026, at::Tensor const\u0026)\n"}
+,{"stream_name":"stdout","time":200.510623074,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510625284,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510627464,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510634544,"data":"\tat::_ops::mm::redispatch(c10::DispatchKeySet, at::Tensor const\u0026, at::Tensor const\u0026)\n"}
+,{"stream_name":"stdout","time":200.510636994,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510639214,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510641444,"data":"\tat::_ops::mm::call(at::Tensor const\u0026, at::Tensor const\u0026)\n"}
+,{"stream_name":"stdout","time":200.510643754,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510645954,"data":"\tat::native::matmul(at::Tensor const\u0026, at::Tensor const\u0026)\n"}
+,{"stream_name":"stdout","time":200.510648264,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510650454,"data":"\tat::_ops::matmul::call(at::Tensor const\u0026, at::Tensor const\u0026)\n"}
+,{"stream_name":"stdout","time":200.510652774,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510654974,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510657354,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510659544,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510662154,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510664344,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510666574,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510668944,"data":"\t_PyEval_EvalFrameDefault\n"}
+,{"stream_name":"stdout","time":200.510671404,"data":"\tPyEval_EvalCode\n"}
+,{"stream_name":"stdout","time":200.510673634,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510675824,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510678014,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510680424,"data":"\t_PyRun_SimpleFileObject\n"}
+,{"stream_name":"stdout","time":200.510683844,"data":"\t_PyRun_AnyFileObject\n"}
+,{"stream_name":"stdout","time":200.510686074,"data":"\tPy_RunMain\n"}
+,{"stream_name":"stdout","time":200.510688344,"data":"\tPy_BytesMain\n"}
+,{"stream_name":"stdout","time":200.510690694,"data":"\t\n"}
+,{"stream_name":"stdout","time":200.510692924,"data":"\t__libc_start_main\n"}
+,{"stream_name":"stdout","time":200.510695234,"data":"\t_start\n"}
+,{"stream_name":"stdout","time":200.510697624,"data":"*** End stack trace ***\n"}
+,{"stream_name":"stdout","time":200.510699894,"data":"Input tensor is not an XLA tensor: torch.FloatTensor\n"}
+,{"stream_name":"stdout","time":200.510702214,"data":"\n"}
+,{"stream_name":"stderr","time":214.309929289,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":215.528342612,"data":"[NbConvertApp] Writing 397164 bytes to __results__.html\n"}
+]
