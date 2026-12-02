@@ -1,0 +1,1458 @@
+{
+ "machine": "e16s",
+ "machine_subrevision": "r24",
+ "script_sha256": "2b25fb8029fc2345b426613899f7597fbe13e487db4a8d4f0009990ff7006ee8",
+ "tz_sha256": "ba4d615e330333291800b1ca72482d185ea757f224350e8b72897061cfc3998c",
+ "tz_path": "docs/TZ_E16S_R24.md",
+ "store_sha256": "a6fc7b4d924abd92540f882a4744746636beab48a63a0e843d4e944bb124df07",
+ "store_path": "results/E16s/replay_r2.json",
+ "started_at": "2026-12-02T11:41:05+03:00",
+ "finished_at": "2026-12-02T11:41:05+03:00",
+ "wall_s": 0.017,
+ "n_per_cell": 24,
+ "arms": [
+  "BOTH",
+  "R"
+ ],
+ "doses": [
+  "0.0",
+  "0.1",
+  "0.25",
+  "0.5",
+  "0.75",
+  "1.0"
+ ],
+ "thresholds": {
+  "lo": 0.1,
+  "hi": 0.75,
+  "sensitivity_lo": [
+   0.05,
+   0.25
+  ],
+  "outer_ratio_thr": [
+   0.65,
+   0.75,
+   0.85
+  ],
+  "rule_basis": "ТЗ r24 §3: 0.10/0.75 объявлены ДО пересчёта; итог — только 0.10"
+ },
+ "source_path": {
+  "per_query": {
+   "BOTH/0.0": "results/E16s/replay_r2.json → retention.BOTH[\"0.0\"].per_query[].retention",
+   "BOTH/0.1": "results/E16s/replay_r2.json → retention.BOTH[\"0.1\"].per_query[].retention",
+   "BOTH/0.25": "results/E16s/replay_r2.json → retention.BOTH[\"0.25\"].per_query[].retention",
+   "BOTH/0.5": "results/E16s/replay_r2.json → retention.BOTH[\"0.5\"].per_query[].retention",
+   "BOTH/0.75": "results/E16s/replay_r2.json → retention.BOTH[\"0.75\"].per_query[].retention",
+   "BOTH/1.0": "results/E16s/replay_r2.json → retention.BOTH[\"1.0\"].per_query[].retention",
+   "R/0.0": "results/E16s/replay_r2.json → retention.R[\"0.0\"].per_query[].retention",
+   "R/0.1": "results/E16s/replay_r2.json → retention.R[\"0.1\"].per_query[].retention",
+   "R/0.25": "results/E16s/replay_r2.json → retention.R[\"0.25\"].per_query[].retention",
+   "R/0.5": "results/E16s/replay_r2.json → retention.R[\"0.5\"].per_query[].retention",
+   "R/0.75": "results/E16s/replay_r2.json → retention.R[\"0.75\"].per_query[].retention",
+   "R/1.0": "results/E16s/replay_r2.json → retention.R[\"1.0\"].per_query[].retention"
+  },
+  "rule": "results/E16s/replay_r2.json (только чтение)"
+ },
+ "bins": {
+  "BOTH": {
+   "0.0": {
+    "lo": 0,
+    "mid": 11,
+    "hi": 13
+   },
+   "0.1": {
+    "lo": 0,
+    "mid": 4,
+    "hi": 20
+   },
+   "0.25": {
+    "lo": 0,
+    "mid": 9,
+    "hi": 15
+   },
+   "0.5": {
+    "lo": 5,
+    "mid": 6,
+    "hi": 13
+   },
+   "0.75": {
+    "lo": 8,
+    "mid": 5,
+    "hi": 11
+   },
+   "1.0": {
+    "lo": 13,
+    "mid": 3,
+    "hi": 8
+   }
+  },
+  "R": {
+   "0.0": {
+    "lo": 0,
+    "mid": 11,
+    "hi": 13
+   },
+   "0.1": {
+    "lo": 0,
+    "mid": 4,
+    "hi": 20
+   },
+   "0.25": {
+    "lo": 0,
+    "mid": 5,
+    "hi": 19
+   },
+   "0.5": {
+    "lo": 3,
+    "mid": 7,
+    "hi": 14
+   },
+   "0.75": {
+    "lo": 5,
+    "mid": 7,
+    "hi": 12
+   },
+   "1.0": {
+    "lo": 7,
+    "mid": 6,
+    "hi": 11
+   }
+  }
+ },
+ "bimodal_primary": {
+  "BOTH": {
+   "0.0": {
+    "threshold": 0.1,
+    "hi_threshold": 0.75,
+    "lo": 0,
+    "mid": 11,
+    "hi": 13,
+    "supported": false,
+    "p_binom": 0.9323412209675687,
+    "rule": "supported = (mid<lo) and (mid<hi) and P(X ≤ mid | n=24, p=1/3) < 0.05"
+   },
+   "0.1": {
+    "threshold": 0.1,
+    "hi_threshold": 0.75,
+    "lo": 0,
+    "mid": 4,
+    "hi": 20,
+    "supported": false,
+    "p_binom": 0.05935121427049353,
+    "rule": "supported = (mid<lo) and (mid<hi) and P(X ≤ mid | n=24, p=1/3) < 0.05"
+   },
+   "0.25": {
+    "threshold": 0.1,
+    "hi_threshold": 0.75,
+    "lo": 0,
+    "mid": 9,
+    "hi": 15,
+    "supported": false,
+    "p_binom": 0.7461651198162736,
+    "rule": "supported = (mid<lo) and (mid<hi) and P(X ≤ mid | n=24, p=1/3) < 0.05"
+   },
+   "0.5": {
+    "threshold": 0.1,
+    "hi_threshold": 0.75,
+    "lo": 5,
+    "mid": 6,
+    "hi": 13,
+    "supported": false,
+    "p_binom": 0.2631821297380505,
+    "rule": "supported = (mid<lo) and (mid<hi) and P(X ≤ mid | n=24, p=1/3) < 0.05"
+   },
+   "0.75": {
+    "threshold": 0.1,
+    "hi_threshold": 0.75,
+    "lo": 8,
+    "mid": 5,
+    "hi": 11,
+    "supported": false,
+    "p_binom": 0.13825350412890267,
+    "rule": "supported = (mid<lo) and (mid<hi) and P(X ≤ mid | n=24, p=1/3) < 0.05"
+   },
+   "1.0": {
+    "threshold": 0.1,
+    "hi_threshold": 0.75,
+    "lo": 13,
+    "mid": 3,
+    "hi": 8,
+    "supported": true,
+    "p_binom": 0.019900069341288962,
+    "rule": "supported = (mid<lo) and (mid<hi) and P(X ≤ mid | n=24, p=1/3) < 0.05"
+   }
+  },
+  "R": {
+   "0.0": {
+    "threshold": 0.1,
+    "hi_threshold": 0.75,
+    "lo": 0,
+    "mid": 11,
+    "hi": 13,
+    "supported": false,
+    "p_binom": 0.9323412209675687,
+    "rule": "supported = (mid<lo) and (mid<hi) and P(X ≤ mid | n=24, p=1/3) < 0.05"
+   },
+   "0.1": {
+    "threshold": 0.1,
+    "hi_threshold": 0.75,
+    "lo": 0,
+    "mid": 4,
+    "hi": 20,
+    "supported": false,
+    "p_binom": 0.05935121427049353,
+    "rule": "supported = (mid<lo) and (mid<hi) and P(X ≤ mid | n=24, p=1/3) < 0.05"
+   },
+   "0.25": {
+    "threshold": 0.1,
+    "hi_threshold": 0.75,
+    "lo": 0,
+    "mid": 5,
+    "hi": 19,
+    "supported": false,
+    "p_binom": 0.13825350412890267,
+    "rule": "supported = (mid<lo) and (mid<hi) and P(X ≤ mid | n=24, p=1/3) < 0.05"
+   },
+   "0.5": {
+    "threshold": 0.1,
+    "hi_threshold": 0.75,
+    "lo": 3,
+    "mid": 7,
+    "hi": 14,
+    "supported": false,
+    "p_binom": 0.42380464837838333,
+    "rule": "supported = (mid<lo) and (mid<hi) and P(X ≤ mid | n=24, p=1/3) < 0.05"
+   },
+   "0.75": {
+    "threshold": 0.1,
+    "hi_threshold": 0.75,
+    "lo": 5,
+    "mid": 7,
+    "hi": 12,
+    "supported": false,
+    "p_binom": 0.42380464837838333,
+    "rule": "supported = (mid<lo) and (mid<hi) and P(X ≤ mid | n=24, p=1/3) < 0.05"
+   },
+   "1.0": {
+    "threshold": 0.1,
+    "hi_threshold": 0.75,
+    "lo": 7,
+    "mid": 6,
+    "hi": 11,
+    "supported": false,
+    "p_binom": 0.2631821297380505,
+    "rule": "supported = (mid<lo) and (mid<hi) and P(X ≤ mid | n=24, p=1/3) < 0.05"
+   }
+  }
+ },
+ "sensitivity": {
+  "0.05": {
+   "BOTH": {
+    "0.0": {
+     "lo": 0,
+     "mid": 11,
+     "hi": 13,
+     "supported": false,
+     "p_binom": 0.9323412209675687,
+     "threshold": 0.05,
+     "hi_threshold": 0.75
+    },
+    "0.1": {
+     "lo": 0,
+     "mid": 4,
+     "hi": 20,
+     "supported": false,
+     "p_binom": 0.05935121427049353,
+     "threshold": 0.05,
+     "hi_threshold": 0.75
+    },
+    "0.25": {
+     "lo": 0,
+     "mid": 9,
+     "hi": 15,
+     "supported": false,
+     "p_binom": 0.7461651198162736,
+     "threshold": 0.05,
+     "hi_threshold": 0.75
+    },
+    "0.5": {
+     "lo": 4,
+     "mid": 7,
+     "hi": 13,
+     "supported": false,
+     "p_binom": 0.42380464837838333,
+     "threshold": 0.05,
+     "hi_threshold": 0.75
+    },
+    "0.75": {
+     "lo": 7,
+     "mid": 6,
+     "hi": 11,
+     "supported": false,
+     "p_binom": 0.2631821297380505,
+     "threshold": 0.05,
+     "hi_threshold": 0.75
+    },
+    "1.0": {
+     "lo": 13,
+     "mid": 3,
+     "hi": 8,
+     "supported": true,
+     "p_binom": 0.019900069341288962,
+     "threshold": 0.05,
+     "hi_threshold": 0.75
+    }
+   },
+   "R": {
+    "0.0": {
+     "lo": 0,
+     "mid": 11,
+     "hi": 13,
+     "supported": false,
+     "p_binom": 0.9323412209675687,
+     "threshold": 0.05,
+     "hi_threshold": 0.75
+    },
+    "0.1": {
+     "lo": 0,
+     "mid": 4,
+     "hi": 20,
+     "supported": false,
+     "p_binom": 0.05935121427049353,
+     "threshold": 0.05,
+     "hi_threshold": 0.75
+    },
+    "0.25": {
+     "lo": 0,
+     "mid": 5,
+     "hi": 19,
+     "supported": false,
+     "p_binom": 0.13825350412890267,
+     "threshold": 0.05,
+     "hi_threshold": 0.75
+    },
+    "0.5": {
+     "lo": 1,
+     "mid": 9,
+     "hi": 14,
+     "supported": false,
+     "p_binom": 0.7461651198162736,
+     "threshold": 0.05,
+     "hi_threshold": 0.75
+    },
+    "0.75": {
+     "lo": 4,
+     "mid": 8,
+     "hi": 12,
+     "supported": false,
+     "p_binom": 0.594466074433737,
+     "threshold": 0.05,
+     "hi_threshold": 0.75
+    },
+    "1.0": {
+     "lo": 6,
+     "mid": 7,
+     "hi": 11,
+     "supported": false,
+     "p_binom": 0.42380464837838333,
+     "threshold": 0.05,
+     "hi_threshold": 0.75
+    }
+   }
+  },
+  "0.25": {
+   "BOTH": {
+    "0.0": {
+     "lo": 0,
+     "mid": 11,
+     "hi": 13,
+     "supported": false,
+     "p_binom": 0.9323412209675687,
+     "threshold": 0.25,
+     "hi_threshold": 0.75
+    },
+    "0.1": {
+     "lo": 0,
+     "mid": 4,
+     "hi": 20,
+     "supported": false,
+     "p_binom": 0.05935121427049353,
+     "threshold": 0.25,
+     "hi_threshold": 0.75
+    },
+    "0.25": {
+     "lo": 1,
+     "mid": 8,
+     "hi": 15,
+     "supported": false,
+     "p_binom": 0.594466074433737,
+     "threshold": 0.25,
+     "hi_threshold": 0.75
+    },
+    "0.5": {
+     "lo": 5,
+     "mid": 6,
+     "hi": 13,
+     "supported": false,
+     "p_binom": 0.2631821297380505,
+     "threshold": 0.25,
+     "hi_threshold": 0.75
+    },
+    "0.75": {
+     "lo": 10,
+     "mid": 3,
+     "hi": 11,
+     "supported": true,
+     "p_binom": 0.019900069341288962,
+     "threshold": 0.25,
+     "hi_threshold": 0.75
+    },
+    "1.0": {
+     "lo": 13,
+     "mid": 3,
+     "hi": 8,
+     "supported": true,
+     "p_binom": 0.019900069341288962,
+     "threshold": 0.25,
+     "hi_threshold": 0.75
+    }
+   },
+   "R": {
+    "0.0": {
+     "lo": 0,
+     "mid": 11,
+     "hi": 13,
+     "supported": false,
+     "p_binom": 0.9323412209675687,
+     "threshold": 0.25,
+     "hi_threshold": 0.75
+    },
+    "0.1": {
+     "lo": 0,
+     "mid": 4,
+     "hi": 20,
+     "supported": false,
+     "p_binom": 0.05935121427049353,
+     "threshold": 0.25,
+     "hi_threshold": 0.75
+    },
+    "0.25": {
+     "lo": 1,
+     "mid": 4,
+     "hi": 19,
+     "supported": false,
+     "p_binom": 0.05935121427049353,
+     "threshold": 0.25,
+     "hi_threshold": 0.75
+    },
+    "0.5": {
+     "lo": 5,
+     "mid": 5,
+     "hi": 14,
+     "supported": false,
+     "p_binom": 0.13825350412890267,
+     "threshold": 0.25,
+     "hi_threshold": 0.75
+    },
+    "0.75": {
+     "lo": 6,
+     "mid": 6,
+     "hi": 12,
+     "supported": false,
+     "p_binom": 0.2631821297380505,
+     "threshold": 0.25,
+     "hi_threshold": 0.75
+    },
+    "1.0": {
+     "lo": 10,
+     "mid": 3,
+     "hi": 11,
+     "supported": true,
+     "p_binom": 0.019900069341288962,
+     "threshold": 0.25,
+     "hi_threshold": 0.75
+    }
+   }
+  }
+ },
+ "sensitivity_note": "блок ЧУВСТВИТЕЛЬНОСТИ (lo = 0.05 / 0.25, hi = 0.75); итог C1 берётся ТОЛЬКО из набора 0.10 (G24-4)",
+ "outer_ratio_sensitivity": {
+  "BOTH": {
+   "0.0": {
+    "0.65": 0.9583,
+    "0.75": 0.5417,
+    "0.85": 0.2917
+   },
+   "0.1": {
+    "0.65": 0.875,
+    "0.75": 0.8333,
+    "0.85": 0.5833
+   },
+   "0.25": {
+    "0.65": 0.8333,
+    "0.75": 0.625,
+    "0.85": 0.5
+   },
+   "0.5": {
+    "0.65": 0.75,
+    "0.75": 0.75,
+    "0.85": 0.6667
+   },
+   "0.75": {
+    "0.65": 0.7917,
+    "0.75": 0.7917,
+    "0.85": 0.6667
+   },
+   "1.0": {
+    "0.65": 0.875,
+    "0.75": 0.875,
+    "0.85": 0.75
+   }
+  },
+  "R": {
+   "0.0": {
+    "0.65": 0.9583,
+    "0.75": 0.5417,
+    "0.85": 0.2917
+   },
+   "0.1": {
+    "0.65": 0.875,
+    "0.75": 0.8333,
+    "0.85": 0.5833
+   },
+   "0.25": {
+    "0.65": 0.875,
+    "0.75": 0.7917,
+    "0.85": 0.5417
+   },
+   "0.5": {
+    "0.65": 0.7083,
+    "0.75": 0.7083,
+    "0.85": 0.6667
+   },
+   "0.75": {
+    "0.65": 0.75,
+    "0.75": 0.7083,
+    "0.85": 0.6667
+   },
+   "1.0": {
+    "0.65": 0.7917,
+    "0.75": 0.75,
+    "0.85": 0.6667
+   }
+  }
+ },
+ "outer_ratio_rule": "(collapse + high(thr))/24 = (count(ret < 0.10) + count(ret > thr))/24 — доля внешних бинов при пороге thr; блок ОПИСАТЕЛЬНЫЙ, вердикта не несёт (ТЗ r24 C1)",
+ "outer_ratio_note": "прежняя формулировка «s=1 проходит все три порога, s=0 — ни один» отозвана в ТЗ r24 C1: она верна только для thr = 0.75 (при 0.65 внешняя доля s=0 равна 0.958, при 0.85 s=1 равна 0.750). Публикуется таблица фактов 6 доз × 2 плеча; границы и пороги не менялись после просмотра",
+ "collapse": {
+  "BOTH": {
+   "0.0": 0,
+   "0.1": 0,
+   "0.25": 0,
+   "0.5": 5,
+   "0.75": 8,
+   "1.0": 13
+  },
+  "R": {
+   "0.0": 0,
+   "0.1": 0,
+   "0.25": 0,
+   "0.5": 3,
+   "0.75": 5,
+   "1.0": 7
+  }
+ },
+ "cp95": {
+  "BOTH": {
+   "0.0": {
+    "k": 0,
+    "lo": 0.0,
+    "hi": 0.1425,
+    "method": "scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)"
+   },
+   "0.1": {
+    "k": 0,
+    "lo": 0.0,
+    "hi": 0.1425,
+    "method": "scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)"
+   },
+   "0.25": {
+    "k": 0,
+    "lo": 0.0,
+    "hi": 0.1425,
+    "method": "scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)"
+   },
+   "0.5": {
+    "k": 5,
+    "lo": 0.0713,
+    "hi": 0.4215,
+    "method": "scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)"
+   },
+   "0.75": {
+    "k": 8,
+    "lo": 0.1563,
+    "hi": 0.5532,
+    "method": "scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)"
+   },
+   "1.0": {
+    "k": 13,
+    "lo": 0.3282,
+    "hi": 0.7445,
+    "method": "scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)"
+   }
+  },
+  "R": {
+   "0.0": {
+    "k": 0,
+    "lo": 0.0,
+    "hi": 0.1425,
+    "method": "scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)"
+   },
+   "0.1": {
+    "k": 0,
+    "lo": 0.0,
+    "hi": 0.1425,
+    "method": "scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)"
+   },
+   "0.25": {
+    "k": 0,
+    "lo": 0.0,
+    "hi": 0.1425,
+    "method": "scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)"
+   },
+   "0.5": {
+    "k": 3,
+    "lo": 0.0266,
+    "hi": 0.3236,
+    "method": "scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)"
+   },
+   "0.75": {
+    "k": 5,
+    "lo": 0.0713,
+    "hi": 0.4215,
+    "method": "scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)"
+   },
+   "1.0": {
+    "k": 7,
+    "lo": 0.1262,
+    "hi": 0.5109,
+    "method": "scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)"
+   }
+  }
+ },
+ "mcnemar": {
+  "BOTH": {
+   "primary": {
+    "a": 0,
+    "b": 13,
+    "c": 0,
+    "d": 11,
+    "n_discordant": 13,
+    "p_two_sided": 0.000244140625,
+    "p_one_sided": 0.0001220703125,
+    "rule": "p_two_sided = min(1, 2·P(X ≤ min(b,c) | n=b+c, p=1/2)); p_one_sided = P(X ≥ max(b,c) | n=b+c, p=1/2) — точный биномиальный, χ² запрещён",
+    "base": "0.25",
+    "target": "1.0",
+    "threshold": 0.1,
+    "verdict": "DOSE_EFFECT_DECIDED"
+   },
+   "adjacent": [
+    {
+     "a": 0,
+     "b": 5,
+     "c": 0,
+     "d": 19,
+     "n_discordant": 5,
+     "p_two_sided": 0.0625,
+     "p_one_sided": 0.03125,
+     "rule": "p_two_sided = min(1, 2·P(X ≤ min(b,c) | n=b+c, p=1/2)); p_one_sided = P(X ≥ max(b,c) | n=b+c, p=1/2) — точный биномиальный, χ² запрещён",
+     "from": "0.25",
+     "to": "0.5"
+    },
+    {
+     "a": 5,
+     "b": 3,
+     "c": 0,
+     "d": 16,
+     "n_discordant": 3,
+     "p_two_sided": 0.25,
+     "p_one_sided": 0.125,
+     "rule": "p_two_sided = min(1, 2·P(X ≤ min(b,c) | n=b+c, p=1/2)); p_one_sided = P(X ≥ max(b,c) | n=b+c, p=1/2) — точный биномиальный, χ² запрещён",
+     "from": "0.5",
+     "to": "0.75"
+    },
+    {
+     "a": 8,
+     "b": 5,
+     "c": 0,
+     "d": 11,
+     "n_discordant": 5,
+     "p_two_sided": 0.0625,
+     "p_one_sided": 0.03125,
+     "rule": "p_two_sided = min(1, 2·P(X ≤ min(b,c) | n=b+c, p=1/2)); p_one_sided = P(X ≥ max(b,c) | n=b+c, p=1/2) — точный биномиальный, χ² запрещён",
+     "from": "0.75",
+     "to": "1.0"
+    }
+   ],
+   "base_invariance_check": {
+    "collapse_base": {
+     "0.0": {
+      "b": 13,
+      "c": 0,
+      "p_two_sided": 0.000244140625,
+      "p_one_sided": 0.0001220703125
+     },
+     "0.1": {
+      "b": 13,
+      "c": 0,
+      "p_two_sided": 0.000244140625,
+      "p_one_sided": 0.0001220703125
+     }
+    },
+    "same_bc_as_primary": true,
+    "rule": "collapse=0 при s∈{0,0.1,0.25}: любая база из этих трёх обязана дать те же b, c, p"
+   },
+   "note": "соседние шаги описательные: при n=24 минимально достижимое двустороннее точное p при b ≥ 1 есть 2·2^-b"
+  },
+  "R": {
+   "primary": {
+    "a": 0,
+    "b": 7,
+    "c": 0,
+    "d": 17,
+    "n_discordant": 7,
+    "p_two_sided": 0.015625,
+    "p_one_sided": 0.0078125,
+    "rule": "p_two_sided = min(1, 2·P(X ≤ min(b,c) | n=b+c, p=1/2)); p_one_sided = P(X ≥ max(b,c) | n=b+c, p=1/2) — точный биномиальный, χ² запрещён",
+    "base": "0.25",
+    "target": "1.0",
+    "threshold": 0.1,
+    "verdict": "DOSE_EFFECT_DECIDED"
+   },
+   "adjacent": [
+    {
+     "a": 0,
+     "b": 3,
+     "c": 0,
+     "d": 21,
+     "n_discordant": 3,
+     "p_two_sided": 0.25,
+     "p_one_sided": 0.125,
+     "rule": "p_two_sided = min(1, 2·P(X ≤ min(b,c) | n=b+c, p=1/2)); p_one_sided = P(X ≥ max(b,c) | n=b+c, p=1/2) — точный биномиальный, χ² запрещён",
+     "from": "0.25",
+     "to": "0.5"
+    },
+    {
+     "a": 3,
+     "b": 2,
+     "c": 0,
+     "d": 19,
+     "n_discordant": 2,
+     "p_two_sided": 0.5,
+     "p_one_sided": 0.25,
+     "rule": "p_two_sided = min(1, 2·P(X ≤ min(b,c) | n=b+c, p=1/2)); p_one_sided = P(X ≥ max(b,c) | n=b+c, p=1/2) — точный биномиальный, χ² запрещён",
+     "from": "0.5",
+     "to": "0.75"
+    },
+    {
+     "a": 5,
+     "b": 2,
+     "c": 0,
+     "d": 17,
+     "n_discordant": 2,
+     "p_two_sided": 0.5,
+     "p_one_sided": 0.25,
+     "rule": "p_two_sided = min(1, 2·P(X ≤ min(b,c) | n=b+c, p=1/2)); p_one_sided = P(X ≥ max(b,c) | n=b+c, p=1/2) — точный биномиальный, χ² запрещён",
+     "from": "0.75",
+     "to": "1.0"
+    }
+   ],
+   "base_invariance_check": {
+    "collapse_base": {
+     "0.0": {
+      "b": 7,
+      "c": 0,
+      "p_two_sided": 0.015625,
+      "p_one_sided": 0.0078125
+     },
+     "0.1": {
+      "b": 7,
+      "c": 0,
+      "p_two_sided": 0.015625,
+      "p_one_sided": 0.0078125
+     }
+    },
+    "same_bc_as_primary": true,
+    "rule": "collapse=0 при s∈{0,0.1,0.25}: любая база из этих трёх обязана дать те же b, c, p"
+   },
+   "note": "соседние шаги описательные: при n=24 минимально достижимое двустороннее точное p при b ≥ 1 есть 2·2^-b"
+  }
+ },
+ "sorted_retention": {
+  "BOTH": {
+   "0.0": [
+    0.5489220707677305,
+    0.6546930501863244,
+    0.656916905194521,
+    0.6660445389570668,
+    0.695201673079282,
+    0.7009871597401798,
+    0.7178255936014466,
+    0.7192796310246194,
+    0.7241700564045459,
+    0.7244987805024721,
+    0.7385148170869797,
+    0.7749691244680434,
+    0.7834073408448603,
+    0.7871031484683044,
+    0.811942994594574,
+    0.8151576190721244,
+    0.8349193049361929,
+    0.8516494403593242,
+    0.8566338973469101,
+    0.9007713457103819,
+    0.9273908138275146,
+    0.9645755887031555,
+    0.9843332171440125,
+    0.989030659198761
+   ],
+   "1.0": [
+    3.698226739358738e-15,
+    1.457610178068428e-14,
+    2.0394723410088744e-10,
+    2.18950457764322e-09,
+    2.6528191199304274e-08,
+    9.33782970946595e-08,
+    0.0003808697162226034,
+    0.0050589226225386695,
+    0.006081751561478781,
+    0.014580106358477908,
+    0.03178832602263166,
+    0.041360943349563,
+    0.049252089670625436,
+    0.4046997424598892,
+    0.5430391607565551,
+    0.5572044959611216,
+    0.8129047429419279,
+    0.837651569511195,
+    0.8434337408059911,
+    0.8709882063953087,
+    0.929232868041717,
+    0.9496796014524668,
+    0.9561328094714865,
+    0.9706271498124742
+   ]
+  },
+  "R": {
+   "0.0": [
+    0.5489220707677305,
+    0.6546930501863244,
+    0.656916905194521,
+    0.6660445389570668,
+    0.695201673079282,
+    0.7009871597401798,
+    0.7178255936014466,
+    0.7192796310246194,
+    0.7241700564045459,
+    0.7244987805024721,
+    0.7385148170869797,
+    0.7749691244680434,
+    0.7834073408448603,
+    0.7871031484683044,
+    0.811942994594574,
+    0.8151576190721244,
+    0.8349193049361929,
+    0.8516494403593242,
+    0.8566338973469101,
+    0.9007713457103819,
+    0.9273908138275146,
+    0.9645755887031555,
+    0.9843332171440125,
+    0.989030659198761
+   ],
+   "1.0": [
+    1.58086824880721e-11,
+    9.826706044435696e-07,
+    8.236263056460302e-06,
+    5.8144356444245204e-05,
+    0.0035943009424954653,
+    0.04562966668891022,
+    0.09652791046812531,
+    0.11212324862218893,
+    0.1662277241109707,
+    0.2116431158411202,
+    0.3066501657292804,
+    0.46164740676097166,
+    0.7434881192198582,
+    0.7761340801622575,
+    0.8293660268680128,
+    0.8755174875259399,
+    0.9027910446062896,
+    0.9272265007629396,
+    0.956677090995504,
+    0.9610409838409458,
+    0.9772917879680454,
+    0.988027385340264,
+    0.996562544503318,
+    0.9967395593281996
+   ]
+  }
+ },
+ "largest_gap": {
+  "BOTH": {
+   "0.0": {
+    "size": 0.10577097941859392,
+    "split": 1
+   },
+   "0.1": {
+    "size": 0.14058105810545385,
+    "split": 3
+   },
+   "0.25": {
+    "size": 0.17145807528868318,
+    "split": 2
+   },
+   "0.5": {
+    "size": 0.2283440116397415,
+    "split": 11
+   },
+   "0.75": {
+    "size": 0.50151765302201,
+    "split": 13
+   },
+   "1.0": {
+    "size": 0.35544765278926377,
+    "split": 13
+   }
+  },
+  "R": {
+   "0.0": {
+    "size": 0.10577097941859392,
+    "split": 1
+   },
+   "0.1": {
+    "size": 0.11595425615087152,
+    "split": 3
+   },
+   "0.25": {
+    "size": 0.22205868084256508,
+    "split": 3
+   },
+   "0.5": {
+    "size": 0.26774060577736236,
+    "split": 5
+   },
+   "0.75": {
+    "size": 0.16511480431149972,
+    "split": 12
+   },
+   "1.0": {
+    "size": 0.2818407124588866,
+    "split": 12
+   }
+  }
+ },
+ "c1_rule_change": {
+  "from": "outer_ratio>=0.75",
+  "to": "three_bin+binom",
+  "reason": "прежняя форма (collapse+high)/24 ≥ 0.75 печатала SUPPORTED для BOTH s=0.1 ((0+20)/24 = 0.833) при НУЛЕ схлопнутых, т.е. для самой одномодальной клетки; три-бинное правило с биномиальным тестом против равномерного разбиения этот дефект снимает (mid=4 < collapse=0 не выполняется). Правка сделана ВНУТРИ r24 и не откатывается (ТЗ r24 §3 C1)",
+  "gates": "mid < lo, mid < hi, P(X ≤ mid | n=24, p=1/3) < 0.05"
+ },
+ "c7_descriptive": {
+  "n_up": 17,
+  "n_0.1_gt_0.0": 17,
+  "n": 24,
+  "p_one_sided": 0.03195732831954956,
+  "p_two_sided": 0.06391465663909912,
+  "tail_label": "хвост односторонний P(X ≥ 17 | 24, 1/2); двусторонний = 2·P",
+  "multiplicity": "максимум по шести дозам ⇒ порог Bonferroni 0.05/6 = 0.00833",
+  "bonferroni_threshold": 0.008333333333333333,
+  "verdict": "DESCRIPTIVE_NOT_SIGNIFICANT_AFTER_MULTIPLICITY",
+  "source_path": "results/E16s/replay_r2.json → retention.BOTH[\"0.1\"].per_query[].retention"
+ },
+ "facts": {
+  "F2_means": {
+   "got": [
+    0.784539,
+    0.822484,
+    0.774923,
+    0.610082,
+    0.463146,
+    0.367671
+   ],
+   "expected": [
+    0.784539,
+    0.822484,
+    0.774923,
+    0.610082,
+    0.463146,
+    0.367671
+   ],
+   "ok": true
+  },
+  "F3_means": {
+   "got": [
+    0.784539,
+    0.825537,
+    0.809498,
+    0.676647,
+    0.608239,
+    0.513957
+   ],
+   "expected": [
+    0.784539,
+    0.825537,
+    0.809498,
+    0.676647,
+    0.608239,
+    0.513957
+   ],
+   "ok": true
+  },
+  "F4_collapse": {
+   "got": [
+    0,
+    0,
+    0,
+    5,
+    8,
+    13
+   ],
+   "expected": [
+    0,
+    0,
+    0,
+    5,
+    8,
+    13
+   ],
+   "ok": true
+  },
+  "F5_collapse": {
+   "got": [
+    0,
+    0,
+    0,
+    3,
+    5,
+    7
+   ],
+   "expected": [
+    0,
+    0,
+    0,
+    3,
+    5,
+    7
+   ],
+   "ok": true
+  },
+  "F10_signs_R_vs_base": {
+   "got": {
+    "up": 10,
+    "down": 14,
+    "zero": 0
+   },
+   "expected": {
+    "up": 10,
+    "down": 14,
+    "zero": 0
+   },
+   "ok": true
+  },
+  "F10b_R_gt_BOTH_at_s1": {
+   "got": 21,
+   "expected": 21,
+   "ok": true
+  },
+  "F10c_median_delta_R": {
+   "got": -0.17662,
+   "expected": -0.17662,
+   "ok": true
+  },
+  "F15_cp95": {
+   "0/24": [
+    0.0,
+    0.1425
+   ],
+   "5/24": [
+    0.0713,
+    0.4215
+   ],
+   "8/24": [
+    0.1563,
+    0.5532
+   ],
+   "13/24": [
+    0.3282,
+    0.7445
+   ],
+   "expected": {
+    "0/24": [
+     0.0,
+     0.1425
+    ],
+    "5/24": [
+     0.0713,
+     0.4215
+    ],
+    "8/24": [
+     0.1563,
+     0.5532
+    ],
+    "13/24": [
+     0.3282,
+     0.7445
+    ]
+   },
+   "ok": true
+  },
+  "F19_largest_gap": {
+   "1.0": {
+    "got": {
+     "size": 0.2818,
+     "split": 12
+    },
+    "expected": {
+     "size": 0.282,
+     "split": 12
+    },
+    "ok": true
+   },
+   "0.0": {
+    "got": {
+     "size": 0.1058,
+     "split": 1
+    },
+    "expected": {
+     "size": 0.106,
+     "split": 1
+    },
+    "ok": true
+   }
+  }
+ },
+ "checks": {
+  "bins.BOTH.1.0": {
+   "expected": {
+    "lo": 13,
+    "mid": 3,
+    "hi": 8
+   },
+   "got": {
+    "lo": 13,
+    "mid": 3,
+    "hi": 8
+   },
+   "pass": true
+  },
+  "supported.BOTH.1.0": {
+   "expected": true,
+   "got": true,
+   "pass": true
+  },
+  "supported.R.1.0": {
+   "expected": false,
+   "got": false,
+   "pass": true
+  },
+  "cp95.BOTH.1.0": {
+   "expected": [
+    0.3282,
+    0.7445
+   ],
+   "got": [
+    0.3282,
+    0.7445
+   ],
+   "pass": true
+  },
+  "mcnemar.BOTH.primary.bc": {
+   "expected": [
+    13,
+    0
+   ],
+   "got": [
+    13,
+    0
+   ],
+   "pass": true
+  },
+  "mcnemar.BOTH.primary.p_two_sided": {
+   "expected": 0.00024414,
+   "got": 0.000244140625,
+   "pass": true
+  },
+  "largest_gap.BOTH.1.0": {
+   "expected": {
+    "size": 0.355,
+    "split": 13
+   },
+   "got": {
+    "size": 0.3554,
+    "split": 13
+   },
+   "pass": true
+  },
+  "supported.primary_set": {
+   "expected": [
+    "BOTH/1.0"
+   ],
+   "got": [
+    "BOTH/1.0"
+   ],
+   "pass": true
+  },
+  "supported.sensitivity.0.25": {
+   "expected": [
+    "BOTH/0.75",
+    "BOTH/1.0",
+    "R/1.0"
+   ],
+   "got": [
+    "BOTH/0.75",
+    "BOTH/1.0",
+    "R/1.0"
+   ],
+   "pass": true
+  },
+  "supported.sensitivity.0.05": {
+   "expected": [
+    "BOTH/1.0"
+   ],
+   "got": [
+    "BOTH/1.0"
+   ],
+   "pass": true
+  },
+  "outer_ratio.BOTH.s1": {
+   "expected": {
+    "0.65": 0.875,
+    "0.75": 0.875,
+    "0.85": 0.75
+   },
+   "got": {
+    "0.65": 0.875,
+    "0.75": 0.875,
+    "0.85": 0.75
+   },
+   "pass": true
+  },
+  "outer_ratio.BOTH.s0": {
+   "expected": {
+    "0.65": 0.9583,
+    "0.75": 0.5417,
+    "0.85": 0.2917
+   },
+   "got": {
+    "0.65": 0.9583,
+    "0.75": 0.5417,
+    "0.85": 0.2917
+   },
+   "pass": true
+  },
+  "outer_ratio.R.s1": {
+   "expected": {
+    "0.65": 0.7917,
+    "0.75": 0.75,
+    "0.85": 0.6667
+   },
+   "got": {
+    "0.65": 0.7917,
+    "0.75": 0.75,
+    "0.85": 0.6667
+   },
+   "pass": true
+  },
+  "outer_ratio.R.s0_eq_BOTH": {
+   "expected": true,
+   "got": true,
+   "pass": true
+  },
+  "c7.n_up": {
+   "expected": 17,
+   "got": 17,
+   "pass": true
+  },
+  "c7.p_one_sided": {
+   "expected": 0.031957,
+   "got": 0.031957,
+   "pass": true
+  },
+  "c7.p_two_sided": {
+   "expected": 0.063915,
+   "got": 0.063915,
+   "pass": true
+  },
+  "mcnemar.adjacent": {
+   "expected": [
+    [
+     5,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     5,
+     0
+    ]
+   ],
+   "got": [
+    [
+     5,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     5,
+     0
+    ]
+   ],
+   "pass": true
+  },
+  "bins.full_table": {
+   "expected": {
+    "BOTH": [
+     [
+      0,
+      11,
+      13
+     ],
+     [
+      0,
+      4,
+      20
+     ],
+     [
+      0,
+      9,
+      15
+     ],
+     [
+      5,
+      6,
+      13
+     ],
+     [
+      8,
+      5,
+      11
+     ],
+     [
+      13,
+      3,
+      8
+     ]
+    ],
+    "R": [
+     [
+      0,
+      11,
+      13
+     ],
+     [
+      0,
+      4,
+      20
+     ],
+     [
+      0,
+      5,
+      19
+     ],
+     [
+      3,
+      7,
+      14
+     ],
+     [
+      5,
+      7,
+      12
+     ],
+     [
+      7,
+      6,
+      11
+     ]
+    ]
+   },
+   "got": {
+    "BOTH": [
+     [
+      0,
+      11,
+      13
+     ],
+     [
+      0,
+      4,
+      20
+     ],
+     [
+      0,
+      9,
+      15
+     ],
+     [
+      5,
+      6,
+      13
+     ],
+     [
+      8,
+      5,
+      11
+     ],
+     [
+      13,
+      3,
+      8
+     ]
+    ],
+    "R": [
+     [
+      0,
+      11,
+      13
+     ],
+     [
+      0,
+      4,
+      20
+     ],
+     [
+      0,
+      5,
+      19
+     ],
+     [
+      3,
+      7,
+      14
+     ],
+     [
+      5,
+      7,
+      12
+     ],
+     [
+      7,
+      6,
+      11
+     ]
+    ]
+   },
+   "pass": true
+  }
+ },
+ "verdict_note": "вердикт машины ≠ вердикт объекта: C1 публикует РАСПРЕДЕЛЕНИЕ отклика по 24 запросам одного пина, механизм не доказан (ТЗ r24 §9)",
+ "bad": [],
+ "marker": "E16S_R24_DONE",
+ "ok": true
+}

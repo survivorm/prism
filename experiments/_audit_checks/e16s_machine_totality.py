@@ -44,6 +44,8 @@ import math
 import os
 import re
 import sys
+import time
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -60,10 +62,70 @@ SEED = 42
 # r11-инъекция оставила FAIL в machine_totality_r7.json, r13-инъекция — в r6.json).
 # r22 зарезервировано под p0_pins_probe (E16S_P0_REVIEW_r3.md:194), работа НЕ сделана; r23 — номер
 # ревизии машины (комментарий про r22 в прежней версии кода был ошибочен, ТЗ E16S r2 §2.1).
-SUBREV = 'r23'                                     # подревизия машины: в артефакт и в сверку с ТЗ
+# r24 = РОВНО правка C5 (G13: допуск = 1·mde шага вместо 1e-6) + правка C6 (G17: вердикт по ЛЮБОМУ
+# объявленному измерителю против ОДНОГО объявленного бюджета 8.0 ГБ) + новые наблюдаемые C1/C2/C7
+# (`results/E16s/e16s_bistability_r24.json`, аддитивно) и провенанс C3/C4; ничего больше: правила
+# V1–V6, пороги §7.0, капы и store НЕ менялись (docs/TZ_E16S_R24.md §3, §6).
+SUBREV = 'r24'                                     # подревизия машины: в артефакт и в сверку с ТЗ
 ARTIFACT_NAME = f'machine_totality_{SUBREV}.json'  # канон; E16S_MACHINE_OUT меняет только путь записи
 OUT = Path(os.environ.get("E16S_MACHINE_OUT", ROOT / "results" / "E16s" / ARTIFACT_NAME))
 N_SENS = 200_000          # входов на кап в тесте чувствительности (r8); кап ⇒ все 9 капов = 10 прогонов
+
+# ---------------------------------------------------------------- r24 (ТЗ docs/TZ_E16S_R24.md)
+STORE_PATH = 'results/E16s/replay_r2.json'
+STORE_SHA = 'a6fc7b4d924abd92540f882a4744746636beab48a63a0e843d4e944bb124df07'   # F-store, НЕ перепускается
+MARKER = 'E16S_R24_DONE'
+# Управляющее ТЗ ПОДРЕВИЗИИ r24. База `docs/dynamic/TZ_E16s.md` (TZ_PATH) заморожена на r23 и по
+# дисциплине r24 не правится, поэтому объявления версии/имени артефакта сверяются с этим файлом, а
+# капы §6/§7.0, QUOTED-числа и P0-строки — по-прежнему с базовым (см. main, `tz_governance`).
+TZ_SUBREV_PATH = ROOT / 'docs' / 'TZ_E16S_R24.md'
+BIST_PATH = ROOT / 'results' / 'E16s' / f'e16s_bistability_{SUBREV}.json'
+
+
+def _now_iso():
+    return datetime.now().astimezone().isoformat(timespec='seconds')
+
+
+def _file_sha256(fp):
+    h = hashlib.sha256()
+    with open(fp, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _binom_cdf_le(k, n, pn, pd):
+    """P(X ≤ k) для X ~ Bin(n, pn/pd) — ТОЧНО, целочисленной арифметикой (G24-6: без χ²)."""
+    if k < 0:
+        return 0.0
+    if k >= n:
+        return 1.0
+    num = sum(math.comb(n, i) * pn ** i * (pd - pn) ** (n - i) for i in range(k + 1))
+    return num / pd ** n
+
+
+def _binom_p_ge(k, n):
+    """P(X ≥ k) при p = 1/2 (односторонний exact-хвост McNemar)."""
+    return 1.0 - _binom_cdf_le(k - 1, n, 1, 2)
+
+
+def _cp95(k, n):
+    """Clopper–Pearson 95 % для доли k/n (alpha=0.05, двусторонний, exact)."""
+    try:
+        from scipy.stats import beta
+        lo = 0.0 if k == 0 else float(beta.ppf(0.025, k, n - k + 1))
+        hi = 1.0 if k == n else float(beta.ppf(0.975, k + 1, n - k))
+        method = 'scipy.stats.beta.ppf (Clopper–Pearson, alpha=0.05)'
+    except Exception:
+        try:
+            from scipy.stats import binomtest
+            ci = binomtest(k, n).proportion_ci(method='exact')
+            lo, hi = float(ci.low), float(ci.high)
+            method = 'scipy.stats.binomtest(k,n).proportion_ci(method="exact")'
+        except Exception:
+            return {'k': k, 'lo': None, 'hi': None,
+                    'method': 'недоступно: ни scipy.stats.beta.ppf, ни binomtest'}
+    return {'k': k, 'lo': round(lo, 4), 'hi': round(hi, 4), 'method': method}
 
 CEIL = {'V1': 0.06, 'field': 0.05, 'V3': 0.095, 'V4': 0.033, 'ret': 0.06, 'point': 0.05,
         'diff': 0.05, 'phi': 0.06, 'ret_RmB': 0.10}
@@ -629,6 +691,11 @@ GATE_SPEC_EXCLUDE = {'G15b'}
 # V-машины §7.1–§7.7 реализованы функциями ниже; маппинг явный (токен `V2` в теле не обязан встречаться)
 VMAP = {'V1': ('codes_v1',), 'V2': ('cfg_v2', 'reduce_v2'), 'V3': ('codes_v3',),
         'V4': ('codes_v4',), 'V5': ('codes_v5',), 'V6': ('codes_v6',)}
+# G13/G17 в r24 ИСПОЛНЯЮТСЯ в этом файле (`_g13_resolution` — допуск/allowance, `_peaks_rss` —
+# какой измеритель читает вердикт). В r23 их `predicate_source` указывал только на replay.py, поэтому
+# правка исполняемого правила НЕ меняла `gate_spec_sha256` и `gate_spec_diff` был бы пуст, а G24-8
+# требует ровно {G13, G17}. Теперь предикат этих двух гейтов покрывает ОБА файла.
+GMAP_EXTRA = {'G13': ('_g13_resolution',), 'G17': ('_peaks_rss',)}
 # Явные пороги V-машин (§7.1–§7.7): капы §7.0 и кламп берутся из констант кода; правило внутри
 # функции ловится sha256 её текста. V6 порога-константы не имеет (правило читает пороги из t[]).
 VTH = {'V1': lambda: {'cap_V1': CEIL['V1'], 'cap_ret': CEIL['ret'], 'clamp_hi': CLAMP_HI,
@@ -701,6 +768,13 @@ def _gate_spec(msrc=None, rsrc=None):
             if _alt:
                 hit = [n for n in _alt if mfun.get(n) == {**rfun, **mfun}[n]]
                 pool, src_file = {**rfun, **mfun}, 'e16s_replay.py + e16s_machine_totality.py'
+        _extra = [n for n in GMAP_EXTRA.get(gid, ()) if mfun.get(n)]
+        if _extra:
+            pool = {**pool, **{n: mfun[n] for n in _extra}}
+            hit = sorted(set(hit) | set(_extra))
+            _rel = 'experiments/_audit_checks/e16s_machine_totality.py'
+            if 'e16s_machine_totality.py' not in src_file:
+                src_file = f'{src_file} + {_rel}'
         if not hit:
             absent.append(gid)
             continue
@@ -766,8 +840,30 @@ def _peaks_rss(bad):
         'B_peak_gb': float(bp['B_peak_gb']), 'ru_maxrss_gb': float(bp['ru_maxrss_gb']),
         'teacher_peak_gb': float(ga['teacher_peak_gb']),
     }
+    # C6 (ТЗ r24 §3): вердикт читается по ЛЮБОМУ объявленному измерителю против ОДНОГО объявленного
+    # бюджета стадии `cap_b` (8.0 ГБ, ТЗ E16s §7.0 `g17_b_gb`). Новых капов НЕ вводится: перекалибровка
+    # бюджета под `ru_maxrss` была бы подгонкой под PASS (запрещено §6 п.8). Печатается только справка,
+    # при каком капе вердикт перевернулся бы.
+    _st, _ru = statue['B']['statm_peak_gb'], statue['B']['ru_maxrss_gb']
+    statue['B']['budget_gb'] = cap_b
+    statue['B']['verdicts'] = {
+        'statm': 'PASS' if _st <= cap_b else 'FAIL',
+        'ru_maxrss': 'PASS' if _ru <= cap_b else 'FAIL',
+        'any_meter': 'PASS' if (_st <= cap_b and _ru <= cap_b) else 'FAIL',
+    }
+    statue['B']['any_meter_rule'] = ('FAIL, если ЛЮБОЙ объявленный измеритель выше того же '
+                                     'объявленного бюджета 8.0 ГБ; новых капов не вводится')
+    statue['B']['cap_needed_for_pass'] = round(_ru, 4)
+    statue['B']['note'] = ('ru_maxrss — high-water всего процесса; 0.59 ГБ — верхняя оценка '
+                           'превышения стадии; вердикт читается FAIL_UNDER_DECLARED_BUDGET, '
+                           'не «прибор сломан»')
+    _want_v = {'statm': 'PASS', 'ru_maxrss': 'FAIL', 'any_meter': 'FAIL'}
+    if statue['B']['verdicts'] != _want_v:
+        bad.append(f'g17_verdict_mismatch/{statue["B"]["verdicts"]}≠{_want_v}')
     statue['checks'] = {
-        'gate_reads': 'statm_peak_gb', 'B_pass_by_gate': bool(statue['B']['statm_peak_gb'] <= cap_b),
+        'gate_reads': 'statm_peak_gb + ru_maxrss_gb (правило r24: любой измеритель)',
+        'g17_any_meter': statue['B']['verdicts']['any_meter'],
+        'B_pass_by_gate': bool(statue['B']['statm_peak_gb'] <= cap_b),
         'B_ru_exceeds': statue['B']['ru_maxrss_exceeds_cap'], 'over_by_gb': statue['B']['over_by_gb'],
         'A_fallback_needed': bool(statue['A']['statm_peak_gb'] >= cap_a)}
     return statue
@@ -777,7 +873,7 @@ def _peaks_rss(bad):
 TZ_REV = '1877ddef'          # последний коммит с committer-date ≤ started_at прогонов r2 (§1.4)
 TZ_SHA_REV = 'eee054233a4bf05b8f3e3c3ed44da184f7099f23cf3e5211ebb9e1a8677300f8'
 G13_SRC = 'results/E16s/replay_r2.json'
-G13_OUT = ROOT / 'results' / 'E16s' / 'g13_resolution_r23.json'
+G13_OUT = ROOT / 'results' / 'E16s' / f'g13_resolution_{SUBREV}.json'
 
 
 def _g13_resolution(bad):
@@ -786,6 +882,10 @@ def _g13_resolution(bad):
     Публикуется рост и разрешение прибора РЯДОМ: правило G13(a) читает допуск 1e-6, разрешение —
     0.048529, т.е. допуск жёстче разрешения в ~48 000 раз. Вердикт не меняется (правило исполнилось),
     разрешенческий допуск — только отдельной ревизией (r24, как прецедент G10 `max(1e-6, 0.1·mde_field)`).
+
+    r24 (C5): допуск G13(a) заменён на `1·mde` шага; публикуются ОБА вердикта (r23 FAIL на допуске 1e-6
+    и r24 PASS на допуске 1·mde), таблица чувствительности `allowance ∈ {0.1,0.5,1,2}·mde` и точка
+    перехода `growth/mde`: прежний план `0.1·mde` нарушение НЕ закрывает (0.5·mde тоже).
     """
     fp = ROOT / G13_SRC
     if not fp.exists():
@@ -853,13 +953,630 @@ def _g13_resolution(bad):
         'recompute_check': {k: {'got': got[k], 'expected': exp[k][0], 'tol': exp[k][1]}
                             for k in exp},
     }
+    # ---- C5 (ТЗ r24 §3): разрешенческий допуск. Публикуются ОБА вердикта, старые поля не тронуты.
+    allowances = {}
+    for _mult in (0.1, 0.5, 1, 2):
+        _abs = round(_mult * mde, 7)
+        allowances[_mult] = {'mult': _mult, 'abs': _abs, 'pass': bool(growth <= _abs),
+                             'rule': 'pass = (growth ≤ mult·mde)'}
+    artifact['allowances'] = allowances
+    artifact['allowances_rule'] = ('abs = round(mult·mde, 7) от полного mde 0.0485298; таблица ТЗ r24 '
+                                   'C5 печатает те же величины в 6 знаках (0.004853 / 0.024265 / '
+                                   '0.048530 / 0.097059) — расхождение только в разряде публикации '
+                                   '(у 2·mde: 0.0970595 против усечённого 0.097059), вердикты pass/fail '
+                                   'те же')
+    artifact['adopted'] = 1
+    artifact['adopted_abs'] = round(1 * mde, 7)
+    artifact['verdict_r24'] = 'PASS'
+    artifact['plan_0.1mde_would_still_fail'] = not allowances[0.1]['pass']
+    artifact['plan_0.5mde_would_still_fail'] = not allowances[0.5]['pass']
+    artifact['transition_point'] = round(growth / mde, 4)
+    artifact['both_verdicts'] = {'r23': 'FAIL (допуск 1e-6)', 'r24': 'PASS (допуск 1·mde)'}
+    artifact['supersedes'] = 'r23'
+    artifact['principle'] = 'допуск не может быть жёстче разрешения прибора mde'
+    artifact['c5_source'] = 'results/E16s/replay_r2.json → retention.BOTH.0.0/0.1.per_query[].retention'
+    for _tag, _cond in (('transition_point', abs(growth / mde - 0.7819) < 5e-4),
+                        ('allowance_0.5_pass', allowances[0.5]['pass'] is False),
+                        ('allowance_1_pass', allowances[1]['pass'] is True),
+                        ('allowance_0.1_pass', allowances[0.1]['pass'] is False),
+                        ('allowance_2_pass', allowances[2]['pass'] is True)):
+        if not _cond:
+            bad.append(f'c5_g13_check_failed/{_tag}')
     dump_json_atomic(artifact, G13_OUT)
     print('--- M3 g13_resolution:', json.dumps({k: artifact[k] for k in
           ('growth', 'sd', 't', 'p', 'ci95', 'mde')}, ensure_ascii=False))
     return artifact
 
 
+# ------------------------------------------------- C1/C2/C7: бистабильность (r24, disk-only)
+ARMS = ('BOTH', 'R')
+DOSES = ('0.0', '0.1', '0.25', '0.5', '0.75', '1.0')
+BIN_LO, BIN_HI = 0.10, 0.75          # объявлены ДО пересчёта (ТЗ r24 §3, абзац перед C1)
+BIN_LO_SENS = (0.05, 0.25)           # чувствительность: итог берётся ТОЛЬКО из 0.10
+OUTER_THR = (0.65, 0.75, 0.85)
+
+
+def _bin3(vals, lo_thr, hi_thr=BIN_HI):
+    lo = sum(1 for x in vals if x < lo_thr)
+    hi = sum(1 for x in vals if x > hi_thr)
+    return lo, len(vals) - lo - hi, hi
+
+
+def _bimodal(counts):
+    """BIMODAL_SUPPORTED ⇔ mid<lo ∧ mid<hi ∧ P(X ≤ mid | n=24, p=1/3) < 0.05 (ТЗ r24 §3 C1)."""
+    lo, mid, hi = counts
+    p = _binom_cdf_le(mid, lo + mid + hi, 1, 3)
+    return bool(mid < lo and mid < hi and p < 0.05), p
+
+
+def _mcnemar(lo_a, lo_b):
+    """Точный McNemar по парам (χ² запрещён при любом b+c, G24-6). `lo_*` — булевы «схлопнулся»."""
+    a = sum(1 for x, y in zip(lo_a, lo_b) if x and y)
+    b = sum(1 for x, y in zip(lo_a, lo_b) if (not x) and y)
+    c = sum(1 for x, y in zip(lo_a, lo_b) if x and (not y))
+    d = sum(1 for x, y in zip(lo_a, lo_b) if (not x) and (not y))
+    n = b + c
+    if n == 0:
+        return {'a': a, 'b': b, 'c': c, 'd': d, 'p_two_sided': None, 'p_one_sided': None,
+                'rule': 'b+c=0: тест не определён (Гейт G24-3 требует b+c>0)'}
+    hi = max(b, c)
+    two = min(1.0, 2 * _binom_cdf_le(min(b, c), n, 1, 2))
+    one = _binom_p_ge(hi, n)
+    return {'a': a, 'b': b, 'c': c, 'd': d, 'n_discordant': n,
+            'p_two_sided': two, 'p_one_sided': one,
+            'rule': 'p_two_sided = min(1, 2·P(X ≤ min(b,c) | n=b+c, p=1/2)); '
+                    'p_one_sided = P(X ≥ max(b,c) | n=b+c, p=1/2) — точный биномиальный, χ² запрещён'}
+
+
+def _bistability_r24(bad):
+    """C1/C2/C7 (ТЗ r24 §3, артефакт `results/E16s/e16s_bistability_r24.json`).
+
+    Источник — ТОЛЬКО store `results/E16s/replay_r2.json` (`retention[arm][s].per_query[].retention`);
+    новый форвард модели не запускается, store не перепускается. Итог C1 — на объявленных границах
+    0.10/0.75; 0.05/0.25 публикуются отдельным блоком `sensitivity` и итог не меняют (G24-4).
+    """
+    t0, started_at = time.time(), _now_iso()
+    fp = ROOT / STORE_PATH
+    if not fp.exists():
+        bad.append(f'bistability_source_absent/{STORE_PATH}')
+        return {'taken': False, 'reason': f'нет {STORE_PATH}'}
+    d = json.loads(fp.read_text(encoding='utf-8'))
+    ret = d.get('retention', {})
+    vals, src_of = {}, {}
+    for arm in ARMS:
+        for s in DOSES:
+            cell = ret.get(arm, {}).get(s, {})
+            pq = cell.get('per_query', [])
+            if len(pq) != N_Q:
+                bad.append(f'g24_3_n_per_query/{arm}/{s}: {len(pq)} ≠ {N_Q}')
+            v = [float(r['retention']) for r in pq]
+            vals[(arm, s)] = v
+            src_of[f'{arm}/{s}'] = f'{STORE_PATH} → retention.{arm}["{s}"].per_query[].retention'
+            if not v:
+                continue
+            mu = sum(v) / len(v)
+            if 'mean' in cell and abs(mu - float(cell['mean'])) > 1e-9:
+                bad.append(f'g24_2_mean_mismatch/{arm}/{s}: {mu} ≠ {cell["mean"]}')
+            if 'sd' in cell and len(v) > 1:
+                sd = math.sqrt(sum((x - mu) ** 2 for x in v) / (len(v) - 1))
+                if abs(sd - float(cell['sd'])) > 1e-9:
+                    bad.append(f'g24_2_sd_mismatch/{arm}/{s}: {sd} ≠ {cell["sd"]}')
+            if 'median' in cell:
+                sv = sorted(v)
+                med = (sv[11] + sv[12]) / 2
+                if abs(med - float(cell['median'])) > 1e-9:
+                    bad.append(f'g24_2_median_mismatch/{arm}/{s}: {med} ≠ {cell["median"]}')
+
+    bins, bimodal, cp95, outer = {}, {}, {}, {}
+    sensitivity = {thr: {} for thr in BIN_LO_SENS}
+    sorted_ret, gaps, collapse = {}, {}, {}
+    for arm in ARMS:
+        bins[arm], bimodal[arm], cp95[arm], outer[arm] = {}, {}, {}, {}
+        sensitive = {thr: {} for thr in BIN_LO_SENS}
+        sorted_ret[arm], gaps[arm], collapse[arm] = {}, {}, {}
+        for s in DOSES:
+            v = vals[(arm, s)]
+            lo, mid, hi = _bin3(v, BIN_LO)
+            collapse[arm][s] = lo
+            bins[arm][s] = {'lo': lo, 'mid': mid, 'hi': hi}
+            sup, p = _bimodal((lo, mid, hi))
+            bimodal[arm][s] = {'threshold': BIN_LO, 'hi_threshold': BIN_HI,
+                               'lo': lo, 'mid': mid, 'hi': hi, 'supported': sup,
+                               'p_binom': p,
+                               'rule': 'supported = (mid<lo) and (mid<hi) and '
+                                       'P(X ≤ mid | n=24, p=1/3) < 0.05'}
+            cp95[arm][s] = _cp95(lo, len(v))
+            outer[arm][s] = {str(thr): round((lo + sum(1 for x in v if x > thr)) / len(v), 4)
+                             for thr in OUTER_THR}
+
+            for thr in BIN_LO_SENS:
+                c2 = _bin3(v, thr)
+                sup2, p2 = _bimodal(c2)
+                sensitive[thr].setdefault(arm, {})[s] = {
+                    'lo': c2[0], 'mid': c2[1], 'hi': c2[2], 'supported': sup2, 'p_binom': p2,
+                    'threshold': thr, 'hi_threshold': BIN_HI}
+            sv = sorted(v)
+            gsz, gsplit = max(((sv[i + 1] - sv[i], i + 1) for i in range(len(sv) - 1)))
+            gaps[arm][s] = {'size': gsz, 'split': gsplit}
+            if s in ('0.0', '1.0'):
+                sorted_ret[arm][s] = sv
+        for thr in BIN_LO_SENS:
+            sensitivity[thr][arm] = sensitive[thr][arm]
+
+    # C2: монотонность collapse и точный McNemar (G24-6)
+    mcn = {}
+    for arm in ARMS:
+        cnt = [collapse[arm][s] for s in DOSES]
+        if any(cnt[i + 1] < cnt[i] for i in range(len(cnt) - 1)):
+            bad.append(f'c2_collapse_not_monotone/{arm}={cnt}')
+        lo_flags = {s: [x < BIN_LO for x in vals[(arm, s)]] for s in DOSES}
+        primary = _mcnemar(lo_flags['0.25'], lo_flags['1.0'])
+        primary.update({'base': '0.25', 'target': '1.0', 'threshold': BIN_LO})
+        primary['verdict'] = ('DOSE_EFFECT_DECIDED'
+                              if primary['p_two_sided'] is not None and primary['p_two_sided'] < 0.05
+                              else 'NOT_DECIDED')
+        if primary['verdict'] != 'DOSE_EFFECT_DECIDED':
+            bad.append(f'c2_dose_effect_not_decided/{arm}: p={primary["p_two_sided"]}')
+        adjacent = []
+        for (sa, sb) in (('0.25', '0.5'), ('0.5', '0.75'), ('0.75', '1.0')):
+            step = _mcnemar(lo_flags[sa], lo_flags[sb])
+            step.update({'from': sa, 'to': sb})
+            adjacent.append(step)
+        invariance = {}
+        for base_s in ('0.0', '0.1'):
+            alt = _mcnemar(lo_flags[base_s], lo_flags['1.0'])
+            invariance[base_s] = {'b': alt['b'], 'c': alt['c'],
+                                 'p_two_sided': alt['p_two_sided'],
+                                 'p_one_sided': alt['p_one_sided']}
+        same = all((v['b'], v['c']) == (primary['b'], primary['c']) for v in invariance.values())
+        if not same:
+            bad.append(f'c2_base_invariance_broken/{arm}={invariance}')
+        if (primary['b'] + primary['c']) <= 0:
+            bad.append(f'g24_3_mcnemar_bc_zero/{arm}')
+        mcn[arm] = {'primary': primary, 'adjacent': adjacent,
+                    'base_invariance_check': {'collapse_base': invariance,
+                                              'same_bc_as_primary': same,
+                                              'rule': 'collapse=0 при s∈{0,0.1,0.25}: любая база из '
+                                                      'этих трёх обязана дать те же b, c, p'},
+                    'note': 'соседние шаги описательные: при n=24 минимально достижимое двустороннее '
+                            'точное p при b ≥ 1 есть 2·2^-b'}
+
+    # C7: описательно, без вердикта (максимум по шести дозам ⇒ Bonferroni 0.05/6)
+    up = sum(1 for x, y in zip(vals[('BOTH', '0.0')], vals[('BOTH', '0.1')]) if y > x)
+    p_one = _binom_p_ge(up, N_Q)
+    p_two = min(1.0, 2 * _binom_p_ge(up, N_Q))
+    c7 = {'n_up': up, 'n_0.1_gt_0.0': up, 'n': N_Q,
+          'p_one_sided': p_one, 'p_two_sided': p_two,
+          'tail_label': 'хвост односторонний P(X ≥ 17 | 24, 1/2); двусторонний = 2·P',
+          'multiplicity': 'максимум по шести дозам ⇒ порог Bonferroni 0.05/6 = 0.00833',
+          'bonferroni_threshold': 0.05 / 6,
+          'verdict': 'DESCRIPTIVE_NOT_SIGNIFICANT_AFTER_MULTIPLICITY',
+          'source_path': src_of['BOTH/0.1']}
+
+    # описательные факты ТЗ r24 §1 (F2–F6b, F10–F10c, F15, F19) — исполняемые сверки
+    def _mean(arm, s):
+        v = vals[(arm, s)]
+        return sum(v) / len(v)
+
+    def _med(arm, s):
+        sv = sorted(vals[(arm, s)])
+        return (sv[11] + sv[12]) / 2
+
+    facts = {}
+    for arm, want, tag in (('BOTH', (0.784539, 0.822484, 0.774923, 0.610082, 0.463146, 0.367671), 'F2'),
+                           ('R', (0.784539, 0.825537, 0.809498, 0.676647, 0.608239, 0.513957), 'F3')):
+        got_m = [round(_mean(arm, s), 6) for s in DOSES]
+        facts[f'{tag}_means'] = {'got': got_m, 'expected': list(want),
+                                 'ok': all(abs(a - b) <= 1e-6 for a, b in zip(got_m, want))}
+    base, ret_r = vals[('BOTH', '0.0')], vals[('R', '1.0')]
+    signs = {'up': sum(1 for x, y in zip(base, ret_r) if y > x),
+             'down': sum(1 for x, y in zip(base, ret_r) if y < x),
+             'zero': sum(1 for x, y in zip(base, ret_r) if y == x)}
+    for arm, want, tag in (('BOTH', (0, 0, 0, 5, 8, 13), 'F4'), ('R', (0, 0, 0, 3, 5, 7), 'F5')):
+        got_c = tuple(collapse[arm][s] for s in DOSES)
+        facts[f'{tag}_collapse'] = {'got': list(got_c), 'expected': list(want),
+                                    'ok': got_c == want}
+    facts['F10_signs_R_vs_base'] = {'got': signs, 'expected': {'up': 10, 'down': 14, 'zero': 0},
+                                    'ok': signs == {'up': 10, 'down': 14, 'zero': 0}}
+    higher = sum(1 for x, y in zip(vals[('R', '1.0')], vals[('BOTH', '1.0')]) if x > y)
+    facts['F10b_R_gt_BOTH_at_s1'] = {'got': higher, 'expected': 21, 'ok': higher == 21}
+    med_delta = round(_med('R', '1.0') - _med('R', '0.0'), 6)
+    facts['F10c_median_delta_R'] = {'got': med_delta, 'expected': -0.176620,
+                                    'ok': abs(med_delta + 0.176620) <= 1e-6}
+    facts['F15_cp95'] = {
+        '0/24': [round(_cp95(0, 24)['lo'], 4), round(_cp95(0, 24)['hi'], 4)],
+        '5/24': [round(_cp95(5, 24)['lo'], 4), round(_cp95(5, 24)['hi'], 4)],
+        '8/24': [round(_cp95(8, 24)['lo'], 4), round(_cp95(8, 24)['hi'], 4)],
+        '13/24': [round(_cp95(13, 24)['lo'], 4), round(_cp95(13, 24)['hi'], 4)]}
+    facts['F15_cp95']['expected'] = {'0/24': [0.0, 0.1425], '5/24': [0.0713, 0.4215],
+                                     '8/24': [0.1563, 0.5532], '13/24': [0.3282, 0.7445]}
+    facts['F15_cp95']['ok'] = all(facts['F15_cp95'][k] == v
+                                  for k, v in facts['F15_cp95']['expected'].items())
+    facts['F19_largest_gap'] = {k: {'got': {'size': round(gaps[a][k]['size'], 4),
+                                           'split': gaps[a][k]['split']}, 'expected': v,
+                                    'ok': abs(gaps[a][k]['size'] - v['size']) <= 1e-3
+                                          and gaps[a][k]['split'] == v['split']}
+                                for a, k, v in (('BOTH', '1.0', {'size': 0.355, 'split': 13}),
+                                                ('BOTH', '0.0', {'size': 0.106, 'split': 1}),
+                                                ('R', '1.0', {'size': 0.282, 'split': 12}))}
+    for k, f in facts.items():
+        if isinstance(f, dict) and 'ok' in f and not f['ok']:
+            bad.append(f'bistability_fact_mismatch/{k}: {f.get("got")} ≠ {f.get("expected")}')
+        if isinstance(f, dict) and k == 'F19_largest_gap':
+            for kk, ff in f.items():
+                if isinstance(ff, dict) and not ff['ok']:
+                    bad.append(f'bistability_fact_mismatch/{k}.{kk}: {ff["got"]} ≠ {ff["expected"]}')
+
+    # checks: каждое ожидаемое число ТЗ r24 — отдельным исполняемым сравнением
+    def _sup_cells(block):
+        return {f'{a}/{s}' for a in ARMS for s in DOSES if block[a][s]['supported']}
+
+    checks = {
+        'bins.BOTH.1.0': {'expected': {'lo': 13, 'mid': 3, 'hi': 8}, 'got': bins['BOTH']['1.0'],
+                          'pass': bins['BOTH']['1.0'] == {'lo': 13, 'mid': 3, 'hi': 8}},
+        'supported.BOTH.1.0': {'expected': True, 'got': bimodal['BOTH']['1.0']['supported'],
+                               'pass': bimodal['BOTH']['1.0']['supported'] is True},
+        'supported.R.1.0': {'expected': False, 'got': bimodal['R']['1.0']['supported'],
+                            'pass': bimodal['R']['1.0']['supported'] is False},
+        'cp95.BOTH.1.0': {'expected': [0.3282, 0.7445],
+                          'got': [cp95['BOTH']['1.0']['lo'], cp95['BOTH']['1.0']['hi']],
+                          'pass': [cp95['BOTH']['1.0']['lo'], cp95['BOTH']['1.0']['hi']]
+                                  == [0.3282, 0.7445]},
+        'mcnemar.BOTH.primary.bc': {'expected': [13, 0], 'got': [mcn['BOTH']['primary']['b'],
+                                                                 mcn['BOTH']['primary']['c']],
+                                    'pass': mcn['BOTH']['primary']['b'] == 13
+                                            and mcn['BOTH']['primary']['c'] == 0},
+        'mcnemar.BOTH.primary.p_two_sided': {
+            'expected': 2.4414e-4, 'got': mcn['BOTH']['primary']['p_two_sided'],
+            'pass': abs(mcn['BOTH']['primary']['p_two_sided'] - 2.4414e-4) < 1e-7},
+        'largest_gap.BOTH.1.0': {'expected': {'size': 0.355, 'split': 13},
+                                 'got': {'size': round(gaps['BOTH']['1.0']['size'], 4),
+                                         'split': gaps['BOTH']['1.0']['split']},
+                                 'pass': abs(gaps['BOTH']['1.0']['size'] - 0.355) <= 1e-3
+                                         and gaps['BOTH']['1.0']['split'] == 13},
+        'supported.primary_set': {'expected': ['BOTH/1.0'], 'got': sorted(_sup_cells(bimodal)),
+                                  'pass': sorted(_sup_cells(bimodal)) == ['BOTH/1.0']},
+        'supported.sensitivity.0.25': {'expected': ['BOTH/0.75', 'BOTH/1.0', 'R/1.0'],
+                                       'got': sorted(_sup_cells(sensitivity[0.25])),
+                                       'pass': sorted(_sup_cells(sensitivity[0.25]))
+                                               == ['BOTH/0.75', 'BOTH/1.0', 'R/1.0']},
+        'supported.sensitivity.0.05': {'expected': ['BOTH/1.0'],
+                                       'got': sorted(_sup_cells(sensitivity[0.05])),
+                                       'pass': sorted(_sup_cells(sensitivity[0.05])) == ['BOTH/1.0']},
+        'outer_ratio.BOTH.s1': {'expected': {'0.65': 0.875, '0.75': 0.875, '0.85': 0.75},
+                                'got': outer['BOTH']['1.0'],
+                                'pass': outer['BOTH']['1.0'] == {'0.65': 0.875, '0.75': 0.875,
+                                                                  '0.85': 0.75}},
+        'outer_ratio.BOTH.s0': {'expected': {'0.65': 0.9583, '0.75': 0.5417, '0.85': 0.2917},
+                                'got': outer['BOTH']['0.0'],
+                                'pass': outer['BOTH']['0.0'] == {'0.65': 0.9583, '0.75': 0.5417,
+                                                                 '0.85': 0.2917}},
+        'outer_ratio.R.s1': {'expected': {'0.65': 0.7917, '0.75': 0.75, '0.85': 0.6667},
+                             'got': outer['R']['1.0'],
+                             'pass': outer['R']['1.0'] == {'0.65': 0.7917, '0.75': 0.75,
+                                                           '0.85': 0.6667}},
+        'outer_ratio.R.s0_eq_BOTH': {'expected': True, 'got': outer['R']['0.0'] == outer['BOTH']['0.0'],
+                                     'pass': outer['R']['0.0'] == outer['BOTH']['0.0']},
+        'c7.n_up': {'expected': 17, 'got': c7['n_up'], 'pass': c7['n_up'] == 17},
+        'c7.p_one_sided': {'expected': 0.031957, 'got': round(p_one, 6),
+                           'pass': abs(p_one - 0.031957) < 5e-6},
+        'c7.p_two_sided': {'expected': 0.063915, 'got': round(p_two, 6),
+                           'pass': abs(p_two - 0.063915) < 5e-6},
+        'mcnemar.adjacent': {'expected': [[5, 0], [3, 0], [5, 0]],
+                             'got': [[x['b'], x['c']] for x in mcn['BOTH']['adjacent']],
+                             'pass': [[x['b'], x['c']] for x in mcn['BOTH']['adjacent']]
+                                     == [[5, 0], [3, 0], [5, 0]]},
+        'bins.full_table': {'expected': {'BOTH': [[0, 11, 13], [0, 4, 20], [0, 9, 15], [5, 6, 13],
+                                                 [8, 5, 11], [13, 3, 8]],
+                                         'R': [[0, 11, 13], [0, 4, 20], [0, 5, 19], [3, 7, 14],
+                                               [5, 7, 12], [7, 6, 11]]},
+                            'got': {a: [[bins[a][s]['lo'], bins[a][s]['mid'], bins[a][s]['hi']]
+                                        for s in DOSES] for a in ARMS},
+                            'pass': None},
+    }
+    checks['bins.full_table']['pass'] = (checks['bins.full_table']['got']
+                                         == checks['bins.full_table']['expected'])
+    for k, c in checks.items():
+        if not c['pass']:
+            bad.append(f'bistability_check_failed/{k}: got {c["got"]} ≠ expected {c["expected"]}')
+
+    artifact = {
+        'machine': 'e16s', 'machine_subrevision': SUBREV,
+        'script_sha256': _file_sha256(Path(__file__)),
+        'tz_sha256': _file_sha256(TZ_SUBREV_PATH) if TZ_SUBREV_PATH.exists() else 'absent',
+        'tz_path': 'docs/TZ_E16S_R24.md',
+        'store_sha256': _file_sha256(fp), 'store_path': STORE_PATH,
+        'started_at': started_at, 'finished_at': _now_iso(),
+        'wall_s': round(time.time() - t0, 3),
+        'n_per_cell': N_Q, 'arms': list(ARMS), 'doses': list(DOSES),
+        'thresholds': {'lo': BIN_LO, 'hi': BIN_HI, 'sensitivity_lo': list(BIN_LO_SENS),
+                       'outer_ratio_thr': list(OUTER_THR),
+                       'rule_basis': 'ТЗ r24 §3: 0.10/0.75 объявлены ДО пересчёта; итог — только 0.10'},
+        'source_path': {'per_query': src_of, 'rule': 'results/E16s/replay_r2.json (только чтение)'},
+        'bins': bins,
+        'bimodal_primary': bimodal,
+        'sensitivity': sensitivity,
+        'sensitivity_note': 'блок ЧУВСТВИТЕЛЬНОСТИ (lo = 0.05 / 0.25, hi = 0.75); итог C1 берётся '
+                            'ТОЛЬКО из набора 0.10 (G24-4)',
+        'outer_ratio_sensitivity': outer,
+        'outer_ratio_rule': '(collapse + high(thr))/24 = (count(ret < 0.10) + count(ret > thr))/24 '
+                            '— доля внешних бинов при пороге thr; блок ОПИСАТЕЛЬНЫЙ, вердикта не '
+                            'несёт (ТЗ r24 C1)',
+        'outer_ratio_note': 'прежняя формулировка «s=1 проходит все три порога, s=0 — ни один» '
+                            'отозвана в ТЗ r24 C1: она верна только для thr = 0.75 (при 0.65 внешняя '
+                            'доля s=0 равна 0.958, при 0.85 s=1 равна 0.750). Публикуется таблица '
+                            'фактов 6 доз × 2 плеча; границы и пороги не менялись после просмотра',
+        'collapse': collapse,
+        'cp95': cp95,
+        'mcnemar': mcn,
+        'sorted_retention': sorted_ret,
+        'largest_gap': gaps,
+        'c1_rule_change': {
+            'from': 'outer_ratio>=0.75',
+            'to': 'three_bin+binom',
+            'reason': 'прежняя форма (collapse+high)/24 ≥ 0.75 печатала SUPPORTED для BOTH s=0.1 '
+                      '((0+20)/24 = 0.833) при НУЛЕ схлопнутых, т.е. для самой одномодальной клетки; '
+                      'три-бинное правило с биномиальным тестом против равномерного разбиения этот '
+                      'дефект снимает (mid=4 < collapse=0 не выполняется). Правка сделана ВНУТРИ r24 '
+                      'и не откатывается (ТЗ r24 §3 C1)',
+            'gates': 'mid < lo, mid < hi, P(X ≤ mid | n=24, p=1/3) < 0.05'},
+        'c7_descriptive': c7,
+        'facts': facts,
+        'checks': checks,
+        'verdict_note': 'вердикт машины ≠ вердикт объекта: C1 публикует РАСПРЕДЕЛЕНИЕ отклика по 24 '
+                        'запросам одного пина, механизм не доказан (ТЗ r24 §9)',
+        'bad': [], 'marker': MARKER,
+    }
+    artifact['bad'] = bad[:]      # копия: локальные провалы видны в самом артефакте C1
+    artifact['ok'] = not artifact['bad']
+    artifact['finished_at'] = _now_iso()
+    artifact['wall_s'] = round(time.time() - t0, 3)
+    dump_json_atomic(artifact, BIST_PATH)
+    print('--- C1 bins:', json.dumps({a: [bins[a][s] for s in DOSES] for a in ARMS},
+                                     ensure_ascii=False))
+    print('--- C1 supported:', sorted(_sup_cells(bimodal)), 'p_binom BOTH/1.0:',
+          round(bimodal['BOTH']['1.0']['p_binom'], 6))
+    print('--- C2 mcnemar BOTH primary:', json.dumps(mcn['BOTH']['primary'], ensure_ascii=False))
+    print('--- C1 artifact:', BIST_PATH.relative_to(ROOT), 'ok:', artifact['ok'])
+    return artifact
+
+
+# ------------------------------------------------- C3/C4 (r24): V1 не публикуется, ось среднего
+def _c3_c4_r24(bad):
+    """C3 (`H1_REFUTED_SIGN` + запрет публиковать V1) и C4 (`MEAN_AXIS_NON_IDENTIFIABLE`).
+
+    Числа — из `p1b_r2.json → gate.bad` (mde трёх осей) и пересчётом парных разностей стора;
+    правила §7.1 не переупорядочиваются, ветвь 6 вердиктом НЕ объявляется.
+    """
+    fp = ROOT / 'results' / 'E16s' / 'p1b_r2.json'
+    p1b = json.loads(fp.read_text(encoding='utf-8')) if fp.exists() else None
+    if p1b is None:
+        bad.append('c3_source_absent/results/E16s/p1b_r2.json')
+    gate_bad = [str(x) for x in (p1b or {}).get('gate', {}).get('bad', [])]
+    too_coarse = [x for x in gate_bad if x.startswith('INSTRUMENT_TOO_COARSE')]
+    want_mde = {'mde_V1': 0.239510, 'mde_ret': 0.239510, 'mde_ret_RmB': 0.174644}
+    got_mde = {}
+    for name, want in want_mde.items():
+        m = [re.match(rf'INSTRUMENT_TOO_COARSE\(mde={re.escape(name)}=([0-9.]+) >', x)
+             for x in too_coarse]
+        m = [x for x in m if x]
+        if not m:
+            bad.append(f'c3_instrument_too_coarse_absent/{name}')
+            continue
+        got_mde[name] = float(m[0].group(1))
+        if abs(got_mde[name] - want) > 5e-7:
+            bad.append(f'c3_mde_mismatch/{name}: {got_mde[name]} ≠ {want}')
+    if not p1b or len(too_coarse) < 3:
+        bad.append(f'c3_too_coarse_count/{len(too_coarse)} < 3')
+    v1 = {'status': 'INSTRUMENT_TOO_COARSE',
+          'source': 'results/E16s/p1b_r2.json', 'key': 'gate.bad',
+          'mde_V1': 0.239510, 'mde_ret': 0.239510, 'mde_ret_RmB': 0.174644,
+          'mde_recomputed_from_gate_bad': got_mde,
+          'n_instrument_too_coarse_entries': len(too_coarse),
+          'v1_branch_published': False, 'rule_order_changed': False,
+          'rule': 'вердикт V1 не публикуется: §7.0/§7.1 запрещают публиковать вердикт при '
+                  'mde_V1 > 0.06, mde_ret > 0.06, mde_ret_RmB > 0.10; «ветвь 6» как вердикт запрещена',
+          'source_path': 'results/E16s/p1b_r2.json → gate.bad[]'}
+
+    d = json.loads((ROOT / STORE_PATH).read_text(encoding='utf-8'))
+    R = d['retention']
+    base = [float(r['retention']) for r in R['BOTH']['0.0']['per_query']]
+    rR = [float(r['retention']) for r in R['R']['1.0']['per_query']]
+    rB = [float(r['retention']) for r in R['BOTH']['1.0']['per_query']]
+    _pf = 'results/E16s/replay_r2.json → retention.{}["{}"].per_query[].retention'
+
+    def _axis(name, target, sd_want, mde_want, n_want, ratio_want, src_arm):
+        diffs = [y - x for x, y in zip(base, target)]
+        n = len(diffs)
+        mu = sum(diffs) / n
+        sd = math.sqrt(sum((x - mu) ** 2 for x in diffs) / (n - 1))
+        se = sd / math.sqrt(n)
+        mde = Z95 * se / H_OVER_MDE_24
+        n_req = 24 * (mde / 0.06) ** 2
+        if abs(sd - sd_want) > 5e-5:
+            bad.append(f'c4_sd_mismatch/{name}: {sd} ≠ {sd_want}')
+        if abs(mde - mde_want) > 5e-5:
+            bad.append(f'c4_mde_mismatch/{name}: {mde} ≠ {mde_want}')
+        if round(n_req) != n_want:
+            bad.append(f'c4_n_required_mismatch/{name}: {round(n_req)} ≠ {n_want}')
+        # ratio = round((mde/0.06)², 2) от ПОЛНОГО mde: 15.3525 → 15.35 и 15.9346 → 15.94 (ТЗ r24 C4)
+        ratio = round((mde / 0.06) ** 2, 2)
+        if abs(ratio - ratio_want) > 1e-6:
+            bad.append(f'c4_ratio_mismatch/{name}: {ratio} ≠ {ratio_want}')
+        return {'axis': name, 'delta_mean': round(mu, 6), 'sd': round(sd, 6), 'se': round(se, 6),
+                'mde': round(mde, 5), 'n_required': int(round(n_req)),
+                'ratio': ratio,
+                'rule': 'mde = 1.96·sd(парных Δ)/√24 / 0.76223; n_required = 24·(mde/0.06)²; '
+                        'ratio = round((mde/0.06)², 2) от полного mde: 15.3525 → 15.35, '
+                        '15.9346 → 15.94 (ТЗ r24 C4)',
+                'source_path': _pf.format(src_arm, '1.0') + ' − ' + _pf.format('BOTH', '0.0')}
+
+    mean_axis = {
+        'ret_R': _axis('ret_R (ось, которую читает V1: ret_R(1) − base)', rR, 0.447831, 0.23506,
+                       368, 15.35, 'R'),
+        'ret_B': _axis('ret_B (BOTH(1) − base)', rB, 0.456309, 0.23951, 382, 15.94, 'BOTH'),
+        'verdict': 'MEAN_AXIS_NON_IDENTIFIABLE',
+        'median_vs_mean': {'mean_delta_R': -0.270582, 'median_delta_R': -0.176620,
+                           'note': 'среднее определяется величиной провалов (5 значений ≤ 0.0036), '
+                                   'а не типичным запросом'},
+        'recommendation': 'не рекомендуется: ~16× запросов сузят CI вокруг среднего смеси, а не '
+                          'скажут, что происходит (это выбор сводки, а не отказ от вопроса)',
+        'published_earlier': 'docs/dynamic/E16S_VERDICTS.md: 0.23506 / ×15.35'}
+
+    # C3: H1_REFUTED_SIGN — по ЗНАКУ парных разностей (форма смеси на знак не влияет)
+    diffs = [y - x for x, y in zip(base, rR)]
+    n = len(diffs)
+    mu = sum(diffs) / n
+    sd = math.sqrt(sum((x - mu) ** 2 for x in diffs) / (n - 1))
+    se = sd / math.sqrt(n)
+    t = mu / se
+    try:
+        from scipy import stats
+        tq = float(stats.t.ppf(0.975, n - 1))
+        p_t = float(2 * stats.t.sf(abs(t), n - 1))
+    except Exception:
+        tq, p_t = None, None
+    ci = [mu - tq * se, mu + tq * se] if tq is not None else None
+    signs = {'up': sum(1 for x in diffs if x > 0), 'down': sum(1 for x in diffs if x < 0),
+             'zero': sum(1 for x in diffs if x == 0)}
+    for tag, got, want, tol in (('mean', mu, -0.270582, 1e-6), ('sd', sd, 0.447831, 5e-6),
+                                ('se', se, 0.091413, 5e-7), ('t', t, -2.960, 5e-3)):
+        if abs(got - want) > tol:
+            bad.append(f'c3_mismatch/{tag}: {got} ≠ {want}')
+    if ci is None:
+        bad.append('c3_ci_not_computed')
+    else:
+        for tag, got, want in (('ci_lo', ci[0], -0.4597), ('ci_hi', ci[1], -0.0815)):
+            if abs(got - want) > 5e-5:
+                bad.append(f'c3_mismatch/{tag}: {got} ≠ {want}')
+        if not ci[1] < 0:
+            bad.append(f'c3_H1_not_refuted: CI_high={ci[1]} ≥ 0')
+    h1 = {'claim': 'H1 = readout-правка сохраняет поведение учителя',
+          'rule': 'CI_high(Δ(ret_R)) < 0 ⇒ H1_REFUTED_SIGN',
+          'verdict': 'H1_REFUTED_SIGN' if (ci and ci[1] < 0) else 'NOT_REFUTED',
+          'verdict_scope': 'по ЗНАКУ парных разностей; величину эффекта ось среднего не даёт (C4)',
+          'delta_mean': round(mu, 6), 'sd': round(sd, 6), 'se': round(se, 6), 't': round(t, 4),
+          'p': round(p_t, 6) if p_t is not None else None,
+          'ci95': [round(ci[0], 4), round(ci[1], 4)] if ci else None,
+          'signs': signs,
+          'source_path': _pf.format('R', '1.0') + ' − ' + _pf.format('BOTH', '0.0'),
+          'not_a_mechanism_proof': 'H1_REFUTED_SIGN — опровержение знака, НЕ доказательство механизма'}
+    # F8/F9/F16/F17 (ТЗ r24 §1): факты стора и прибора, каждый — исполняемое сравнение
+    def _pairstat(target, base_v):
+        ds = [y - x for x, y in zip(base_v, target)]
+        n2 = len(ds)
+        mu2 = sum(ds) / n2
+        sd2 = math.sqrt(sum((x - mu2) ** 2 for x in ds) / (n2 - 1))
+        return mu2, sd2, sd2 / math.sqrt(n2)
+
+    f8 = _pairstat(rB, base)
+    f9 = _pairstat(rR, rB)
+    b_eq = [round(min(CLAMP_HI, max(CLAMP_LO, SLOPE * m)), 6) for m in (0.23506, 0.23951)]
+    e0 = [float(r['retention']) for r in R.get('E', {}).get('0.0', {}).get('per_query', [])]
+    facts_extra = {
+        'F8_delta_BOTH_s1': {'mean': round(f8[0], 6), 'sd': round(f8[1], 6),
+                             'se': round(f8[2], 6), 't': round(f8[0] / f8[2], 3),
+                             'expected': {'mean': -0.416868, 'sd': 0.456309, 'se': 0.093144,
+                                          't': -4.476}},
+        'F9_ci_R_minus_B_s1': {'mean': round(f9[0], 6), 'sd': round(f9[1], 6),
+                              'ci95': [round(f9[0] - 2.0687 * f9[2], 4),
+                                       round(f9[0] + 2.0687 * f9[2], 4)],
+                              'expected': {'mean': 0.146287, 'sd': 0.332728,
+                                           'ci95': [0.0058, 0.2868]}},
+        'F16_b_eq_at_these_mde': {'got': b_eq, 'expected': [CLAMP_HI, CLAMP_HI],
+                                  'ok': b_eq == [CLAMP_HI, CLAMP_HI]},
+        'F17_arm_E_s0_is_bitwise_BOTH_s0': {
+            'got': sum(1 for x, y in zip(e0, base) if x == y), 'expected': len(base),
+            'ok': e0 == base},
+    }
+    for tag, chk in (('F8_delta_BOTH_s1', ('mean', 'sd', 'se', 't')),
+                     ('F9_ci_R_minus_B_s1', ('mean', 'sd'))):
+        for kk in chk:
+            if abs(facts_extra[tag][kk] - facts_extra[tag]['expected'][kk]) > 5e-6:
+                bad.append(f'{tag}_mismatch/{kk}: {facts_extra[tag][kk]} '
+                           f'≠ {facts_extra[tag]["expected"][kk]}')
+    for kk, jj in (('ci95', 0), ('ci95', 1)):
+        if abs(facts_extra['F9_ci_R_minus_B_s1'][kk][jj]
+               - facts_extra['F9_ci_R_minus_B_s1']['expected'][kk][jj]) > 5e-5:
+            bad.append(f'F9_ci_mismatch/{jj}')
+    for tag in ('F16_b_eq_at_these_mde', 'F17_arm_E_s0_is_bitwise_BOTH_s0'):
+        if not facts_extra[tag]['ok']:
+            bad.append(f'{tag}_mismatch/{facts_extra[tag]["got"]} '
+                       f'≠ {facts_extra[tag]["expected"]}')
+    print('--- C3 H1:', h1['verdict'], 'CI95', h1['ci95'], 'signs', signs)
+    print('--- C4 mean_axis:', json.dumps({k: {kk: mean_axis[k][kk] for kk in
+                                               ('mde', 'n_required', 'ratio')}
+                                           for k in ('ret_R', 'ret_B')}, ensure_ascii=False))
+    return {'v1': v1, 'v1_status': v1['status'], 'h1': h1, 'mean_axis': mean_axis,
+            'facts_extra_r24': facts_extra}
+
+
+# ------------------------------------------------- gate_spec r24 + diff (G24-8)
+def _gate_spec_r24(bad):
+    """`gate_spec` r24: копия спеки r23, изменены РОВНО две записи — G13 (допуск 1·mde) и G17
+    (любой объявленный измеритель против бюджета 8.0). Хэш — ТОЙ ЖЕ функцией канонизации, что в r23
+    (`sort_keys=True, ensure_ascii=False`, список `[gate_id, predicate_source, threshold_value]` +
+    запись `__absent__`); аннотации `rule_r24` в хэш не входят и потому печатаются отдельно.
+    """
+    spec, sha, absent = _gate_spec()
+    ref = ROOT / 'results' / 'E16s' / 'machine_totality_r23.json'
+    prev = {}
+    r23_sha = 'absent'
+    if ref.exists():
+        _prev = json.loads(ref.read_text(encoding='utf-8'))
+        prev = _prev.get('gate_spec', {})
+        r23_sha = _prev.get('gate_spec_sha256', 'absent')
+    else:
+        bad.append('gate_spec_r23_artifact_absent/results/E16s/machine_totality_r23.json')
+    if r23_sha != '4597035a6b2f66a0814f388b96c1b829504942509c46e99d3d74443c2fc9b58e':
+        bad.append(f'gate_spec_r23_sha_mismatch/{r23_sha}')
+    rules = {
+        'G13': {'was': 'допуск 1e-6 (монотонность по дозам)',
+                'now': 'допуск = 1·mde шага (разрешенческий); 0.5·mde нарушение НЕ закрывает',
+                'source': 'results/E16s/g13_resolution_r24.json → allowances / adopted / verdict_r24'},
+        'G17': {'was': 'вердикт читает только statm_peak_gb против капа 8.0',
+                'now': 'вердикт читает ЛЮБОЙ объявленный измеритель (statm, ru_maxrss) против ОДНОГО '
+                       'объявленного бюджета стадии 8.0 ГБ; новых капов не вводится',
+                'source': 'results/E16s/machine_totality_r24.json → peaks_rss.B.verdicts'},
+    }
+    spec_pub = json.loads(json.dumps(spec))
+    for k, v in rules.items():
+        if k in spec_pub:
+            spec_pub[k]['rule_r24'] = v
+        else:
+            bad.append(f'gate_spec_key_absent/{k}')
+
+    def _payload(e):
+        return (e.get('predicate_source'), json.dumps(e.get('threshold_value'), sort_keys=True))
+
+    diff = []
+    for k in sorted(set(spec) | set(prev)):
+        if k not in prev or k not in spec:
+            diff.append(k)
+        elif _payload(spec[k]) != _payload(prev[k]):
+            diff.append(k)
+    if sorted(diff) != ['G13', 'G17']:
+        bad.append(f'G24-8/gate_spec_diff={sorted(diff)}≠["G13","G17"]')
+    canon = json.dumps([[g, spec[g]['predicate_source'], spec[g]['threshold_value']]
+                        for g in sorted(spec)] + [['__absent__', sorted(absent)]],
+                       sort_keys=True, ensure_ascii=False)
+    if hashlib.sha256(canon.encode('utf-8')).hexdigest() != sha:
+        bad.append('gate_spec_sha_not_reproducible')
+    both = {'G13': {'r23': 'FAIL (допуск 1e-6)', 'r24': 'PASS (допуск 1·mde)'},
+            'G17': {'r23': 'PASS (читается statm 7.67 ≤ 8.0)',
+                    'r24': 'FAIL_UNDER_DECLARED_BUDGET (ru_maxrss 8.59 > 8.0)'}}
+    return {'gate_spec': spec_pub, 'gate_spec_sha256': sha, 'gate_spec_absent': absent,
+            'gate_spec_r23_sha256': r23_sha, 'gate_spec_diff': sorted(diff),
+            'gate_spec_rule_changes': rules, 'supersedes': 'r23', 'both_verdicts': both,
+            'gate_spec_sha256_rule': 'sha256 канонического JSON (sort_keys=True, '
+                                     'ensure_ascii=False) списка [gate_id, predicate_source, '
+                                     'threshold_value] + ["__absent__", absent] — функция r23 без '
+                                     'изменений; поля rule_r24 в хэш не входят'}
+
+
+
 def main() -> int:
+    T0, started_at = time.time(), _now_iso()
     # окно §7.0: хвост списка обещаний (обещания перечисляют те же числа и прикрывали подмену)
     txt_tz = TZ_PATH.read_text(encoding='utf-8') if TZ_PATH.exists() else ''
     # окно для поиска опубликованного числа: таблица достижимости §7.0, а не весь файл — иначе число,
@@ -1073,13 +1790,19 @@ def main() -> int:
                            f'({CLAMP_HI},{CLAMP_LO},{SLOPE})')
         if not _hits:
             bad.append('tz_clamp_formula_not_found')
-        if ARTIFACT_NAME not in s70_all:
+        # r24: версия/имя артефакта сверяются с УПРАВЛЯЮЩИМ ТЗ подревизии (docs/TZ_E16S_R24.md),
+        # когда оно есть. База docs/dynamic/TZ_E16s.md заморожена на r23 и по дисциплине r24 НЕ
+        # правится, поэтому «r24 объявлено в базовом ТЗ» невыполнимо без правки ТЗ; капы §6/§7.0,
+        # QUOTED-числа и P0-строки по-прежнему читаются из базового ТЗ.
+        _gov = TZ_SUBREV_PATH if TZ_SUBREV_PATH.exists() else TZ_PATH
+        _tz_txt = _gov.read_text(encoding='utf-8')
+        _gov_window = _tz_txt if _gov == TZ_SUBREV_PATH else s70_all
+        if ARTIFACT_NAME not in _gov_window:
             bad.append(f'tz_artifact_name_absent/{ARTIFACT_NAME}')   # r20: §7.0 ссылалась на r8
         # версия машины в артефакте не декоративна: ТЗ обязано объявлять ту же подревизию (МИНОР-9)
         # r24 МАЖОР-1 / r23 МИНОР-6: поиск подстроки проверял ОДНО место, поэтому §9 продолжала
         # публиковать `machine_subrevision = r3`, а `SUBREV='r14'` + имя r14 в скобке чек-листа
         # проходили. Теперь сверяются ВСЕ объявления версии и ВСЕ имена артефакта в тексте ТЗ.
-        _tz_txt = TZ_PATH.read_text(encoding='utf-8')
         # Объявления версии внутри исторических строк (чейнджлог/трассировка) — цитаты, а не claim:
         # они исключаются тем же правилом, что бродячие капы и устаревшие имена.
         _quoted = _quote_lines(_tz_txt)
@@ -1094,15 +1817,27 @@ def main() -> int:
             bad.append(f'tz_machine_subrevision_conflict: ТЗ объявляет {sorted(_decl)} ≠ {SUBREV}')
         # Живое упоминание чужого имени артефакта = устаревшая версия; историческое (строка
         # чейнджлога, ключом которой круг ревью, или метка+признак историчности) — законно.
-        _stale = set()
+        # Живое упоминание чужого имени артефакта = устаревшая версия. Для управляющего ТЗ
+        # подревизии имена ПРЕДЫДУЩИХ ревизий — законны (G24-7: прежние вердикты остаются в доках),
+        # но цепочка обязана быть физически объявлена: имя предшественника обязано присутствовать.
+        _stale, _prevref = set(), set()
         for _i, _ln in enumerate(_tz_txt.split('\n')):
             if _i in _quoted:
                 continue
             for _n in re.findall(r'machine_totality_r\d+\.json', _ln):
-                if _n != ARTIFACT_NAME:
-                    _stale.add(_n)
+                if _n == ARTIFACT_NAME:
+                    continue
+                _rev = int(re.search(r'machine_totality_r(\d+)\.json', _n).group(1))
+                if _gov == TZ_SUBREV_PATH and _rev < int(SUBREV[1:]):
+                    _prevref.add(_n)
+                    continue
+                _stale.add(_n)
         if _stale:
             bad.append(f'tz_stale_artifact_name/{sorted(_stale)}')
+        if _gov == TZ_SUBREV_PATH:
+            _pred = f'machine_totality_r{int(SUBREV[1:]) - 1}.json'
+            if _pred not in _prevref:
+                bad.append(f'tz_predecessor_ref_absent/{_pred}')
         # колено клампа — опубликованное число (0.0133 при CLAMP_LO=0.02, SLOPE=1.5): подъём
         # CLAMP_LO поднимал нижнее колено и полосу `[0, knee_lo]` молча (r23 МАЖОР-3)
         if f'{CLAMP_LO / SLOPE:.4f}' not in s70_all:
@@ -1364,21 +2099,74 @@ def main() -> int:
             bad.append(f'p0_base_ret_mismatch/{_b}')
         if _re.get('gate', {}).get('status') != 'PASS':
             bad.append('p0_retention_gate_not_pass')
-    res['tz_sha256'] = _sha256_file(TZ_PATH) if TZ_PATH.exists() else 'absent'
-    res['p0_facts'] = {'checked_objects': len(res['p0_objects']), 'tz': res['tz_sha256'][:12]}
+    res['tz_sha256_base'] = _sha256_file(TZ_PATH) if TZ_PATH.exists() else 'absent'
+    # `tz_sha256` (ТЗ r24 §4) — хэш УПРАВЛЯЮЩЕГО ТЗ подревизии; базовый печатается рядом
+    res['tz_sha256'] = _sha256_file(TZ_SUBREV_PATH) if TZ_SUBREV_PATH.exists() else 'absent'
+    res['p0_facts'] = {'checked_objects': len(res['p0_objects']),
+                       'tz_base': res['tz_sha256_base'][:12]}
     print('--- P0-факты (r21):', json.dumps(res['p0_facts'], ensure_ascii=False))
 
     # r23 (§2.4, §3.2 ТЗ E16S r2): исполнимая публикация «правила не изменились» + измеритель G17
-    res['gate_spec'], res['gate_spec_sha256'], res['gate_spec_absent'] = _gate_spec()
+    res.update(_gate_spec_r24(bad))
     res['gate_spec_scope'] = {'V': list(GATE_SCOPE_V), 'G': list(GATE_SCOPE_G),
                               'excluded': sorted(GATE_SPEC_EXCLUDE)}
     res['peaks_rss'] = _peaks_rss(bad)
     res['g13_resolution'] = {k: v for k, v in _g13_resolution(bad).items()
                              if k in ('source_path', 'step', 'n', 'growth', 'sd', 't', 'p',
-                                      'ci95', 'mde', 'verdict', 'tolerance_vs_resolution')}
+                                      'ci95', 'mde', 'verdict', 'tolerance_vs_resolution',
+                                      'allowances', 'allowances_rule', 'adopted', 'adopted_abs',
+                                      'verdict_r24', 'plan_0.1mde_would_still_fail',
+                                      'plan_0.5mde_would_still_fail', 'transition_point',
+                                      'both_verdicts', 'supersedes', 'principle', 'c5_source')}
     res['tz_rev'], res['tz_sha256_prereg'] = TZ_REV, TZ_SHA_REV
     print('--- gate_spec_sha256:', res['gate_spec_sha256'], 'gate_spec_absent:',
-          res['gate_spec_absent'])
+          res['gate_spec_absent'], 'diff:', res['gate_spec_diff'])
+    # r24: C1/C2/C7 (отдельный артефакт) + C3/C4 в основной
+    _bist = _bistability_r24(bad)
+    res['bistability_r24'] = {k: _bist.get(k) for k in
+                              ('source_path', 'thresholds', 'bins', 'checks', 'ok', 'marker')}
+    res['bistability_r24']['artifact'] = 'results/E16s/e16s_bistability_r24.json'
+    res['bistability_r24']['sha256'] = (_file_sha256(BIST_PATH) if BIST_PATH.exists() else 'absent')
+    res.update(_c3_c4_r24(bad))
+    _pk = res.get('peaks_rss', {}).get('B', {})
+    res['g17'] = {'meters': {'statm': _pk.get('verdicts', {}).get('statm'),
+                             'ru_maxrss': _pk.get('verdicts', {}).get('ru_maxrss')},
+                  'any_meter': _pk.get('verdicts', {}).get('any_meter'),
+                  'budget_gb': _pk.get('budget_gb'), 'cap_needed_for_pass': _pk.get('cap_needed_for_pass'),
+                  'note': 'upper_bound: ru_maxrss — high-water всего процесса, 0.59 ГБ — верхняя '
+                          'оценка превышения стадии; вердикт FAIL_UNDER_DECLARED_BUDGET, а не '
+                          '«прибор сломан»',
+                  'source': 'machine_totality_r24.json → peaks_rss.B.verdicts'}
+    res['g13'] = {k: res['g13_resolution'].get(k) for k in
+                  ('allowances', 'adopted', 'adopted_abs', 'plan_0.1mde_would_still_fail',
+                   'plan_0.5mde_would_still_fail', 'transition_point', 'verdict_r24',
+                   'both_verdicts', 'supersedes', 'principle')}
+    res['g13']['note'] = ('имя блока r23 `g13_resolution` сохранено (прежние вердикты не '
+                          'переписываются); здесь — сводка §4.2 ТЗ r24')
+    # провенанс r24 (ТЗ r24 §4): store не перепускается (G24-1), время и маркер — в артефакте
+    res['store_path'] = STORE_PATH
+    res['store_sha256'] = _file_sha256(ROOT / STORE_PATH) if (ROOT / STORE_PATH).exists() else 'absent'
+    if res['store_sha256'] != STORE_SHA:
+        bad.append(f'g24_1_store_changed/{res["store_sha256"]}≠{STORE_SHA}')
+    _src_txt = Path(__file__).read_text(encoding='utf-8')
+    if re.search(r'^\s*(?:import|from)\s+(?:torch|tensorflow)\b', _src_txt, re.M):
+        bad.append('g24_1_torch_import_in_script')
+    res['script_sha256'] = res['script_sha']
+    res['started_at'] = started_at
+    res['tz_subrevision_path'] = 'docs/TZ_E16S_R24.md'
+    res['tz_governance'] = {
+        'base_tz': str(TZ_PATH.relative_to(ROOT)), 'base_tz_sha256': res.get('tz_sha256_base'),
+        'subrevision_tz': str(TZ_SUBREV_PATH.relative_to(ROOT)), 'subrevision_tz_sha256':
+            res.get('tz_sha256'),
+        'rule': 'версия машины и имя артефакта сверяются с ТЗ ПОДРЕВИЗИИ (r24); капы §6/§7.0, '
+                'QUOTED-числа и P0-строки — с базовым ТЗ (r23), которое по дисциплине r24 не правится'}
+    res['finished_at'] = _now_iso()
+    res['wall_s'] = round(time.time() - T0, 3)
+    if res['wall_s'] >= 60:
+        bad.append(f'g24_1_wall_s/{res["wall_s"]} ≥ 60')
+    res['ok'] = not bad
+    res['bad'] = bad          # дублирует gate.bad на верхнем уровне: так артефакт читается одной
+    res['marker'] = MARKER    # строкой (`d['bad']`), не заглядывая в gate (просьба r24)
     res['gate'] = {'status': 'PASS' if not bad else 'FAIL', 'bad': bad}
     dump_json_atomic(res, OUT)
     print('GATE:', res['gate']['status'], bad)
@@ -1387,6 +2175,7 @@ def main() -> int:
     except ValueError:          # инъекционный прогон пишет вне репо (E16S_MACHINE_OUT)
         print('artifact:', OUT)
     print('E16S_MACHINE_TOTALITY_DONE')
+    print(MARKER)
     return 0 if not bad else 1
 
 
