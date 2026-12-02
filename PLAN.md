@@ -1651,6 +1651,23 @@
     принято, 0 споров) — `docs/dynamic/AT8_5e_REVIEW_R1_answers.md`; d2 добавляет
     m3 (null N̄ дозо-зависим, n16 самый шумный). Правило вердикта не менялось
     (MIXED); корзина REVERSED (M2 iii) — на решение, не применяю.
+  - [ ] **R4+R5+R6 (AT8_5f, 768 fwd) — В РАБОТЕ (02.12):** один скрипт
+    `experiments/at8/AT8_5f.py`, три независимые фазы/стора/claims (at8_5f-r1 / at8_5g-r1 /
+    at8_5h-r1), ТЗ `docs/TZ_AT8_5f.md` / `TZ_AT8_5g.md` / `TZ_AT8_5h.md` (пре-зарегестрированные
+    правила вердикта). R4 (256 fwd): 4 внутренних окна соседей (start = T_nb//4) ×
+    дозы {8,16} — «открытие» ли конфаундер N̄ (OPENING_CONFOUND / CONTENT_VARIANCE /
+    MIXED по r(n) = N̄_int/N̄_open). R5 (128 fwd): 2×2 (P2/rand × doc-cont/phrase-cont),
+    n=4 — механизмы (ATTRACTOR/DRIFT/NEUTRAL/MIXED) + S(d)-профиль (SOLITON_SIGNATURE
+    iff d*≤2, max>0, CI(d≥8)∋0). R6 (384 fwd): 3 фразы (P/P2/P3 — «The project will be
+    completed before the end.» [561,2313,668,381,7888,1518,279,809,13]) × 4 дозы × 32
+    дока — «эффект фразы» vs «эффект этой фразы» (PASS по n=2: CI_lo(ph−rand)>0;
+    PHRASE_GENERALIZES/PARTIAL/PHRASE_SPECIFIC). C3-фальсификация: p_doc/r_doc (R5)
+    и ph2 (R6) — идентичные последовательности 5e → per-dev < 0.01 fail-loud.
+    Само-аудит: гейты exec-протестированы (6 designed-сценариев), resume/чекпоинт
+    exec-тест, degeneration-тест reanalyze (синтетические сторы, hand-computed
+    expected values, детерминизм). Далее: смоук → коммит → `./run_one.sh at8_5f
+    .venv/bin/python experiments/at8/AT8_5f.py --phase all` → reanalyze → карточки
+    → внешний ревью → коммит.
 - Границы (не менять): стор fde91c71 и артефакт r1.2 — только чтение; правила решения
   не менять задним числом (любое изменение = новая ревизия машины + публикация обоих
   вердиктов, правило 10); новые прогоны — только по явному решению пользователя и через
