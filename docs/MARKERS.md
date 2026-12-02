@@ -336,3 +336,26 @@
 - Артефакты: results/local_probe/s11_v3_influence_{pilot,main}.json (+_machine.json),
   logs/S11/s11_v3_{pilot,main}.log (маркеры S11_V3_PILOT_DONE / S11_V3_MAIN_DONE),
   trackio expS11_v3_influence_{pilot,main}_r3.
+
+## M21. S11 r5: «тривиальный вычет» (машина s11-v3-probe-r5, 02.12)
+
+- TZ: `docs/TZ_S11_R5_TRIVIAL.md` v6 (ревью R1–R5, R5 = PASS,
+  `docs/dynamic/TZ_S11_R5_REVIEW_R*.md`; комм. верс. 67f9f6a7…36ea, рабочая
+  6729fcfb…f9e8 — diff 1 строка карты §10, declared в deviations[6]).
+- Код: `experiments/_audit_checks/s11_v3_probe_r5.py` (e21265de…; стадии A/B/D/E,
+  гейты G5-1..G5-13, Q1/Q2/Q5 + Q3/Q4/Q6, trackio expS11_probe_r5_r1).
+- Артефакты: results/local_probe/s11_v3_probe_r5.json (37752bfb…b7959f;
+  attempt-1 — s11_v3_probe_r5_attempt1.json, 839f8968…, не канон),
+  logs/S11/s11_v3_probe_r5.log (md5 d21d91b3…, маркер S11_V3_PROBE_R5_DONE
+  первая/последняя строка).
+- Вердикт: `S11_RESIDUAL` (Q1 POSITION_NOT_TOKEN 11/22, P=7.056e-09; Q2
+  THRESHOLD_NOT_RARE d8 0.0469 / d16 0.125 > 0.02; Q5 PRIOR_DOES_NOT_EXPLAIN
+  rho_s=-0.0994 <= -0.8 не выполнен); Q3 — r4-b DETECTED_STABLE без изменения;
+  Q4 описательная (13+4+9, ярлык не публикуется — INSTRUMENT_TOO_COARSE);
+  Q6 NOT_WINDOW_SPECIFIC (вторичный).
+- Доки: отчёт S11_R5_REPORT.md, claim S11_R5_CLAIM.md, само-аудит
+  S11_R5_SELF_AUDIT.md, внешнее ревью R1 PASS + ответка
+  (S11_R5_REVIEW.md / S11_R5_REVIEW_ANSWERS.md), заметки S11_R5_NOTES.md.
+- Инциденты: G5-5 буквальная форма ТЗ арифметически невыполнима (off-by-one в
+  формулировке ТЗ; исполняемое правило не менялось, g5_5_tz_literal_form);
+  первый лонч — двойной дескриптор лога (md5-инвариант, артефакт не опубликован).

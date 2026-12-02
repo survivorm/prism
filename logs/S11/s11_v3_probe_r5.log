@@ -1,0 +1,161 @@
+S11_V3_PROBE_R5_DONE start 2026-12-02T12:56:25 machine=s11-v3-probe-r5 subrev=1 model=gpt2 docs=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] d=[1, 8, 16] t=224 K=100.0 S=0.5 seed=20261202 smoke=False dry_run=False
+script_sha=e21265ded9cf537df367cac0ec273f10149ef22bc2e6d5da7d7b6515a34a2da3 tz_sha=6729fcfbd4e9f96f6c0284ae1762bd36a8b83a4035f6d4617109fb0d804ff9e8 (ожидаемый 6729fcfbd4e9f96f6c0284ae1762bd36a8b83a4035f6d4617109fb0d804ff9e8) store_sha=ca6719818e5e2128ff168d2ae0d3aeaaa8ff9c503aaa7a4767b7d3df978dadbc (ожидаемый ca6719818e5e2128ff168d2ae0d3aeaaa8ff9c503aaa7a4767b7d3df978dadbc)
+G5-13 synth: cells=12 ok=True worst|1-share|=0.000e+00 (tol 1e-09)
+  F-check F4 n_pass: 28 (ТЗ §1: 28) OK
+  F-check F5 d=1 n_pass: 6 (ТЗ §1: 6) OK
+  F-check F5 d=1 n_rows: 128 (ТЗ §1: 128) OK
+  F-check F5 d=8 n_pass: 6 (ТЗ §1: 6) OK
+  F-check F5 d=8 n_rows: 128 (ТЗ §1: 128) OK
+  F-check F5 d=16 n_pass: 16 (ТЗ §1: 16) OK
+  F-check F5 d=16 n_rows: 128 (ТЗ §1: 128) OK
+  F-check F6 near n_pass: 6 (ТЗ §1: 6) OK
+  F-check F6 near n_rows: 11 (ТЗ §1: 11) OK
+  F-check F6 far n_pass: 22 (ТЗ §1: 22) OK
+  F-check F6 far n_rows: 373 (ТЗ §1: 373) OK
+  F-check F7 d=1 i<=2 n_pass: 6 (ТЗ §1: 6) OK
+  F-check F7 d=1 i>=3 n_pass: 0 (ТЗ §1: 0) OK
+  F-check F7 d=8 i<=2 n_pass: 0 (ТЗ §1: 0) OK
+  F-check F7 d=8 i>=3 n_pass: 6 (ТЗ §1: 6) OK
+  F-check F7 d=16 i<=2 n_pass: 4 (ТЗ §1: 4) OK
+  F-check F7 d=16 i>=3 n_pass: 12 (ТЗ §1: 12) OK
+  F6 Fisher near-vs-far: OR=19.1455 p=3.14543e-05 (ТЗ §1: 19.1 / 3.1e-5) OK
+  F7 Fisher по дозам: d1:p=8.52e-08 d8:p=1 d16:p=0.0319 (ТЗ §1: 8.5e-8 / 1.0 / 0.032)
+Q1: count_null=11/22 expect=sum(1/n_cand)=1.335125870969791 P(X>=11)=7.0559640846382565e-09 (правило: count>=5 и P<1e-06) => POSITION_NOT_TOKEN
+Q2: доли по дозам d>=8: d8:0.0469, d16:0.1250 (порог 0.02) => THRESHOLD_NOT_RARE
+диск-часть: rows=384 passing=28 Q1=POSITION_NOT_TOKEN Q2=THRESHOLD_NOT_RARE (в скоупе прогона rows=384)
+описательные |inf| по дозам (median = np.median (среднее двух центральных при чётном n); p99 = sorted[floor(0.99*(n-1))] (lower, = np.percentile(method='lower')); G5-11): d1: med=0.05557 p99=3.29 max=10.96 d8: med=0.04512 p99=0.4758 max=0.7805 d16: med=0.02572 p99=0.3222 max=3.32
+pool sha=251ea70a8c6925a2 fp=36f68b77ea1c6707 (ожидаемый sha16=251ea70a8c6925a2)
+tokenized T(doc0..3)=[387, 469, 2557, 994, 438, 1664, 410, 429, 669, 380, 925, 1282, 554, 605, 458, 508] (model=gpt2, add_special_tokens=False)
+план: docs=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] d=[1, 8, 16] выбрано=384 (ожидалось 384) сверка с планом стора: расхождений=0
+события в скоупе (стадия B): 26 (new=20, pilot=6); стадия D: 5 строк
+полоса i in [96, 192]: рядов в плане=4608 (ok=4608, j_negative=0, min j=18)
+стадия E: строк=192 high=96 low=96 тонких клеток=0
+  cellE doc=0 d= 1 avail=96 (H 22/L 74) => sel 2H/2L thin=False i_sel=[97, 107, 177, 182]
+  cellE doc=1 d= 1 avail=96 (H 27/L 69) => sel 2H/2L thin=False i_sel=[98, 125, 127, 139]
+  cellE doc=2 d= 1 avail=96 (H 20/L 76) => sel 2H/2L thin=False i_sel=[103, 149, 162, 166]
+  cellE doc=3 d= 1 avail=96 (H 24/L 72) => sel 2H/2L thin=False i_sel=[145, 158, 179, 189]
+  cellE doc=4 d= 1 avail=96 (H 25/L 71) => sel 2H/2L thin=False i_sel=[157, 161, 171, 176]
+  cellE doc=5 d= 1 avail=96 (H 13/L 83) => sel 2H/2L thin=False i_sel=[110, 136, 142, 153]
+  cellE doc=6 d= 1 avail=96 (H 21/L 75) => sel 2H/2L thin=False i_sel=[123, 139, 152, 170]
+  cellE doc=7 d= 1 avail=96 (H 42/L 54) => sel 2H/2L thin=False i_sel=[136, 140, 153, 170]
+  cellE doc=8 d= 1 avail=96 (H 16/L 80) => sel 2H/2L thin=False i_sel=[158, 161, 163, 177]
+  cellE doc=9 d= 1 avail=96 (H 13/L 83) => sel 2H/2L thin=False i_sel=[99, 123, 155, 169]
+  cellE doc=10 d= 1 avail=96 (H 20/L 76) => sel 2H/2L thin=False i_sel=[146, 184, 188, 190]
+  cellE doc=11 d= 1 avail=96 (H 18/L 78) => sel 2H/2L thin=False i_sel=[112, 115, 129, 139]
+  cellE doc=12 d= 1 avail=96 (H 24/L 72) => sel 2H/2L thin=False i_sel=[97, 136, 140, 175]
+  cellE doc=13 d= 1 avail=96 (H 18/L 78) => sel 2H/2L thin=False i_sel=[111, 128, 166, 190]
+  cellE doc=14 d= 1 avail=96 (H 18/L 78) => sel 2H/2L thin=False i_sel=[116, 121, 178, 180]
+  cellE doc=15 d= 1 avail=96 (H 23/L 73) => sel 2H/2L thin=False i_sel=[125, 142, 160, 178]
+  cellE doc=0 d= 8 avail=96 (H 21/L 75) => sel 2H/2L thin=False i_sel=[103, 114, 145, 183]
+  cellE doc=1 d= 8 avail=96 (H 28/L 68) => sel 2H/2L thin=False i_sel=[109, 120, 148, 181]
+  cellE doc=2 d= 8 avail=96 (H 20/L 76) => sel 2H/2L thin=False i_sel=[143, 154, 165, 170]
+  cellE doc=3 d= 8 avail=96 (H 25/L 71) => sel 2H/2L thin=False i_sel=[119, 149, 165, 170]
+  cellE doc=4 d= 8 avail=96 (H 22/L 74) => sel 2H/2L thin=False i_sel=[97, 103, 132, 146]
+  cellE doc=5 d= 8 avail=96 (H 14/L 82) => sel 2H/2L thin=False i_sel=[104, 113, 144, 169]
+  cellE doc=6 d= 8 avail=96 (H 20/L 76) => sel 2H/2L thin=False i_sel=[115, 167, 172, 189]
+  cellE doc=7 d= 8 avail=96 (H 39/L 57) => sel 2H/2L thin=False i_sel=[117, 130, 139, 178]
+  cellE doc=8 d= 8 avail=96 (H 13/L 83) => sel 2H/2L thin=False i_sel=[117, 120, 136, 160]
+  cellE doc=9 d= 8 avail=96 (H 11/L 85) => sel 2H/2L thin=False i_sel=[149, 156, 161, 165]
+  cellE doc=10 d= 8 avail=96 (H 20/L 76) => sel 2H/2L thin=False i_sel=[97, 112, 150, 185]
+  cellE doc=11 d= 8 avail=96 (H 17/L 79) => sel 2H/2L thin=False i_sel=[106, 129, 133, 175]
+  cellE doc=12 d= 8 avail=96 (H 22/L 74) => sel 2H/2L thin=False i_sel=[109, 123, 151, 185]
+  cellE doc=13 d= 8 avail=96 (H 20/L 76) => sel 2H/2L thin=False i_sel=[96, 97, 120, 152]
+  cellE doc=14 d= 8 avail=96 (H 19/L 77) => sel 2H/2L thin=False i_sel=[101, 134, 167, 179]
+  cellE doc=15 d= 8 avail=96 (H 22/L 74) => sel 2H/2L thin=False i_sel=[103, 115, 153, 190]
+  cellE doc=0 d=16 avail=96 (H 19/L 77) => sel 2H/2L thin=False i_sel=[163, 167, 176, 182]
+  cellE doc=1 d=16 avail=96 (H 28/L 68) => sel 2H/2L thin=False i_sel=[112, 117, 131, 191]
+  cellE doc=2 d=16 avail=96 (H 18/L 78) => sel 2H/2L thin=False i_sel=[122, 126, 133, 181]
+  cellE doc=3 d=16 avail=96 (H 28/L 68) => sel 2H/2L thin=False i_sel=[121, 144, 157, 178]
+  cellE doc=4 d=16 avail=96 (H 20/L 76) => sel 2H/2L thin=False i_sel=[123, 127, 143, 161]
+  cellE doc=5 d=16 avail=96 (H 15/L 81) => sel 2H/2L thin=False i_sel=[105, 106, 108, 141]
+  cellE doc=6 d=16 avail=96 (H 22/L 74) => sel 2H/2L thin=False i_sel=[116, 119, 144, 188]
+  cellE doc=7 d=16 avail=96 (H 40/L 56) => sel 2H/2L thin=False i_sel=[100, 137, 156, 191]
+  cellE doc=8 d=16 avail=96 (H 13/L 83) => sel 2H/2L thin=False i_sel=[112, 139, 143, 167]
+  cellE doc=9 d=16 avail=96 (H 12/L 84) => sel 2H/2L thin=False i_sel=[118, 125, 141, 182]
+  cellE doc=10 d=16 avail=96 (H 20/L 76) => sel 2H/2L thin=False i_sel=[123, 149, 153, 191]
+  cellE doc=11 d=16 avail=96 (H 16/L 80) => sel 2H/2L thin=False i_sel=[105, 125, 131, 191]
+  cellE doc=12 d=16 avail=96 (H 23/L 73) => sel 2H/2L thin=False i_sel=[100, 112, 114, 118]
+  cellE doc=13 d=16 avail=96 (H 27/L 69) => sel 2H/2L thin=False i_sel=[102, 145, 158, 163]
+  cellE doc=14 d=16 avail=96 (H 23/L 73) => sel 2H/2L thin=False i_sel=[111, 155, 170, 184]
+  cellE doc=15 d=16 avail=96 (H 21/L 75) => sel 2H/2L thin=False i_sel=[98, 109, 166, 171]
+model loaded wall=6.9s threads=4 dtype=fp32 batch=1 eager
+  stageA doc=0 ce0=0.908857882 ce0b=0.908857882 |dev_store|=0.0e+00 n_pos=30 n_fwd=3 wall=2.4s
+  stageA doc=1 ce0=0.783239782 ce0b=0.783239782 |dev_store|=0.0e+00 n_pos=30 n_fwd=6 wall=2.5s
+  stageA doc=2 ce0=0.981947482 ce0b=0.981947482 |dev_store|=0.0e+00 n_pos=32 n_fwd=8 wall=1.6s
+  stageA doc=3 ce0=1.591489792 ce0b=1.591489792 |dev_store|=0.0e+00 n_pos=31 n_fwd=10 wall=1.7s
+  stageA doc=4 ce0=7.514874935 ce0b=7.514874935 |dev_store|=0.0e+00 n_pos=32 n_fwd=12 wall=1.8s
+  stageA doc=5 ce0=3.009093285 ce0b=3.009093285 |dev_store|=0.0e+00 n_pos=32 n_fwd=14 wall=1.6s
+  stageA doc=6 ce0=3.903014660 ce0b=3.903014660 |dev_store|=0.0e+00 n_pos=31 n_fwd=16 wall=1.6s
+  stageA doc=7 ce0=4.468661308 ce0b=4.468661308 |dev_store|=0.0e+00 n_pos=33 n_fwd=18 wall=1.9s
+  stageA doc=8 ce0=5.010725498 ce0b=5.010725498 |dev_store|=0.0e+00 n_pos=31 n_fwd=20 wall=2.0s
+  stageA doc=9 ce0=9.544878006 ce0b=9.544878006 |dev_store|=0.0e+00 n_pos=29 n_fwd=22 wall=1.8s
+  stageA doc=10 ce0=0.365463287 ce0b=0.365463287 |dev_store|=0.0e+00 n_pos=31 n_fwd=24 wall=2.0s
+  stageA doc=11 ce0=6.917543888 ce0b=6.917543888 |dev_store|=0.0e+00 n_pos=31 n_fwd=26 wall=1.8s
+  stageA doc=12 ce0=0.962635517 ce0b=0.962635517 |dev_store|=0.0e+00 n_pos=31 n_fwd=28 wall=1.7s
+  stageA doc=13 ce0=6.141949654 ce0b=6.141949654 |dev_store|=0.0e+00 n_pos=35 n_fwd=30 wall=1.8s
+  stageA doc=14 ce0=5.971146584 ce0b=5.971146584 |dev_store|=0.0e+00 n_pos=31 n_fwd=32 wall=2.0s
+  stageA doc=15 ce0=2.126354456 ce0b=2.126354456 |dev_store|=0.0e+00 n_pos=29 n_fwd=34 wall=2.0s
+G5-1: ok=True [max|ce0_стор-dev| = 0.000e+00 (tol 1e-12); identity max|ce0-ce0b| = 0.000e+00; docs=16]
+G5-5: pen с lp0[j-1] сверен с усечённым форвардом на 2 строках: doc0 d1 i6 |dev|=5.25e-06; doc1 d1 i2 |dev|=1.14e-05 (tol 0.0001) ok=True
+G5-5 (буквальная форма ТЗ -lp0[t-1,y]): value=1.9605531692504883 ce0=0.9088578820228577 равно=False — арифметика: индекс t-1 предсказывает токен позиции t (=422), а y = ids[t+1]; смысл гейта (off-by-one) покрыт G5-1 (якорь на стор, tol 1e-12) и сверкой с моделью выше
+Q5: rho_s(-|inf|, pen)=-0.0994258793011368 rho_s(inf, pen)=-0.11889872248077789 pearson(abs)=-0.033215015627752247 pearson(signed)=-0.036838441935243244 n=384 => PRIOR_DOES_NOT_EXPLAIN
+n_fwd_est (ДО перебора): total=1793.5 = A 32 + проверки 5 + B(верх.гр. sum n_cand) 674 + D(sum n_cand 5 строк) 264 + E 818.5 (скрин 192 + перебор 626.5); предел 2400 => ok=True (24.2 мин при 0.811 с/форвард)
+  stageD doc=0 d= 1 i=12 n_cand=8 neff=3.333216320443579 med_all=0.5171627953124978 med_pos=0.5399491112975158 frac_neg=0.875 inf=-0.026441 kl_dev=0.0 n_fwd=42
+  stageD doc=3 d=16 i=15 n_cand=21 neff=6.8987060880535696 med_all=0.3016714851338437 med_pos=0.3646618633668692 frac_neg=0.8095238095238095 inf=-0.015877 kl_dev=0.0 n_fwd=63
+  stageD doc=7 d= 8 i=34 n_cand=12 neff=13.578313959953912 med_all=0.0 med_pos=0.029961867127177494 frac_neg=0.08333333333333333 inf=+0.031413 kl_dev=0.0 n_fwd=75
+  stageD doc=11 d= 8 i=46 n_cand=108 neff=119.96417153455192 med_all=0.0 med_pos=0.0009255663754607198 frac_neg=0.3333333333333333 inf=+0.008136 kl_dev=0.0 n_fwd=183
+  stageD doc=15 d=16 i=40 n_cand=115 neff=8.472450298681808 med_all=0.13925703518509858 med_pos=0.1971068827519663 frac_neg=0.7391304347826086 inf=-0.010194 kl_dev=0.0 n_fwd=298
+G5-4: kl пересчитан на 5 строках, max|dev|=0.0 (tol 1e-06) ok=True
+  stageB[new] doc=5 d= 1 i= 0 arm=low  n_cand=87 n_usable=87 n_S+=87 neff=7.183100426657334 med_all=0.05807183164244527 med_pos=0.05807183164244527 frac_neg=1.0 inf_screen=-10.957831 stable=True n_fwd=385
+  stageB[new] doc=10 d=16 i=23 arm=high n_cand=12 n_usable=12 n_S+=12 neff=1.036770405920744 med_all=0.9817880227171554 med_pos=0.9817880227171554 frac_neg=1.0 inf_screen=-3.319810 stable=True n_fwd=397
+  stageB[new] doc=14 d= 1 i= 0 arm=high n_cand=15 n_usable=15 n_S+=15 neff=206.58445556064882 med_all=0.002674794196093168 med_pos=0.002674794196093168 frac_neg=1.0 inf_screen=-3.290311 stable=True n_fwd=412
+  stageB[new] doc=15 d= 1 i= 0 arm=low  n_cand=9 n_usable=9 n_S+=9 neff=13.542907354759716 med_all=0.12795356117694856 med_pos=0.12795356117694856 frac_neg=1.0 inf_screen=-3.184231 stable=True n_fwd=421
+  stageB[new] doc=6 d= 1 i= 1 arm=high n_cand=29 n_usable=29 n_S+=22 neff=10.948317553605982 med_all=0.008083781318812993 med_pos=0.01333495488177066 frac_neg=0.7586206896551724 inf_screen=-2.586861 stable=True n_fwd=450
+  stageB[new] doc=7 d= 1 i= 2 arm=low  n_cand=28 n_usable=28 n_S+=20 neff=19.923695138285314 med_all=0.01171180048627254 med_pos=0.015539369196136561 frac_neg=0.7142857142857143 inf_screen=-1.928319 stable=False n_fwd=478
+  stageB[new] doc=11 d= 8 i= 6 arm=low  n_cand=27 n_usable=27 n_S+=27 neff=82.04944762792597 med_all=0.0026600628957380423 med_pos=0.0026600628957380423 frac_neg=1.0 inf_screen=-0.780518 stable=True n_fwd=505
+  stageB[new] doc=13 d=16 i= 1 arm=low  n_cand=19 n_usable=19 n_S+=0 neff=86.34696520302602 med_all=0.0 med_pos=None frac_neg=0.0 inf_screen=+0.662215 stable=True n_fwd=524
+  stageB[new] doc=13 d= 8 i=12 arm=low  n_cand=19 n_usable=19 n_S+=18 neff=57.402479484344106 med_all=0.02895293271881095 med_pos=0.029080487047255108 frac_neg=0.9473684210526315 inf_screen=-0.612858 stable=True n_fwd=543
+  stageB[new] doc=13 d= 8 i= 3 arm=high n_cand=10 n_usable=10 n_S+=6 neff=92.82891642958083 med_all=0.008949429965123799 med_pos=0.01896809672821965 frac_neg=0.6 inf_screen=+0.475778 stable=False n_fwd=553
+  stageB[new] doc=13 d= 8 i=47 arm=high n_cand=19 n_usable=19 n_S+=18 neff=53.74003438790982 med_all=0.024269871302932972 med_pos=0.02446126990153558 frac_neg=0.9473684210526315 inf_screen=-0.356953 stable=True n_fwd=572
+  stageB[new] doc=10 d= 8 i=34 arm=high n_cand=12 n_usable=12 n_S+=11 neff=1.4416354660294524 med_all=0.8620478170022648 med_pos=0.8696397278152759 frac_neg=0.9166666666666666 inf_screen=-0.331984 stable=True n_fwd=584
+  stageB[new] doc=8 d=16 i=33 arm=high n_cand=13 n_usable=13 n_S+=0 neff=5.930616690326925 med_all=0.0 med_pos=None frac_neg=0.0 inf_screen=+0.322244 stable=True n_fwd=597
+  stageB[new] doc=9 d= 8 i=35 arm=low  n_cand=130 n_usable=130 n_S+=126 neff=284.71745469060164 med_all=0.00041767998510803373 med_pos=0.0004261154975010588 frac_neg=0.9692307692307692 inf_screen=-0.316566 stable=True n_fwd=727
+  stageB[new] doc=14 d=16 i= 0 arm=low  n_cand=15 n_usable=15 n_S+=4 neff=319.24181890146957 med_all=0.0 med_pos=0.0014783545725335096 frac_neg=0.26666666666666666 inf_screen=+0.226553 stable=True n_fwd=742
+  stageB[new] doc=13 d=16 i=37 arm=low  n_cand=10 n_usable=10 n_S+=7 neff=32.04933279486419 med_all=0.013009243408490283 med_pos=0.015231645184234126 frac_neg=0.7 inf_screen=-0.219896 stable=True n_fwd=752
+  stageB[new] doc=8 d=16 i=39 arm=high n_cand=13 n_usable=13 n_S+=13 neff=5.4023566166856805 med_all=0.0697266052646582 med_pos=0.0697266052646582 frac_neg=1.0 inf_screen=-0.217441 stable=True n_fwd=765
+  stageB[new] doc=13 d=16 i=10 arm=high n_cand=10 n_usable=10 n_S+=6 neff=78.86544545780461 med_all=0.004768942947338069 med_pos=0.010481744024469778 frac_neg=0.6 inf_screen=-0.216791 stable=False n_fwd=775
+  stageB[new] doc=14 d=16 i=30 arm=high n_cand=15 n_usable=15 n_S+=12 neff=205.32861874302318 med_all=0.0024378690536305033 med_pos=0.0037662007446059155 frac_neg=0.8 inf_screen=-0.201855 stable=False n_fwd=790
+  stageB[new] doc=5 d=16 i=26 arm=low  n_cand=87 n_usable=87 n_S+=86 neff=73.73040778970727 med_all=0.05296672226918988 med_pos=0.05317902282091344 frac_neg=0.9885057471264368 inf_screen=-0.199571 stable=True n_fwd=877
+  stageB[pilot] doc=3 d= 1 i= 0 arm=low  n_cand=21 n_usable=21 n_S+=21 neff=11.183365672381838 med_all=0.20979676974237538 med_pos=0.20979676974237538 frac_neg=1.0 inf_screen=-8.168661 stable=True n_fwd=898
+  stageB[pilot] doc=1 d=16 i= 0 arm=low  n_cand=12 n_usable=12 n_S+=12 neff=1.2171691876402768 med_all=0.9279093046777732 med_pos=0.9279093046777732 frac_neg=1.0 inf_screen=-0.308037 stable=True n_fwd=910
+  stageB[pilot] doc=0 d=16 i=46 arm=low  n_cand=8 n_usable=8 n_S+=8 neff=1.0917047997039557 med_all=0.9583323468522595 med_pos=0.9583323468522595 frac_neg=1.0 inf_screen=-0.282857 stable=True n_fwd=918
+  stageB[pilot] doc=3 d=16 i=28 arm=high n_cand=21 n_usable=21 n_S+=20 neff=3.814052413773777 med_all=0.48677384754779196 med_pos=0.49156382569229307 frac_neg=0.9523809523809523 inf_screen=-0.180419 stable=False n_fwd=939
+  stageB[pilot] doc=0 d=16 i=27 arm=high n_cand=8 n_usable=8 n_S+=8 neff=1.5350050032452125 med_all=0.7904127441785397 med_pos=0.7904127441785397 frac_neg=1.0 inf_screen=-0.176877 stable=True n_fwd=947
+  stageB[pilot] doc=0 d=16 i=37 arm=high n_cand=25 n_usable=25 n_S+=24 neff=1.744736935497716 med_all=0.8503260554401979 med_pos=0.8599122336910376 frac_neg=0.96 inf_screen=-0.157263 stable=False n_fwd=972
+  stageE: строк=192 прошли скрин=2 перебор прошедших=33 n_fwd=1195
+Q4 населения: primary(stable & inf<0, новые доки)=13 pilot(то же правило)=4 counters_only=9 (всего 26); empty_S_plus_total=2 NO_CANDIDATES=0
+p0-терцили (по p0[y] событий): {"q1": 0.0025513144209980965, "q2": 0.09595966959993028}
+  Q4 doc=5 d= 1 i= 0 n_cand=87 n_usable=87 n_S+=87 empty=False neff=7.183100426657334 med_all=0.05807183164244527 med_pos=0.05807183164244527 frac_neg=1.0 p0_y=0.04933639243245125 terc=mid inf_screen=-10.957831
+  Q4 doc=10 d=16 i=23 n_cand=12 n_usable=12 n_S+=12 empty=False neff=1.036770405920744 med_all=0.9817880227171554 med_pos=0.9817880227171554 frac_neg=1.0 p0_y=0.6938751339912415 terc=high inf_screen=-3.319810
+  Q4 doc=14 d= 1 i= 0 n_cand=15 n_usable=15 n_S+=15 empty=False neff=206.58445556064882 med_all=0.002674794196093168 med_pos=0.002674794196093168 frac_neg=1.0 p0_y=0.0025513144209980965 terc=low inf_screen=-3.290311
+  Q4 doc=15 d= 1 i= 0 n_cand=9 n_usable=9 n_S+=9 empty=False neff=13.542907354759716 med_all=0.12795356117694856 med_pos=0.12795356117694856 frac_neg=1.0 p0_y=0.11927130818367004 terc=high inf_screen=-3.184231
+  Q4 doc=6 d= 1 i= 1 n_cand=29 n_usable=29 n_S+=22 empty=False neff=10.948317553605982 med_all=0.008083781318812993 med_pos=0.01333495488177066 frac_neg=0.7586206896551724 p0_y=0.02018098160624504 terc=mid inf_screen=-2.586861
+  Q4 doc=11 d= 8 i= 6 n_cand=27 n_usable=27 n_S+=27 empty=False neff=82.04944762792597 med_all=0.0026600628957380423 med_pos=0.0026600628957380423 frac_neg=1.0 p0_y=0.0009902591118589044 terc=low inf_screen=-0.780518
+  Q4 doc=13 d= 8 i=12 n_cand=19 n_usable=19 n_S+=18 empty=False neff=57.402479484344106 med_all=0.02895293271881095 med_pos=0.029080487047255108 frac_neg=0.9473684210526315 p0_y=0.0021507262717932463 terc=low inf_screen=-0.612858
+  Q4 doc=13 d= 8 i=47 n_cand=19 n_usable=19 n_S+=18 empty=False neff=53.74003438790982 med_all=0.024269871302932972 med_pos=0.02446126990153558 frac_neg=0.9473684210526315 p0_y=0.0021507262717932463 terc=low inf_screen=-0.356953
+  Q4 doc=10 d= 8 i=34 n_cand=12 n_usable=12 n_S+=11 empty=False neff=1.4416354660294524 med_all=0.8620478170022648 med_pos=0.8696397278152759 frac_neg=0.9166666666666666 p0_y=0.6938751339912415 terc=high inf_screen=-0.331984
+  Q4 doc=9 d= 8 i=35 n_cand=130 n_usable=130 n_S+=126 empty=False neff=284.71745469060164 med_all=0.00041767998510803373 med_pos=0.0004261154975010588 frac_neg=0.9692307692307692 p0_y=7.15668938937597e-05 terc=low inf_screen=-0.316566
+  Q4 doc=13 d=16 i=37 n_cand=10 n_usable=10 n_S+=7 empty=False neff=32.04933279486419 med_all=0.013009243408490283 med_pos=0.015231645184234126 frac_neg=0.7 p0_y=0.0021507262717932463 terc=low inf_screen=-0.219896
+  Q4 doc=8 d=16 i=39 n_cand=13 n_usable=13 n_S+=13 empty=False neff=5.4023566166856805 med_all=0.0697266052646582 med_pos=0.0697266052646582 frac_neg=1.0 p0_y=0.006666065193712711 terc=mid inf_screen=-0.217441
+  Q4 doc=5 d=16 i=26 n_cand=87 n_usable=87 n_S+=86 empty=False neff=73.73040778970727 med_all=0.05296672226918988 med_pos=0.05317902282091344 frac_neg=0.9885057471264368 p0_y=0.04933639243245125 terc=mid inf_screen=-0.199571
+Q6: за окном 2/192 (stable 1); в окне стор d1:6/128=0.04688 d8:6/128=0.04688 d16:16/128=0.125 | подвыборка 2H+2L: d1:6/64 d8:4/64 d16:8/64 | за окном: d1:0/64=0 d8:0/64=0 d16:2/64=0.03125 => NOT_WINDOW_SPECIFIC
+closure=S11_RESIDUAL q1=POSITION_NOT_TOKEN q2=THRESHOLD_NOT_RARE q5=PRIOR_DOES_NOT_EXPLAIN (Q3/Q4/Q6 в closure не входят); instrument_defect=False
+G5-8: ok=True [dump_json_atomic(allow_nan=False) выполнен: NaN/Infinity отсутствуют (san() на payload), numpy-типы сняты]
+n_forwards=1195 по стадиям: A=34 D=264 B=674 E=223 (оценка до перебора 1793.5)
+md5_log (префикс до финальных строк): bytes_md5=d21d91b35d91f35cbab9d42669fb91e4 text_md5=d21d91b35d91f35cbab9d42669fb91e4 snapshot=20386B/19667ch
+G5-9/G5-10: cjk_hits=[] forbidden=[] => G5-9=True G5-10=True
+G5-9/G5-10 (после перегенерации доков): G5-9=True G5-10=True
+verdict=closure:S11_RESIDUAL q1=POSITION_NOT_TOKEN q2=THRESHOLD_NOT_RARE q5=PRIOR_DOES_NOT_EXPLAIN q6=NOT_WINDOW_SPECIFIC instrument_defect=False gates={"G5-1": true, "G5-2": true, "G5-3": true, "G5-4": true, "G5-5": true, "G5-6": true, "G5-7": true, "G5-8": true, "G5-9": true, "G5-10": true, "G5-11": true, "G5-12": true, "G5-13": true} n_forwards=1195 wall=1197.7s
+ARTIFACT /tmp/s11_r5.json sha=37752bfb27d052d7cd7fca30b799064966f437daa392a7761013f4de50b7959f canon=/home/survivor/work/prism/results/local_probe/s11_v3_probe_r5.json
+ARTIFACT_SHA 37752bfb27d052d7cd7fca30b799064966f437daa392a7761013f4de50b7959f report=/home/survivor/work/prism/docs/dynamic/S11_V3_PROBE_R5_REPORT.md report_task=/home/survivor/work/prism/docs/dynamic/S11_R5_REPORT.md claim=/home/survivor/work/prism/docs/dynamic/S11_R5_CLAIM.md log_copy=/home/survivor/work/prism/logs/S11/s11_v3_probe_r5.log
+S11_V3_PROBE_R5_DONE
