@@ -395,4 +395,6 @@
   (sha256 `ed567c6426c27b79…`, pool_fingerprint `f2202b3bfdbc8aac`).
 - Гейты сборки: G7-0 super-set (`texts[:16] == n16` побайтово, n16 sha `251ea70a…`) PASS;
   F-TOKENS: min 380 gpt2-токенов (док 9), max 5503, медиана 644, <226 — ноль.
-- TZ: `docs/TZ_S11_R7_GRAFT.md` §1 F-POOL/§3 стадия −1 (v2).
+- TZ: `docs/TZ_S11_R7_GRAFT.md` §1 F-POOL/§3 стадия −1 (v3).
+- r2 (MINOR-24): явный `add_special_tokens=False` в скрипте; верификация перечитана —
+  `logs/S11/s11_v3_pool48_r2.log` (sha16 `768da4c27656e65a`), пин/счётчики идентичны r1.

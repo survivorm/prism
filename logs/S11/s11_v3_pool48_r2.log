@@ -1,0 +1,15 @@
+[pool48] repo=/home/survivor/work/prism
+[pool48] n16 sha256=251ea70a8c6925a21f50aba141a28d8e4a53c10fa019810119b2b0ce176692ca
+[pool48] пин уже есть, режим проверки: wiki___data_Qwen_Qwen3.5_0.8B__n48__min384__max512__plain.json
+[pool48] n48 sha256=ed567c6426c27b7991ad4b7a9b003ae0603ffbcd43c134ac9e9a6964c286aaf3
+[pool48] protocol={'domain': 'wiki', 'model': '/data/Qwen/Qwen3.5-0.8B', 'n_samples': 48, 'min_length': 384, 'max_length': 512, 'offset_mapping': False}
+[pool48] source={'dataset': 'allenai/c4', 'config': 'en', 'split': 'train', 'field': 'text'} fp=f2202b3bfdbc8aac
+[pool48] G7-0 prefix mismatch docs: []
+[pool48] G7-0 PASS: texts[:16] == n16 побайтово
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (2557 > 1024). Running this sequence through the model will result in indexing errors
+[pool48] gpt2 tok lens: min=380 (doc 9), max=5503, median=644
+[pool48] docs с <226: []
+[pool48] n_docs_valid=48
+[pool48] S11_POOL48_DONE
+RUN_RC=0

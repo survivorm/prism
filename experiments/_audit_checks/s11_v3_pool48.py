@@ -68,7 +68,10 @@ def main() -> int:
     from transformers import AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained("gpt2")  # тот же путь загрузки, что Z.MODEL в r6/zoo
-    lens = [len(tok.encode(t)) for t in t48]
+    # MINOR-24 (TZ r7 v3): флаг ЯВНО (машина считает так же); gpt2 по умолчанию спец-токены
+    # не добавляет, так что счётчики на этом пуле не меняются — но расхождение прозы и кода
+    # не должно переживать ревизию.
+    lens = [len(tok.encode(t, add_special_tokens=False)) for t in t48]
     short = [(i, L) for i, L in enumerate(lens) if L < MIN_GPT2_TOKENS]
     print(
         f"[pool48] gpt2 tok lens: min={min(lens)} (doc {lens.index(min(lens))}), "
