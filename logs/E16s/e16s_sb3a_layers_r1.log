@@ -1,0 +1,346 @@
+[22:27:43] start: {'extract': False, 'analyze': False, 'self_check': False, 'all': True} script_sha_start=9fbf55b7160f6211… threads=6
+[22:27:44] fla blocked: torch path
+[22:27:46] r3 store: /data/e16s_sb2/sb2_store_b4.pt sha256=10a492ca61a4065c… (h_F (30748, 1024))
+[22:27:49] CRASH:
+Traceback (most recent call last):
+  File "/home/survivor/work/prism/./experiments/e16/e16s_sb3a_layers.py", line 952, in main
+    rc = extract(tr)
+         ^^^^^^^^^^^
+  File "/home/survivor/work/prism/./experiments/e16/e16s_sb3a_layers.py", line 242, in extract
+    docs = [tok(t, return_tensors="pt", truncation=True, max_length=M.CAP).input_ids
+                                                                    ^^^^^
+AttributeError: module 'e16s_sb2_sweep' has no attribute 'CAP'
+
+[22:27:50] заглушка-артефакт (crash): /home/survivor/work/prism/results/E16s/sb3a_layers.json
+[22:27:50] rc=4
+[22:29:46] start: {'extract': False, 'analyze': False, 'self_check': False, 'all': True} script_sha_start=e0f3d9eb4fa7c77f… threads=6
+[22:29:46] fla blocked: torch path
+[22:29:48] r3 store: /data/e16s_sb2/sb2_store_b4.pt sha256=10a492ca61a4065c… (h_F (30748, 1024))
+[22:29:52] доков 512 позиций 30748 rss=6.61G
+[22:29:55] preflight: t_1doc=1.50s t_est=1846s (потолок 7200); h24_f=0.00e+00 (порог 0.001); ‖norm(hook[23])−hs[24]‖=0.0e+00; maxdiff(hs0, emb)=0.0e+00
+[22:31:35] F 64/512 rss=6.61G t=100s t/doc=1.56s
+[22:33:10] F 128/512 rss=7.18G t=195s t/doc=1.52s
+[22:34:40] F 192/512 rss=7.76G t=285s t/doc=1.48s
+[22:36:07] F 256/512 rss=8.32G t=372s t/doc=1.45s
+[22:37:43] F 320/512 rss=8.90G t=468s t/doc=1.46s
+[22:39:10] F 384/512 rss=9.45G t=555s t/doc=1.45s
+[22:40:39] F 448/512 rss=10.02G t=644s t/doc=1.44s
+[22:42:03] F 512/512 rss=10.59G t=728s t/doc=1.42s
+[22:42:03] extract_F: 728s rss=10.59G
+[22:42:10] G-bits: max|E_Q − fake_quant(E_F,4,128)|=0.000e+00 ok=True quant rel_err: {"mlp": {"n": 163, "rel_err_mean": 0.1255230363801213, "rel_err_max": 0.14424176514148712}, "attn": {"n": 24, "rel_err_mean": 0.13221250753849745, "rel_err_max": 0.1613258421421051}}
+[22:42:12] preflight h24_q=0.00e+00 (порог 0.001)
+[22:43:36] Q 64/512 rss=10.52G t=84s
+[22:45:00] Q 128/512 rss=10.33G t=168s
+[22:46:25] Q 192/512 rss=10.13G t=253s
+[22:47:45] Q 256/512 rss=9.95G t=333s
+[22:49:09] Q 320/512 rss=9.75G t=418s
+[22:50:27] Q 384/512 rss=9.56G t=495s
+[22:51:46] Q 448/512 rss=9.37G t=575s
+[22:53:02] Q 512/512 rss=9.17G t=650s
+[22:53:02] extract_Q: 650s rss=9.17G
+[22:53:10] store: /data/e16s_sb3a/sb3a_layers.pt sha256=4c4258462c3d76d3… bytes=3148611885
+[22:53:10] манифест экстракции: /data/e16s_sb3a/sb3a_layers_manifest.json status=ok
+[22:53:10] E16S_SB3A_EXTRACT_DONE
+[22:53:12] CRASH:
+Traceback (most recent call last):
+  File "/home/survivor/work/prism/./experiments/e16/e16s_sb3a_layers.py", line 955, in main
+    rc = analyze(tr, script_sha_start)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/survivor/work/prism/./experiments/e16/e16s_sb3a_layers.py", line 535, in analyze
+    assert h_F.shape[2] == D and h_F.shape[0] == 25, f"store shape {tuple(h_F.shape)}"
+           ~~~~~~~~~^^^
+IndexError: tuple index out of range
+
+[22:53:12] заглушка-артефакт (crash): /home/survivor/work/prism/results/E16s/sb3a_layers.json
+[22:53:12] rc=4
+[23:00:35] start: {'extract': False, 'analyze': False, 'self_check': False, 'all': True} script_sha_start=69d7384fcb4e95f4… threads=6
+[23:00:39] fla blocked: torch path
+[23:00:42] r3 store: /data/e16s_sb2/sb2_store_b4.pt sha256=10a492ca61a4065c… (h_F (30748, 1024))
+[23:00:49] доков 512 позиций 30748 rss=6.61G
+[23:00:52] preflight: t_1doc=1.62s t_est=1989s (потолок 7200); h24_f=0.00e+00 (порог 0.001); ‖norm(hook[23])−hs[24]‖=0.0e+00; maxdiff(hs0, emb)=0.0e+00
+[23:02:18] F 64/512 rss=6.64G t=86s t/doc=1.34s
+[23:03:42] F 128/512 rss=7.21G t=170s t/doc=1.33s
+[23:05:07] F 192/512 rss=7.79G t=256s t/doc=1.33s
+[23:06:26] F 256/512 rss=8.34G t=334s t/doc=1.30s
+[23:07:49] F 320/512 rss=8.93G t=417s t/doc=1.30s
+[23:09:03] F 384/512 rss=9.47G t=491s t/doc=1.28s
+[23:10:19] F 448/512 rss=10.05G t=567s t/doc=1.27s
+[23:11:37] F 512/512 rss=10.61G t=645s t/doc=1.26s
+[23:11:37] extract_F: 645s rss=10.61G
+[23:11:45] G-bits: max|E_Q − fake_quant(E_F,4,128)|=0.000e+00 ok=True quant rel_err: {"mlp": {"n": 163, "rel_err_mean": 0.1255230363801213, "rel_err_max": 0.14424176514148712}, "attn": {"n": 24, "rel_err_mean": 0.13221250753849745, "rel_err_max": 0.1613258421421051}}
+[23:11:46] preflight h24_q=0.00e+00 (порог 0.001)
+[23:13:05] Q 64/512 rss=10.58G t=80s
+[23:14:22] Q 128/512 rss=10.39G t=156s
+[23:15:42] Q 192/512 rss=10.20G t=236s
+[23:16:54] Q 256/512 rss=10.01G t=308s
+[23:18:11] Q 320/512 rss=9.81G t=385s
+[23:19:23] Q 384/512 rss=9.63G t=458s
+[23:20:36] Q 448/512 rss=9.43G t=531s
+[23:21:56] Q 512/512 rss=9.23G t=610s
+[23:21:56] extract_Q: 610s rss=9.23G
+[23:22:03] store: /data/e16s_sb3a/sb3a_layers.pt sha256=e0bc8a39aec40cf1… bytes=3148611885
+[23:22:03] манифест экстракции: /data/e16s_sb3a/sb3a_layers_manifest.json status=ok
+[23:22:03] E16S_SB3A_EXTRACT_DONE
+[23:22:05] G-pin: ok=True (T_d[:8], doc_sha[:8], n_pos=30748, n_docs=512)
+[23:22:06] G-h24: rel_F=2.07e-04 rel_Q=2.07e-04 (порог 0.001)
+[23:22:06] G-fla: строка в логе: True
+[23:22:06] G-power: позиций в test-фолдах [3863, 3856, 3915, 3768, 3942, 3694, 3891, 3819], min=3694 (порог 2000)
+[23:22:06] G-bits: из манифеста экстракции ok=True max|d|=0.0
+[23:22:17] CRASH:
+Traceback (most recent call last):
+  File "/home/survivor/work/prism/./experiments/e16/e16s_sb3a_layers.py", line 964, in main
+    rc = analyze(tr, script_sha_start)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/survivor/work/prism/./experiments/e16/e16s_sb3a_layers.py", line 582, in analyze
+    r = analyze_layer(h_F[l], h_Q[l], folds, n_pos)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/survivor/work/prism/./experiments/e16/e16s_sb3a_layers.py", line 503, in analyze_layer
+    "rescue_disk_se": float(torch.tensor(v).std(ddof=1)) / math.sqrt(K_BLOCKS),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: std() received an invalid combination of arguments - got (ddof=int, ), but expected one of:
+ * (tuple of ints dim, bool unbiased = True, bool keepdim = False)
+ * (tuple of ints dim = None, *, Number correction = None, bool keepdim = False)
+ * (bool unbiased = True)
+      didn't match because some of the keywords were incorrect: ddof
+
+
+[23:22:17] заглушка-артефакт (crash): /home/survivor/work/prism/results/E16s/sb3a_layers.json
+[23:22:17] rc=4
+[23:39:40] start: {'extract': False, 'analyze': False, 'self_check': False, 'all': True} script_sha_start=55e2c91c6f58de02… threads=6
+[23:39:44] fla blocked: torch path
+[23:39:45] r3 store: /data/e16s_sb2/sb2_store_b4.pt sha256=10a492ca61a4065c… (h_F (30748, 1024))
+[23:39:50] доков 512 позиций 30748 rss=6.63G
+[23:39:52] preflight: t_1doc=1.21s t_est=1484s (потолок 7200); h24_f=0.00e+00 (порог 0.001); ‖norm(hook[23])−hs[24]‖=0.0e+00; maxdiff(hs0, emb)=0.0e+00
+[23:41:10] F 64/512 rss=6.63G t=78s t/doc=1.22s
+[23:42:29] F 128/512 rss=7.20G t=157s t/doc=1.22s
+[23:43:48] F 192/512 rss=7.78G t=235s t/doc=1.22s
+[23:45:02] F 256/512 rss=8.33G t=310s t/doc=1.21s
+[23:46:21] F 320/512 rss=8.92G t=389s t/doc=1.21s
+[23:47:36] F 384/512 rss=9.46G t=464s t/doc=1.21s
+[23:48:55] F 448/512 rss=10.04G t=543s t/doc=1.21s
+[23:50:11] F 512/512 rss=10.60G t=619s t/doc=1.21s
+[23:50:11] extract_F: 619s rss=10.60G
+[23:50:18] G-bits: max|E_Q − fake_quant(E_F,4,128)|=0.000e+00 ok=True quant rel_err: {"mlp": {"n": 163, "rel_err_mean": 0.1255230363801213, "rel_err_max": 0.14424176514148712}, "attn": {"n": 24, "rel_err_mean": 0.13221250753849745, "rel_err_max": 0.1613258421421051}}
+[23:50:19] preflight h24_q=0.00e+00 (порог 0.001)
+[23:51:37] Q 64/512 rss=10.54G t=78s
+[23:52:58] Q 128/512 rss=10.35G t=159s
+[23:54:17] Q 192/512 rss=10.15G t=238s
+[23:55:31] Q 256/512 rss=9.96G t=311s
+[23:56:53] Q 320/512 rss=9.77G t=394s
+[23:58:13] Q 384/512 rss=9.58G t=473s
+[23:59:32] Q 448/512 rss=9.38G t=553s
+[00:00:53] Q 512/512 rss=9.19G t=633s
+[00:00:53] extract_Q: 633s rss=9.19G
+[00:01:01] store: /data/e16s_sb3a/sb3a_layers.pt sha256=e0bc8a39aec40cf1… bytes=3148611885
+[00:01:01] манифест экстракции: /data/e16s_sb3a/sb3a_layers_manifest.json status=ok
+[00:01:01] E16S_SB3A_EXTRACT_DONE
+[00:01:03] G-pin: ok=True (T_d[:8], doc_sha[:8], n_pos=30748, n_docs=512)
+[00:01:04] G-h24: rel_F=2.07e-04 rel_Q=2.07e-04 (порог 0.001)
+[00:01:04] G-fla: строка в логе: True
+[00:01:04] G-power: позиций в test-фолдах [3863, 3856, 3915, 3768, 3942, 3694, 3891, 3819], min=3694 (порог 2000)
+[00:01:04] G-bits: из манифеста экстракции ok=True max|d|=0.0
+[00:01:17] l=0: rel_gap=0.01412 r2_loo=1.00157 rescue_disk=1.11142 (se 0.00554) rescue0=1.11141 lam_rel=0.0001 deff_r=1023.59 deff_F=18.34 dist_I=0.09273
+[00:01:30] l=1: rel_gap=0.07328 r2_loo=1.00925 rescue_disk=1.12621 (se 0.00216) rescue0=1.12621 lam_rel=0.0001 deff_r=1023.62 deff_F=21.78 dist_I=0.21222
+[00:01:42] l=2: rel_gap=0.09538 r2_loo=0.97749 rescue_disk=0.76404 (se 0.00336) rescue0=0.76404 lam_rel=0.0001 deff_r=1023.69 deff_F=17.04 dist_I=0.21847
+[00:01:55] l=3: rel_gap=0.09368 r2_loo=0.96434 rescue_disk=0.61934 (se 0.00300) rescue0=0.61934 lam_rel=0.0001 deff_r=1023.66 deff_F=13.54 dist_I=0.20901
+[00:02:07] l=4: rel_gap=0.10884 r2_loo=0.95301 rescue_disk=0.56827 (se 0.00326) rescue0=0.56826 lam_rel=0.0001 deff_r=1023.65 deff_F=15.07 dist_I=0.22503
+[00:02:18] l=5: rel_gap=0.10625 r2_loo=0.94718 rescue_disk=0.50283 (se 0.00321) rescue0=0.50282 lam_rel=0.0001 deff_r=1023.59 deff_F=15.32 dist_I=0.23121
+[00:02:30] l=6: rel_gap=0.10018 r2_loo=0.94827 rescue_disk=0.48364 (se 0.00407) rescue0=0.48362 lam_rel=0.0001 deff_r=1023.53 deff_F=12.82 dist_I=0.23452
+[00:02:41] l=7: rel_gap=0.09688 r2_loo=0.95074 rescue_disk=0.49157 (se 0.00335) rescue0=0.49155 lam_rel=0.0001 deff_r=1023.42 deff_F=10.93 dist_I=0.25050
+[00:02:54] l=8: rel_gap=0.10369 r2_loo=0.95055 rescue_disk=0.52307 (se 0.00399) rescue0=0.52305 lam_rel=0.0001 deff_r=1023.42 deff_F=11.18 dist_I=0.25704
+[00:03:07] l=9: rel_gap=0.10448 r2_loo=0.94493 rescue_disk=0.47292 (se 0.00338) rescue0=0.47291 lam_rel=0.0001 deff_r=1023.40 deff_F=12.50 dist_I=0.26077
+[00:03:19] l=10: rel_gap=0.10492 r2_loo=0.94371 rescue_disk=0.46351 (se 0.00292) rescue0=0.46350 lam_rel=0.0001 deff_r=1023.39 deff_F=11.39 dist_I=0.26556
+[00:03:31] l=11: rel_gap=0.09431 r2_loo=0.95656 rescue_disk=0.53936 (se 0.00338) rescue0=0.53935 lam_rel=0.0001 deff_r=1023.26 deff_F=8.34 dist_I=0.27410
+[00:03:42] l=12: rel_gap=0.10435 r2_loo=0.95135 rescue_disk=0.53376 (se 0.00373) rescue0=0.53375 lam_rel=0.0001 deff_r=1023.29 deff_F=10.48 dist_I=0.27801
+[00:03:53] l=13: rel_gap=0.09772 r2_loo=0.95528 rescue_disk=0.54243 (se 0.00334) rescue0=0.54242 lam_rel=0.0001 deff_r=1023.29 deff_F=9.71 dist_I=0.26686
+[00:04:05] l=14: rel_gap=0.09229 r2_loo=0.95883 rescue_disk=0.55393 (se 0.00371) rescue0=0.55392 lam_rel=0.0001 deff_r=1023.29 deff_F=9.28 dist_I=0.25886
+[00:04:16] l=15: rel_gap=0.08722 r2_loo=0.96724 rescue_disk=0.62436 (se 0.00386) rescue0=0.62435 lam_rel=0.0001 deff_r=1023.18 deff_F=11.67 dist_I=0.26815
+[00:04:28] l=16: rel_gap=0.09591 r2_loo=0.96893 rescue_disk=0.67608 (se 0.00374) rescue0=0.67607 lam_rel=0.0001 deff_r=1023.39 deff_F=15.12 dist_I=0.24227
+[00:04:40] l=17: rel_gap=0.09266 r2_loo=0.96734 rescue_disk=0.64750 (se 0.00362) rescue0=0.64749 lam_rel=0.0001 deff_r=1023.46 deff_F=15.41 dist_I=0.22647
+[00:04:51] l=18: rel_gap=0.08771 r2_loo=0.96612 rescue_disk=0.61373 (se 0.00319) rescue0=0.61371 lam_rel=0.0001 deff_r=1023.47 deff_F=13.40 dist_I=0.21885
+[00:05:02] l=19: rel_gap=0.07454 r2_loo=0.96943 rescue_disk=0.58986 (se 0.00293) rescue0=0.58984 lam_rel=0.0001 deff_r=1023.38 deff_F=8.03 dist_I=0.21480
+[00:05:14] l=20: rel_gap=0.08944 r2_loo=0.97000 rescue_disk=0.66454 (se 0.00489) rescue0=0.66452 lam_rel=0.0001 deff_r=1023.46 deff_F=8.88 dist_I=0.21645
+[00:05:26] l=21: rel_gap=0.08378 r2_loo=0.97127 rescue_disk=0.65708 (se 0.00410) rescue0=0.65706 lam_rel=0.0001 deff_r=1023.42 deff_F=6.93 dist_I=0.21874
+[00:05:38] l=22: rel_gap=0.08463 r2_loo=0.97211 rescue_disk=0.67041 (se 0.00357) rescue0=0.67038 lam_rel=0.0001 deff_r=1023.42 deff_F=6.34 dist_I=0.22309
+[00:05:50] l=23: rel_gap=0.09472 r2_loo=0.97258 rescue_disk=0.71048 (se 0.00409) rescue0=0.71045 lam_rel=0.0001 deff_r=1023.43 deff_F=7.04 dist_I=0.23351
+[00:06:01] l=24: rel_gap=0.12035 r2_loo=0.97466 rescue_disk=0.78949 (se 0.00472) rescue0=0.78946 lam_rel=0.0001 deff_r=1022.30 deff_F=7.66 dist_I=0.45883
+[00:06:01] гейты: pin=ok, bits=ok, h24_f=ok, h24_q=ok, fla=ok, power=ok, degenerate=ok
+[00:06:01] кандидаты §3: s=[1, 2, 23] collisions=[] rank[:6]=[1, 24, 2, 23, 16, 22]
+[00:06:01] карта l=1: /home/survivor/work/prism/results/E16s/sb3a_map_l1.pt sha256=a282fd49c575200f…
+[00:06:01] карта l=2: /home/survivor/work/prism/results/E16s/sb3a_map_l2.pt sha256=819a7c87e95c03bc…
+[00:06:01] карта l=23: /home/survivor/work/prism/results/E16s/sb3a_map_l23.pt sha256=f398401f860518ae…
+[00:06:01] карта l=24: /home/survivor/work/prism/results/E16s/sb3a_map_l24.pt sha256=3fc1bea2cde6b306…
+[00:06:01] CRASH:
+Traceback (most recent call last):
+  File "/home/survivor/work/prism/./experiments/e16/e16s_sb3a_layers.py", line 985, in main
+    rc = analyze(tr, script_sha_start)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/survivor/work/prism/./experiments/e16/e16s_sb3a_layers.py", line 667, in analyze
+    if layers_out is not None:
+       ^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'layers_out' where it is not associated with a value
+
+[00:06:01] заглушка-артефакт (crash): /home/survivor/work/prism/results/E16s/sb3a_layers.json
+[00:06:01] rc=4
+[00:20:02] start: {'extract': False, 'analyze': True, 'self_check': False, 'all': False} script_sha_start=b0b3a82530bf039e… threads=6
+[00:20:06] G-pin: ok=True (T_d[:8], doc_sha[:8], n_pos=30748, n_docs=512)
+[00:20:08] G-h24: rel_F=2.07e-04 rel_Q=2.07e-04 (порог 0.001)
+[00:20:08] G-fla: строка в логе: True
+[00:20:08] G-power: позиций в test-фолдах [3863, 3856, 3915, 3768, 3942, 3694, 3891, 3819], min=3694 (порог 2000)
+[00:20:08] G-bits: из манифеста экстракции ok=True max|d|=0.0
+[00:20:20] l=0: rel_gap=0.01412 r2_loo=1.00157 rescue_disk=1.11142 (se 0.00554) rescue0=1.11141 lam_rel=0.0001 deff_r=1023.59 deff_F=18.34 dist_I=0.09273
+[00:20:32] l=1: rel_gap=0.07328 r2_loo=1.00925 rescue_disk=1.12621 (se 0.00216) rescue0=1.12621 lam_rel=0.0001 deff_r=1023.62 deff_F=21.78 dist_I=0.21222
+[00:20:43] l=2: rel_gap=0.09538 r2_loo=0.97749 rescue_disk=0.76404 (se 0.00336) rescue0=0.76404 lam_rel=0.0001 deff_r=1023.69 deff_F=17.04 dist_I=0.21847
+[00:20:55] l=3: rel_gap=0.09368 r2_loo=0.96434 rescue_disk=0.61934 (se 0.00300) rescue0=0.61934 lam_rel=0.0001 deff_r=1023.66 deff_F=13.54 dist_I=0.20901
+[00:21:05] l=4: rel_gap=0.10884 r2_loo=0.95301 rescue_disk=0.56827 (se 0.00326) rescue0=0.56826 lam_rel=0.0001 deff_r=1023.65 deff_F=15.07 dist_I=0.22503
+[00:21:16] l=5: rel_gap=0.10625 r2_loo=0.94718 rescue_disk=0.50283 (se 0.00321) rescue0=0.50282 lam_rel=0.0001 deff_r=1023.59 deff_F=15.32 dist_I=0.23121
+[00:21:27] l=6: rel_gap=0.10018 r2_loo=0.94827 rescue_disk=0.48364 (se 0.00407) rescue0=0.48362 lam_rel=0.0001 deff_r=1023.53 deff_F=12.82 dist_I=0.23452
+[00:21:38] l=7: rel_gap=0.09688 r2_loo=0.95074 rescue_disk=0.49157 (se 0.00335) rescue0=0.49155 lam_rel=0.0001 deff_r=1023.42 deff_F=10.93 dist_I=0.25050
+[00:21:49] l=8: rel_gap=0.10369 r2_loo=0.95055 rescue_disk=0.52307 (se 0.00399) rescue0=0.52305 lam_rel=0.0001 deff_r=1023.42 deff_F=11.18 dist_I=0.25704
+[00:22:01] l=9: rel_gap=0.10448 r2_loo=0.94493 rescue_disk=0.47292 (se 0.00338) rescue0=0.47291 lam_rel=0.0001 deff_r=1023.40 deff_F=12.50 dist_I=0.26077
+[00:22:13] l=10: rel_gap=0.10492 r2_loo=0.94371 rescue_disk=0.46351 (se 0.00292) rescue0=0.46350 lam_rel=0.0001 deff_r=1023.39 deff_F=11.39 dist_I=0.26556
+[00:22:25] l=11: rel_gap=0.09431 r2_loo=0.95656 rescue_disk=0.53936 (se 0.00338) rescue0=0.53935 lam_rel=0.0001 deff_r=1023.26 deff_F=8.34 dist_I=0.27410
+[00:22:37] l=12: rel_gap=0.10435 r2_loo=0.95135 rescue_disk=0.53376 (se 0.00373) rescue0=0.53375 lam_rel=0.0001 deff_r=1023.29 deff_F=10.48 dist_I=0.27801
+[00:22:48] l=13: rel_gap=0.09772 r2_loo=0.95528 rescue_disk=0.54243 (se 0.00334) rescue0=0.54242 lam_rel=0.0001 deff_r=1023.29 deff_F=9.71 dist_I=0.26686
+[00:23:00] l=14: rel_gap=0.09229 r2_loo=0.95883 rescue_disk=0.55393 (se 0.00371) rescue0=0.55392 lam_rel=0.0001 deff_r=1023.29 deff_F=9.28 dist_I=0.25886
+[00:23:11] l=15: rel_gap=0.08722 r2_loo=0.96724 rescue_disk=0.62436 (se 0.00386) rescue0=0.62435 lam_rel=0.0001 deff_r=1023.18 deff_F=11.67 dist_I=0.26815
+[00:23:23] l=16: rel_gap=0.09591 r2_loo=0.96893 rescue_disk=0.67608 (se 0.00374) rescue0=0.67607 lam_rel=0.0001 deff_r=1023.39 deff_F=15.12 dist_I=0.24227
+[00:23:35] l=17: rel_gap=0.09266 r2_loo=0.96734 rescue_disk=0.64750 (se 0.00362) rescue0=0.64749 lam_rel=0.0001 deff_r=1023.46 deff_F=15.41 dist_I=0.22647
+[00:23:47] l=18: rel_gap=0.08771 r2_loo=0.96612 rescue_disk=0.61373 (se 0.00319) rescue0=0.61371 lam_rel=0.0001 deff_r=1023.47 deff_F=13.40 dist_I=0.21885
+[00:24:00] l=19: rel_gap=0.07454 r2_loo=0.96943 rescue_disk=0.58986 (se 0.00293) rescue0=0.58984 lam_rel=0.0001 deff_r=1023.38 deff_F=8.03 dist_I=0.21480
+[00:24:12] l=20: rel_gap=0.08944 r2_loo=0.97000 rescue_disk=0.66454 (se 0.00489) rescue0=0.66452 lam_rel=0.0001 deff_r=1023.46 deff_F=8.88 dist_I=0.21645
+[00:24:24] l=21: rel_gap=0.08378 r2_loo=0.97127 rescue_disk=0.65708 (se 0.00410) rescue0=0.65706 lam_rel=0.0001 deff_r=1023.42 deff_F=6.93 dist_I=0.21874
+[00:24:37] l=22: rel_gap=0.08463 r2_loo=0.97211 rescue_disk=0.67041 (se 0.00357) rescue0=0.67038 lam_rel=0.0001 deff_r=1023.42 deff_F=6.34 dist_I=0.22309
+[00:24:52] l=23: rel_gap=0.09472 r2_loo=0.97258 rescue_disk=0.71048 (se 0.00409) rescue0=0.71045 lam_rel=0.0001 deff_r=1023.43 deff_F=7.04 dist_I=0.23351
+[00:25:07] l=24: rel_gap=0.12035 r2_loo=0.97466 rescue_disk=0.78949 (se 0.00472) rescue0=0.78946 lam_rel=0.0001 deff_r=1022.30 deff_F=7.66 dist_I=0.45883
+[00:25:07] гейты: pin=ok, bits=ok, h24_f=ok, h24_q=ok, fla=ok, power=ok, degenerate=ok
+[00:25:07] кандидаты §3: s=[1, 2, 23] collisions=[] rank[:6]=[1, 24, 2, 23, 16, 22]
+[00:25:07] карта l=1: /home/survivor/work/prism/results/E16s/sb3a_map_l1.pt sha256=a282fd49c575200f…
+[00:25:07] карта l=2: /home/survivor/work/prism/results/E16s/sb3a_map_l2.pt sha256=819a7c87e95c03bc…
+[00:25:07] карта l=23: /home/survivor/work/prism/results/E16s/sb3a_map_l23.pt sha256=f398401f860518ae…
+[00:25:07] карта l=24: /home/survivor/work/prism/results/E16s/sb3a_map_l24.pt sha256=3fc1bea2cde6b306…
+[00:25:09] артефакт: /home/survivor/work/prism/results/E16s/sb3a_layers.json sha256=7d8346a3fb4773c2c00465a31df93e74d753062fe0302c7fac5809d8ddaf2792 status=ok deviations=['lam_at_boundary_l0', 'lam_at_boundary_l1', 'lam_at_boundary_l2', 'lam_at_boundary_l3', 'lam_at_boundary_l4', 'lam_at_boundary_l5', 'lam_at_boundary_l6', 'lam_at_boundary_l7', 'lam_at_boundary_l8', 'lam_at_boundary_l9', 'lam_at_boundary_l10', 'lam_at_boundary_l11', 'lam_at_boundary_l12', 'lam_at_boundary_l13', 'lam_at_boundary_l14', 'lam_at_boundary_l15', 'lam_at_boundary_l16', 'lam_at_boundary_l17', 'lam_at_boundary_l18', 'lam_at_boundary_l19', 'lam_at_boundary_l20', 'lam_at_boundary_l21', 'lam_at_boundary_l22', 'lam_at_boundary_l23', 'lam_at_boundary_l24']
+[00:25:09] E16S_SB3A_DONE
+[00:25:10] rc=0
+[00:50:59] start: {'extract': False, 'analyze': True, 'self_check': False, 'all': False} script_sha_start=dea4935569ba8a63… threads=6
+[00:51:03] G-pin: ok=True (T_d[:8], doc_sha[:8], n_pos=30748, n_docs=512)
+[00:51:04] G-h24: rel_F=2.07e-04 rel_Q=2.07e-04 (порог 0.001)
+[00:51:04] G-fla: строка в логе: True
+[00:51:04] G-power: позиций в test-фолдах [3863, 3856, 3915, 3768, 3942, 3694, 3891, 3819], min=3694 (порог 2000)
+[00:51:04] G-bits: из манифеста экстракции ok=True max|d|=0.0
+[00:51:15] l=0: rel_gap=0.01412 r2_loo=0.99346 rescue_disk=0.53681 (se 0.00343) rescue0=-0.72701 lam_rel=0.1 deff_r=775.67 deff_F=18.34 dist_I=0.06446
+[00:51:27] l=1: rel_gap=0.07328 r2_loo=0.96913 rescue_disk=0.57872 (se 0.00127) rescue0=0.36254 lam_rel=0.1 deff_r=783.64 deff_F=21.78 dist_I=0.15863
+[00:51:39] l=2: rel_gap=0.09538 r2_loo=0.94160 rescue_disk=0.38774 (se 0.00182) rescue0=0.24347 lam_rel=0.1 deff_r=807.96 deff_F=17.04 dist_I=0.16821
+[00:51:51] l=3: rel_gap=0.09368 r2_loo=0.93517 rescue_disk=0.30795 (se 0.00158) rescue0=0.15485 lam_rel=0.1 deff_r=794.68 deff_F=13.54 dist_I=0.15633
+[00:52:02] l=4: rel_gap=0.10884 r2_loo=0.91985 rescue_disk=0.26356 (se 0.00166) rescue0=0.13212 lam_rel=0.1 deff_r=787.94 deff_F=15.07 dist_I=0.16594
+[00:52:13] l=5: rel_gap=0.10625 r2_loo=0.91850 rescue_disk=0.23290 (se 0.00173) rescue0=0.09506 lam_rel=0.1 deff_r=767.01 deff_F=15.32 dist_I=0.16317
+[00:52:25] l=6: rel_gap=0.10018 r2_loo=0.92148 rescue_disk=0.21622 (se 0.00174) rescue0=0.06584 lam_rel=0.1 deff_r=745.34 deff_F=12.82 dist_I=0.15807
+[00:52:38] l=7: rel_gap=0.09688 r2_loo=0.92482 rescue_disk=0.22399 (se 0.00149) rescue0=0.06900 lam_rel=0.1 deff_r=724.30 deff_F=10.93 dist_I=0.15531
+[00:52:49] l=8: rel_gap=0.10369 r2_loo=0.92202 rescue_disk=0.24794 (se 0.00160) rescue0=0.10599 lam_rel=0.1 deff_r=716.89 deff_F=11.18 dist_I=0.16223
+[00:53:01] l=9: rel_gap=0.10448 r2_loo=0.91940 rescue_disk=0.22854 (se 0.00136) rescue0=0.08994 lam_rel=0.1 deff_r=710.29 deff_F=12.50 dist_I=0.16124
+[00:53:12] l=10: rel_gap=0.10492 r2_loo=0.91844 rescue_disk=0.22266 (se 0.00122) rescue0=0.08858 lam_rel=0.1 deff_r=708.25 deff_F=11.39 dist_I=0.16294
+[00:53:24] l=11: rel_gap=0.09431 r2_loo=0.92872 rescue_disk=0.24422 (se 0.00119) rescue0=0.09120 lam_rel=0.1 deff_r=682.15 deff_F=8.34 dist_I=0.15770
+[00:53:35] l=12: rel_gap=0.10435 r2_loo=0.92258 rescue_disk=0.25807 (se 0.00116) rescue0=0.11958 lam_rel=0.1 deff_r=686.73 deff_F=10.48 dist_I=0.16338
+[00:53:47] l=13: rel_gap=0.09772 r2_loo=0.92750 rescue_disk=0.25809 (se 0.00134) rescue0=0.10369 lam_rel=0.1 deff_r=683.05 deff_F=9.71 dist_I=0.15709
+[00:54:00] l=14: rel_gap=0.09229 r2_loo=0.93209 rescue_disk=0.26409 (se 0.00133) rescue0=0.09492 lam_rel=0.1 deff_r=682.89 deff_F=9.28 dist_I=0.15265
+[00:54:11] l=15: rel_gap=0.08722 r2_loo=0.93882 rescue_disk=0.29859 (se 0.00146) rescue0=0.12274 lam_rel=0.1 deff_r=677.49 deff_F=11.67 dist_I=0.15020
+[00:54:23] l=16: rel_gap=0.09591 r2_loo=0.93563 rescue_disk=0.32885 (se 0.00158) rescue0=0.15641 lam_rel=0.1 deff_r=708.71 deff_F=15.12 dist_I=0.15349
+[00:54:34] l=17: rel_gap=0.09266 r2_loo=0.93584 rescue_disk=0.30752 (se 0.00176) rescue0=0.11977 lam_rel=0.1 deff_r=724.85 deff_F=15.41 dist_I=0.14849
+[00:54:45] l=18: rel_gap=0.08771 r2_loo=0.93750 rescue_disk=0.28741 (se 0.00156) rescue0=0.08271 lam_rel=0.1 deff_r=726.67 deff_F=13.40 dist_I=0.14431
+[00:54:56] l=19: rel_gap=0.07454 r2_loo=0.94575 rescue_disk=0.27219 (se 0.00135) rescue0=0.02070 lam_rel=0.1 deff_r=701.30 deff_F=8.03 dist_I=0.13593
+[00:55:08] l=20: rel_gap=0.08944 r2_loo=0.93916 rescue_disk=0.31976 (se 0.00149) rescue0=0.10618 lam_rel=0.1 deff_r=718.78 deff_F=8.88 dist_I=0.14290
+[00:55:20] l=21: rel_gap=0.08378 r2_loo=0.94134 rescue_disk=0.29984 (se 0.00171) rescue0=0.06318 lam_rel=0.1 deff_r=706.53 deff_F=6.93 dist_I=0.14200
+[00:55:31] l=22: rel_gap=0.08463 r2_loo=0.94031 rescue_disk=0.29467 (se 0.00198) rescue0=0.06000 lam_rel=0.1 deff_r=705.79 deff_F=6.34 dist_I=0.14497
+[00:55:43] l=23: rel_gap=0.09472 r2_loo=0.93624 rescue_disk=0.32683 (se 0.00213) rescue0=0.11472 lam_rel=0.1 deff_r=710.16 deff_F=7.04 dist_I=0.15203
+[00:55:54] l=24: rel_gap=0.12035 r2_loo=0.92413 rescue_disk=0.36959 (se 0.00263) rescue0=0.21178 lam_rel=0.1 deff_r=688.38 deff_F=7.66 dist_I=0.17720
+[00:55:54] гейты: pin=ok, bits=ok, h24_f=ok, h24_q=ok, fla=ok, power=ok, degenerate=ok
+[00:55:54] кандидаты §3: s=[1, 2, 16] collisions=[] rank[:6]=[1, 2, 24, 16, 23, 20]
+[00:55:54] карта l=1: /home/survivor/work/prism/results/E16s/sb3a_map_l1.pt sha256=294d9d99462e5bd1…
+[00:55:54] карта l=2: /home/survivor/work/prism/results/E16s/sb3a_map_l2.pt sha256=9081332a3ef62ce0…
+[00:55:54] карта l=16: /home/survivor/work/prism/results/E16s/sb3a_map_l16.pt sha256=a6a51c468a4e2be7…
+[00:55:54] карта l=24: /home/survivor/work/prism/results/E16s/sb3a_map_l24.pt sha256=91381bdbf2a03eb2…
+[00:55:56] артефакт: /home/survivor/work/prism/results/E16s/sb3a_layers.json sha256=c3ef889839a0a00c49094060435085fc3803bac35b56bb1507c306fe0a9edaef status=ok deviations=[]
+[00:55:56] E16S_SB3A_DONE
+[00:55:56] rc=0
+[01:00:52] start: {'extract': False, 'analyze': True, 'self_check': False, 'all': False} script_sha_start=2f4f0c71bacf8699… threads=6
+[01:00:56] G-pin: ok=True (T_d[:8], doc_sha[:8], n_pos=30748, n_docs=512)
+[01:00:57] G-h24: rel_F=2.07e-04 rel_Q=2.07e-04 (порог 0.001)
+[01:00:57] G-fla: строка в логе: True
+[01:00:57] G-power: позиций в test-фолдах [3863, 3856, 3915, 3768, 3942, 3694, 3891, 3819], min=3694 (порог 2000)
+[01:00:57] G-bits: из манифеста экстракции ok=True max|d|=0.0
+[01:01:08] l=0: rel_gap=0.01412 r2_loo=0.99346 rescue_disk=0.53681 (se 0.00343) rescue0=-0.72701 lam_rel=0.1 deff_r=775.67 deff_F=18.34 dist_I=0.06446
+[01:01:20] l=1: rel_gap=0.07328 r2_loo=0.96913 rescue_disk=0.57872 (se 0.00127) rescue0=0.36254 lam_rel=0.1 deff_r=783.64 deff_F=21.78 dist_I=0.15863
+[01:01:32] l=2: rel_gap=0.09538 r2_loo=0.94160 rescue_disk=0.38774 (se 0.00182) rescue0=0.24347 lam_rel=0.1 deff_r=807.96 deff_F=17.04 dist_I=0.16821
+[01:01:45] l=3: rel_gap=0.09368 r2_loo=0.93517 rescue_disk=0.30795 (se 0.00158) rescue0=0.15485 lam_rel=0.1 deff_r=794.68 deff_F=13.54 dist_I=0.15633
+[01:01:58] l=4: rel_gap=0.10884 r2_loo=0.91985 rescue_disk=0.26356 (se 0.00166) rescue0=0.13212 lam_rel=0.1 deff_r=787.94 deff_F=15.07 dist_I=0.16594
+[01:02:11] l=5: rel_gap=0.10625 r2_loo=0.91850 rescue_disk=0.23290 (se 0.00173) rescue0=0.09506 lam_rel=0.1 deff_r=767.01 deff_F=15.32 dist_I=0.16317
+[01:02:23] l=6: rel_gap=0.10018 r2_loo=0.92148 rescue_disk=0.21622 (se 0.00174) rescue0=0.06584 lam_rel=0.1 deff_r=745.34 deff_F=12.82 dist_I=0.15807
+[01:02:34] l=7: rel_gap=0.09688 r2_loo=0.92482 rescue_disk=0.22399 (se 0.00149) rescue0=0.06900 lam_rel=0.1 deff_r=724.30 deff_F=10.93 dist_I=0.15531
+[01:02:45] l=8: rel_gap=0.10369 r2_loo=0.92202 rescue_disk=0.24794 (se 0.00160) rescue0=0.10599 lam_rel=0.1 deff_r=716.89 deff_F=11.18 dist_I=0.16223
+[01:02:56] l=9: rel_gap=0.10448 r2_loo=0.91940 rescue_disk=0.22854 (se 0.00136) rescue0=0.08994 lam_rel=0.1 deff_r=710.29 deff_F=12.50 dist_I=0.16124
+[01:03:08] l=10: rel_gap=0.10492 r2_loo=0.91844 rescue_disk=0.22266 (se 0.00122) rescue0=0.08858 lam_rel=0.1 deff_r=708.25 deff_F=11.39 dist_I=0.16294
+[01:03:21] l=11: rel_gap=0.09431 r2_loo=0.92872 rescue_disk=0.24422 (se 0.00119) rescue0=0.09120 lam_rel=0.1 deff_r=682.15 deff_F=8.34 dist_I=0.15770
+[01:03:33] l=12: rel_gap=0.10435 r2_loo=0.92258 rescue_disk=0.25807 (se 0.00116) rescue0=0.11958 lam_rel=0.1 deff_r=686.73 deff_F=10.48 dist_I=0.16338
+[01:03:46] l=13: rel_gap=0.09772 r2_loo=0.92750 rescue_disk=0.25809 (se 0.00134) rescue0=0.10369 lam_rel=0.1 deff_r=683.05 deff_F=9.71 dist_I=0.15709
+[01:03:57] l=14: rel_gap=0.09229 r2_loo=0.93209 rescue_disk=0.26409 (se 0.00133) rescue0=0.09492 lam_rel=0.1 deff_r=682.89 deff_F=9.28 dist_I=0.15265
+[01:04:08] l=15: rel_gap=0.08722 r2_loo=0.93882 rescue_disk=0.29859 (se 0.00146) rescue0=0.12274 lam_rel=0.1 deff_r=677.49 deff_F=11.67 dist_I=0.15020
+[01:04:20] l=16: rel_gap=0.09591 r2_loo=0.93563 rescue_disk=0.32885 (se 0.00158) rescue0=0.15641 lam_rel=0.1 deff_r=708.71 deff_F=15.12 dist_I=0.15349
+[01:04:32] l=17: rel_gap=0.09266 r2_loo=0.93584 rescue_disk=0.30752 (se 0.00176) rescue0=0.11977 lam_rel=0.1 deff_r=724.85 deff_F=15.41 dist_I=0.14849
+[01:04:45] l=18: rel_gap=0.08771 r2_loo=0.93750 rescue_disk=0.28741 (se 0.00156) rescue0=0.08271 lam_rel=0.1 deff_r=726.67 deff_F=13.40 dist_I=0.14431
+[01:04:56] l=19: rel_gap=0.07454 r2_loo=0.94575 rescue_disk=0.27219 (se 0.00135) rescue0=0.02070 lam_rel=0.1 deff_r=701.30 deff_F=8.03 dist_I=0.13593
+[01:05:07] l=20: rel_gap=0.08944 r2_loo=0.93916 rescue_disk=0.31976 (se 0.00149) rescue0=0.10618 lam_rel=0.1 deff_r=718.78 deff_F=8.88 dist_I=0.14290
+[01:05:19] l=21: rel_gap=0.08378 r2_loo=0.94134 rescue_disk=0.29984 (se 0.00171) rescue0=0.06318 lam_rel=0.1 deff_r=706.53 deff_F=6.93 dist_I=0.14200
+[01:05:30] l=22: rel_gap=0.08463 r2_loo=0.94031 rescue_disk=0.29467 (se 0.00198) rescue0=0.06000 lam_rel=0.1 deff_r=705.79 deff_F=6.34 dist_I=0.14497
+[01:05:42] l=23: rel_gap=0.09472 r2_loo=0.93624 rescue_disk=0.32683 (se 0.00213) rescue0=0.11472 lam_rel=0.1 deff_r=710.16 deff_F=7.04 dist_I=0.15203
+[01:05:55] l=24: rel_gap=0.12035 r2_loo=0.92413 rescue_disk=0.36959 (se 0.00263) rescue0=0.21178 lam_rel=0.1 deff_r=688.38 deff_F=7.66 dist_I=0.17720
+[01:05:55] гейты: pin=ok, bits=ok, h24_f=ok, h24_q=ok, fla=ok, power=ok, degenerate=ok
+[01:05:55] кандидаты §3: s=[1, 2, 16] collisions=[] rank[:6]=[1, 2, 24, 16, 23, 20]
+[01:05:55] карта l=1: /home/survivor/work/prism/results/E16s/sb3a_map_l1.pt sha256=294d9d99462e5bd1…
+[01:05:55] карта l=2: /home/survivor/work/prism/results/E16s/sb3a_map_l2.pt sha256=9081332a3ef62ce0…
+[01:05:55] карта l=16: /home/survivor/work/prism/results/E16s/sb3a_map_l16.pt sha256=a6a51c468a4e2be7…
+[01:05:55] карта l=24: /home/survivor/work/prism/results/E16s/sb3a_map_l24.pt sha256=91381bdbf2a03eb2…
+[01:05:57] артефакт: /home/survivor/work/prism/results/E16s/sb3a_layers.json sha256=65f86508cc3c4e1a11073f09d07ad0fad5d01e77ce670138d673231c4ffda8aa status=ok deviations=[]
+[01:05:57] E16S_SB3A_DONE
+[01:05:57] rc=0
+[01:37:30] start: {'extract': False, 'analyze': True, 'self_check': False, 'all': False} script_sha_start=f8bd7fee44659e3f… threads=6
+[01:37:33] stage grams
+[01:37:33] G-pin: ok=True (T_d[:8], doc_sha[:8], n_pos=30748, n_docs=512)
+[01:37:34] G-h24: rel_F=2.07e-04 rel_Q=2.07e-04 (порог 0.001)
+[01:37:34] G-fla: строка в логе: True
+[01:37:34] G-power: позиций в test-фолдах [3863, 3856, 3915, 3768, 3942, 3694, 3891, 3819], min=3694 (порог 2000)
+[01:37:34] G-bits: из манифеста экстракции ok=True max|d|=0.0
+[01:37:34] stage profile
+[01:37:45] l=0: rel_gap=0.01412 r2_loo=0.99346 rescue_disk=0.53681 (se 0.00343) rescue0=-0.72701 lam_rel=0.1 deff_r=775.67 deff_F=18.34 dist_I=0.06446
+[01:37:57] l=1: rel_gap=0.07328 r2_loo=0.96913 rescue_disk=0.57872 (se 0.00127) rescue0=0.36254 lam_rel=0.1 deff_r=783.64 deff_F=21.78 dist_I=0.15863
+[01:38:09] l=2: rel_gap=0.09538 r2_loo=0.94160 rescue_disk=0.38774 (se 0.00182) rescue0=0.24347 lam_rel=0.1 deff_r=807.96 deff_F=17.04 dist_I=0.16821
+[01:38:21] l=3: rel_gap=0.09368 r2_loo=0.93517 rescue_disk=0.30795 (se 0.00158) rescue0=0.15485 lam_rel=0.1 deff_r=794.68 deff_F=13.54 dist_I=0.15633
+[01:38:34] l=4: rel_gap=0.10884 r2_loo=0.91985 rescue_disk=0.26356 (se 0.00166) rescue0=0.13212 lam_rel=0.1 deff_r=787.94 deff_F=15.07 dist_I=0.16594
+[01:38:47] l=5: rel_gap=0.10625 r2_loo=0.91850 rescue_disk=0.23290 (se 0.00173) rescue0=0.09506 lam_rel=0.1 deff_r=767.01 deff_F=15.32 dist_I=0.16317
+[01:38:59] l=6: rel_gap=0.10018 r2_loo=0.92148 rescue_disk=0.21622 (se 0.00174) rescue0=0.06584 lam_rel=0.1 deff_r=745.34 deff_F=12.82 dist_I=0.15807
+[01:39:11] l=7: rel_gap=0.09688 r2_loo=0.92482 rescue_disk=0.22399 (se 0.00149) rescue0=0.06900 lam_rel=0.1 deff_r=724.30 deff_F=10.93 dist_I=0.15531
+[01:39:22] l=8: rel_gap=0.10369 r2_loo=0.92202 rescue_disk=0.24794 (se 0.00160) rescue0=0.10599 lam_rel=0.1 deff_r=716.89 deff_F=11.18 dist_I=0.16223
+[01:39:33] l=9: rel_gap=0.10448 r2_loo=0.91940 rescue_disk=0.22854 (se 0.00136) rescue0=0.08994 lam_rel=0.1 deff_r=710.29 deff_F=12.50 dist_I=0.16124
+[01:39:45] l=10: rel_gap=0.10492 r2_loo=0.91844 rescue_disk=0.22266 (se 0.00122) rescue0=0.08858 lam_rel=0.1 deff_r=708.25 deff_F=11.39 dist_I=0.16294
+[01:39:56] l=11: rel_gap=0.09431 r2_loo=0.92872 rescue_disk=0.24422 (se 0.00119) rescue0=0.09120 lam_rel=0.1 deff_r=682.15 deff_F=8.34 dist_I=0.15770
+[01:40:07] l=12: rel_gap=0.10435 r2_loo=0.92258 rescue_disk=0.25807 (se 0.00116) rescue0=0.11958 lam_rel=0.1 deff_r=686.73 deff_F=10.48 dist_I=0.16338
+[01:40:18] l=13: rel_gap=0.09772 r2_loo=0.92750 rescue_disk=0.25809 (se 0.00134) rescue0=0.10369 lam_rel=0.1 deff_r=683.05 deff_F=9.71 dist_I=0.15709
+[01:40:30] l=14: rel_gap=0.09229 r2_loo=0.93209 rescue_disk=0.26409 (se 0.00133) rescue0=0.09492 lam_rel=0.1 deff_r=682.89 deff_F=9.28 dist_I=0.15265
+[01:40:41] l=15: rel_gap=0.08722 r2_loo=0.93882 rescue_disk=0.29859 (se 0.00146) rescue0=0.12274 lam_rel=0.1 deff_r=677.49 deff_F=11.67 dist_I=0.15020
+[01:40:53] l=16: rel_gap=0.09591 r2_loo=0.93563 rescue_disk=0.32885 (se 0.00158) rescue0=0.15641 lam_rel=0.1 deff_r=708.71 deff_F=15.12 dist_I=0.15349
+[01:41:05] l=17: rel_gap=0.09266 r2_loo=0.93584 rescue_disk=0.30752 (se 0.00176) rescue0=0.11977 lam_rel=0.1 deff_r=724.85 deff_F=15.41 dist_I=0.14849
+[01:41:17] l=18: rel_gap=0.08771 r2_loo=0.93750 rescue_disk=0.28741 (se 0.00156) rescue0=0.08271 lam_rel=0.1 deff_r=726.67 deff_F=13.40 dist_I=0.14431
+[01:41:28] l=19: rel_gap=0.07454 r2_loo=0.94575 rescue_disk=0.27219 (se 0.00135) rescue0=0.02070 lam_rel=0.1 deff_r=701.30 deff_F=8.03 dist_I=0.13593
+[01:41:39] l=20: rel_gap=0.08944 r2_loo=0.93916 rescue_disk=0.31976 (se 0.00149) rescue0=0.10618 lam_rel=0.1 deff_r=718.78 deff_F=8.88 dist_I=0.14290
+[01:41:51] l=21: rel_gap=0.08378 r2_loo=0.94134 rescue_disk=0.29984 (se 0.00171) rescue0=0.06318 lam_rel=0.1 deff_r=706.53 deff_F=6.93 dist_I=0.14200
+[01:42:03] l=22: rel_gap=0.08463 r2_loo=0.94031 rescue_disk=0.29467 (se 0.00198) rescue0=0.06000 lam_rel=0.1 deff_r=705.79 deff_F=6.34 dist_I=0.14497
+[01:42:15] l=23: rel_gap=0.09472 r2_loo=0.93624 rescue_disk=0.32683 (se 0.00213) rescue0=0.11472 lam_rel=0.1 deff_r=710.16 deff_F=7.04 dist_I=0.15203
+[01:42:28] l=24: rel_gap=0.12035 r2_loo=0.92413 rescue_disk=0.36959 (se 0.00263) rescue0=0.21178 lam_rel=0.1 deff_r=688.38 deff_F=7.66 dist_I=0.17720
+[01:42:28] гейты: pin=ok, bits=ok, h24_f=ok, h24_q=ok, fla=ok, power=ok, degenerate=ok
+[01:42:28] кандидаты §3: s=[1, 2, 16] collisions=[] rank[:6]=[1, 2, 24, 16, 23, 20]
+[01:42:28] карта l=1: /home/survivor/work/prism/results/E16s/sb3a_map_l1.pt sha256=294d9d99462e5bd1…
+[01:42:28] карта l=2: /home/survivor/work/prism/results/E16s/sb3a_map_l2.pt sha256=9081332a3ef62ce0…
+[01:42:28] карта l=16: /home/survivor/work/prism/results/E16s/sb3a_map_l16.pt sha256=a6a51c468a4e2be7…
+[01:42:28] карта l=24: /home/survivor/work/prism/results/E16s/sb3a_map_l24.pt sha256=91381bdbf2a03eb2…
+[01:42:30] артефакт: /home/survivor/work/prism/results/E16s/sb3a_layers.json sha256=c628e00f7460aee3136a0eadb42c77fe4780dffda4fd0069c32121db3a33fd8f status=ok deviations=[]
+[01:42:30] E16S_SB3A_DONE
+[01:42:30] rc=0

@@ -1,0 +1,129 @@
+{
+ "machine": "e16s_sb3a_selfcheck",
+ "revision": "r1",
+ "status": "ok",
+ "finished_at": "2026-12-04T01:37:22.378558",
+ "script_sha": "f8bd7fee44659e3fc3ceb86a2c2e167721ed626302ba3b72248eedf5dae78dbb",
+ "checks": [
+  {
+   "name": "rel_gap_gramm_l0",
+   "ok": true,
+   "detail": "2.348818e-02 vs 2.348818e-02"
+  },
+  {
+   "name": "rel_gap_gramm_l1",
+   "ok": true,
+   "detail": "2.267574e-03 vs 2.267574e-03"
+  },
+  {
+   "name": "rel_gap_gramm_l2",
+   "ok": true,
+   "detail": "0.000000e+00 vs 0.000000e+00"
+  },
+  {
+   "name": "rel_gap_exact_identity",
+   "ok": true,
+   "detail": "H_F=H_Q ⇒ rel_gap=0"
+  },
+  {
+   "name": "r2_loo_exact_identity",
+   "ok": true,
+   "detail": "r2_loo(l2)=1.000000e+00"
+  },
+  {
+   "name": "r2_loo_bounds",
+   "ok": true,
+   "detail": "r2(l0)=0.97651 r2(l1)=1.00000"
+  },
+  {
+   "name": "r2_loo_structure_beats_noise",
+   "ok": true,
+   "detail": "r2(l1)−r2(l0)=0.02349"
+  },
+  {
+   "name": "sse_gramm_identity",
+   "ok": true,
+   "detail": "gramm=1.900087e+03 predict=1.900087e+03 |d|=9.09e-13"
+  },
+  {
+   "name": "sse_gramm_nonsym_A",
+   "ok": true,
+   "detail": "gramm=1.168074e+05 predict=1.168074e+05 |d|=2.91e-11 (несимметрия ‖A−Aᵀ‖=8.22e+01)"
+  },
+  {
+   "name": "gramm_sum_identity",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "rescue_disk_identity_zero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "round_err_bound",
+   "ok": true,
+   "detail": "round_err=3.410e-04 ≤ 4.883e-04"
+  },
+  {
+   "name": "candidates_decreasing",
+   "ok": true,
+   "detail": "s=[1, 2, 13]"
+  },
+  {
+   "name": "candidates_collision_24",
+   "ok": true,
+   "detail": "s=[23, 12, 22] collisions=[24]"
+  },
+  {
+   "name": "candidates_tie_smaller_l",
+   "ok": true,
+   "detail": "s=[3, 5, 13]"
+  },
+  {
+   "name": "candidates_ranges",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "candidates_rank_len",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "guard_null",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "guard_pub_null_no_nan",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "candidates_assert_on_sparse",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "store_layout_3d",
+   "ok": true,
+   "detail": "shape=(3, 7, 5)"
+  },
+  {
+   "name": "analyze_layer_full",
+   "ok": true,
+   "detail": "guard=False"
+  },
+  {
+   "name": "rescue_disk_se_recalc",
+   "ok": true,
+   "detail": "se=7.938278e-07 recalc=7.938278e-07"
+  },
+  {
+   "name": "rescue_disk_recalc",
+   "ok": true,
+   "detail": "rd=9.999450e-01 recalc=9.999450e-01"
+  }
+ ]
+}
