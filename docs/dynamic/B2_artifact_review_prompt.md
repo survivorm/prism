@@ -1,7 +1,7 @@
 # Артефакт-ревью STRAYED KAGGLE B2 (скриптованный)
 
 Ты — внешний ревьюер АРТЕФАКТА. B2 = E-3 cross-model: цена G^-1 в боевом режиме
-(4B→0.8B bridge, TPU). Машина: `kaggle_kernel/kernel-exp3-xmodel-tpu/exp3_xmodel.py` (r2 = HEAD).
+(4B→0.8B bridge, TPU). Машина: `kaggle_kernel/kernel-exp3-xmodel-tpu/exp3_xmodel.py` (r6 = HEAD).
 Результат — ФАЙЛ `docs/dynamic/B2_artifact_review.md` с `## VERDICT: PASS|REVISE|FAIL`
 и финальной строкой `B2_ARTIFACT_REVIEW_DONE` (и в выводе, и в файле).
 
@@ -19,11 +19,13 @@
   Если sanity_pass → n_sig = число P1-valley-пар (из 5), где mean(Delta) CI95 не накрывает 0 и >0.
   n_sig >= 3 → `price_significant`; иначе `price_not_significant`; sanity FAIL → `VOID_sanity_fail`.
 - P1_VALLEY = 0->2, 8->6, 16->12, 24->17, 30->22 (в артефакте `P1_valley`).
-- Артефакт: `results/e3_xmodel_gap.json`. Лог: `kaggle_kernel/kernel-exp3-xmodel-tpu/b2_v1_r1.log`
-  (JSON-lines Kaggle-вывод; маркеры `STARTED_AT=`, `STAGE:`, `ARTIFACT:`, `FINISHED_AT=`, `STATUS:`, `[OK] B2 ... verdict=`).
-- r1-инцидент (известен, задокументирован): в v1-ядре `provenance.started_at == finished_at`
-  (strftime в конце прогона). Fикс STARTED_ISO в r2 (коммит 5716159). Если ревью r1-артефакта —
-  это ОЖИДАЕМО и не FAIL (зафиксировать в NOTES); если r2-канона — FAIL.
+- Артефакт: `results/e3_xmodel_gap.json`. Лог: `kaggle_kernel/kernel-exp3-xmodel-tpu/b2_v6_r6.log`
+  (канон = r6-прогон: все предшествующие v1–v5 упали до артефакта — crash-логи b2_v*_r*.log в той же директории).
+  JSON-lines Kaggle-вывод; маркеры `STARTED_AT=`, `STAGE:`, `ARTIFACT:`, `FINISHED_AT=`,
+  `STATUS:`, `[OK] B2 ... verdict=`.
+- Прогноз-инцидент provenance (started_at=ftime в конце прогона) закрыт r2 (STARTED_ISO); r6-канон
+  обязан иметь `started_at != finished_at`, совпадающие с log-маркерами. Если `started_at == finished_at`
+  в r6-артефакте — это FAIL (регрессия).
 - Часы: wall_sec/duration_s из артефакта → отчёт для заказчика (бюджет 20 ч).
 
 ## Проверки (точные команды)
@@ -72,7 +74,7 @@ print('OK: sanity согласован')
 "
 ```
 
-### 3. Provenance vs log-маркеры (+ r1-инцидент: started==finished — ожидаемо для r1)
+### 3. Provenance vs log-маркеры (r6-канон: started_at != finished_at, совпадают с log)
 ```
 cd /home/survivor/work/prism && .venv/bin/python -c "
 import json, re
@@ -82,7 +84,7 @@ p = d['provenance']
 print('provenance:', p)
 # log — JSON-lines (data экранированы): декодируем stdout-строки СНАЧАЛА
 out = ''
-for ln in open('kaggle_kernel/kernel-exp3-xmodel-tpu/b2_v1_r1.log', encoding='utf-8', errors='replace'):
+for ln in open('kaggle_kernel/kernel-exp3-xmodel-tpu/b2_v6_r6.log', encoding='utf-8', errors='replace'):
     try: e = json.loads(ln)
     except Exception: continue
     if e.get('stream_name') == 'stdout': out += e.get('data', '')
@@ -91,10 +93,10 @@ f = re.search(r'FINISHED_AT=([\d\-T:+]+)', out)
 print('log STARTED_AT:', s.group(1), '| log FINISHED_AT:', f.group(1))
 assert f.group(1) == p['finished_at'], 'finished_at != log'
 if s.group(1) == p['started_at']:
-    print('started_at == log (r2-канон: фикс работает)')
+    print('started_at == log (r6-канон: STARTED_ISO-фикс работает)')
 else:
-    print(f\"r1-инцидент: artifact started_at={p['started_at']} != log STARTED_AT={s.group(1)} — ОЖИДАЕМО для r1 (зафиксировать в NOTES)\")
-    assert p['started_at'] == p['finished_at'], 'если started != finished и != log — это НЕ r1-инцидент'
+    print(f"REGRESSION: artifact started_at={p['started_at']} != log STARTED_AT={s.group(1)} — это НЕ r6-канон (MAJOR/FAIL)")
+    assert p['started_at'] == p['finished_at'], 'если started != finished и != log — двойной инцидент (MAJOR)'
 vd = re.search(r'\\[OK\\] B2 .*verdict=(\\S+)', out)
 print('log verdict:', vd.group(1) if vd else '(нет маркера)')
 if vd:
@@ -125,12 +127,13 @@ print('OK:', len(d['pairs']), 'пар, CI95/n_valid валидны')
 "
 ```
 
-### 5. Машина: r2-фикс в HEAD (STARTED_ISO), allow_nan=False, device=str
+### 5. Машина: r6-фиксы в HEAD (STARTED_ISO, mount-path, device, precision, clone), allow_nan=False, device=str
 ```
-cd /home/survivor/work/prism && grep -n -m6 "STARTED_ISO\|allow_nan\|\"device\"" kaggle_kernel/kernel-exp3-xmodel-tpu/exp3_xmodel.py
+cd /home/survivor/work/prism && grep -n -m14 "STARTED_ISO\|allow_nan\|\"device\"\|DS_OWNER\|to(device)\|_deep_clone_cache\|E_S_c" kaggle_kernel/kernel-exp3-xmodel-tpu/exp3_xmodel.py
 ```
 Сверка: `STARTED_ISO = time.strftime(...)` в начале (рядом с STARTED), `"started_at": STARTED_ISO`
-в artifact, `json.dump(..., allow_nan=False)`, `"device": str(xdev)`.
+в artifact, `json.dump(..., allow_nan=False)`, `"device": str(xdev)`, mount-path резолвер
+(`DS_OWNER`), модели `.to(device)`, грамий на CPU (`E_S_c`), robust `_deep_clone_cache`.
 
 ### 6. Часы для заказчика (duration_s из артефакта + TPU)
 ```
@@ -144,5 +147,5 @@ print('duration_s:', d['provenance']['duration_s'], '| status:', d['provenance']
 
 ## Формат (write + 2–3 append, компактно)
 `## Проверки` (6 × PASS/FAIL + 1–2 строки), `## MAJOR`, `## MINOR`, `## NIT`,
-`## NOTES` (r1-инцидент, если зафиксирован), `## VERDICT: PASS|REVISE|FAIL`,
+`## NOTES` (инциденты v1–v5 — контекст, в р6 не ожидается), `## VERDICT: PASS|REVISE|FAIL`,
 финальная строка `B2_ARTIFACT_REVIEW_DONE`. PASS = 0 MAJOR.
