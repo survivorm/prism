@@ -277,3 +277,20 @@ R3: промт `docs/dynamic/PROMPT_TZ_S11_R7_REVIEW_R3.md`, объект v3 `cf
   ревью; артефакт 1a719422 канонический.
 - Остаток долга r8 (из NOTE): md5-пин лога в config, traceback в crash-артефакт + суффикс
   _rN в имя лога, N_qd_narrow_post_deg, синтетический тест G7_8 на непустых контрастах.
+
+## Независимый аудит S11_R7_AUDIT_R1 = REVISE (2M/4m/1n) → правки (2026-12-03)
+- `S11_R7_AUDIT_R1.md` (3da78d8b5f7cfb30, REVISE, маркер, CJK 0): числа/пре-регистрация
+  держатся (независимо пересчитаны: selection_sha, 24 пары, support, battery 74/74,
+  elif-цепочка); два MAJOR — слой публикации + машина r8.
+- MAJOR-1 (reanalyze не пересчитывает support): воспроизведён мутацией (24 пары/12 доков,
+  support не тронут → G7_8 ok=True); обратная подделка — AssertionError во внутреннем
+  assert (аудит описывал UNKNOWN(SUPPORT) — механизм неточно, вывод «нет ложного YES»
+  верен). Исправление — машина r8 (пересчёт support из pairs_*+probes, адверсариальный
+  тест, bump subrevision).
+- MAJOR-2 (Q-CLOSURE): карточка ref-exp — два статуса (операционализация = ANSWER_NO
+  скоуплено каналом графта; T31/T35 = OPEN c next_step/budget/closes_with); paper.md
+  §4.11 — строка T31/T35 c тем же статусом (10→11 линий).
+- MINOR: 1 (md5 лога в карточку 17d97189/1df9b5f9), 2 («R3 (идёт)» → «R3 PASS 517de580»),
+  3 (bump subrevision на любое изменение кода — r8), 4 (G7_8 «контрасты null: diff
+  вакуумен» в карточку). NOTE (wall лог vs meta) — не дефект.
+- Артефакт/машина/ТЗ/лог r7 не тронуты (AGENTS §10). Ответка: S11_R7_AUDIT_R1_ANSWERS.md.
