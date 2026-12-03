@@ -1,0 +1,23 @@
+$ /usr/bin/python3 /kaggle/input/prism-e16s-sb2b-r3-code/e16s_sb2_probe_relation.py --grid 16 --store /kaggle/input/datasets/voroninmichael/prism-e16s-sb2b-r3-inputs/sb2_store_b4.pt --manifest /kaggle/input/datasets/voroninmichael/prism-e16s-sb2b-r3-inputs/sb2_store_b4_manifest.json --smoke /kaggle/input/prism-e16s-sb2b-r3-code/sb2_sweep_smoke.json --threads 4 --out /kaggle/working/results/E16s/sb2_probe_relation.json
+[16:39:33] store ok sha=10a492ca61a4065c… позиций=30748 строк=2609 V=248320 rss=1.70G
+[16:39:33] E_Q=fake_quant(E_F): идемпотентность RTN на 4096 строках rel=0.00e+00
+[16:39:33] trackio: недоступен (No module named 'trackio') — прогон без тайм-меток
+[16:39:34] смета: точки=[16] позиций суммарно=939 проходов=10 ≈4.8 TFLOP ≈0.8 мин rss=2.66G
+[16:39:34] stage N16 @ 1s
+[16:39:34] N_docs=16 позиций=939 оцениваем=939 (stride=1)
+[16:39:40]   zero_dense  lam_rel=0.1 lam=1503.58 r2_loo=0.7560 dist_I=0.7581 params=1048576 edge=False
+[16:39:45]   id_dense    lam_rel=1 lam=15035.8 r2_loo=0.9004 dist_I=0.1208 params=1048576 edge=False
+[16:39:46]   id_diag     lam_rel=0.1 lam=1503.58 r2_loo=0.8791 dist_I=0.0938 params=1024 edge=False
+[16:39:46]   zero_diag   lam_rel=0.0001 lam=1.50358 r2_loo=0.8790 dist_I=0.1086 params=1024 edge=True
+[16:39:47]   null/null_id: lam_rel унаследован от zero_dense=0.1, lam=1503.58, params=1048576
+[16:42:12] N=16: KL_Q=0.378211 EF=+0.177 zero_dense=-1.902 id_dense=+0.290 id_diag=+0.107 zero_diag=+0.085 P=-45.848 null=-16.143 null_id=-14.122 uni=-21.634 t_s=158.3 rss=2.77G
+[16:42:13] гейт G_anchor_regen: {"N": 16, "measured": -1.9019266126366023, "ref": -1.9019266360807228, "tol_rel": 0.0001, "rel": 1.2326511432153587e-08, "ok": true, "note": "G-anchor-regen (M5): якорь смоука перегенерирован ТЕКУЩИМ кодом"}
+[16:42:13] гейт G_EF_floor: {"N": 16, "measured": 0.17733875332474736, "ref": 0.17733875332474736, "tol_rel": 0.0001, "rel": 0.0, "ok": true}
+[16:42:13] гейт G_P: {"N": 16, "rescue": -45.84815929124305, "max": -0.5, "ok": true}
+[16:42:13] гейт G_null: {"N": 16, "rescue_null": -16.142694663329053, "rescue_max": -1.0, "kl_null": 6.483559217911361, "kl_uni": 8.560530274482632, "V": 248320, "ln_V": 12.422473515976991, "ratio_null_over_uni": 0.7573782242482875, "g_null_informative": false, "ok": true, "note": "r3/A1: ok — только поведение (rescue(null) < −1); KL-сравнение — флаг g_null_informative = (KL(null) > KL(uni)), в STOP не входит; при false нельзя писать «null хуже равномерного»"}
+[16:42:13] гейт G_null_id: {"N": 16, "rescue_null_id": -14.12169763252129, "rescue_EF": 0.17733875332474736, "rescue_null": -16.142694663329053, "stop2": false, "descriptive_diff_vs_null": 2.020997030807763, "descriptive_abs": 14.12169763252129, "note": "STOP только при rescue(null_id)>rescue(EF) (M4); «>null» и ±5 — дескриптивны: A_id−A_zero = λ(G+λI)⁻¹"}
+[16:42:13] гейт G_lam: {"N": 16, "lam_rel": {"zero_dense": 0.1, "id_dense": 1.0, "id_diag": 0.1, "zero_diag": 0.0001}, "lam_at_boundary": {"zero_dense": false, "id_dense": false, "id_diag": false, "zero_diag": true}, "ok": false, "note": "флаг true = оптимум на краю 1e-4/1e3 ⇒ выбор вырожден, deviations[], статус не меняется (ТЗ §4 G-lam)"}
+[16:42:13] артефакт: /kaggle/working/results/E16s/sb2_probe_relation.json sha256=bf7c2901797c42c3dc82518a2e15d5e0aa49840faffb6ea74e92e7774e1c3c92 status=ok
+[16:42:13] rescue: {"16": {"EF": 0.1773, "zero_dense": -1.9019, "id_dense": 0.29, "id_diag": 0.1073, "zero_diag": 0.0845, "P": -45.8482, "null": -16.1427, "null_id": -14.1217, "uni": -21.6343}}
+[16:42:13] deviations: 2 шт (см. артефакт)
+E16S_SB2_PROBE_DONE
