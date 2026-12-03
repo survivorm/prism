@@ -1,0 +1,22 @@
+s11-v3-probe-r7.1 start 2026-12-03T12:34:55 model=gpt2 t=224 seed=20261203 seed_store=20261202 tz=v6 sha16=58fad5061d2d1c8e pool48_sha16=ed567c6426c27b79
+G7-0 PASS (runtime): texts[:16]==n16, versions={'datasets': '5.0.1', 'transformers': '5.15.1'} producer={'datasets': '5.0.1', 'transformers': '5.15.1'}
+скан: docs=48 fwd=48 wall=79.9s; j*: [(0, 223), (1, 223), (2, 223), (3, 223), (4, 223), (5, 223), (6, 223), (7, 223)]...
+пред-чек стадии 0 (far-структура, без пар): {"n_far_above_thrT3": [14, 20, 18, 20, 18, 12, 18, 18, 20, 17, 25, 19, 18, 5, 24, 21, 13, 7, 18, 9, 3, 22, 23, 17, 9, 18, 23, 19, 13, 20, 14, 24, 16, 11, 18, 11, 14, 17, 18, 22, 22, 22, 17, 24, 21, 24, 17, 15], "n_T1_far_cand": [0, 1, 0, 1, 1, 1, 0, 4, 0, 0, 0, 0, 1, 4, 0, 0, 1, 1, 2, 0, 8, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0], "n_T3_far_cand": [14, 20, 18, 20, 18, 12, 18, 18, 20, 17, 25, 19, 18, 5, 24, 21, 13, 7, 18, 9, 3, 22, 23, 17, 9, 18, 23, 19, 13, 20, 14, 24, 16, 11, 18, 11, 14, 17, 18, 22, 22, 22, 17, 24, 21, 24, 17, 15], "n_adjacent_ds1": [0
+графт-скан: probes=192 success=49 fwd=288 wall=389.6s qa_pairable={"ok": 7, "below_thrT3": 39, "no_low_partner": 146}
+support[конец стадии 3]: N_qd=20 docs_qd=8 | N_qa=4 docs_qa=4 | n_docs_graft_ok=21 (порог 10) | n_docs_qa_candidate=4 | n_rej_ds=0 n_excl_same_token=47 | band=2_8
+G7-S0: support={"Q_D": "NO_CARRIER", "Q_A": "NO_CARRIER"} substatus={"Q_D": "CAND_LT24", "Q_A": "CAND_LT24"} (ожидание F-R6-2: Q_A' в CAND_LT24 — пре-регистрированный исход)
+support[published wide]: N_qd=20 docs_qd=8 | N_qa=4 docs_qa=4 | n_docs_graft_ok=21 (порог 10) | n_docs_qa_candidate=4 | n_rej_ds=0 n_excl_same_token=47 | band=2_8
+гейт G7_1: ok=True
+гейт G7_2: ok=True
+гейт G7_3: ok=True
+гейт G7_3g: ok=True
+гейт G7_4: ok=True
+гейт G7_10: ok=True
+n_fwd_est(до измерения)={"n_fixed": 296, "P": 48, "k": 6, "n_fwd_est": 584, "budget": 4000, "wall_est_s": 572.3199999999999, "components": {"scan": 48, "identity_base": 48, "graft_scan": 192, "identity_graft": 8}} P=48 (ANCHOR 48, deg=True)
+k'_max=24 k_allowed=24
+эскалация §2.4:  => k'=None
+артефакт /home/survivor/work/prism/results/local_probe/s11_v3_probe_r7.json n_forwards=584 wall=614.5s rate=1.052 с/форвард
+итог Q_D: NO_CARRIER_D′(CAND_LT24) mean=None ci_t=None n_used=0 stability=N/A (измерений вопроса нет) pairs=0
+итог Q_A: NO_CARRIER_A′(CAND_LT24) mean=None ci_t=None n_used=0 stability=N/A (измерений вопроса нет) pairs=0
+closure=NO_CARRIER_BOTH shares(published_effect)={"n": 49, "overshoot_share": 0.0, "undershoot_share": 0.6326530612244898}
+S11_V3_PROBE_R7_DONE
