@@ -1,0 +1,62 @@
+[     1.5s] s11-v3-probe-r6 r2 start 2026-12-02T21:34:32 model=gpt2 t=224 seed=20261202 seed_boot=20261203 threads=4 sha16=69548278db66ef6d
+[     1.5s] правила: FLOOR_R=0.05 (Q_A) FLOOR_D=0.2 (Q_D) s=225-j k_min(6..16)=6,7,8,8,9,10,10,11,12,12,13 coef_n(16)=2.9977 (scipy=True) t_crit(15)=2.131450
+[    26.2s] скан: docs=16 A_mean[225] на документ, ce0[:4]=[0.908858, 0.78324, 0.981947, 1.59149] wall=26.2s fwd=16
+[    26.4s] терцили A (tercile_thr[doc][2]): d0:0.000836/0.001693(n0=0); d1:0.000911/0.001719(n0=0); d2:0.000659/0.001256(n0=0); d3:0.000577/0.001122(n0=0); d4:0.000667/0.001116(n0=0); d5:0.001020/0.001610(n0=0); d6:0.000832/0.001760(n0=0); d7:0.000722/0.001415(n0=0); d8:0.000762/0.001786(n0=0); d9:0.000786/0.001499(n0=0); d10:0.000524/0.001159(n0=0); d11:0.000450/0.000974(n0=0); d12:0.000669/0.001095(n0=0); d13:0.000753/0.001388(n0=0); d14:0.000641/0.001378(n0=0); d15:0.000657/0.001615(n0=0)
+[    26.5s] NO_CARRIER_D на [2,4] -> деградация §3.2 п.6 на [2,8]: n_pairs=22 n_docs=10 n_docs_ratio_gt=6 => UNKNOWN
+[    26.5s] пред-чек §3.1b near_band=(2, 8): n_pairs_Q_D=22 n_docs_Q_D=10 support_ok=False | n_pairs_Q_A=3 n_docs_Q_A=3 support_ok=False | n_docs(min_near/max_far>1.5)=6 (порог 10) | n_docs_QA_obe_tercili=7 (порог 8)
+[    26.5s]   doc= 0 n_near= 7 n_far=25 min_nearA=0.012878190726041794 max_farA=0.00651231175288558 ratio=1.9775144702394687 near_without_cand=0 min|dlnA|=0.6818407379979394 | Q_A: n_T3=14 n_T1=0 T3_cand=14 T1_cand=0 both=False
+[    26.5s]   doc= 1 n_near= 7 n_far=25 min_nearA=0.006906459107995033 max_farA=0.006675505079329014 ratio=1.0345972366017935 near_without_cand=0 min|dlnA|=0.03401220759647927 | Q_A: n_T3=20 n_T1=1 T3_cand=20 T1_cand=1 both=True
+[    26.5s]   doc= 2 n_near= 7 n_far=25 min_nearA=0.012022648938000202 max_farA=0.018278321251273155 ratio=0.6577545482828615 near_without_cand=0 min|dlnA|=0.1348899901755498 | Q_A: n_T3=18 n_T1=0 T3_cand=18 T1_cand=0 both=False
+[    26.5s]   doc= 3 n_near= 7 n_far=25 min_nearA=0.005328305996954441 max_farA=0.005956229753792286 ratio=0.8945769752353743 near_without_cand=0 min|dlnA|=0.11140432579160642 | Q_A: n_T3=20 n_T1=1 T3_cand=20 T1_cand=1 both=True
+[    26.5s]   doc= 4 n_near= 7 n_far=25 min_nearA=0.01748267002403736 max_farA=0.004769639577716589 ratio=3.6654069430560603 near_without_cand=0 min|dlnA|=1.2989393639624938 | Q_A: n_T3=18 n_T1=1 T3_cand=18 T1_cand=1 both=True
+[    26.5s]   doc= 5 n_near= 7 n_far=25 min_nearA=0.012080129235982895 max_farA=0.006457405164837837 ratio=1.8707404797459786 near_without_cand=0 min|dlnA|=0.6263343308894145 | Q_A: n_T3=12 n_T1=1 T3_cand=12 T1_cand=1 both=True
+[    26.5s]   doc= 6 n_near= 7 n_far=25 min_nearA=0.010387903079390526 max_farA=0.013095351867377758 ratio=0.7932511615261104 near_without_cand=0 min|dlnA|=0.029062035891463722 | Q_A: n_T3=18 n_T1=0 T3_cand=18 T1_cand=0 both=False
+[    26.5s]   doc= 7 n_near= 7 n_far=25 min_nearA=0.020448314025998116 max_farA=0.012151333503425121 ratio=1.6828041153042428 near_without_cand=0 min|dlnA|=0.5204615182078549 | Q_A: n_T3=18 n_T1=4 T3_cand=18 T1_cand=4 both=True
+[    26.5s]   doc= 8 n_near= 7 n_far=25 min_nearA=0.0036832736805081367 max_farA=0.006117468699812889 ratio=0.6020911362604593 near_without_cand=0 min|dlnA|=0.017290481014423875 | Q_A: n_T3=20 n_T1=0 T3_cand=20 T1_cand=0 both=False
+[    26.5s]   doc= 9 n_near= 7 n_far=25 min_nearA=0.014825116842985153 max_farA=0.0036625994835048914 ratio=4.047703525802497 near_without_cand=0 min|dlnA|=1.3981496894241348 | Q_A: n_T3=17 n_T1=0 T3_cand=17 T1_cand=0 both=False
+[    26.5s]   doc=10 n_near= 7 n_far=25 min_nearA=0.024603746831417084 max_farA=0.024012545123696327 ratio=1.0246205350026534 near_without_cand=0 min|dlnA|=0.024322334291313474 | Q_A: n_T3=25 n_T1=0 T3_cand=25 T1_cand=0 both=False
+[    26.5s]   doc=11 n_near= 7 n_far=25 min_nearA=0.006369634997099638 max_farA=0.002591497963294387 ratio=2.4578969720672186 near_without_cand=0 min|dlnA|=0.8993060946854783 | Q_A: n_T3=19 n_T1=0 T3_cand=19 T1_cand=0 both=False
+[    26.5s]   doc=12 n_near= 7 n_far=25 min_nearA=0.013381093740463257 max_farA=0.021453633904457092 ratio=0.6237215475968046 near_without_cand=0 min|dlnA|=0.3718639563345736 | Q_A: n_T3=18 n_T1=1 T3_cand=18 T1_cand=1 both=True
+[    26.5s]   doc=13 n_near= 7 n_far=25 min_nearA=0.0031093668658286333 max_farA=0.003380769630894065 ratio=0.9197216034522715 near_without_cand=0 min|dlnA|=0.08368425965053028 | Q_A: n_T3=5 n_T1=4 T3_cand=5 T1_cand=4 both=True
+[    26.5s]   doc=14 n_near= 7 n_far=25 min_nearA=0.009359177201986313 max_farA=0.008818286471068859 ratio=1.061337396181448 near_without_cand=0 min|dlnA|=0.05952980736055569 | Q_A: n_T3=24 n_T1=0 T3_cand=24 T1_cand=0 both=False
+[    26.5s]   doc=15 n_near= 7 n_far=25 min_nearA=0.013919792138040066 max_farA=0.013359860517084599 ratio=1.0419114870428046 near_without_cand=0 min|dlnA|=0.041056994463685825 | Q_A: n_T3=21 n_T1=0 T3_cand=21 T1_cand=0 both=False
+[    26.5s]   отбраковки Q_D по |dlnA| (порог 0.4055): (None,0.4054651081081644]:5; (0.4054651081081644,0.6]:7; (0.6,0.8]:10; (0.8,1.0]:11; (1.0,1.25]:6; (1.25,1.5]:14; (1.5,2.0]:14; (2.0,3.0]:19; (3.0,None]:4
+[    26.5s]   ожидание F11/F12: n_docs_Q_D <~ 4 => NO_CARRIER_D; n_pairs_Q_A 4-25
+[    26.5s] пред-чек §3.1b near_band=(2, 8): n_pairs_Q_D=22 n_docs_Q_D=10 support_ok=False | n_pairs_Q_A=3 n_docs_Q_A=3 support_ok=False | n_docs(min_near/max_far>1.5)=6 (порог 10) | n_docs_QA_obe_tercili=7 (порог 8)
+[    26.5s]   doc= 0 n_near= 7 n_far=25 min_nearA=0.012878190726041794 max_farA=0.00651231175288558 ratio=1.9775144702394687 near_without_cand=0 min|dlnA|=0.6818407379979394 | Q_A: n_T3=14 n_T1=0 T3_cand=14 T1_cand=0 both=False
+[    26.5s]   doc= 1 n_near= 7 n_far=25 min_nearA=0.006906459107995033 max_farA=0.006675505079329014 ratio=1.0345972366017935 near_without_cand=0 min|dlnA|=0.03401220759647927 | Q_A: n_T3=20 n_T1=1 T3_cand=20 T1_cand=1 both=True
+[    26.5s]   doc= 2 n_near= 7 n_far=25 min_nearA=0.012022648938000202 max_farA=0.018278321251273155 ratio=0.6577545482828615 near_without_cand=0 min|dlnA|=0.1348899901755498 | Q_A: n_T3=18 n_T1=0 T3_cand=18 T1_cand=0 both=False
+[    26.5s]   doc= 3 n_near= 7 n_far=25 min_nearA=0.005328305996954441 max_farA=0.005956229753792286 ratio=0.8945769752353743 near_without_cand=0 min|dlnA|=0.11140432579160642 | Q_A: n_T3=20 n_T1=1 T3_cand=20 T1_cand=1 both=True
+[    26.5s]   doc= 4 n_near= 7 n_far=25 min_nearA=0.01748267002403736 max_farA=0.004769639577716589 ratio=3.6654069430560603 near_without_cand=0 min|dlnA|=1.2989393639624938 | Q_A: n_T3=18 n_T1=1 T3_cand=18 T1_cand=1 both=True
+[    26.5s]   doc= 5 n_near= 7 n_far=25 min_nearA=0.012080129235982895 max_farA=0.006457405164837837 ratio=1.8707404797459786 near_without_cand=0 min|dlnA|=0.6263343308894145 | Q_A: n_T3=12 n_T1=1 T3_cand=12 T1_cand=1 both=True
+[    26.5s]   doc= 6 n_near= 7 n_far=25 min_nearA=0.010387903079390526 max_farA=0.013095351867377758 ratio=0.7932511615261104 near_without_cand=0 min|dlnA|=0.029062035891463722 | Q_A: n_T3=18 n_T1=0 T3_cand=18 T1_cand=0 both=False
+[    26.5s]   doc= 7 n_near= 7 n_far=25 min_nearA=0.020448314025998116 max_farA=0.012151333503425121 ratio=1.6828041153042428 near_without_cand=0 min|dlnA|=0.5204615182078549 | Q_A: n_T3=18 n_T1=4 T3_cand=18 T1_cand=4 both=True
+[    26.5s]   doc= 8 n_near= 7 n_far=25 min_nearA=0.0036832736805081367 max_farA=0.006117468699812889 ratio=0.6020911362604593 near_without_cand=0 min|dlnA|=0.017290481014423875 | Q_A: n_T3=20 n_T1=0 T3_cand=20 T1_cand=0 both=False
+[    26.5s]   doc= 9 n_near= 7 n_far=25 min_nearA=0.014825116842985153 max_farA=0.0036625994835048914 ratio=4.047703525802497 near_without_cand=0 min|dlnA|=1.3981496894241348 | Q_A: n_T3=17 n_T1=0 T3_cand=17 T1_cand=0 both=False
+[    26.5s]   doc=10 n_near= 7 n_far=25 min_nearA=0.024603746831417084 max_farA=0.024012545123696327 ratio=1.0246205350026534 near_without_cand=0 min|dlnA|=0.024322334291313474 | Q_A: n_T3=25 n_T1=0 T3_cand=25 T1_cand=0 both=False
+[    26.5s]   doc=11 n_near= 7 n_far=25 min_nearA=0.006369634997099638 max_farA=0.002591497963294387 ratio=2.4578969720672186 near_without_cand=0 min|dlnA|=0.8993060946854783 | Q_A: n_T3=19 n_T1=0 T3_cand=19 T1_cand=0 both=False
+[    26.5s]   doc=12 n_near= 7 n_far=25 min_nearA=0.013381093740463257 max_farA=0.021453633904457092 ratio=0.6237215475968046 near_without_cand=0 min|dlnA|=0.3718639563345736 | Q_A: n_T3=18 n_T1=1 T3_cand=18 T1_cand=1 both=True
+[    26.5s]   doc=13 n_near= 7 n_far=25 min_nearA=0.0031093668658286333 max_farA=0.003380769630894065 ratio=0.9197216034522715 near_without_cand=0 min|dlnA|=0.08368425965053028 | Q_A: n_T3=5 n_T1=4 T3_cand=5 T1_cand=4 both=True
+[    26.5s]   doc=14 n_near= 7 n_far=25 min_nearA=0.009359177201986313 max_farA=0.008818286471068859 ratio=1.061337396181448 near_without_cand=0 min|dlnA|=0.05952980736055569 | Q_A: n_T3=24 n_T1=0 T3_cand=24 T1_cand=0 both=False
+[    26.5s]   doc=15 n_near= 7 n_far=25 min_nearA=0.013919792138040066 max_farA=0.013359860517084599 ratio=1.0419114870428046 near_without_cand=0 min|dlnA|=0.041056994463685825 | Q_A: n_T3=21 n_T1=0 T3_cand=21 T1_cand=0 both=False
+[    26.5s]   отбраковки Q_D по |dlnA| (порог 0.4055): (None,0.4054651081081644]:5; (0.4054651081081644,0.6]:7; (0.6,0.8]:10; (0.8,1.0]:11; (1.0,1.25]:6; (1.25,1.5]:14; (1.5,2.0]:14; (2.0,3.0]:19; (3.0,None]:4
+[    26.5s]   ожидание F11/F12: n_docs_Q_D <~ 4 => NO_CARRIER_D; n_pairs_Q_A 4-25
+[    26.5s] отбор заморожен: P=50 позиций (вкл. ANCHOR 16), anchors без candidates=[], far_reuse={'n_far_positions': 12, 'n_reused': 7}, selection_sha=3988b09a2bb6c6af
+[    40.4s] гейт G6_1: ok=True ok=True tol=1e-12 n_anchor=20 max_abs_diff=0.0 n_docs_store=16 n_docs_zoo=4 zoo_ce0_spread_within_doc=0.0
+[    40.4s] гейт G6_2: ok=True ok=True tol=1e-06 n=96 max_abs_diff=0.0 n_expected=96
+[    40.4s] гейт G6_3: ok=True ok=True n=384 n_expected=384 n_mismatch=0 mismatches=[]
+[    40.4s] гейт G6_4: ok=True ok=True tol=0.0 n=16 n_docs=16 max_abs_dev=0.0
+[    40.4s] гейт G6_10: ok=True ok=True n_threads_meta=4 n_threads_store_16s=4 threads_zoo=4 torch_get_num_threads=4
+[    40.4s] n_fwd_est(до измерения)={"n_docs": 16, "P": 50, "k": 6, "fwd_scan": 16, "fwd_identity": 16, "fwd_measure": 300, "n_fwd_est": 332, "rate_s_per_fwd_assumed": 0.86, "wall_est_s": 285.52, "budget": 4000}
+[    40.4s] k'_max(§3.4 из фактического P=50)=24, afford по полному бюджету=79 (identity-форварды учтены)
+[   324.8s] измерено позиций=50 k=6 fwd=332 wall=324.8s
+[   324.8s] эскалация §3.4:  => k'=None
+[   324.8s] support не пройден по крайней мере одному вопросу — измерений этого вопроса нет (support_state={'Q_D': 'UNKNOWN', 'Q_A': 'NO_CARRIER'})
+[   324.8s] Q_D: status=UNKNOWN(POWER_SUPPORT) mean=None ci_t=None n_used=0 k_same=0/None p=None mde_80=None floor=0.2 stability=N/A (измерений вопроса нет) pairs=0
+[   324.8s] Q_A: status=NO_CARRIER(BAND_EMPTY) mean=None ci_t=None n_used=0 k_same=0/None p=None mde_80=None floor=0.05 stability=N/A (измерений вопроса нет) pairs=0
+[   324.8s] closure=NOT_DECIDABLE_Q_A_UNTESTABLE q_d=UNKNOWN q_a=NO_CARRIER s9_mandatory=True
+[   325.1s] артефакт results/local_probe/s11_v3_probe_r6.json (n_forwards=332, wall=325.1s, rate=0.979 с/форвард)
+[   325.1s] итог Q_D: UNKNOWN(POWER_SUPPORT) mean=None ci_t=None stability=N/A (измерений вопроса нет) split_half=[]
+[   325.1s] итог Q_A: NO_CARRIER(BAND_EMPTY) mean=None ci_t=None stability=N/A (измерений вопроса нет) split_half=[]
+[   325.1s] verdict.closure=NOT_DECIDABLE_Q_A_UNTESTABLE
+[   325.1s] S11_V3_PROBE_R6_DONE

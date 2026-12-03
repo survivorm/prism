@@ -2,7 +2,7 @@
 
 Ты исполнитель одного эксперимента в `/home/survivor/work/prism`. Задача: **написать**
 `experiments/_audit_checks/s11_v3_probe_r6.py` строго по ТЗ `docs/TZ_S11_R6_IMPCLOSE.md` (v2, sha256
-`09ab8a3c0f88af5cdfc045cbd1d4bb5ccb3ab20959b4ae4fe579cc655630f94d` — сверь сам).
+`32da7e097342076e1939ad505f83b1fb287ce5571c1fb4608d4a76df699e7e49` — сверь сам).
 
 **ЗАПРЕЩЕНО:** загружать модель, запускать форварды, делать прогоны, менять ТЗ, менять
 `zoo.py`/`enum.py`, коммитить в git. Разрешено: читать файлы, писать свой скрипт, `python3 -m py_compile`,

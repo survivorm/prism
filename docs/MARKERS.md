@@ -359,3 +359,29 @@
 - Инциденты: G5-5 буквальная форма ТЗ арифметически невыполнима (off-by-one в
   формулировке ТЗ; исполняемое правило не менялось, g5_5_tz_literal_form);
   первый лонч — двойной дескриптор лога (md5-инвариант, артефакт не опубликован).
+
+## M22. S11 r6: «важность против близости» — probe операционализации (машина s11-v3-probe-r6, 02.12)
+
+- TZ: `docs/TZ_S11_R6_IMPCLOSE.md` v2.1 (b2cbec62…; TZ-ревью R1–R4, R4 = PASS,
+  `docs/dynamic/TZ_S11_R6_REVIEW_R*.md`). Предел охвата (§0): r6 — только
+  операционализация T31/T35 (замена, наты, A = mean 12 слоёв × 12 голов); без
+  масок/phi; не закрывает и не reopen'ит исходный вопрос.
+- Код: `experiments/_audit_checks/s11_v3_probe_r6.py` (69548278…; стадии:
+  scan/support/measure/analyze, гейты G6-1..G6-10, trackio expS11_probe_r6_r2).
+- Артефакты: results/local_probe/s11_v3_probe_r6.json (9758d2d1…; attempt-1 —
+  s11_v3_probe_r6_attempt1.json, ebb7aa25…, вердиктные блоки байт-идентичны),
+  logs/S11/s11_v3_probe_r6.log (md5 98b81bc9…, маркер S11_V3_PROBE_R6_DONE —
+  последняя строка), 332 forward (16 скан + 16 identity + 50×k6),
+  бюджет 4000, оценка напечатана до измерения (dev=0).
+- Вердикт: `NOT_DECIDABLE_Q_A_UNTESTABLE` (Q_A = NO_CARRIER(BAND_EMPTY):
+  7/16 док с T3+T1 в far, порог 8; Q_D = UNKNOWN(POWER_SUPPORT): на [2,4]
+  NO_CARRIER_D (14/16 док ratio > 1.5) → объявленная деградация [2,8] (D-9):
+  22 пары/10 док, порог 24 не пройден; с9_mandatory = true; значимых контрастов
+  нет).
+- Доки: отчёт S11_R6_REPORT.md, claim S11_R6_CLAIM.md (4 зафиксированных
+  значения v2.1), само-аудит S11_R6_SELF_AUDIT.md, внешнее ревью R1
+  (S11_R6_REVIEW.md) + ответка (S11_R6_REVIEW_ANSWERS.md).
+- Инциденты: пред-чек [2,4] (триггер деградации D-9) не сохранялся в артефикте
+  — фикс (narrow_precheck в support.q_d), перепуск с идентичным вердиктом
+  (attempt-1 сохранён); trackio-дубль имени expS11_probe_r6_r2 (trackio 0.45.1:
+  attempt-1 6c204390 / финал 9aac7ee5 — финальный = meta.script_sha256).
