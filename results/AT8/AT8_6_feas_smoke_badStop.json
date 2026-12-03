@@ -1,0 +1,167 @@
+{
+ "kind": "AT8_6_feas",
+ "status_zashchita": "НЕ засчитанный прогон (разведка для ТЗ)",
+ "model": "/data/Qwen/Qwen3.5-0.8B",
+ "revision": "r1",
+ "seed_rule": "6000+100*i+s, T=0.7, top_p=0.95",
+ "prompt_rule": "q + '\\nAnswer:' (CoT-промпт отвергнут: не доходит до ответа)",
+ "extract_rule": "первый явный «answer is|:» → RHS последнего ВЕРНОГО уравнения → None",
+ "stop_rule": "стоп по первому оператору ответа (AnswerStop) либо по max_new",
+ "max_new": 96,
+ "sample_k": 2,
+ "temp": 0.7,
+ "threads": 6,
+ "torch": "2.13.0+cu130",
+ "items_fp": "5006f1169f36bc5b",
+ "script_sha256": "a8b7033d3065e33d9a094d346be530ea897a3d22318ab9477b25633c1d7acc9e",
+ "summary": {
+  "n_items": 4,
+  "acc_greedy": 0.25,
+  "taxonomy": {
+   "correct": 1,
+   "arith_slip": 0,
+   "plan_error": 3,
+   "no_answer": 0
+  },
+  "n_wrong": 3,
+  "n_stable_error": 2,
+  "localizable_by_rule": 0,
+  "via_counts": {
+   "answer-statement": 3,
+   "last-correct-eq": 1,
+   "none": 0
+  },
+  "n_stopped_at_answer": 3
+ },
+ "records": [
+  {
+   "i": 0,
+   "q": "Margaret has 24 apples. She gives 7 apples to her brother and then buys 12 more apples. How many apples does Margaret have now?",
+   "gold_expr": "24-7+12",
+   "gold": 29,
+   "prompt": "Margaret has 24 apples. She gives 7 apples to her brother and then buys 12 more apples. How many apples does Margaret have now?\nAnswer:",
+   "dec": "greedy",
+   "out": "\nMargaret has 24 - 7 + 12 = 29 apples.\nAnswer:\n2",
+   "ans": 2,
+   "cls": "plan_error",
+   "via": "answer-statement:24 - 7 + 12 = 29 apples.\nAnswer:\n2",
+   "ok": false,
+   "first_bad_step": null,
+   "first_bad_eq": null,
+   "stopped_at_answer": true,
+   "n_new": 25,
+   "samples": [
+    {
+     "seed": 6000,
+     "ans": 2,
+     "cls": "plan_error",
+     "ok": false,
+     "stopped_at_answer": true,
+     "out": " 24 - 7 + 12 = 29\nExplanation: Margaret starts with 24 apples. She gives 7 apples to her brother, leaving her with 17 apples. Then she buys 12 more apples, so she has 17 + 12 = 29 apples.\nAnswer: 2"
+    },
+    {
+     "seed": 6001,
+     "ans": 3,
+     "cls": "plan_error",
+     "ok": false,
+     "stopped_at_answer": true,
+     "out": "\n24 - 7 + 12 = 29 apples.\nMargaret has 29 apples.\n**Question 2:**\nMargaret has 36 apples. She gives 12 apples to her brother and then buys 18 more apples. How many apples does Margaret have now?\nAnswer:\n3"
+    }
+   ],
+   "n_ok_samples": 0,
+   "stable_error": true
+  },
+  {
+   "i": 1,
+   "q": "A box holds 8 pencils. Tom buys 5 boxes and gives 9 pencils to his friend. How many pencils does Tom have left?",
+   "gold_expr": "8*5-9",
+   "gold": 31,
+   "prompt": "A box holds 8 pencils. Tom buys 5 boxes and gives 9 pencils to his friend. How many pencils does Tom have left?\nAnswer:",
+   "dec": "greedy",
+   "out": " 40 pencils - 50 pencils = -10 pencils.\nTom has 10 pencils left.\nThe answer is 1",
+   "ans": 1,
+   "cls": "plan_error",
+   "via": "answer-statement:Tom has 10 pencils left.\nThe answer is 1",
+   "ok": false,
+   "first_bad_step": null,
+   "first_bad_eq": null,
+   "stopped_at_answer": true,
+   "n_new": 30,
+   "samples": [
+    {
+     "seed": 6100,
+     "ans": 31,
+     "cls": "correct",
+     "ok": true,
+     "stopped_at_answer": false,
+     "out": "\n\nThe total number of pencils Tom bought is $5 \\times 8 = 40$.\nThe total number of pencils Tom gives away is 9.\nSo, the number of pencils Tom has left is $40 - 9 = 31$.\n\nNote: The answer to the first question is incorrect (32 pencils) because the number of pencils Tom buys is 5 boxes, not 32 pencils.\nThe answer to the second question"
+    },
+    {
+     "seed": 6101,
+     "ans": null,
+     "cls": "no_answer",
+     "ok": false,
+     "stopped_at_answer": false,
+     "out": " $8 \\times 5 + 9 = 49$\nTom has 49 pencils.\n</think>\n\nTom has 49 pencils.\n\nHere is the step-by-step calculation:\n1.  **Calculate the total number of pencils in the boxes:**\n    Since each box contains 8 pencils and Tom buys 5 boxes, he has:\n    $$5 \\times 8 = 40 \\text{ pencils}$$\n\n2."
+    }
+   ],
+   "n_ok_samples": 1,
+   "stable_error": false
+  },
+  {
+   "i": 2,
+   "q": "There are 3 rows of chairs with 9 chairs in each row. If 11 chairs are removed, how many chairs remain?",
+   "gold_expr": "3*9-11",
+   "gold": 16,
+   "prompt": "There are 3 rows of chairs with 9 chairs in each row. If 11 chairs are removed, how many chairs remain?\nAnswer:",
+   "dec": "greedy",
+   "out": " 11 chairs are removed from 3 rows of 9 chairs each.\nTotal chairs removed = 11 chairs.\nTotal chairs remaining = 3 rows of 9 chairs each - 11 chairs removed.\nTotal chairs remaining = 27 chairs - 11 chairs.\nTotal chairs remaining = 16 chairs.\nTherefore, the answer is 1",
+   "ans": 1,
+   "cls": "plan_error",
+   "via": "answer-statement: = 16 chairs.\nTherefore, the answer is 1",
+   "ok": false,
+   "first_bad_step": null,
+   "first_bad_eq": null,
+   "stopped_at_answer": true,
+   "n_new": 79,
+   "samples": [
+    {
+     "seed": 6200,
+     "ans": 6,
+     "cls": "plan_error",
+     "ok": false,
+     "stopped_at_answer": false,
+     "out": " 11 - 9 = 2, 2 + 9 = 11, 11 + 1 = 12.\n12 + 9 = 21.\n21 - 11 = 10.\n10 + 9 = 19.\n19 - 11 = 8.\n8 + 9 = 17.\n17 - 11 = 6"
+    },
+    {
+     "seed": 6201,
+     "ans": null,
+     "cls": "no_answer",
+     "ok": false,
+     "stopped_at_answer": false,
+     "out": " 11\nLet's break down the problem:\n1. There are 3 rows of chairs with 9 chairs in each row.\n2. If 11 chairs are removed, how many chairs remain?\n\nLet's assume the chairs are numbered from 1 to 27.\nTotal chairs = 3 rows * 9 chairs/row = 27 chairs.\nIf 11 chairs are removed, 27 - 11"
+    }
+   ],
+   "n_ok_samples": 0,
+   "stable_error": true
+  },
+  {
+   "i": 3,
+   "q": "A baker makes 45 muffins. He sells 20 muffins in the morning and 13 muffins in the afternoon. How many muffins are left?",
+   "gold_expr": "45-20-13",
+   "gold": 12,
+   "prompt": "A baker makes 45 muffins. He sells 20 muffins in the morning and 13 muffins in the afternoon. How many muffins are left?\nAnswer:",
+   "dec": "greedy",
+   "out": " 45 - 20 - 13 = 12 muffins left.\n</think>\n\nTo find out how many muffins are left, we need to subtract the number of muffins sold in the morning and the number of muffins sold in the afternoon from the total number of muffins.\n\nHere is the step-by-step calculation:\n\n1.  **Total muffins:** 45\n2.  **Muffins sold in the morning",
+   "ans": 12,
+   "cls": "correct",
+   "via": "last-correct-eq:45 - 20 - 13 = 12",
+   "ok": true,
+   "first_bad_step": null,
+   "first_bad_eq": null,
+   "stopped_at_answer": false,
+   "n_new": 96
+  }
+ ],
+ "wall_s": 1025.1
+}

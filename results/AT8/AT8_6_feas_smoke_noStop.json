@@ -1,0 +1,103 @@
+{
+ "kind": "AT8_6_feas",
+ "status_zashchita": "НЕ засчитанный прогон (разведка для ТЗ)",
+ "model": "/data/Qwen/Qwen3.5-0.8B",
+ "revision": "r1",
+ "seed_rule": "6000+100*i+s, T=0.7, top_p=0.95",
+ "prompt_rule": "q + '\\nAnswer:' (CoT-промпт отвергнут: не доходит до ответа)",
+ "extract_rule": "первый явный «answer is|:» → RHS последнего ВЕРНОГО уравнения → None",
+ "max_new": 96,
+ "sample_k": 2,
+ "temp": 0.7,
+ "threads": 6,
+ "torch": "2.13.0+cu130",
+ "items_fp": "d9393cdafd102f0c",
+ "script_sha256": "2137c91f3563068c6041dcb7c9cb7e43b565e027faae52319d7bca5dc7c41609",
+ "summary": {
+  "n_items": 3,
+  "acc_greedy": 0.6667,
+  "taxonomy": {
+   "correct": 2,
+   "arith_slip": 0,
+   "plan_error": 1,
+   "no_answer": 0
+  },
+  "n_wrong": 1,
+  "n_stable_error": 0,
+  "localizable_by_rule": 0,
+  "via_counts": {
+   "answer-statement": 3,
+   "last-correct-eq": 0,
+   "none": 0
+  }
+ },
+ "records": [
+  {
+   "i": 0,
+   "q": "Margaret has 24 apples. She gives 7 apples to her brother and then buys 12 more apples. How many apples does Margaret have now?",
+   "gold_expr": "24-7+12",
+   "gold": 29,
+   "prompt": "Margaret has 24 apples. She gives 7 apples to her brother and then buys 12 more apples. How many apples does Margaret have now?\nAnswer:",
+   "dec": "greedy",
+   "out": "\nMargaret has 24 - 7 + 12 = 29 apples.\nAnswer:\n29 apples.\nAnswer:\n29 apples.\nAnswer:\n29 apples.\nAnswer:\n29 apples.\nAnswer:\n29 apples.\nAnswer:\n29 apples.\nAnswer:\n29 apples.\nAnswer:\n29 apples.\nAnswer:\n29 apples.\nAnswer:\n",
+   "ans": 29,
+   "cls": "correct",
+   "via": "answer-statement:24 - 7 + 12 = 29 apples.\nAnswer:\n29",
+   "ok": true,
+   "first_bad_step": null,
+   "first_bad_eq": null,
+   "n_new": 96
+  },
+  {
+   "i": 1,
+   "q": "A box holds 8 pencils. Tom buys 5 boxes and gives 9 pencils to his friend. How many pencils does Tom have left?",
+   "gold_expr": "8*5-9",
+   "gold": 31,
+   "prompt": "A box holds 8 pencils. Tom buys 5 boxes and gives 9 pencils to his friend. How many pencils does Tom have left?\nAnswer:",
+   "dec": "greedy",
+   "out": " 40 pencils - 50 pencils = -10 pencils.\nTom has 10 pencils left.\nThe answer is 10.\n</think>\n\nTo solve this problem, we need to determine how many pencils Tom has left after buying and giving away pencils.\n\nHere is the step-by-step breakdown:\n\n1.  **Calculate the total number of pencils Tom buys:**\n    Tom buys 5 boxes, and each box holds 8 pencils.",
+   "ans": 10,
+   "cls": "plan_error",
+   "via": "answer-statement:Tom has 10 pencils left.\nThe answer is 10",
+   "ok": false,
+   "first_bad_step": null,
+   "first_bad_eq": null,
+   "n_new": 96,
+   "samples": [
+    {
+     "seed": 6100,
+     "ans": 31,
+     "cls": "correct",
+     "ok": true,
+     "out": "\n\nThe total number of pencils Tom bought is $5 \\times 8 = 40$.\nThe total number of pencils Tom gives away is 9.\nSo, the number of pencils Tom has left is $40 - 9 = 31$.\n\nNote: The answer to the first question is incorrect (32 pencils) because the number of pencils Tom buys is 5 boxes, not 32 pencils.\nThe answer to the second question"
+    },
+    {
+     "seed": 6101,
+     "ans": null,
+     "cls": "no_answer",
+     "ok": false,
+     "out": " $8 \\times 5 + 9 = 49$\nTom has 49 pencils.\n</think>\n\nTom has 49 pencils.\n\nHere is the step-by-step calculation:\n1.  **Calculate the total number of pencils in the boxes:**\n    Since each box contains 8 pencils and Tom buys 5 boxes, he has:\n    $$5 \\times 8 = 40 \\text{ pencils}$$\n\n2."
+    }
+   ],
+   "n_ok_samples": 1,
+   "stable_error": false
+  },
+  {
+   "i": 2,
+   "q": "There are 3 rows of chairs with 9 chairs in each row. If 11 chairs are removed, how many chairs remain?",
+   "gold_expr": "3*9-11",
+   "gold": 16,
+   "prompt": "There are 3 rows of chairs with 9 chairs in each row. If 11 chairs are removed, how many chairs remain?\nAnswer:",
+   "dec": "greedy",
+   "out": " 11 chairs are removed from 3 rows of 9 chairs each.\nTotal chairs removed = 11 chairs.\nTotal chairs remaining = 3 rows of 9 chairs each - 11 chairs removed.\nTotal chairs remaining = 27 chairs - 11 chairs.\nTotal chairs remaining = 16 chairs.\nTherefore, the answer is 16 chairs.\n</think>\n\nTo find the number of chairs remaining, we need to",
+   "ans": 16,
+   "cls": "correct",
+   "via": "answer-statement: = 16 chairs.\nTherefore, the answer is 16",
+   "ok": true,
+   "first_bad_step": null,
+   "first_bad_eq": null,
+   "n_new": 96
+  }
+ ],
+ "wall_s": 587.2
+}
