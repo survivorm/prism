@@ -1,0 +1,585 @@
+{
+ "script_sha": "bd11409efc8108d00ae378f26a831c0bb3b696193ba8c149299ae25eb8caa190",
+ "marker": "SB2C_RELATION_C1_DONE",
+ "shape": "n_pos=1024, D=64, V=16 (V≥10 — наследуемый Acc.add с recall@10), group=8, group боевого прогона = 128 (D=1024)",
+ "cells": {
+  "n_params_synth_D64_g8": {
+   "zero_dense": 4096,
+   "id_dense": 4096,
+   "id_diag": 64,
+   "zero_diag": 64,
+   "id_block": 512
+  },
+  "n_params_real_D1024_g128": {
+   "zero_dense": 1048576,
+   "id_dense": 1048576,
+   "id_diag": 1024,
+   "zero_diag": 1024,
+   "id_block": 8192
+  },
+  "n_params_lowrank_real_D1024_g128": {
+   "1": 2048,
+   "2": 4096,
+   "4": 8192,
+   "8": 16384,
+   "16": 32768,
+   "32": 65536,
+   "64": 131072
+  },
+  "dist_from_I_zero_dense": 1.1618730143647051,
+  "dist_from_I_dense_zero_dense": 1.1618730143647051,
+  "apply_vs_dense_rel_zero_dense": 0.0,
+  "dist_from_I_id_dense": 1.1502863201257374,
+  "dist_from_I_dense_id_dense": 1.1502863201257374,
+  "apply_vs_dense_rel_id_dense": 0.0,
+  "dist_from_I_id_diag": 0.9933456743338055,
+  "dist_from_I_dense_id_diag": 0.9933456743338055,
+  "apply_vs_dense_rel_id_diag": 0.0,
+  "dist_from_I_zero_diag": 1.0033134859514745,
+  "dist_from_I_dense_zero_diag": 1.0033134859514745,
+  "apply_vs_dense_rel_zero_diag": 0.0,
+  "dist_from_I_id_block": 0.4389111784658602,
+  "dist_from_I_dense_id_block": 0.4389111784658599,
+  "apply_vs_dense_rel_id_block": 2.2071646225575753e-16,
+  "id_block_cols_equal_within_block_max_dev": 0.0,
+  "id_block_nonzero_out_blk_entries": 512,
+  "id_block_b_roundtrip_max_dev": 0.0,
+  "id_block_n_params_vs_diag": [
+   512,
+   64
+  ]
+ },
+ "lowrank": {
+  "k_grid": [
+   1,
+   2,
+   4,
+   8,
+   16,
+   32,
+   64
+  ],
+  "lam_rel": 0.01,
+  "D": 64,
+  "group": 8,
+  "a_k0_W_equals_I_exact": true,
+  "a_k0_dense_equals_I_exact": true,
+  "a_k0_head2_tail2": [
+   0.0,
+   84.68215163618562
+  ],
+  "a_rank_bounds_rejected": {
+   "None": "rejected",
+   "0": "rejected",
+   "-1": "rejected",
+   "65": "rejected"
+  },
+  "b_kD_vs_id_dense_rel_state": 0.0,
+  "b_kD_vs_id_dense_rel_fp64": 3.5393776249628947e-15,
+  "b_kD_vs_id_dense_rel_apply_fp32": 0.0,
+  "c_n_params_by_k": {
+   "1": 128,
+   "2": 256,
+   "4": 512,
+   "8": 1024,
+   "16": 2048,
+   "32": 4096,
+   "64": 4096
+  },
+  "c_two_kD_by_k": {
+   "1": 128,
+   "2": 256,
+   "4": 512,
+   "8": 1024,
+   "16": 2048,
+   "32": 4096,
+   "64": 8192
+  },
+  "c_expected_by_k": {
+   "1": 128,
+   "2": 256,
+   "4": 512,
+   "8": 1024,
+   "16": 2048,
+   "32": 4096,
+   "64": 4096
+  },
+  "d_dist_from_I_by_k": {
+   "1": 0.23482603662034143,
+   "2": 0.32425685276484895,
+   "4": 0.44787675983168146,
+   "8": 0.6098502912130649,
+   "16": 0.8074355283803869,
+   "32": 1.0137170996390636,
+   "64": 1.1502863205808371
+  },
+  "d_dist_vs_fp64_A_max_dev": 4.440892098500626e-16,
+  "d_dist_vs_fp32_state_max_dev": 1.329278465078687e-09,
+  "d_dist_growth_strict": true,
+  "d_dist_growth_min_ratio": 1.1347212363196786,
+  "d_dist_full_hat": 1.1502863205808371,
+  "d_dist_full_hat_minus_dist_k": {
+   "1": 0.9154602839604957,
+   "2": 0.8260294678159882,
+   "4": 0.7024095607491556,
+   "8": 0.5404360293677722,
+   "16": 0.3428507922004502,
+   "32": 0.13656922094177348,
+   "64": 0.0
+  },
+  "e_predict64_vs_dense_rel": {
+   "1": 0.0,
+   "2": 0.0,
+   "4": 0.0,
+   "8": 0.0,
+   "16": 0.0,
+   "32": 0.0,
+   "64": 0.0
+  },
+  "e_apply_vs_dense_rel": {
+   "1": 1.4557805947153518e-07,
+   "2": 1.4184371098826885e-07,
+   "4": 1.4564130690927695e-07,
+   "8": 1.4364287799170553e-07,
+   "16": 1.448761795535523e-07,
+   "32": 1.4238491575447644e-07,
+   "64": 1.511229269152934e-07
+  },
+  "f_singular_values_top5": [
+   0.9999999999999998,
+   0.5000000000000003,
+   0.25,
+   3.64351248760283e-16,
+   3.115239551984859e-16
+  ],
+  "f_share_after": {
+   "1": 0.23809523809523836,
+   "2": 0.047619047619047616,
+   "3": 4.3656181882851006e-31,
+   "4": 3.3541756551561284e-31,
+   "8": 1.476883116152956e-31
+  },
+  "f_rank_eff_95": 2,
+  "f_rank_eff_def": "min k: share_after(k) <= 0.05",
+  "f_trunc_k3_rel_dev": 6.107502577283658e-16,
+  "f_k3_head2_dev": 0.0,
+  "f_k3_tail2": 1.0399862801312307e-30,
+  "f_k3_W_vs_I_plus_Dm3_rel": 1.945779204802588e-07,
+  "f_k3_dist_from_I": 0.14320549046737,
+  "f_k3_expected_dist": 0.14320549046737,
+  "g1_states_bitwise_equal_fit": true,
+  "g2_fold_lam_equals_fit_lam": true,
+  "g3_pub_n_params_ok": true,
+  "g3_pub_lam_source_ok": true,
+  "g3_pub_dist_ok": true,
+  "g_r2_loo_by_rank": {
+   "1": -1.03247991175079,
+   "2": -1.0365202403117908,
+   "4": -1.0345042121796024,
+   "8": -1.016196947324286,
+   "16": -0.9481575753342109,
+   "32": -0.7596807734904178,
+   "64": -0.3917184330875947
+  },
+  "g_lam_abs_by_fold": [
+   2.2662116530119305,
+   2.2681046603978423,
+   2.26256638118806,
+   2.2479564201909428,
+   2.2669518052116437,
+   2.247287326763021,
+   2.263088616482106,
+   2.248891290074359
+  ],
+  "g_lam_abs_in": 2.5815797361885577,
+  "g4_r2_loo_id_dense_vs_lowrank_kD": [
+   -0.3917184330875947,
+   -0.3917184330875947,
+   0.0
+  ]
+ },
+ "uni_and_none": {
+  "kl_uni_formula": 3.1502690376630125,
+  "kl_uni_bruteforce": 3.150269037663013,
+  "kl_uni_dev": 4.440892098500626e-16,
+  "kl_uni_positive": true,
+  "san_none_cascade": {
+   "nan": null,
+   "inf": null,
+   "none": null,
+   "ok": 1.5,
+   "np": null,
+   "list": [
+    null,
+    2.0
+   ]
+  },
+  "json_roundtrip_ok": true,
+  "raw_nan_rejected": true
+ },
+ "run_point_synth": {
+  "n_eval": 1024,
+  "stride": 1,
+  "t_s": 6.3,
+  "rescue": {
+   "zero_dense": 0.9975,
+   "id_dense": 0.9975,
+   "id_diag": 0.0963,
+   "zero_diag": 0.0962,
+   "id_block": 0.9976,
+   "id_lowrank_1": 0.2189,
+   "id_lowrank_2": 0.3232,
+   "id_lowrank_4": 0.6129,
+   "id_lowrank_8": 0.9976,
+   "id_lowrank_16": 0.9976,
+   "id_lowrank_32": 0.9975,
+   "id_lowrank_64": 0.9975,
+   "id_lr_diag": 0.9976,
+   "EF": 0.0834,
+   "ro_only": 0.9364,
+   "P": -13.8197,
+   "null": -10.3107,
+   "null_id": -10.3079,
+   "uni": -9.1582
+  },
+  "r2_loo": {
+   "zero_dense": 0.9996,
+   "id_dense": 0.9996,
+   "id_diag": 0.8682,
+   "zero_diag": 0.8682,
+   "id_block": 0.9996
+  },
+  "lam_rel": {
+   "zero_dense": 0.0001,
+   "id_dense": 0.0001,
+   "id_diag": 0.1,
+   "zero_diag": 0.0001,
+   "id_block": 0.0001
+  },
+  "d_eff_ridge": {
+   "zero_dense": 63.993,
+   "id_dense": 63.993,
+   "id_diag": 57.876,
+   "zero_diag": 63.993,
+   "id_block": 63.993
+  },
+  "n_params": {
+   "zero_dense": 4096,
+   "id_dense": 4096,
+   "id_diag": 64,
+   "zero_diag": 64,
+   "id_block": 512
+  },
+  "best_estimator": "id_block",
+  "id_block_minus_id_diag_r2": 0.1314281442506161,
+  "harness": {
+   "best": "id_block",
+   "lam_rel_A": 0.0001,
+   "l0_chosen": 8.0,
+   "rescue_B": {
+    "EF": 0.0738,
+    "Q": 0.0,
+    "best": 0.9977,
+    "w_0.5": 0.5651,
+    "w_1": 0.7496,
+    "w_2": 0.8866,
+    "w_4": 0.9576,
+    "w_8": 0.9852
+   },
+   "n_distinct_w_by_fold": 8,
+   "w_chosen_frac_ge_0.99": 0.0,
+   "win_on_B": true,
+   "n_passes_harness": 9
+  },
+  "budget_point": {
+   "n_passes_full": 20,
+   "n_pos_eval": 1024,
+   "n_passes_lam_curve": 40,
+   "n_pos_lam_curve": 256,
+   "n_passes_harness": 9,
+   "n_pos_harness": 1024,
+   "tflop_est": 20.31
+  }
+ },
+ "label_scenarios": {
+  "S1_all_yes": {
+   "labels": {
+    "ANCHOR": "SB2B_ANCHOR_YES",
+    "STRUCTURE": "SB2B_STRUCTURE_YES",
+    "RELATION": "SB2B_RELATION_YES",
+    "HARNESS": "SB2B_HARNESS_YES"
+   },
+   "statuses": {
+    "ANCHOR": "ANSWER_YES",
+    "STRUCTURE": "ANSWER_YES",
+    "RELATION": "ANSWER_YES",
+    "HARNESS": "ANSWER_YES"
+   },
+   "next_step": {},
+   "expect": {
+    "ANCHOR": "SB2B_ANCHOR_YES",
+    "STRUCTURE": "SB2B_STRUCTURE_YES",
+    "RELATION": "SB2B_RELATION_YES",
+    "HARNESS": "SB2B_HARNESS_YES"
+   }
+  },
+  "S2_mixed_no": {
+   "labels": {
+    "ANCHOR": "SB2B_ANCHOR_NO",
+    "STRUCTURE": "SB2B_STRUCTURE_NO",
+    "RELATION": "SB2B_RELATION_PARTIAL",
+    "HARNESS": "SB2B_HARNESS_NO"
+   },
+   "statuses": {
+    "ANCHOR": "ANSWER_NO",
+    "STRUCTURE": "ANSWER_NO",
+    "RELATION": "ANSWER_NO",
+    "HARNESS": "ANSWER_NO"
+   },
+   "next_step": {},
+   "expect": {
+    "ANCHOR": "SB2B_ANCHOR_NO",
+    "STRUCTURE": "SB2B_STRUCTURE_NO",
+    "RELATION": "SB2B_RELATION_PARTIAL",
+    "HARNESS": "SB2B_HARNESS_NO"
+   }
+  },
+  "S3_insignificant": {
+   "labels": {
+    "ANCHOR": null,
+    "STRUCTURE": "SB2B_STRUCTURE_NO",
+    "RELATION": "SB2B_RELATION_PARTIAL",
+    "HARNESS": "SB2B_HARNESS_YES"
+   },
+   "statuses": {
+    "ANCHOR": "UNANSWERABLE",
+    "STRUCTURE": "ANSWER_NO",
+    "RELATION": "ANSWER_NO",
+    "HARNESS": "ANSWER_YES"
+   },
+   "next_step": {
+    "ANCHOR": "эффект якоря при |effect| ≤ 2·SE ⇒ метка не выдаётся (§2, M3): эскалация по порядку — больше фолдов/доков (уменьшение SE), затем иная наблюдаемая (rescue_B вместо rescue)"
+   },
+   "expect": {
+    "ANCHOR": null,
+    "STRUCTURE": "SB2B_STRUCTURE_NO",
+    "RELATION": "SB2B_RELATION_PARTIAL",
+    "HARNESS": "SB2B_HARNESS_YES"
+   }
+  },
+  "S4_insufficient": {
+   "labels": {
+    "ANCHOR": null,
+    "STRUCTURE": "SB2B_STRUCTURE_YES",
+    "RELATION": "SB2B_RELATION_INSUFFICIENT",
+    "HARNESS": "SB2B_HARNESS_YES"
+   },
+   "statuses": {
+    "ANCHOR": "UNANSWERABLE",
+    "STRUCTURE": "ANSWER_YES",
+    "RELATION": "UNANSWERABLE",
+    "HARNESS": "ANSWER_YES"
+   },
+   "next_step": {
+    "ANCHOR": "досчитать точки сетки N=[512] (та же машина, disk-only)",
+    "RELATION": "точка N=512 отсутствует (стор содержит 256 доков) → досчитать/сменить пин"
+   },
+   "expect": {
+    "ANCHOR": null,
+    "STRUCTURE": "SB2B_STRUCTURE_YES",
+    "RELATION": "SB2B_RELATION_INSUFFICIENT",
+    "HARNESS": "SB2B_HARNESS_YES"
+   }
+  }
+ },
+ "reanalyze_disk_only": {
+  "status_with_probe": "ok",
+  "labels_with_probe": {
+   "LOWRANK": "SB2C_LOWRANK_YES",
+   "COMPOSITE": "SB2C_COMPOSITE_NO"
+  },
+  "gates_keys": [
+   "G_EF_floor",
+   "G_P",
+   "G_anchor_regen",
+   "G_lam",
+   "G_lam_inh",
+   "G_null",
+   "G_null_id",
+   "G_power",
+   "G_ref",
+   "G_rep",
+   "G_store"
+  ],
+  "stop_with_probe": [],
+  "g_rep_ok": true,
+  "g_lam_inh_ok": true,
+  "parent_labels_untouched": true,
+  "idempotent": true,
+  "verdict_history_len": 1,
+  "no_probe_stage": {
+   "status": "ok",
+   "labels_present": true,
+   "dev": [
+    "no_probe_stage"
+   ],
+   "reasons": [],
+   "with_REQUIRE_PROBE_true": {
+    "status": "stopped",
+    "reasons": [
+     "STOP-1/5: G_anchor_regen ok=None (нет артефакта зонда — STOP-5 (полная сетка не запускается без прогнанного зонда))"
+    ]
+   }
+  },
+  "stop_on_gref_broken": {
+   "status": "stopped",
+   "rel": 0.010000000000000042
+  },
+  "part_without_anchor": {
+   "status": "ok",
+   "g_ref": {
+    "applicable": false,
+    "ok": null
+   },
+   "g_ef_floor": {
+    "applicable": false,
+    "ok": null
+   },
+   "stop_for_anchor": [],
+   "labels_scope": {
+    "provisional": true,
+    "grid": [
+     128,
+     256,
+     512
+    ],
+    "preregistered": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512
+    ],
+    "note": "метка посчитана на ЧАСТИ сетки (ТЗ §3: «5 из 6» — по пререгистрированной); публикуется только склейка --merge"
+   },
+   "k_at_95_backfilled": true,
+   "uninformative_N_backfilled": true,
+   "reproduction_ok": true,
+   "g_diag_redundant": false
+  },
+  "g_null_informative": {
+   "informative": true,
+   "dev": []
+  },
+  "g_null_uninformative_not_stop": {
+   "status": "ok",
+   "labels_present": true,
+   "g_null_informative": false,
+   "dev": [
+    "g_null_uninformative"
+   ]
+  },
+  "g_null_behavior_stops": {
+   "status": "stopped",
+   "labels": null,
+   "reasons": [
+    "STOP-5: G_null: rescue(null)=-0.5000 ≥ -1.0 (нулевой контроль не катастрофичен)"
+   ]
+  },
+  "probe_r2_ok_field_ignored": {
+   "stop": [],
+   "rescue_null": -12.14,
+   "ok_field": false
+  },
+  "probe_null_behavioral_stop": {
+   "stop": [
+    "STOP-5: G_null (зонд) — rescue(null)=-0.5000 ≥ -1.0 (поведенческий член, r3/A1)"
+   ],
+   "rescue_null": -0.5,
+   "ok_field": true
+  },
+  "c1_g_rep_catches": {
+   "status": "stopped",
+   "max_abs_diff": 0.0010000000000000009,
+   "reasons": [
+    "STOP-c1: G-rep не воспроизведён (rescue 1.000e-03>1e-05); макс. |Δrescue|=1.000e-03 (ячейка id_dense при N=256)"
+   ]
+  },
+  "c1_lowrank_unknown_power": {
+   "label": "SB2C_LOWRANK_UNKNOWN_POWER",
+   "status": "UNANSWERABLE",
+   "next_step": true
+  },
+  "c1_lowrank_better": {
+   "label": "SB2C_LOWRANK_BETTER",
+   "status": "ANSWER_YES"
+  },
+  "c1_lowrank_no": {
+   "label": "SB2C_LOWRANK_NO",
+   "status": "ANSWER_NO"
+  },
+  "c1_composite_yes": "SB2C_COMPOSITE_YES",
+  "c1_composite_pred_fail": "SB2C_COMPOSITE_PRED_FAIL",
+  "c1_composite_ambig": "SB2C_COMPOSITE_AMBIG"
+ },
+ "merge_parts": {
+  "direct": {
+   "LOWRANK": "SB2C_LOWRANK_YES",
+   "COMPOSITE": "SB2C_COMPOSITE_NO"
+  },
+  "merged": {
+   "LOWRANK": "SB2C_LOWRANK_YES",
+   "COMPOSITE": "SB2C_COMPOSITE_NO"
+  },
+  "merged_equal_direct": true,
+  "status": "ok",
+  "merge_scope": {
+   "n_points": 6,
+   "grid_used": [
+    16,
+    32,
+    64,
+    128,
+    256,
+    512
+   ],
+   "missing_from_prereg": []
+  },
+  "t_s_summed": 200.0,
+  "budget_summed": 18.0,
+  "parts": 2,
+  "partial_missing": [
+   128,
+   256,
+   512
+  ],
+  "overlap_rejected": true,
+  "sha_mismatch_rejected": true,
+  "resume_accepted": true,
+  "resume_recorded": true,
+  "resume_deviation": [
+   "merged_script_sha_differs"
+  ],
+  "store_mismatch_rejected": true,
+  "scope_consistent": true,
+  "window_union": [
+   "2026-12-03T10:00:00",
+   "2026-12-03T11:01:00"
+  ],
+  "cost_excludes_harness": 8.0,
+  "history_origin": "parent"
+ },
+ "resume": {
+  "skipped": [
+   16,
+   32
+  ],
+  "prev_script_sha_kept": true,
+  "reject_seed": true,
+  "reject_group": true,
+  "reject_store": true,
+  "reject_broken": true
+ },
+ "t_s": 7.9
+}
