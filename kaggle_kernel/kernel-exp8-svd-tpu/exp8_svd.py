@@ -37,6 +37,7 @@ import os
 os.environ["PJRT_DEVICE"] = "TPU"
 os.environ.setdefault("HF_HOME", "/kaggle/working/.hf_cache")
 import time, json, hashlib, traceback
+import contextlib
 import torch
 torch.set_num_threads(1)
 import torch_xla.core.xla_model as xm
@@ -121,27 +122,76 @@ def _run_prefix_pass(model, input_ids, attention_mask):
     return outputs.past_key_values
 
 def _deep_clone_cache(cache):
+    """Deep clone cache (дословно exp19, robust к dict-статам transformers 5.15).
+    Атрибуты назначаем напрямую (kwargs конструктора молча глотаются).
+    Tensors (и dict'ы тензоров) — clone+detach; скаляры/flag-dict'ы — deepcopy.
+    """
+    import copy as _copy
     from transformers.cache_utils import DynamicCache, DynamicLayer, LinearAttentionLayer
+
+    def _cl(t):
+        return t.clone().detach() if t is not None else None
+
     new_cache = DynamicCache()
-    new_cache._seen_tokens = getattr(cache, '_seen_tokens', 0)
     for idx in range(len(cache.layers)):
         layer = cache.layers[idx]
-        if isinstance(layer, LinearAttentionLayer):
-            nl = LinearAttentionLayer(
-                conv_states=layer.conv_states.clone() if layer.conv_states is not None else None,
-                temporal_state=layer.temporal_state.clone() if layer.temporal_state is not None else None)
+        if isinstance(layer, DynamicLayer):
+            nl = DynamicLayer()
+            nl.keys = _cl(layer.keys)
+            nl.values = _cl(layer.values)
+            nl.is_initialized = layer.is_initialized
+            nl.dtype = layer.dtype
+            nl.device = layer.device
+            for k, v in vars(layer).items():
+                if k not in vars(nl):
+                    setattr(nl, k, _copy.deepcopy(v))
+            new_cache.layers.append(nl)
         else:
-            nl = DynamicLayer(keys=layer.keys.clone(), values=layer.values.clone(),
-                              broadcast_keys=layer.broadcast_keys, broadcast_values=layer.broadcast_values)
-        new_cache.layers.append(nl)
+            nl = LinearAttentionLayer()
+            for k, v in vars(layer).items():
+                if isinstance(v, torch.Tensor):
+                    setattr(nl, k, _cl(v))
+                elif isinstance(v, dict) and v and all(
+                    isinstance(x, torch.Tensor) for x in v.values()
+                ):
+                    setattr(nl, k, {kk: _cl(xv) for kk, xv in v.items()})
+                else:
+                    setattr(nl, k, _copy.deepcopy(v))
+            new_cache.layers.append(nl)
     return new_cache
 
+@contextlib.contextmanager
 def _clone_gdn_states_on_entry():
-    import contextlib
-    @contextlib.contextmanager
-    def _cl():
+    """Clone GDN kernel state inputs at entry: read object != written object
+    (дословно exp19: без этого in-place copy_ ломает autograd)."""
+    try:
+        from transformers.models.qwen3_5 import modeling_qwen3_5 as mq
+    except Exception:
         yield
-    return _cl()
+        return
+
+    orig_rec = mq.torch_recurrent_gated_delta_rule
+    orig_conv = mq.causal_conv1d_update
+
+    def rec(q, k, v, g, beta, initial_state, output_final_state,
+            use_qk_l2norm_in_kernel=False, **kw):
+        if initial_state is not None:
+            initial_state = initial_state.clone()
+        return orig_rec(q, k, v, g, beta, initial_state, output_final_state,
+                        use_qk_l2norm_in_kernel, **kw)
+
+    def conv(h, cs, w, b, a):
+        if cs is not None:
+            cs = cs.clone()
+        return orig_conv(h, cs, w, b, a)
+
+    mq.torch_recurrent_gated_delta_rule = rec
+    mq.causal_conv1d_update = conv
+    try:
+        yield
+    finally:
+        mq.torch_recurrent_gated_delta_rule = orig_rec
+        mq.causal_conv1d_update = orig_conv
 
 def _build_causal_masks(text_model, text_pos, cache, x):
     from transformers.masking_utils import create_causal_mask, create_recurrent_attention_mask
