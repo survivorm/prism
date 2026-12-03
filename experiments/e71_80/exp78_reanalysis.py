@@ -51,7 +51,7 @@ for r in rows:
         src_i=shuffle_docs[r["doc"]][0]
         g=NG([d for i,d in enumerate(wiki) if i!=src_i])
         newS=round(r["nll"]-g.nll(shuffle_docs[r["doc"]][1]),4)
-        print(f"shuffle{j={r['doc']}} src=wiki[{src_i}] S: {r['S']} → {newS}")
+        print(f"shuffle{r['doc']} src=wiki[{src_i}] S: {r['S']} → {newS}")
         r["S_fix"]=newS
 Sd=np.array([r["S"] for r in rows if r["set"] in DOMS])
 Dd=np.array([-r["dip"] for r in rows if r["set"] in DOMS])
