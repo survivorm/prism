@@ -1,0 +1,15 @@
+{
+  "id": "voroninmichael/prism-e16s-sb2c-c1-pc-grid-256",
+  "title": "prism-e16s-sb2c-c1-pc-grid-256",
+  "code_file": "sb2c_runner.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "voroninmichael/prism-e16s-sb2b-r3-inputs",
+    "voroninmichael/prism-e16s-sb2c-c1-code",
+    "voroninmichael/qwen35-08b-weights"
+  ]
+}
