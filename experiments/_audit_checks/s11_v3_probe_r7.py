@@ -1627,6 +1627,7 @@ def run7(args):
         # рвал ссылки selection/pairs); ветка мертва аналитически: верх P = 48+48*(3+2)*2 = 528.
         ctx["deviations"].append({"id": "D-7", "note": f"P={P} > P_CAP={P_CAP}: ветка мертва по §2.4 "
                                         "(верх 528); срабатывание = INSTRUMENT_DEFECT, вердикта нет"})
+        ctx["P"] = P          # R2 MINOR-2: фактический вызвавший стоп P уходит в meta, не обнуляется
         return early_stop7(args, ctx, gates, ["P_CAP"])
     ctx.update(positions=positions, P=P, anchors_skipped=anchors_skipped)
     selection["anchors_skipped_no_candidates"] = anchors_skipped
@@ -1714,15 +1715,20 @@ def run7(args):
 
 
 def early_stop7(args, ctx, gates, bad):
-    """S0: провал прибора — публикуем числа и проваленный гейт, вердикта нет (§2.4)."""
-    for k in ("G7_5", "G7_6", "G7_7", "G7_8"):
-        gates.setdefault(k, {"ok": None, "note": "early stop S0 — стадия не исполнялась"})
-    gates["G7_9"] = dict(gate_g7_9(TINFO), ok=None, pending="early stop")
+    """Провал прибора/ранний стоп — публикуем числа и проваленный гейт, вердикта нет (§2.4).
+    R2-ревью MINOR-1/NOTE-2: G7_9 через setdefault (не затирать посчитанный факт; на нынешнем
+    пути 1692 тоже ok=None — no-op, но защита от каскада), в триггере — фактический P,
+    логлиния не врёт о стадии (печатает bad)."""
+    for k in ("G7_5", "G7_6", "G7_7", "G7_8", "G7_9"):
+        gates.setdefault(k, {"ok": None, "note": "early stop — стадия не исполнялась",
+                             "pending": "early stop"})
     status = "instrument_defect"
     ctx["recs"] = {}
     ctx["positions"] = []
-    ctx["P"] = 0
-    ctx["n_fwd_est_final"] = {"n_fixed": int(ctx["nf"]["n"]), "P": 0, "k": 0,
+    trig = [b for b in bad if b == "P_CAP"]
+    p_trigger = int(ctx.get("P", 0)) if trig else 0   # MINOR-2: вызвавший стоп P не обнулять
+    ctx["P"] = p_trigger
+    ctx["n_fwd_est_final"] = {"n_fixed": int(ctx["nf"]["n"]), "P": p_trigger, "k": 0,
                               "n_fwd_est": int(ctx["nf"]["n"]), "budget": BUDGET_FWD}
     ctx["k_min_table"] = k_min_table7()
     ctx["shares"] = shares_all(ctx["probes"], NEAR)
@@ -1733,7 +1739,7 @@ def early_stop7(args, ctx, gates, bad):
                            "next_step": next_step7(["INSTRUMENT_DEFECT"], "INSTRUMENT_DEFECT")},
                           status)
     dump_json_atomic(art, args.out)
-    logline(f"EARLY STOP S0: провалены {bad}; артефакт {args.out}")
+    logline(f"EARLY STOP (триггеры {bad}): артефакт {args.out}")
     return art, TINFO
 
 

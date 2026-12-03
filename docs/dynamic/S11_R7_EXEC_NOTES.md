@@ -184,3 +184,16 @@ R3: промт `docs/dynamic/PROMPT_TZ_S11_R7_REVIEW_R3.md`, объект v3 `cf
   (нет в перечне §7); seed_collisions = коллизии ЗНАЧЕНИЙ сидов (формулы — ручным пересчётом).
 - Само-аудит правок: pyflakes чист; self-check 71 PASS; смоук3 (ac33857a): 44 форв., RPE x1,
   D-7/D-10 в артефакте, probe_selection опубликован, reanalyze G7_8 ok=True 0.0 (с next_step).
+
+## R2 ревью кода = PASS → правки R2-MINOR (2026-12-03)
+- R2 `S11_R7_CODE_REVIEW_R2.md` (a54386e9, PASS: MAJOR 0 / MINOR 2 / NOTE 6, блокеров 0).
+  Оба MAJOR закрыты; ОТКАЗ по MAJOR-1 принят (ТЗ «ЛЮБОЙ вопрос» + конкатенация). Независимые
+  пересчёты: graft_rule_sha 8a61f71a…, сиды 18/18/0, self-check 71, reanalyze 0.0, pyflakes 0.
+- Инцидент: ревьюер ушёл в `grep -rl 111118 /data` (417G) — убил дерево grep (своё дитя),
+  простерил на disk-only; ран выжил и закрылся в бюджете.
+- Правки (f703c1c3): MINOR-1 G7_9 в early_stop7 через setdefault (на нынешнем пути no-op —
+  1692 тоже ok=None; защита от каскада); MINOR-2 P_CAP-стоп публикует фактический P (ctx["P"]=P
+  до early_stop7, p_trigger в meta); NOTE-2 логлиния «EARLY STOP (триггеры …)» без стадийной лжи.
+- Регресс после правок: self-check 71 PASS, pyflakes 0, reanalyze G7_8 ok=True 0.0.
+- Остаточный риск R2 (принят к сведению): G7_8 на непустых контрастах синтетически не тестировалась;
+  на полном прогоне проверяется фактическим реанализом после запуска (G7_8 в артефакте).
