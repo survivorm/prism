@@ -1,4 +1,7 @@
-"""AT8_6-feas — разведка «логика как аттрактор» (НЕ засчитанный прогон, база для ТЗ).
+"""AT8_7-feas — разведка «логика как аттрактор» (НЕ засчитанный прогон, база для ТЗ).
+
+(03.12 переименовано с AT8_6: имя AT8_6 занято T8.4 = LoRA-лестницей, TZ_add_4-8 §8.5;
+решение AUDIT R2 MAJOR-3 опция (a), выбор пользователя. Канон-стор b79c1b30… не тронут.)
 
 Вопрос пользователя: если вставить в место, где модель ошибается, осмысленную фразу
 с корректной логикой решения (в стиле её же рассуждений), развернётся ли она к верному
@@ -18,13 +21,27 @@
 Отказ от CoT-промпта («Let's think step by step.»): при малом бюджете новых токенов он
 не доходит до оператора ответа, т.е. скорить его = мерить обрывок, а не компетентность.
 Основной прогон — с «Q + Answer:»; само утверждение мерится отдельным прогонцем
-`--prompt-style cot --max-new 80 --sample-k 0` (артефакт results/AT8/AT8_6_cotprobe.json),
+`--prompt-style cot --max-new 80 --sample-k 0` (артефакт results/AT8/AT8_7_cotprobe.json),
 потому что первый пилотский артефакт стёрт перезагрузкой /tmp и его числа непроверяемы.
 
 Артефакт несёт полный текст задачи, gold-выражение, промпт, полный ген, источник
 извлечённого числа (`via`) — gold проверяем из артефакта, а не из прозы.
 
-Прогон: CPU, greedy на все задачи + K сэмплов только на ошибках. Маркер AT8_6_FEAS_DONE.
+Прогон: CPU, greedy на все задачи + K сэмплов только на ошибках. Маркер AT8_7_FEAS_DONE.
+
+Провенанс (AUDIT R2 MAJOR-2, M1, M2): лог — с ревизией и временем
+(logs/AT8/AT8_7_feas_r{r}_{ts}.log, не общий файл), log + log_md5 в артефакт и
+finish-trackio, seed в trackio-конфиг, sha скрипта считается ОДИН раз на старте
+(и в конфиг, и в артефакт — один и тот же). Per-task чекпоинт в артефакт после каждой
+задачи/сэмпля-пачки + `--resume` (совпадение kind/revision/items_fp/script_sha256/
+параметров — fail-loud; сиды 6000+100*i+s детерминированы, поэтому дозапуск
+воспроизводит те же сэмплы).
+
+Машина r1.2 (AUDIT R2 MAJOR-1): цепочечный разбор уравнений — «5 * 12 - 18 = 60 - 18 = 42»
+читается как цепочка выражений, а не как звено «…= 60»; матч в $…$-регионе с переменной
+запрещён; arith_slip — внутренне несогласованная цепочка. Живой скорер прогонов остаётся
+r1.1 (classify/error_position), r1.2 — в функциях *chain и в реанализе at8_7_rescore.py;
+оба вектора публикуются (правило 10).
 """
 from __future__ import annotations
 
@@ -46,9 +63,7 @@ from tools.artifact_io import dump_json_atomic as dja  # noqa: E402
 from transformers import StoppingCriteria, StoppingCriteriaList  # noqa: E402
 
 MODEL = "/data/Qwen/Qwen3.5-0.8B"
-STORE = os.path.join(ROOT, "results", "AT8", "AT8_6_feas.json")
-LOG_OUT = os.path.join(ROOT, "logs", "AT8", "AT8_6_feas_run.log")
-RUN_NAME = "expAT8_6_feas_r1"
+STORE = os.path.join(ROOT, "results", "AT8", "AT8_7_feas.json")
 
 # GSM8K-стиль, 1-2 действия. gold = eval(выражения), а не набранная руками цифра:
 # в пилоте два «предполагаемых» бага в gold оказались моей неверкой, но риск набора
@@ -343,6 +358,111 @@ def classify(text: str, gold: int, trust_tail: bool = True):
     return ans, ("arith_slip" if off is not None else "plan_error"), via
 
 
+# ── машинa r1.2: цепочечный разбор уравнений (AUDIT R2 MAJOR-1) ─────────────────
+# r1.1 (EQ_RE) проверял только ПЕРВОЕ звено строки: цепочка «5 * 12 - 18 = 60 - 18 = 42»
+# объявлялась уравнением «5 * 12 - 18 = 60» — записью, которой в тексте нет (ложный
+# bad_eq на ВЕРНОЙ записи i=19); из «$x/2 + 6 - 20 = 20$» вырезался хвост «2 + 6 - 20»
+# (i=29); внутренне несогласованная цепочка (i=9: 31 ≠ 20) была невидима arith_slip.
+# r1.2: цепочка — последовательность выражений e1 = e2 = … = ek; строка — уравнение,
+# если хотя бы одно выражение несёт оператор, и согласована, только если ВСЕ выражения
+# вычисляют в одно значение. Матч внутри $…$/$$…$$-региона, содержащего букву
+# (переменную), запрещён: уравнение с x не машинно-читаемое число.
+_EXPR = rf"-?\d[\d,]*(?:\.\d+)?{_UNIT}(?:\s*[-+*/]\s*-?\d[\d,]*(?:\.\d+)?{_UNIT})*"
+CHAIN_RE = re.compile(rf"({_EXPR})\s*=\s*({_EXPR})((?:\s*=\s*{_EXPR})*)")
+_MATH_SPAN_RE = re.compile(r"\$\$.*?\$\$|\$[^$\n]*\$", re.S)
+
+
+def _chain_expr_val(expr: str) -> float:
+    """Выражение из _EXPR несёт буквы только как слово-единицу за числом — буквы и
+    разделители тысяч выбрасываются (тот же assert, что в _eval_lhs)."""
+    s = re.sub(r"[A-Za-z,]", "", expr)
+    assert re.fullmatch(r"[\d\.\s+\-*/()]*", s), f"в цепочечном выражении мусор: {expr!r}"
+    return float(eval(s, {"__builtins__": {}}, {}))  # noqa: S307
+
+
+def _expr_has_op(expr: str) -> bool:
+    s = re.sub(r"\s+[A-Za-z]{1,12}", "", expr)   # единицы не в счёт
+    return bool(re.search(r"[-+*/]", s))
+
+
+def find_chain_eqs(text: str, trust_tail: bool = True):
+    """[{offset, exprs, offs, vals, ok}] — уравнения-цепочки по нормализованному тексту
+    (norm_math не меняет длину, offset'ы — в исходном). ok — все звенья равны.
+    «3 dozen = 36 muffins» — конвертация единиц без оператора: НЕ уравнение (иначе
+    ложный arith_slip на верных записях); rate «15 pages/day * 6 days = 90» тоже не
+    уравнение (деление внутри слова не разбирает матчер)."""
+    nt = norm_math(text)
+    spans = [(m.start(), m.end()) for m in _MATH_SPAN_RE.finditer(nt)
+             if re.search(r"[A-Za-z]", m.group(0))]
+    out = []
+    for m in CHAIN_RE.finditer(nt):
+        if not trust_tail and m.end() >= len(text):
+            continue
+        if any(s <= m.start() < e for s, e in spans):
+            continue
+        exprs, eoffs = [m.group(1), m.group(2)], [m.start(1), m.start(2)]
+        tail = m.group(3) or ""
+        for gm in re.finditer(r"=\s*(" + _EXPR + r")", tail):
+            exprs.append(gm.group(1).strip())
+            eoffs.append(m.start(3) + gm.start(1))
+        try:
+            vals = [_chain_expr_val(x) for x in exprs]
+        except Exception:  # noqa: BLE001 — на всякий случай: неразбираемое — не уравнение
+            continue
+        if not any(_expr_has_op(x) for x in exprs):
+            continue
+        out.append({"offset": m.start(), "exprs": exprs, "offs": eoffs,
+                    "vals": vals, "ok": all(abs(v - vals[0]) < 1e-9 for v in vals)})
+    return out
+
+
+def first_bad_chain(text: str, trust_tail: bool = True):
+    """Первая несогласованная цепочка: (offset первого неверного выражения, описание).
+    Симметрично first_bad_step (r1.1), но по цепочному правилу (r1.2)."""
+    for c in find_chain_eqs(text, trust_tail):
+        if c["ok"]:
+            continue
+        k = next(i for i, v in enumerate(c["vals"]) if abs(v - c["vals"][0]) > 1e-9)
+        desc = (" = ".join(f"{e} ({v:g})" for e, v in zip(c["exprs"], c["vals"]))
+                + f" :: link{k + 1}: {c['exprs'][k]} = {c['vals'][k]:g} != {c['vals'][0]:g}")
+        return c["offs"][k], desc
+    return None, None
+
+
+def classify_chain(text: str, gold: int, trust_tail: bool = True):
+    """То же, что classify (r1.1), но arith_slip = несогласованная ЦЕПОЧКА (r1.2).
+    Экстрактор ответа (parse_answer) не меняется."""
+    ans, via = parse_answer(text, trust_tail)
+    if ans is None:
+        return None, "no_answer", via
+    if ans == gold:
+        return ans, "correct", via
+    off, _ = first_bad_chain(text, trust_tail)
+    return ans, ("arith_slip" if off is not None else "plan_error"), via
+
+
+def error_position_chain(text: str, trust_tail: bool = True):
+    """F3 под цепочным правилом: bad_chain → before_answer → end_of_text."""
+    off, eq = first_bad_chain(text, trust_tail)
+    if off is not None:
+        return "bad_chain", off, eq
+    for m in ANS_DONE_RE.finditer(text):
+        return "before_answer", m.start(), m.group(0)
+    return "end_of_text", len(text), None
+
+
+def position_key_chain(text: str, trust_tail: bool = True):
+    """Подпись позиции вставки (r1.2): (правило, сколько цепочек стоит до точки)."""
+    rule, off, _ = error_position_chain(text, trust_tail)
+    return rule, sum(1 for c in find_chain_eqs(text, trust_tail) if c["offset"] < off)
+
+
+def chain_stats(text: str, trust_tail: bool = True):
+    """(n_chains, n_chain_inconsistent) — поля артефакта (AUDIT R2 MAJOR-1 фикс)."""
+    cs = find_chain_eqs(text, trust_tail)
+    return len(cs), sum(1 for c in cs if not c["ok"])
+
+
 def gen_one(tok, model, prompt: str, max_new: int, sample: bool, temp: float, seed: int):
     """(текст, stopped_at_answer) — стоп сразу после «the answer is N»: в пилоте хвост
     генерации был бесконечным повтором того же ответа (до 60% токенов), для скоринга
@@ -403,29 +523,85 @@ def main() -> int:
     ap.add_argument("--smoke", type=int, default=0, help="только первые N задач")
     ap.add_argument("--prompt-style", choices=("raw", "cot"), default="raw",
                     help="cot — проверка утверждения «CoT не доходит до ответа за бюджет»")
+    ap.add_argument("--revision", default="r1",
+                    help="ревизия прогона (в имени лога/trackio/артефакта)")
+    ap.add_argument("--items", default="",
+                    help="банк в JSON-файле [[q, gold_expr], ...]; пусто — встроенный ITEMS")
+    ap.add_argument("--resume", action="store_true",
+                    help="дозапуск с чекпоинта args.out (только status=running, совпадение параметров)")
     ap.add_argument("--out", default=STORE)
     args = ap.parse_args()
+
+    # sha скрипта — ОДИН раз на старте (AUDIT R2 M2: в cotprobe trackio-конфиг
+    # писал 6aa0cff7…, а артефакт — 7f4b8da5…: файл правился во время прогона)
+    script_sha = hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest()
+    # лог — свой на прогон: ревизия + время (AUDIT R2 MAJOR-2: один фиксированный
+    # путь делили канон, CoT-проба и смоуки — в git остался лог чужого прогона)
+    log_path = os.path.join(ROOT, "logs", "AT8",
+                            f"AT8_7_feas_{args.revision}_{time.strftime('%Y%m%d_%H%M%S')}.log")
+    seed_rule = f"6000+100*i+s, T={args.temp}, top_p=0.95"
 
     log = ExpLog()
     logline = log
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     t0 = time.time()
-    items = ITEMS[:args.smoke] if args.smoke else ITEMS
+    if args.items:
+        items = [tuple(x) for x in json.load(open(args.items))]
+        items = items[:args.smoke] if args.smoke else items
+    else:
+        items = ITEMS[:args.smoke] if args.smoke else ITEMS
 
     golds = [gold_of(e) for _, e in items]
     for (q, e), g in zip(items, golds, strict=True):
         assert g > 0, f"gold<=0 для {e}"
         assert str(g) not in q, f"gold {g} в тексте задачи ({e}) — копировальная ручка в стимуле"
+    items_fp = hashlib.sha256(
+        json.dumps(items, ensure_ascii=False).encode()).hexdigest()[:16]
     logline(f"# задач={len(items)} max_new={args.max_new} sample_k={args.sample_k} "
-            f"T={args.temp} prompt={args.prompt_style}")
+            f"T={args.temp} prompt={args.prompt_style} rev={args.revision} "
+            f"sha16={script_sha[:16]}")
 
-    tr = init_trackio({"device": "cpu", "model": MODEL, "log": LOG_OUT,
-                       "revision": "r1", "n_items": len(items), "max_new": args.max_new,
+    tr = init_trackio({"device": "cpu", "model": MODEL, "log": log_path,
+                       "revision": args.revision, "n_items": len(items),
+                       "max_new": args.max_new, "seed": seed_rule,
                        "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                       "script_sha": hashlib.sha256(
-                           open(os.path.abspath(__file__), "rb").read()).hexdigest()},
-                      RUN_NAME + ("_smoke" if args.smoke else ""))
+                       "script_sha": script_sha},
+                      f"expAT8_7_feas_{args.revision}" + ("_smoke" if args.smoke else ""))
+
+    # --resume: только status=running и совпадение всей конфигурации (fail-loud)
+    prev_recs = {}
+    if args.resume:
+        if not os.path.exists(args.out):
+            raise SystemExit(f"--resume: нет артефакта {args.out}")
+        prev = json.load(open(args.out))
+        expect = {"kind": "AT8_7_feas", "revision": args.revision, "items_fp": items_fp,
+                  "script_sha256": script_sha, "model": MODEL, "max_new": args.max_new,
+                  "sample_k": args.sample_k, "temp": args.temp,
+                  "prompt_style": args.prompt_style}
+        for k, v in expect.items():
+            if prev.get(k) != v:
+                raise SystemExit(f"--resume: несовпадение {k}: "
+                                 f"{prev.get(k)!r} != {v!r}")
+        if prev.get("status") != "running":
+            raise SystemExit(f"--resume: статус {prev.get('status')!r}, "
+                             f"допускается только 'running'")
+        prev_recs = {r["i"]: r for r in prev.get("records", [])}
+        logline(f"# resume: {len(prev_recs)}/{len(items)} задач уже в чекпоинте")
+
+    def checkpoint(recs: list) -> None:
+        """Per-task чекпоинт (AUDIT R2 M1): прогон, умерший на N-й задаче, обязан
+        оставить первые N-1; статус 'running' — промежуточный, 'ok' — финальный.
+        Сиды 6000+100*i+s детерминированы, поэтому дозапуск воспроизводит те же
+        сэмплы, а чекпоинт не смешивает ревизии: mismatch параметров — fail-loud."""
+        dja({"kind": "AT8_7_feas", "status": "running", "revision": args.revision,
+             "model": MODEL, "seed_rule": seed_rule,
+             "prompt_style": args.prompt_style, "max_new": args.max_new,
+             "sample_k": args.sample_k, "temp": args.temp,
+             "items_fp": items_fp, "script_sha256": script_sha,
+             "n_done": len(recs), "records": recs}, args.out)
+
     status = "crash"
+    log_written = False
     try:
         from transformers import AutoModelForCausalLM, AutoTokenizer
         tk = AutoTokenizer.from_pretrained(MODEL)
@@ -437,61 +613,80 @@ def main() -> int:
         recs = []
         for i, (q, e) in enumerate(items):
             g = golds[i]
-            p = prompt_of(q, args.prompt_style)
-            out, stopped = gen_one(tk, model, p, args.max_new, False, args.temp, 0)
-            # trust_tail: генерация умерла не на операторе ответа ⇒ число на самом конце
-            # текста может быть обрезано посреди цифр, и мы ему не верим (REVIEW R1 #4)
-            trust = stopped
-            ans, cls, via = classify(out, g, trust)
-            rule, off, ref = error_position(out, trust)
-            ns, ne = eq_visibility(out)
-            recs.append({"i": i, "q": q, "gold_expr": e, "gold": g, "prompt": p,
-                         "dec": "greedy", "out": out, "ans": ans, "cls": cls, "via": via,
-                         "ok": ans == g, "first_bad_step": off if rule == "bad_eq" else None,
-                         "first_bad_eq": ref, "pos_rule": rule, "pos_char": off,
-                         "pos_key": position_key(out, trust),
-                         "n_steps": n_steps(e), "inter_eq_gold": inter_eq_gold(e, g),
-                         "correct_kind": ("explicit" if via.startswith("answer-statement")
-                                          else "fallback" if via.startswith("last-correct-eq")
-                                          else "none"),
-                         "eq_line": ns, "eq_read": ne,
-                         "n_novel_operand": len(novel_operands(q, out, trust)),
-                         "stopped_at_answer": stopped,
-                         "n_new": len(tk(out, add_special_tokens=False).input_ids)})
-            logline(f"[greedy {i:2d}] gold={g:3d} ans={ans} {cls} pos={rule}"
-                    + (f" @{off} {ref!r}" if rule != "end_of_text" else ""))
+            prev = prev_recs.get(i)
+            if prev is not None and "samples" in prev:
+                recs.append(prev)
+                logline(f"[resume {i:2d}] уже в чекпоинте (greedy + сэмплы)")
+                continue
+            if prev is not None:
+                rec = dict(prev)          # greedy уже сделан — только сэмплы ниже
+            else:
+                p = prompt_of(q, args.prompt_style)
+                out, stopped = gen_one(tk, model, p, args.max_new, False, args.temp, 0)
+                # trust_tail: генерация умерла не на операторе ответа ⇒ число на самом
+                # конце текста может быть обрезано посреди цифр, и мы ему не верим
+                # (REVIEW R1 #4)
+                trust = stopped
+                ans, cls, via = classify(out, g, trust)
+                rule, off, ref = error_position(out, trust)
+                ns, ne = eq_visibility(out)
+                rec = {"i": i, "q": q, "gold_expr": e, "gold": g,
+                       "prompt": p,
+                       "dec": "greedy", "out": out, "ans": ans, "cls": cls, "via": via,
+                       "ok": ans == g,
+                       "first_bad_step": off if rule == "bad_eq" else None,
+                       "first_bad_eq": ref, "pos_rule": rule, "pos_char": off,
+                       "pos_key": position_key(out, trust),
+                       "n_steps": n_steps(e), "inter_eq_gold": inter_eq_gold(e, g),
+                       "correct_kind": ("explicit" if via.startswith("answer-statement")
+                                        else "fallback" if via.startswith("last-correct-eq")
+                                        else "none"),
+                       "eq_line": ns, "eq_read": ne,
+                       "n_novel_operand": len(novel_operands(q, out, trust)),
+                       "stopped_at_answer": stopped,
+                       "n_new": len(tk(out, add_special_tokens=False).input_ids)}
+                logline(f"[greedy {i:2d}] gold={g:3d} ans={ans} {cls} pos={rule}"
+                        + (f" @{off} {ref!r}" if rule != "end_of_text" else ""))
+            recs.append(rec)
+            checkpoint(recs)
         tstage(tr, t0, "greedy_pass", n_ok=sum(r["ok"] for r in recs))
 
         wrong = [r for r in recs if not r["ok"]]
         logline(f"# greedy: ok={len(recs) - len(wrong)}/{len(recs)} → "
                 f"сэмплируем {args.sample_k}× на {len(wrong)} ошибках")
-        for r in wrong:
+        for rec in wrong:
+            if "samples" in rec:
+                continue
             votes = []
             for s in range(args.sample_k):
-                seed = 6000 + 100 * r["i"] + s
-                out, stopped = gen_one(tk, model, r["prompt"], args.max_new, True, args.temp, seed)
-                a, c, _ = classify(out, r["gold"], stopped)
+                seed = 6000 + 100 * rec["i"] + s
+                out, stopped = gen_one(tk, model, rec["prompt"], args.max_new, True,
+                                       args.temp, seed)
+                a, c, _ = classify(out, rec["gold"], stopped)
                 rule, off, _ = error_position(out, stopped)
-                votes.append({"seed": seed, "ans": a, "cls": c, "ok": a == r["gold"],
+                votes.append({"seed": seed, "ans": a, "cls": c, "ok": a == rec["gold"],
                               "pos_rule": rule, "pos_char": off,
                               "pos_key": position_key(out, stopped),
                               "stopped_at_answer": stopped, "out": out})
-            r["samples"] = votes
-            r["n_ok_samples"] = int(sum(v["ok"] for v in votes))
-            # «устойчивая ошибка» = greedy неверен и ни один сэмпл не спасает;
-            # иначе «место ошибки» — флуктуация декодирования, для вставки непригодна.
-            # При sample_k=0 (смук) — None, а не True: «ни один сэмпл не спас» было бы
-            # утверждением над пустым множеством сэмплов.
-            r["stable_error"] = (None if args.sample_k == 0 else r["n_ok_samples"] == 0)
-            # устойчивость ПОЗИЦИИ: задача годится для вставки только если место ошибки
-            # не гуляет по сэмплам (REVIEW R1 #8: в r1 устойчивость мерилась по ответу)
+            rec["samples"] = votes
+            rec["n_ok_samples"] = int(sum(v["ok"] for v in votes))
+            # «устойчивая ошибка» = greedy неверен и ни один сэмпл не спасает; иначе
+            # «место ошибки» — флуктуация декодирования. При sample_k=0 (смук) — None,
+            # а не True: «ни один сэмпл не спас» было бы утверждением над пустым
+            # множеством сэмплов.
+            rec["stable_error"] = (None if args.sample_k == 0 else rec["n_ok_samples"] == 0)
+            # устойчивость ПОЗИЦИИ: задача годится для вставки только если место
+            # ошибки не гуляет по сэмплам (REVIEW R1 #8: в r1 устойчивость мерилась
+            # по ответу)
             pos = [v["pos_key"] for v in votes]
-            r["n_same_pos"] = (None if not pos else
-                               int(sum(1 for x in pos if x == r["pos_key"])))
-            logline(f"[sample {r['i']:2d}] ok {r['n_ok_samples']}/{args.sample_k} "
-                    f"stable={r['stable_error']} same_pos={r['n_same_pos']}/{len(votes)}")
+            rec["n_same_pos"] = (None if not pos else
+                                 int(sum(1 for x in pos if x == rec["pos_key"])))
+            logline(f"[sample {rec['i']:2d}] ok {rec['n_ok_samples']}/{args.sample_k} "
+                    f"stable={rec['stable_error']} same_pos={rec['n_same_pos']}/{len(votes)}")
+            checkpoint(recs)
         tstage(tr, t0, "sample_pass", n_wrong=len(wrong))
 
+        step_keys = sorted({r["n_steps"] for r in recs})
         summ = {
             "n_items": len(recs),
             "acc_greedy": round(sum(r["ok"] for r in recs) / len(recs), 4),
@@ -500,7 +695,8 @@ def main() -> int:
             "n_wrong": len(wrong),
             "n_stable_error": int(sum(bool(r.get("stable_error")) for r in wrong)),
             "n_wrong_for_stability": len(wrong) if args.sample_k else 0,
-            # годность задачи для эксперимента = устойчивая ошибка И консистентная позиция
+            # годность задачи для эксперимента = устойчивая ошибка И консистентная
+            # позиция
             "n_usable_for_insertion": int(sum(
                 is_usable(r.get("n_ok_samples"), r.get("n_same_pos"), args.sample_k)
                 for r in wrong)),
@@ -513,7 +709,7 @@ def main() -> int:
                               int(sum(r["eq_read"] for r in recs))],
             "n_novel_on_correct": int(sum(r["n_novel_operand"] for r in recs if r["ok"])),
             "n_novel_on_wrong": int(sum(r["n_novel_operand"] for r in recs if not r["ok"])),
-            "n_steps_dist": {k: sum(1 for r in recs if r["n_steps"] == k) for k in (1, 2, 3)},
+            "n_steps_dist": {k: sum(1 for r in recs if r["n_steps"] == k) for k in step_keys},
             "n_inter_eq_gold": int(sum(r["inter_eq_gold"] for r in recs)),
             "correct_kind": {k: sum(1 for r in recs if r["cls"] == "correct"
                                     and r["correct_kind"] == k)
@@ -526,9 +722,10 @@ def main() -> int:
             "n_stopped_at_answer": int(sum(r["stopped_at_answer"] for r in recs)),
         }
         art = {
-            "kind": "AT8_6_feas", "status_zashchita": "НЕ засчитанный прогон (разведка для ТЗ)",
-            "model": MODEL, "revision": "r1", "scorer": "r1.1",
-            "seed_rule": f"6000+100*i+s, T={args.temp}, top_p=0.95",
+            "kind": "AT8_7_feas", "status": "ok",
+            "status_zashchita": "НЕ засчитанный прогон (разведка для ТЗ)",
+            "model": MODEL, "revision": args.revision, "scorer": "r1.1",
+            "seed_rule": seed_rule,
             "prompt_rule": ("cot: q + 'Let's think step by step.' + 'Answer:'"
                             if args.prompt_style == "cot" else "q + '\\nAnswer:'"),
             "extract_rule": "первый завершённый «answer is|:» → RHS последнего ВЕРНОГО "
@@ -539,13 +736,9 @@ def main() -> int:
             "trackio": "ok" if tr is not None else "failed",
             "max_new": args.max_new, "sample_k": args.sample_k, "temp": args.temp,
             "threads": n_thread, "torch": torch.__version__,
-            "items_fp": hashlib.sha256(
-                json.dumps(items, ensure_ascii=False).encode()).hexdigest()[:16],
-            "script_sha256": hashlib.sha256(
-                open(os.path.abspath(__file__), "rb").read()).hexdigest(),
+            "items_fp": items_fp, "script_sha256": script_sha,
             "summary": summ, "records": recs, "wall_s": round(time.time() - t0, 1),
         }
-        dja(art, args.out)
         logline(f"# итог: acc_greedy={summ['acc_greedy']} taxonomy={summ['taxonomy']} "
                 f"stable_err={summ['n_stable_error']}/{summ['n_wrong_for_stability']} "
                 f"годных_для_вставки={summ['n_usable_for_insertion']} "
@@ -553,13 +746,24 @@ def main() -> int:
                 f"{summ['localizable_plan']} из {summ['n_wrong']} "
                 f"| видимость уравнений {summ['eq_visibility'][1]}/{summ['eq_visibility'][0]} "
                 f"wall={art['wall_s']}s → {args.out}")
-        logline("AT8_6_FEAS_DONE")
+        logline("AT8_7_FEAS_DONE")
+        log.write_to(log_path)
+        log_written = True
+        # log_md5 — только после записи лога (AUDIT R2 MAJOR-2: в каноне ключей
+        # log/md5/seed не было вовсе)
+        art["log"] = os.path.relpath(log_path, ROOT)
+        art["log_md5"] = hashlib.md5(open(log_path, "rb").read()).hexdigest()  # noqa: S324
+        dja(art, args.out)
         status = "ok"
         tstage(tr, t0, "analysis", acc_greedy=summ["acc_greedy"])
     finally:
-        finish_trackio(tr, t0, status)
-        log.write_to(LOG_OUT)
+        if not log_written:
+            log.write_to(log_path)
+        md5 = (hashlib.md5(open(log_path, "rb").read()).hexdigest()
+               if os.path.exists(log_path) else None)  # noqa: S324
+        finish_trackio(tr, t0, status, log_md5=md5)
     return 0
+
 
 
 if __name__ == "__main__":

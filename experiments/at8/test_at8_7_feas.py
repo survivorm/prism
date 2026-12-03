@@ -1,11 +1,15 @@
-"""Тест экстрактора/таксономии at8_6_feas (AGENTS п.2: ветки проверяются исполнением).
+"""Тест экстрактора/таксономии at8_7_feas (AGENTS п.2: ветки проверяются исполнением).
 
 Пойманные на пилоте классы ошибок скоринга, каждая — регресс-кейс:
   * «last number» берёт последнее число окна, а там мусор («1.» из нумерованного
     списка) → модель была права, метрика нет;
   * «последнее уравнение» — верстальное, верный ответ стоит раньше;
-  * двукратное вычитание («17 + 25 - 11 = 31 - 11 = 20») — все ЛОКАЛЬНЫЕ уравнения
-    верны, ошибка в плане: это plan_error, а не arith_slip.
+  * двукратное вычитание («17 + 25 - 11 = 31 - 11 = 20») — под машиной r1.1 все
+    ЛОКАЛЬНЫЕ уравнения верны (проверяется первое звено) → plan_error; под цепочным
+    правилом r1.2 (блок 18) та же запись — arith_slip (31 ≠ 20). Оба вектора —
+    осознанные (AUDIT R2 MAJOR-1).
+
+(03.12 переименовано с at8_6: имя AT8_6 занято T8.4 = LoRA-лестницей.)
 """
 import os
 import sys
@@ -13,10 +17,11 @@ import sys
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from at8_6_feas import (  # noqa: E402
-    ITEMS, AnswerStop, classify, eq_visibility, error_position, find_eqs, first_bad_step,
-    gold_of, inter_eq_gold, is_usable, n_steps, novel_operands, norm_math, parse_answer,
-    position_key,
+from at8_7_feas import (  # noqa: E402
+    ITEMS, AnswerStop, chain_stats, classify, classify_chain, error_position,
+    error_position_chain, eq_visibility, find_chain_eqs, find_eqs, first_bad_chain,
+    first_bad_step, gold_of, inter_eq_gold, is_usable, n_steps, novel_operands,
+    norm_math, parse_answer, position_key, position_key_chain,
 )
 
 # 1) явный answer + арифметически верное уравнение
@@ -145,4 +150,43 @@ assert not is_usable(1, 4, 4), "спасённая ошибка не годит�
 assert not is_usable(0, 2, 4), "гуляющая позиция не годится"
 assert not is_usable(None, None, 0), "без сэмплов утверждать нечего"
 
-print("AT8_6_FEAS_TEST_DONE")
+# 18) цепочный разбор r1.2 (AUDIT R2 MAJOR-1): ровно три канон-текста + два края
+# (конвертация единиц и rate с «/» — НЕ уравнения, иначе ложный arith_slip на верных)
+# i=19 — корректная цепочка; ложного bad_eq нет (в r1.1 матчер объявлял
+# «5 * 12 - 18 = 60» — записью, которой в тексте нет)
+T19 = (" 18 books are taken away, so the number of books remaining is "
+       "5 * 12 - 18 = 60 - 18 = 42 books.\nThe answer is 42.")
+cs = find_chain_eqs(T19)
+assert len(cs) == 1 and cs[0]["ok"] and len(cs[0]["exprs"]) == 3, cs
+assert first_bad_chain(T19) == (None, None), "верная цепочка не должна давать bad_eq"
+assert classify_chain(T19, 42)[1] == "correct"
+
+# i=9 — внутренне несогласованная цепочка (31 ≠ 20) → arith_slip (в r1.1 — plan_error)
+T9 = " 17 + 25 - 11 = 31 - 11 = 20 eggs.\nThe answer is 20."
+c9 = find_chain_eqs(T9)
+assert len(c9) == 1 and not c9[0]["ok"], c9
+off9, desc9 = first_bad_chain(T9)
+assert off9 is not None and "31 - 11" in desc9, (off9, desc9)
+assert classify_chain(T9, 31)[1] == "arith_slip", "цепочное правило: это arith_slip"
+assert classify(T9, 31)[1] == "plan_error", "машина r1.1 не меняется (оба вектора)"
+assert error_position_chain(T9, True)[0] == "bad_chain"
+
+# i=29 — $…$-регион с переменной не читается (хвост «2 + 6 - 20» не матчится)
+T29 = ("There were 20 marbles left, so $x/2 + 6 - 20 = 20$.\n"
+       "Solving for $x$, we get $x/2 = 14$, so $x = 28$.\nThe answer is 28.")
+assert find_chain_eqs(T29) == [], "уравнение с x — не машинно-читаемое число"
+assert classify_chain(T29, 28)[1] == "correct"
+
+# конвертация единиц без оператора и rate с «/» в слове — не уравнения
+assert find_chain_eqs("Grandma baked 3 dozen muffins. 3 dozen = 36 muffins.") == []
+assert find_chain_eqs("Lena reads 15 pages a day. 15 pages/day * 6 days = 90 pages.") == []
+
+# простые цепочки: согласованная, и две цепочки в одной строке
+c = find_chain_eqs("Total seats = 4 * 8 = 32.")
+assert len(c) == 1 and c[0]["ok"] and c[0]["vals"] == [32, 32], c
+cs2 = find_chain_eqs("17 + 25 = 42. Next 3 * 4 = 12.")
+assert len(cs2) == 2 and all(x["ok"] for x in cs2), cs2
+assert chain_stats("17 + 25 - 11 = 31 - 11 = 20 eggs.") == (1, 1)
+assert position_key_chain(T9, True) == ("bad_chain", 1), "цепочка до точки вставки считается одной"
+
+print("AT8_7_FEAS_TEST_DONE")

@@ -1,0 +1,340 @@
+{
+ "kind": "AT8_7_feas_rescored_r12",
+ "note": "disk-only реанализ стора машиной r1.2 (цепочный разбор); генераций нет; стор не менялся; ОБА вектора (r1.1 / r1.2) опубликованы — правило 10",
+ "store": "results/AT8/AT8_7_feas.json",
+ "store_script_sha256": "b79c1b30f14c0aa0438a0d19d1f0d77a406d0d8fc20a95828a17a776b790ece0",
+ "store_revision": "r1",
+ "scorer_from": "r1.1",
+ "scorer_to": "r1.2",
+ "rescore_script_sha256": "eccd6727308739ad8acfd44f098868fab9e2555a45562acb0f1f56ee4e5d4109",
+ "n_items": 32,
+ "seed_rule": "6000+100*i+s, T=0.7, top_p=0.95",
+ "canon_log": {
+  "path": "logs/AT8/AT8_7_feas_canon_r1.log",
+  "md5": "cfcfc9934777287ca41121e9de78c4cb",
+  "greedy_lines": 32,
+  "mismatches_vs_store": 0
+ },
+ "r11_vector": {
+  "acc_greedy": 0.8438,
+  "taxonomy": {
+   "correct": 27,
+   "arith_slip": 0,
+   "plan_error": 5,
+   "no_answer": 0
+  },
+  "n_wrong": 5,
+  "localizable": {
+   "bad_eq": 0,
+   "before_answer": 5,
+   "end_of_text": 0
+  },
+  "bad_on_correct": [
+   19,
+   29
+  ],
+  "usable_for_insertion": [
+   17
+  ],
+  "eq_visibility": [
+   47,
+   42
+  ],
+  "wrong_records": [
+   {
+    "i": 1,
+    "cls": "plan_error",
+    "pos_rule": "before_answer",
+    "pos_key": [
+     "before_answer",
+     1
+    ],
+    "n_ok_samples": 3,
+    "n_same_pos": 0
+   },
+   {
+    "i": 8,
+    "cls": "plan_error",
+    "pos_rule": "before_answer",
+    "pos_key": [
+     "before_answer",
+     0
+    ],
+    "n_ok_samples": 2,
+    "n_same_pos": 1
+   },
+   {
+    "i": 9,
+    "cls": "plan_error",
+    "pos_rule": "before_answer",
+    "pos_key": [
+     "before_answer",
+     1
+    ],
+    "n_ok_samples": 4,
+    "n_same_pos": 0
+   },
+   {
+    "i": 17,
+    "cls": "plan_error",
+    "pos_rule": "before_answer",
+    "pos_key": [
+     "before_answer",
+     1
+    ],
+    "n_ok_samples": 0,
+    "n_same_pos": 3
+   },
+   {
+    "i": 26,
+    "cls": "plan_error",
+    "pos_rule": "before_answer",
+    "pos_key": [
+     "before_answer",
+     1
+    ],
+    "n_ok_samples": 2,
+    "n_same_pos": 0
+   }
+  ],
+  "reproduces_committed_r11": true
+ },
+ "r12_vector": {
+  "acc_greedy": 0.8438,
+  "taxonomy": {
+   "correct": 27,
+   "arith_slip": 1,
+   "plan_error": 4,
+   "no_answer": 0
+  },
+  "n_wrong": 5,
+  "localizable": {
+   "bad_chain": 1,
+   "before_answer": 4,
+   "end_of_text": 0
+  },
+  "bad_on_correct": [],
+  "usable_for_insertion": [
+   17
+  ],
+  "n_chains": 41,
+  "n_chain_inconsistent": 1,
+  "chain_per_record": {
+   "0": [
+    1,
+    0
+   ],
+   "1": [
+    1,
+    0
+   ],
+   "2": [
+    0,
+    0
+   ],
+   "3": [
+    2,
+    0
+   ],
+   "4": [
+    0,
+    0
+   ],
+   "5": [
+    1,
+    0
+   ],
+   "6": [
+    2,
+    0
+   ],
+   "7": [
+    1,
+    0
+   ],
+   "8": [
+    0,
+    0
+   ],
+   "9": [
+    1,
+    1
+   ],
+   "10": [
+    2,
+    0
+   ],
+   "11": [
+    1,
+    0
+   ],
+   "12": [
+    1,
+    0
+   ],
+   "13": [
+    1,
+    0
+   ],
+   "14": [
+    1,
+    0
+   ],
+   "15": [
+    1,
+    0
+   ],
+   "16": [
+    0,
+    0
+   ],
+   "17": [
+    1,
+    0
+   ],
+   "18": [
+    2,
+    0
+   ],
+   "19": [
+    1,
+    0
+   ],
+   "20": [
+    1,
+    0
+   ],
+   "21": [
+    1,
+    0
+   ],
+   "22": [
+    2,
+    0
+   ],
+   "23": [
+    2,
+    0
+   ],
+   "24": [
+    2,
+    0
+   ],
+   "25": [
+    1,
+    0
+   ],
+   "26": [
+    1,
+    0
+   ],
+   "27": [
+    4,
+    0
+   ],
+   "28": [
+    4,
+    0
+   ],
+   "29": [
+    0,
+    0
+   ],
+   "30": [
+    2,
+    0
+   ],
+   "31": [
+    1,
+    0
+   ]
+  },
+  "wrong_records": [
+   {
+    "i": 1,
+    "cls": "plan_error",
+    "pos_rule": "before_answer",
+    "pos_key": [
+     "before_answer",
+     1
+    ],
+    "n_ok_samples": 3,
+    "n_same_pos": 0
+   },
+   {
+    "i": 8,
+    "cls": "plan_error",
+    "pos_rule": "before_answer",
+    "pos_key": [
+     "before_answer",
+     0
+    ],
+    "n_ok_samples": 2,
+    "n_same_pos": 1
+   },
+   {
+    "i": 9,
+    "cls": "arith_slip",
+    "pos_rule": "bad_chain",
+    "pos_key": [
+     "bad_chain",
+     1
+    ],
+    "n_ok_samples": 4,
+    "n_same_pos": 1
+   },
+   {
+    "i": 17,
+    "cls": "plan_error",
+    "pos_rule": "before_answer",
+    "pos_key": [
+     "before_answer",
+     1
+    ],
+    "n_ok_samples": 0,
+    "n_same_pos": 3
+   },
+   {
+    "i": 26,
+    "cls": "plan_error",
+    "pos_rule": "before_answer",
+    "pos_key": [
+     "before_answer",
+     1
+    ],
+    "n_ok_samples": 2,
+    "n_same_pos": 0
+   }
+  ]
+ },
+ "changed_r11_to_r12": [
+  {
+   "i": 9,
+   "r11": {
+    "ans": 20,
+    "cls": "plan_error"
+   },
+   "r12": {
+    "ans": 20,
+    "cls": "arith_slip"
+   }
+  }
+ ],
+ "eq_visibility_r11": [
+  47,
+  42
+ ],
+ "eq_visibility_r1": [
+  47,
+  35
+ ],
+ "n_steps_dist": {
+  "1": 2,
+  "2": 29,
+  "3": 1
+ },
+ "i_inter_eq_gold": [
+  24
+ ],
+ "wall_s": 0.02
+}
