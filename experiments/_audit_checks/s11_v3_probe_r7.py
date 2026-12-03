@@ -47,8 +47,9 @@ MACHINE = "s11-v3-probe-r7"
 MACHINE_SUBREVISION = 1
 KIND = "probe"
 MARKER = "S11_V3_PROBE_R7_DONE"
-RUN_NAME = "expS11_probe_r7_r1"
-RUN_REVISION = 1                                   # суффикс _rN имени рана (G7-9, поле run_revision)
+RUN_NAME = "expS11_probe_r7_r2"  # r1 завершился crash (KeyError в build_pairs_qa7, см. EXEC_NOTES);
+# trackio 0.45.1 при повторном init с тем же именем даёт дубль — релонч идёт под _r2 (AGENTS)
+RUN_REVISION = 2                                   # суффикс _rN имени рана (G7-9, поле run_revision)
 TZ_PATH = os.path.join(ROOT, "docs", "TZ_S11_R7_GRAFT.md")
 TZ_SHA256 = ("519f6a01386a814e510262c79e5e6cf9734b30179f579141b4dfebf08760fdf7")
 POOL48 = os.path.join(ROOT, "data", "calib_pins",
@@ -1548,7 +1549,7 @@ def run7(args):
     n_qd_narrow = sum(1 for p in pairs_qd_narrow if p["accepted"])
     pairs_qa = []
     for d in docs:
-        pairs_qa += build_pairs_qa7(d, probes, agg_g, cand_g, ctx["thr"], ctx["A_by_doc"])
+        pairs_qa += build_pairs_qa7(d, probes, agg_g, cand_g, ctx["thr"], ctx["A_by_doc"][d])
     degraded = n_qd_narrow < SUP_MIN_PAIRS
     if degraded:
         pairs_qd, counters = [], {}
@@ -2031,6 +2032,25 @@ def self_check():
     # 21. эскалация с r7 support_state
     kn, notes = R6.escalation_need(cY, 6, 24)
     ck("escalation_only_ok_questions", isinstance(kn, (int, type(None))))
+    # 22. R7-krash-фикс: build_pairs_qa7 принимает per-doc список A_base (KeyError(186) в
+    # полном прогоне: вызов передавал dict doc->list; путь с успехами графта в смоуке не жил)
+    pr22 = [{"doc": 0, "probe_idx": 0, "success": True, "A_g": 0.5, "A_base": 0.01, "j_g": 180},
+            {"doc": 0, "probe_idx": 1, "success": True, "A_g": 0.5, "A_base": 0.01, "j_g": 190}]
+    Ag22 = [0.01] * 225
+    Ag22[180] = Ag22[190] = 0.5
+    cd22 = [{"n_cand": 1, "cand": [(500 + i, 0.5)]} for i in range(225)]
+    pq22 = build_pairs_qa7(0, pr22, {(0, 0): Ag22, (0, 1): Ag22}, {(0, 0): cd22, (0, 1): cd22},
+                           {0: [0.2, 0.1]}, Ag22)
+    acc22 = [r for r in pq22 if r["accepted"]]
+    ck("build_pairs_qa7_per_doc", len(acc22) == 2 and {r["j_a"] for r in acc22} == {180, 190}
+       and all(r["j_b"] not in (180, 190) and r["A_base_b"] == 0.01 for r in acc22))
+    ck("build_pairs_qa7_partner_low_gate", not any(
+        r["accepted"] for r in build_pairs_qa7(
+            0, pr22[:1], {(0, 0): Ag22}, {(0, 0): cd22}, {0: [0.2, 0.1]},
+            [0.9] * 225)))
+    _src22 = open(__file__, encoding="utf-8").read()
+    _bad22 = 'ctx["A_by_doc"]' + ')'          # собрано из частей: не матчится самому себе
+    ck("caller_passes_per_doc_A", 'ctx["A_by_doc"][d])' in _src22 and _bad22 not in _src22)
     path = SELF_CHECK_ART
     dump_json_atomic({"machine": MACHINE, "n_checks": len(checks), "checks": checks,
                       "marker": MARKER}, path)

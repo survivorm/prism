@@ -211,3 +211,20 @@ R3: промт `docs/dynamic/PROMPT_TZ_S11_R7_REVIEW_R3.md`, объект v3 `cf
   (это и есть задуманный MINOR-2 публикационный факт).
 - Луп кода: R1 REVISE → R2 PASS + правки → R3 PASS. Кандидат запуска: f703c1c3 (заморожен для
   прогона; script_sha публикуется в trackio/config и артефакте).
+
+## Полный прогон r1: CRASH + фикс (2026-12-03)
+- `./run_one.sh s11_r7_full` (f703c1c3): скан 48 док 222s ok; графт-скан 192 проб, success=49,
+  qa_pairable ok=7 — креш в `build_pairs_qa7` (`KeyError: 186`): вызов передавал dict
+  `doc->list` туда, где функция ждёт per-doc список (A_base[j_l]); путь с успехами графта в
+  смоуках не жил (в смоуках success=0) — классика «ветка не исполнялась». Crash-каналы отработали:
+  `results/local_probe/s11_v3_probe_r7.json` status=crash + error, trackio finish(crash), RUN_RC=1.
+- Фикс: вызов → `ctx["A_by_doc"][d]` (58fad506). Battery +3 теста (74 PASS): функциональный
+  build_pairs_qa7 (2 пары cap/партнёры), гейт партнёра по thrT1, anti-regression скан исходника
+  на проводку вызова. Pyflakes 0.
+- Смоук-валидация ФИКСА на реальных данных: 12 док (`/tmp/s11_r7_smoke5_artifact.json`):
+  success=9, `pairs_q_a_prime` 1 принята (doc5 185/184 ds=1), `pairs_q_d_prime` 3 приняты (doc11),
+  support n_docs_qd=1 / n_docs_qa_candidate=1 ⇒ суб-статусы GRAFT_EMPTY / CAND_LT24 ⇒
+  NO_CARRIER_BOTH (пре-регистрированный исход (б)); путь пары+п.дегр+эскалация живы.
+- Bookkeeping релонча: `RUN_NAME`/`RUN_REVISION` → `expS11_probe_r7_r2`/2 (trackio при повторном
+  init с тем же именем даёт дубль — AGENTS; TZ §«Trackio» называл r1-имя для первого запуска,
+  правило именования с ревизией в имени — то же самое, правилу вердиктов изменения нет).

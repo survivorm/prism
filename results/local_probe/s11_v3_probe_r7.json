@@ -1,0 +1,26 @@
+{
+ "source": "s11_v3_probe_r7",
+ "machine": "s11-v3-probe-r7",
+ "machine_subrevision": 1,
+ "meta": {
+  "machine_subrevision": 1,
+  "script_sha256": "f703c1c32a3fb7a14ab2389bce0740d37e6bc4f0941a09e268a73dc6ca11cf46",
+  "tz_sha256": "519f6a01386a814e510262c79e5e6cf9734b30179f579141b4dfebf08760fdf7",
+  "started_at": "2026-12-03T12:07:34",
+  "finished_at": "2026-12-03T12:20:24",
+  "wall_s": 770.6694023609161,
+  "n_threads": 4,
+  "seed": 20261203,
+  "SEED_BOOT": 20261204,
+  "boot_B": 10000,
+  "status": "crash",
+  "error": "KeyError: 186"
+ },
+ "status": "crash",
+ "gates": {},
+ "verdict": null,
+ "canon_path": "/home/survivor/work/prism/results/local_probe/s11_v3_probe_r7.json",
+ "log_path": "/home/survivor/work/prism/logs/S11/s11_v3_probe_r7.log",
+ "report_path": "/home/survivor/work/prism/docs/dynamic/S11_R7_REPORT.md",
+ "marker": "S11_V3_PROBE_R7_DONE"
+}
