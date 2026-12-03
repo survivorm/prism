@@ -58,5 +58,13 @@ exclude = [
 ]
 
 [tool.ruff.lint]
+# Unused-переменные, переименованные в *_x (ruff F841 cleanup): игнорировать по префиксу "_".
+dummy-variable-rgx = "^_"
+
+[tool.ruff.lint.per-file-ignores]
+# Стадии phi_s* исполняются concatenation c phi_lib.py (tools/kaggle_s11_r2c_full.sh):
+# имена библиотеки (np, torch, TEXTS, ...) не определены в самом файле — по дизайну.
+"experiments/_audit_checks/phi_s*.py" = ["F821"]
+
 # Keep ruff's default rule set (E4, E7, E9, F). Real issues are fixed in-source;
 # generated notebooks are excluded above rather than papered over here.
