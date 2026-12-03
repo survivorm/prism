@@ -1905,6 +1905,23 @@ docs/paper.md, docs/ref-exp.md не трогать; файлы параллел�
   n≈10–12, ~0.8)? Рекомендация — 64.** После решения: правки TZ по 8 блокам из
   ответки, машина r1 → r1.1, коммит явными путями (TZ + 2 ревью + ответка + PLAN +
   `_self.md`).
+- [x] **Правка TZ по 8 блокам + коммит ревью-раунда (78e54a9):** TZ_AT8_7.md r1
+  (flip_correct первичная, n по замеру, C7-гейт m≥3 + max(позиций) + α/p0, before-task
+  диагностика, after-site arith<3, equal-length assert, gold_deriv_1op, бюджет 15.6 %,
+  cost-stop, log_md5, seed_rule). Коммит: TZ + 2 ревью + 2 _self + ответка + PLAN.
+- [x] **Префлайт (TZ §6) — написано + само-аудит + смоук + запущено:**
+  `experiments/at8/at8_7_preflight.py` (машина переиспользована из at8_7_feas;
+  c7_phrase из дерева gold_expr через ast; вставка before-site/before-task; flip_correct
+  ==gold + явный ответ). Банк v2 = 32 v1 (ITEMS) + 8 новых 3-шаговых с дистракторами
+  (`experiments/at8/bank_v2.json`, 40 задач, assert'ы пройдены). Смоук (1 new + 1 v1,
+  K=2) end-to-end PASS: C7 даёт флип (модель копирует полное решение), s/gen ≈ 32 с,
+  маркер AT8_7_PREFLIGHT_DONE, trackio ok, артефакт валиден (убран на
+  AT8_7_preflight_smoke1.json). Само-аудит: пойманы и починены c7_phrase (str→float),
+  v1 pos_rule (r1.1→r1.2 из out), мёртвый --resume, поле machine, load-time в логе.
+  **Запущен полный префлайт** (run_one.sh, nice -n 10, K=8, r1, PID 1417691,
+  ~2 ч): Q1 база 8 новых → 40/64; Q2 C7 на 5 v1 + новых ошибках, обе позиции → STOP;
+  Q3 позиция; Q4 s/gen. По завершении: прочитать лог + артефакт, решение 40/64 +
+  STOP/continue, затем основной прогон на Kaggle (GPU).
 
 **Границы (не менять):** paper.md до вердикта; стор `AT8_7_feas.json` (r1) и артефакты
 не перепускаются — данные только из них; LoRA-лестница (T8.4, слот AT8_6) не трогается;
