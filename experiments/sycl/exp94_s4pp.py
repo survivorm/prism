@@ -39,7 +39,13 @@ n = число РАЗЛИЧНЫХ АДРЕСОВ, не число запросо
 Артефакт results/e94/S4pp.json пишется при ЛЮБОМ исходе, включая смерть сервера;
 каждый запрос дописывается в /tmp/e94_s4pp_reqs.jsonl СРАЗУ (пиши-первым).
 """
-import json, os, subprocess, sys, tarfile, time, traceback
+import json
+import os
+import subprocess
+import sys
+import tarfile
+import time
+import traceback
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 from exp94_sycl_common import LlamaServer, pick_port, san, SERVER_ARGS
@@ -475,7 +481,8 @@ def main():
                              g12=round(b["g12"], 4), rank2=b["rank2"]))
         if halt:
             rec.update(status="skipped", why=halt)
-            recs.append(rec); emit_line(rec)
+            recs.append(rec)
+            emit_line(rec)
             print("[req] %-12s SKIP (%s)" % (tag, halt), flush=True)
             return rec
         try:
@@ -485,7 +492,8 @@ def main():
             if not srv.alive():
                 halt = "server died during %s (alive()=False)" % tag
                 rec.update(status="error", err=halt)
-                recs.append(rec); emit_line(rec)
+                recs.append(rec)
+                emit_line(rec)
                 print("[req] %-12s DEAD" % tag, flush=True)
                 return rec
             ro = readout(resp)
@@ -521,7 +529,8 @@ def main():
                 first_err = "%s: %s" % (tag, repr(e)[:200])
             if not srv.alive():
                 halt = "server died at %s (%r)" % (tag, e)
-        recs.append(rec); emit_line(rec)
+        recs.append(rec)
+        emit_line(rec)
         print("[req] %-12s %-7s emit=%-6s top1=%-6s rank=%-4s echo_bias=%-8s %s"
               % (tag, rec["status"], rec.get("emit"), rec.get("top1"),
                  rec.get("rank"), rec.get("echo_bias_tokens"),

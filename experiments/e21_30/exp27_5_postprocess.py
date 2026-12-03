@@ -19,7 +19,6 @@ Outputs: results/exp27_5_postprocess.json
 import argparse
 import hashlib
 import json
-import sys
 import time
 from itertools import combinations
 
@@ -129,7 +128,7 @@ def spectral_null(J, labels, rng, B=B_ROT):
 
 def halfsplit_reliability(C, labels, n_per, eps=1e-12):
     """All C(8,4)=70 half-splits per domain. Delta_half, S_half per spec 7.4."""
-    idx = {d: [i for i, l in enumerate(labels) if l == d] for d in set(labels)}
+    idx = {d: [i for i, li in enumerate(labels) if li == d] for d in set(labels)}
     diffs, stabs = [], []
     for d, ids in idx.items():
         for A in combinations(ids, 4):
@@ -184,7 +183,7 @@ def token_gramian_cosine(J):
     """K^G_ij = <G_i, G_j>_F / (||G_i||_F ||G_j||_F), G_i = J_i J_i^T."""
     G = np.einsum('ikd,ild->ikl', J, J)
     nG = np.linalg.norm(G, axis=(1, 2))
-    n, K = G.shape[0], G.shape[1]
+    _n, _K = G.shape[0], G.shape[1]
     Kc = np.einsum('ikl,jkl->ij', G, G) / np.outer(nG, nG)
     np.fill_diagonal(Kc, 1.0)
     return Kc
@@ -349,8 +348,8 @@ def uniform_mode_block(J, C, E):
     )
 
 
-def run_layer(l, J, P, U, h, labels, rng, D, ck=None):
-    print(f'--- layer {l} ---', flush=True)
+def run_layer(li, J, P, U, h, labels, rng, D, ck=None):
+    print(f'--- layer {li} ---', flush=True)
     E_all = np.einsum('ikd,ikd->i', J, J)
     valid = E_all > 1e-12
     excl = int((~valid).sum())
@@ -372,7 +371,7 @@ def run_layer(l, J, P, U, h, labels, rng, D, ck=None):
     print(f'  halfsplit: d={d_half:.4f} s={s_half:.4f} ({time.time()-t0:.1f}s)', flush=True)
 
     m = mask_from_labels(labels, len(labels))
-    iu = np.triu_indices_from(C, 1)
+    _iu = np.triu_indices_from(C, 1)
     corr = {'rho_C_' + k: pair_spearman(C, Dp[k]) for k in
             ['dh', 'dH', 'dsigma_z', 'dlogE']}
     # аудит v6 F12: g_uni на gauge-free J тождественный ноль (uᵗJ = Σ_k J_k/√K = 0),
@@ -397,7 +396,7 @@ def run_layer(l, J, P, U, h, labels, rng, D, ck=None):
           f'rhoNN={clus["rho_NN"]:.3f} ({time.time()-t0:.1f}s)', flush=True)
 
     unif = uniform_mode_block(J, C, E)
-    corr_pos = corr_per_position(ck, l, labels, len(labels) // 4, ['wiki', 'math', 'code', 'chat']) if ck is not None else {}
+    corr_pos = corr_per_position(ck, li, labels, len(labels) // 4, ['wiki', 'math', 'code', 'chat']) if ck is not None else {}
     return dict(
         domain=dict(C_within=mean_offdiag(C, m), C_cross=mean_offdiag(C, ~m),
                     T_domain=T0, p_perm=p_perm, p_rot=p_rot),
@@ -415,16 +414,16 @@ def run_layer(l, J, P, U, h, labels, rng, D, ck=None):
     )
 
 
-def corr_per_position(ck, l, labels, n_samples, domains, S=64, K=128):
+def corr_per_position(ck, li, labels, n_samples, domains, S=64, K=128):
     """Review rec 2: rho(C, Delta features) at S=64 positions 1, 2, 4, 8 (main slice = pos 0)."""
     out = {}
     for pos in (1, 2, 4, 8):
         try:
-            Jraw = np.stack([ck['JR'][(d, i, l, S, pos)][:K].numpy()
+            Jraw = np.stack([ck['JR'][(d, i, li, S, pos)][:K].numpy()
                              for d in domains for i in range(n_samples)], 0)
-            P = np.stack([ck['P128'][(d, i, l, S, pos)][:K].numpy()
+            P = np.stack([ck['P128'][(d, i, li, S, pos)][:K].numpy()
                           for d in domains for i in range(n_samples)], 0)
-            h = np.stack([ck['H'][(d, i, l, S, pos)].numpy()
+            h = np.stack([ck['H'][(d, i, li, S, pos)].numpy()
                           for d in domains for i in range(n_samples)], 0)
         except KeyError:
             out[str(pos)] = None
@@ -473,21 +472,21 @@ def sensitivity(ck, domains, n_samples, U, rng):
               ('S256_K128_p0', 256, 128, 0)]
     for name, S, K, pos in slices:
         per_l = {}
-        for l in LAYERS:
+        for li in LAYERS:
             try:
-                Jraw = np.stack([ck['JR'][(d, i, l, S, pos)][:K].numpy()
+                Jraw = np.stack([ck['JR'][(d, i, li, S, pos)][:K].numpy()
                                  for d in domains for i in range(n_samples)], 0)
-                P = np.stack([ck['P128'][(d, i, l, S, pos)][:K].numpy()
+                P = np.stack([ck['P128'][(d, i, li, S, pos)][:K].numpy()
                               for d in domains for i in range(n_samples)], 0)
-                h = np.stack([ck['H'][(d, i, l, S, pos)].numpy()
+                h = np.stack([ck['H'][(d, i, li, S, pos)].numpy()
                               for d in domains for i in range(n_samples)], 0)
             except KeyError:
-                per_l[str(l)] = None
+                per_l[str(li)] = None
                 continue
             p = P / P.sum(1, keepdims=True)
             J = p[:, :, None] * (Jraw - np.einsum('ik,ikd->id', p, Jraw)[:, None, :])
             T0, pp, sm, rn = _light_metrics(J, P, U, h, labels)
-            per_l[str(l)] = dict(T_domain=float(T0), p_perm=float(pp), S_max_k4=float(sm), rho_NN_k4=float(rn))
+            per_l[str(li)] = dict(T_domain=float(T0), p_perm=float(pp), S_max_k4=float(sm), rho_NN_k4=float(rn))
         out[name] = per_l
         print(f'sensitivity {name}: T_domain per layer ' +
               ' '.join(f'L{k}={v["T_domain"]:+.4f}' if v else f'L{k}=n/a'
@@ -540,7 +539,7 @@ def main():
         return
 
     exp = json.load(open(a.json))
-    layers = exp['params']['layers']
+    _layers = exp['params']['layers']
     domains = exp['params']['domains']
     n_samples = exp['params']['n_samples']  # per domain
     print(f'exp27: {a.json}  jcache: {a.jcache}', flush=True)
@@ -551,12 +550,12 @@ def main():
     per_layer = {}
     ck = torch.load(a.jcache, map_location='cpu', weights_only=False)
     U = np.asarray(ck['U128'], dtype=np.int64)
-    for l in LAYERS:
-        Jraw = np.stack([ck['JR'][(dom, i, l, 64, 0)][:K_MAX].numpy()
+    for li in LAYERS:
+        Jraw = np.stack([ck['JR'][(dom, i, li, 64, 0)][:K_MAX].numpy()
                          for dom in domains for i in range(n_samples)], 0)
-        P = np.stack([ck['P128'][(dom, i, l, 64, 0)][:K_MAX].numpy()
+        P = np.stack([ck['P128'][(dom, i, li, 64, 0)][:K_MAX].numpy()
                       for dom in domains for i in range(n_samples)], 0)
-        h = np.stack([ck['H'][(dom, i, l, 64, 0)].numpy()
+        h = np.stack([ck['H'][(dom, i, li, 64, 0)].numpy()
                       for dom in domains for i in range(n_samples)], 0)
         # Spec 5.1: cache holds RAW J. Apply gauge-free projector J^(p) = P(p)J =
         # p*(J - Jbar_p) with p = P128 renormalized on U (P128 already restricted+renorm'd).
@@ -564,7 +563,7 @@ def main():
         p = P / P.sum(1, keepdims=True)
         Jbar = np.einsum('ik,ikd->id', p, Jraw)          # (n, D)
         J = p[:, :, None] * (Jraw - Jbar[:, None, :])    # (n, K, D), sum_k J = 0
-        per_layer[str(l)] = run_layer(l, J, P, U, h, labels, rng, int(ck['D']), ck)
+        per_layer[str(li)] = run_layer(li, J, P, U, h, labels, rng, int(ck['D']), ck)
 
     print('sensitivity (F.6):', flush=True)
     sens = sensitivity(ck, domains, n_samples, U, rng)
@@ -584,23 +583,23 @@ def main():
     print()
     print('| слой | C_within | C_cross | p_perm | p_rot | half_stab | rho(C,Delh) | rho(C,DelH) | rho(C,DellogE) | S_max | gap_k | rho_NN | coph |')
     print('|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
-    for l in LAYERS:
-        r = per_layer[str(l)]
-        print(f"| {l} | {r['domain']['C_within']:.3f} | {r['domain']['C_cross']:.3f} | "
+    for li in LAYERS:
+        r = per_layer[str(li)]
+        print(f"| {li} | {r['domain']['C_within']:.3f} | {r['domain']['C_cross']:.3f} | "
               f"{r['domain']['p_perm']:.3f} | {r['domain']['p_rot']:.3f} | "
               f"{r['halfsplit']['mean_stability']:.3f} | "
               f"{r['correlations']['rho_C_dh']:.3f} | {r['correlations']['rho_C_dH']:.3f} | "
               f"{r['correlations']['rho_C_dlogE']:.3f} | "
               f"{r['clustering']['silhouette_max']:.3f} | {r['clustering']['gap_selected_k']} | "
               f"{r['clustering']['rho_NN']:.3f} | {r['clustering']['cophenetic_corr']:.3f} |")
-    for l in LAYERS:
-        r = per_layer[str(l)]
+    for li in LAYERS:
+        r = per_layer[str(li)]
         dom, cl, hs = r['domain'], r['clustering'], r['halfsplit']
         verdict = ('domain axis REAL (p_perm<0.05, p_rot<0.05)'
                    if dom['p_perm'] < 0.05 and dom['p_rot'] < 0.05 else
                    'domain axis NOT supported' if dom['p_perm'] >= 0.05 else
                    'spectral-artifact risk (p_rot>=0.05)')
-        print(f"L{l}: {verdict}; T_domain={dom['T_domain']:+.3f} "
+        print(f"L{li}: {verdict}; T_domain={dom['T_domain']:+.3f} "
               f"(p_perm={dom['p_perm']:.3f}, p_rot={dom['p_rot']:.3f}); "
               f"halfstab={hs['mean_stability']:.3f}; "
               f"S_max={cl['silhouette_max']:.3f}@k{cl['silhouette_argmax_k']}, "

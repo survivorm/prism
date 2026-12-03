@@ -10,7 +10,11 @@ halt_reason писавшийся до вычисления halt, мёртвая 
 Запуск: S4PP_MODES=M1 python3 experiments/e94_s4pp_rehearsal.py   (без S4PP_MODES — все миры)
 Артефакты миров: /tmp/s4pp_t/S4pp_<mode>.json, их проверяет experiments/e94_s4pp_audit.py.
 """
-import json, os, subprocess, sys, tarfile
+import json
+import os
+import subprocess
+import sys
+import tarfile
 sys.path.insert(0, 'experiments')
 import exp94_s4pp as M
 
@@ -210,4 +214,4 @@ assert A.get("halt_reason") == "crash", ("tamper: артефакт не поме
 assert "AssertionError" in A.get("trace", ""), "tamper: в trace нет AssertionError"
 assert "requests" not in A, "tamper: в артефакте есть запросы — значит они всё-таки были"
 print("tamper: rc=3, halt_reason=crash, сервер не запускался, запросов 0 — гейт живой")
-print("   ", [l for l in p.stderr.strip().splitlines() if "уплыл" in l][:1])
+print("   ", [li for li in p.stderr.strip().splitlines() if "уплыл" in li][:1])

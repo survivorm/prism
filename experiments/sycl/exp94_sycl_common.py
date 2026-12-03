@@ -4,7 +4,11 @@
 Всё, что здесь сравнивается, проверяется grep'ом в ~/work/llama.cpp (0b8cfb8fe);
 показания — в results/e94/NOTES.md (секция grep-доказательства).
 """
-import json, os, socket, subprocess, time
+import json
+import os
+import socket
+import subprocess
+import time
 import urllib.request
 import numpy as np
 
@@ -182,7 +186,7 @@ class LlamaServer:
 
     def foreign_running(self):
         r = subprocess.run(["pgrep", "-x", "llama-server"], capture_output=True, text=True)
-        return [l.strip() for l in r.stdout.split() if l.strip()]
+        return [li.strip() for li in r.stdout.split() if li.strip()]
 
     def start(self):
         foreign = self.foreign_running()

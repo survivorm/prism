@@ -182,7 +182,7 @@ def _aggregates(pos_data: dict, mask: np.ndarray) -> dict:
              if mask[i] and pos_data[i]["valid"]] for k in range(8)]
     vals_d5 = [pos_data[i]["d5_abs"] for i in range(len(mask))
                if mask[i] and pos_data[i]["valid"]]
-    n_valid = len(vals_d2)
+    _n_valid = len(vals_d2)
     stable = [i for i in range(len(mask)) if mask[i] and pos_data[i]["stable"]]
     min_cos_vals = [pos_data[i]["min_abs_cos"] for i in range(len(mask))
                     if mask[i] and pos_data[i]["min_abs_cos"] is not None]
@@ -389,7 +389,9 @@ def main() -> int:
     for L in LAYERS:
         for pop in ("all", "non_sentinel", "sentinel_only"):
             e = layers_payload[f"L{L}"][pop]
-            d2 = e["d2_u1"]; d5 = e["d5_abs_beta"]; u1 = e["u1_stability"]
+            d2 = e["d2_u1"]
+            d5 = e["d5_abs_beta"]
+            u1 = e["u1_stability"]
             iqr2 = f"[{d2['iqr'][0]:.4f}, {d2['iqr'][1]:.4f}]" if d2["iqr"] else "—"
             iqr5 = f"[{d5['iqr'][0]:.2e}, {d5['iqr'][1]:.2e}]" if d5["iqr"] else "—"
             mac = u1["min_abs_cos"]
@@ -421,7 +423,7 @@ def main() -> int:
                      f"(публикуются с пометкой, а не как числа; число остаётся в JSON — "
                      f"store не искажается).")
         lines.append("")
-    lines.append(f"### Провенанс")
+    lines.append("### Провенанс")
     lines.append("")
     diffstat = subprocess.run(
         ["git", "diff", "--numstat", "--", "experiments/_audit_checks/c1_sentinel_medians.py"],
@@ -430,14 +432,14 @@ def main() -> int:
     st_untracked = subprocess.run(
         ["git", "status", "--short"], cwd=ROOT, capture_output=True, text=True
     ).stdout
-    untracked = [l for l in st_untracked.splitlines()
-                 if l.startswith("??") and ("c1_sentinel_medians" in l
-                                             or "exp36_sentinel_medians" in l
-                                             or "STRAYED_C1_RESULT" in l)]
+    untracked = [li for li in st_untracked.splitlines()
+                 if li.startswith("??") and ("c1_sentinel_medians" in li
+                                             or "exp36_sentinel_medians" in li
+                                             or "STRAYED_C1_RESULT" in li)]
     lines.append(f"git diff --numstat (свои изменения): {diffstat or '— (свои файлы новые)'}")
     lines.append("untracked (свои):")
-    for l in untracked:
-        lines.append(f"  {l}")
+    for li in untracked:
+        lines.append(f"  {li}")
     lines.append("")
     lines.append("Канон (`docs/paper.md`, `docs/ref-exp.md`) не тронут.")
     lines.append("")

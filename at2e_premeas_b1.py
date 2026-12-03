@@ -1,8 +1,14 @@
-import sys; sys.modules["fla"] = None
-import os
-os.environ["OMP_NUM_THREADS"] = "4"; os.environ["MKL_NUM_THREADS"] = "4"; os.environ["OPENBLAS_NUM_THREADS"] = "4"
-import torch, numpy as np, time, json
-from transformers import AutoModelForCausalLM
+import sys
+sys.modules["fla"] = None
+import os  # noqa: E402
+os.environ["OMP_NUM_THREADS"] = "4"
+os.environ["MKL_NUM_THREADS"] = "4"
+os.environ["OPENBLAS_NUM_THREADS"] = "4"
+import torch  # noqa: E402
+import numpy as np  # noqa: E402
+import time  # noqa: E402
+import json  # noqa: E402
+from transformers import AutoModelForCausalLM  # noqa: E402
 torch.set_num_threads(4)
 t0 = time.time()
 model = AutoModelForCausalLM.from_pretrained("/data/Qwen/Qwen3.5-0.8B", torch_dtype=torch.float32,
@@ -42,7 +48,8 @@ for cell_id, L_IDX in ((0, 11), (1, 12)):
     # B0: 8 top-PCA + 8 bottom-PCA (centered hidden, 128x1024, f64) + 16 gQR (per-cell seed)
     Hc = hL.double() - hL.double().mean(0, keepdim=True)
     vh = np.linalg.svd(Hc.numpy(), full_matrices=False)[2]   # [1024, 128]
-    top8 = vh[:8]; bot8 = vh[119:127]
+    top8 = vh[:8]
+    bot8 = vh[119:127]
     # gQR (r3, N2 fix): A (16,1024) Gaussian; directions = COLUMNS of QR(A^T) (1024x16):
     # unit + orthonormal, Stiefel-Haar. (Rows of R from wide reduced QR — NOT unit/orthonormal,
     # verified numerically: norms ~30-33, cos ~0.07 — excluded.)
@@ -69,7 +76,8 @@ for cell_id, L_IDX in ((0, 11), (1, 12)):
         rows_m = zm[T_POS:T_POS + H + 1].double().numpy()
         q_t = q_of((rows_p[0] - rows_m[0]) / 2.0, pt)
         qf = [q_of((rows_p[k] - rows_m[k]) / 2.0, ps[k]) for k in range(1, H + 1)]
-        qts.append(q_t); qfuts.append(float(np.mean(qf)))
+        qts.append(q_t)
+        qfuts.append(float(np.mean(qf)))
     # floor
     v0 = torch.as_tensor(b0[0])
     with torch.no_grad():
@@ -81,7 +89,8 @@ for cell_id, L_IDX in ((0, 11), (1, 12)):
     floor_q = max(q_floor_meas, q_quant)
     qts_s = sorted(qts)
     def pct(a, p):
-        a = np.sort(np.asarray(a, dtype=float)); k = (len(a) - 1) * p / 100.0
+        a = np.sort(np.asarray(a, dtype=float))
+        k = (len(a) - 1) * p / 100.0
         f, c = int(np.floor(k)), min(int(np.ceil(k)), len(a) - 1)
         return float(a[f] + (a[c] - a[f]) * (k - f))
     out[f"L{L_IDX}"] = {

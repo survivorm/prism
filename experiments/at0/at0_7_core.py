@@ -188,7 +188,7 @@ def lookup_resid(x, tk, p):
 def _group_resid(x, Sx, b, key, den):
     """Σ_d|S_x − S_groupmean|²/Σ_d|S_x|² для группировки key (создатель lookup/Rtok).
     Sx — S_d(p), уже посчитанный в lookup_resid (K3 r2-exec: не пересчитывать gemm)."""
-    T = x.shape[0]
+    _T = x.shape[0]
     order = np.argsort(key, kind="stable")
     ks = key[order]
     groups = np.split(order, np.flatnonzero(ks[1:] != ks[:-1]) + 1)

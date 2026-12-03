@@ -26,7 +26,8 @@ def tau_amp(S):  # S: [T,R]
 
 
 # --- Q1 геодезика: S_t = s0 + v*t*(1+шум масштаба), tiny пертурбация вдоль пути
-v = rng.normal(size=R); s0 = np.sort(rng.uniform(1, 10, R))[::-1]
+v = rng.normal(size=R)
+s0 = np.sort(rng.uniform(1, 10, R))[::-1]
 geo = [tau_amp(s0[None, :] * 0 + (s0 + v * np.arange(T)[:, None] * 0.05) + rng.normal(0, 1e-3, (T, R)))
        for _ in range(200)]
 print("Q1 геодезика (линейный дрейф + малый шум):  τ_amp2 = %.4f ± %.4f" % (np.mean(geo), np.std(geo)))

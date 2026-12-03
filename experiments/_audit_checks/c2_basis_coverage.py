@@ -260,9 +260,9 @@ def main() -> int:
     }
     git_status_before = subprocess.run(
         ["git", "status", "--short"], cwd=ROOT, capture_output=True, text=True).stdout
-    staged = [l for l in git_status_before.splitlines() if l[:2] in ("M ", "A ", " R")
-              or l[0] in ("M", "A")]
-    if any("exp37_basis" in l or "c2_basis" in l for l in staged):
+    staged = [li for li in git_status_before.splitlines() if li[:2] in ("M ", "A ", " R")
+              or li[0] in ("M", "A")]
+    if any("exp37_basis" in li or "c2_basis" in li for li in staged):
         _stop("в staged-состоянии появились C2-файлы — недопустимо (git add -f не выполняется)")
 
     payload = {
@@ -301,8 +301,8 @@ def main() -> int:
     lines.append("")
     lines.append(f"- Скрипт: `experiments/_audit_checks/c2_basis_coverage.py` (sha256 "
                  f"`{payload['meta']['script_sha256']}`), git head `{payload['meta']['git_head']}`.")
-    lines.append(f"- Машина: `exp37_basis_coverage` r1 (disk-only; без forward; без trackio "
-                 f"по прецеденту TZ S2 §10).")
+    lines.append("- Машина: `exp37_basis_coverage` r1 (disk-only; без forward; без trackio "
+                 "по прецеденту TZ S2 §10).")
     lines.append("")
     lines.append("## 1. Базис × покрытие")
     lines.append("")
@@ -358,10 +358,10 @@ def main() -> int:
     lines.append("")
     st_after = subprocess.run(
         ["git", "status", "--short"], cwd=ROOT, capture_output=True, text=True).stdout
-    untracked = [l for l in st_after.splitlines() if l.startswith("??") and
-                 ("c2_basis" in l or "exp37_basis" in l or "STRAYED_C2_RESULT" in l)]
+    untracked = [li for li in st_after.splitlines() if li.startswith("??") and
+                 ("c2_basis" in li or "exp37_basis" in li or "STRAYED_C2_RESULT" in li)]
     # сводка пишется ПОСЛЕ git status — добавляем её явно (файл существует после записи)
-    if not any("STRAYED_C2_RESULT" in l for l in untracked):
+    if not any("STRAYED_C2_RESULT" in li for li in untracked):
         untracked.append("?? docs/dynamic/STRAYED_C2_RESULT.md (пишется сейчас)")
     ign = subprocess.run(
         ["git", "check-ignore", "-q", str(OUT.relative_to(ROOT))], cwd=ROOT)
@@ -369,8 +369,8 @@ def main() -> int:
                 if ign.returncode == 0 else "НЕ gitignored (в untracked)")
     lines.append("staged-изменений от C2: нет (проверено до и после)")
     lines.append("untracked (свои):")
-    for l in untracked:
-        lines.append(f"  {l}")
+    for li in untracked:
+        lines.append(f"  {li}")
     lines.append(f"артефакт `{OUT.relative_to(ROOT)}`: {ign_note}")
     lines.append("")
     lines.append("Канон (`docs/paper.md`, `docs/ref-exp.md`, `docs/strayed_experiments.md`, "

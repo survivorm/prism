@@ -27,7 +27,11 @@
   5. вердикт обязан вытекать из чисел (не из ожиданий ТЗ);
   6. smoke: AT11C_R3_SMOKE=1 -> status SMOKE, гейты report-only, вердиктов нет.
 """
-import os, sys, json, time, hashlib
+import os
+import sys
+import json
+import time
+import hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
@@ -158,14 +162,20 @@ def main():
         }
 
     # ---------- вердикты (на F23, правила §2) ----------
-    a_re = float(A_trend["R_end_mean"]); a_tr = float(A_trend["obs_pooled"]); a_z = float(A_trend["z"])
+    a_re = float(A_trend["R_end_mean"])
+    a_tr = float(A_trend["obs_pooled"])
+    a_z = float(A_trend["z"])
     vA = "ANCHOR_GROWTH" if (a_re > 1 and a_tr > 0 and abs(a_z) >= 3) else "NO_ANCHOR_GROWTH"
 
-    b_rho = float(B_rho["obs_pooled"]); b_p99 = float(B_rho["null_mean_p99_abs"]); b_p = float(B_rho["p_correct"])
+    b_rho = float(B_rho["obs_pooled"])
+    b_p99 = float(B_rho["null_mean_p99_abs"])
+    b_p = float(B_rho["p_correct"])
     vB = "LOCALITY_TREND" if (abs(b_rho) > b_p99 and b_p < 0.05) else "STATIONARY_LOCALITY"
 
-    c_hn = float(C_hnorm["obs_pooled"]); c_zh = float(C_hnorm["z"])
-    c_rc = float(D_rec["obs_pooled"]); c_zr = float(D_rec["z"])
+    c_hn = float(C_hnorm["obs_pooled"])
+    c_zh = float(C_hnorm["z"])
+    c_rc = float(D_rec["obs_pooled"])
+    c_zr = float(D_rec["z"])
     vC = "CONCENTRATING" if ((c_hn < 0 and abs(c_zh) >= 3) and (c_rc > 0 and abs(c_zr) >= 3)) \
         else "STATIONARY_ENTROPY"
 

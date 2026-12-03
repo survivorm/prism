@@ -3,7 +3,10 @@
 M в PCA-базе r: V≈Z C; z_{t+1}=A z_t; спектр A. Прогноз: у trained есть λ с Re<0 и |arg|≈π
 (period-2), у random — нет. Дип-привязка: Δ(1) ≈ (z-автокорреляция) — сверяем знак/величину.
 Запуск локально после выгрузки P1/P3 npz с TPU."""
-import numpy as np, json, sys, glob, os
+import numpy as np
+import json
+import sys
+import os
 
 def lift_spec(V, r=48):
     """V [T,D] -> спектр A (r×r) шаг-оператора в PCA-базе r; + реконструкция dip."""
@@ -15,7 +18,8 @@ def lift_spec(V, r=48):
     order=np.argsort(-np.abs(ev))
     ev=ev[order]
     # dip по оценщику: cos(v_t,v_{t+1})
-    D=V[1:]-V[:-1]; Dn=D/np.maximum(np.linalg.norm(D,axis=1,keepdims=True),1e-9)
+    D=V[1:]-V[:-1]
+    Dn=D/np.maximum(np.linalg.norm(D,axis=1,keepdims=True),1e-9)
     dip=float(np.mean(np.sum(Dn[:-1]*Dn[1:],axis=1))) if len(Dn)>2 else float('nan')
     return dict(dip=dip,
         top_abs=[complex(e) for e in ev[:6]],
@@ -31,7 +35,8 @@ def med(rows,k):
     return float(np.median(v)) if v else None
 
 def collect(npz,keys_prefix,L):
-    z=np.load(npz); out=[]
+    z=np.load(npz)
+    out=[]
     for k in z:
         if k.startswith(keys_prefix) and k.endswith(f"_L{L}"):
             out.append((k,z[k].astype(np.float32)))
@@ -43,7 +48,9 @@ if __name__=="__main__":
     res={}
     for name,pref,src in [("trained","own_w","P1_own.npz"),("rnull","rnull_s","P3_rnull.npz")]:
         p=os.path.join(d,src)
-        if not os.path.exists(p): print("skip",p); continue
+        if not os.path.exists(p):
+            print("skip",p)
+            continue
         rows=[]
         for k,V in collect(p,pref,L):
             rows.append(dict(doc=k,**lift_spec(V)))
@@ -60,11 +67,16 @@ if __name__=="__main__":
             note="λ₁<0 глубже у trained на ≥0.05 и период-2 моды нет у random => И-2 жива")
     out=os.path.join(d,"LAMBDA1.json")
     def clean(o):
-        if isinstance(o,dict): return {k:clean(v) for k,v in o.items()}
-        if isinstance(o,list): return [clean(v) for v in o]
-        if isinstance(o,complex): return [round(o.real,4),round(o.imag,4)]
-        if isinstance(o,(np.floating,float)): return None if np.isnan(o) else round(float(o),5)
-        if isinstance(o,(np.integer,int)): return int(o)
+        if isinstance(o,dict):
+            return {k:clean(v) for k,v in o.items()}
+        if isinstance(o,list):
+            return [clean(v) for v in o]
+        if isinstance(o,complex):
+            return [round(o.real,4),round(o.imag,4)]
+        if isinstance(o,(np.floating,float)):
+            return None if np.isnan(o) else round(float(o),5)
+        if isinstance(o,(np.integer,int)):
+            return int(o)
         return o
     json.dump(clean(res),open(out,"w"),indent=1)
     print("saved",out)

@@ -23,14 +23,14 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
            "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     _os.environ.setdefault(_v, "1")
 
-import json
-import os
-import sys
-import time
+import json  # noqa: E402
+import os  # noqa: E402
+import sys  # noqa: E402
+import time  # noqa: E402
 
-import numpy as np
-import torch
-from scipy.optimize import curve_fit
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+from scipy.optimize import curve_fit  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

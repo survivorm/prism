@@ -20,7 +20,11 @@
 6. сиды: 11 (нуль A), 1100+doc_idx (перестановки B/C/D), 3 (контроль 1);
 7. Spearman/перестановочный p — из prism/nulls_and_stats (правило 16.11).
 """
-import os, sys, json, time, hashlib
+import os
+import sys
+import json
+import time
+import hashlib
 import numpy as np
 import torch
 
@@ -134,7 +138,7 @@ def main():
 
     for doc_idx, (dom, si, ids) in enumerate(docs):
         y_np = ids[1:S + 1]                       # y(p) = ids[p+1]
-        y_t = torch.from_numpy(y_np)
+        _y_t = torch.from_numpy(y_np)
         p_vec = np.arange(S, dtype=np.float64)
         dkey = f"{dom}:{si}"
         m_23 = None

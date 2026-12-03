@@ -53,7 +53,8 @@ def med(x):
 
 
 def boot_ci(v, B=2000):
-    v = np.asarray(v, float); v = v[np.isfinite(v)]
+    v = np.asarray(v, float)
+    v = v[np.isfinite(v)]
     if len(v) < 3:
         return [None, None]
     # seed фиксирован НА ВЫЗОВ (ревью §2.6): CI не зависит от порядка вызовов
@@ -91,13 +92,15 @@ def v1_signed_series(us, A, eps):
     out, prev = [], None
     for u in us:
         J, _, _ = C.J_analytic(A, u, eps)
-        G = J @ J.T; G = 0.5 * (G + G.T)
+        G = J @ J.T
+        G = 0.5 * (G + G.T)
         lam, Ue = torch.linalg.eigh(G)
         v1 = J.T @ Ue[:, -1]
         v1 = v1 / v1.norm()
         if prev is not None and float(v1 @ prev) < 0:
             v1 = -v1
-        out.append(v1); prev = v1
+        out.append(v1)
+        prev = v1
     return out
 
 
@@ -279,7 +282,8 @@ def main():
                 eig = []
                 for x in us:
                     J, _, _ = C.J_analytic(A, x, eps)
-                    Gm = J @ J.T; Gm = 0.5 * (Gm + Gm.T)
+                    Gm = J @ J.T
+                    Gm = 0.5 * (Gm + Gm.T)
                     lam, Ue = torch.linalg.eigh(Gm)
                     eig.append((J, Ue))
                 for r in (1, 2, 4, 16):

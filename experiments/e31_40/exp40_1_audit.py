@@ -76,8 +76,8 @@ def main(results_dir: str | None = None) -> dict:
         if not L:
             continue
         gain_grid[name] = {}
-        for l in LAYERS:
-            dl = L.get(l, {}).get("delta", {})
+        for li in LAYERS:
+            dl = L.get(li, {}).get("delta", {})
             row = {}
             for dt, v in dl.items():
                 g = v.get("gain", {})
@@ -87,14 +87,14 @@ def main(results_dir: str | None = None) -> dict:
                            "raw": round(v["raw"]["med"], 5),
                            "gf": round(v["gf"]["med"], 5),
                            "n_docs": g.get("n_docs")}
-            gain_grid[name][l] = row
+            gain_grid[name][li] = row
         # floors from the primary variant's stored per-doc IQRs (A5)
         if name == "e33r2":
-            for l in LAYERS:
-                for dt, v in L[l]["delta"].items():
+            for li in LAYERS:
+                for dt, v in L[li]["delta"].items():
                     for key in ("raw", "gf", "gain"):
                         if "iqr" in v.get(key, {}):
-                            kk = f"{l}|{dt}|{key}"
+                            kk = f"{li}|{dt}|{key}"
                             floors[kk] = round(
                                 _floor(v[key]["iqr"], v[key].get("n_docs", 31)), 5)
                             floors95[kk] = round(
@@ -107,16 +107,16 @@ def main(results_dir: str | None = None) -> dict:
           "all_negative_all_layers_all_D_4of4": None, "card_reproducible": False}
     all_neg = True
     for name, grid in gain_grid.items():
-        for l, row in grid.items():
+        for li, row in grid.items():
             for dt, v in row.items():
                 if not (v["gain"] < 0):
                     all_neg = False
-    for l in LAYERS:
-        g = prim.get(l, {}).get("1", {}).get("gain")
-        a2["artifact_sign_r16_d1"][l] = g
+    for li in LAYERS:
+        g = prim.get(li, {}).get("1", {}).get("gain")
+        a2["artifact_sign_r16_d1"][li] = g
     a2["all_negative_all_layers_all_D_4of4"] = all_neg
-    card_ok = all(abs(CARD_GAIN[l] - (prim.get(l, {}).get("1", {}).get("gain") or 9e9))
-                  < 0.01 for l in LAYERS)
+    card_ok = all(abs(CARD_GAIN[li] - (prim.get(li, {}).get("1", {}).get("gain") or 9e9))
+                  < 0.01 for li in LAYERS)
     a2["card_reproducible"] = bool(card_ok)
     if not all_neg:
         dev.append("A2: gain not negative everywhere in artifacts (postscript text wrong)")
@@ -146,8 +146,8 @@ def main(results_dir: str | None = None) -> dict:
 
     # A3: 98-99% chain status + kill_frac cross-check (this artifact, slice 2)
     d2 = json.load(open(os.path.join(REPO, FILES["e33r2"])))
-    kills = {l: round(d2["layers"][l]["kill_frac"]["med"], 4)
-             for l in LAYERS if isinstance(d2["layers"].get(l, {}).get("kill_frac"), dict)}
+    kills = {li: round(d2["layers"][li]["kill_frac"]["med"], 4)
+             for li in LAYERS if isinstance(d2["layers"].get(li, {}).get("kill_frac"), dict)}
     a3 = {"status": "ADJUDICATED upstream (docs/E39+.md ch.2; card E-39-suppl): "
                     "'98-99%' = operator norm of P (O1), NOT energy; "
                     "g_uni (=O2=O3) = 0.126-0.215; energy claims re-based",
@@ -189,18 +189,18 @@ def main(results_dir: str | None = None) -> dict:
           "floors": floors,
           "floors_95": floors95}
     gain_sig = {}
-    for l in LAYERS:
-        v = prim.get(l, {}).get("1", {})
+    for li in LAYERS:
+        v = prim.get(li, {}).get("1", {})
         if "gain" not in v:
             continue
-        f = floors.get(f"{l}|1|gain")
+        f = floors.get(f"{li}|1|gain")
         if f is None:
             continue
         eff = abs(v["gain"])
-        gain_sig[l] = {"gain": v["gain"], "floor": f,
+        gain_sig[li] = {"gain": v["gain"], "floor": f,
                        "status": "testable" if eff > f else "not_testable"}
     a5["gain_d1_per_layer"] = gain_sig
-    ntt = [l for l, s in gain_sig.items() if s["status"] == "not_testable"]
+    ntt = [li for li, s in gain_sig.items() if s["status"] == "not_testable"]
     a5["statement_fix"] = ("'gain<0 at ALL layers' must be softened to "
                            f"'significant at {sorted(set(gain_sig)-set(ntt))}, "
                            f"not_testable at {sorted(ntt)} (N=32)'")
@@ -227,7 +227,7 @@ def main(results_dir: str | None = None) -> dict:
     print("A2 all-negative 4/4 JSONs:", a2["all_negative_all_layers_all_D_4of4"],
           "| card reproducible:", a2["card_reproducible"])
     print("A5 per-layer D4 status (D=1):",
-          {l: s["status"] for l, s in gain_sig.items()})
+          {li: s["status"] for li, s in gain_sig.items()})
     print("deviations:", len(dev))
     return out
 

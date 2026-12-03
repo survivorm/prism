@@ -56,9 +56,9 @@ for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 sys.modules["fla"] = False
 sys.modules["fla.ops"] = False
 
-import numpy as np
-import torch
-import transformers
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+import transformers  # noqa: E402
 torch.set_num_threads(4)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69,7 +69,7 @@ _fspec.loader.exec_module(pf)
 sys.modules["prism_field_pinned"] = pf
 acf_moments, jclean, sha256_file = pf.acf_moments, pf.jclean, pf.sha256_file
 
-from transformers import AutoModelForCausalLM, AutoConfig
+from transformers import AutoModelForCausalLM, AutoConfig  # noqa: E402
 
 # ── константы ──────────────────────────────────────────────────────────────────
 BASE = "/data/Qwen/Qwen3.5-0.8B"
@@ -948,7 +948,7 @@ def main():
     args = ap.parse_args()
     os.makedirs(STORE_DIR, exist_ok=True)  # артефакты: не опираться на существующие каталоги
 
-    logline(f"AT0_4 T0.4 «Разводящая клетка 3×2» (CPU-форварды)"
+    logline("AT0_4 T0.4 «Разводящая клетка 3×2» (CPU-форварды)"
             + (" [SMOKE]" if args.smoke else ""))
     logline(f"py{sys.version.split()[0]} torch{torch.__version__} "
             f"np{np.__version__} transformers{transformers.__version__} "
@@ -1074,7 +1074,7 @@ def main():
     logline("S1: " + ", ".join(
         f"{k}={'degenerate' if v is None else format(v, '.4f')}" for k, v in sorted(s1.items()))
             + (f" | PASS (≥{HEAD_ACC_MIN})" if s1_ok
-               else f" | FAIL — STOP (RC=2): trained-модель не 'жива' на собственных генерациях"))
+               else " | FAIL — STOP (RC=2): trained-модель не 'жива' на собственных генерациях"))
     if not s1_ok:
         raise SystemExit(2)
 

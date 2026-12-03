@@ -349,10 +349,10 @@ def main() -> int:
     L.append('')
     L.append('## Вердикт: `scope_identity_learnedW_removed`')
     L.append('')
-    L.append(f"- **Скоуп: identity-режим.** 24 пары l→l (0→0 … 23→23), "
-             f"E_L=E_S, J_L=J_S; 0.8B, N=4, K=32 (params артефакта). "
-             f"Числитель моста J·G·G⁺·Eᵀ — проектор на row(G): gap≈0 для "
-             f"ЛЮБОГО J (тавтология — ref-exp:386).")
+    L.append("- **Скоуп: identity-режим.** 24 пары l→l (0→0 … 23→23), "
+             "E_L=E_S, J_L=J_S; 0.8B, N=4, K=32 (params артефакта). "
+             "Числитель моста J·G·G⁺·Eᵀ — проектор на row(G): gap≈0 для "
+             "ЛЮБОГО J (тавтология — ref-exp:386).")
     L.append(f"- **Плеча (текущий артефакт, sha "
              f"{res['provenance']['exp3_ablation']['sha256'][:16]}…):** "
              f"with_correction L0 = {l0_wc:.1e} (медиана "

@@ -7,13 +7,16 @@ GMM k=2 vs k=1 (ΔBIC≥6, веса ≥0.25).
 (будет per-doc bootstrap-σ в E-59b). Данные — raw медиана cos, веса от delta: модель
 предсказывает raw, относительный шум delta≈raw — несогласованность осознанная (limitations).
 ~30 c CPU."""
-import os, sys, json, math
+import os
+import sys
+import json
+import math
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp55_modes as M
-import exp53b_servo as E
+import exp55_modes as M  # noqa: E402
+import exp53b_servo as E  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 K = np.arange(1, 15)
@@ -78,7 +81,8 @@ def gmm_bic(x, k):
     if len(x) < 4 * k:
         return np.inf, 0.0
     mu = np.linspace(x.min(), x.max(), k + 2)[1:-1] if k > 1 else np.array([x.mean()])
-    sd = np.full(k, x.std() / max(k, 1) + 1e-6); pk = np.full(k, 1.0 / k)
+    sd = np.full(k, x.std() / max(k, 1) + 1e-6)
+    pk = np.full(k, 1.0 / k)
     for _ in range(120):
         if k == 1:
             L = -np.log(2 * np.pi * sd[0] ** 2) / 2 - ((x - mu[0]) / sd[0]) ** 2 / 2
@@ -86,7 +90,8 @@ def gmm_bic(x, k):
             break
         L = -np.log(2 * np.pi * sd ** 2) / 2 - ((x[:, None] - mu) / sd) ** 2 / 2 + np.log(pk)
         m = L.max(1, keepdims=True)
-        r = np.exp(L - m); r /= r.sum(1, keepdims=True)
+        r = np.exp(L - m)
+        r /= r.sum(1, keepdims=True)
         pk = r.mean(0)
         mu = (r * x[:, None]).sum(0) / r.sum(0)
         sd = np.sqrt(((r * (x[:, None] - mu) ** 2).sum(0)) / r.sum(0)) + 1e-6
@@ -130,9 +135,12 @@ res = dict(med_R2_exp=med_exp, med_R2_osc=med_osc,
                p75=float(np.percentile(W, 75)) if len(W) else None),
            gmm=bi, bimodal=bool(bimodal), bimodal_omega_le_2=bool(bimodal_lo), world=world, docs=out)
 def sane(o):
-    if isinstance(o, dict):  return {k: sane(v) for k, v in o.items()}
-    if isinstance(o, list):  return [sane(v) for v in o]
-    if isinstance(o, (float, np.floating)) and not math.isfinite(float(o)):  return None
+    if isinstance(o, dict):
+        return {k: sane(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [sane(v) for v in o]
+    if isinstance(o, (float, np.floating)) and not math.isfinite(float(o)):
+        return None
     return o
 json.dump(sane(res), open(os.path.join(HERE, "..", "results", "exp59_perdoc_osc.json"), "w"),
           indent=1, allow_nan=False)

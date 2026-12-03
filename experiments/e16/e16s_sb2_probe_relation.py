@@ -148,9 +148,9 @@ class Estimator:
         return self.D * self.D if self.kind in ("zero_dense", "id_dense") else self.D
 
     def dist_from_I(self, st: dict) -> float:
-        I = torch.eye(self.D, dtype=torch.float64)
+        Im = torch.eye(self.D, dtype=torch.float64)
         if "W" in st:
-            return float((st["W"] - I).norm() / self.D ** 0.5)
+            return float((st["W"] - Im).norm() / self.D ** 0.5)
         d = st["d"].double()
         return float((d.norm() if self.kind == "id_diag" else (d - 1.0).norm()) / self.D ** 0.5)
 
@@ -377,7 +377,7 @@ def self_check() -> dict:
     assert o["n_params_zero_dense"] == o["n_params_id_dense"] == 4096
     assert o["n_params_id_diag"] == o["n_params_zero_diag"] == 64
 
-    I = torch.eye(D, dtype=torch.float64)
+    Im = torch.eye(D, dtype=torch.float64)
     d_eff = M.deff(h_Q)
     g_top = float(torch.linalg.eigvalsh(M.gram(h_Q)).sum()) / d_eff
     for lam_rel in (1e-1, 1.0, 1e3):
@@ -385,8 +385,8 @@ def self_check() -> dict:
         B = h_Q.double().T @ h_Fd
         lam = M.lam_abs(G, lam_rel)
         A0 = M.solve_ridge(G, B, lam_rel)
-        A1 = M.solve_ridge(G, B - G, lam_rel) + I
-        pred = lam * torch.linalg.inv(G + lam * I)
+        A1 = M.solve_ridge(G, B - G, lam_rel) + Im
+        pred = lam * torch.linalg.inv(G + lam * Im)
         dev = float(((A1 - A0) - pred).norm() / pred.norm())
         share = lam / (g_top + lam)                           # вес прайора у ведущего направления
         o[f"alg_lam_rel_{lam_rel:g}"] = {"dev_rel": dev, "prior_share_top_dir": share}

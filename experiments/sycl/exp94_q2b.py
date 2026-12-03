@@ -36,7 +36,12 @@ rc: 0 — все ответы получены (даже когда всё ра�
 сломались. Печатается RUN_RC, sys.exit(rc).
 Запуск: RUN_ONE_MIN_MEM=3 ./run_one.sh e94q2b "python3 -u experiments/exp94_q2b.py".
 """
-import json, os, sys, threading, time, traceback
+import json
+import os
+import sys
+import threading
+import time
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from exp94_sycl_common import LLAMA_BIN, SERVER_ARGS, LlamaServer, pick_port, san

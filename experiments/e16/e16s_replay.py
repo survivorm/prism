@@ -1241,9 +1241,15 @@ def cmd_replay() -> int:
             v1 = per[str(i)]
             v0 = per0[str(i)]
             n_d = EXP["T_d"][i] - ROWMIN
-            p_d1 = v1[-1]; fe_d1 = math.fsum(v1[:-1]) / (n_d - 1); f_d1 = math.fsum(v1) / n_d
-            p_d0 = v0[-1]; fe_d0 = math.fsum(v0[:-1]) / (n_d - 1); f_d0 = math.fsum(v0) / n_d
-            dp = p_d1 - p_d0; dfe = fe_d1 - fe_d0; df = f_d1 - f_d0
+            p_d1 = v1[-1]
+            fe_d1 = math.fsum(v1[:-1]) / (n_d - 1)
+            f_d1 = math.fsum(v1) / n_d
+            p_d0 = v0[-1]
+            fe_d0 = math.fsum(v0[:-1]) / (n_d - 1)
+            f_d0 = math.fsum(v0) / n_d
+            dp = p_d1 - p_d0
+            dfe = fe_d1 - fe_d0
+            df = f_d1 - f_d0
             resid = abs(df - (dp + dfe * (n_d - 1)) / n_d)
             rows.append({"doc": i, "n_d": n_d, "delta_p": dp, "delta_fe": dfe, "delta_f": df,
                          "residual_fp64": resid})

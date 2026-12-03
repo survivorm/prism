@@ -162,7 +162,7 @@ def doc_metrics(J, H, P, Pr, subs, r, keep=False):
     J [T,K,D], H [T,D], P [T,K] (norm), Pr [T,K] (raw). subs — из
     E28.right_subspaces(J, [r]). keep=True — возвращает и per-position
     массивы (для пермутационного теста)."""
-    T = J.shape[0]
+    _T = J.shape[0]
     V = subs[r][0]
     jnorm = J.norm(dim=(1, 2))
     deg = subs[r][1] < DEGEN_REL * jnorm.clamp_min(1e-30)
@@ -220,7 +220,8 @@ def ds_perm_check(stores, b_perm, seed):
             allv = np.concatenate([np.asarray(db, float), np.asarray(dr, float)])
             lab = np.concatenate([np.ones(len(db), bool), np.zeros(len(dr), bool)])
             lab = g.permutation(lab)
-            b_pool.append(allv[lab]); r_pool.append(allv[~lab])
+            b_pool.append(allv[lab])
+            r_pool.append(allv[~lab])
         stat = np.concatenate(b_pool).mean() - np.concatenate(r_pool).mean()
         cnt += stat >= obs if obs >= 0 else stat <= obs
     p = (cnt + 1) / (b_perm + 1)
@@ -373,7 +374,8 @@ def main():
 def selfcheck():
     g = np.random.default_rng(0)
     # dS: known angle
-    u = np.array([1.0, 0.0, 0.0]); v = np.array([np.cos(0.5), np.sin(0.5), 0.0])
+    u = np.array([1.0, 0.0, 0.0])
+    v = np.array([np.cos(0.5), np.sin(0.5), 0.0])
     assert abs(dS(u @ v) - 0.5) < 1e-12
     # OLS/HC3: known coefficients
     n = 400
@@ -427,7 +429,8 @@ def selfcheck():
     res0 = ds_perm_check(stores0, 200, 2)
     assert res0['perm_p'] > 0.05, res0
     # verdict: four TZ stop-criteria branches
-    mv = lambda aa, bb, vif: {'frac_alpha_sig': aa, 'frac_beta_sig': bb, 'vif_ds_med': vif}
+    def mv(aa, bb, vif):
+        return {'frac_alpha_sig': aa, 'frac_beta_sig': bb, 'vif_ds_med': vif}
     assert 'as planned' in verdict(mv(0.9, 0.1, 2))
     assert 'STOP' in verdict(mv(0.1, 0.9, 2))
     assert 'multicollinear' in verdict(mv(0.9, 0.9, 6))

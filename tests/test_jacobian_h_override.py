@@ -13,7 +13,6 @@ from prism.jacobian import (
     compute_hidden_jacobian,
     compute_jacobian_for_tokens,
     _extract_hidden_state,
-    _run_prefix_pass,
 )
 
 torch.manual_seed(0)

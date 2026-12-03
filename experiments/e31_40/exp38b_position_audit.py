@@ -105,10 +105,10 @@ PR_MODES_L22_PAPER = 4.6  # paper §20 min PR_modes on L22 (min over
 def main():
     t0 = time.time()
     per_layer = {}
-    for l in LAYERS:
+    for li in LAYERS:
         # J+P only — H is not needed here; skipping it halves the peak
         # (docs/E38_fixes2.md §6, «H не грузить в exp38b»).
-        ck = load_layer(l, want=("J", "P"))
+        ck = load_layer(li, want=("J", "P"))
         Jraw, P = ck["J"], ck["P"]          # [N, S, K, D], [N, S, K]
         del ck
         N = Jraw.shape[0]
@@ -232,7 +232,7 @@ def main():
         # explicit guard (max(NaN, 1e-12) = 1e-12 does NOT save it).
         body_over_pos0 = cb / c0 if (np.isfinite(c0) and c0 > 0) else float("nan")
         c1 = float(ed1_cos.nanmedian())
-        per_layer[str(l)] = {
+        per_layer[str(li)] = {
             "C_b": {**block(pos0_cos, body_cos_flat, body_per_doc_cos),
                     "body_over_pos0": body_over_pos0,
                     "edge_first": {**edge_block(ed1_cos),
@@ -252,9 +252,9 @@ def main():
             "nan_count": nan_count,
             "frac_nan": nan_count / (N * S),
         }
-        r = per_layer[str(l)]
+        r = per_layer[str(li)]
         del Jgf  # ~2.1 GB; free it as soon as the block is written (P2-9)
-        print(f"L{l}: C_b pos0={r['C_b']['pos0_median']:.4f} body={r['C_b']['body_median']:.4f} "
+        print(f"L{li}: C_b pos0={r['C_b']['pos0_median']:.4f} body={r['C_b']['body_median']:.4f} "
               f"x{r['C_b']['body_over_pos0']:.2f} | first C_b={r['C_b']['edge_first']['median']:.4f} "
               f"x{r['C_b']['edge_first']['body_over_edge']:.2f} | PR pos0={r['PR_modes']['pos0_median']:.3f} "
               f"body={r['PR_modes']['body_median']:.3f} | align pos0={r['align_K1']['pos0_median']:.3f} "
@@ -262,11 +262,11 @@ def main():
               f"body={r['align_K1']['body_median']:.3f}")
 
     verdicts = {}
-    for l, r in per_layer.items():
+    for li, r in per_layer.items():
         reasons = []
         if r["C_b"]["body_over_pos0"] > 1.5:
             reasons.append("edge_contamination")
-        if l == "22":
+        if li == "22":
             # PAIRED verdict (docs/E38_fixes.md part-3 §4, P0): per-doc body
             # PR vs per-doc pos0 PR on the same 32 docs; sensitive only if
             # the CI of the difference excludes 0. The old check (pos0
@@ -296,11 +296,11 @@ def main():
         # → verdicts are built on noise; label it separately.
         if r["frac_nan"] > 0.5:
             reasons.append("degenerate_layer")
-        verdicts[l] = "no_artifact" if not reasons else ",".join(reasons)
+        verdicts[li] = "no_artifact" if not reasons else ",".join(reasons)
 
     warnings_ = []
-    for l, r in per_layer.items():
-        if l == "22":
+    for li, r in per_layer.items():
+        if li == "22":
             pos0_pr_med = r["PR_modes"]["pos0_median"]
             ratio = pos0_pr_med / PR_MODES_L22_PAPER
             r["PR_modes"]["pos0_PR_vs_paper_ratio"] = ratio

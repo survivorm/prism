@@ -258,7 +258,8 @@ def measure_doc(model, torch, tk, ids, doc_id, device, T, log):
             assert jp != tok, "G2: j' == ids[j]"
             assert bucket(cm.get(jp, 0)) == b, f"G2: bucket(j') != bucket(ids[j]) (doc{doc_id} t={t} d={d})"
             # main forward
-            ids_main = list(ids[: t + 1]); ids_main[j] = jp
+            ids_main = list(ids[: t + 1])
+            ids_main[j] = jp
             ids_main = ids_main + list(ids[t + 1:])
             ce_main, logp_main = forward_ce_kl(model, torch, ids_main, t, device)
             cell["inf_main"] = float(ce0 - ce_main)
@@ -273,7 +274,9 @@ def measure_doc(model, torch, tk, ids, doc_id, device, T, log):
             # --- N2: случайный id словаря (не из C_t)
             jp2 = pick_n2(ids, t, j, doc_id, vocab_size)
             assert jp2 not in cm, "G2(N2): j' в C_t"
-            ids_n2 = list(ids[: t + 1]); ids_n2[j] = jp2; ids_n2 = ids_n2 + list(ids[t + 1:])
+            ids_n2 = list(ids[: t + 1])
+            ids_n2[j] = jp2
+            ids_n2 = ids_n2 + list(ids[t + 1:])
             ce_n2, logp_n2 = forward_ce_kl(model, torch, ids_n2, t, device)
             cell["inf_n2"] = float(ce0 - ce_n2)
             # --- N3: swap j <-> k
@@ -286,7 +289,8 @@ def measure_doc(model, torch, tk, ids, doc_id, device, T, log):
                 cell["k"] = k
             else:
                 cell["k"] = k
-                ids_swap = list(ids[: t + 1]); ids_swap[j], ids_swap[k] = ids_swap[k], ids_swap[j]
+                ids_swap = list(ids[: t + 1])
+                ids_swap[j], ids_swap[k] = ids_swap[k], ids_swap[j]
                 ids_swap = ids_swap + list(ids[t + 1:])
                 ce_swap, logp_swap = forward_ce_kl(model, torch, ids_swap, t, device)
                 cell["inf_n3"] = float(ce0 - ce_swap)
@@ -656,6 +660,7 @@ def run(args, log):
     }
     log(f"start_stamp (G7, до модели): {json.dumps(start_stamp)}")
 
+    from s11_pool_structure import load_pool
     texts = load_pool(args.repo_root)  # G8: sha внутри load_pool; порядок = JSON
     log(f"G8 ok: pool sha={POOL_SHA[:16]}..., n_docs_pool={len(texts)}")
 
@@ -808,16 +813,17 @@ def main():
     args.log = log_path
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
     lf = open(log_path, "a", buffering=1)
-    log = lambda msg: (lf.write(f"{time.strftime('%H:%M:%S')} {msg}\n"), lf.flush())
+    def log(msg):
+        return (lf.write(f"{time.strftime('%H:%M:%S')} {msg}\n"), lf.flush())
     try:
         run(args, log)
-        status = "ok"
+        _status = "ok"
     except SystemExit:
-        status = "interrupted"
+        _status = "interrupted"
         raise
     except Exception as e:
         log(f"CRASH: {type(e).__name__}: {e}")
-        status = "crash"
+        _status = "crash"
         if getattr(args, "tkio", None) is not None:
             try:
                 trackio_finish(args.tkio, 0.0, "crash")

@@ -64,9 +64,11 @@ RESULTS = "results"
 def load_layer(layer):
     path = os.path.join(CKPT_DIR, f"{_ec.CACHE_ID}_jcache_L{layer}.pt")
     ck = torch.load(path, map_location="cpu", weights_only=False)
-    ck["S"] = int(ck["S"]); ck["n_samples"] = int(ck["n_samples"])
+    ck["S"] = int(ck["S"])
+    ck["n_samples"] = int(ck["n_samples"])
     k0 = next(iter(ck["JR"].values()))
-    ck["K"] = int(k0.shape[0]); ck["D"] = int(k0.shape[1])
+    ck["K"] = int(k0.shape[0])
+    ck["D"] = int(k0.shape[1])
     return ck
 
 
@@ -432,8 +434,8 @@ def l22_type():
         "full_attention_interval": tc.get("full_attention_interval"),
         "layer_types_full_0idx": full,
         "layer_types_linear_0idx": lin,
-        "cache_full": [l for l in LAYERS if (l) in full],
-        "cache_linear": [l for l in LAYERS if (l) in lin],
+        "cache_full": [li for li in LAYERS if (li) in full],
+        "cache_linear": [li for li in LAYERS if (li) in lin],
         "L22_is_full": (22 in full),
         "L23_is_full": (23 in full),
     }
@@ -475,18 +477,22 @@ def selfcheck():
     torch.manual_seed(0)
     K, D, T = 128, 64, 16
     # (a) pbar normalized: p_apply(P(pbar)) kills uniform
-    p = torch.rand(T, K); p = p / p.sum(-1, keepdim=True)
-    pbar = p.median(0).values; pbar = pbar / pbar.sum()
+    p = torch.rand(T, K)
+    p = p / p.sum(-1, keepdim=True)
+    pbar = p.median(0).values
+    pbar = pbar / pbar.sum()
     assert abs(float(pbar.sum()) - 1.0) < 1e-5
     J = torch.rand(T, K, D)
     PJf = p_apply(J, pbar.unsqueeze(0).expand(T, -1))
     Kx = J - PJf
     # P(p)·1 = 0 → token-mean of P(p)·J is 0 (gauge kills uniform mode in its own rows)
-    ones = torch.ones(K) / K ** 0.5
+    _ones = torch.ones(K) / K ** 0.5
     assert (PJf.mean(dim=1)).abs().max() < 1e-3, "fixP: P(p)·J has zero token-mean"
     # (b) K not orthogonal to PJ: ‖J‖² != ‖PJ‖² + ‖K‖²
     PJ = p_apply(J, p)
-    Jn = J.pow(2).sum(); Pn = PJ.pow(2).sum(); Kn = Kx.pow(2).sum()
+    Jn = J.pow(2).sum()
+    Pn = PJ.pow(2).sum()
+    Kn = Kx.pow(2).sum()
     assert not torch.allclose(Jn, Pn + Kn, atol=1e-2), "K not orthogonal (TZ 5.1)"
     # (c) ug attribution: uniform J → u_g⊥ = 0 (perp_share ≈ 0)
     C = torch.randn(T, D)
@@ -560,11 +566,11 @@ def main():
     # Единый порог (ТЗ §5.8) сохранён как eps_cal_global (только для отчёта/сравнения).
     per_layer = {}
     calib = {}
-    for l in LAYERS:
-        ck_l = load_layer(l)
+    for li in LAYERS:
+        ck_l = load_layer(li)
         cal_l = calibrate(ck_l, docs)
-        calib[str(l)] = cal_l
-        print(f"A.0 L{l}: RANK_EPS_calibrated={cal_l['rank_eps_calibrated']:.3e} "
+        calib[str(li)] = cal_l
+        print(f"A.0 L{li}: RANK_EPS_calibrated={cal_l['rank_eps_calibrated']:.3e} "
               f"fp32_reliable={cal_l['fp32_reliable']} (p05={cal_l['top32_fp32_over_fp64_p05']:.4f}) "
               f"pos_p95_p05/p95={cal_l['pos_p95_p05']:.1e}/{cal_l['pos_p95_p95']:.1e} "
               f"tail_min/p99={cal_l['tail_fp64_min']:.1e}/{cal_l['tail_fp64_p99']:.1e}", flush=True)
@@ -574,12 +580,12 @@ def main():
 
     # A.1 + B: полный прогон по всем слоям (append JSONL per doc — resumable)
     os.makedirs(RESULTS, exist_ok=True)
-    for l in LAYERS:
-        ck_l = load_layer(l)
-        eps_cal = calib[str(l)]["rank_eps_calibrated"]
-        fp64 = not calib[str(l)]["fp32_reliable"]
+    for li in LAYERS:
+        ck_l = load_layer(li)
+        eps_cal = calib[str(li)]["rank_eps_calibrated"]
+        fp64 = not calib[str(li)]["fp32_reliable"]
         dt = torch.float64 if fp64 else torch.float32
-        jp = f"{a.out_prefix}_L{l}_docs.jsonl"
+        jp = f"{a.out_prefix}_L{li}_docs.jsonl"
         done_keys = set()
         if os.path.exists(jp):
             for x in open(jp):
@@ -587,7 +593,7 @@ def main():
                     r = json.loads(x)
                     done_keys.add((r["dom"], r["si"]))
             if done_keys:
-                print(f"  L{l} resume: {len(done_keys)}/{n_docs} already done", flush=True)
+                print(f"  L{li} resume: {len(done_keys)}/{n_docs} already done", flush=True)
         jl = open(jp, "a")
         for i, (dom, si) in enumerate(docs):
             if (dom, si) in done_keys:
@@ -597,11 +603,11 @@ def main():
             Pdoc = Pdoc.to(dt)
             m, pbar = k_metrics(Jdoc, Pdoc, sent, eps_cal, RANK_EPS_CANDIDATES, dtype=dt)
             # nulls на всех слоях (баг-фикс: раньше только L23); n=16 (E-37 review §3.3.2)
-            m["null_align_K1_shuf"] = null_shuffled(Jdoc, Pdoc, sent, n_shuf=16, seed=SEED + l)
-            m["null_align_K1_rndvec"] = null_random_vector(Jdoc, n_rep=16, seed=SEED + 1000 + l)
-            m["null_align_Kp_rndp"] = null_random_p(Jdoc, Pdoc, sent, n_rep=16, seed=SEED + 2000 + l)
+            m["null_align_K1_shuf"] = null_shuffled(Jdoc, Pdoc, sent, n_shuf=16, seed=SEED + li)
+            m["null_align_K1_rndvec"] = null_random_vector(Jdoc, n_rep=16, seed=SEED + 1000 + li)
+            m["null_align_Kp_rndp"] = null_random_p(Jdoc, Pdoc, sent, n_rep=16, seed=SEED + 2000 + li)
             # null для rank_loss (ТЗ §2.2, E-37 review §2.2) — один вызов, обе метрики
-            _nr, _nrl = null_shuffled_rank(Jdoc, Pdoc, sent, eps_cal, n_shuf=16, seed=SEED + 3000 + l)
+            _nr, _nrl = null_shuffled_rank(Jdoc, Pdoc, sent, eps_cal, n_shuf=16, seed=SEED + 3000 + li)
             m["null_rank_shuf"] = _nr
             m["null_rank_loss_shuf"] = _nrl
             b = ug_attribution(Jdoc, Pdoc, sent, U, cats, eps_cal)
@@ -609,22 +615,22 @@ def main():
             jl.write(json.dumps(rec) + "\n")   # ponytail: per-doc SVD-метрики ~50KB; спектр не хранится по 128 позициям
             del Jdoc, Pdoc
             if (i + 1) % 4 == 0:
-                print(f"  L{l} doc {i+1}/{n_docs}", flush=True)
+                print(f"  L{li} doc {i+1}/{n_docs}", flush=True)
         jl.close()
-        print(f"  L{l} docs done ({a.out_prefix}_L{l}_docs.jsonl)", flush=True)
+        print(f"  L{li} docs done ({a.out_prefix}_L{li}_docs.jsonl)", flush=True)
 
     # Агрегация из JSONL (median по позициям -> median по докам)
     b_per_layer = {}
-    for l in LAYERS:
-        path = f"{a.out_prefix}_L{l}_docs.jsonl"
+    for li in LAYERS:
+        path = f"{a.out_prefix}_L{li}_docs.jsonl"
         if not os.path.exists(path):
             continue
         rows = [json.loads(x) for x in open(path) if x.strip()]
         mkeys = [k for k in rows[0]["m"] if isinstance(rows[0]["m"][k], list)]
         entry = {"n_docs": len(rows),
-                 "layer_type": ("full" if l in ctype["cache_full"] else "linear"),
-                 "dtype": ("fp64" if not calib[str(l)]["fp32_reliable"] else "fp32"),
-                 "eps_cal": calib[str(l)]["rank_eps_calibrated"]}
+                 "layer_type": ("full" if li in ctype["cache_full"] else "linear"),
+                 "dtype": ("fp64" if not calib[str(li)]["fp32_reliable"] else "fp32"),
+                 "eps_cal": calib[str(li)]["rank_eps_calibrated"]}
         # sent_frac — пер-позиционная сумма по всем документам (E-37 review §3.3.1:
         # раньше медиана по докам; теперь согласован с excluded_frac — обе величины
         # считаются по одним и тем же позициям: peaked_only_frac = excluded − sent_frac без смещения)
@@ -653,11 +659,11 @@ def main():
         b_entry["excluded_frac"] = float(1 - n_alive / max(n_all, 1)) if rows else None
         b_entry["peaked_only_frac"] = float(b_entry["excluded_frac"] - entry["sent_frac"]) if rows else None
         entry["B"] = b_entry
-        b_per_layer[str(l)] = b_entry
-        per_layer[str(l)] = entry   # BUG-FIX: entry не попадал в per_layer → A.1 JSON пустой
+        b_per_layer[str(li)] = b_entry
+        per_layer[str(li)] = entry   # BUG-FIX: entry не попадал в per_layer → A.1 JSON пустой
         po = b_entry["peaked_only_frac"]
         ex = b_entry["excluded_frac"]
-        print(f"  L{l} agg (B alive: cat_content={b_entry['cat_content'].get('med'):.3f} "
+        print(f"  L{li} agg (B alive: cat_content={b_entry['cat_content'].get('med'):.3f} "
               f"whitespace={b_entry['cat_whitespace'].get('med'):.3f} perp={b_entry['perp_share'].get('med'):.3f} "
               f"excluded={'n/a' if ex is None else format(ex, '.3f')} peaked_only={'n/a' if po is None else format(po, '.3f')}) "
               f"sent_frac={entry['sent_frac']:.3f}", flush=True)
@@ -680,8 +686,8 @@ def main():
         if isinstance(v, dict) and "depth_gain" in v:
             a_, b_ = str(pair).split("-")
             depth_gain_by_layer[b_] = v["depth_gain"]
-    for l in (18, 19, 22, 23):
-        e = per_layer.get(str(l))
+    for li in (18, 19, 22, 23):
+        e = per_layer.get(str(li))
         if not e:
             continue
         row = {"layer_type": e["layer_type"]}
@@ -692,12 +698,12 @@ def main():
                                    + e["B"]["cat_newline"]["med"])
         row["B_perp_share"] = e["B"]["perp_share"]["med"]
         # E-33r метрики (TЗ §4 шаг 2)
-        e33l = (e33r.get("layers", {}) or {}).get(str(l), {})
+        e33l = (e33r.get("layers", {}) or {}).get(str(li), {})
         for k in ("uniformity_0", "align_ug", "survive_frac", "rank_K"):
             v = e33l.get(k)
             row[f"e33r_{k}"] = v.get("med") if isinstance(v, dict) else v
-        row["e33r_depth_gain"] = depth_gain_by_layer.get(str(l))
-        cmp["layers"][str(l)] = row
+        row["e33r_depth_gain"] = depth_gain_by_layer.get(str(li))
+        cmp["layers"][str(li)] = row
     json.dump(_clean(cmp), open(f"{a.out_prefix}_C_L22_comparison.json", "w"), indent=2)
     print(f"C saved → {a.out_prefix}_C_L22_comparison.json")
     print("done.")

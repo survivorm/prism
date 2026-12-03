@@ -177,7 +177,8 @@ def main():
                 "phi_fact": phi_of_hidden(Hf[idx][ROWMIN:], kmax=KMAX)["phi"],
                 "phi_uniform": phi_of_hidden(Hu[idx][ROWMIN:], kmax=KMAX)["phi"],
             }
-        pf = out_layer[MEAS_LAYER]["phi_fact"]; pu = out_layer[MEAS_LAYER]["phi_uniform"]
+        pf = out_layer[MEAS_LAYER]["phi_fact"]
+        pu = out_layer[MEAS_LAYER]["phi_uniform"]
         rows.append({"doc": nm, "T": int(T), "phi_fact": pf, "phi_uniform": pu,
                      "d": None if (pf is None or pu is None) else pu - pf,
                      "max_dp": STATE["delta_weights"],

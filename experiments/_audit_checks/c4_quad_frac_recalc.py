@@ -168,15 +168,15 @@ def main(smoke=False):
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     stop_reason = None
     layers = (6,) if smoke else LAYERS
-    n_docs_cap = 1 if smoke else None
+    _n_docs_cap = 1 if smoke else None
     n_mc = 200 if smoke else N_MC
     out_artifact = "/tmp/c4_smoke_artifact.json" if smoke else OUT_ARTIFACT
 
     # --- источники и провенанс (DO PROGA NA) ---
     sources = {}
-    for l in layers:
-        p = os.path.join(JCACHE_DIR, f"exp27b_jcache_L{l}.pt")
-        sources[f"jcache_L{l}"] = {"path": p, "sha256": sha256_of(p),
+    for li in layers:
+        p = os.path.join(JCACHE_DIR, f"exp27b_jcache_L{li}.pt")
+        sources[f"jcache_L{li}"] = {"path": p, "sha256": sha256_of(p),
                                    "mtime": datetime.fromtimestamp(os.path.getmtime(p), timezone.utc).isoformat(timespec="seconds")}
     for p in (SRC_PROFILE, SRC_CHECKPOINT, SRC_NULL_REGISTRY):
         key = os.path.basename(p)
@@ -206,9 +206,9 @@ def main(smoke=False):
     # --- per-layer перепуск ---
     layers_payload = {}
     crosscheck_per_layer = {}
-    for l in layers:
-        stage(f"load_L{l}")
-        j = torch.load(os.path.join(JCACHE_DIR, f"exp27b_jcache_L{l}.pt"),
+    for li in layers:
+        stage(f"load_L{li}")
+        j = torch.load(os.path.join(JCACHE_DIR, f"exp27b_jcache_L{li}.pt"),
                        map_location="cpu", weights_only=False)
         if U128 is None:
             U128 = list(j["U128"])
@@ -259,13 +259,13 @@ def main(smoke=False):
                 a1, a2, a3 = fit_all(eps_abs.T, dz32)
                 del dz32
 
-                ck_entry = per_doc_layer[f"{l}|{dom}/{si}"]
+                ck_entry = per_doc_layer[f"{li}|{dom}/{si}"]
                 r = doc_layer(a1, a2, norms, ck_entry, dom_si)
                 if not math.isfinite(r["crosscheck_abs_diff"]):
-                    stop_reason = f"NaN в кросс-сверке {l} {dom_si}"
+                    stop_reason = f"NaN в кросс-сверке {li} {dom_si}"
                     return _finish(started, sources, layers_payload, None, stop_reason, profile)
                 if r["crosscheck_abs_diff"] > CROSSCHECK_TOL:
-                    stop_reason = (f"кросс-сверка {l} {dom_si}: |diff| = "
+                    stop_reason = (f"кросс-сверка {li} {dom_si}: |diff| = "
                                    f"{r['crosscheck_abs_diff']:.3e} > {CROSSCHECK_TOL}"
                                    f" (new {r['quad_row_5']:.6f} vs old {r['old_quad_frac_median']:.6f})")
                     return _finish(started, sources, layers_payload, None, stop_reason, profile,
@@ -273,10 +273,10 @@ def main(smoke=False):
                 docs.append(r)
                 diffs.append(r["crosscheck_abs_diff"])
                 del a1, a2, a3
-        layers_payload[str(l)] = docs
-        crosscheck_per_layer[str(l)] = max(diffs)
+        layers_payload[str(li)] = docs
+        crosscheck_per_layer[str(li)] = max(diffs)
         del j
-        stage(f"done_L{l}")
+        stage(f"done_L{li}")
 
     # --- MC null ---
     stage("mc_null")
@@ -294,15 +294,15 @@ def main(smoke=False):
 
     # --- d_3,gf наблюдённое + зазоры ---
     d3 = {}
-    for l in layers:
-        obs = profile["layers"][str(l)]["d3_by_r"]["gf"]["1"]
+    for li in layers:
+        obs = profile["layers"][str(li)]["d3_by_r"]["gf"]["1"]
         gap_pct = (n7["null_value"] - obs["median"]) / n7["null_value"] * 100.0
         z = (n7["null_value"] - obs["median"]) / n7["null_sd"]
-        d3[str(l)] = {"obs_median": obs["median"], "obs_iqr": obs["iqr"],
+        d3[str(li)] = {"obs_median": obs["median"], "obs_iqr": obs["iqr"],
                       "obs_boot_ci": obs["boot_ci"], "gap_pct": gap_pct,
                       "z_single": z}
     # вердикт (TZ §4 v1.1: obs НИЖЕ нуля ⇒ z > 0)
-    zs = [d3[str(l)]["z_single"] for l in layers]
+    zs = [d3[str(li)]["z_single"] for li in layers]
     if all(abs(z) <= 2.0 for z in zs):
         verdict = "consistent_with_random"
     elif all(z > 2.0 for z in zs):
@@ -312,8 +312,8 @@ def main(smoke=False):
 
     if any(v > CROSSCHECK_TOL for v in crosscheck_per_layer.values()):
         stop_reason = ("crosscheck max|diff| > 1e-3: " +
-                       ", ".join(f"L{l}={v:.3e}"
-                                 for l, v in crosscheck_per_layer.items()
+                       ", ".join(f"L{li}={v:.3e}"
+                                 for li, v in crosscheck_per_layer.items()
                                  if v > CROSSCHECK_TOL))
         return _finish(started, sources, layers_payload, mc, stop_reason, profile,
                        d3=d3, verdict=verdict, n7=n7, crosscheck=crosscheck_per_layer)
@@ -375,8 +375,8 @@ def main(smoke=False):
 
     if smoke:
         print("[C4] SMOKE: кросс-сверка max|diff| per слой:", flush=True)
-        for l, v in crosscheck_per_layer.items():
-            print(f"[C4]   L{l}: {v:.3e} (tol {CROSSCHECK_TOL})", flush=True)
+        for li, v in crosscheck_per_layer.items():
+            print(f"[C4]   L{li}: {v:.3e} (tol {CROSSCHECK_TOL})", flush=True)
         print("[C4] SMOKE MC mean:", f"{mc['mean']:.6f} (N7 {n7['null_value']:.6f})", flush=True)
         print("SMOKE_DONE", flush=True)
         return 0
@@ -409,8 +409,8 @@ def _write_summary(payload):
     lines.append("| слой | max |diff| | docs |")
     lines.append("|---|---|---|")
     n_docs = len(payload["layers"][str(LAYERS[0])])
-    for l in LAYERS:
-        lines.append(f"| L{int(l)} | {payload['meta']['crosscheck'][str(l)]:.3e} | {n_docs} |")
+    for li in LAYERS:
+        lines.append(f"| L{int(li)} | {payload['meta']['crosscheck'][str(li)]:.3e} | {n_docs} |")
     lines.append("")
     lines.append(f"Все < {m['crosscheck_tol']} ⇒ перепуск воспроизводит оригинал "
                  f"(T4→CPU fp32).")
@@ -419,11 +419,11 @@ def _write_summary(payload):
     lines.append("")
     lines.append("| слой | row 5 % (старый) | row 15 % | Frob 5 % | Frob 15 % |")
     lines.append("|---|---|---|---|---|")
-    for l in LAYERS:
-        docs = payload["layers"][str(l)]
+    for li in LAYERS:
+        docs = payload["layers"][str(li)]
         def med(key):
             return float(np.median([d[key] for d in docs]))
-        lines.append(f"| L{int(l)} | {med('quad_row_5'):.5f} | {med('quad_row_15'):.5f} "
+        lines.append(f"| L{int(li)} | {med('quad_row_5'):.5f} | {med('quad_row_15'):.5f} "
                      f"| {med('quad_frob_5'):.5f} | {med('quad_frob_15'):.5f} |")
     lines.append("")
     lines.append("Замечание: «row 5 %» — дословно оригинал (кросс-сверка §1); «row 15 %» — "
@@ -444,21 +444,21 @@ def _write_summary(payload):
     lines.append("")
     lines.append("| слой | d_3,gf(1) obs (med) | gap vs N7, % | z_single |")
     lines.append("|---|---|---|---|")
-    for l in LAYERS:
-        d = payload["d3_gf"][str(l)]
-        lines.append(f"| L{int(l)} | {d['obs_median']:.4f} | {d['gap_pct']:.2f} | "
+    for li in LAYERS:
+        d = payload["d3_gf"][str(li)]
+        lines.append(f"| L{int(li)} | {d['obs_median']:.4f} | {d['gap_pct']:.2f} | "
                      f"{d['z_single']:+.2f} |")
     lines.append("")
     lines.append(f"**Вердикт: `{payload['d3gf_verdict']}`** — правило: {payload['d3gf_verdict_rule']}")
     lines.append("")
     lines.append("## 4. Что это значит (приёмка runbook C4)")
     lines.append("")
-    gaps = [payload["d3_gf"][str(l)]["gap_pct"] for l in LAYERS]
+    gaps = [payload["d3_gf"][str(li)]["gap_pct"] for li in LAYERS]
     lines.append(f"- Зазор d_3,gf против N7 назван числом: gap = "
                  f"{min(gaps):.2f}–{max(gaps):.2f} % (per слой в таблице §3), "
                  f"z_single = "
-                 f"{min(payload['d3_gf'][str(l)]['z_single'] for l in LAYERS):+.2f}–"
-                 f"{max(payload['d3_gf'][str(l)]['z_single'] for l in LAYERS):+.2f} "
+                 f"{min(payload['d3_gf'][str(li)]['z_single'] for li in LAYERS):+.2f}–"
+                 f"{max(payload['d3_gf'][str(li)]['z_single'] for li in LAYERS):+.2f} "
                  f"(консервативная граница: sd одиночного угла, obs — медиана 128 пар/док).")
     lines.append("- Вывод карточки E-32r.3 «gauge-free подпространство неструктурировано "
                  "(≈ случайный)» **слабеет**: наблюдённое 1.483–1.501 систематически ниже "

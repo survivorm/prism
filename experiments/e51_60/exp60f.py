@@ -3,13 +3,17 @@
 дефазинг) или третья экспонента? Для каждого домена: (i) лаговый профиль остатка;
 (ii) фит остатка одной экспонентой+C против косинуса с ω*_own+C (BIC равный 3p); (iii) доля
 объяснения. Решает (a) дефазинг vs (c) третья компонента."""
-import os, sys, json, math
+import os
+import sys
+import json
+import math
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp53b_servo as E
-K = np.arange(1, 25); n = 24
+import exp53b_servo as E  # noqa: E402
+K = np.arange(1, 25)
+n = 24
 ONES = np.ones(n)
 DOMS = ['chat', 'code', 'math', 'wiki']
 rng = np.random.default_rng(11)
@@ -62,7 +66,8 @@ for doc in docs:
 print(f"{'dom':<5} R2_exp+C  R2_osc+C  peak_ω  мощность osc-компоненты остатка vs эксп.", flush=True)
 out = {}
 for dm in DOMS:
-    rs = np.array(acc[dm][0]); sd = np.mean(acc[dm][1], 0)
+    rs = np.array(acc[dm][0])
+    sd = np.mean(acc[dm][1], 0)
     res = rs.mean(0)
     # фиты остатка (веса σ_mean)
     w = 1.0 / (sd / math.sqrt(len(rs))) ** 2

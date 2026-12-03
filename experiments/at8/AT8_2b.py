@@ -529,7 +529,7 @@ def check_r2_store():
         raise SystemExit("R2-store fingerprint: n_dose не покрывает {2,16} — стоп")
     docs = [k for k in s if k != "__config__"]
     if sorted(docs) != sorted(DOCS14):
-        raise SystemExit(f"R2-store: 14 имён доков != TZ §4 — стоп")
+        raise SystemExit("R2-store: 14 имён доков != TZ §4 — стоп")
     per_dom = Counter(s[k]["domain"] for k in docs)
     if len(per_dom) < DOMAINS_MIN or any(v < 2 for v in per_dom.values()):
         raise SystemExit(f"R2-store: пул-гейт (4 домена, ≥2/домен) провален: "
@@ -607,8 +607,8 @@ def fwd(m, ids, torch):
     hooks = []
     for L in LAYERS:
         hooks.append(m.model.layers[L].register_forward_hook(
-            lambda mod, i, o, l=L: caps.__setitem__(
-                l, (o[0] if isinstance(o, (tuple, list)) else o).detach())))
+            lambda mod, i, o, li=L: caps.__setitem__(
+                li, (o[0] if isinstance(o, (tuple, list)) else o).detach())))
     t = torch.tensor([ids])
     try:
         with torch.no_grad():
@@ -1013,7 +1013,7 @@ def compute_verdict_2b(an):
 
     def substruct(name, dose_k):
         b = an["boot"]
-        nk, fk, dk = (f"{name}_near_{dose_k}", f"{name}_far_{dose_k}",
+        _nk, fk, dk = (f"{name}_near_{dose_k}", f"{name}_far_{dose_k}",
                       f"{name}_diff_{dose_k}")
         d_far = an["dmin_far_PHR"] if name == "E_phr" else an["dmin_far_REP"]
         if b[dk]["ci_low"] > 0.0 and b[fk]["ci_high"] <= d_far:
@@ -1808,8 +1808,13 @@ def run_main(mode="full"):
 
     class _Tee:
         def __init__(self, a, b): self.a, self.b = a, b
-        def write(self, s): self.a.write(s); self.b.write(s); self.b.flush()
-        def flush(self): self.a.flush(); self.b.flush()
+        def write(self, s):
+            self.a.write(s)
+            self.b.write(s)
+            self.b.flush()
+        def flush(self):
+            self.a.flush()
+            self.b.flush()
 
     sys.stdout = _Tee(sys.__stdout__, _logf)
     sys.stderr = _Tee(sys.__stderr__, _logf)   # r1e S4: traceback краша в лог
@@ -1992,7 +1997,7 @@ def run_main(mode="full"):
             fb_txt = texts_by_name[r2store["__config__"]["filler_map"][nm][1]]
             # условия, которые гоняем (TZ §18: только 5 новых; fallback — все 8)
             conds = list(COND_NEW) if not fallback else \
-                [f"loop", "fillerA", "fillerB"] + list(COND_NEW)
+                ["loop", "fillerA", "fillerB"] + list(COND_NEW)
             cell = {"L_n": L_n}
             for cond in conds:
                 if cond == "loop":
@@ -2062,8 +2067,8 @@ def run_main(mode="full"):
         logline("  seeds: S_i(doc_a) != S_i(doc_b) OK; 112 уникальных; "
                 "concat sha = пин")
         # S_stimulus + S_shuffle (пройдены fail-loud в run-цикле) — таблица
-        logline(f"  S_shuffle: 16 shas записаны (smoke: 2 дока × 4 i × 2 дозы); "
-                f"период-9-чек PASS (fail-loud); max-9g-таблица в store")
+        logline("  S_shuffle: 16 shas записаны (smoke: 2 дока × 4 i × 2 дозы); "
+                "период-9-чек PASS (fail-loud); max-9g-таблица в store")
         # block-CE L2(n=2) ∈ [0.5, 2 × block-CE_L1(n=2)]
         for doc in docs:
             dn = doc["name"]
@@ -2482,8 +2487,10 @@ def _synth_store_2b(kind, n_docs=14, seed=0):
                 }
             else:
                 # primary-контрасты по сценарию: (dose, C) → преобразование null
-                strong = lambda arr: _scale(arr, 4.0, 4.0)      # persists: far ×4
-                decays = lambda arr: _scale(arr, 4.0, 0.75)     # decays: far ×0.75
+                def strong(arr):
+                    return _scale(arr, 4.0, 4.0)
+                def decays(arr):
+                    return _scale(arr, 4.0, 0.75)
                 null2, null16 = null[(2, "N_PHR")], null[(16, "N_PHR")]
                 prof = {
                     "no_effect": {(2, "E_phr"): list(null2),

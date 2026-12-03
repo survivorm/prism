@@ -30,7 +30,6 @@ from prism import (
     make_readout_pull,
     make_tail_only,
     softmax_jacobian,
-    top_r_svd,
 )
 
 POS_TAIL = 8  # last positions used for per-doc J lists (small-S safe)
@@ -140,7 +139,7 @@ def cache_edits(model, samples, edits: list, layers: list[int], cache_root: str)
         apply_edit_and_cache(model, e, samples, layers, cache_root)
         hp = {}
         for d, s in enumerate(samples):
-            S = s["input_ids"].shape[1]
+            _S = s["input_ids"].shape[1]
             for L in layers:
                 h = torch.load(os.path.join(cache_root, e.name, f"L{L:02d}",
                                             f"doc{d:04d}_h.pt"),
@@ -184,7 +183,7 @@ def make_spec(experiment: str, model_name: str, ts: list[int], layers, r: int,
     """
     ts = list(ts)
     return ExperimentSpec(
-        experiment=experiment, edit=make_base(ts), layers=tuple(int(l) for l in layers),
+        experiment=experiment, edit=make_base(ts), layers=tuple(int(li) for li in layers),
         token_set=tuple(ts), n_docs=n_docs, S=S, r=r, model_name=model_name, **kw,
     )
 

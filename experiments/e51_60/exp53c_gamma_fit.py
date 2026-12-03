@@ -4,13 +4,16 @@
 β_w=0 (random w — численный knob, не физика); веса W[k] из CI артефакта; A,β0 из JSON;
 диагностика границ и сходимости. Пункт v10-(2) отвергнут: Δ = raw − shuffle-null floor-инвариантна
 (E⟨W_i,W_{i+1}⟩=‖μ‖² для shuffle-пар), 45× разрыв null сокращается в Δ по построению."""
-import os, sys, json, time
+import os
+import sys
+import json
+import time
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.argv = ['x']
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp53b_servo as E
+import exp53b_servo as E  # noqa: E402
 
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "exp53b_servo.json")
 _j = json.load(open(ART))
@@ -42,29 +45,44 @@ def obj(p):
 
 def obj_split(sd):
     e = sum(((sd[k] - real[k]) / W[k]) ** 2 for k in (1, 2))
-    l = sum(((sd[k] - real[k]) / W[k]) ** 2 for k in (3, 4, 8, 16))   # ревью v12: измеримый early/late
-    return float(e), float(l)
+    li = sum(((sd[k] - real[k]) / W[k]) ** 2 for k in (3, 4, 8, 16))   # ревью v12: измеримый early/late
+    return float(e), float(li)
 
 def nelder(f, x0, step, iters=160):
-    n = len(x0); pts = [np.array(x0, float)]
+    n = len(x0)
+    pts = [np.array(x0, float)]
     for i in range(n):
-        q = np.array(x0, float); q[i] += step[i]; pts.append(q)
-    vals = [f(q) for q in pts]; neval = n + 1
+        q = np.array(x0, float)
+        q[i] += step[i]
+        pts.append(q)
+    vals = [f(q) for q in pts]
+    neval = n + 1
     for _ in range(iters):
-        o = np.argsort(vals); pts = [pts[i] for i in o]; vals = [vals[i] for i in o]
+        o = np.argsort(vals)
+        pts = [pts[i] for i in o]
+        vals = [vals[i] for i in o]
         cen = np.mean(pts[:-1], 0)
-        xr = cen + (cen - pts[-1]); fr = f(xr); neval += 1
+        xr = cen + (cen - pts[-1])
+        fr = f(xr)
+        neval += 1
         if fr < vals[0]:
-            xe = cen + 2.0 * (cen - pts[-1]); fe = f(xe); neval += 1
+            xe = cen + 2.0 * (cen - pts[-1])
+            fe = f(xe)
+            neval += 1
             pts[-1], vals[-1] = (xe, fe) if fe < fr else (xr, fr)
         elif fr < vals[-2]:
             pts[-1], vals[-1] = xr, fr
         else:
-            xc = cen + 0.5 * (pts[-1] - cen); fc = f(xc); neval += 1
-            if fc < vals[-1]: pts[-1], vals[-1] = xc, fc
+            xc = cen + 0.5 * (pts[-1] - cen)
+            fc = f(xc)
+            neval += 1
+            if fc < vals[-1]:
+                pts[-1], vals[-1] = xc, fc
             else:
                 for i in range(1, n + 1):
-                    pts[i] = pts[0] + 0.5 * (pts[i] - pts[0]); vals[i] = f(pts[i]); neval += 1
+                    pts[i] = pts[0] + 0.5 * (pts[i] - pts[0])
+                    vals[i] = f(pts[i])
+                    neval += 1
     o = np.argsort(vals)
     spread = float(np.max(np.abs(pts[o[1]] - pts[o[0]])))          # сходимость: разброс simplex
     return pts[o[0]], vals[o[0]], neval, spread

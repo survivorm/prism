@@ -26,7 +26,11 @@ ALL_ATTENTION_FUNCTIONS['prism_perm'] считает p = softmax(qk*scale + mask
 
 Запуск: PROBE_MODEL=gpt2|opt|smol PRISM_KAGGLE_ROOT=/tmp/phi_s11_perm .venv/bin/python <этот файл>
 """
-import os, sys, json, zlib, math
+import os
+import sys
+import json
+import zlib
+import math
 import numpy as np
 import torch
 
@@ -37,12 +41,12 @@ src = open(os.path.join(HERE, "phi_lib.py")).read() + "\n# ---- stage ----\n" + 
       open(os.path.join(HERE, "phi_s11_importance.py")).read()
 ns = {"__name__": "cell"}
 exec(compile(src.split("\nstage = Stage(STAGE, MARKER")[0], "cell", "exec"), ns)
-np, torch = ns["np"], ns["torch"]
+np, torch = ns["np"], ns["torch"]  # noqa: F811  # намеренный rebind: те же объекты, что в exec-ячейке
 TEXTS, tokens_of, load_model = ns["TEXTS"], ns["tokens_of"], ns["load_model"]
 hidden_ctl, phi_of_hidden, mask_from_allow = ns["hidden_ctl"], ns["phi_of_hidden"], ns["mask_from_allow"]
 blocks_of, model_dtype = ns["blocks_of"], ns["model_dtype"]
 
-from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
+from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS  # noqa: E402
 
 ROWMIN = 4
 P = 8
@@ -129,7 +133,8 @@ def fwd(model, ids, allow, mid, mode, plan=None, impl="prism_perm"):
 NAME = os.environ.get("PROBE_MODEL", "gpt2")
 PATH = {"gpt2": "gpt2", "opt": "facebook/opt-125m", "smol": "HuggingFaceTB/SmolLM2-1.7B"}[NAME]
 model, tok = load_model(PATH, dtype=torch.float32, dev="cpu")
-n_layers = len(blocks_of(model)); mid = max(1, min(n_layers - 1, int(round(0.5 * n_layers))))
+n_layers = len(blocks_of(model))
+mid = max(1, min(n_layers - 1, int(round(0.5 * n_layers))))
 print(f"{NAME}: layers={n_layers} mid={mid} dtype={model_dtype(model)}", flush=True)
 
 AXIS_A = {"W4": (1, 2, 3, 4), "W4S": (0, 1, 2, 3), "W4K": "sink4"}
@@ -169,11 +174,14 @@ for dname, text in TEXTS.items():
         live["multiset_dev"].append(STATE["ms"])
         act = phi_of_hidden(H_id[ROWMIN:])["phi"]
         perms = [x for x in perms if x is not None]
-        mu = float(np.mean(perms)); sd = float(np.std(perms, ddof=1))
+        mu = float(np.mean(perms))
+        sd = float(np.std(perms, ddof=1))
         z = (act - mu) / sd if sd > 0 else float("nan")
         p = (1 + sum(1 for x in perms if x >= act)) / (len(perms) + 1)
-        res[c]["phi_act"].append(act); res[c]["phi_perm"].append(perms)
-        res[c]["z"].append(z); res[c]["p"].append(p)
+        res[c]["phi_act"].append(act)
+        res[c]["phi_perm"].append(perms)
+        res[c]["z"].append(z)
+        res[c]["p"].append(p)
         print(f"  {dname:14s} T={T:4d} {c:4s} phi={act} perm_med={np.median(perms)} z={z:+.2f} "
               f"p={p:.3f} dH={np.abs(H_p0 - H_id).max():.2e}", flush=True)
     for c, offs in AXIS_B.items():
@@ -190,7 +198,8 @@ print(f"\n=== {NAME}: ось A (перестановка внутри носит
 for c in AXIS_A:
     act = [x for x in res[c]["phi_act"] if x is not None]
     allp = [v for x in res[c]["phi_perm"] for v in x]
-    ps = res[c]["p"]; zs = [x for x in res[c]["z"] if x == x]
+    ps = res[c]["p"]
+    zs = [x for x in res[c]["z"] if x == x]
     print(f"  {c:4s} phi_act_med={np.median(act):.4f} perm_med={np.median(allp):.4f} "
           f"perm_p5={np.percentile(allp,5):.4f} perm_p95={np.percentile(allp,95):.4f} "
           f"z_med={np.median(zs):+.2f} p_doc={[round(x,3) for x in ps]}")

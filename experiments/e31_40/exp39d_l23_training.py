@@ -796,8 +796,8 @@ def main(results_dir: str | None = None, device: str | None = None,
                       f"{kl_f_fwd:.6f} vs cached-H verdict {kl_f:.6f} "
                       f"(diff {abs(kl_f_fwd - kl_f):.2e})", flush=True)
             if kl_f_fwd is not None and abs(kl_f_fwd - kl_f) > max(0.05, 0.2 * max(kl_f, kl_f_fwd)):
-                print(f"  WARN: 2-forward KL diverges from cached-H KL — "
-                      f"readout-only assumption violated? (round 8 #1)", flush=True)
+                print("  WARN: 2-forward KL diverges from cached-H KL — "
+                      "readout-only assumption violated? (round 8 #1)", flush=True)
             with torch.no_grad():
                 # round 10: final ordering diagnostic on ALL kept positions
                 # (fixes.md §6): ordering_corr_final = 1 ⇒ rank fully preserved.
@@ -953,7 +953,8 @@ if __name__ == "__main__":
                     help="results filename (default exp39d_l23_training.json "
                          "— use a distinct name for expansion runs)")
     args = ap.parse_args()
-    _fl = lambda s, f: [f(x) for x in s.split(",")] if s else None
+    def _fl(s, f):
+        return [f(x) for x in s.split(',')] if s else None
     main(results_dir=args.results_dir, device=args.device,
          order_mode=args.order_mode,
          order_grid=_fl(args.order_grid, float),

@@ -18,7 +18,11 @@ from __future__ import annotations
 # reorg 16.11: cross-series imports (соседние подкаталоги experiments/)
 import os, sys  # noqa: E401
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "e41_50"))
-import argparse, glob, json, os, sys
+import argparse
+import glob
+import json
+import os
+import sys
 import numpy as np
 import torch
 
@@ -55,7 +59,8 @@ def head_from_ckpt(mp, U):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-dir", required=True)
-    ap.add_argument("--npz", required=True); ap.add_argument("--docs-json", required=True)
+    ap.add_argument("--npz", required=True)
+    ap.add_argument("--docs-json", required=True)
     ap.add_argument("--flat", action="store_true")
     ap.add_argument("--g-mode", default="npz", choices=("npz", "auto"))
     ap.add_argument("--out", required=True)
@@ -66,7 +71,8 @@ def main():
     z = np.load(a.npz, allow_pickle=True)
     head, normw = head_from_ckpt(a.model_dir, U)
     if a.g_mode == "npz" and "g_norm" in z.files:
-        g = torch.from_numpy(z["g_norm"].astype(np.float64)); mode = "npz"
+        g = torch.from_numpy(z["g_norm"].astype(np.float64))
+        mode = "npz"
     else:
         mode = "1+w" if float(normw.abs().mean()) <= 0.5 else "w"
         g = (1.0 + normw) if mode == "1+w" else normw
@@ -95,7 +101,8 @@ def main():
         print(k, "done", flush=True)
     summ = {}
     for nm, _ in variants:
-        nll = np.array([x["nll"] for x in per[nm]]); acc = np.array([x["acc"] for x in per[nm]])
+        nll = np.array([x["nll"] for x in per[nm]])
+        acc = np.array([x["acc"] for x in per[nm]])
         n0 = per["fp"][0]["nll"]
         summ[nm] = {"ppl_slice": round(float(np.exp(nll.mean())), 3),
                     "acc": round(float(acc.mean()), 4),

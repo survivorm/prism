@@ -96,7 +96,7 @@ def measure(name, path, dev):
         seq = np.tile(motif, MAXLEN // k + 1)[:MAXLEN]
         H, _ = hidden_ctl(model, seq, None, None, dev)
         r = phi_of_hidden(H[mid])
-        dn = delta_norms(H[mid])
+        _dn = delta_norms(H[mid])
         out["periods"][str(k)] = {"phi": r["phi"], "rho1": r["rho1"],
                                   "even_lag_spike": None, "n": r["n"]}
     # языки и письменности

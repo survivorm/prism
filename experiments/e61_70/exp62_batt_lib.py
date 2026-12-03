@@ -49,9 +49,12 @@ def run(traj, dom_of, seed=11, w_step=0.02, dom_need=3,
             P = np.einsum("ij,ij->i", V[:-k], V[k:])
             y.append(float(np.median(P)))
             sg.append(max(float(np.median(P[rng.integers(0, len(P), (200, len(P)))], axis=1).std()), 2e-3))
-        y = np.array(y); sd = np.array(sg); w = 1.0 / sd ** 2
+        y = np.array(y)
+        sd = np.array(sg)
+        w = 1.0 / sd ** 2
         tot = float(np.sum(w * y ** 2))
-        Ys[nm] = y; SDs[nm] = sd
+        Ys[nm] = y
+        SDs[nm] = sd
         best = None
         prof = np.zeros(len(WG))
         for j, om in enumerate(WG):
@@ -89,7 +92,8 @@ def run(traj, dom_of, seed=11, w_step=0.02, dom_need=3,
     # доменные ω* (по strict) и фазы всех доков домена
     doms = sorted({dom_of[n] for n in names})
     real = {dm: np.mean([Ys[n] for n in names if dom_of[n] == dm], 0) for dm in doms}
-    Kl = K[:NL]; ONl = np.ones(NL)
+    Kl = K[:NL]
+    ONl = np.ones(NL)
     RG2b = RG2
 
     def shared_exp(tgt):
@@ -101,7 +105,8 @@ def run(traj, dom_of, seed=11, w_step=0.02, dom_need=3,
                 for dm in doms:
                     x = tgt[dm][:NL]
                     co = np.linalg.lstsq(G, x, rcond=None)[0]
-                    sse += float(np.sum((x - G @ co) ** 2)); tt += float(np.sum(x ** 2))
+                    sse += float(np.sum((x - G @ co) ** 2))
+                    tt += float(np.sum(x ** 2))
                 if be is None or sse < be[0]:
                     be = (sse, tt, a, b)
         return dict(R2=round(1 - be[0] / be[1], 3), r1=float(be[2]), r2=float(be[3]))

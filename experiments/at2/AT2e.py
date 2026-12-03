@@ -44,22 +44,22 @@
 import sys
 sys.modules["fla"] = None  # инвариант 1: fla 0.5.x CUDA-only; guard ДО импортов
 
-import os
+import os  # noqa: E402
 os.environ["OMP_NUM_THREADS"] = "4"
 os.environ["MKL_NUM_THREADS"] = "4"
 os.environ["OPENBLAS_NUM_THREADS"] = "4"
 
-import time
-import json
-import hashlib
-import base64  # r6.4 (в): b0-векторы (32×1024 f32 → b64) в артефакт (TZ §2 инвариант 11)
-import atexit
-from datetime import datetime
+import time  # noqa: E402
+import json  # noqa: E402
+import hashlib  # noqa: E402
+import base64  # r6.4 (в): b0-векторы (32×1024 f32 → b64) в артефакт (TZ §2 инвариант 11)  # noqa: E402
+import atexit  # noqa: E402
+from datetime import datetime  # noqa: E402
 
-import numpy as np
-import torch
-import transformers  # r3 V6: transformers_version в header
-from transformers import AutoModelForCausalLM
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+import transformers  # r3 V6: transformers_version в header  # noqa: E402
+from transformers import AutoModelForCausalLM  # noqa: E402
 
 torch.set_num_threads(4)
 
@@ -1066,7 +1066,7 @@ def pos_spec(fwd, cell, vstar, v0, ref_dirs16, ref_lams_t, sibling_refs):
             qs = sibling_refs[j]["q"]
             ref16_lams_p.append(float(2.0 * np.mean([qs[str(k)] for k in K1])
                                       / (qs["0"] + a_p * a_p * TAU_PRIMARY * cell["eps0"])))
-    ref_lams_t16 = [ref_lams_t[j][f"lambda_K1_tau"][str(TAU_PRIMARY)] for j in range(n_ref)]
+    ref_lams_t16 = [ref_lams_t[j]["lambda_K1_tau"][str(TAU_PRIMARY)] for j in range(n_ref)]
     # M5: мёртвое направление (lt = 0) — ratio не определён, исключается из
     # p10-множества (n_ref_finite отчитывается); все мёртвы -> p10 = None -> провал
     ratio_ref, n_finite = [], 0
@@ -1191,8 +1191,8 @@ def matched_shams(fwd, cell_t, cell_p, b0, vstar_t, asc_t, lam_tp, b0max_lam_tp,
         n_iters_used.append(int(len(asc_s["traj"])))
         ascent_stops.append(asc_s["ascent_stop"])
     lam_t_vstar = float(asc_t["lambda_vstar"])
-    lam_t_ratio = ([float(l / lam_t_vstar) if lam_t_vstar > 0 else None
-                    for l in lam_t_sham])
+    lam_t_ratio = ([float(ll / lam_t_vstar) if lam_t_vstar > 0 else None
+                    for ll in lam_t_sham])
     A_sham_M0, A_sham_M1, v_sham_tp = [], [], []
     for j in range(n_sham):
         ps = fwd.probe(L_idx, t_prime, v_sham_t[j].astype(np.float32), a_p, z0, pwin_p)
@@ -2074,7 +2074,8 @@ def run_cell(fwd, doc, L, t, cell_id, z0, hs, floor_map, floor_global,
         rec["pos_spec"]["v0_sha"] = sha_vec(np.asarray(v0_sel, dtype=np.float64))
         ps = rec["pos_spec"]
         # r3 C4: None-safe форматтер (M5-guard'ы дают None при мёртвом отклике)
-        _f = lambda x: "None" if x is None else f"{x:.4f}"
+        def _f(x):
+            return 'None' if x is None else f'{x:.4f}'
         logline(f"cell {cell_id}: pos-spec ratio(v*)={_f(ps['ratio_vstar'])} "
                 f"p10={_f(ps['ratio_ref_p10'])} ratio(v0)={_f(ps['ratio_v0'])} "
                 f"screen_ok={ps['screen_ok']}")
@@ -2124,8 +2125,8 @@ def run_stage1b(model, pool_ids):
         t = 32
         hnorm = float(hs[12][t].double().norm())
         pwin = make_pwin(z0, t)
-        zmax = float(np.max(np.abs(z0[t].double().cpu().numpy())))  # r3 C3
-        pmax = float(np.max(pwin[t]))
+        _zmax = float(np.max(np.abs(z0[t].double().cpu().numpy())))  # r3 C3
+        _pmax = float(np.max(pwin[t]))
         # r6.3 (г): без p_max (согласовано с measure_floor): ULP32²·E_p[z²]
         z_t = z0[t].double().cpu().numpy()
         floor_quant = (ULP32 ** 2) * float(pwin[t] @ (z_t ** 2))
@@ -2343,7 +2344,7 @@ def main():
         tstage("floor_prepass_done", {"n_unique": len(floor_map),
                                       "floor_global": floor_global})
         if not SMOKE:
-            partial["floor_map"] = {f"{d}|{l}|{t}": v for (d, l, t), v in floor_map.items()}
+            partial["floor_map"] = {f"{d}|{ll}|{t}": v for (d, ll, t), v in floor_map.items()}
             partial["floor_global"] = floor_global
             save_partial()
 
@@ -2872,7 +2873,7 @@ def main():
     n_ok8_p = sum(1 for c in cells_p
                   if c["verify"]["denom_gate_cell"] and c["verify"]["companion_ok"]
                   and c["verdict"] != "NOT_TESTABLE")
-    n_dw_p = sum(1 for c in cells_p
+    _n_dw_p = sum(1 for c in cells_p
                  if (c["verify"]["per_amp"]["a_hi"]["q"]["0"]
                      <= FLOOR_FACTOR * c["floor"]["used"]
                      and c["verify"]["per_amp"]["a_hi"]["qbar_fut"]

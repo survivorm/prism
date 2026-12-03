@@ -20,18 +20,10 @@ Cache layout (TZ 1.10):
         manifest.json
 """
 
-import argparse
 import hashlib
-import json
-import os
 import subprocess
-import sys
 
-import numpy as np
-import torch
 
-from prism.calibration import load_calibration_data
-from prism.jacobian import compute_jacobian_for_tokens, softmax_jacobian
 
 SEED = 42
 MODEL_ID = "qwen35-08b"

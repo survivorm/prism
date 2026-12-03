@@ -22,9 +22,7 @@ Usage:
 import argparse
 import json
 import os
-import sys
 
-import numpy as np
 import torch
 
 LAYERS = [6, 12, 18, 19, 22, 23]
@@ -58,8 +56,9 @@ def _selfcheck():
     tr_fast = fisher_trace(J, p)
     assert abs(tr_direct - tr_fast) < 1e-5, (tr_direct, tr_fast)
     # degenerate: p peaked -> F ~ 0
-    p2 = torch.zeros(K); p2[0] = 1.0
-    F2 = J.t() @ (torch.diag(p2) - torch.outer(p2, p2)) @ J
+    p2 = torch.zeros(K)
+    p2[0] = 1.0
+    _F2 = J.t() @ (torch.diag(p2) - torch.outer(p2, p2)) @ J
     assert fisher_trace(J, p2) < 1e-6, "peaked p should give ~0 trace"
     # delta form on a 2-position pair
     h1, h2 = torch.randn(D), torch.randn(D)
@@ -112,7 +111,7 @@ def _selfcheck2():
         assert abs(ref - float(cf[t])) < 1e-4, (t, ref, float(cf[t]))
     # gauge_J: projector kills constant rows
     J0 = torch.randn(K, D)
-    Jc = torch.stack([J0] * 4)  # identical rows -> P J = 0? no: rows identical means
+    _Jc = torch.stack([J0] * 4)  # identical rows -> P J = 0? no: rows identical means
     # J = 1 x v^T form: P J = (p 1^T) diag... check (diag(p)-pp^T) @ (1 v^T) = (p-p) v^T = 0
     Jrank1 = J0[:1].expand(K, D).contiguous()
     assert float(gauge_J(Jrank1, p[0]).abs().max()) < 1e-5, "gauge must kill rank-1 rows"
@@ -152,11 +151,11 @@ def main():
                           "T_eff = tr(F) is scale-dependent (pre-RMSNorm); depth trend is empirical only"]}}
     out["layers"] = {}
     manifest = {}
-    for l in layers:
+    for li in layers:
         tp = time.time()
-        ck = torch.load(os.path.join(args.ckpt_dir, f"exp27b_jcache_L{l}.pt"),
+        ck = torch.load(os.path.join(args.ckpt_dir, f"exp27b_jcache_L{li}.pt"),
                         map_location="cpu", weights_only=False)
-        U128, pool_fp, S = ck["U128"], ck["pool_fp"], ck["S"]
+        _U128, pool_fp, S = ck["U128"], ck["pool_fp"], ck["S"]
         n = ck["n_samples"] * len(ck["domains"])
         docs = [(dom, si) for dom in ck["domains"] for si in range(ck["n_samples"])]
         # DOC-MAJOR: [doc, position, ...] (EXP29_errors #1: position-major
@@ -176,7 +175,7 @@ def main():
         # J would give p^T J = 0 exactly.
         jr_raw = float(torch.einsum('ntk,ntkd->ntd', P, J).abs().max())
         if jr_raw < 1e-3 * float(J.abs().max()):
-            raise SystemExit(f"L{l}: JR looks gauge-free (p^T J ~ 0), "
+            raise SystemExit(f"L{li}: JR looks gauge-free (p^T J ~ 0), "
                              f"Fisher metric would be wrong")
         rows2 = J.pow(2).sum(-1)                        # [n, T, K]
         mu = (P.unsqueeze(-1) * J).sum(2)               # [n, T, D]
@@ -207,7 +206,7 @@ def main():
         # dF_norm divides by the Fisher trace at position t (= diag C_F)
         keepidx = torch.arange(n * S - 1)[keep1]
         dF_norm = dF / trF.reshape(-1)[keepidx].clamp_min(1e-20)
-        out["layers"][str(l)] = {
+        out["layers"][str(li)] = {
             "T_eff": float(trF.mean()),
             "T_eff_by_pos": [float(x) for x in trF.mean(0).tolist()],
             "degen_frac": deg,
@@ -238,15 +237,15 @@ def main():
         cI = torch.stack(c_int)             # [n, n]
         mask = ~torch.eye(n, dtype=torch.bool)
         cfI, cI = cfI[mask], cI[mask]
-        out["layers"][str(l)]["inter"] = {"cf": float(cfI.mean()), "c": float(cI.mean()),
+        out["layers"][str(li)]["inter"] = {"cf": float(cfI.mean()), "c": float(cI.mean()),
                                           "n": int(cfI.numel())}
         r1 = intra["lag1"]
-        out["layers"][str(l)]["ratio"] = {
+        out["layers"][str(li)]["ratio"] = {
             "cf": float(r1["cf"] / cfI.mean().clamp_min(1e-20)),
             "c": float(r1["c"] / cI.mean().clamp_min(1e-20))}
-        manifest[str(l)] = {"sha256_16": _sha16(os.path.join(args.ckpt_dir,
-                           f"exp27b_jcache_L{l}.pt")), "pool_fp": pool_fp}
-        print(f"L{l}: T_eff={float(trF.mean()):.1f} deg={deg:.3f} "
+        manifest[str(li)] = {"sha256_16": _sha16(os.path.join(args.ckpt_dir,
+                           f"exp27b_jcache_L{li}.pt")), "pool_fp": pool_fp}
+        print(f"L{li}: T_eff={float(trF.mean()):.1f} deg={deg:.3f} "
               f"intra cf={r1['cf']:.4f} c={r1['c']:.4f} "
               f"inter cf={float(cfI.mean()):.4f} c={float(cI.mean()):.4f} "
               f"[{time.time() - tp:.0f}s]")

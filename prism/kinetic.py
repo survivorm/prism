@@ -110,7 +110,7 @@ def kinetic_decomposition(J_t: np.ndarray, J_t1: np.ndarray, r: int = 16,
 
     U0a, U1a, fU = align_signs_and_columns(U0a, U1a)
     V0, V1, fV = align_signs_and_columns(V0, V1)
-    order_cross = bool(fU["order_cross"] or fV["order_cross"])
+    _order_cross = bool(fU["order_cross"] or fV["order_cross"])
     # M2 fix (audit_core_math_v1): σ must travel WITH the matched columns —
     # column j of the aligned t+1 frame is S1[perm[j]], not S1[j]. σ follows
     # the U-side perm; a U/V perm disagreement means the singular triplets

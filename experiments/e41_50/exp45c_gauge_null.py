@@ -112,7 +112,7 @@ def gauge_dJ_pred(Hst, g, c, c0, c1) -> np.ndarray:
 
 def drift_of(Hst, g, Pst, base_rows, rows, proj: bool):
     """(max, median) отношения ‖ΔJ_t‖/‖J_t‖ по позициям; proj=True — для QJ вместо J."""
-    r, pred_res_num, pred_res_den = [], 0.0, 0.0
+    r, _pred_res_num, _pred_res_den = [], 0.0, 0.0
     for c0 in range(0, len(Hst), CHUNK):
         c1 = min(c0 + CHUNK, len(Hst))
         J0 = j_chunk(Hst, g, base_rows, c0, c1)

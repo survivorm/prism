@@ -12,7 +12,6 @@ paper.md §8.9, §13 — per-layer profiles and FWER control.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 
 import numpy as np
@@ -199,9 +198,9 @@ def _find_clusters(values: np.ndarray, threshold: float) -> list[list[int]]:
     mask = np.abs(values) > threshold
     clusters: list[list[int]] = []
     cur: list[int] = []
-    for l in range(len(values)):
-        if mask[l]:
-            cur.append(l)
+    for li in range(len(values)):
+        if mask[li]:
+            cur.append(li)
         elif cur:
             clusters.append(cur)
             cur = []

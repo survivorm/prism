@@ -33,13 +33,14 @@ def acf_prof(X, lmax=16, dc=True):
     if dc:
         D = D - D.mean(axis=0, keepdims=True)
     c0 = float((D * D).sum())
-    return np.array([float((D[:len(D) - l] * D[l:]).sum()) / c0 for l in range(1, lmax + 1)])
+    return np.array([float((D[:len(D) - li] * D[li:]).sum()) / c0 for li in range(1, lmax + 1)])
 
 
 def fit_phi(rho, nl=8):
-    rd = lambda p, l: (2 * p**l - p**(l - 1) - p**(l + 1)) / (2 * (1 - p))
+    def rd(p, li):
+        return (2 * p ** li - p ** (li - 1) - p ** (li + 1)) / (2 * (1 - p))
     g = np.arange(0.005, 0.9, 0.0025)
-    return float(g[int(np.argmin([((np.array([rd(p, l) for l in range(1, nl + 1)]) - rho[:nl])**2).sum()
+    return float(g[int(np.argmin([((np.array([rd(p, li) for li in range(1, nl + 1)]) - rho[:nl])**2).sum()
                                   for p in g]))])
 
 
@@ -88,9 +89,10 @@ def main():
         ph = [fit_phi(rho[(nm, L)]) for L in LAYERS if (nm, L) in rho]
         if len(ph) < 3:
             continue
-        rep = lambda l: float((tok[:T - l] == tok[l:]).mean())
+        def rep(li):
+            return float((tok[:T - li] == tok[li:]).mean())
         rep1 = rep(1)
-        repmax = max(rep(l) for l in range(2, 97))
+        repmax = max(rep(li) for li in range(2, 97))
         ec = float((Emb[np.clip(tok[:-1], 0, len(Emb) - 1)] * Emb[np.clip(tok[1:], 0, len(Emb) - 1)]).sum(1).mean()) \
             if Emb is not None else np.nan
         rows.append((nm, float(np.mean(ph)), rep1, repmax, ec))
@@ -103,7 +105,8 @@ def main():
         c = np.corrcoef(R[ok, 0], x[ok])[0, 1]
         print(f"  corr(φ, {nmv}) = {c:+.3f}  (n={ok.sum()})")
     # крайние группы
-    hi = R[R[:, 2] > 0.5]; lo = R[R[:, 2] < 0.1]
+    hi = R[R[:, 2] > 0.5]
+    lo = R[R[:, 2] < 0.1]
     print(f"  доки с повтором >50%: n={len(hi)} φ={np.median(hi[:,0]):.3f}; "
           f"<10%: n={len(lo)} φ={np.median(lo[:,0]):.3f}" if len(hi) and len(lo) else "  мало групп")
 
@@ -118,7 +121,8 @@ def main():
         p = rho[(nm, 11)]
         par.append(float(p[5::2].mean() - p[6::2].mean()))
         rep2.append(float((tok[:-2] == tok[2:]).mean()))
-    par = np.array(par); rep2 = np.array(rep2)
+    par = np.array(par)
+    rep2 = np.array(rep2)
     print(f"n={len(par)}; corr(паритет, повтор на лаге 2) = {np.corrcoef(par, rep2)[0, 1]:+.3f}")
     m = rep2 > 0.3
     if m.sum() and (~m).sum():
@@ -132,7 +136,7 @@ def main():
         T = len(tok)
         if T < 200:
             continue
-        rep = np.array([float((tok[:T - l] == tok[l:]).mean()) for l in range(1, 97)])
+        rep = np.array([float((tok[:T - li] == tok[li:]).mean()) for li in range(1, 97)])
         l0 = int(np.argmax(rep)) + 1
         if rep[l0 - 1] < 0.5:
             continue
@@ -145,7 +149,6 @@ def main():
 
     # ---------- H. участие-ratio vs φ ----------
     print("\n=== H. участие-ratio спектра (эффективная размерность) vs φ(слой) ===")
-    from itertools import combinations
     for L in LAYERS:
         prs, phis = [], []
         for nm, dd in docs.items():

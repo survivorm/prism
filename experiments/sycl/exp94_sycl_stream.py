@@ -8,7 +8,14 @@ top_logprobs {2,5,20} + реальное поле n_probs {2,5}, (A)/(B) с ре
 Raw → /tmp/e94raw/*; числа → results/e94/SPIKE.json + FORMAT.md. sys.exit(rc) —
 чтобы RUN_RC скрипта == RUN_RC обёртки run_one.
 """
-import argparse, json, math, os, sys, threading, time, traceback
+import argparse
+import json
+import math
+import os
+import sys
+import threading
+import time
+import traceback
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

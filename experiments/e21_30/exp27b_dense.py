@@ -125,8 +125,8 @@ def _forward_dense(m, s: dict, S: int, layers: list[int], U128: list | None,
         u = torch.as_tensor(U128, dtype=torch.long, device=lg.device)
         p128, utop = lg[:, u].cpu(), None                      # [S, 128] by id
     hs = {}
-    for l in layers:
-        hs[l] = out.hidden_states[l + 1][0].float().cpu()  # [S, D], all pos
+    for li in layers:
+        hs[li] = out.hidden_states[li + 1][0].float().cpu()  # [S, D], all pos
     return {"p128": p128, "utop": utop, "hs": hs}
 
 def main(
@@ -157,7 +157,8 @@ def main(
     print(f"Device: {device}")
 
     # fla probe: if missing, transformers silently falls back to slow torch GDN
-    import importlib.util, importlib.metadata as _md
+    import importlib.util
+    import importlib.metadata as _md
     _fla_ok = importlib.util.find_spec("fla") is not None
     _fla_ver = _md.version("fla-core") if _fla_ok else "not installed"
     print(f"FLA probe: available={_fla_ok} fla-core={_fla_ver} "
@@ -233,24 +234,24 @@ def main(
     _slug = ("prism-exp27b-dense-profile" if column_mode == "freq"
              else "prism-exp27c-positional-cache")
     ck_dirs = [results_dir, os.path.join("/kaggle/input", _slug, "results")]
-    for l in layers:
+    for li in layers:
         JR: dict[tuple, torch.Tensor] = {}
         P128: dict[tuple, torch.Tensor] = {}
         P128_RAW: dict[tuple, torch.Tensor] = {}
         RANKS: dict[tuple, tuple[float, float, float]] = {}
         H: dict[tuple, torch.Tensor] = {}
-        ck_l = next((os.path.join(dd, f"{tag}_jcache_L{l}.pt")
-                     for dd in ck_dirs if os.path.exists(os.path.join(dd, f"{tag}_jcache_L{l}.pt"))), None)
-        save_l = os.path.join(results_dir, f"{tag}_jcache_L{l}.pt")  # writes always to working, /kaggle/input is read-only
+        ck_l = next((os.path.join(dd, f"{tag}_jcache_L{li}.pt")
+                     for dd in ck_dirs if os.path.exists(os.path.join(dd, f"{tag}_jcache_L{li}.pt"))), None)
+        save_l = os.path.join(results_dir, f"{tag}_jcache_L{li}.pt")  # writes always to working, /kaggle/input is read-only
         if ck_l:
             ck = torch.load(ck_l, map_location="cpu")
             if (ck["U128"] == U128 and ck["pool_fp"] == pool_fp and ck.get("S") == S
                     and ck.get("column_mode", "freq") == column_mode):
                 JR, P128, RANKS, H = ck["JR"], ck["P128"], ck["RANKS"], ck["H"]
                 P128_RAW = ck.get("P128_RAW", {})  # optional: old ckpts lack it
-                print(f"L{l}: resumed {len(JR)}/{n * S} J from ckpt")
+                print(f"L{li}: resumed {len(JR)}/{n * S} J from ckpt")
             else:
-                print(f"L{l}: ckpt U128/pool/S/column_mode mismatch -> recompute layer")
+                print(f"L{li}: ckpt U128/pool/S/column_mode mismatch -> recompute layer")
         done = len(JR)
         total = n * S
         for dom in domains:
@@ -275,7 +276,7 @@ def main(
                         # 0 tokens; the decoder pass is a fresh 1-token pass.
                         pc = DynamicCache(config=m.config)  # config ОБЯЗАТЕЛЕН: без него layers=[] -> GDN conv-state IndexError  # same style as prism/jacobian.py (version-safe)
                     Jr = compute_jacobian_for_tokens(
-                        m, l, ids_k.to(m.device), mask_k.to(m.device), cols,
+                        m, li, ids_k.to(m.device), mask_k.to(m.device), cols,
                         prefix_cache=pc,
                     ).float()
                     JR[(dom, si, t)] = Jr.cpu()
@@ -286,7 +287,7 @@ def main(
                     # Same keys as P128, [128] each, identical across layers.
                     P128_RAW[(dom, si, t)] = f["p128"][S - 1 - t].cpu()
                     RANKS[(dom, si, t)] = _ranks(Jr)
-                    H[(dom, si, t)] = f["hs"][l][S - 1 - t]
+                    H[(dom, si, t)] = f["hs"][li][S - 1 - t]
                     done += 1
                     if done % 1024 == 0:
                         # intra-layer ckpt: a crash mid-layer loses <=1024 J (~1.5h),
@@ -298,7 +299,7 @@ def main(
                                     "layers": layers, "D": D, "n_samples": n_samples,
                                     "domains": domains, "S": S}, save_l)
                     if done % 512 == 0:
-                        print(f"  L{l} J {done}/{total} "
+                        print(f"  L{li} J {done}/{total} "
                               f"({(time.time() - t0) / 60:.1f} min total)")
                 # NO fwd.pop here: the forward cache is consumed by ALL six
                 # layers, popping it inside the layer loop leaves nothing for
@@ -308,7 +309,7 @@ def main(
                     "U128": U128, "column_mode": column_mode, "pool_fp": pool_fp,
                     "layers": layers, "D": D, "n_samples": n_samples,
                     "domains": domains, "S": S}, save_l)
-        print(f"L{l}: saved {save_l} ({len(JR)}/{total} J) "
+        print(f"L{li}: saved {save_l} ({len(JR)}/{total} J) "
               f"[{(time.time() - t0) / 60:.1f} min total]")
     print(f"[OK] {tag}_dense cache: {len(layers)} layers x {n} samples x {S} t "
           f"in {(time.time() - t0) / 60:.0f} min, S={S}, column_mode={column_mode}")

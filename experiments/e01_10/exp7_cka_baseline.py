@@ -197,8 +197,8 @@ def main(
     null_data = {}
     need_L = sorted({l_L for l_L, _ in sampled})
     need_S = sorted({l_S for _, l_S in sampled})
-    hs_L: dict[int, list[torch.Tensor]] = {l: [] for l in need_L}
-    hs_S: dict[int, list[torch.Tensor]] = {l: [] for l in need_S}
+    hs_L: dict[int, list[torch.Tensor]] = {li: [] for li in need_L}
+    hs_S: dict[int, list[torch.Tensor]] = {li: [] for li in need_S}
     for i, sample in enumerate(samples):
         ids = sample["input_ids"]
         attn = sample["attention_mask"]
@@ -208,21 +208,21 @@ def main(
                 attention_mask=attn.to(model_L.device),
                 output_hidden_states=True,
             )
-            for l in need_L:
-                hs_L[l].append(out.hidden_states[l + 1][:, -1, :].float().cpu())
+            for li in need_L:
+                hs_L[li].append(out.hidden_states[li + 1][:, -1, :].float().cpu())
             del out
             out = model_S(
                 input_ids=ids.to(model_S.device),
                 attention_mask=attn.to(model_S.device),
                 output_hidden_states=True,
             )
-            for l in need_S:
-                hs_S[l].append(out.hidden_states[l + 1][:, -1, :].float().cpu())
+            for li in need_S:
+                hs_S[li].append(out.hidden_states[li + 1][:, -1, :].float().cpu())
             del out
         if (i + 1) % 64 == 0:
             print(f"  скрытые состояния: {i + 1}/{len(samples)}", flush=True)
-    H_L_map = {l: torch.cat(hs_L[l], dim=0) for l in need_L}  # [N, D_L]
-    H_S_map = {l: torch.cat(hs_S[l], dim=0) for l in need_S}  # [N, D_S]
+    H_L_map = {li: torch.cat(hs_L[li], dim=0) for li in need_L}  # [N, D_L]
+    H_S_map = {li: torch.cat(hs_S[li], dim=0) for li in need_S}  # [N, D_S]
 
     for l_L, l_S in sampled:
 

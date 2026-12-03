@@ -11,7 +11,13 @@
 
 Реестр — artifacts/registry.json (в git, компактный). Он НЕ хранит данные, только провенанс.
 """
-import argparse, hashlib, json, os, shutil, subprocess, sys
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,7 +89,7 @@ def staged_big(mb):
     except subprocess.CalledProcessError:
         return []
     big = []
-    for rel in [l.strip() for l in out.splitlines() if l.strip()]:
+    for rel in [li.strip() for li in out.splitlines() if li.strip()]:
         p = ROOT / rel
         if p.is_file() and p.stat().st_size > mb * 1e6:
             big.append((p.stat().st_size, rel))
@@ -256,12 +262,28 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mb", type=float, default=LIMIT_MB, help="порог в МБ (по умолчанию 10)")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("scan"); s.add_argument("--top", type=int, default=30); s.set_defaults(fn=cmd_scan)
-    s = sub.add_parser("gate"); s.set_defaults(fn=cmd_gate)
-    s = sub.add_parser("add"); s.add_argument("path"); s.add_argument("--name"); s.add_argument("--exp"); s.add_argument("--note"); s.set_defaults(fn=cmd_add)
-    s = sub.add_parser("verify"); s.add_argument("--hf", action="store_true", help="сверить с файлами в HF-репозитории (сеть)"); s.set_defaults(fn=cmd_verify)
-    s = sub.add_parser("push"); s.add_argument("--repo"); s.add_argument("--dry-run", action="store_true"); s.set_defaults(fn=cmd_push)
-    s = sub.add_parser("pull"); s.add_argument("name"); s.add_argument("--dest"); s.set_defaults(fn=cmd_pull)
+    s = sub.add_parser("scan")
+    s.add_argument("--top", type=int, default=30)
+    s.set_defaults(fn=cmd_scan)
+    s = sub.add_parser("gate")
+    s.set_defaults(fn=cmd_gate)
+    s = sub.add_parser("add")
+    s.add_argument("path")
+    s.add_argument("--name")
+    s.add_argument("--exp")
+    s.add_argument("--note")
+    s.set_defaults(fn=cmd_add)
+    s = sub.add_parser("verify")
+    s.add_argument("--hf", action="store_true", help="сверить с файлами в HF-репозитории (сеть)")
+    s.set_defaults(fn=cmd_verify)
+    s = sub.add_parser("push")
+    s.add_argument("--repo")
+    s.add_argument("--dry-run", action="store_true")
+    s.set_defaults(fn=cmd_push)
+    s = sub.add_parser("pull")
+    s.add_argument("name")
+    s.add_argument("--dest")
+    s.set_defaults(fn=cmd_pull)
     a = ap.parse_args()
     return a.fn(a)
 

@@ -130,8 +130,8 @@ def test_holonomy_and_kappa():
     V2 = V1 @ _rot(rng, 4, 0.25)
     H = holonomy(V0, V1, V2)
     assert np.abs(H @ H.T - np.eye(4)).max() < 1e-10
-    O, _ = np.linalg.qr(rng.standard_normal((4, 4)))
-    assert kappa(O.T @ H @ O) == pytest.approx(kappa(H), abs=1e-10)
+    Om, _ = np.linalg.qr(rng.standard_normal((4, 4)))
+    assert kappa(Om.T @ H @ Om) == pytest.approx(kappa(H), abs=1e-10)
 
 
 def test_invalid_regime_reports_only_safe_channels():

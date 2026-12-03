@@ -528,7 +528,7 @@ def run_s6(raw_dir, spike_doc="w0"):
 def run_smoke():
     """§7 ТЗ: w4, k=64..75 (12 запросов, вкл. флип k=70) + канон-дифф.
     Ожидание: 0 флипов; k=70 резолвится (emitted == top1_reported == 318)."""
-    t0 = time.time()
+    _t0 = time.time()
     os.makedirs(SMOKE_RAW, exist_ok=True)
     data = load_data()
     q1 = json.load(open(Q1ART))

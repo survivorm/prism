@@ -10,16 +10,22 @@
 # сравниваем с нашей λ₁-плоскостью (R=16, E-76h-канон).
 # ПРЕ-РЕГ: cos(mean-канон) > 0.5 на ≥2/3 слоёв ⇒ «тот же объект» — переформулировать
 # режим функционально; < 0.3 ⇒ «показалось»; между — не разрешено (записать).
-import ast, json
-import os; os.environ.setdefault("OMP_NUM_THREADS","8")
+import json
+import os
+os.environ.setdefault("OMP_NUM_THREADS","8")
 os.environ["PRISM_CALIB_PIN_DIR"]=str(__import__("pathlib").Path(__file__).resolve().parent.parent.parent/"data"/"calib_pins")
 from pathlib import Path
-import numpy as np, torch
+import numpy as np
+import torch
 torch.set_num_threads(12)
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from prism.calibration import load_calibration_data
-ROOT=Path(__file__).resolve().parent.parent.parent; D=ROOT/"results"/"e64"/"tpu"
-BASE="/data/Qwen/Qwen3.5-0.8B"; LAYERS=[1,11,23]; R=16; NJ=32
+from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
+from prism.calibration import load_calibration_data  # noqa: E402
+ROOT=Path(__file__).resolve().parent.parent.parent
+D=ROOT/"results"/"e64"/"tpu"
+BASE="/data/Qwen/Qwen3.5-0.8B"
+LAYERS=[1,11,23]
+R=16
+NJ=32
 rng=np.random.default_rng(41)
 tk=AutoTokenizer.from_pretrained(BASE)
 docs=[d["input_ids"][0].tolist()[:192] for d in load_calibration_data(
@@ -29,13 +35,16 @@ m.requires_grad_(False)
 capt={}
 def hook(mod,i,o):
     x=o[0] if isinstance(o,tuple) else o
-    x.retain_grad(); capt["h"]=x
+    x.retain_grad()
+    capt["h"]=x
 hs=[m.model.layers[L].register_forward_hook(hook) for L in [max(LAYERS)]]  # перехват самого глубокого
 def jac_at(layer,ids,pos):
     # forward с require_grad на входе слоя layer: делаем через pre-hook входного аргумента
     cap={}
     def pre(mod,args):
-        a=args[0].detach().requires_grad_(True); cap["x"]=a; return (a,)
+        a=args[0].detach().requires_grad_(True)
+        cap["x"]=a
+        return (a,)
     hh=m.model.layers[layer].register_forward_pre_hook(pre)
     t=torch.tensor([ids])
     with torch.enable_grad():
@@ -57,23 +66,37 @@ for L in LAYERS:
         for pos in rng.choice(len(ids)-2,16,replace=False)+1:
             Gs.append(jac_at(L,ids,int(pos)))
     G=np.stack(Gs)                       # [N,H] направления «на что влияет слой»
-    G=G-G.mean(0); U_,S_,Vt=np.linalg.svd(G,full_matrices=False)
+    G=G-G.mean(0)
+    U_,S_,Vt=np.linalg.svd(G,full_matrices=False)
     Jdir=Vt[:2]                          # top-2 направления J-скобка
     # общий базис E-64 и наша плоскость (R=16)
-    z=np.load(D/"P2_corpus.npz"); z2=np.load(D/"P1_own.npz"); sfx=f"_L{L}"
+    z=np.load(D/"P2_corpus.npz")
+    z2=np.load(D/"P1_own.npz")
+    sfx=f"_L{L}"
     Us=[]
     for zz in (z,z2):
         for k in sorted(zz.files):
             if k.endswith(sfx):
-                Hh=zz[k].astype(np.float64);Hh-=Hh.mean(0)
+                Hh=zz[k].astype(np.float64)
+                Hh-=Hh.mean(0)
                 Us.append(Hh/(np.linalg.norm(Hh,axis=1,keepdims=True)+1e-12))
-    Call=np.cov(np.concatenate(Us,0).T); _,V=np.linalg.eigh(Call); B=V[:,-R:]
-    def planes(U): A=U@B; return A[:-1],A[1:]
-    Xs=[];Ys=[]
-    for U in Us[len(Us)//2:]:  # own-клетка
-        x,y=planes(U); Xs.append(x);Ys.append(y)
-    Sxy=sum(x.T@y for x,y in zip(Xs,Ys));Sxx=sum(x.T@x for x in Xs)
-    M=np.linalg.solve(Sxx.T,Sxy.T).T; w,Vv=np.linalg.eigh(.5*(M+M.T))
+    Call=np.cov(np.concatenate(Us,0).T)
+    _,V=np.linalg.eigh(Call)
+    B=V[:,-R:]
+    def planes(U):
+        A=U@B
+        return A[:-1],A[1:]
+    Xs=[]
+    Ys=[]
+    for U in Us[len(Us)//2:]:
+        # own-клетка
+        x,y=planes(U)
+        Xs.append(x)
+        Ys.append(y)
+    Sxy=sum(x.T@y for x,y in zip(Xs,Ys))
+    Sxx=sum(x.T@x for x in Xs)
+    M=np.linalg.solve(Sxx.T,Sxy.T).T
+    w,Vv=np.linalg.eigh(.5*(M+M.T))
     P=Vv[:,np.argsort(w)[:2]]            # [R,2] в базисе B
     Jb=Jdir@B                            # [2,R] J-направления в базисе B
     Qb=np.linalg.qr(Jb.T)[0]             # [R,2]

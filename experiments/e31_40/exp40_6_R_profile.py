@@ -80,8 +80,8 @@ def main(results_dir: str = None) -> dict:
                 EK_docs.setdefault(str(L), {})[d] = Ekg.numpy()
                 EK_docs_nog.setdefault(str(L), {})[d] = Ekg_ng.numpy()
                 Eraw_docs.setdefault(str(L), {})[d] = Er.numpy()
-        Rcan = {d: v["R_can"] for d, v in docs.items()}
-        Rraw = {d: v["R_raw"] for d, v in docs.items()}
+        _Rcan = {d: v["R_can"] for d, v in docs.items()}
+        _Rraw = {d: v["R_raw"] for d, v in docs.items()}
         Rl_can = shares(sum(EK_docs[str(L)].values()))
         Rl_can_ng = shares(sum(EK_docs_nog[str(L)].values()))
         Rl_raw = shares(sum(Eraw_docs[str(L)].values()))
@@ -96,7 +96,7 @@ def main(results_dir: str = None) -> dict:
     prof = {L: per_layer[str(L)]["R_can_corpus"] for L in LAYERS}
     R23 = prof[23]
     a_prime = R23 >= max(prof.values()) - 1e-15
-    a = min(prof[l] for l in BODY) <= 0.5 * R23
+    a = min(prof[li] for li in BODY) <= 0.5 * R23
     # (b) парный bootstrap по документам: trough пересчитывается внутри реплики
     rng = np.random.default_rng(40)
     dkeys = list(per_doc["6"].keys())
@@ -110,7 +110,7 @@ def main(results_dir: str = None) -> dict:
                 acc += EK_docs[str(L)][dkeys[i]]
             Rs[L] = shares(acc)
         peak = max(Rs, key=Rs.get)
-        trough = min(BODY, key=lambda l: Rs[l])
+        trough = min(BODY, key=lambda li: Rs[li])
         hits += Rs[peak] - Rs[trough] > 0
     b = hits / B_BOOT >= 0.95
     # (c) инвариантность вердикта к удалению gauge-моды (тот же порядок слоёв)
@@ -118,7 +118,7 @@ def main(results_dir: str = None) -> dict:
     c = (sorted(nog.values(), reverse=True) == sorted(prof.values(), reverse=True)) \
         and max(nog, key=nog.get) == max(prof, key=prof.get)
     n_sat = sum([a_prime, a, b, c])
-    vals = [prof[l] for l in LAYERS]
+    vals = [prof[li] for li in LAYERS]
     mono = all(x >= y for x, y in zip(vals, vals[1:])) or all(x <= y for x, y in zip(vals, vals[1:]))
     if n_sat == 4 and not mono:
         verdict = "phase"
@@ -134,7 +134,7 @@ def main(results_dir: str = None) -> dict:
            if str(L) in e38d["metrics"] and "16" in e38d["metrics"][str(L)]}
     from scipy.stats import spearmanr
     ls = sorted(kap)
-    rho_k = spearmanr([prof[l] for l in ls], [kap[l] for l in ls])
+    rho_k = spearmanr([prof[li] for li in ls], [kap[li] for li in ls])
     # partial-out частотой токена (per-doc, PER-LAYER): covariate = mean_t max p_t на СВОЁМ
     # слое; раньше cov бралась только с L23, а поле называлось per-layer (аудит v2 §3.5)
     partial = {}

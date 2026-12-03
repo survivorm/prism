@@ -191,7 +191,8 @@ def _kl_vs_base(lp_edit, lp_base, attn):
     p_edit = lp_edit.exp()
     kl = (p_edit * (lp_edit - lp_base)).sum(dim=-1)          # [N, S]
     real = attn.bool()                                        # excludes padding
-    t1 = real.clone(); t1[:, 0] = False                       # excludes t=0
+    t1 = real.clone()
+    t1[:, 0] = False                       # excludes t=0
     per_doc = [float(kl[i, t1[i]].mean()) for i in range(kl.shape[0])]
     return (float(kl[real].mean()), float(kl[t1].mean()), per_doc)
 
@@ -218,7 +219,8 @@ def _hidden_drift(base_hidden, edit_hidden, attn):
     round 2 §4.3: stats are over REAL tokens with t≥1 only (matching the gate,
     which excludes the unconditioned first token t=0).
     """
-    b = base_hidden.float(); e = edit_hidden.float()
+    b = base_hidden.float()
+    e = edit_hidden.float()
     rel = (e - b).norm(dim=-1) / b.norm(dim=-1).clamp_min(1e-9)   # [N, S]
     real = attn.bool().clone()
     real[:, 0] = False   # round 2 §4.3: t≥1 (consistent with the gate)
@@ -416,24 +418,28 @@ def main(results_dir=None):
     dec = {}
     # FULL (tied): both edited.
     with _state_ctx(edited_t, edited_t):
-        cap.clear(); lp_full = _logprobs(model, ids)
+        cap.clear()
+        lp_full = _logprobs(model, ids)
     k0, k1, pd = _kl_vs_base(lp_full, lp_base, attn)
     dec["full"] = {"mean_t0": k0, "mean_t1": k1, "per_doc_t1": pd}
     # HEAD_ONLY: head edited, embed = base (readout-only cost).
     with _state_ctx(edited_t, base_t):
-        cap.clear(); lp_ho = _logprobs(model, ids)
+        cap.clear()
+        lp_ho = _logprobs(model, ids)
     k0, k1, pd = _kl_vs_base(lp_ho, lp_base, attn)
     dec["head_only"] = {"mean_t0": k0, "mean_t1": k1, "per_doc_t1": pd}
     # EMBED_ONLY: embed edited, head = base (upstream propagation).
     with _state_ctx(base_t, edited_t):
-        cap.clear(); lp_eo = _logprobs(model, ids)
+        cap.clear()
+        lp_eo = _logprobs(model, ids)
         h_eo = cap.get("h")   # detached (hook does out.detach())
     k0, k1, pd = _kl_vs_base(lp_eo, lp_base, attn)
     dec["embed_only"] = {"mean_t0": k0, "mean_t1": k1, "per_doc_t1": pd}
     if h_eo is not None:
         # also capture base last-layer hidden for the drift reference
         with _state_ctx(base_t, base_t):
-            cap.clear(); _logprobs(model, ids)
+            cap.clear()
+            _logprobs(model, ids)
             h_base_last = cap.get("h")
         if h_base_last is not None:
             dec["embed_only_hidden_drift"] = _hidden_drift(
@@ -455,7 +461,8 @@ def main(results_dir=None):
     for alpha in ALPHA_GRID:
         M_kp_a, W_new_a, Vm_a = _mkp_and_rows(alpha)
         # tied edit: assign the same edited tensor to head and embed.
-        ed = base_t.clone(); ed[list(U128)] = W_new_a
+        ed = base_t.clone()
+        ed[list(U128)] = W_new_a
         with _state_ctx(ed, ed):
             lp_a = _logprobs(model, ids)
         k0, k1, pd = _kl_vs_base(lp_a, lp_base, attn)
@@ -539,7 +546,8 @@ def main(results_dir=None):
                      ("c_balanced", V_c)]:
         M_kp_s = (U_top @ torch.diag(s_top)) @ Vn.T + M_rest   # α=1 to Vn
         Ws = (M_kp_s / g_dev[None, :]).to(W_lm.dtype).to(W_lm.device)
-        ed = base_t.clone(); ed[list(U128)] = Ws
+        ed = base_t.clone()
+        ed[list(U128)] = Ws
         with _state_ctx(ed, ed):
             lp_s = _logprobs(model, ids)
         k0, k1, _ = _kl_vs_base(lp_s, lp_base, attn)

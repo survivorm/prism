@@ -337,7 +337,7 @@ def doc_layer_metrics(forward, ck, dom_si, T):
         num = np.linalg.norm(resid[:, :, :, e], axis=(1, 2))
         den = np.linalg.norm(dz32[:, :, :, e], axis=(1, 2))
         resid_frac_t[:, e] = num / np.maximum(den, 1e-12)
-    rfe_all = resid_frac_t
+    _rfe_all = resid_frac_t
     del dz32, resid
 
     # --- p0 canonical + d3 (top-r, sweep); p0 NORMALIZED (review point 6) ---
@@ -458,8 +458,8 @@ def main(results_dir=None, layers=None, cache=None, model=None,
     # /kaggle/input/*/results/ and the local candidates, take the first hit
     # per layer.
     if a.cache:  # explicit single dir
-        cache_paths = {l: os.path.join(a.cache, f'exp27b_jcache_L{l}.pt')
-                       for l in LAYERS}
+        cache_paths = {ll: os.path.join(a.cache, f'exp27b_jcache_L{ll}.pt')
+                       for ll in LAYERS}
         cache_dirs = [a.cache]
     else:
         cache_paths, cache_dirs = {}, []
@@ -472,17 +472,17 @@ def main(results_dir=None, layers=None, cache=None, model=None,
         cands += ['/kaggle/working/results',
                   os.path.expanduser('~/work/prism/results'),
                   '/data/prism_kernels/exp27b/results']
-        for l in LAYERS:
+        for ll in LAYERS:
             for p in cands:
-                fp = os.path.join(p, f'exp27b_jcache_L{l}.pt')
+                fp = os.path.join(p, f'exp27b_jcache_L{ll}.pt')
                 if os.path.isfile(fp):
-                    cache_paths[l] = fp
+                    cache_paths[ll] = fp
                     if p not in cache_dirs:
                         cache_dirs.append(p)
-                    print(f'cache L{l} <- {fp}', flush=True)
+                    print(f'cache L{ll} <- {fp}', flush=True)
                     break
-            if l not in cache_paths:
-                print(f'[FAIL] no E-27b jcache for L{l} in {cands}')
+            if ll not in cache_paths:
+                print(f'[FAIL] no E-27b jcache for L{ll} in {cands}')
                 return
     model_dir = a.model
     if model_dir is None and os.path.isdir('/kaggle/input'):
@@ -531,8 +531,10 @@ def main(results_dir=None, layers=None, cache=None, model=None,
         assert abs(o['alpha'] - 3.0) < 0.3 and o['alpha_p'] < 0.001, f'ols fail {o}'
         assert o['perm_p'] < 0.05
         # (4) d3_top_r NUMERIC (Fix e): identical -> 0, orthogonal -> pi/2
-        J1 = np.zeros((8, 6)); J1[0, 0] = 1.0
-        J2 = np.zeros((8, 6)); J2[0, 1] = 2.0
+        J1 = np.zeros((8, 6))
+        J1[0, 0] = 1.0
+        J2 = np.zeros((8, 6))
+        J2[0, 1] = 2.0
         Jseq = np.stack([J1, J1, J2])
         Pc = np.full((3, 8), 1.0 / 8.0)
         d = d3_top_r(Jseq, Pc, 1, 'raw')
@@ -543,7 +545,8 @@ def main(results_dir=None, layers=None, cache=None, model=None,
         assert np.all(np.isfinite(dfix)) and abs(dfix[0]) < 1e-4, f'fixP id {dfix}'
         rngt = np.random.default_rng(11)
         Jfr = np.stack([rngt.standard_normal((8, 6)), rngt.standard_normal((8, 6))])
-        Pseq1h = np.zeros((2, 8)); Pseq1h[:, 0] = 1.0
+        Pseq1h = np.zeros((2, 8))
+        Pseq1h[:, 0] = 1.0
         d_implicit = d3_top_r(Jfr, Pseq1h, 1, 'fixP', Pseq1h[0])
         d_explicit = d3_top_r(Jfr, Pseq1h, 1, 'fixP', np.full(8, 1.0 / 8.0))
         assert abs(d_implicit[0] - d_explicit[0]) > 1e-6, \
@@ -551,13 +554,15 @@ def main(results_dir=None, layers=None, cache=None, model=None,
         # (5) quad_frac formula, [T,K,K] shapes: quadratic-free -> quad == 0
         # exactly; linear-free (a1=0) -> quad == -1 (s1=0, s2>0)
         Tz = np.array([10.0, 20.0, 30.0])
-        a1z = np.zeros((3, 4, 4)); a2z = np.zeros((3, 4, 4))
+        a1z = np.zeros((3, 4, 4))
+        a2z = np.zeros((3, 4, 4))
         c1z = a1z + 2.0 * a2z * (EPS_REL[0] * Tz)[:, None, None]
         assert c1z.shape == (3, 4, 4), c1z.shape
         assert np.allclose(
             (np.linalg.norm(a1z, axis=-1) - np.linalg.norm(c1z, axis=-1))
             / np.maximum(np.abs(np.linalg.norm(c1z, axis=-1)), 1e-12), 0.0)
-        a1q = np.zeros((3, 4, 4)); a2q = np.ones((3, 4, 4))
+        a1q = np.zeros((3, 4, 4))
+        a2q = np.ones((3, 4, 4))
         c1q = a1q + 2.0 * a2q * (EPS_REL[0] * Tz)[:, None, None]
         assert np.allclose(
             (np.linalg.norm(a1q, axis=-1) - np.linalg.norm(c1q, axis=-1))
@@ -609,36 +614,36 @@ def main(results_dir=None, layers=None, cache=None, model=None,
 
     # --- cache load + L19 sanity assert (review point 1) ---
     ck = {}
-    for l in a.layers:
-        p = cache_paths[l]
-        ck[l] = torch.load(p, map_location='cpu', weights_only=False)
-        docs_l = {(k[0], k[1]) for k in ck[l]['JR'].keys()}
-        ts_l = {k[2] for k in ck[l]['JR'].keys()}
-        assert len(docs_l) == 32, f'L{l}: expected 32 docs, got {len(docs_l)}'
+    for ll in a.layers:
+        p = cache_paths[ll]
+        ck[ll] = torch.load(p, map_location='cpu', weights_only=False)
+        docs_l = {(k[0], k[1]) for k in ck[ll]['JR'].keys()}
+        ts_l = {k[2] for k in ck[ll]['JR'].keys()}
+        assert len(docs_l) == 32, f'L{ll}: expected 32 docs, got {len(docs_l)}'
         assert ts_l == set(range(T_FULL)), \
-            f'L{l}: expected t=0..{T_FULL - 1}, got {len(ts_l)} distinct'
+            f'L{ll}: expected t=0..{T_FULL - 1}, got {len(ts_l)} distinct'
     U128 = np.array(ck[a.layers[0]]['U128'], dtype=np.int64)
-    for l in a.layers[1:]:
-        assert np.array_equal(np.array(ck[l]['U128'], dtype=np.int64), U128), \
-            f'L{l}: U128 mismatch'
+    for ll in a.layers[1:]:
+        assert np.array_equal(np.array(ck[ll]['U128'], dtype=np.int64), U128), \
+            f'L{ll}: U128 mismatch'
     # P128_RAW: identical across layers (decoder-tail p128, layer-independent)
     # — the L19 file predates the RAW addition; fill from the first layer
     # that has it.
     raw_src = None
-    for l in a.layers:
-        if ck[l].get('P128_RAW'):
-            raw_src = l
+    for ll in a.layers:
+        if ck[ll].get('P128_RAW'):
+            raw_src = ll
             break
     if raw_src is None:
         print('[FAIL] P128_RAW missing in every layer cache')
         return
-    for l in a.layers:
-        if not ck[l].get('P128_RAW'):
-            ck[l]['P128_RAW'] = ck[raw_src]['P128_RAW']
-            print(f'L{l}: P128_RAW filled from L{raw_src} ' \
+    for ll in a.layers:
+        if not ck[ll].get('P128_RAW'):
+            ck[ll]['P128_RAW'] = ck[raw_src]['P128_RAW']
+            print(f'L{ll}: P128_RAW filled from L{raw_src} ' \
                   f'(identical across layers)', flush=True)
-        assert set(ck[l]['P128_RAW'].keys()) == set(ck[l]['JR'].keys()), \
-            f'L{l}: P128_RAW keys mismatch'
+        assert set(ck[ll]['P128_RAW'].keys()) == set(ck[ll]['JR'].keys()), \
+            f'L{ll}: P128_RAW keys mismatch'
     docs = sorted({(k[0], k[1]) for k in ck[a.layers[0]]['JR'].keys()})
     if a.doc_cap:
         docs = docs[:a.doc_cap]
@@ -680,14 +685,14 @@ def main(results_dir=None, layers=None, cache=None, model=None,
         torch.save({'per_doc_layer': per_doc_layer, 'cache': cache}, ckpt_path)
 
     first = True
-    for li, l in enumerate(a.layers):
+    for li, ll in enumerate(a.layers):
         for d in docs:
-            key = f'{l}|{d[0]}/{d[1]}'
+            key = f'{ll}|{d[0]}/{d[1]}'
             if key in per_doc_layer:
                 continue
             t1 = time.time()
             per_doc_layer[key], cache[key] = \
-                doc_layer_metrics(forward, ck[l], d, T_FULL)
+                doc_layer_metrics(forward, ck[ll], d, T_FULL)
             save_ckpt()  # per-pair checkpoint: T4 wipe at any point is safe
             if first:
                 try:
@@ -699,7 +704,7 @@ def main(results_dir=None, layers=None, cache=None, model=None,
                     print(f'  first (doc, layer) {time.time() - t1:.1f}s',
                           flush=True)
                 first = False
-            print(f'  L{l} T={T_FULL} {d}: {time.time() - t1:.1f}s', flush=True)
+            print(f'  L{ll} T={T_FULL} {d}: {time.time() - t1:.1f}s', flush=True)
     del ck
 
     # --- aggregation E-34: per-doc median -> median/IQR over docs ---
@@ -712,11 +717,11 @@ def main(results_dir=None, layers=None, cache=None, model=None,
 
     layers_out = {}
     boot_rng = np.random.default_rng(12345)
-    for l in a.layers:
-        keys = [f'{l}|{d[0]}/{d[1]}' for d in docs]
+    for ll in a.layers:
+        keys = [f'{ll}|{d[0]}/{d[1]}' for d in docs]
         missing = [k for k in keys if k not in per_doc_layer]
         if missing:
-            sys.exit(f'L{l}: {len(missing)} (doc,layer) pairs missing from '
+            sys.exit(f'L{ll}: {len(missing)} (doc,layer) pairs missing from '
                      f'checkpoint (e.g. --doc-cap smaller than the run). '
                      f'Re-run with the original --doc-cap or delete the checkpoint.')
         V = [per_doc_layer[k] for k in keys]
@@ -758,7 +763,7 @@ def main(results_dir=None, layers=None, cache=None, model=None,
                             float(np.percentile(arr, 75))],
                     'boot_ci': d3b[m][r]}
 
-        layers_out[str(l)] = {
+        layers_out[str(ll)] = {
             's_l': {'median': sl[0], 'iqr': sl[1], 'boot_ci': _boot(sl_arr)},
             'a_vs_ESG_cos': _agg([v['a_vs_ESG_cos'] for v in V]),
             'slope_ratio': {'median': sr[0], 'iqr': sr[1]},
@@ -790,7 +795,7 @@ def main(results_dir=None, layers=None, cache=None, model=None,
                                        'rho_nb_dSVD_gf1', 'rho_nb_dp')},
             'sentinel_frac': _agg([v['sentinel_fraction'] for v in V]),
         }
-        print(f'L{l}: s_l={sl[0]:.4f} slope={sr[0]:.4f} quad={qf[0]:.4f} '
+        print(f'L{ll}: s_l={sl[0]:.4f} slope={sr[0]:.4f} quad={qf[0]:.4f} '
               f'd3r1 raw/gf/fixP = '
               f'{np.median(d3raw[1]):.3f}/{np.median(d3gf[1]):.3f}/'
               f'{np.median(d3fix[1]):.3f} '
@@ -806,7 +811,7 @@ def main(results_dir=None, layers=None, cache=None, model=None,
             'cache': sorted(set(cache_dirs)),
             'layers': list(a.layers),
             'n_docs': len(docs),
-            'T': {str(l): T_FULL for l in a.layers},
+            'T': {str(ll): T_FULL for ll in a.layers},
             'eps_rel': [float(e) for e in EPS_REL],
             'eps_canon': EPS_CANON,
             'fit': 'dz = a*e + b*e^2 + c*e^3 (no const), eps absolute in h',
@@ -834,16 +839,16 @@ def main(results_dir=None, layers=None, cache=None, model=None,
         'per_doc': {k: v for k, v in per_doc_layer.items()},
     }
     # --- verdicts ---
-    sl_med = [layers_out[str(l)]['s_l']['median'] for l in a.layers]
+    sl_med = [layers_out[str(ll)]['s_l']['median'] for ll in a.layers]
     lin = {}
-    for l in a.layers:
-        vals = [layers_out[str(l)]['resid_frac_by_eps'][
+    for ll in a.layers:
+        vals = [layers_out[str(ll)]['resid_frac_by_eps'][
             f'{int(round(EPS_REL[e] * 100))}pct']['median'] for e in range(NEPS)]
-        lin[str(l)] = bool(np.median(vals).max() < 0.01)
+        lin[str(ll)] = bool(np.median(vals).max() < 0.01)
     s_ok = all(v is not None and v < 0.3 for v in sl_med)
     report['verdicts'] = {
         's_l_lt_0.3_all_layers': bool(s_ok),
-        's_l_medians': {str(l): sl_med[i] for i, l in enumerate(a.layers)},
+        's_l_medians': {str(ll): sl_med[i] for i, ll in enumerate(a.layers)},
         'resid_frac_lt_1pct_per_layer': lin,
         'linear_verdict': bool(s_ok and all(lin.values())),
         'depth_metrics': 's_l(l), d3_raw(1,l), d3_gf(1,l) — profile over '

@@ -19,7 +19,10 @@ MEAN_REVERTING/NEUTRAL/EXPANDING, ред. r2 — зафиксированы ДО
 6. контроли (случайные пары, синтетическое восстановление, бутстрап) печатаются ПЕРВЫМИ
    (контроль «обратное время» снят в r2 — гауссов VAR(1) обратим во времени).
 """
-import os, sys, json, time, hashlib
+import os
+import sys
+import time
+import hashlib
 import numpy as np
 import torch
 
@@ -62,7 +65,8 @@ def rankdata(x):
 
 
 def spearman(a, b):
-    a = np.asarray(a, float); b = np.asarray(b, float)
+    a = np.asarray(a, float)
+    b = np.asarray(b, float)
     if a.size < 8 or np.std(a) == 0 or np.std(b) == 0:
         return None
     return float(np.corrcoef(rankdata(a), rankdata(b))[0, 1])
@@ -96,7 +100,8 @@ def layer_scalars(L):
                       "s_pmax": float(p.max()),
                       "s_hn": float(np.linalg.norm(np.asarray(d["H"][k], dtype=np.float64))),
                       "_h": np.asarray(d["H"][k], dtype=np.float32)}
-    dom = list(d["domains"]); S = int(d["S"])
+    dom = list(d["domains"])
+    _S = int(d["S"])
     meta = {"file": JC[L], "sha256": sha256(JC[L]), "bytes": os.path.getsize(JC[L]),
             "n_keys": len(keys), "domains": dom, "params_raw": bool(d.get("params_raw")),
             "meta_layers": meta_layers,
@@ -120,7 +125,8 @@ def block_A(scal, keys_by_L):
             continue
         row = {"lag": b - a, "n_keys": len(common), "cross_file": JC[a].split("/")[-2] != JC[b].split("/")[-2]}
         for name in SCAL:
-            x = arr(scal[a], common, name); y = arr(scal[b], common, name)
+            x = arr(scal[a], common, name)
+            y = arr(scal[b], common, name)
             m = np.isfinite(x) & np.isfinite(y)
             rho = spearman(x[m], y[m])
             null = []
@@ -173,7 +179,8 @@ def eig_report(A):
     dom = max(cx, key=abs) if cx else None
     rec = {"rho": rho, "n_complex_mod_gt05": len(cx)}
     if dom is not None:
-        r = float(abs(dom)); ang = float(np.angle(dom))
+        r = float(abs(dom))
+        ang = float(np.angle(dom))
         rec.update({"dom_mod": r, "dom_period": float(2 * np.pi / ang) if ang > 1e-9 else None,
                     "dom_tau": float(-1.0 / np.log(r)) if 0 < r < 1 else None})
     return rec
@@ -190,7 +197,8 @@ def _pairs(x, doc_idx):
         ii = np.where(doc_idx == dd)[0]
         if ii.size < 4:
             continue
-        X0.append(x[ii[:-1]]); X1.append(x[ii[1:]])
+        X0.append(x[ii[:-1]])
+        X1.append(x[ii[1:]])
     return np.concatenate(X0), np.concatenate(X1)
 
 
@@ -203,7 +211,8 @@ def block_C(scal, keys_by_L, dom):
         doc_idx = np.array([(dom.index(k[0]) * 1000 + k[1]) for k in keys])
         pos = np.array([k[2] for k in keys])
         order = np.lexsort((pos, doc_idx))
-        H = H[order]; doc_idx = doc_idx[order]
+        H = H[order]
+        doc_idx = doc_idx[order]
         # центрирование per-doc (снимает базу; иначе A ловит межлоковые сдвиги)
         Hc = H.copy()
         for dd in np.unique(doc_idx):
@@ -229,14 +238,17 @@ def block_C(scal, keys_by_L, dom):
             ii = np.where(doc_idx == dd)[0]
             cur = x[ii[0]].copy()
             for _ in range(ii.size - 1):
-                xs.append(cur); sim_docs.append(dd)
+                xs.append(cur)
+                sim_docs.append(dd)
                 cur = A @ cur + rng.normal(0.0, 1.0, 32) * sig
-        xs = np.asarray(xs, float); sim_docs = np.asarray(sim_docs)
+        xs = np.asarray(xs, float)
+        sim_docs = np.asarray(sim_docs)
         X0s, X1s = [], []
         for dd in np.unique(sim_docs):
             ii = np.where(sim_docs == dd)[0]
-            X0s.append(xs[ii]); X1s.append(np.asarray([A @ v for v in xs[ii]]) +
-                                           rng.normal(0.0, 1.0, (ii.size, 32)) * sig)
+            X0s.append(xs[ii])
+            X1s.append(np.asarray([A @ v for v in xs[ii]]) +
+                       rng.normal(0.0, 1.0, (ii.size, 32)) * sig)
         A_sur = _fit(np.concatenate(X0s), np.concatenate(X1s))
         rec["rho_sur"] = eig_report(A_sur)["rho"]                       # должно ≈ rho
         rec["ls_bias"] = float(rec["rho"] - rec["rho_sur"])
@@ -249,7 +261,8 @@ def block_C(scal, keys_by_L, dom):
                 ii = np.where(doc_idx == dd)[0]
                 if ii.size < 4:
                     continue
-                B0.append(x[ii[:-1]]); B1.append(x[ii[1:]])
+                B0.append(x[ii[:-1]])
+                B1.append(x[ii[1:]])
             boots.append(float(np.abs(np.linalg.eigvals(_fit(np.concatenate(B0), np.concatenate(B1)))).max()))
         rec.update({"dim_eff": dim_eff, "n_pairs": int(X0.shape[0]),
                     "halflife_steps": float(np.log(0.5) / np.log(rec["rho"])) if 0 < rec["rho"] < 1 else None,
@@ -318,15 +331,21 @@ def main():
     keys_by_L = {}
     for L in LAYERS:
         if not os.path.exists(JC[L]):
-            print(f"# SKIP L{L}: нет файла {JC[L]}", flush=True); continue
+            print(f"# SKIP L{L}: нет файла {JC[L]}", flush=True)
+            continue
         per, meta = layer_scalars(L)
-        scal[L] = per; metas[L] = meta; keys_by_L[L] = list(per)
+        scal[L] = per
+        metas[L] = meta
+        keys_by_L[L] = list(per)
         print(f"# L{L}: keys={len(per)} params_raw={meta['params_raw']} {meta['secs']}s", flush=True)
     dom = metas[LAYERS[0]]["domains"]
 
-    A = block_A(scal, keys_by_L); print("# A ok", flush=True)
-    B = block_B(scal, keys_by_L, dom); print("# B ok", flush=True)
-    C = block_C(scal, keys_by_L, dom); print("# C ok", flush=True)
+    A = block_A(scal, keys_by_L)
+    print("# A ok", flush=True)
+    B = block_B(scal, keys_by_L, dom)
+    print("# B ok", flush=True)
+    C = block_C(scal, keys_by_L, dom)
+    print("# C ok", flush=True)
     vA, vB, vC = verdict_A(A), verdict_B(B), verdict_C(C)
 
     # контроли — первыми

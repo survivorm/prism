@@ -57,7 +57,7 @@ for _p in ("/kaggle/input/prism-exp-code",
 # exp39m_flat_ptq инлайнится в ядро до этого файла (build_kernel --extra-local),
 # поэтому отсюда — `from ... import` (в ядре строка стирается, имена — глобалы).
 from exp39m_flat_ptq import (              # noqa: E402
-    build_context, _load_carrier, calib_activations, ppl_docs_of, ppl_from,
+    build_context, ppl_docs_of, ppl_from,
     kappa_of, _rel_pct, _boot_ci, REGIMES, C4_CAL_SKIP, N_CAL, S_CAL,
     DAMP_FRAC, DEV, PPL_DOCS, PPL_BASE_ANCHOR, OUT_DIR,
 )

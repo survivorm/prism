@@ -409,7 +409,7 @@ def corners(store, geo):
             dT_a.append((arr["loop"][idx] - arr["text"][idx]) / s_i)
             dS_a.append((arr["loop"][idx] - arr["shuf"][idx]) / s_i)
             nN_a.append((arr["text"][idx] - arr["P2"][idx]) / s_i)
-        rng = np.random.default_rng(SEED)
+        _rng = np.random.default_rng(SEED)
         stats = {}
         for nm, mats in (("dT", dT_a), ("dS", dS_a), ("null", nN_a)):
             for z, (lo, hi) in ZONES.items():

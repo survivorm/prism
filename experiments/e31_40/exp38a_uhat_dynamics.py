@@ -95,8 +95,8 @@ def seg_stats(vals: np.ndarray, body: np.ndarray) -> dict:
 def main():
     t0 = time.time()
     per_layer = {}
-    for l in LAYERS:
-        H = load_layer_H(l)  # [N, S, D] — H only (no 2.1 GB JR stack)
+    for li in LAYERS:
+        H = load_layer_H(li)  # [N, S, D] — H only (no 2.1 GB JR stack)
         N, _, Ddim = H.shape
         norms = H.norm(dim=-1)                       # [N, S]
         u = H / norms.clamp_min(1e-12)[:, :, None]   # [N, S, D]
@@ -210,10 +210,10 @@ def main():
         # GDN vs full-attention: docs/E38_fixes.md P1 — the old hardcoded
         # (19, 22) was INVERTED on 4/6 layers. GDN = L6/L12/L18/L22, full =
         # L19/L23 (verified against model.config.layer_types).
-        row["is_gdn"] = bool(l in GDN_LAYERS)
-        per_layer[str(l)] = row
+        row["is_gdn"] = bool(li in GDN_LAYERS)
+        per_layer[str(li)] = row
         del H
-        print(f"L{l}: s head={row['s']['head']['median']:.4f} "
+        print(f"L{li}: s head={row['s']['head']['median']:.4f} "
               f"body={row['s']['body']['median']:.4f} "
               f"tail={row['s']['tail']['median']:.4f} | "
               f"k head={row['kappa_g']['head']['median']:.4f} "
@@ -246,7 +246,7 @@ def main():
     # 'mixed' branch), (c) carried a dead 'edges_atypical_candidate'
     # branch (its condition implied h_s, already False there).
     verdicts = {}
-    for l, row in per_layer.items():
+    for li, row in per_layer.items():
         h_s, t_s = row["s"]["head"]["anomalous"], row["s"]["tail"]["anomalous"]
         h_k, t_k = row["kappa_g"]["head"]["anomalous"], row["kappa_g"]["tail"]["anomalous"]
         h = h_s or h_k
@@ -277,7 +277,7 @@ def main():
             v = "mixed"
         else:
             v = "edges_typical"
-        verdicts[l] = v
+        verdicts[li] = v
     counts = {}
     for v in verdicts.values():
         counts[v] = counts.get(v, 0) + 1

@@ -633,7 +633,7 @@ def write_report(pl, path):
           f"{pe['screened']}/{pe['enumerated']}/{pe['stable']} | совпадение="
           f"{pc['match']} (описательный контроль, MINOR-5; source: {pe['source']})", ""]
     L += _ev_table(ev["pilot"]["list"])
-    L += ["", f"## Нулль (описательный, MAJOR-6/NEW-4)", "",
+    L += ["", "## Нулль (описательный, MAJOR-6/NEW-4)", "",
           f"count_null = {ev['count_null']} случайных j' (из бачкетов screen-событий новых доков) "
           f"превысили K*floor_d; проверено событий {st['null']['n_checked']} "
           f"(ожидание ~ n_events/mean n_cand = {st['null']['expect']} в допущении одного "
@@ -777,7 +777,7 @@ def main():
     tlog("pool")
     ctx = E.doc_ctx(ids_all)
     plan, sel_info, sel_keys = build_plan_16(ids_all)
-    g_plan16 = gate_g_plan16(plan, zoo_art, ctx)
+    _g_plan16 = gate_g_plan16(plan, zoo_art, ctx)
     n_rows_expected = len(DOCS) * len(DGRID) * 2 * N_PER_ARM
     n_fwd_plan = 2 * len(DOCS) + len([p for p in plan if p["selected"]]) \
         + sum(int(p["n_cand"]) for p in plan if p["selected"] and p["doc"] in PILOT_DOCS) \

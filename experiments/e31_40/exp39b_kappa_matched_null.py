@@ -4,7 +4,11 @@
 # reorg 16.11: cross-series imports (соседние подкаталоги experiments/)
 import os, sys  # noqa: E401
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "e21_30"))
-import sys, math, json, numpy as np, torch
+import sys
+import math
+import json
+import numpy as np
+import torch
 sys.path.insert(0, ".")
 import exp28_leaf_structure as E28
 from _e38_cache import jcache_path
@@ -58,8 +62,10 @@ for seed in (0, 1, 2):
     lo, hi = 0.01, 2.0
     for _ in range(6):                       # бисекция по σ под медианный drift = 0.12
         s_ = (lo + hi) / 2
-        if drift_med(J0, J_of(WU + s_ * G)) < 0.12: lo = s_
-        else: hi = s_
+        if drift_med(J0, J_of(WU + s_ * G)) < 0.12:
+            lo = s_
+        else:
+            hi = s_
     s_ = (lo + hi) / 2
     J1 = J_of(WU + s_ * G)
     dr, k1 = drift_med(J0, J1), kappa(J1)

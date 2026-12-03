@@ -70,7 +70,7 @@ def main():
         assert ids.shape[0] >= 32, f"документ короче min_length после усечения: {ids.shape[0]}"
         docs.append(ids)
     lens = [int(x.shape[0]) for x in docs]
-    print(f"[field] pin={pin_path} pool_fp={fp} T_d={lens} positions(sum T-2)={sum(l - 2 for l in lens)}",
+    print(f"[field] pin={pin_path} pool_fp={fp} T_d={lens} positions(sum T-2)={sum(li - 2 for li in lens)}",
           flush=True)
     assert lens == [64, 64, 42, 64, 64, 64, 50, 64], f"T_d={lens} не совпало с объявленным в ТЗ"
     rows = []
@@ -115,7 +115,7 @@ def main():
         "mid": mid, "n_docs": len(rows), "per_doc": rows,
         "summary": {k: summarise(k) for k in ("phi_mid", "phi_last", "phi_bag")},
         "grid_ceiling": 0.9475, "pin": "data/calib_pins/wiki__Qwen_Qwen3.5_0.8B__n8__min32__max64__plain.json",
-        "pool_fp": "b786760ba3d93547", "T_d": lens, "positions": int(sum(l - 2 for l in lens)),
+        "pool_fp": "b786760ba3d93547", "T_d": lens, "positions": int(sum(li - 2 for li in lens)),
     }
     try:
         from tools.artifact_io import dump_json_atomic

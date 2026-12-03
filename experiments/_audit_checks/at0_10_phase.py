@@ -23,7 +23,10 @@ PHASE_DOC_SPECIFIC / NO_PHASE + excess над shuf-нулём — зафикси
 5. контроли (shuf, phase, floor) печатаются ПЕРВЫМИ;
 6. сиды per-doc детерминированы (10 + doc_idx*1009 + L).
 """
-import os, sys, time, hashlib
+import os
+import sys
+import time
+import hashlib
 import numpy as np
 import torch
 

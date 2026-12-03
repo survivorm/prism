@@ -258,7 +258,8 @@ _no_p1 = [nm for nm in docs_run if check_docs[nm] != 1]
 _s2 = _check_sens("no_period1_docs", _no_p1)
 assert _s2["n_docs"] == 6 and _s2["n_positive"] == 6 and _s2["pairwise"]["n"] == 36 \
     and _s2["pairwise"]["n_positive"] == 36, _s2
-gnd_ok = lambda nm, k: gnd[k][nm]["ok"]
+def gnd_ok(nm, k):
+    return gnd[k][nm]['ok']
 _s3 = _check_sens("gnd_filtered_pairs", list(docs_run), pair_ok=gnd_ok)
 assert _s3["excluded_docs"] == ["own_w5"], f"w5 должен исключён целиком: {_s3['excluded_docs']}"
 assert _s3["n_docs"] == 7 and _s3["n_positive"] == 7

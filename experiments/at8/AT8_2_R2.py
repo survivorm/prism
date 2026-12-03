@@ -232,8 +232,8 @@ def fwd(m, ids, torch):
     hooks = []
     for L in LAYERS:
         hooks.append(m.model.layers[L].register_forward_hook(
-            lambda mod, i, o, l=L: caps.__setitem__(
-                l, (o[0] if isinstance(o, (tuple, list)) else o).detach())))
+            lambda mod, i, o, li=L: caps.__setitem__(
+                li, (o[0] if isinstance(o, (tuple, list)) else o).detach())))
     t = torch.tensor([ids])
     try:
         with torch.no_grad():
@@ -714,8 +714,13 @@ def run_main(mode="full"):
 
     class _Tee:
         def __init__(self, a, b): self.a, self.b = a, b
-        def write(self, s): self.a.write(s); self.b.write(s); self.b.flush()
-        def flush(self): self.a.flush(); self.b.flush()
+        def write(self, s):
+            self.a.write(s)
+            self.b.write(s)
+            self.b.flush()
+        def flush(self):
+            self.a.flush()
+            self.b.flush()
 
     sys.stdout = _Tee(sys.__stdout__, _logf)
     logline(f"AT8_2-R2 start {datetime.now(timezone.utc).isoformat()} "

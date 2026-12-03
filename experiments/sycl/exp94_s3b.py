@@ -23,7 +23,7 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from exp94_sycl_common import LlamaServer, pick_port, san, SERVER_ARGS, LLAMA_BIN
+from exp94_sycl_common import LlamaServer, pick_port, san, SERVER_ARGS
 
 OUT = "results/e94"
 ART = OUT + "/S3b.json"

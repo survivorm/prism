@@ -280,7 +280,7 @@ def _tz_caps():
             continue
         ls = txt.rfind('\n', 0, m.start()) + 1
         le = txt.find('\n', m.start())
-        ctx = txt[ls:le if le > 0 else len(txt)]      # только своя строка: 400 символов контекста
+        _ctx = txt[ls:le if le > 0 else len(txt)]      # только своя строка: 400 символов контекста
         # прощали чужой кап, объявленный следующей строкой (проверено инъекцией в §7.1)
         lidx = txt.count('\n', 0, ls)            # индекс строки — цитата или живой claim
         strays.setdefault(name, []).append({'val': val, 'historical': lidx in quoted})
@@ -603,7 +603,8 @@ def regressions(t):
     A2 = _one(ret_R_lo=np.array([-0.141]), ret_R_hi=np.array([-0.049]), ret_R_pt=np.array([-0.095]),
               ret_B_lo=np.array([-0.30]), ret_B_hi=np.array([-0.10]), ret_D_lo=np.array([-0.05]),
               ret_D_hi=np.array([0.05]), ret_D_pt=np.array([0.0]))
-    c5 = int(codes_v1(A2, t, 'r5')[0]); c6 = int(codes_v1(A2, t, 'r6')[0])
+    c5 = int(codes_v1(A2, t, 'r5')[0])
+    c6 = int(codes_v1(A2, t, 'r6')[0])
     out['r9_V1_overlap'] = {'r5_code': c5, 'r5_is_multi': c5 == 9, 'r6_code': c6,
                             'r6_is_multi': c6 == 9, 'r6_verdict': V1_LABELS.get(c6)}
     # r6 §7.1: правило 4 обязано исключать условие правила 3 (иначе r3 ⊂ r4 и «первое совпадение»
@@ -2061,7 +2062,8 @@ def main() -> int:
             bad.append('p0_student_gate_not_pass')
     _br = _p0j('results/E16s/p0_bridge_probe_r1.json')
     if _br:
-        _g9 = _br.get('G9_teacher', {}); _g1 = _br.get('G1_pin_bridge', {})
+        _g9 = _br.get('G9_teacher', {})
+        _g1 = _br.get('G1_pin_bridge', {})
         for _nm, _d, _want in (('G9', _g9.get('delta'), -7.47188925743103e-4),
                                ('G1', _g1.get('delta'), -5.359798669815063e-4)):
             if _d is None or abs(float(_d) - _want) > 5e-6 or abs(float(_d)) >= 1e-3:

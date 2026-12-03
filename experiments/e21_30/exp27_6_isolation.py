@@ -22,7 +22,10 @@ T7 line says K=64 'совпадает с main slice' which it does not — K=128
 
 Deterministic: seed 42 everywhere.
 """
-import os, sys, json, time
+import os
+import sys
+import json
+import time
 import numpy as np
 import torch
 
@@ -45,28 +48,30 @@ def _load():
     ck = torch.load(JCACHE_PATH, map_location='cpu', weights_only=False)
     jr, p128, h = ck['JR'], ck['P128'], ck['H']
     Js, Ps, Hs = [], [], []
-    for l in LAYERS:
+    for li in LAYERS:
         for d in DOMAINS:
             for si in range(N_SAMPLES):
-                Js.append(jr[(d, si, l, S, POS)][:K].float())
-                Ps.append(p128[(d, si, l, S, POS)][:K].float())
-                Hs.append(h[(d, si, l, S, POS)].float())
-    J = torch.stack(Js); P = torch.stack(Ps); H = torch.stack(Hs)  # [L*n, ...]
+                Js.append(jr[(d, si, li, S, POS)][:K].float())
+                Ps.append(p128[(d, si, li, S, POS)][:K].float())
+                Hs.append(h[(d, si, li, S, POS)].float())
+    J = torch.stack(Js)
+    P = torch.stack(Ps)
+    H = torch.stack(Hs)  # [L*n, ...]
     labels = [f"{d}_{si}" for d in DOMAINS for si in range(N_SAMPLES)]
     doms = np.array([d for d in DOMAINS for _ in range(N_SAMPLES)])
     # T5 mid-context slice: S=128, pos=32 (v11 dip pair 32_33), K=128
-    J2s = [jr[(d, si, l, 128, 32)][:K].float() for l in LAYERS for d in DOMAINS for si in range(N_SAMPLES)]
+    J2s = [jr[(d, si, li, 128, 32)][:K].float() for li in LAYERS for d in DOMAINS for si in range(N_SAMPLES)]
     J2 = torch.stack(J2s)
-    P2s = [p128[(d, si, l, 128, 32)][:K].float() for l in LAYERS for d in DOMAINS for si in range(N_SAMPLES)]
+    P2s = [p128[(d, si, li, 128, 32)][:K].float() for li in LAYERS for d in DOMAINS for si in range(N_SAMPLES)]
     P2 = torch.stack(P2s)
     return J, P, H, J2, P2, labels, doms
 
 
-def _gram(J, P, l):
+def _gram(J, P, li):
     """K^F (n x n) and K^G (n x n) for one layer. J is (n, K, D):
     K^F = cos of full gauge-free J (Frobenius; same as exp27 C_ij metric);
     K^G = cos of per-token gramians G_i = J_i J_i^T (K x K, = token_gramian in 27.5)."""
-    i0 = LAYERS.index(l) * 32
+    i0 = LAYERS.index(li) * 32
     Jl = J[i0:i0 + 32]
     Pl = P[i0:i0 + 32]
     Jg = torch.einsum('ik,ikd->id', Pl, Jl)            # (n,D) = J^T p
@@ -81,7 +86,7 @@ def _gram(J, P, l):
 
 def t1_isolation(Kf, Kg, doms):
     """T_domain for domain subsets: all / no_math / no_chat / no_code."""
-    n = len(doms)
+    _n = len(doms)
     out = {}
     for name, K in (('K_F', Kf), ('K_G', Kg)):
         row = {}
@@ -96,9 +101,11 @@ def t1_isolation(Kf, Kg, doms):
                         continue
                     v = K[i, j]
                     if doms[i] == doms[j]:
-                        within += v; nw += 1
+                        within += v
+                        nw += 1
                     else:
-                        cross += v; nc += 1
+                        cross += v
+                        nc += 1
             row[variant] = (within / nw - cross / nc)
         out[name] = row
     return out
@@ -106,7 +113,7 @@ def t1_isolation(Kf, Kg, doms):
 
 def t2_bock(Kg, doms):
     """Full 4x4 block means of K^G. TZ 5.2: off-diag all 64 cells; diag = per-domain mean (i!=j)."""
-    n = len(doms)
+    _n = len(doms)
     M = np.zeros((4, 4))
     for a, da in enumerate(DOMAINS):
         for b, db in enumerate(DOMAINS):
@@ -134,7 +141,8 @@ def t3_bootstrap(K, doms, H_q, B=B_BOOT):
     """Bootstrap CI on T_domain and T_ent. Resample SAMPLES (rows+cols), not pairs."""
     n = len(doms)
     rng = np.random.default_rng(SEED)
-    Td = np.zeros(B); Te = np.zeros(B)
+    Td = np.zeros(B)
+    Te = np.zeros(B)
     for b in range(B):
         idx = rng.integers(0, n, n)
         Kb = K[np.ix_(idx, idx)]
@@ -174,7 +182,7 @@ def _cluster_labels(DG, ks=range(2, 9)):
 def t4_ari_null(K, doms, B=B_ARI):
     """Permutation-null for ARI: fixed cluster labels, permute domains."""
     from sklearn.metrics import adjusted_rand_score
-    n = len(doms)
+    _n = len(doms)
     DG = 1.0 - (K + K.T) / 2
     np.fill_diagonal(DG, 0.0)
     lab, k, sil = _cluster_labels(DG)
@@ -201,7 +209,8 @@ def _dip_stat(x):
 def _fit_beta_moments(x):
     """Hartigan moment match on x in (0,1): S = m(1-m)/s^2 - 1, a = mS, b = (1-m)S.
     Preserves the mean (review-2 B.1: the old cv-formula gave 2.5x inflated mean)."""
-    m = x.mean(); s = x.std()
+    m = x.mean()
+    s = x.std()
     if s < 1e-12:
         return None
     S = m * (1 - m) / s ** 2 - 1
@@ -259,8 +268,8 @@ def t7_depth_spearman(exp27_json):
     from scipy.stats import spearmanr
     vals = {}
     for key in ('C_a_pospk', 'C_a_samepk_late', 'C_a_raw'):
-        vals[key] = np.array([exp27_json['layers'][str(l)]['configs']['S64_K64_pair0_1'][key]
-                              for l in LAYERS])
+        vals[key] = np.array([exp27_json['layers'][str(li)]['configs']['S64_K64_pair0_1'][key]
+                              for li in LAYERS])
     layers = np.array(LAYERS, dtype=float)
     rng = np.random.default_rng(SEED + 3)
     out = {}
@@ -288,9 +297,9 @@ def t7_depth_spearman(exp27_json):
 def t8_per_sample(J, P, H, labels):
     """Per-sample features: E, logE, r_eff, r_stable, norm_h, g_uni, H (entropy)."""
     out = {}
-    for l in LAYERS:
+    for li in LAYERS:
         row = {}
-        i0 = LAYERS.index(l) * 32
+        i0 = LAYERS.index(li) * 32
         Jl = J[i0:i0 + 32]
         Pl = P[i0:i0 + 32]
         Hl = H[i0:i0 + 32]
@@ -319,13 +328,14 @@ def t8_per_sample(J, P, H, labels):
                               'r_eff': r_eff, 'r_stable': r_stable,
                               'norm_h': float(Hl[i].norm()),
                               'g_uni': g_uni, 'H': Hent, 'sigma_z': 'not_cached'}
-        out[str(l)] = row
+        out[str(li)] = row
     return out
 
 
 def main():
     t0 = time.time()
-    np.random.seed(SEED); torch.manual_seed(SEED)
+    np.random.seed(SEED)
+    torch.manual_seed(SEED)
     J, P, H, J2, P2, labels, doms = _load()
     print(f'loaded J={tuple(J.shape)} P={tuple(P.shape)} H={tuple(H.shape)}')
 
@@ -333,11 +343,12 @@ def main():
     exp27 = json.load(open(os.path.join(REPO, 'results', 'exp27_noise_floor.json')))
 
     per_layer = {}
-    for l in LAYERS:
-        Kf, Kg = _gram(J, P, l)
-        Kf = (Kf + Kf.T) / 2; Kg = (Kg + Kg.T) / 2
+    for li in LAYERS:
+        Kf, Kg = _gram(J, P, li)
+        Kf = (Kf + Kf.T) / 2
+        Kg = (Kg + Kg.T) / 2
         # entropy quartiles: entropy of P (per sample, this layer)
-        i0 = LAYERS.index(l) * 32
+        i0 = LAYERS.index(li) * 32
         Pl = P[i0:i0 + 32].numpy()
         pk = Pl / Pl.sum(1, keepdims=True)
         Hs = -(pk * np.log(pk + 1e-12)).sum(1)
@@ -348,12 +359,12 @@ def main():
         td, te = t3_bootstrap(Kf, doms, H_q)
         r['T3'] = {'T_domain': td, 'T_ent': te}
         r['T4'] = t4_ari_null(Kf, doms)
-        Kg128 = _gram(J2, P2, l)[1]
+        Kg128 = _gram(J2, P2, li)[1]
         Kg128 = (Kg128 + Kg128.T) / 2
         r['T5'] = {'S64_pos0': t5_dip(Kg), 'S128_mid32_33': t5_dip(Kg128)}
         r['T6'] = t6_eigengap(Kf, Kg)
-        per_layer[str(l)] = r
-        print(f'  L{l}: T1 K_F all={r["T1"]["K_F"]["all"]:+.4f} no_math={r["T1"]["K_F"]["no_math"]:+.4f} | '
+        per_layer[str(li)] = r
+        print(f'  L{li}: T1 K_F all={r["T1"]["K_F"]["all"]:+.4f} no_math={r["T1"]["K_F"]["no_math"]:+.4f} | '
               f'T3 T_dom mean={td["mean"]:+.4f} [{td["ci_lo"]:+.4f},{td["ci_hi"]:+.4f}] | '
               f'T4 ari={r["T4"]["ari_real"]:+.4f} p={r["T4"]["p_value"]:.3f} | '
               f'T5 dip S64={r["T5"]["S64_pos0"]["dip"]:.3f} S128mid={r["T5"]["S128_mid32_33"]["dip"]:.3f} | '
@@ -362,54 +373,58 @@ def main():
     # --- TZ 13: per-task verdicts ---
     def _t1v():
         # review B.3: ratio undefined at noise level; sign flips invalidate ratios
-        if max(abs(per_layer[l]['T1']['K_F']['all']) for l in per_layer) < 0.01:
+        if max(abs(per_layer[li]['T1']['K_F']['all']) for li in per_layer) < 0.01:
             return ('inconclusive: max |T_domain(all)| < 0.01 — signal at noise floor, '
                     'ratios meaningless. math is isolated (T2 pass), but its removal '
                     'flips the sign of T_domain — math is a noise contributor, not a domain signal')
-        bad = [l for l in per_layer
-               if per_layer[l]['T1']['K_F']['all'] > 0
-               and per_layer[l]['T1']['K_F']['no_math'] < 0.2 * per_layer[l]['T1']['K_F']['all']]
-        ok = [l for l in per_layer
-              if per_layer[l]['T1']['K_F']['all'] > 0
-              and per_layer[l]['T1']['K_F']['no_math'] >= 0.5 * per_layer[l]['T1']['K_F']['all']]
-        if len(ok) == 6: return 'pass'
-        if bad: return f'fail: T1 no_math < 0.2*all at {bad}'
+        bad = [li for li in per_layer
+               if per_layer[li]['T1']['K_F']['all'] > 0
+               and per_layer[li]['T1']['K_F']['no_math'] < 0.2 * per_layer[li]['T1']['K_F']['all']]
+        ok = [li for li in per_layer
+              if per_layer[li]['T1']['K_F']['all'] > 0
+              and per_layer[li]['T1']['K_F']['no_math'] >= 0.5 * per_layer[li]['T1']['K_F']['all']]
+        if len(ok) == 6:
+            return 'pass'
+        if bad:
+            return f'fail: T1 no_math < 0.2*all at {bad}'
         return 'inconclusive'
     def _t2v():
         isolated = all(
-            per_layer[l]['T2'][1, 1] < 0.5 * min(per_layer[l]['T2'][a, a] for a in (0, 2, 3))
-            and per_layer[l]['T2'][1, :].mean() < per_layer[l]['T2'].mean()
-            for l in per_layer)
+            per_layer[li]['T2'][1, 1] < 0.5 * min(per_layer[li]['T2'][a, a] for a in (0, 2, 3))
+            and per_layer[li]['T2'][1, :].mean() < per_layer[li]['T2'].mean()
+            for li in per_layer)
         return 'pass' if isolated else 'inconclusive (math isolation not uniform)'
     def _t3v():
-        z = [l for l in per_layer if per_layer[l]['T3']['T_domain']['ci_lo'] <= 0 <= per_layer[l]['T3']['T_domain']['ci_hi']]
+        z = [li for li in per_layer if per_layer[li]['T3']['T_domain']['ci_lo'] <= 0 <= per_layer[li]['T3']['T_domain']['ci_hi']]
         return ('inconclusive: T_domain within noise CI on all layers (effect below N=32 resolution)'
                 if len(z) == 6 else ('pass' if not z else 'inconclusive'))
     def _t4v():
         # review B.2: Bonferroni across 6 layers, alpha = 0.05/6
         alpha = 0.05 / 6
-        p = [per_layer[l]['T4']['p_value'] for l in per_layer]
-        sig = [l for l, x in zip(per_layer, p) if x < 0.05]
-        corr = [l for l, x in zip(per_layer, p) if x < alpha]
-        if not sig: return 'pass'
-        if corr: return f'fail: ARI significant (Bonferroni) at {corr}'
+        p = [per_layer[li]['T4']['p_value'] for li in per_layer]
+        sig = [li for li, x in zip(per_layer, p) if x < 0.05]
+        corr = [li for li, x in zip(per_layer, p) if x < alpha]
+        if not sig:
+            return 'pass'
+        if corr:
+            return f'fail: ARI significant (Bonferroni) at {corr}'
         return f'inconclusive: raw p<0.05 at {sig} but not Bonferroni alpha={alpha:.4f}'
     def _t5v():
-        rej = [l for l in per_layer if per_layer[l]['T5']['S64_pos0']['reject_unimodal']]
+        rej = [li for li in per_layer if per_layer[li]['T5']['S64_pos0']['reject_unimodal']]
         return 'pass' if len(rej) >= 3 else ('inconclusive' if rej else 'fail: unimodal')
     def _t6v():
-        s = [per_layer[l]['T6']['K_G']['has_structure'] for l in per_layer]
+        s = [per_layer[li]['T6']['K_G']['has_structure'] for li in per_layer]
         return ('pass: no spectral structure -> silhouette block of 27.5 inapplicable'
-                if not any(s) else f'inconclusive: structure at {[l for l in per_layer if per_layer[l]["T6"]["K_G"]["has_structure"]]}')
-    t7r = out7 = t7_depth_spearman(exp27)
+                if not any(s) else f'inconclusive: structure at {[li for li in per_layer if per_layer[li]["T6"]["K_G"]["has_structure"]]}')
+    t7r = _out7 = t7_depth_spearman(exp27)
     def _t7v():
         r = t7r['C_a_pospk']
         return 'pass' if (r['p_perm'] < 0.05 and r['ci_lo'] > 0.5) else (
             'fail: depth trend not distinguished from noise' if 0 in (r['ci_lo'], r['ci_hi']) or (r['ci_lo'] < 0 < r['ci_hi']) else 'inconclusive')
     t8r = t8_per_sample(J, P, H, labels)
     def _t8v():
-        for l in t8r:
-            re = [t8r[l][k]['r_eff'] for k in t8r[l]]
+        for li in t8r:
+            re = [t8r[li][k]['r_eff'] for k in t8r[li]]
             if max(re) / max(min(re), 1e-9) >= 5:
                 return 'pass'
         return 'inconclusive: r_eff range < 5x'
@@ -423,12 +438,12 @@ def main():
                    'layers': LAYERS, 'domains': DOMAINS,
                    'note': 'main slice S64 K128 pos0 (exp27.5 main slice); TZ T7 says K=64, '
                            'exp27 baseline S64_K64 pair0_1 used for C_a there'},
-        'T1_isolation': {l: per_layer[l]['T1'] for l in per_layer},
-        'T2_bock': {l: {'matrix': per_layer[l]['T2'].tolist(), 'domains': DOMAINS} for l in per_layer},
-        'T3_bootstrap': {l: per_layer[l]['T3'] for l in per_layer},
-        'T4_ari_null': {l: per_layer[l]['T4'] for l in per_layer},
-        'T5_dip': {l: per_layer[l]['T5'] for l in per_layer},
-        'T6_eigengap': {l: per_layer[l]['T6'] for l in per_layer},
+        'T1_isolation': {li: per_layer[li]['T1'] for li in per_layer},
+        'T2_bock': {li: {'matrix': per_layer[li]['T2'].tolist(), 'domains': DOMAINS} for li in per_layer},
+        'T3_bootstrap': {li: per_layer[li]['T3'] for li in per_layer},
+        'T4_ari_null': {li: per_layer[li]['T4'] for li in per_layer},
+        'T5_dip': {li: per_layer[li]['T5'] for li in per_layer},
+        'T6_eigengap': {li: per_layer[li]['T6'] for li in per_layer},
         'T7_depth_spearman': t7r,
         'T8_per_sample': t8r,
         'verdicts': verdicts,
@@ -441,12 +456,12 @@ def main():
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(2, 3, figsize=(13, 8))
-    for ax, l in zip(axes.ravel(), LAYERS):
-        Kg = _gram(J, P, l)[1]
+    for ax, li in zip(axes.ravel(), LAYERS):
+        Kg = _gram(J, P, li)[1]
         M = t2_bock(Kg, doms)
-        im = ax.imshow(M, cmap='RdBu_r', vmin=-0.1, vmax=0.1)
-        Kfdiag = np.array([t2_bock(_gram(J, P, l)[0], doms)[a, a] for a in range(4)])
-        ax.set_title(f'L{l} K^G blocks (K^F diag: ' +
+        _im = ax.imshow(M, cmap='RdBu_r', vmin=-0.1, vmax=0.1)
+        Kfdiag = np.array([t2_bock(_gram(J, P, li)[0], doms)[a, a] for a in range(4)])
+        ax.set_title(f'L{li} K^G blocks (K^F diag: ' +
                      ' '.join(f'{v:.3f}' for v in Kfdiag) + ')')
         ax.set_xticks(range(4), ['wiki', 'math', 'code', 'chat'], fontsize=7)
         ax.set_yticks(range(4), ['wiki', 'math', 'code', 'chat'], fontsize=7)

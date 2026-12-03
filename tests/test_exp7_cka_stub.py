@@ -70,7 +70,7 @@ class FakeModel:
         n = input_ids.shape[0]
         s = input_ids.shape[1]
         hs = []
-        for l in range(self.n_layers_call() + 1):
+        for li in range(self.n_layers_call() + 1):
             # детерминированный «сигнал по образцам» + шум, чтобы Gram-матрицы различались
             base = torch.arange(n, dtype=torch.float32).view(n, 1, 1) / 10.0
             hs.append(base + 0.05 * torch.randn(n, s, self.D, generator=self._g))

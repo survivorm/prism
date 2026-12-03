@@ -2191,7 +2191,8 @@ def _sc_part3(ok):
     # Q_D намеренно NO_CARRIER: проверяем и суффиксы, и порядок _Q_D_UNTESTABLE -> _UNSTABLE
     state_ok = {"Q_D": "NO_CARRIER", "Q_A": "OK"}
     # STABLE
-    T3 = lambda d, j: qa_l[d].get(j) == "T3"          # R выше на стороне T3 (жеребьёвка пары)
+    def T3(d, j):
+        return qa_l[d].get(j) == 'T3'
     recs_s = synth_recs(pos_qa, qa_A, qa_c, lambda d, j: 0.30 if T3(d, j) else 0.0)
     contr_s, verd_s = analyze(sel_qa, recs_s, qa_docs, state_ok)
     ck(contr_s["Q_A"]["lodo"]["value"] == "STABLE" and

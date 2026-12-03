@@ -253,7 +253,8 @@ def test_geodesic_curvature_coincident_raises():
 def test_eigenframe_identity_M():
     D = 6
     M = torch.eye(D, dtype=torch.float64)
-    uhat = torch.zeros(D, dtype=torch.float64); uhat[0] = 1.0
+    uhat = torch.zeros(D, dtype=torch.float64)
+    uhat[0] = 1.0
     with pytest.warns(RuntimeWarning, match="degenerate eigenvalues"):
         B = eigenframe_basis(M, uhat)
     assert B.shape == (D, D - 1)
@@ -267,7 +268,8 @@ def test_eigenframe_diagonal_M_ordering():
     D = 5
     vals = torch.tensor([2.0, 1.0, 0.5, 0.25, 0.1])
     M = vals.diag()
-    uhat = torch.zeros(D); uhat[0] = 1.0
+    uhat = torch.zeros(D)
+    uhat[0] = 1.0
     B = eigenframe_basis(M, uhat)
     # largest remaining eigenvalue is vals[1] (e2 direction)
     torch.testing.assert_close(B[:, 0].abs(),
@@ -311,7 +313,8 @@ def test_eigenframe_full_rank_no_isolation_warns():
     # warning) and D−1 = 3 degenerate ones (degeneracy warning expected).
     D = 4
     M = torch.eye(D, dtype=torch.float64)
-    uhat = torch.zeros(D, dtype=torch.float64); uhat[0] = 1.0
+    uhat = torch.zeros(D, dtype=torch.float64)
+    uhat[0] = 1.0
     with pytest.warns(RuntimeWarning, match="degenerate eigenvalues"):
         B = eigenframe_basis(M, uhat)
     assert B.shape == (D, D - 1)
@@ -320,7 +323,8 @@ def test_eigenframe_full_rank_no_isolation_warns():
 def test_eigenframe_zero_M_empty_basis():
     D = 4
     M = torch.zeros(2, D)
-    uhat = torch.zeros(D); uhat[0] = 1.0
+    uhat = torch.zeros(D)
+    uhat[0] = 1.0
     with pytest.warns(RuntimeWarning, match="fully degenerate"):
         B = eigenframe_basis(M, uhat)
     assert B.shape == (D, 0)

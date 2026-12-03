@@ -99,7 +99,7 @@ for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "4")
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
-import numpy as np
+import numpy as np  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # reorg 16.11: at0/ ⇒ 3 dirname (repo root)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1032,7 +1032,7 @@ def main():
                                     "provenance_limited, вне primary (E6); пулы: primary = verified ∩ "
                                     "nondeg (aggregates_primary), sensitivity: verified_only (80) и "
                                     "all_96; правило решения — gates.G0_sources.note"),
-                 "layers": [int(l) for l in LAYERS], "objects": list(OBJECTS),
+                 "layers": [int(li) for li in LAYERS], "objects": list(OBJECTS),
                  "smoke": bool(smoke)},
         "prereg": {
             "bands": [list(b) for b in BANDS],

@@ -24,7 +24,8 @@ def test_triple_grid_8_cells():
     logits = rng.standard_normal((T, K)) * 2.0
     p_t = np.exp(logits) / np.exp(logits).sum(-1, keepdims=True)
     p_0 = np.broadcast_to(p_t[0], p_t.shape)          # fixP: один p на все позиции
-    alive = np.ones(T, bool); alive[T // 3:] = False  # произвольный подсрез
+    alive = np.ones(T, bool)
+    alive[T // 3:] = False  # произвольный подсрез
     def per_pos(p):
         PJ = apply_P(J, p)
         eJ = (J ** 2).sum((-1, -2))
@@ -153,7 +154,8 @@ def test_lq_coupling_and_eps3_order():
     B = rng.standard_normal((6, 5, 5))
     B = 0.5 * (B + B.transpose(0, 2, 1))                # симметричная билинейная
     x0 = rng.standard_normal(5)
-    v = rng.standard_normal(5); v /= np.linalg.norm(v)
+    v = rng.standard_normal(5)
+    v /= np.linalg.norm(v)
     Jx0 = A + np.einsum("ijk,k->ij", B, x0)            # Jacobian at x0
     Jv = Jx0 @ v
     Hvv = np.einsum("ijk,j,k->i", B, v, v)

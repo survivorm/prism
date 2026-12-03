@@ -3,13 +3,15 @@
 Т1: WLS joint: общие r1,r2 + per-domain A,B (линейные — решаются точно на каждой сетке r).
    против per-domain полных (A,B,r1,r2). Т2: базис из math → у wiki только A,B.
    Т3: wiki r=0.031 фикс, одна амплитуда."""
-import os, sys, json
+import os
+import sys
+import json
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp55_modes as M
-import exp53b_servo as E
+import exp55_modes as M  # noqa: E402
+import exp53b_servo as E  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 K = np.arange(1, 15)

@@ -5,28 +5,34 @@ a) Δ(1) из ОДНИХ эмбеддингов: Δe_t = e(T_{t+1})−e(T_t); к
    Плюс p_same(d), d=1..4 (period-2 в токенах).
 b) «колонка глубины»: g_l(t)=h^{l'}(t)−h^l(t) при фиксированном токене —
    межтокенная устойчивость нити cos(g(t),g(t+1)) и её лаг-кривая (несёт ли нить ω*)."""
-import json, os, sys
+import json
+import os
 _HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.join(_HERE, ".."))   # = experiments/, чтобы "../results/..." -> <repo>/results/...
 os.makedirs(os.path.join(_HERE, "..", "..", "results", "e64"), exist_ok=True)
-for v in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS"): os.environ.setdefault(v,"2")
-import numpy as np
+for v in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS"):
+    os.environ.setdefault(v,"2")
+import numpy as np  # noqa: E402
 
 NPZ="/data/prism_kernels/exp62/gen_layers_qwen.npz"
-MODEL="/data/Qwen/Qwen3.5-0.8B"; EMB_KEY="model.language_model.embed_tokens.weight"
-z=np.load(NPZ, allow_pickle=True); meta=json.load(open(NPZ.replace(".npz","_meta.json")))
+MODEL="/data/Qwen/Qwen3.5-0.8B"
+EMB_KEY="model.language_model.embed_tokens.weight"
+z=np.load(NPZ, allow_pickle=True)
+meta=json.load(open(NPZ.replace(".npz","_meta.json")))
 dom={n:meta[n]["dom"] for n in meta}
 names=sorted(meta,key=lambda n:(["wiki","math","code","chat"].index(dom[n]),int(n.rsplit("_",1)[-1])))
 
 # --- embedding matrix (только один тензор, без модели) ---
-import glob
+import glob  # noqa: E402
 try:
-    idx=json.load(open(f"{MODEL}/model.safetensors.index.json")); fn=idx["weight_map"][EMB_KEY]
+    idx=json.load(open(f"{MODEL}/model.safetensors.index.json"))
+    fn=idx["weight_map"][EMB_KEY]
     from safetensors.numpy import load_file
     EMB=load_file(f"{MODEL}/{fn}")[EMB_KEY]
 except FileNotFoundError:
     from safetensors.numpy import load_file
-    f0=glob.glob(f"{MODEL}/*.safetensors")[0]; EMB=load_file(f0)[EMB_KEY]
+    f0=glob.glob(f"{MODEL}/*.safetensors")[0]
+    EMB=load_file(f0)[EMB_KEY]
 print("EMB:",EMB.shape,EMB.dtype,flush=True)
 
 KM=24
@@ -35,10 +41,14 @@ def curve(V,kmax=KM):
     return np.array([float(np.median(np.einsum("ij,ij->i",Vn[:-k],Vn[k:]))) for k in range(1,kmax+1)])
 rng=np.random.default_rng(11)
 LAY=[("1","5"),("5","11"),("11","17"),("17","23")]
-emb={}; shuf={}; depth={}; ps={n:{} for n in names}
+emb={}
+shuf={}
+depth={}
+ps={n:{} for n in names}
 for i,nm in enumerate(names):
     tok=np.asarray(z[f"{nm}_tok"],dtype=np.int64)
-    if i==0: print("tok len:",len(tok),flush=True)
+    if i==0:
+        print("tok len:",len(tok),flush=True)
     Eb=EMB[tok].astype(np.float64)
     emb[nm]=curve(np.diff(Eb,axis=0))
     shuf[nm]=np.mean([curve(np.diff(EMB[tok[rng.permutation(len(tok))]].astype(np.float64),axis=0)) for _ in range(3)],axis=0)
@@ -47,14 +57,17 @@ for i,nm in enumerate(names):
     h={L:np.asarray(z[f"{nm}_L{L}_u"],dtype=np.float64)*np.asarray(z[f"{nm}_L{L}_hn"],dtype=np.float64)[:,None] for L in ["1","5","11","17","23"]}
     dd={}
     for a,b in LAY:
-        g=h[b]-h[a]; gn=g/np.maximum(np.linalg.norm(g,axis=1,keepdims=True),1e-12)
+        g=h[b]-h[a]
+        gn=g/np.maximum(np.linalg.norm(g,axis=1,keepdims=True),1e-12)
         dd[f"{a}->{b}"]={"c":curve(g).tolist(),"c1next":float(np.mean(np.einsum("ij,ij->i",gn[:-1],gn[1:])))}
     depth[nm]=dd
-    if i%16==15: print("...",i+1,flush=True)
+    if i%16==15:
+        print("...",i+1,flush=True)
 
 def dm(f,d,key=None):
     ns=[n for n in names if dom[n]==d]
-    if key is None: return np.median(np.array([f[n] for n in ns]),axis=0)
+    if key is None:
+        return np.median(np.array([f[n] for n in ns]),axis=0)
     return float(np.median([f[n][key] for n in ns]))
 out={"emb":{"per_doc":{n:list(np.round(emb[n],4)) for n in names},
             "by_dom":{d:dm(emb,d).round(4).tolist() for d in ["wiki","math","code","chat"]},

@@ -2,7 +2,8 @@
 # ПРИКИДКА→РЕШЕНИЕ: фильтр патч-сета E-77 на РЕАЛЬНЫХ именах state_dict (meta-device,
 # 0 байт весов): dim==2-фильтр теряет A_log/dt_bias/conv1d (механизм delta-нетта) ⇒
 # решение: патчить всё слойное, кроме норм; массы per-tensor. Воспроизводимо (0 GPU/RAM).
-import os; os.environ["OMP_NUM_THREADS"] = "2"
+import os
+os.environ["OMP_NUM_THREADS"] = "2"
 import torch
 from transformers import AutoConfig, AutoModelForCausalLM
 cfg = AutoConfig.from_pretrained("/data/Qwen/Qwen3.5-0.8B")

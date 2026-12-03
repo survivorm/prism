@@ -50,8 +50,8 @@ def test_procrustes_gap_is_the_minimum_and_zero_for_one_subspace():
     Qa = torch.tensor(np.linalg.qr(rng.standard_normal((d, r)))[0])
     Qb = torch.tensor(np.linalg.qr(rng.standard_normal((d, r)))[0])
     got = procrustes_gap(Qa, Qb)
-    best_random = min(float((Qa - Qb @ torch.tensor(O)).norm() / r)
-                      for O in (np.linalg.qr(rng.standard_normal((r, r)))[0]
+    best_random = min(float((Qa - Qb @ torch.tensor(Om)).norm() / r)
+                      for Om in (np.linalg.qr(rng.standard_normal((r, r)))[0]
                                 for _ in range(200)))
     assert got <= best_random + 1e-9, f"not the minimum: {got} vs {best_random}"
 

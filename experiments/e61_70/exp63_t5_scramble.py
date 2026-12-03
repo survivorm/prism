@@ -7,10 +7,12 @@
 tri   (треугольная рампа 0→φ_b→0, путь непрерывен, сдвиг максимума в центре блока).
 Если после scramble R̄strict падает к iid-уровню — фаза была ГЛОБАЛЬНО согласована;
 если держится — фазовой глобальности и не было (локальный узор)."""
-import json, os, sys
+import json
+import os
+import sys
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.join(_HERE, ".."))   # = experiments/, чтобы "../results" -> <repo>/results
 os.makedirs(os.path.join(_HERE, "..", "..", "results", "e63"), exist_ok=True)   # каталога results/e63 в репо нет

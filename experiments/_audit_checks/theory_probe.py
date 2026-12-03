@@ -36,8 +36,8 @@ def cos_profile(U, lmax):
     """U (T,D) unit rows → (lmax,) средний по t косинус на лагах 1..lmax."""
     T = len(U)
     out = np.full(lmax, np.nan)
-    for l in range(1, min(lmax, T - 1) + 1):
-        out[l - 1] = float((U[:T - l] * U[l:]).sum(axis=1).mean())
+    for li in range(1, min(lmax, T - 1) + 1):
+        out[li - 1] = float((U[:T - li] * U[li:]).sum(axis=1).mean())
     return out
 
 
@@ -101,7 +101,7 @@ def main():
         if len(tok) < 100:
             continue
         T = len(tok)
-        rep = np.array([float((tok[:T - l] == tok[l:]).mean()) for l in range(1, 97)])
+        rep = np.array([float((tok[:T - li] == tok[li:]).mean()) for li in range(1, 97)])
         a_rep = int(np.argmax(rep)) + 1
         spikes = [int(np.argmax(np.abs(rho[(nm, L)]))) + 1 for L in LAYERS if (nm, L) in rho]
         if not spikes or nm not in per:
@@ -151,7 +151,7 @@ def main():
                 continue
             D = np.diff(U, axis=0)                       # Δu
             c0 = float((D * D).sum())
-            c = np.array([float((D[:len(D) - l] * D[l:]).sum()) for l in range(1, 97)])
+            c = np.array([float((D[:len(D) - li] * D[li:]).sum()) for li in range(1, 97)])
             Ms.append(c / c0)
         M = np.array(Ms)
         m = M.mean(0)

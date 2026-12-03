@@ -11,7 +11,6 @@ import glob
 import json
 import os
 import re
-import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -37,7 +36,7 @@ def main():
             print(f"{st}: НЕТ ФАЙЛА СТАДИИ")
             worst = 1
             continue
-        src = (f"import os\nos.environ.setdefault('PHI_STAGE_SHA', 'smoke')\n"
+        src = ("import os\nos.environ.setdefault('PHI_STAGE_SHA', 'smoke')\n"
                + open(LIB).read() + "\n\n# ---------------- стадия ----------------\n" + open(sf).read())
         code = compile(src, f"<{st}>", "exec")
         print(f"\n=== смоук {st} ({os.path.basename(sf)})", flush=True)

@@ -2,13 +2,18 @@
 """E-60c: двухвременность доменного среднего =emergent или =смесь популяций?
 Синтез: каждый док — своей лучшей моделью (osc на RGX×WG vs 2-exp), per-domain mean
 из 16; shared_exp (с C, (r1,r2), критерий |r1-r2|) на synth и на real, по доменам и joint, 14 лагов."""
-import os, sys, json
+import os
+import sys
+import json
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp53b_servo as E
-K = np.arange(1, 25); n = 24; NLAG = 14; Kl = K[:NLAG]
+import exp53b_servo as E  # noqa: E402
+K = np.arange(1, 25)
+n = 24
+NLAG = 14
+Kl = K[:NLAG]
 WG = np.round(np.arange(0.10, 2.001, 0.02), 3)
 RG = np.round(np.arange(0.02, 0.991, 0.01), 3)
 RGX = np.round(np.concatenate([RG, np.arange(0.992, 0.9996, 0.001)]), 4)
@@ -40,7 +45,8 @@ rcount = {dm: 0 for dm in real}
 model_used = {}
 for di, doc in enumerate(docs):
     dm = doc["dom"]
-    y, sd = cs(unit(doc)); w = 1.0 / sd ** 2
+    y, sd = cs(unit(doc))
+    w = 1.0 / sd ** 2
     bo = None
     for om in WG:
         c, s = np.cos(om * K), np.sin(om * K)
@@ -57,12 +63,14 @@ for di, doc in enumerate(docs):
                 be = (sse, cf[0] * a ** K + cf[1] * b ** K + cf[2])
     win = "osc" if bo[0] < be[0] else "exp"
     synth[dm] += bo[1] if win == "osc" else be[1]
-    real[dm] += y; rcount[dm] += 1
+    real[dm] += y
+    rcount[dm] += 1
     model_used[doc["name"]] = win
     if di % 16 == 15:
         print(f"...{di+1}", flush=True)
 for dm in real:
-    synth[dm] /= rcount[dm]; real[dm] /= rcount[dm]
+    synth[dm] /= rcount[dm]
+    real[dm] /= rcount[dm]
 print("модели:", {m: sum(1 for v in model_used.values() if v == m) for m in ("osc", "exp")},
       flush=True)
 
@@ -76,7 +84,8 @@ def shared_exp_r2(tgt, withC=True):
             for dm in real:
                 x = tgt[dm][:NLAG]
                 co = np.linalg.lstsq(G, x, rcond=None)[0]
-                sse += float(np.sum((x - G @ co) ** 2)); tot += float(np.sum(x ** 2))
+                sse += float(np.sum((x - G @ co) ** 2))
+                tot += float(np.sum(x ** 2))
             if best is None or sse < best[0]:
                 best = (sse, tot, a, b)
     return dict(R2=round(1 - best[0] / best[1], 3), r1=float(best[2]), r2=float(best[3]),
@@ -94,7 +103,8 @@ def shared_one(curve):
             G = np.stack([a ** Kl, b ** Kl, ONES[:NLAG]], 1)
             x = curve[:NLAG]
             co = np.linalg.lstsq(G, x, rcond=None)[0]
-            sse = float(np.sum((x - G @ co) ** 2)); tot = float(np.sum(x ** 2))
+            sse = float(np.sum((x - G @ co) ** 2))
+            tot = float(np.sum(x ** 2))
             if best is None or sse < best[0]:
                 best = (sse, tot, a, b)
     return dict(R2=round(1 - best[0] / best[1], 3), r1=float(best[2]), r2=float(best[3]),

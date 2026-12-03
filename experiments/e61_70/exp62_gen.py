@@ -10,9 +10,14 @@ import os, sys  # noqa: E401
 _HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.join(_HERE, ".."))   # = experiments/, чтобы "../results/..." -> <repo>/results/...
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "e01_10"))
-import argparse, hashlib, json, os, sys, time
-import numpy as np
-import torch
+import argparse  # noqa: E402
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import os  # noqa: E402
+import sys  # noqa: E402
+import time  # noqa: E402
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
@@ -40,7 +45,7 @@ def main():
     m = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.float32,
                                              attn_implementation="eager")
     m.eval()
-    tok = AutoTokenizer.from_pretrained(a.model)
+    _tok = AutoTokenizer.from_pretrained(a.model)
     n_layers = int(m.config.num_hidden_layers)
     Lset = sorted({int(x) for x in a.layers.split(",")})
     assert max(Lset) <= n_layers - 1, f"слой {max(Lset)} больше n_layers-1={n_layers-1}"

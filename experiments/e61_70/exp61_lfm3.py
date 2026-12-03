@@ -2,11 +2,15 @@
 """E-61: переносимость ключевых фактов E-58/E-60 на LFM3 (64 дока, 24 лага).
 Факт-за-фактом против Qwen-базлайна: (1) доменное среднее two-timescale (r1,r2,C,14лаг);
 (2) состав osc/exp; (3) strict-ident; (4) R̄ при ω*_strict own; (5) clip r≥0.989."""
-import os, sys, json, math
+import os
+import json
+import math
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
-K = np.arange(1, 25); n = 24; NL = 14
+import numpy as np  # noqa: E402
+K = np.arange(1, 25)
+n = 24
+NL = 14
 WG = np.round(np.arange(0.10, 2.001, 0.04), 3)
 RG = np.round(np.arange(0.02, 0.991, 0.01), 3)
 RGX = np.round(np.concatenate([RG, np.arange(0.992, 0.996, 0.002)]), 4)
@@ -46,8 +50,11 @@ for di, d in enumerate(docs):
         P = np.einsum("ij,ij->i", V[:-k], V[k:])
         y.append(float(np.median(P)))
         sg.append(max(float(np.median(P[rng.integers(0, len(P), (200, len(P)))], axis=1).std()), 2e-3))
-    y = np.array(y); sd = np.array(sg); w = 1.0 / sd ** 2
-    Ys[nm] = y; SDs[nm] = sd
+    y = np.array(y)
+    sd = np.array(sg)
+    w = 1.0 / sd ** 2
+    Ys[nm] = y
+    SDs[nm] = sd
     tot = float(np.sum(w * y ** 2))
     best = None
     for om in WG:
@@ -70,7 +77,8 @@ for di, d in enumerate(docs):
 real = {dm: np.mean([Ys[key(d)] for d in docs if d["dom"] == dm], 0) for dm in DOMS}
 
 def shared_exp(tgt, nlag=NL):
-    Kl = K[:nlag]; be = None
+    Kl = K[:nlag]
+    be = None
     for a in RG2:
         for b in RG2[RG2 > a + 0.02]:
             G = np.stack([a ** Kl, b ** Kl, ONES[:nlag]], 1)
@@ -78,7 +86,8 @@ def shared_exp(tgt, nlag=NL):
             for dm in DOMS:
                 x = tgt[dm][:nlag]
                 co = np.linalg.lstsq(G, x, rcond=None)[0]
-                sse += float(np.sum((x - G @ co) ** 2)); tot += float(np.sum(x ** 2))
+                sse += float(np.sum((x - G @ co) ** 2))
+                tot += float(np.sum(x ** 2))
             if be is None or sse < be[0]:
                 be = (sse, tot, a, b)
     return dict(R2=round(1 - be[0] / be[1], 3), r1=float(be[2]), r2=float(be[3]))
@@ -91,13 +100,15 @@ for d in docs:
     nm = key(d)
     if win[nm] != "osc":
         continue
-    y, sd = Ys[nm], SDs[nm]; w = 1.0 / sd ** 2
+    y, sd = Ys[nm], SDs[nm]
+    w = 1.0 / sd ** 2
     tot = float(np.sum(w * y ** 2))
     prof = []
     for om in WG:
         c, s = np.cos(om * K), np.sin(om * K)
         prof.append(min(wls(y, w, [r ** K * c, r ** K * s, ONES])[0] for r in RGX))
-    prof = np.array(prof); p = int(np.argmin(prof))
+    prof = np.array(prof)
+    p = int(np.argmin(prof))
     dch = (prof - prof.min()) * tot
     l_ = p
     while l_ > 0 and dch[l_ - 1] <= 1.0:
@@ -117,7 +128,8 @@ for dm in DOMS:
         continue
     prof_dm = np.zeros(len(WG))
     for nm in sel:
-        y, sd = Ys[nm], SDs[nm]; w = 1.0 / sd ** 2
+        y, sd = Ys[nm], SDs[nm]
+        w = 1.0 / sd ** 2
         tot = float(np.sum(w * y ** 2))
         for j, om in enumerate(WG):
             c, s = np.cos(om * K), np.sin(om * K)
@@ -128,7 +140,8 @@ for dm in DOMS:
         if d["dom"] != dm:
             continue
         nm = key(d)
-        y, sd = Ys[nm], SDs[nm]; w = 1.0 / sd ** 2
+        y, sd = Ys[nm], SDs[nm]
+        w = 1.0 / sd ** 2
         c, s = np.cos(star * K), np.sin(star * K)
         fit, r = min((wls(y, w, [r ** K * c, r ** K * s, ONES]), r) for r in RGX)
         ps.append(math.atan2(fit[1][1], fit[1][0]))

@@ -7,7 +7,9 @@
   3. §6 G2: un-tie (lm_head = копия) не меняет forward битово при ΔW=0.
 Запуск: .venv/bin/python experiments/_audit_checks/e16s_tz_claims_probe.py
 """
-import json, math, time
+import json
+import math
+import time
 import torch
 
 OUT = {}

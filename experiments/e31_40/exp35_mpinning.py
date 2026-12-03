@@ -158,7 +158,7 @@ def doc_level3(Jt, Rs):
 
 def shuffled_baseline(d1a, dS, V16, rng):
     """d1_shuffle(t) = угол(V16_t, V16_s), s из того же dS-бина (20 бин), |s−t|>1."""
-    T = len(dS) + 1
+    _T = len(dS) + 1
     d1s = np.full(len(dS), np.nan)
     q = np.quantile(dS, np.linspace(0, 1, 21))
     q[0], q[-1] = -np.inf, np.inf
@@ -208,12 +208,12 @@ def main():
                            'только после L23 (W_lm идёт после L23); L6/12/18/22 — lv3',
               'layers': {}}
 
-    for l in layers:
-        ck = ckL23 if l == 23 else E28.load_layer(args.ckpt_dir, l)
+    for li in layers:
+        ck = ckL23 if li == 23 else E28.load_layer(args.ckpt_dir, li)
         docs = [(dom, si) for dom in ck['domains'] for si in range(ck['n_samples'])]
         if args.sample_cap:
             docs = docs[:args.sample_cap]
-        print(f'L{l}: {len(docs)} docs', flush=True)
+        print(f'L{li}: {len(docs)} docs', flush=True)
         L = {}
         for i, (dom, si) in enumerate(docs):
             Jdoc = np.stack([ck['JR'][(dom, si, t)].numpy() for t in range(S)])
@@ -237,7 +237,7 @@ def main():
             V16 = E28.right_subspaces(Jt, [R_MAIN])[R_MAIN][0].numpy()
             d1s = shuffled_baseline(d3[R_MAIN], dS, V16, rng)
             row['spearman_lv3_shuffled'] = _spearman(d1s[vv], dS[vv])
-            if l == 23:
+            if li == 23:
                 u = H / np.linalg.norm(H, axis=1, keepdims=True)
                 eig = [level2_eig(MK, u[t]) for t in range(S)]  # один eigh на t
                 d2 = {r: np.array([subspace_angle(eig[t][0] @ eig[t][2][:, -r:],
@@ -252,14 +252,14 @@ def main():
             del Jdoc, Jt
             if (i + 1) % 8 == 0:
                 print(f'    {i + 1}/{len(docs)} {time.time() - t0:.0f}s', flush=True)
-        if l != 23:
+        if li != 23:
             del ck
             gc.collect()
         med = {f'spearman_lv3_{r}': _med_pct([v['spearman_lv3'][str(r)] for v in L.values()])
                for r in RS}
         med['spearman_lv3_shuffled_r16'] = _med_pct([v['spearman_lv3_shuffled'] for v in L.values()])
         med['kappa_r16'] = _med_pct([v['kappa_r16'][0] for v in L.values()])
-        if l == 23:
+        if li == 23:
             med['spearman_lv2'] = {str(r): _med_pct([v['spearman_lv2'][str(r)] for v in L.values()])
                                    for r in RS}
             med['spearman_lv1_ideal'] = {str(r): 1.0 for r in RS}
@@ -281,8 +281,8 @@ def main():
             Xp = Utr.reshape(-1, Utr.shape[2]) - Utr.reshape(-1, Utr.shape[2]).mean(0)
             svp = np.linalg.svdvals(Xp)
             med['pca_u_pooled_top'] = [float(svp[i] ** 2 / (svp ** 2).sum()) for i in range(5)]
-        report['layers'][str(l)] = {'docs': L, 'median': _clean(med)}
-        print(f'  L{l} done {time.time() - t0:.0f}s', flush=True)
+        report['layers'][str(li)] = {'docs': L, 'median': _clean(med)}
+        print(f'  L{li} done {time.time() - t0:.0f}s', flush=True)
 
     with open(args.out, 'w') as f:
         json.dump(_clean(report), f, indent=2, ensure_ascii=False, allow_nan=False)
@@ -294,7 +294,8 @@ def selfcheck():
     rng = np.random.RandomState(1)
     D, K = 32, 8
     M = rng.randn(K, D).astype(np.float64)
-    u = rng.randn(D); u /= np.linalg.norm(u)
+    u = rng.randn(D)
+    u /= np.linalg.norm(u)
     # (a) редукция ур.2 vs dense SVD (top-r = ПЕРВЫЕ r колонок: svals по убыванию)
     A = M @ (np.eye(D) - np.outer(u, u))
     U, _, vh = np.linalg.svd(A, full_matrices=True)
@@ -303,7 +304,9 @@ def selfcheck():
         assert ang < 1e-4, f'level2 r={r}: {ang}'
     # (b) dS: поворот на d
     d = 0.3
-    w = rng.randn(D); w -= (w @ u) * u; w /= np.linalg.norm(w)
+    w = rng.randn(D)
+    w -= (w @ u) * u
+    w /= np.linalg.norm(w)
     u2 = np.cos(d) * u + np.sin(d) * w
     assert abs(dS_pairs(np.stack([u, u2]))[0] - d) < 1e-12
     # (c) kappa = 0 для одинаковых подпространств (E28 procrustes, O(r))
@@ -312,9 +315,11 @@ def selfcheck():
     assert (Rt @ Rt @ torch.linalg.inv(Rt) - torch.eye(3)).norm().item() < 1e-10
     # (d) shuffled: кандидаты из того же бина
     T = 40
-    Us = np.cumsum(rng.randn(T, D), 0); Us /= np.linalg.norm(Us, axis=1, keepdims=True)
+    Us = np.cumsum(rng.randn(T, D), 0)
+    Us /= np.linalg.norm(Us, axis=1, keepdims=True)
     dSs = dS_pairs(Us)
-    q = np.quantile(dSs, np.linspace(0, 1, 21)); q[0], q[-1] = -np.inf, np.inf
+    q = np.quantile(dSs, np.linspace(0, 1, 21))
+    q[0], q[-1] = -np.inf, np.inf
     idx = np.clip(np.searchsorted(q, dSs, 'right') - 1, 0, 19)
     pos = np.arange(len(dSs))
     assert len(pos[(idx == idx[5]) & (np.abs(pos - 5) > 1)]) > 0

@@ -32,11 +32,16 @@ seed 8181, изменено РОВНО ОДНО поле: dry_multiplier 1.0 -> 
   4. `echo.dry_multiplier` (если сервер его отдаёт) != 0.0  => строка невалидна;
   5. меньше 4 успешных строк => проба невалидна.
 """
-import hashlib, json, os, sys, time, traceback
+import hashlib
+import json
+import os
+import sys
+import time
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import exp94_s4pp as P
-from exp94_sycl_common import LlamaServer, pick_port, san, SERVER_ARGS
+from exp94_sycl_common import LlamaServer, pick_port, san
 
 RAW_Q2, OUT, ART, JL = P.RAW_Q2, "results/e94", "results/e94/S4e.json", "/tmp/e94_s4e_reqs.jsonl"
 ROWS = [("S4e-probe", "probe", True), ("S4e-probe2", "probe2", True),
@@ -53,16 +58,19 @@ def main():
                 bases[key] = P.load_addr(tf, key)
     except Exception as e:
         halt = "guard_abort: адрес не совпал с предрегистрацией: %r" % (e,)
-        _write(dict(exp="E94_S4e", requests=[]), halt); return 3
+        _write(dict(exp="E94_S4e", requests=[]), halt)
+        return 3
     print("[gate] %d адресов сверены, archive=%s" % (len(bases), ARCHIVE_SHA), flush=True)
 
     port = pick_port(P.PORTS)
     srv = LlamaServer(port, "/tmp/e94_s4e_server.log")
     try:
-        srv.start(); srv.wait_health(timeout=300)
+        srv.start()
+        srv.wait_health(timeout=300)
     except Exception as e:
         halt = "guard_abort: сервер не поднялся: %r" % (e,)
-        _write(dict(exp="E94_S4e", requests=[]), halt); return 3
+        _write(dict(exp="E94_S4e", requests=[]), halt)
+        return 3
     props = {}
     try:
         props = P.fetch_props(port)
@@ -72,8 +80,10 @@ def main():
         halt = "guard_abort: другая модель: %r" % (props.get("model_path"),)
     if halt:
         _write(dict(exp="E94_S4e", requests=[]), halt)
-        try: srv.kill()
-        except Exception: pass
+        try:
+            srv.kill()
+        except Exception:
+            pass
         return 3
 
     for tag, key, isflip in ROWS:
@@ -84,7 +94,8 @@ def main():
         try:
             resp, wall = srv.completion(bd, timeout=600)
             rec.update(P.readout(resp), status="ok", wall_s=round(wall, 2))
-            e = rec.get("emit"); v = b["top1"]
+            e = rec.get("emit")
+            v = b["top1"]
             if isflip:
                 ok = (e == v)
                 rec.update(verdict="flip_gone" if ok else "flip_stands",
@@ -102,12 +113,16 @@ def main():
             rec.update(status="error", err=repr(ex), verdict="mech_void", reading="нет ответа")
         recs.append(rec)
         try:
-            with open(JL, "a") as f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-        except Exception: pass
+            with open(JL, "a") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
         print("[req] %-11s emit=%-6s vertex=%-6s verdict=%s"
               % (tag, rec.get("emit"), rec.get("vertex"), rec.get("verdict")), flush=True)
-    try: srv.kill()
-    except Exception: pass
+    try:
+        srv.kill()
+    except Exception:
+        pass
 
     g = [r for r in recs if r.get("status") == "ok" and r.get("verdict") != "mech_void"]
     flips = [r for r in g if r["isflip"]]
@@ -136,8 +151,10 @@ def main():
 
 
 def _write(art, halt):
-    art = dict(art or {}); art["halt_reason"] = halt
-    art.setdefault("exp", "E94_S4e"); art.setdefault("archive_sha16", ARCHIVE_SHA)
+    art = dict(art or {})
+    art["halt_reason"] = halt
+    art.setdefault("exp", "E94_S4e")
+    art.setdefault("archive_sha16", ARCHIVE_SHA)
     os.makedirs(OUT, exist_ok=True)
     with open(ART, "w", encoding="utf-8") as f:
         json.dump(san(art), f, ensure_ascii=False, indent=1)

@@ -23,13 +23,11 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
            "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     _os.environ.setdefault(_v, "1")
 
-import json
-import os
-import sys
-import time
+import os  # noqa: E402
+import sys  # noqa: E402
+import time  # noqa: E402
 
-import numpy as np
-import torch
+import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -38,7 +36,6 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 from _e38_cache import load_layer  # noqa: E402
 from exp40_common import DOMAINS, N_PER_DOMAIN, S, LAYERS, dump_json, header, sentinel_mask, tag  # noqa: E402
 from prism.kinetic import channel_energy_matrix, kinetic_decomposition  # noqa: E402
-from prism.p_algebra import P_matrix  # noqa: E402
 
 ROOT = os.path.join(HERE, "..")
 R_TOP = 16
@@ -70,7 +67,7 @@ def main(results_dir: str = None) -> dict:
     t0 = time.time()
     per_layer: dict[str, dict] = {}
     per_doc_s05: dict[str, dict[str, float]] = {}   # {layer: {doc: radial_share}}
-    dev_extra = {}
+    _dev_extra = {}
     for L in LAYERS:
         tl = time.time()
         ck = load_layer(L, want=("J",))
@@ -109,7 +106,7 @@ def main(results_dir: str = None) -> dict:
                 def svd_at(t: int) -> tuple:
                     got = svs.get(t)
                     if got is None:
-                        got = np.linalg.svd(Jf[di, t].double().numpy(),
+                        got = np.linalg.svd(Jf[di, t].double().numpy(),  # noqa: F821  # del ck, Jf (236) после всех вызовов
                                             full_matrices=False)
                         svs[t] = got
                         if len(svs) > 8:              # скользящее окно памяти

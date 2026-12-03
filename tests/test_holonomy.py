@@ -203,7 +203,7 @@ def test_2d_loop_small_epsilon():
     Qb = _qr(torch.randn(D, 2))
     b1 = Qb[:, 0].clone()
     b2 = Qb[:, 1].clone()
-    U = _qr(torch.randn(8, 4))
+    _U = _qr(torch.randn(8, 4))
     V = _qr(torch.randn(4, 6))
     A = torch.randn(D, 4)
 

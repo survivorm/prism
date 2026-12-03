@@ -46,7 +46,13 @@ RUN_RC: 0 ok · 2 spike/cache · 10 device-гейт · 11 ≥2 упавших д
 13 prompt-count · 1 иное (вкл. server died, бюджет 40 мин).
 Артефакт results/e94/Q2.json пишется при ЛЮБОМ исходе (halt_reason). sys.exit(rc) обязателен.
 """
-import json, math, os, sys, threading, time, traceback
+import json
+import math
+import os
+import sys
+import threading
+import time
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from exp94_sycl_common import (LlamaServer, pick_port, san, check_schema,

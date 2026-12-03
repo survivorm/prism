@@ -85,12 +85,13 @@ def test_lambda_max_bound_corrected():
 
 
 def test_not_projector_interior_and_vertex():
-    rng = np.random.default_rng(9)
+    _rng = np.random.default_rng(9)
     K = 16
     pu = np.full(K, 1.0 / K)
     Pu = P_matrix(pu)
     assert np.abs(Pu @ Pu - Pu / K).max() < 1e-12    # P² = (1/K)P ≠ P
-    vertex = np.zeros(K); vertex[3] = 1.0
+    vertex = np.zeros(K)
+    vertex[3] = 1.0
     Pv = P_matrix(vertex)                            # boundary: P = 0 IS idempotent
     assert np.abs(Pv).max() < 1e-15
 
@@ -107,7 +108,7 @@ def test_secular_roots_match_eigvalsh():
 
 
 def test_p_validation_trust_boundary():
-    rng = np.random.default_rng(11)
+    _rng = np.random.default_rng(11)
     with pytest.raises(ValueError):
         P_matrix(np.array([0.5, 0.9]))               # Σp ≠ 1
     with pytest.raises(ValueError):

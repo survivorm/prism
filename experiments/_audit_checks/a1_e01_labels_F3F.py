@@ -54,7 +54,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if os.path.join(ROOT, "tools") not in sys.path:
     sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from artifact_io import dump_json_atomic
+from artifact_io import dump_json_atomic  # noqa: E402
 
 PINNED = os.path.join(ROOT, "results", "exp01_coherence_v6.pinned.json")
 UNPINNED = os.path.join(ROOT, "results", "exp01_coherence_v6.unpinned.json")

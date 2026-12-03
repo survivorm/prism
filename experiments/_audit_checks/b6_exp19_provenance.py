@@ -446,9 +446,9 @@ def main() -> int:
         f"{len(v6_written)} ({', '.join(v6_written)} — с другим содержимым "
         f"description/params), не пишет 8; ни одна версия скрипта в git не "
         f"пишет все 14 — факт карточки E-19 подтверждён.",
-        f"- **Результат**: found = true; **перезапуск — Kaggle TPU** "
-        f"(per-token Якобианы 4B→0.8B, K=256, xla; локально infeasible) — "
-        f'решение заказчика (Kaggle-очередь B3→B6→K1).',
+        "- **Результат**: found = true; **перезапуск — Kaggle TPU** "
+        "(per-token Якобианы 4B→0.8B, K=256, xla; локально infeasible) — "
+        'решение заказчика (Kaggle-очередь B3→B6→K1).',
         '',
         '## Timeline файла (git log --all --follow)',
         '',

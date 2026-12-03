@@ -14,7 +14,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from AT8_2 import (axis_A, axis_B, compute_verdict, N_DOSE, W_AXIS)
+from AT8_2 import (axis_A, axis_B, compute_verdict, N_DOSE)
 
 
 def mk(doc, n, W, D_max, l_rec, rec_status, to_global=None):
@@ -154,7 +154,7 @@ assert diag["nr_share_perturbed"] == 0.6552 and diag["notrecovered_share_full"] 
 #    (P0-проверки ревью: #recovered(W64)=4 < 6; возмущённые без W=8: 38/58 = 0.655 > 0.5).
 #    Машина v2 на тех же клетках — ELASTIC (артефакт v2, sha 215900e4): гейты
 #    v1/v2 считали l_rec>0 (19 пар) и все 116 (0.474 < 0.5) — см. test_verdict_defects.
-import json
+import json  # noqa: E402
 claim = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))), "results", "AT8", "AT8_2_RECOVERY_v2.json")))
 axA = axis_A(claim["cells"])

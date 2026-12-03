@@ -108,16 +108,16 @@ def load_j_cache(targets_dir: str) -> dict[int, list[torch.Tensor]]:
 def main(targets_dir: str = TARGETS_DIR, r: int = 16, results_dir: str = "results") -> None:
     per_layer = load_j_cache(targets_dir)
     out = {}
-    for l in sorted(per_layer):
-        js = per_layer[l]
+    for li in sorted(per_layer):
+        js = per_layer[li]
         res = _half_split_esg(js, r)
-        out[str(l)] = res
+        out[str(li)] = res
         fcs = res.get("mean_cos2")
         fa = res.get("max_angle_deg")
         print(
-            f"  L{l}: n={res.get('n')} mean_cos2={fcs:.3f} max_angle={fa:.1f}deg "
+            f"  L{li}: n={res.get('n')} mean_cos2={fcs:.3f} max_angle={fa:.1f}deg "
             f"wta_max={res.get('wta_top1_max', float('nan')):.3f}"
-        ) if fcs is not None else print(f"  L{l}: {res}")
+        ) if fcs is not None else print(f"  L{li}: {res}")
     os.makedirs(results_dir, exist_ok=True)
     p = os.path.join(results_dir, "exp01_esg_halfsplit.json")
     with open(p, "w") as f:

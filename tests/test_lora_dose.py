@@ -93,16 +93,16 @@ def main(n=6, kset=(1, 5, 10), plausible_k=200, maxlen=24, device="cpu"):
     print(f"ДОЗА-ОТВЕТ: s (доля exp16 ΔW) → agreement/garbage vs 4B, n={n}")
     base_row = f"{'s=0':>5}  "
     for k in kset:
-        base_row += f"{avg(per_s[S_VALUES[0]], f'agr_base_%d' % k):.3f}  "
+        base_row += f"{avg(per_s[S_VALUES[0]], 'agr_base_%d' % k):.3f}  "
     for k in kset:
-        base_row += f"{avg(per_s[S_VALUES[0]], f'garb_base_%d' % k):.3f} "
+        base_row += f"{avg(per_s[S_VALUES[0]], 'garb_base_%d' % k):.3f} "
     print(base_row.rstrip() + "   <- base (no LORA)")
     for s in S_VALUES:
         row = f"{s:>5}  "
         for k in kset:
-            row += f"{avg(per_s[s], f'agr_%d' % k):.3f}  "
+            row += f"{avg(per_s[s], 'agr_%d' % k):.3f}  "
         for k in kset:
-            row += f"{avg(per_s[s], f'garb_%d' % k):.3f} "
+            row += f"{avg(per_s[s], 'garb_%d' % k):.3f} "
         print(row.rstrip())
     print("=" * 74)
 
@@ -111,9 +111,9 @@ def main(n=6, kset=(1, 5, 10), plausible_k=200, maxlen=24, device="cpu"):
     g_base = avg(per_s[S_VALUES[0]], "garb_base_10")
     a_base = avg(per_s[S_VALUES[0]], "agr_base_10")
     mono = all(g[i] <= g[i + 1] for i in range(len(g) - 1))
-    print(f"\nTREND (k=10):  s        " + "  ".join(f"{s:.2f}" for s in S_VALUES))
-    print(f"               agr    " + "  ".join(f"{x:.3f}" for x in a) + f"  (base {a_base:.3f})")
-    print(f"               garb   " + "  ".join(f"{x:.3f}" for x in g) + f"  (base {g_base:.3f})")
+    print("\nTREND (k=10):  s        " + "  ".join(f"{s:.2f}" for s in S_VALUES))
+    print("               agr    " + "  ".join(f"{x:.3f}" for x in a) + f"  (base {a_base:.3f})")
+    print("               garb   " + "  ".join(f"{x:.3f}" for x in g) + f"  (base {g_base:.3f})")
     print(f"\nVERDICT: garbage {'растёт монотонно' if mono else 'НЕ монотонно'} с s. "
           f"{'Нет «сладкой точки»: damage монотонен по величине edit — меньше edit = меньше damage.' if mono else 'Есть нелинейность/порог — существует «сладкая точка».'}")
     print(f"\nTOP-P RETENTION (масса модели в top-p(0.9) регионе учителя):  base={avg(per_s[S_VALUES[0]], 'ret_base'):.3f}  "

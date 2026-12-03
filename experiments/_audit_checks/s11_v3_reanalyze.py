@@ -19,7 +19,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "s11"))
 from s11_v3_influence import (  # noqa: E402
-    ALPHA, COEF_FROZEN, DGRID, K_FLOOR, TGRID, POOL_SHA, TZ_REL,
+    ALPHA, COEF_FROZEN, DGRID, K_FLOOR, TZ_REL,
     _exact_wilcoxon, _spearman_exact_p, coef_mde, global_sign_perm_test,
 )
 

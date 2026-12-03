@@ -153,7 +153,7 @@ def main() -> int:
         f = s1['floor'][f'L{L}']['same_doc']
         assert 'bridge_median' in f and 'gap_median' in f
 
-    print(f'[B1] loading E (0.8B embed_tokens)...', flush=True)
+    print('[B1] loading E (0.8B embed_tokens)...', flush=True)
     E = _load_embedding()
     D = int(E.shape[1])
     assert E.shape[0] == 248320 and D == 1024, f'E = {E.shape}'
@@ -488,10 +488,10 @@ def main() -> int:
     L.append('')
     L.append('## Verdict')
     L.append(f'- **{res["verdict"]["summary"]}**')
-    L.append(f'- Правило: stability(K=64)≥0.8 для ≥3 из 5 И flip_rate≤0.2 '
-             f'для ≥3 из 5 И bridge_min≥floor для ≥3 из 5 → argmin_stable; '
-             f'иначе argmin_unstable (формулировка E-2 снимается до «монотонный '
-             f'профиль уровня устойчив, выбор пары — нет»).')
+    L.append('- Правило: stability(K=64)≥0.8 для ≥3 из 5 И flip_rate≤0.2 '
+             'для ≥3 из 5 И bridge_min≥floor для ≥3 из 5 → argmin_stable; '
+             'иначе argmin_unstable (формулировка E-2 снимается до «монотонный '
+             'профиль уровня устойчив, выбор пары — нет»).')
     L.append('')
     L.append('## Spec кросс-модельной Kaggle-версии (решение заказчика)')
     L.append('- Что: стабильность argmin «лучшей пары» 4B-якоря → 0.8B-окна '

@@ -13,13 +13,15 @@
 
 Запуск: .venv/bin/python experiments/_audit_checks/at2f_r3_smoke_mech.py
 """
-import os, sys, time, math
+import os
+import sys
+import time
 sys.modules["fla"] = None  # инвариант: GDN на чистом torch-пути (как AT2e T4 / r2a)
 
 os.environ.setdefault("OMP_NUM_THREADS", "6")
-import numpy as np
-import torch
-from transformers import AutoModelForCausalLM
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+from transformers import AutoModelForCausalLM  # noqa: E402
 
 torch.set_num_threads(6)
 MODEL_DIR = "/data/Qwen/Qwen3.5-0.8B"
@@ -192,7 +194,7 @@ def main():
         p = pwin0
         q = max(0.0, float(p @ (dz * dz) - (p @ dz) ** 2))
         floors[k] = q
-    logline(f"floor(a_tiny=1e-9): " + " ".join(f"k{k}={v:.2e}" for k, v in floors.items()))
+    logline("floor(a_tiny=1e-9): " + " ".join(f"k{k}={v:.2e}" for k, v in floors.items()))
     logline(f"DONE_SMOKE_MECH total={time.time()-t0:.0f}s")
 
 

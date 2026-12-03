@@ -59,7 +59,7 @@ from datetime import datetime
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "4")
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
-import numpy as np
+import numpy as np  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _fspec = importlib.util.spec_from_file_location(
@@ -1016,7 +1016,7 @@ def main():
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
     os.makedirs(STORE_DIR, exist_ok=True)
-    logline(f"AT0_3 T0.3 «Кто несёт отрицательную площадь» (disk-only)" + (" [SMOKE]" if args.smoke else ""))
+    logline("AT0_3 T0.3 «Кто несёт отрицательную площадь» (disk-only)" + (" [SMOKE]" if args.smoke else ""))
     logline(f"py{sys.version.split()[0]} np{np.__version__} threads="
             f"{os.environ.get('OMP_NUM_THREADS')}/{os.environ.get('OPENBLAS_NUM_THREADS')}/"
             f"{os.environ.get('MKL_NUM_THREADS')}")
@@ -1538,8 +1538,8 @@ def main():
     # r3.2 (fixreview #4): лид-фраза H2 — не «Положительный результат», если H2 не подтверждён
     h2_lead = ("Положительный результат (H2, пре-рег аддендум 3)" if h2_ok
                else "H2 (пре-рег аддендум 3)")
-    h1_lead = (f"Период-2 как носитель отриц. площади: подтверждён" if h1_short == "confirmed"
-               else f"Период-2 как носитель отриц. площади: не подтверждён")
+    h1_lead = ("Период-2 как носитель отриц. площади: подтверждён" if h1_short == "confirmed"
+               else "Период-2 как носитель отриц. площади: не подтверждён")
     # r3.1 #2: локация — на K=96 пуле (как KS), guarded ratio
     ratio_txt = (f", {k1c96 / k1l96:.1f}×" if (k1l96 is not None and k1l96 > 1e-6
                                        and k1c96 is not None) else "")

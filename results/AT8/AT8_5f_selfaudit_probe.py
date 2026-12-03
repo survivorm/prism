@@ -14,7 +14,6 @@ import hashlib
 import json
 import math
 import sys
-import time
 
 import numpy as np
 
@@ -330,7 +329,7 @@ chk("D", "R5: S(d) mean/CI/d* == claim",
 chk("D", "R5: seam_localized == claim", seam_loc == sp["seam_localized_profile"],
     f"seam_loc={seam_loc}")
 # exp-fit (детерминированный curve_fit)
-from scipy.optimize import curve_fit
+from scipy.optimize import curve_fit  # noqa: E402
 dd = np.arange(LCONT, dtype="float64")
 popt, _ = curve_fit(lambda x, A_, tau, c: A_ * np.exp(-x / tau) + c, dd, prof,
                     p0=[float(prof.max() - prof.min()), 3.0, float(prof.min())],

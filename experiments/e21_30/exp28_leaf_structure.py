@@ -110,8 +110,8 @@ def procrustes_batch(M):
     return U @ Wt
 
 
-def load_layer(ckpt_dir, l):
-    p = os.path.join(ckpt_dir, f'exp27b_jcache_L{l}.pt')
+def load_layer(ckpt_dir, li):
+    p = os.path.join(ckpt_dir, f'exp27b_jcache_L{li}.pt')
     ck = torch.load(p, map_location='cpu', weights_only=False)
     return ck
 
@@ -122,7 +122,7 @@ def document_profile(J_stack, r_list, r_main=R_MAIN):
     Returns ({r: (d1 [T-1], k2 [T-2])}, d1_main, k2_main, n_degen).
     NaN at positions touching a degenerate token (sigma_r < DEGEN_REL*||J||_F,
     evaluated at r_main)."""
-    T = J_stack.shape[0]
+    _T = J_stack.shape[0]
     allV = right_subspaces(J_stack, r_list)
     V, sig = allV[r_main]
     jnorm = J_stack.norm(dim=(1, 2))
@@ -256,11 +256,11 @@ def main():
         'git': _git_hash(),
         'layers': {},
     }
-    out['manifest'] = {l: {'sha256_16': sha_file(os.path.join(a.ckpt_dir, f'exp27b_jcache_L{l}.pt'))[:16],
-                           'pool_fp': load_layer(a.ckpt_dir, l)['pool_fp']} for l in layers}
+    out['manifest'] = {li: {'sha256_16': sha_file(os.path.join(a.ckpt_dir, f'exp27b_jcache_L{li}.pt'))[:16],
+                           'pool_fp': load_layer(a.ckpt_dir, li)['pool_fp']} for li in layers}
     t0 = time.time()
-    for l in layers:
-        ck = load_layer(a.ckpt_dir, l)
+    for li in layers:
+        ck = load_layer(a.ckpt_dir, li)
         assert ck['D'] == D and ck['S'] == S
         doc_rows = []
         n_degen = 0
@@ -290,8 +290,8 @@ def main():
         # third-wise means over all documents, common absolute grid
         d_thirds = _thirds(A1, S - 1)
         k_thirds = _thirds(A2, S - 2)
-        d_rand, k_rand = rand_baseline(D, R_MAIN, a.b_rand, a.seed + l)
-        L = str(l)
+        d_rand, k_rand = rand_baseline(D, R_MAIN, a.b_rand, a.seed + li)
+        L = str(li)
         out['layers'][L] = {
             'delta_mean': float(np.nanmean(A1)),
             'delta_std_across_docs': float(np.nanstd([r['delta_mean'] for r in doc_rows])),
@@ -313,7 +313,7 @@ def main():
         }
         with open(out_path, 'w') as f:
             json.dump(out, f)
-        print(f'[OK] layer {l}: delta={out["layers"][L]["delta_mean"]:.4f} '
+        print(f'[OK] layer {li}: delta={out["layers"][L]["delta_mean"]:.4f} '
               f'(rand {d_rand:.4f}), kappa={out["layers"][L]["kappa_mean"]:.4f} '
               f'(rand {k_rand:.4f}) [{time.time()-t0:.0f}s]', flush=True)
     print(f'[OK] exp28 saved {out_path}')
@@ -367,7 +367,8 @@ def selfcheck():
     fl4, _, _, _ = document_profile(f, [4], 4)
     assert fl4[4][0].max() < 1e-3, f'r=4 profile not flat: {float(fl4[4][0].max())}'
     # sign invariance: flip a column of every J row -> metrics unchanged
-    sign = torch.ones(T, K); sign[:, 3] = -1.0
+    sign = torch.ones(T, K)
+    sign[:, 3] = -1.0
     fs = f * sign.unsqueeze(-1)
     fls, _, _, _ = document_profile(fs, [r], r)
     assert float((fls[r][0] - fl[r][0]).abs().max()) < 1e-5, 'sign invariance broken'

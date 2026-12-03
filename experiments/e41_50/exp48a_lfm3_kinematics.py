@@ -60,7 +60,8 @@ def pearson(x, y):
     if m.sum() < 8:
         return float("nan")
     x, y = x[m], y[m]
-    x = x - x.mean(); y = y - y.mean()          # ЦЕНТРИРОВАТЬ (иначе это E[XY]/σσ > 1)
+    x = x - x.mean()
+    y = y - y.mean()          # ЦЕНТРИРОВАТЬ (иначе это E[XY]/σσ > 1)
     sx, sy = x.std(), y.std()
     return float((x * y).mean() / (sx * sy)) if sx > 0 and sy > 0 else float("nan")
 
@@ -222,7 +223,8 @@ def main() -> None:
             t = 60
             Jfull = []
             for k in range(0, args.K, 16):
-                e = torch.zeros(args.K, dtype=torch.float64, device=args.device); e[k] = 1.0
+                e = torch.zeros(args.K, dtype=torch.float64, device=args.device)
+                e[k] = 1.0
                 gfull, = torch.autograd.grad(lgh[t], xg, e, retain_graph=True)
                 Jfull.append(gfull[t].double())          # grad по всем S строкам; нужна строка t
             Jfull = torch.stack(Jfull)                        # [8,D]
@@ -250,7 +252,8 @@ def main() -> None:
             for t in range(len(Vs) - 1):
                 V0, V1 = Vs[t], Vs[t + 1]
                 s, p, P, _th = C.frame_kinematics(V0, V1)
-                s_ser.append(s); p_ser.append(p)
+                s_ser.append(s)
+                p_ser.append(p)
                 e_ser.append(C.align_to_u_plane(P, u[t], u[t + 1]))
             # floor + gap на подвыборке позиций
             for t in range(0, hs.shape[0], 16 if not args.smoke else 8):
@@ -258,9 +261,12 @@ def main() -> None:
                 V1f = C.V16_from_J(C.J_analytic(A, 3.7 * hs[t], eps)[0])[0]
                 floor_max = max(floor_max, float(torch.acos(
                     torch.linalg.svdvals(V0.T @ V1f).clamp(max=1 - 1e-12)).max()))
-                gap_pos += int(float(sig[15]) > float(sig[16])); gap_n += 1
+                gap_pos += int(float(sig[15]) > float(sig[16]))
+                gap_n += 1
             a_a = a.numpy().astype(float)
-            s_a = np.array(s_ser); p_a = np.array(p_ser); e_a = np.array(e_ser)
+            s_a = np.array(s_ser)
+            p_a = np.array(p_ser)
+            e_a = np.array(e_ser)
             pair_as.extend(zip(a_a.tolist(), s_a.tolist()))
             thr = np.quantile(a_a[~np.isnan(a_a)], 0.10)
             sel = a_a > thr
@@ -275,7 +281,8 @@ def main() -> None:
                   f"p={docs_out[-1]['p_med']:.3f} e={docs_out[-1]['e_med']:.3f} "
                   f"r={docs_out[-1]['r_pear']:.3f} exc_a={docs_out[-1]['excess_a']:.2f}", flush=True)
 
-    aa = np.array([x0 for x0, _ in pair_as]); ss = np.array([y for _, y in pair_as])
+    aa = np.array([x0 for x0, _ in pair_as])
+    ss = np.array([y for _, y in pair_as])
     ok = ~(np.isnan(aa) | np.isnan(ss))
     tanh = fit_tanh(aa[ok], ss[ok])
     # честное сравнение с Qwen (§8.1): фит по БИН-СРЕДНИМ (13 квантильных бинов по a),

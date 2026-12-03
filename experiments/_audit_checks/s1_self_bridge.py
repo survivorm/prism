@@ -215,7 +215,8 @@ def main() -> int:
                                               else np.array([], dtype=np.int32),
                                               np.repeat(np.arange(d1 + 1, 8, dtype=np.int32), 128)])
                         gb[d1 * per_d:(d1 + 1) * per_d] = np.tile(seq, 128) + did * 8
-                chunks_a.append(ga); chunks_b.append(gb)
+                chunks_a.append(ga)
+                chunks_b.append(gb)
                 chunks_di.append(np.full(8 * (per_s if vname == "same_doc" else per_d), did, dtype=np.int32))
                 del Jall, Pall
             variant[vname] = {
@@ -422,8 +423,8 @@ def main() -> int:
     lines.append("")
     lines.append(f"git diff --numstat (свои изменения): {diffstat or '— (свои файлы новые)'}")
     lines.append("новые файлы (untracked):")
-    for l in my_files:
-        lines.append(f"  {l}")
+    for li in my_files:
+        lines.append(f"  {li}")
     lines.append("")
     lines.append("Канон (`docs/paper.md`, `docs/ref-exp.md`, `docs/strayed_experiments*.md`) не тронут.")
     lines.append("")
@@ -433,7 +434,7 @@ def main() -> int:
     print(f"[S1] сводка: {SUMMARY}", flush=True)
     # проверка провенанса: все 3 своих файла — untracked (git status после записи сводки)
     st = subprocess.run(["git", "status", "--short"], cwd=ROOT, capture_output=True, text=True).stdout
-    st_untracked = {l.split()[1] for l in st.splitlines() if l.startswith("??")}
+    st_untracked = {li.split()[1] for li in st.splitlines() if li.startswith("??")}
     for f in ("experiments/_audit_checks/s1_self_bridge.py",
               "results/_audit_checks/s1_self_bridge.json",
               "docs/dynamic/STRAYED_S1_RESULT.md"):

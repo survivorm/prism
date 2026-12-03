@@ -52,7 +52,6 @@ v1 (архив results/archive/exp39l_drift_behavior_v1.json) коррелиро
 
 import json
 import os
-import sys
 import warnings
 
 import numpy as np
@@ -314,7 +313,8 @@ def main():
                            "signal; do not interpret")
 
     e16b_nodes = sorted(e16b_map)
-    _is_measured = lambda x: any(abs(x - s0) < 1e-9 for s0 in e16b_nodes)
+    def _is_measured(x):
+        return any((abs(x - s0) < 1e-09 for s0 in e16b_nodes))
     measured_points = [r["s_frac"] for r in rows if _is_measured(r["s_frac"])]
     # р3 §4: interpolated — той же толерантной проверкой (exact `in` для
     # floats мог бы не совпасть с measured при float-ошибках → n_measured +
@@ -443,7 +443,7 @@ def main():
           f"monotone={monotonicity_ok}, frac_measured={frac_measured:.2f} "
           f"→ {verdict}")
     if sens:
-        print(f"  sensitivity: " + ", ".join(
+        print("  sensitivity: " + ", ".join(
             f"{k}: rho={v['rho_res']}" for k, v in sens.items()
             if isinstance(v, dict)) + f", sign_consistent={sens.get('sign_consistent')}")
     print(f"→ {OUT}")

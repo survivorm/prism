@@ -11,7 +11,6 @@ Writes a backup + in-place P128_RAW field into each exp27b_jcache_L{l}.pt.
 """
 
 import os
-import sys
 import torch
 
 MODEL = "Qwen/Qwen3.5-0.8B"
@@ -66,8 +65,8 @@ def main():
     print(f"normalized-vs-raw/sum max abs diff @wiki/0/0: {rel:.2e}")
 
     # Inject into each layer ckpt (backup first).
-    for l in LAYERS:
-        p = LAYER_CKPT.format(l)
+    for li in LAYERS:
+        p = LAYER_CKPT.format(li)
         bak = p + ".pre_raw.bak"
         if not os.path.exists(bak):
             os.replace(p, bak)
@@ -81,7 +80,7 @@ def main():
         # verify round-trip
         ck2 = torch.load(p, map_location="cpu")
         assert "P128_RAW" in ck2 and len(ck2["P128_RAW"]) == len(ck2["JR"])
-        print(f"  L{l}: P128_RAW injected ({len(ck2['P128_RAW'])} rows), backup -> {os.path.basename(bak)}")
+        print(f"  L{li}: P128_RAW injected ({len(ck2['P128_RAW'])} rows), backup -> {os.path.basename(bak)}")
     print("[OK] P128_RAW injected into all layer ckpts")
 
 

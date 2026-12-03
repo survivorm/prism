@@ -16,7 +16,6 @@
 """
 import json
 import os
-import sys
 
 import numpy as np
 import torch
@@ -37,13 +36,14 @@ def acf_profile(X, lmax=16):
     D = np.diff(U, axis=0)
     D = D - D.mean(axis=0, keepdims=True)          # снять DC (как в AT0: f_dc)
     c0 = float((D * D).sum())
-    return np.array([float((D[:len(D) - l] * D[l:]).sum()) / c0 for l in range(1, lmax + 1)])
+    return np.array([float((D[:len(D) - li] * D[li:]).sum()) / c0 for li in range(1, lmax + 1)])
 
 
 def fit_phi(rho, nl=8):
-    rd = lambda p, l: (2 * p**l - p**(l - 1) - p**(l + 1)) / (2 * (1 - p))
+    def rd(p, li):
+        return (2 * p ** li - p ** (li - 1) - p ** (li + 1)) / (2 * (1 - p))
     g = np.arange(0.005, 0.9, 0.0025)
-    return float(g[int(np.argmin([((np.array([rd(p, l) for l in range(1, nl + 1)]) - rho[:nl])**2).sum()
+    return float(g[int(np.argmin([((np.array([rd(p, li) for li in range(1, nl + 1)]) - rho[:nl])**2).sum()
                                   for p in g]))])
 
 

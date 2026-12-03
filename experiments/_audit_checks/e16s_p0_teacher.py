@@ -45,7 +45,6 @@ from __future__ import annotations
 import ctypes
 import gc
 import json
-import math
 import os
 import sys
 import time

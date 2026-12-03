@@ -80,7 +80,7 @@ def main() -> int:
     db = torch.load(CACHE_B, map_location="cpu", weights_only=False)
     E = _load_embedding()
     G_inv = _inverse_gramian(E)  # pinv 1024×1024, кэшируется на диск по хэшу E
-    U_shift = E[torch.randperm(E.shape[0], generator=torch.Generator().manual_seed(SEED))]
+    _U_shift = E[torch.randperm(E.shape[0], generator=torch.Generator().manual_seed(SEED))]
 
     keys = [k for k in sorted(da["JR"]) if k in db["JR"]][:N_POS_MAX]
     assert len(keys) > 50, len(keys)

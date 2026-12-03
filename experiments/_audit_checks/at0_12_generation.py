@@ -378,12 +378,12 @@ def main():
     # первичный набор: math (он же — воспроизведение r2); в смоуке — первый домен
     primary = "math" if "math" in analysis else DOMAINS[0]
     prim = analysis[primary]
-    n1, n1_d, rho_ctl, c4 = prim["n1"], prim["n1_d"], prim["rho_ctl"], prim["c4"]
+    n1, _n1_d, rho_ctl, c4 = prim["n1"], prim["n1_d"], prim["rho_ctl"], prim["c4"]
     vA, vB, vC = prim["verdicts"]["A"], prim["verdicts"]["B"], prim["verdicts"]["C"]
     vB2 = b2[primary]["verdict"]
-    n_post_total, n_match_total = prim["n_post"], prim["n_match"]
+    n_post_total, _n_match_total = prim["n_post"], prim["n_match"]
     a23 = n1[str(L23)]
-    detailA = prim["blocks"]["A_path_post"]
+    _detailA = prim["blocks"]["A_path_post"]
 
     # ---------- C4 по всем наборам (гейт: нуль/теория в каждом) ----------
     c4["ok_all_pools"] = {t: bool(a["c4"]["ok"]) for t, a in analysis.items()}

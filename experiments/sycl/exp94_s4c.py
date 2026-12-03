@@ -20,7 +20,12 @@ penalties/dry/top_n_sigma, и они могли переупорядочить �
 предрегистрацией (load_addr) и идентичность модели из /props. Abort любой охраны пишется в
 артефакт как halt_reason="guard_abort" (r10/MINOR: предсказуемый аборт — не crash).
 """
-import hashlib, json, os, sys, time, traceback
+import hashlib
+import json
+import os
+import sys
+import time
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import exp94_s4pp as P                      # переиспользую load_addr/body/readout/ADDR — не переписываю
@@ -38,7 +43,7 @@ ARCHIVE_SHA = hashlib.sha256(open(RAW_Q2, "rb").read()).hexdigest()[:16]
 
 def main():
     t0 = time.time()
-    recs, notes, halt = [], [], None
+    recs, _notes, halt = [], [], None
     try:
         # --- гейт 1: адреса обязаны совпасть с предрегистрацией (до сервера, до запросов)
         with P.tarfile.open(RAW_Q2) as tf:
@@ -55,10 +60,12 @@ def main():
     port = pick_port(P.PORTS)
     srv = LlamaServer(port, "/tmp/e94_s4c_server.log")
     try:
-        srv.start(); srv.wait_health(timeout=300)
+        srv.start()
+        srv.wait_health(timeout=300)
     except Exception as e:
         halt = "guard_abort: сервер не поднялся: %r" % (e,)
-        _write({"addr_expected": exp}, halt, recs, t0); return 3
+        _write({"addr_expected": exp}, halt, recs, t0)
+        return 3
 
     props = None
     try:
@@ -72,8 +79,10 @@ def main():
                     % (seen, P.MODEL))
     if halt:
         _write({"addr_expected": exp}, halt, recs, t0, props)
-        try: srv.kill()
-        except Exception: pass
+        try:
+            srv.kill()
+        except Exception:
+            pass
         return 3
 
     def do(tag, bare):
@@ -101,8 +110,10 @@ def main():
                        reading="запрос не выполнен")
         recs.append(rec)
         try:
-            with open(JL, "a") as f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-        except Exception: pass
+            with open(JL, "a") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
         print("[req] %-14s %-6s emit=%-6s top1=%-6s verdict=%s"
               % (tag, rec["chain"][:6], rec.get("emit"), rec.get("top1"), rec.get("verdict")),
               flush=True)
@@ -110,8 +121,10 @@ def main():
 
     for tag in PLAN:
         do(tag, bare=tag.startswith("S4c-bare"))
-    try: srv.kill()
-    except Exception: pass
+    try:
+        srv.kill()
+    except Exception:
+        pass
 
     # --- разбор по предрегистрированному правилу -------------------------------
     g = {r["tag"]: r for r in recs if r.get("status") == "ok"}

@@ -32,12 +32,12 @@ def _step_cm(dev):
     if _XLA and str(dev).startswith("xla"):
         _xm.mark_step()
 
-import torch.nn.functional as F
-from transformers import AutoModelForCausalLM  # type: ignore[import-not-found]
+import torch.nn.functional as F  # noqa: E402
+from transformers import AutoModelForCausalLM  # type: ignore[import-not-found]  # noqa: E402
 
-from prism.calibration import load_calibration_data
-from prism.cache_io import find_targets_dir
-from prism.jacobian import compute_jacobian_for_tokens, softmax_jacobian
+from prism.calibration import load_calibration_data  # noqa: E402
+from prism.cache_io import find_targets_dir  # noqa: E402
+from prism.jacobian import compute_jacobian_for_tokens, softmax_jacobian  # noqa: E402
 
 
 def main(

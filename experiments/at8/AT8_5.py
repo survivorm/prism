@@ -447,7 +447,7 @@ def decide(res):
         pd = per[str(n)]
         z1, z2, z3 = (zone_state(res, n, "Z1"), zone_state(res, n, "Z2"),
                       zone_state(res, n, "Z3"))
-        flat, down, up = pd["flat"], pd["down"], pd["up"]
+        flat, down, _up = pd["flat"], pd["down"], pd["up"]
         decay, d_star = pd["seam_decay"], pd["d_star"]
         if z1 and z2 and z3 and flat and decay and pd["tail_nonzero"]:
             return "CE_LOCALIZED_STABLE"

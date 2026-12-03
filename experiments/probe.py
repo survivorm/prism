@@ -1,4 +1,5 @@
-import os, json, platform
+import os
+import json
 out = {"env_tpu": {k: v for k, v in os.environ.items() if "TPU" in k or "XLA" in k or "ACCEL" in k.upper()}}
 try:
     import torch

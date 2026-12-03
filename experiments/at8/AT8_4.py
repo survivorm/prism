@@ -636,7 +636,7 @@ def pair_per_doc(ce_data, kl_data, docs, a, b, n, metric):
     for V, lo, hi in WINDOWS:
         vals = []
         for doc in docs:
-            T, cut, D = doc["T"], doc["cut"], doc["D"]
+            _T, cut, D = doc["T"], doc["cut"], doc["D"]
             nk_a = 0 if a == "ctrl" else n
             nk_b = 0 if b == "ctrl" else n
             ce_a = ce_data[(doc["name"], "primary", a, nk_a)]
@@ -654,7 +654,7 @@ def _spos_vals(ce_data, kl_data, docs, lo, hi, metric):
     Тот же рецепт, что pair_per_doc, но для произвольного окна (не V1..V4)."""
     vals = []
     for doc in docs:
-        T, cut, D = doc["T"], doc["cut"], doc["D"]
+        _T, cut, D = doc["T"], doc["cut"], doc["D"]
         ds = window_pos(lo, hi, D, metric)
         if metric == "CE":
             ce_a = ce_data[(doc["name"], "primary", "self", 8)]
@@ -1548,13 +1548,13 @@ def run_forwards(m, torch, docs, seqs, mmode):
         if name == "wiki_0":
             if r["ce"] != rA["ce"]:
                 raise SystemExit("S6: ctrl(wiki_0) в основном цикле != S6-ce — стоп")
-        logp_loop16 = logp_shuf16 = logp_text16 = None
+        _logp_loop16_ = logp_shuf16 = logp_text16 = None
         for n in DOSES:
             r = run(name, "primary", "loop", n, want_h23=(n == 16))
             logp_loop = r["logp"]
             if n == 16:
                 h23_data[name][1] = r["h23"]
-                logp_loop16 = logp_loop
+                _logp_loop16 = logp_loop
             kl_data[("loop", "ctrl", n, name, "primary")] = \
                 kl_positions(logp_loop, logp_ctrl)
             r = run(name, "primary", "P2", n)
@@ -1622,7 +1622,7 @@ def run_forwards(m, torch, docs, seqs, mmode):
                 continue
             name, T = doc["name"], doc["T"]
             for cl in Q5_CUTS:
-                cut = T // 4 if cl == "T//4" else 3 * T // 4
+                _cut = T // 4 if cl == "T//4" else 3 * T // 4
                 r = run(name, cl, "ctrl", 0)
                 logp_ctrl_q = r["logp"]
                 r = run(name, cl, "loop", 8)
@@ -1736,7 +1736,7 @@ def run_full(mode, tr, t0):
                                        tertiary_override=tertiary, mmode=mmode)
     tstage(tr, t0, "machine")
 
-    man = build_manifest(mmode, s1, store_sha, n_fwd, wall)
+    _man = build_manifest(mmode, s1, store_sha, n_fwd, wall)
     man_sha = sha256_file(MANIFEST)
     claim = build_claim(mmode, stats, store_sha, man_sha, store_registered, s6, s8,
                         wall, n_fwd, p2_pick, docs)

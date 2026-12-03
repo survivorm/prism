@@ -83,7 +83,7 @@ for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "4")
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
-import numpy as np
+import numpy as np  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -400,7 +400,7 @@ def run_h1(docs, p_map, doc_names, smoke=None):
         di = doc_names[nm]
         x = h_cell(docs[nm], 23)
         q_obs, pval = perm_null_single(x, p_map[nm], di)
-        rows.append({"doc": nm, "p": int(p_map[nm]), "q_obs": float(q_obs), "p": float(pval)})
+        rows.append({"doc": nm, "q_obs": float(q_obs), "p": float(pval)})
         logline(f"H1 {nm} p={p_map[nm]}: Q = {q_obs:.1f} (null mean ~1024), p = {pval:.4f}")
     f = sum(1 for r in rows if r["p"] <= ALPHA)
     return {"rows": rows, "n": len(rows), "f": int(f)}
@@ -434,7 +434,7 @@ def run_h3(docs, p_map, doc_names, smoke=None):
                        ("h_L11", h_cell(docs[nm], 11)),
                        ("h_L17", h_cell(docs[nm], 17))):
             q_obs, pval = perm_null_single(x, p, di)
-            strata[key].append({"doc": nm, "p": int(p), "q_obs": float(q_obs), "p": float(pval)})
+            strata[key].append({"doc": nm, "q_obs": float(q_obs), "p": float(pval)})
             logline(f"H3 {key} {nm}: Q = {q_obs:.1f}, p = {pval:.4f}")
     out = {}
     for key, rows in strata.items():

@@ -44,9 +44,11 @@ import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
            "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")     # урок E-40.5: 1 тред быстрее на мелочи
-import argparse, json, sys
-import numpy as np
-import torch
+import argparse  # noqa: E402
+import json  # noqa: E402
+import sys  # noqa: E402
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 for _p in (_HERE, os.path.join(_HERE, "..")):
@@ -80,7 +82,8 @@ def knn_path(Vs, rng, k=K_NN, band=None):
             if cand:
                 nxt = int(rng.choice(cand))
             else:
-                nxt = int(rng.choice(sorted(left))); nfb += 1
+                nxt = int(rng.choice(sorted(left)))
+                nfb += 1
         else:
             lo, hi = band
             cand = [j for j in left if lo <= float(S[cur, j]) <= hi]
@@ -90,7 +93,9 @@ def knn_path(Vs, rng, k=K_NN, band=None):
                 mid = 0.5 * (lo + hi)
                 nxt = min(left, key=lambda j: abs(float(S[cur, j]) - mid))
                 nfb += 1
-        seen.append(nxt); left.discard(nxt); cur = nxt
+        seen.append(nxt)
+        left.discard(nxt)
+        cur = nxt
     return [Vs[i] for i in seen], nfb
 
 

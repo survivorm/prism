@@ -2,13 +2,14 @@
 """E-63 T-1: ритм в САМИХ токенах. p(same)(k) и cos-автокорр эмбеддингов на ID-потоке
 генерации: real vs blk8 vs iid. Пик у real на лаге T=2π/ω*, сохранённый blk8 и убитый iid
 => «контент-часы» (ритм в тексте); пика нет => состояние добавляет ритм сверх текста."""
-import os, sys
+import os
 _HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.join(_HERE, ".."))   # = experiments/, чтобы "../results" -> <repo>/results
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import json, numpy as np
-from safetensors import safe_open
+import json  # noqa: E402
+import numpy as np  # noqa: E402
+from safetensors import safe_open  # noqa: E402
 
 NPZ = "/data/prism_kernels/exp62/gen_layers_qwen.npz"
 MK = "/data/Qwen/Qwen3.5-0.8B"
@@ -61,11 +62,9 @@ for tag in ("real", "blk8", "iid"):
     print(tag, "готово", flush=True)
 
 W, M, C, H = res["real"], None, None, None
-import math
 print(f"{'k':>3} {'psR':>7} {'psB8':>7} {'psIID':>7} | {'cosR':>7} {'cosB8':>7} {'cosIID':>7} (медиана по всем докам)")
 for k in range(KM):
-    pr = np.median([res[t]["psame"][d][k] for d in res[t]["psame"] for t in [tag]][:0] or
-                   [res[tag]["psame"][d][k] for tag in ("real",) for d in res[tag]["psame"]])
+    pr = np.median([res[tag]["psame"][d][k] for tag in ("real",) for d in res[tag]["psame"]])
     pb = np.median([res["blk8"]["psame"][d][k] for d in res["blk8"]["psame"]])
     pi = np.median([res["iid"]["psame"][d][k] for d in res["iid"]["psame"]])
     cr = np.median([res["real"]["cos"][d][k] for d in res["real"]["cos"]])

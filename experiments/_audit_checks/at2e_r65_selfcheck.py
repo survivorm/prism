@@ -161,7 +161,7 @@ def main():
         if q >= 50:
             qf_ok += 1
     # pos_robustness: |v*(t)·v*(t')| >= 0.95, пересчёт из v-векторов
-    pr_pass, pr_n, pr_bad = 0, 0, []
+    pr_pass, pr_n, _pr_bad = 0, 0, []
     for tag, c in recs:
         asc, s1d = c.get("ascent"), c.get("stage1d")
         if asc is None or s1d is None or asc.get("v") is None or s1d.get("vstar_tprime") is None:

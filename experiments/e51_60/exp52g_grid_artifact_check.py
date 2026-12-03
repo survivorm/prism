@@ -12,7 +12,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
-import argparse, json, sys  # noqa: E402
+import argparse  # noqa: E402
+import json  # noqa: E402
+import sys  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
@@ -50,7 +52,8 @@ def main():
     z0 = np.load(a.npz, allow_pickle=True)
     head, normw = head_from_ckpt(a.model_dir, torch.as_tensor(U))
     if "g_norm" in z0.files:
-        g = torch.from_numpy(z0["g_norm"].astype(np.float64)); eps = float(z0["eps"])
+        g = torch.from_numpy(z0["g_norm"].astype(np.float64))
+        eps = float(z0["eps"])
     else:
         g = normw.double() if float(normw.abs().mean()) > 0.5 else 1.0 + normw.double()
     A0 = C.head_M(head[torch.as_tensor(U)], g)

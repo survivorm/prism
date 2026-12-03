@@ -307,27 +307,27 @@ def verdict(res):
     out.append("## D1 — uniform split (Δ=1, медианы)")
     out.append("| layer | energy_par_F | par | perp | raw |")
     out.append("|---|---|---|---|---|")
-    for l in L:
-        d = res["summary"][str(l)]["d1"]
-        out.append(f"| {l} | {g(d, 'energy_par_F')} | {g(d, 'd1_par_1')} "
+    for li in L:
+        d = res["summary"][str(li)]["d1"]
+        out.append(f"| {li} | {g(d, 'energy_par_F')} | {g(d, 'd1_par_1')} "
                    f"| {g(d, 'd1_perp_1')} | {g(d, 'd1_raw_1')} |")
     out.append("")
     out.append("## D2 — profile uniformity(u_k), медиана по (doc, t)")
-    for l in L:
-        prof = res["summary"][str(l)]["d2_profile"]
-        out.append(f"- l={l}: " + " ".join(_fmt(x) for x in prof))
+    for li in L:
+        prof = res["summary"][str(li)]["d2_profile"]
+        out.append(f"- l={li}: " + " ".join(_fmt(x) for x in prof))
     out.append("")
     out.append("## D5 — |β(t)| = |⟨v_1, û_t⟩| (E-35: L23 → 0)")
-    for l in L:
-        out.append(f"- l={l}: {_fmt(res['summary'][str(l)]['d5_abs_beta'].get('median'))}")
+    for li in L:
+        out.append(f"- l={li}: {_fmt(res['summary'][str(li)]['d5_abs_beta'].get('median'))}")
     if full:
         out.append("")
         out.append("## D3 — fixed-P vs dynamic (Δ=1)")
         out.append("| layer | P(p̄)·J | P(p_t)·J | ΔP_t·J |")
         out.append("|---|---|---|---|")
-        for l in L:
-            d = res["summary"][str(l)]["d3"]
-            out.append(f"| {l} | {g(d, 'd3_fp')} | {g(d, 'd3_dyn')} | {g(d, 'd3_dp')} |")
+        for li in L:
+            d = res["summary"][str(li)]["d3"]
+            out.append(f"| {li} | {g(d, 'd3_fp')} | {g(d, 'd3_dyn')} | {g(d, 'd3_dp')} |")
         out.append("")
         out.append("## D4 — cross-layer α и Δ_SVD по группам")
         for key, d in res["summary"].get("d4", {}).items():
@@ -355,8 +355,10 @@ def test_d1():
     # (a) rank-1 поле J = a(t)⊗b(t): energy = |⟨a(t), 1/√K⟩| = sqrt(uniformity_0),
     #     d1_par = угол между b(t), b(t+1); d1_raw = d1_par (rank-1: правое под-пространство = b)
     torch.manual_seed(0)
-    A = torch.randn(T, K); A = A / A.norm(dim=-1, keepdim=True)
-    B = torch.randn(T, D); B = B / B.norm(dim=-1, keepdim=True)
+    A = torch.randn(T, K)
+    A = A / A.norm(dim=-1, keepdim=True)
+    B = torch.randn(T, D)
+    B = B / B.norm(dim=-1, keepdim=True)
     J = A.unsqueeze(2) * B.unsqueeze(1)              # [T, K, D]
     o = doc_d1(J, r, grid, sent)
     e_expect = (A * torch.tensor(one)).sum(-1).abs().numpy()
@@ -408,8 +410,10 @@ def test_d2():
     # (a) rank-1 поле: u_1 = a(t)/|a(t)| (знак произвольный) → uniformity_1 =
     #     |⟨a, 1/√K⟩|², остальные u_k — произвольны (вырождение) — только finiteness
     torch.manual_seed(0)
-    A = torch.randn(T, K); A = A / A.norm(dim=-1, keepdim=True)
-    B = torch.randn(T, D); B = B / B.norm(dim=-1, keepdim=True)
+    A = torch.randn(T, K)
+    A = A / A.norm(dim=-1, keepdim=True)
+    B = torch.randn(T, D)
+    B = B / B.norm(dim=-1, keepdim=True)
     J = A.unsqueeze(2) * B.unsqueeze(1)
     prof = doc_d2(torch.linalg.svd(J, full_matrices=False)[0], kmax)
     assert prof.shape == (T, kmax) and np.all(np.isfinite(prof))
@@ -439,13 +443,14 @@ def test_d2():
 
 def test_d3():
     T, K, D, r = 12, 16, 64, 4
-    grid = (1,)
+    _grid = (1,)
     sent = np.zeros(T, dtype=bool)
     sent[:2] = sent[-2:] = True
 
     # (a) gauge-поле: J = a(t)⊗B, p_t ∥ a_t → P(p_t)·J_t = 0 (всё gauge)
     torch.manual_seed(0)
-    A = torch.randn(T, K); A = A / A.norm(dim=-1, keepdim=True)
+    A = torch.randn(T, K)
+    A = A / A.norm(dim=-1, keepdim=True)
     B = torch.randn(D)
     J = A.unsqueeze(2) * B[None, None, :]                    # [T, K, D]
     P = A / A.norm(dim=-1, keepdim=True)
@@ -504,13 +509,17 @@ def test_d5():
     T, K, D = 12, 16, 64
     torch.manual_seed(0)
     # (a) J = a⊗b: v1 = b/‖b‖ (знак произволен); H ∥ b → |β| = 1
-    A = torch.randn(T, K); A = A / A.norm(dim=-1, keepdim=True)
-    B = torch.randn(D); B = B / B.norm()
+    A = torch.randn(T, K)
+    A = A / A.norm(dim=-1, keepdim=True)
+    B = torch.randn(D)
+    B = B / B.norm()
     J = A.unsqueeze(2) * B[None, None, :]
     H1 = B.unsqueeze(0).expand(T, D).contiguous()
     assert np.allclose(np.abs(doc_d5(torch.linalg.svd(J, full_matrices=False)[2], H1)), 1.0, atol=1e-4)
     # (b) H ⊥ v1 → β = 0
-    Bp = torch.randn(D); Bp = Bp - (Bp @ B) * B; Bp = Bp / Bp.norm()
+    Bp = torch.randn(D)
+    Bp = Bp - (Bp @ B) * B
+    Bp = Bp / Bp.norm()
     H2 = Bp.unsqueeze(0).expand(T, D).contiguous()
     assert np.allclose(doc_d5(torch.linalg.svd(J, full_matrices=False)[2], H2), 0.0, atol=1e-4)
     # (c) h = cos(θ)·b + sin(θ)·b⊥ → |β| = cos(θ)
@@ -561,14 +570,14 @@ def main():
     r = args.r
     layers = LAYERS
     print(f"loading caches: layers={layers} dir={CKPT_DIR}")
-    cks = {l: E33R.load_layer(CKPT_DIR, l) for l in layers}
+    cks = {li: E33R.load_layer(CKPT_DIR, li) for li in layers}
     ck0 = cks[layers[0]]
     domains = sorted({k[0] for k in ck0["JR"]})
     docs = [(d, s) for d in domains for s in range(ck0["n_samples"])]
     ref = set((k[0], k[1]) for k in ck0["JR"])
-    for l in layers:
-        assert set((k[0], k[1]) for k in cks[l]["JR"]) == ref, \
-            f"layer {l}: (domain,sample) set mismatch vs {layers[0]}"
+    for li in layers:
+        assert set((k[0], k[1]) for k in cks[li]["JR"]) == ref, \
+            f"layer {li}: (domain,sample) set mismatch vs {layers[0]}"
     if args.sample_cap > 0:
         docs = docs[:args.sample_cap]
 
@@ -621,22 +630,22 @@ def main():
             continue   # resume: doc уже посчитан
         row = {}
         Ucache = {}      # layer → left singular vectors [S, K, K] (для D4)
-        for l in layers:
-            ck = cks[l]
+        for li in layers:
+            ck = cks[li]
             Jdoc, Pdoc, sent = E33R.load_doc(ck, d, s)
             Hdoc = E33R.load_H(ck, d, s).to(torch.float32)
             Jt = Jdoc.to(torch.float32)
             # один SVD raw J на (док, слой): общий для D1-raw, D2, D5, D4-u1
             U, S, Vh = torch.linalg.svd(Jt, full_matrices=False)
-            row[str(l)] = {
+            row[str(li)] = {
                 "doc": f"{d}_{s}",
                 "d1": doc_d1(Jt, r, DELTA_GRID, sent, s=S, Vh=Vh),
                 "d2": doc_d2(U, kmax=8),
                 "d5": doc_d5(Vh, Hdoc),
             }
             if args.full:
-                row[str(l)]["d3"] = doc_d3(Jt, Pdoc, r, sent)
-                Ucache[l] = U
+                row[str(li)]["d3"] = doc_d3(Jt, Pdoc, r, sent)
+                Ucache[li] = U
             del Jdoc, Pdoc, sent, Hdoc, Jt, S, Vh
         res["per_doc"][i] = row
         if args.full:
@@ -653,27 +662,27 @@ def main():
         save_ckpt()
 
     # ---------------- summary ----------------
-    for l in layers:
+    for li in layers:
         summ = {}
         d1s = {}
         for dt in DELTA_GRID:
             for part in ("par", "perp", "raw"):
                 d1s[f"d1_{part}_{dt}"] = _stats(np.concatenate(
-                    [p[str(l)]["d1"][f"d1_{part}_{dt}"] for p in res["per_doc"].values()]))
+                    [p[str(li)]["d1"][f"d1_{part}_{dt}"] for p in res["per_doc"].values()]))
         d1s["energy_par_F"] = _stats(np.concatenate(
-            [p[str(l)]["d1"]["energy_par_F"] for p in res["per_doc"].values()]))
+            [p[str(li)]["d1"]["energy_par_F"] for p in res["per_doc"].values()]))
         summ["d1"] = d1s
-        prof = np.concatenate([p[str(l)]["d2"] for p in res["per_doc"].values()])
+        prof = np.concatenate([p[str(li)]["d2"] for p in res["per_doc"].values()])
         summ["d2_profile"] = [float(np.nanmedian(prof[:, k])) for k in range(8)]
-        b = np.concatenate([np.abs(p[str(l)]["d5"]) for p in res["per_doc"].values()])
+        b = np.concatenate([np.abs(p[str(li)]["d5"]) for p in res["per_doc"].values()])
         summ["d5_abs_beta"] = _stats(b)
         if args.full:
             d3s = {}
             for v in ("fp", "dyn", "dp"):
                 d3s[f"d3_{v}"] = _stats(np.concatenate(
-                    [p[str(l)]["d3"][f"d3_{v}"] for p in res["per_doc"].values()]))
+                    [p[str(li)]["d3"][f"d3_{v}"] for p in res["per_doc"].values()]))
             summ["d3"] = d3s
-        res["summary"][str(l)] = summ
+        res["summary"][str(li)] = summ
 
     if args.full:
         d4s = {}
@@ -704,14 +713,14 @@ def main():
     md = ["# E-36: Gauge Anatomy", "",
           "## Протокол", "",
           f"- слои {layers}, r={r}, Δt ∈ {list(DELTA_GRID)}, n_docs={len(docs)}, S={ck0['S']}",
-          f"- sentinel: PRaw.sum < 0.5 (E-33r), только middle pairs",
+          "- sentinel: PRaw.sum < 0.5 (E-33r), только middle pairs",
           f"- full={args.full} (D3/D4 {'включены' if args.full else 'не включены'})",
           f"- timing: {res['meta']['timing_sec']:.1f}s", "",
           "## D1: uniform split (медианы, rad)"]
-    for l in layers:
-        d = res["summary"][str(l)]["d1"]
+    for li in layers:
+        d = res["summary"][str(li)]["d1"]
         hdr = "| Δ | ∥U (r=1) | ⊥U (r) | raw (r) |"
-        md.append(f"### layer {l}")
+        md.append(f"### layer {li}")
         md.append("")
         md.append(hdr)
         md.append("|---|---|---|---|")
@@ -725,28 +734,28 @@ def main():
                   f"{_fmt(e.get('p10'))}–{_fmt(e.get('p90'))})")
         md.append("")
     md.append("## D2: profile uniformity(u_k)")
-    md.append("| k | " + " | ".join(f"L{l}" for l in layers) + " |")
+    md.append("| k | " + " | ".join(f"L{li}" for li in layers) + " |")
     md.append("|---|" + "---|" * len(layers))
     for k in range(8):
         md.append(f"| {k+1} | " + " | ".join(
-            _fmt(res["summary"][str(l)]["d2_profile"][k]) for l in layers) + " |")
+            _fmt(res["summary"][str(li)]["d2_profile"][k]) for li in layers) + " |")
     md.append("")
     md.append(f"(случайный уровень: 1/K = {1/128:.4f})")
     md.append("")
     md.append("## D5: |β| = |⟨v_1, û_t⟩|")
     md.append("| layer | median | p10 | p90 |")
     md.append("|---|---|---|---|")
-    for l in layers:
-        b = res["summary"][str(l)]["d5_abs_beta"]
-        md.append(f"| {l} | {_fmt(b.get('median'))} | {_fmt(b.get('p10'))} | {_fmt(b.get('p90'))} |")
+    for li in layers:
+        b = res["summary"][str(li)]["d5_abs_beta"]
+        md.append(f"| {li} | {_fmt(b.get('median'))} | {_fmt(b.get('p10'))} | {_fmt(b.get('p90'))} |")
     md.append("")
     if args.full:
         md.append("## D3: fixed-P vs dynamic (Δ=1, медианы, rad)")
         md.append("| layer | P(p̄)·J | P(p_t)·J | ΔP_t·J |")
         md.append("|---|---|---|---|")
-        for l in layers:
-            d = res["summary"][str(l)]["d3"]
-            md.append(f"| {l} | {_fmt((d.get('d3_fp') or {}).get('median'))} "
+        for li in layers:
+            d = res["summary"][str(li)]["d3"]
+            md.append(f"| {li} | {_fmt((d.get('d3_fp') or {}).get('median'))} "
                       f"| {_fmt((d.get('d3_dyn') or {}).get('median'))} "
                       f"| {_fmt((d.get('d3_dp') or {}).get('median'))} |")
         md.append("")
@@ -758,14 +767,14 @@ def main():
                       f"b={_fmt(d.get('dsvd_b_Q1'))}/{_fmt(d.get('dsvd_b_Q4'))}")
         md.append("")
     md += ["## Verdict", ""] + res["verdict"][2:]
-    md += ["", f"## Timing", "", f"- total: {res['meta']['timing_sec']:.1f}s", ""]
+    md += ["", "## Timing", "", f"- total: {res['meta']['timing_sec']:.1f}s", ""]
 
     with open("results/exp36_gauge_anatomy.md", "w") as f:
         f.write("\n".join(md))
 
     print(f"\nDone in {res['meta']['timing_sec']:.1f}s")
-    print(f"  JSON: results/exp36_gauge_anatomy.json")
-    print(f"  MD:   results/exp36_gauge_anatomy.md")
+    print("  JSON: results/exp36_gauge_anatomy.json")
+    print("  MD:   results/exp36_gauge_anatomy.md")
 
 
 if __name__ == "__main__":

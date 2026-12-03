@@ -2,7 +2,8 @@
 """Собираем 4 контекста по 3072 токена: C1 интеллектуальный диалог, C2 бытовой диалог,
 C3 вики-текст, C4 перемешанные токены C1. САМОАУДИТ: все четыре обрезаются ровно в 3072;
 токенизация одна и та же (Qwen3.5); C4 — перемешивание id (seed 64), не текста."""
-import json, numpy as np
+import json
+import numpy as np
 from transformers import AutoTokenizer
 tok=AutoTokenizer.from_pretrained("/data/Qwen/Qwen3.5-0.8B")
 T=3072
@@ -92,7 +93,8 @@ c2=np.array(full2[:T])
 full3=tok(P3)["input_ids"]+tok("\n")["input_ids"]
 assert len(full3)>=T,(len(full3),)
 c3=np.array(full3[:T])
-r=np.random.default_rng(64); c4=r.permutation(c1)
+r=np.random.default_rng(64)
+c4=r.permutation(c1)
 json.dump({"T":T,"lens":[int(len(full)),int(len(full2)),int(len(full3))],
  "C1":c1.tolist(),"C2":c2.tolist(),"C3":c3.tolist(),"C4":c4.tolist()},open("contexts/AT_contexts.json","w"))
 print("tokens before truncation:",len(full),len(full2),len(full3),"| all ->",T)

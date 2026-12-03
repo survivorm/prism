@@ -12,7 +12,11 @@ flag=0 + бутстрап-CI разности (позиции — пер-док�
 Null: perm_null n=2000 seed=8181 (two-sided |rho|, MC-доля без +1, p_mc_se).
 Артефакт results/e94/Q3.json пишется при ЛЮБОМ исходе (halt_reason).
 RUN_RC: 0 ok · 1 данные/исключение · 11 <8 доков с непустыми метриками."""
-import json, os, sys, time, traceback
+import json
+import os
+import sys
+import time
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from exp94_sycl_common import san, rep_flags, spear, perm_null, prefix_len, bootstrap_ci_median
@@ -126,17 +130,19 @@ def overall(per):
     бутстрап по ДОКУМЕНТАМ (единица ресемплинга — док, явно)."""
     ma, fa = [], []
     for e in per:
-        ma += e["margin"]; fa += e["flag"]
+        ma += e["margin"]
+        fa += e["flag"]
     ma, fa = np.array(ma, float), np.array(fa, bool)
-    O = {"a": _perm_block(ma, fa), "b": {}}
+    Om = {"a": _perm_block(ma, fa), "b": {}}
     # (b): пары (margin_t, flag_{t+L}) по выжившим позициям в пул
     for L in LAGS:
         xs, ys = [], []
         for e in per:
             for p, mv in zip(e["pos"], e["margin"]):
                 if p + L < e["ids_len"]:
-                    xs.append(mv); ys.append(e["flag_full"][p + L])
-        O["b"][str(L)] = _perm_block(np.array(xs, float), np.array(ys, bool))
+                    xs.append(mv)
+                    ys.append(e["flag_full"][p + L])
+        Om["b"][str(L)] = _perm_block(np.array(xs, float), np.array(ys, bool))
     # (c)
     diffs = [e["delta_median"] for e in per if e.get("delta_median") is not None]
     c = {"per_doc_diffs": {e["doc"]: e["delta_median"] for e in per},
@@ -150,7 +156,7 @@ def overall(per):
         c["median_diff_ci_2.5_97.5"] = [float(np.percentile(meds, 2.5)), float(np.percentile(meds, 97.5))]
     else:
         c["median_diff"], c["median_diff_ci_2.5_97.5"] = None, None
-    O["c"] = c
+    Om["c"] = c
     # (d) per-doc rho — первичная статистика (MAJOR-1): единица ресемплинга = ДОК
     rhos = [e["spear_a"] for e in per if e.get("spear_a") is not None]
     d = {"resample_unit": "document (единица ресемплинга — док, НЕ позиция)",
@@ -161,10 +167,10 @@ def overall(per):
         d["n_docs"], d["n_positive"] = len(rhos), int(sum(1 for r in rhos if r > 0))
     else:
         d["median"], d["ci_2.5_97.5"], d["n_docs"], d["n_positive"] = None, None, 0, 0
-    O["d_per_doc_rho"] = d
-    O["p_note"] = ("p_perm на пуле позиций оптимистичен (автокорреляция внутри дока); "
+    Om["d_per_doc_rho"] = d
+    Om["p_note"] = ("p_perm на пуле позиций оптимистичен (автокорреляция внутри дока); "
                    "первичная статистика — d_per_doc_rho")
-    return O
+    return Om
 
 
 def r2_control(per2, per1):
@@ -181,7 +187,8 @@ def r2_control(per2, per1):
                      "prefix_len_r1_r2": e.get("prefix_len_r1_r2")})
     ma, fa = [], []
     for e in per2:
-        ma += e["margin"]; fa += e["flag"]
+        ma += e["margin"]
+        fa += e["flag"]
     return {"per_doc": rows,
             "overall_a": _perm_block(np.array(ma, float), np.array(fa, bool)) if ma else None,
             "mean_abs_delta_spear_a": (float(np.mean(np.abs(

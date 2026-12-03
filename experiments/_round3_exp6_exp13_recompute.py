@@ -25,8 +25,8 @@ def main():
     m = AutoModelForCausalLM.from_pretrained(
         MODEL, torch_dtype=torch.float32, attn_implementation="eager")
     m.eval()
-    layer_types = get_layer_types(m)
-    n_layers = m.config.num_hidden_layers
+    _layer_types = get_layer_types(m)
+    _n_layers = m.config.num_hidden_layers
 
     per_domain = {}
     overlaps = {}
@@ -84,7 +84,7 @@ def main():
             print(f"  {dom} L{L} done", flush=True)
 
     # overlap matrix (5 cross pairs × 5 layers)
-    doms = DOMAINS
+    _doms = DOMAINS
     pairs = [("wiki", "math"), ("wiki", "code"), ("wiki", "chat"), ("math", "code")]
     out = {"params": {"model": MODEL, "n_samples": 8, "K": 256, "r": 8},
            "overlap": {}}

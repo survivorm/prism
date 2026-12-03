@@ -222,7 +222,7 @@ def _write_summary(m, part1, pairs, token_set, verdict):
                  f"{part1['n_total']} (все записи «bitwise»-сравнимы только с точностью fp32); "
                  f"при порге |Δ| > 1e-6 — **{part1['n_diff_above_1e6']}** (аудит: 171 — совпадает; "
                  f"критерий аудита выявлен C5: порог 1e-6).")
-    lines.append(f"- Распределение |Δ|: " +
+    lines.append("- Распределение |Δ|: " +
                  ", ".join(f"{k}: {v}" for k, v in part1['threshold_counts'].items()) + ".")
     lines.append(f"- max|Δ| = **{part1['max_abs_delta']:.4f}** (аудит: 0.082 — совпадает); где: "
                  f"L{part1['max_entry']['layer']} s{part1['max_entry']['sample']} "
@@ -245,9 +245,9 @@ def _write_summary(m, part1, pairs, token_set, verdict):
     lines.append("")
     lines.append("## 2. Часть 2 — пересчёт J^(p) + SVD (новый детерминированный пин)")
     lines.append("")
-    lines.append(f"Ограничение: оригинальные 4 сэмпла E-11a НЕ пиннованы (TZ §1.2) — "
-                 f"проверка на новом пине (wiki, n=4, min24/max48, те же параметры). "
-                 f"token_set = top-32(logits последнего токена sample 0) — дословно оригинал.")
+    lines.append("Ограничение: оригинальные 4 сэмпла E-11a НЕ пиннованы (TZ §1.2) — "
+                 "проверка на новом пине (wiki, n=4, min24/max48, те же параметры). "
+                 "token_set = top-32(logits последнего токена sample 0) — дословно оригинал.")
     lines.append("")
     lines.append("| слой | sample | σ₁ | σ₅/σ₁ | min σ/σ₁ | rank@1e-8 | rank@1e-10 | rank@1e-4 (контекст) |")
     lines.append("|---|---|---|---|---|---|---|---|")

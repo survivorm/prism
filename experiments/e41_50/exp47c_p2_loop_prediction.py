@@ -74,7 +74,7 @@ def acf_recent(x, w=24, lags=tuple(range(2, 13))):
         seg = np.nan_to_num(seg - np.nanmean(seg))
         den = float((seg * seg).sum())
         if den > 0:
-            out[i] = max(abs(float((seg[:-l] * seg[l:]).sum() / den)) for l in lags)
+            out[i] = max(abs(float((seg[:-li] * seg[li:]).sum() / den)) for li in lags)
     return out
 
 

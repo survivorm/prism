@@ -281,7 +281,7 @@ def disk_part(store, smoke):
                          f"(ТЗ §1: OR 19.1, p 3.1e-5)", smoke)
         raise StopCondition(f"F6 fisher mismatch OR={orr_b} p={p_b}")
     logline(f"  F6 Fisher near-vs-far: OR={orr_b:.4f} p={p_b:.6g} (ТЗ §1: 19.1 / 3.1e-5) OK")
-    logline(f"  F7 Fisher по дозам: "
+    logline("  F7 Fisher по дозам: "
             + " ".join(f"d{d}:p={by_d_test[str(d)]['p_exact']:.3g}" for d in DGRID)
             + " (ТЗ §1: 8.5e-8 / 1.0 / 0.032)")
 
@@ -307,7 +307,7 @@ def disk_part(store, smoke):
     rare_gate = {str(d): by_d[str(d)]["rate"] for d in DGRID if d >= 8}
     q2 = ("THRESHOLD_NOT_RARE" if any(v is not None and v > Q2_RARE_MAX
                                      for v in rare_gate.values()) else "THRESHOLD_RARE")
-    logline(f"Q2: доли по дозам d>=8: "
+    logline("Q2: доли по дозам d>=8: "
             + ", ".join(f"d{k}:{v:.4f}" for k, v in rare_gate.items())
             + f" (порог {Q2_RARE_MAX}) => {q2}")
     screen_rates = dict(by_d=by_d, by_band=by_band, total=dict(n_rows=len(rows),
@@ -437,7 +437,7 @@ def estimate_full_run(store, disk):
         r = disk["by_d"][str(d)]["rate"]                 # доля прошедших в окне (стор)
         n_cell = len(DOCS) * E_ROWS_PER_CELL
         e_enum += (r or 0.0) * n_cell * (n_mean[str(d)] or 0.0)
-    E_est = e_screen + e_enum
+    _E_est = e_screen + e_enum
     packs = dict(A=A, checks=G, B=B, D=D, E_screen=e_screen, E_enum=fnum(round(e_enum, 1)),
                  E=fnum(round(e_screen + e_enum, 1)), mean_n_cand_by_d=n_mean,
                  total=fnum(round(A + G + B + D + e_screen + e_enum, 1)))
@@ -828,7 +828,7 @@ def g5_13_synthetic():
 
 def branch_tests():
     """Прогон спроектированных ветвей на синтетике (AGENTS п.2: exec точного кода, не глазами)."""
-    V, y = 64, 7
+    V, _y = 64, 7
     res = {}
 
     def item(pos_y, denom, share, wvec):
@@ -954,7 +954,7 @@ def write_report(pl, path):
     L += ["", "## F4–F7: воспроизведение чисел стора (вход)", "",
           "| факт | значение | ТЗ §1 |", "|---|---|---|",
           f"| F4 прошедших из 384 | {pl['f_repro']['n_pass']} | 28 |",
-          f"| F5 по дозам | " + " ".join(f"d{d}:{pl['screen_rates']['by_d'][str(d)]['n_pass']}"
+          "| F5 по дозам | " + " ".join(f"d{d}:{pl['screen_rates']['by_d'][str(d)]['n_pass']}"
                                         f"/{pl['screen_rates']['by_d'][str(d)]['n_rows']}"
                                         for d in (1, 8, 16)) + " | 6/128, 6/128, 16/128 |",
           f"| F6 полоса s=d+i | near {pl['screen_rates']['by_band']['near']['n_pass']}"
@@ -1148,8 +1148,8 @@ def write_claim(pl, path):
                      f"{_f(pl['screen_rates']['by_d'][str(d)]['rate'], 4)}" for d in (1, 8, 16))
          + f" (`store rows[]`, `|inf| >= K*floor_d`); правило: доля > {Q2_RARE_MAX} в любой дозе "
            f"`d >= 8`.",
-         f"- **Q3**: вердикт r4-b `DETECTED_STABLE` переопубликован без изменения; его скоуп — "
-         f"«есть >= 1 событие, пережившее точный перебор бачкета». См. `q3_note` артефакта.",
+         "- **Q3**: вердикт r4-b `DETECTED_STABLE` переопубликован без изменения; его скоуп — "
+         "«есть >= 1 событие, пережившее точный перебор бачкета». См. `q3_note` артефакта.",
          f"- **Q4** (описательно, без ярлыка): население `stable и inf_screen < 0` — "
          f"{pl['targeting']['populations']['n_primary']} событий новых доков (+ "
          f"{pl['targeting']['populations']['n_pilot']} пилотных, контроль); "
@@ -1175,10 +1175,10 @@ def write_claim(pl, path):
           f"- `screen_rates{{by_d, by_band}}`, `fisher{{by_d, by_band}}`, `null{{}}`: "
           f"`{os.path.basename(STORE_PATH)}` → `rows[].inf/d/i`, `floor_d`, "
           f"`stats.null.records[].extreme/n_cand`",
-          f"- `targeting`: собственная стадия B (`store events.new.list` + `events.pilot.list`, "
-          f"jps — из стора, поле `jps`), `lp0/lpj` — стадия A прогона",
-          f"- `pen`: `-lp0[j-1, jp]`, `jp` — `store rows[].jp`, `inf` — `store rows[].inf`",
-          f"- `beyond_window`: стадия E прогона (i in [96,192)) + база из `store rows[]` (i in [0,96))",
+          "- `targeting`: собственная стадия B (`store events.new.list` + `events.pilot.list`, "
+          "jps — из стора, поле `jps`), `lp0/lpj` — стадия A прогона",
+          "- `pen`: `-lp0[j-1, jp]`, `jp` — `store rows[].jp`, `inf` — `store rows[].inf`",
+          "- `beyond_window`: стадия E прогона (i in [96,192)) + база из `store rows[]` (i in [0,96))",
           f"- `closure`: Q1/Q2 (диск) и Q5 (рантайм); артефакт "
           f"`{os.path.basename(pl['canon_path'])}`", "",
           "## Ограничения (ТЗ §8)", "",
@@ -1587,7 +1587,7 @@ def main():
             + " | подвыборка 2H+2L: "
             + " ".join(f"d{d}:{in_matched[str(d)]['n_pass']}/{in_matched[str(d)]['n_rows']}"
                        for d in DGRID)
-            + f" | за окном: "
+            + " | за окном: "
             + " ".join(f"d{d}:{out_rate[str(d)]['n_pass']}/{out_rate[str(d)]['n_rows']}="
                        f"{_f(out_rate[str(d)]['rate'], 4)}" for d in DGRID)
             + f" => {q6_label}")
@@ -1675,7 +1675,7 @@ def main():
                                                 f"n={g5_4['n_checked']}",
                      action="STOP при провале", checks=g5_4["checks"]),
         "G5-5": dict(ok=bool(g5_5_ok),
-                     detail=(f"pen = -lp0[j-1, jp]; сверка с усечённым форвардом: "
+                     detail=("pen = -lp0[j-1, jp]; сверка с усечённым форвардом: "
                              + ", ".join(f"doc{c['doc']} |dev|={c['abs_dev']:.2e}"
                                          for c in pen_checks)
                              + f" (tol {TOL_PEN}); буквальная форма ТЗ -lp0[t-1,y] равна ce0: "

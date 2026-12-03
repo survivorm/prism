@@ -2,13 +2,15 @@
 """E-59b (docs/E59b.md, пред-рег до прогона): лаги 1..24; полоса ω∈[0.1,2.0], r≤0.92;
 per-doc веса = bootstrap-σ медиан продуктов по позициям; CI(ω̂) из профиля χ² (Δ≤1).
 Миры A/B/C с гейтом identifiability; эксплораторика ω̂×hump_pos и по доменам."""
-import os, sys, json, math
+import os
+import sys
+import json
+import math
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp55_modes as M
-import exp53b_servo as E
+import exp53b_servo as E  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 K = np.arange(1, 25)
@@ -101,12 +103,16 @@ def gmm_bic(x, k):
     if len(x) < 4 * k:
         return np.inf, 0.0
     mu = np.linspace(x.min(), x.max(), k + 2)[1:-1] if k > 1 else np.array([x.mean()])
-    sd = np.full(k, x.std() / max(k, 1) + 1e-6); pk = np.full(k, 1.0 / k); ll = -np.inf
+    sd = np.full(k, x.std() / max(k, 1) + 1e-6)
+    pk = np.full(k, 1.0 / k)
+    ll = -np.inf
     for _ in range(150):
         L = -np.log(2 * np.pi * sd ** 2) / 2 - ((x[:, None] - mu) / sd) ** 2 / 2 + np.log(pk)
         m = L.max(1, keepdims=True)
-        r = np.exp(L - m); r /= r.sum(1, keepdims=True)
-        pk = r.mean(0); mu = (r * x[:, None]).sum(0) / r.sum(0)
+        r = np.exp(L - m)
+        r /= r.sum(1, keepdims=True)
+        pk = r.mean(0)
+        mu = (r * x[:, None]).sum(0) / r.sum(0)
         sd = np.sqrt((r * (x[:, None] - mu) ** 2).sum(0) / r.sum(0)) + 1e-6
         ll = float(np.sum(m[:, 0] + np.log(np.exp(L - m).sum(1))))
     return -2 * ll + (2 * k + k - 1) * math.log(len(x)), float(pk.min())
@@ -120,8 +126,10 @@ if len(W) >= 12:
     bi = dict(bic1=float(b1), bic2=float(b2), min_w=wmin)
 
 # эксплораторика: spearman(ω̂, hump_pos) без scipy — hump_pos уже в out (review v17: без O(n²))
-A_ = np.array([o["omega"] for o in out]); B_ = np.array([o["hump_pos"] for o in out])
-ra = np.argsort(np.argsort(A_)); rb = np.argsort(np.argsort(B_))
+A_ = np.array([o["omega"] for o in out])
+B_ = np.array([o["hump_pos"] for o in out])
+ra = np.argsort(np.argsort(A_))
+rb = np.argsort(np.argsort(B_))
 rho = float(np.corrcoef(ra, rb)[0, 1])
 dommed = {dm: float(np.median([o["omega"] for o in out if o["dom"] == dm])) for dm in sorted({o["dom"] for o in out})}
 
@@ -156,8 +164,11 @@ print(f"explore: spearman(ω̂,hump)={rho:+.2f} | домены ω̂: " + ", ".jo
 print("МИР:", world, flush=True)
 
 def sane(o):
-    if isinstance(o, dict):  return {k: sane(v) for k, v in o.items()}
-    if isinstance(o, list):  return [sane(v) for v in o]
-    if isinstance(o, (float, np.floating)) and not math.isfinite(float(o)):  return None
+    if isinstance(o, dict):
+        return {k: sane(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [sane(v) for v in o]
+    if isinstance(o, (float, np.floating)) and not math.isfinite(float(o)):
+        return None
     return o
 json.dump(sane(res), open(os.path.join(HERE, "..", "results", "exp59b.json"), "w"), indent=1, allow_nan=False)

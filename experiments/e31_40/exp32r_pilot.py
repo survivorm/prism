@@ -218,7 +218,7 @@ def main():
     vp = ~sent[:-1] & ~sent[1:]
 
     # --- forward ---
-    t0 = time.time()
+    _t0 = time.time()
     fwd, W_U, g, eps_norm = load_decoder(U128)
 
     if a.selfcheck:

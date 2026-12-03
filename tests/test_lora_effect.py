@@ -12,7 +12,9 @@ Cost: 1 x 0.8B (base + edited via precomputed logits) + 1 x 4B (teacher) per que
 Run ONE process, low threads, background:
   nohup .venv/bin/python tests/test_lora_effect.py --n 6 --maxlen 24 > /data/prism_lora_effect.log 2>&1 &
 """
-import argparse, json, torch
+import argparse
+import json
+import torch
 import torch.nn.functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -78,7 +80,8 @@ def main():
         hs3 = torch.cat([h3["input_ids"], tok(" 12", return_tensors="pt").to(dev)["input_ids"][:, 1:]], dim=1)
         hs4 = torch.cat([tok(q, return_tensors="pt").to(dev)["input_ids"],
                          tok(" 12", return_tensors="pt").to(dev)["input_ids"][:, 1:]], dim=1)
-        hs3 = hs3[:, :args.maxlen]; hs4 = hs4[:, :args.maxlen]
+        hs3 = hs3[:, :args.maxlen]
+        hs4 = hs4[:, :args.maxlen]
         with torch.no_grad():
             h = small(hs3, output_hidden_states=True).hidden_states[-1][0, -1, :]
             base_l = W_orig @ h

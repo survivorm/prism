@@ -62,8 +62,8 @@ def measure(name, path, fam, dtype_name, dev):
         ids = tokens_of(tok, text, MAXLEN)
         H, o = hidden_with_pos(model, ids, None, dev)
         rec = {"n_tokens": int(len(ids)), "layers": {}}
-        for l in L:
-            rec["layers"][str(l)] = phi_of_hidden(H[l])
+        for li in L:
+            rec["layers"][str(li)] = phi_of_hidden(H[li])
         # shuffle-phi — вне try: не зависит от lens (детерминированный seed: crc32, не hash())
         import zlib
         rng = np.random.default_rng(SEED + zlib.crc32(dname.encode()) % 1000)
@@ -97,7 +97,7 @@ def measure(name, path, fam, dtype_name, dev):
         "rand_mid": phi_of_hidden(Hr[mid])["phi"],
         "tok_matched": med([d.get("tok", {}).get("matched") for d in docs.values()]),
         "tok_mismatch": med([d.get("tok", {}).get("mismatch") for d in docs.values()]),
-        "profile": {str(l): med([d["layers"][str(l)]["phi"] for d in docs.values()]) for l in L},
+        "profile": {str(li): med([d["layers"][str(li)]["phi"] for d in docs.values()]) for li in L},
         "docs": docs,
     }
     free(model)
@@ -137,7 +137,8 @@ def report(stage):
         print(f"  {k:20s} {p:8.1f}M  phi={ph:.3f}", flush=True)
     if len(rows) >= 4:
         import numpy as np
-        lp = np.log10([r[0] for r in rows]); ph = [r[1] for r in rows]
+        lp = np.log10([r[0] for r in rows])
+        ph = [r[1] for r in rows]
         print(f"  corr(log params, phi) = {np.corrcoef(lp, ph)[0,1]:+.2f}  (n={len(rows)})", flush=True)
     pairs = {}
     for k, r in stage.out["models"].items():

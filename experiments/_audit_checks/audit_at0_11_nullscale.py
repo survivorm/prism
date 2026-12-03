@@ -12,7 +12,9 @@ p-value как для per-doc пула (как в скрипте = воспро�
 
 Только чтение с диска, без forward-прогонов. Печатает таблицу.
 """
-import json, sys, os
+import json
+import sys
+import os
 import numpy as np
 
 ROOT = "/home/survivor/work/prism"
@@ -72,7 +74,7 @@ a11 = json.load(open(AT011))
 m23 = np.asarray(a11["m23_by_doc"], dtype=float)          # [nd, S]
 p_vec = np.arange(S, dtype=np.float64)
 
-import torch
+import torch  # noqa: E402
 ck = torch.load(JC23, map_location="cpu", weights_only=False, mmap=True)
 
 
@@ -101,9 +103,11 @@ obs_D = [float(spearman(m23[i], d23[i])) for i in range(nd)]
 obs_r1, obs_r2 = [], []
 for i in range(nd):
     r1, r2, _ = partial_spearman(m23[i], x1[i], x2[i])
-    obs_r1.append(r1); obs_r2.append(r2)
+    obs_r1.append(r1)
+    obs_r2.append(r2)
 
-b11 = a11["block_B"]; d11 = a11["block_D"]
+b11 = a11["block_B"]
+d11 = a11["block_D"]
 def maxdiff(a, b):
     return max(abs(x - y) for x, y in zip(a, b))
 print(f"# ВАЛИДАЦИЯ AT0_11 B: max|ρ_obs - артефакт|      = {maxdiff(obs_rho, b11['per_doc_rho']):.2e}")
@@ -114,9 +118,12 @@ print(f"# ВАЛИДАЦИЯ AT0_11de E: max|r1_obs - артефакт|   = {max
 print(f"# ВАЛИДАЦИЯ AT0_11de E: max|r2_obs - артефакт|   = {maxdiff(obs_r2, e11['r2_per_doc']):.2e}")
 
 # ---------- НУЛЬ (те же сиды/схема, что в скриптах) ----------
-nul_rho = np.empty((B, nd)); nul_C = np.empty((B, nd)); nul_D = np.empty((B, nd))
+nul_rho = np.empty((B, nd))
+nul_C = np.empty((B, nd))
+nul_D = np.empty((B, nd))
 nul_Ds = np.empty((B, nd))   # D: ПОДПИСАННЫЙ нуль (как в AT0_11 B), abs — только при p-value
-nul_r1 = np.empty((B, nd)); nul_r2 = np.empty((B, nd))
+nul_r1 = np.empty((B, nd))
+nul_r2 = np.empty((B, nd))
 for i in range(nd):
     rng = np.random.default_rng(1100 + i)
     for b in range(B):
@@ -126,7 +133,8 @@ for i in range(nd):
         nul_D[b, i] = abs(spearman(m23[i], d23[i][pi]) or 0.0)
         nul_Ds[b, i] = spearman(m23[i], d23[i][pi]) or 0.0
         r1, r2, _ = partial_spearman(m23[i][pi], x1[i], x2[i])
-        nul_r1[b, i] = r1; nul_r2[b, i] = r2
+        nul_r1[b, i] = r1
+        nul_r2[b, i] = r2
 
 RES = {}
 

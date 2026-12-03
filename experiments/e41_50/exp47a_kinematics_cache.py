@@ -49,7 +49,8 @@ RNG_SEED = 47
 def pearson(x: np.ndarray, y: np.ndarray) -> float:
     if len(x) < 3:
         return float("nan")
-    x = x - x.mean(); y = y - y.mean()
+    x = x - x.mean()
+    y = y - y.mean()
     d = float(np.sqrt((x * x).sum() * (y * y).sum()))
     return float((x * y).sum() / d) if d > 0 else float("nan")
 
@@ -163,10 +164,14 @@ def main() -> None:
                 Vt, _ = C.V16_from_J(C.J_analytic(A, hs[t], eps)[0])
                 Vt1, _ = C.V16_from_J(C.J_analytic(A, hs[t + 1], eps)[0])
                 s, p, P, _th = C.frame_kinematics(Vt, Vt1)
-                s_ser.append(s); p_ser.append(p)
+                s_ser.append(s)
+                p_ser.append(p)
                 e_ser.append(C.align_to_u_plane(P, u[t], u[t + 1]))
-            s_a = np.array(s_ser); p_a = np.array(p_ser); e_a = np.array(e_ser)
-            a_a = a.numpy().astype(float); om_a = om.numpy().astype(float)
+            s_a = np.array(s_ser)
+            p_a = np.array(p_ser)
+            e_a = np.array(e_ser)
+            a_a = a.numpy().astype(float)
+            om_a = om.numpy().astype(float)
             pair_as.extend(zip(a_a.tolist(), s_a.tolist()))
             thr = np.quantile(a_a[~np.isnan(a_a)], 0.10)            # пары a>p10 (K0.1)
             sel = a_a > thr
@@ -187,7 +192,8 @@ def main() -> None:
     # дескриптив (без вердиктов): квантильная 2D-гистограмма (a,s) — проверка гипотезы
     # НАСЫЩЕНИЯ: при a ≳ 0.6 рад расстояние V16 почти не растёт ⇒ корреляция r(s,a)
     # обязана быть низкой в prompt-соседствах и может вернуться в мелководей генерации
-    aa = np.array([x for x, _y in pair_as]); ss = np.array([y for _x, y in pair_as])
+    aa = np.array([x for x, _y in pair_as])
+    ss = np.array([y for _x, y in pair_as])
     ok = ~(np.isnan(aa) | np.isnan(ss))
     qa = np.quantile(aa[ok], np.linspace(0, 1, 13))
     qs = np.quantile(ss[ok], np.linspace(0, 1, 13))

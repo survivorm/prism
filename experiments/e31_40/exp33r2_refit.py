@@ -34,7 +34,7 @@ import torch
 
 torch.set_num_threads(1)   # не забирать все ядра
 
-import exp33r_gauge_anatomy as E33R
+import exp33r_gauge_anatomy as E33R  # noqa: E402
 
 L23 = 23
 R_MAIN = 16

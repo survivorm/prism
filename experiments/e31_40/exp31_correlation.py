@@ -306,7 +306,7 @@ def fit_decay(deltas, c):
 def dP_peaks(P, sent):
     """dP(t) = ||p_{t+1}-p_t|| (P128 normalized), MAD-пиковый детектор E-28.
     Пик на t — переход (t -> t+1) в кэш-t."""
-    T = P.shape[0]
+    _T = P.shape[0]
     dp = (P[1:] - P[:-1]).norm(dim=1).numpy()
     v = ~sent[:-1] & ~sent[1:]
     dn = dp[v]
@@ -406,9 +406,9 @@ def main():
         'preflight_dP_vs_boundaries': pf,
         'n_bounds_per_domain': n_bounds,
     }
-    for l in a.layers:
-        ck = ck0 if l == 22 else torch.load(
-            os.path.join(a.ckpt_dir, f'exp27b_jcache_L{l}.pt'),
+    for li in a.layers:
+        ck = ck0 if li == 22 else torch.load(
+            os.path.join(a.ckpt_dir, f'exp27b_jcache_L{li}.pt'),
             map_location='cpu', weights_only=False)
         docs = []
         for dom in ck['domains']:
@@ -438,9 +438,9 @@ def main():
                              'sent_pair_frac': sent_pair,
                              'n_sent_pos': int(sent.sum())})
                 del J, Vtop
-        rep[str(l)] = _aggregate(docs, deltas)
-        Lr = rep[str(l)]
-        print(f"L{l}: C(1)={Lr['C_med'][0]:.3f} C(32)={Lr['C_med'][-1]:.3f} "
+        rep[str(li)] = _aggregate(docs, deltas)
+        Lr = rep[str(li)]
+        print(f"L{li}: C(1)={Lr['C_med'][0]:.3f} C(32)={Lr['C_med'][-1]:.3f} "
               f"Ctop(1)={Lr['C_top_med'][0]:.3f} xi={Lr['fit'].get('xi_exp')} "
               f"shape={Lr['fit'].get('shape')} breaks={Lr['map16_breakpoints']}")
     rep['source'] = 'experiments/exp31_correlation.py'
@@ -457,8 +457,10 @@ def _aggregate(docs, deltas):
     intr = np.array([d['intra'] for d in docs])
     inter = np.array([d['inter'] for d in docs])
     spf = np.array([d['sent_pair_frac'] for d in docs])
-    med = lambda x: np.nanmedian(x, axis=0)
-    q = lambda x: (np.nanpercentile(x, 25, axis=0), np.nanpercentile(x, 75, axis=0))
+    def med(x):
+        return np.nanmedian(x, axis=0)
+    def q(x):
+        return (np.nanpercentile(x, 25, axis=0), np.nanpercentile(x, 75, axis=0))
     c1, c3 = q(C)
     tc1, tc3 = q(Ct)
     mc1, mc3 = q(maps)

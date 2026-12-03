@@ -45,7 +45,7 @@ RAND2_K = 4           # второй сид rand при k=4 (разброс жр
 # Режимы: env S11_R2C_MODE="8"|"full" (дефолт "8"), S11_R2C_NMODEL="gpt2-124M=18,opt-125m=40,SmolLM2-1.7B=40",
 # S11_STAGE_NAME="s11"|"s11r2c" (имя стадии/артефакта; r2c-запуски — "s11r2c", чтобы не
 # перезаписать r1-артефакт results/kaggle_out/phi-s11/...).
-import zlib as _zlib_r2c
+import zlib as _zlib_r2c  # noqa: E402
 
 S11_R2C_MODE = os.environ.get("S11_R2C_MODE", "8")
 R2C_NMODEL = {}
@@ -187,7 +187,7 @@ def _r2c_perm_attention(module, query, key, value, attention_mask, dropout=0.0, 
     return out.transpose(1, 2).contiguous(), None
 
 
-from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
+from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS  # noqa: E402
 ALL_ATTENTION_FUNCTIONS.register("prism_perm", _r2c_perm_attention)
 
 
@@ -561,7 +561,7 @@ def measure(name, path, dev):
                 if len(atts) != int(H.shape[0]) - 1:
                     raise RuntimeError(f"рассогласование слоёв: attentions={len(atts)}, "
                                        f"hidden_rows={H.shape[0]} (ожидалось atts == rows-1)")
-                got = [l for l, a in enumerate(atts) if a is not None]
+                got = [li for li, a in enumerate(atts) if a is not None]
                 if not got:
                     raise RuntimeError("output_attentions вернул пусто (sdpa?): "
                                        f"attn_impl={getattr(model.config, '_attn_implementation', '?')}")
@@ -895,7 +895,8 @@ def _synth_recovery():
         for seed in range(N):
             rng = np.random.default_rng(seed)
             x = rng.normal(size=D)
-            U = np.zeros((T, D)); U[0] = x / np.linalg.norm(x)
+            U = np.zeros((T, D))
+            U[0] = x / np.linalg.norm(x)
             for t in range(1, T):
                 x = p * x + rng.normal(size=D)
                 U[t] = x / np.linalg.norm(x)
@@ -931,7 +932,6 @@ def _dose_ladder(model, tok, dev, mid, dname):
 
 def fp32_control(tok, path, dev, per_doc, mid):
     """4 дока × k=4 × 3 плеча в fp32: сдвигает ли точность сам контраст (|Δ32-Δ16|)."""
-    import zlib
     model32, _ = load_model(path, dtype=torch.float32)
     try:
         force_eager(model32)
@@ -941,7 +941,7 @@ def fp32_control(tok, path, dev, per_doc, mid):
             ids = tokens_of(tok, text, MAXLEN)
             T = len(ids)
             H, atts = hidden_attn(model32, ids, None, dev)
-            got = [l for l, a in enumerate(atts) if a is not None]
+            _got = [li for li, a in enumerate(atts) if a is not None]
             S_all, _ = mean_maps(atts)
             cand = np.ones(T, dtype=bool)
             cand[0] = False

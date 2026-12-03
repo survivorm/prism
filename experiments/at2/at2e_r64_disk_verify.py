@@ -50,7 +50,7 @@ def pencil_v0_disk(O1, C, G, eps, b0_f64):
 def verify_cell(cell, tol):
     out = []
     ok = True
-    cid = cell.get("cell_id")
+    _cid = cell.get("cell_id")
     b0_f32, b0_f64 = load_b0_f64(cell)
     # 4. b0-каноничность
     nrm_dev = float(np.max(np.abs(np.linalg.norm(b0_f64, axis=1) - 1.0)))

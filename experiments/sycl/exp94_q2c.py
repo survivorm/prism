@@ -24,7 +24,11 @@ prefill-шагах вершина != emitted (2/2), а на decode-шагах ==
 rc: 0 — все ответы получены; 1 — запрос/сервер сломались. sys.exit(rc).
 Запуск: ./run_one.sh e94q2c "python3 -u experiments/exp94_q2c.py".
 """
-import json, os, sys, time, traceback
+import json
+import os
+import sys
+import time
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from exp94_sycl_common import LLAMA_BIN, SERVER_ARGS, LlamaServer, pick_port, san

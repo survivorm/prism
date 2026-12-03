@@ -70,7 +70,8 @@ def test_generate_null_determinism():
     rng = np.random.default_rng(0)
     base = rng.normal(0, 1, 10)
     edit = base + 0.5
-    fn = lambda b, e: np.array([np.median(e - b)])
+    def fn(b, e):
+        return np.array([np.median(e - b)])
     a = generate_null(base, edit, fn, n_permutations=100, seed=0)
     b2 = generate_null(base, edit, fn, n_permutations=100, seed=0)
     assert np.array_equal(a, b2)
@@ -84,7 +85,8 @@ def test_generate_null_determinism():
 def test_generate_null_paired_structure():
     base = np.array([1.0, 1.0, 1.0])
     edit = np.array([2.0, 2.0, 2.0])
-    fn = lambda b, e: np.array([np.median(e - b)])
+    def fn(b, e):
+        return np.array([np.median(e - b)])
     null = generate_null(base, edit, fn, n_permutations=1000, seed=0)
     # each doc contributes +1 (unswapped) or -1 (swapped); median of 3
     # such values is in {-1, +1} (odd count -> never 0)
@@ -116,7 +118,8 @@ def test_generate_null_2d_non_square():
     rng = np.random.default_rng(0)
     base = rng.normal(0, 1, (10, 3))
     edit = base + 0.5
-    fn = lambda b, e: np.median(e - b, axis=0)  # [n_layers], TZ §6.3 example
+    def fn(b, e):
+        return np.median(e - b, axis=0)
     null = generate_null(base, edit, fn, n_permutations=100, seed=0)
     assert null.shape == (100, 3)
     # each doc contributes +0.5 (kept) or -0.5 (swapped); median of 10 such
@@ -131,7 +134,8 @@ def test_generate_null_2d_square_rows_not_columns():
     # doc i has value (i+1) in every layer; base = 0.
     base = np.zeros((4, 4))
     edit = np.arange(1.0, 5.0)[:, None] * np.ones((1, 4))
-    fn = lambda b, e: np.median(e - b, axis=0)  # [4] per-layer medians
+    def fn(b, e):
+        return np.median(e - b, axis=0)
     null = generate_null(base, edit, fn, n_permutations=200, seed=0)
     # correct (row) semantics: a document flip changes ALL its layers by the
     # same sign -> per-layer medians of one null row are always equal.

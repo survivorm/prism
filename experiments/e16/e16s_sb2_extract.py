@@ -279,7 +279,7 @@ def main() -> int:
     E_Q_re = fake_quant(E_F, BITS)
     diff = float((E_Q - E_Q_re).abs().max())
     assert diff == 0.0, f"G-bits: E_Q из модели != fake_quant(E_F), max|d|={diff}"
-    log(f"G-bits ok (max|d|=0), quant rel_err: " + json.dumps(san(q), ensure_ascii=False))
+    log("G-bits ok (max|d|=0), quant rel_err: " + json.dumps(san(q), ensure_ascii=False))
 
     tr.stage("fwd_Q")
     h_Q = fwd_hidden(mQ, docs, expect=n_pos)

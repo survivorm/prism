@@ -206,7 +206,8 @@ def main():
     # per_doc: формулы оси A (Z, Z_norm, Δ=median, sd_perm пул), ось B (d_med, t, p=1−Φ(t)),
     # floor_frac (φ == 0.005). Это регрессионная сеть «агрегат = пересчёт из per_doc».
     def _perm_rec(act, perms):
-        mu = float(np.mean(perms)); sd = float(np.std(perms, ddof=1))
+        mu = float(np.mean(perms))
+        sd = float(np.std(perms, ddof=1))
         return {"act": act, "mean_perm": mu, "d": act - mu, "z": (act - mu) / sd,
                 "p": 0.5, "sd_doc": sd, "perms": list(perms)}
     pdA = {"r2c": {"T": 320,

@@ -140,7 +140,7 @@ for c in cells:
     out["cells"].append(rec)
 
 # ---- verdicts_new: exec фактического дерева (AT2e.cell_verdict) с new-κ ----
-import sys
+import sys  # noqa: E402
 sys.path.insert(0, "experiments/at2")
 import copy  # noqa: E402
 import AT2e  # noqa: E402

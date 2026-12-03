@@ -16,7 +16,13 @@ RUN_RC: 0 ok · 10 device-гейт (нет /dev/dri в /proc/<pid>/fd после
 11 ≥4 упавших дока · 13 prompt-count (tokens_evaluated != 64) · 1 другое.
 sys.exit(rc) обязателен (иначе run_one допишет ложный RUN_RC=0 — воспроизведено).
 """
-import hashlib, json, os, sys, threading, time, traceback
+import hashlib
+import json
+import os
+import sys
+import threading
+import time
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from exp94_sycl_common import (LlamaServer, pick_port, san, base_body,

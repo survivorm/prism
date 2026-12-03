@@ -12,7 +12,6 @@ Writes results/exp12a_perturbation_test.json on success only.
 """
 
 import json
-import os
 
 import torch
 

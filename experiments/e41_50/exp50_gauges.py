@@ -36,7 +36,6 @@ from __future__ import annotations
 # композиции (результат SUPERSEDED_exp50_leftcomp_qwen.json) + устаревший main;
 # геомет-примитивы (pullback_step/safe_med/boot_ci/det_seed) живут в exp50v3.
 import argparse
-import hashlib
 import json
 import math
 import os
@@ -50,7 +49,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 import exp47_common as C  # noqa: E402
 from exp50v3_curvature import pullback_step, safe_med, boot_ci, det_seed  # noqa: E402
-from exp49_leaf_info import load_model, smoothed_us, med, tau_triplets, nz  # noqa: E402
+from exp49_leaf_info import load_model, smoothed_us, tau_triplets, nz  # noqa: E402
 
 LAGS = (1, 2, 4, 8, 16, 32)
 TMAX = 96
@@ -87,7 +86,8 @@ def log_slope(dcurve, lags=(2, 4, 8, 16, 32)):
     for L in lags:
         v = np.median(dcurve[L]) if L in dcurve and dcurve[L] else np.nan
         if np.isfinite(v) and v > 1e-9:
-            xs.append(math.log(L)); ys.append(math.log(v))
+            xs.append(math.log(L))
+            ys.append(math.log(v))
     if len(xs) < 3:
         return None
     return float(np.polyfit(xs, ys, 1)[0])
@@ -131,7 +131,8 @@ def run_controls(A, eps, D, T=96):
     for _ in range(T):
         u = nz(torch.randn(D, dtype=torch.float64, generator=gg))
         J, _, _ = C.J_analytic(A, u, eps)
-        Gm = J @ J.T; Gm = 0.5 * (Gm + Gm.T)
+        Gm = J @ J.T
+        Gm = 0.5 * (Gm + Gm.T)
         _, Ue = torch.linalg.eigh(Gm)
         v1 = J.T @ Ue[:, -1]
         Vs.append((v1 / v1.norm()).unsqueeze(1))
@@ -159,7 +160,8 @@ def doc_frames(u, hn, A, eps, W, r):
     top, lines = [], []
     for x in us:
         J, _, _ = C.J_analytic(A, x, eps)
-        Gm = J @ J.T; Gm = 0.5 * (Gm + Gm.T)
+        Gm = J @ J.T
+        Gm = 0.5 * (Gm + Gm.T)
         _, Ue = torch.linalg.eigh(Gm)
         v1 = J.T @ Ue[:, -1]
         lines.append((v1 / v1.norm()).unsqueeze(1))

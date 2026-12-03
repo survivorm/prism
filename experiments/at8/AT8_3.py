@@ -224,7 +224,7 @@ def init_trackio(t0, mode):
     try:
         import trackio
         run_name = f"at8_3_localization_{REVISION}" if mode == "full" \
-            else f"at8_3_localization_smoke"
+            else "at8_3_localization_smoke"
         trackio.init(project="prism", name=run_name)
         trackio.log({"started_at": datetime.now(timezone.utc).isoformat(),
                      "mode": mode, "revision": REVISION,
@@ -407,8 +407,8 @@ def fwd(m, ids, torch, layers):
     hooks = []
     for L in layers:
         hooks.append(m.model.layers[L].register_forward_hook(
-            lambda mod, i, o, l=L: caps.__setitem__(
-                l, (o[0] if isinstance(o, (tuple, list)) else o).detach())))
+            lambda mod, i, o, li=L: caps.__setitem__(
+                li, (o[0] if isinstance(o, (tuple, list)) else o).detach())))
     t = torch.tensor([ids])
     try:
         with torch.no_grad():
@@ -481,7 +481,7 @@ def observables_doc(doc, cells):
     cells: {(dose, cond): res} (res = fwd-вывод с h). TZ §6 формулы;
     деноминаторы — ‖h_ctrl(t_ctrl)‖ с полом 1e-6 (решение r1-8); q — clamp ≥ 0
     (решение r1-9); capture — пол 1e-12."""
-    T, cut, D = doc["T"], doc["cut"], doc["D"]
+    _T, cut, D = doc["T"], doc["cut"], doc["D"]
     ctrl = cells[(0, "ctrl")]
     h_ctrl = {L: ctrl["h"][L] for L in LAYERS}
     basis = {L: pca_basis(h_ctrl[L]) for L in LAYERS}
@@ -1017,14 +1017,14 @@ def analyze_3(store3, r2store, cross_ok, cross_report, name_map, n_mc=20000):
             trend = "decreasing"
 
     # I(n) (решение r1-7): Σ CE луп-блока; медиана по докам
-    I = {}
+    Im = {}
     for n in DOSES:
         vals = []
         for d in docs:
             ce = store3[d]["series"][f"n{n}"]["loop"]["ce"]
             cut = store3[d]["cut"]
             vals.append(sum(ce[cut:cut + 9 * n]))
-        I[str(n)] = dict(median_docs=round(float(np.median(vals)), 4),
+        Im[str(n)] = dict(median_docs=round(float(np.median(vals)), 4),
                          per_doc={d: round(v, 4)
                                   for d, v in zip(docs, vals)})
 
@@ -1082,7 +1082,7 @@ def analyze_3(store3, r2store, cross_ok, cross_report, name_map, n_mc=20000):
         xi_trend=trend,
         doc_dose=doc_dose,
         delta_min=dmin, delta_global=dglob,
-        I=I, qsat=qsat, a_max=a_max,
+        Im=Im, qsat=qsat, a_max=a_max,
         exchange=exch)
     verdict, tags, detail = verdict_tree(an)
     return an, verdict, tags, detail, exch
@@ -1126,7 +1126,7 @@ def test_synth():
                                  s7b=dict(ok=True, n_pass_docs=14)),
                 below_resolution=False, far_bump_frac_localized=None,
                 xi_trend="none", doc_dose={}, delta_min={}, delta_global={},
-                I={}, qsat={}, a_max={}, exchange=dict(outcome="NOT_RUN"))
+                Im={}, qsat={}, a_max={}, exchange=dict(outcome="NOT_RUN"))
 
     # 1. LOCALIZED
     an = dict(base, np={"2": 0.0, "4": 0.0, "8": 0.0, "16": 0.0},
@@ -1224,7 +1224,7 @@ def s0_gate(cells_e, cells_s, doc):
     cells — 3 условия {(0,ctrl),(16,loop),(16,fillerA)} (A_spec по
     определению требует fillerA; A_null — вне S0: нужен fillerB, решение
     r1; TZ §14 «ctrl + loop n=16» — см. note)."""
-    T, cut, D = doc["T"], doc["cut"], doc["D"]
+    _T, cut, D = doc["T"], doc["cut"], doc["D"]
 
     def a_spec(cells):
         out = {}
@@ -1334,7 +1334,7 @@ def make_claim(verdict, tags, an, store_sha, manifest_sha, mode, wall_s,
                    s8="PASS (fail-loud при сборке)",
                    s9=("PASS" if (s9 or {}).get("ok") else "N/A (full)"),
                    s_cross_store=(
-                       f"PASS 14/14" if cross_report is not None
+                       "PASS 14/14" if cross_report is not None
                        and all(v["ok"] for v in cross_report.values())
                        else "FAIL/NOT_RUN")),
         layers=LAYERS, layer_types=dict(
@@ -1348,7 +1348,7 @@ def make_claim(verdict, tags, an, store_sha, manifest_sha, mode, wall_s,
         a_max=an["a_max"],
         qsat=an["qsat"],
         delta_global=an["delta_global"],
-        I=an["I"],
+        Im=an["I"],
         exchange=an["exchange"],
         boundary_note=("LOCALIZED — необходимое условие, НЕ подтверждение "
                        "солитона (аддентум А7); NOT_LOCALIZED — "
@@ -1393,7 +1393,6 @@ def run_main(mode):
     sys.modules["fla"] = None
     sys.modules["fla.ops"] = None
     torch.set_grad_enabled(False)
-    import transformers
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     t0 = time.time()
@@ -1476,7 +1475,7 @@ def run_main(mode):
                     and pcfg.get("pool_fps") == cfg_fp["pool_fps"])
             if not same:
                 raise SystemExit("S2: существует store с ЧУЖОЙ конфигурацией "
-                                 f"(script/attn/seed/fps) — STOP (TZ §11)")
+                                 "(script/attn/seed/fps) — STOP (TZ §11)")
             resume = {k: v for k, v in prev_store.items()
                       if k != "__config__"}
             logline(f"S2: resume — {len(resume)} доков уже в сторе")
@@ -1665,7 +1664,7 @@ def run_main(mode):
             shutil.copy2(STORE, os.path.join(bdir, "AT8_3_LOCALIZATION_store.json"))
             logline(f"store {os.path.getsize(STORE) // (1024 * 1024)}MB > 10MB — "
                     f"бэкап → {bdir}, sha в манифесте")
-        man = write_manifest(docs_all, ftab_all, pool_report, R2_STORE_SHA,
+        _man = write_manifest(docs_all, ftab_all, pool_report, R2_STORE_SHA,
                              attn_impl, mode, store_sha)
         man_sha = sha256_file(MANIFEST)
 

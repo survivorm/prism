@@ -153,7 +153,7 @@ def ols_hc3(x, y, rng=None, n_perm=PERM_N):
     else:
         obs = abs(tstat)
         cnt = 0
-        xp = x - x.mean()
+        _xp = x - x.mean()
         for _ in range(n_perm):
             yp = y[rng.permutation(n)]
             Xp = X
@@ -351,7 +351,7 @@ def doc_layer_metrics(forward, ck, dom_si, U128, T):
         num = np.linalg.norm(resid[:, :, :, e], axis=(1, 2))
         den = np.linalg.norm(dz_all[:, :, :, e], axis=(1, 2))
         resid_frac_t[:, e] = num / np.maximum(den, 1e-12)
-    rfe_all = resid_frac_t
+    _rfe_all = resid_frac_t
 
     # --- p0 canonical + d3 (top-r, sweep r); fixP получает p0 ЯВНО (Fix b) ---
     t0 = pick_t0(P128, sent)
@@ -465,8 +465,10 @@ def main():
             f'ols fail {o}'
         assert o['perm_p'] < 0.05
         # (4) d3_top_r ЧИСЛЕННО (Fix e): идентичные → 0, ортогональные → π/2
-        J1 = np.zeros((8, 6)); J1[0, 0] = 1.0   # right sv e1
-        J2 = np.zeros((8, 6)); J2[0, 1] = 2.0   # right sv e2 (⊥ e1)
+        J1 = np.zeros((8, 6))
+        J1[0, 0] = 1.0   # right sv e1
+        J2 = np.zeros((8, 6))
+        J2[0, 1] = 2.0   # right sv e2 (⊥ e1)
         Jseq = np.stack([J1, J1, J2])
         Pc = np.full((3, 8), 1.0 / 8.0)
         d = d3_top_r(Jseq, Pc, 1, 'raw')
@@ -481,7 +483,8 @@ def main():
         # строки 0) vs uniform явный p0 (строчные смешения) → разные углы
         rngt = np.random.default_rng(11)
         Jfr = np.stack([rngt.standard_normal((8, 6)), rngt.standard_normal((8, 6))])
-        Pseq1h = np.zeros((2, 8)); Pseq1h[:, 0] = 1.0
+        Pseq1h = np.zeros((2, 8))
+        Pseq1h[:, 0] = 1.0
         d_implicit = d3_top_r(Jfr, Pseq1h, 1, 'fixP', Pseq1h[0])  # = old bug
         d_explicit = d3_top_r(Jfr, Pseq1h, 1, 'fixP', np.full(8, 1.0 / 8.0))
         assert abs(d_implicit[0] - d_explicit[0]) > 1e-6, \
@@ -536,8 +539,8 @@ def main():
         print('selfcheck OK', flush=True)
         return
 
-    ck = {l: E28.load_layer(CKPT, l) for l in a.layers}
-    U128 = [np.array(ck[l]['U128'], dtype=np.int64) for l in a.layers]
+    ck = {ll: E28.load_layer(CKPT, ll) for ll in a.layers}
+    U128 = [np.array(ck[ll]['U128'], dtype=np.int64) for ll in a.layers]
     docs = sorted({(k[0], k[1]) for k in ck[a.layers[0]]['JR'].keys()})
     if a.doc_cap:
         docs = docs[:a.doc_cap]
@@ -556,13 +559,13 @@ def main():
 
     per_doc_layer = {}
     cache = {}
-    for li, l in enumerate(a.layers):
-        Tl = 128 if l == 23 else 64  # ТЗ: T=128 L23, T=64 остальные
+    for li, ll in enumerate(a.layers):
+        Tl = 128 if ll == 23 else 64  # ТЗ: T=128 L23, T=64 остальные
         for d in docs:
             t1 = time.time()
-            per_doc_layer[f'{l}|{d[0]}/{d[1]}'], cache[f'{l}|{d[0]}/{d[1]}'] = \
-                doc_layer_metrics(forward, ck[l], d, U128[li], Tl)
-            print(f'  L{l} T={Tl} {d}: {time.time() - t1:.1f}s', flush=True)
+            per_doc_layer[f'{ll}|{d[0]}/{d[1]}'], cache[f'{ll}|{d[0]}/{d[1]}'] = \
+                doc_layer_metrics(forward, ck[ll], d, U128[li], Tl)
+            print(f'  L{ll} T={Tl} {d}: {time.time() - t1:.1f}s', flush=True)
     del ck
 
     # --- агрегация E-34: per-doc median -> median/IQR по документам ---
@@ -575,8 +578,8 @@ def main():
 
     layers_out = {}
     boot_rng = np.random.default_rng(12345)
-    for l in a.layers:
-        keys = [f'{l}|{d[0]}/{d[1]}' for d in docs]
+    for ll in a.layers:
+        keys = [f'{ll}|{d[0]}/{d[1]}' for d in docs]
         V = [per_doc_layer[k] for k in keys]
         sl = _agg([v['s_l_median'] for v in V])
         sr = _agg([v['slope_ratio_median'] for v in V])
@@ -610,7 +613,7 @@ def main():
                             float(np.percentile(arr, 75))],
                     'boot_ci': d3b[m][r]}
 
-        layers_out[str(l)] = {
+        layers_out[str(ll)] = {
             's_l': {'median': sl[0], 'iqr': sl[1], 'boot_ci': _boot(sl_arr)},
             'a_vs_ESG_cos': _agg([v['a_vs_ESG_cos'] for v in V]),
             'slope_ratio': {'median': sr[0], 'iqr': sr[1]},
@@ -640,7 +643,7 @@ def main():
                                        'rho_nb_dSVD_gf1', 'rho_nb_dp')},
             'sentinel_frac': _agg([v['sentinel_fraction'] for v in V]),
         }
-        print(f'L{l}: s_l={sl[0]:.4f} slope={sr[0]:.4f} '
+        print(f'L{ll}: s_l={sl[0]:.4f} slope={sr[0]:.4f} '
               f'd3r1 raw/gf/fixP = '
               f'{np.median(d3raw[1]):.3f}/{np.median(d3gf[1]):.3f}/{np.median(d3fix[1]):.3f} '
               f'd_b={np.median(db) if len(db) else None}', flush=True)
@@ -649,7 +652,7 @@ def main():
         'meta': {
             'experiment': 'E-32r.2 (docs/Exp32.md + docs/Exp32r_errors.md)',
             'model': MODEL, 'layers': list(a.layers), 'n_docs': len(docs),
-            'T': {str(l): (128 if l == 23 else 64) for l in a.layers}, 'eps_rel': [float(e) for e in EPS_REL], 'eps_canon': EPS_CANON,
+            'T': {str(ll): (128 if ll == 23 else 64) for ll in a.layers}, 'eps_rel': [float(e) for e in EPS_REL], 'eps_canon': EPS_CANON,
             'fit': 'dz = a*e + b*e^2 + c*e^3 (без const), eps в абсолютных единицах h',
             's_l': 'eps_canon * ||off(b_t)||_F / ||off(ESG_raw_t)||_F (RAW-нормировка)',
             'aggregation': 'E-34: per-doc median -> median/IQR по документам',
@@ -665,16 +668,16 @@ def main():
         'per_doc': {k: v for k, v in per_doc_layer.items()},
     }
     # --- вердикты ---
-    sl_med = [layers_out[str(l)]['s_l']['median'] for l in a.layers]
+    sl_med = [layers_out[str(ll)]['s_l']['median'] for ll in a.layers]
     lin = {}
-    for l in a.layers:
-        vals = [layers_out[str(l)]['resid_frac_by_eps'][
+    for ll in a.layers:
+        vals = [layers_out[str(ll)]['resid_frac_by_eps'][
             f'{int(round(EPS_REL[e] * 100))}pct']['median'] for e in range(NEPS)]
-        lin[str(l)] = bool(np.median(vals).max() < 0.01)
+        lin[str(ll)] = bool(np.median(vals).max() < 0.01)
     s_ok = all(v < 0.3 for v in sl_med)
     report['verdicts'] = {
         's_l_lt_0.3_all_layers': bool(s_ok),
-        's_l_medians': {str(l): sl_med[i] for i, l in enumerate(a.layers)},
+        's_l_medians': {str(ll): sl_med[i] for i, ll in enumerate(a.layers)},
         'resid_frac_lt_1pct_per_layer': lin,
         'linear_verdict': bool(s_ok and all(lin.values())),
         'note': 'A/B/C разрешается через d3 sweep + стратификацию + кросс-чеки (см. layers.*)',

@@ -4,13 +4,16 @@
 (ii) EM-BIC режет скошенные unimodal → параметрический null: skew-normal с теми же
 моментами, 200 симуляций, эмпирический p; плюс split-half сходимость кластеров
 (настоящий критерий «режимы», а не «тест любит данные»)."""
-import os, sys, json, math
+import os
+import sys
+import json
+import math
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp53b_servo as E
-from scipy.stats import skewnorm
+import exp53b_servo as E  # noqa: E402
+from scipy.stats import skewnorm  # noqa: E402
 rng = np.random.default_rng(11)
 docs = [E.derive(d) for d in E.load_real()]
 DOMS = ['chat', 'code', 'math', 'wiki']
@@ -22,13 +25,16 @@ def unit(doc):
 def em2(x, seed=0):
     x = np.asarray(x, float)
     N = len(x)
-    r = np.random.default_rng(seed)
+    _r = np.random.default_rng(seed)
     mu = np.array([x.min() + .25 * (x.max() - x.min()), x.min() + .75 * (x.max() - x.min())])
-    sd = np.array([(x.max() - x.min()) / 4] * 2); pi = np.array([.5, .5])
+    sd = np.array([(x.max() - x.min()) / 4] * 2)
+    pi = np.array([.5, .5])
     for _ in range(300):
         L = np.stack([np.log(pi[j] + 1e-12) - .5 * ((x - mu[j]) / max(sd[j], 1e-9)) ** 2
                       - np.log(max(sd[j], 1e-9)) for j in range(2)])
-        m = L.max(0); r_ = np.exp(L - m); r_ /= r_.sum(0)
+        m = L.max(0)
+        r_ = np.exp(L - m)
+        r_ /= r_.sum(0)
         pi = r_.mean(1)
         mu = (r_ * x).sum(1) / r_.sum(1)
         sd = np.sqrt((r_ * (x - mu[:, None]) ** 2).sum(1) / r_.sum(1))
@@ -48,7 +54,8 @@ for di, doc in enumerate(docs):
     dbic, sep, *_ = em2(Pt, seed=di)
     # skew-normal null с моментами Pt: p = доля симуляций с dbic ≤ наблюдённого
     g1 = float(((Pt - Pt.mean()) ** 3).mean() / Pt.std() ** 3)
-    sims = 0; n_sim = 200
+    sims = 0
+    n_sim = 200
     worse = 0
     for s in range(n_sim):
         x = skewnorm.rvs(g1 if abs(g1) > 1e-3 else 0.0, Pt.mean(), Pt.std(), size=len(Pt),

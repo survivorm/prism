@@ -415,7 +415,7 @@ def main():
         blob = b"".join(np.asarray(x, dtype="int64").tobytes() for x in ps)
         rebuilt_full[d] = __import__("hashlib").sha256(blob).hexdigest()
     g2 = all(ck23["pool_fp"][d] == rebuilt[d] for d in pool["input_ids"])
-    g2_full = all(rebuilt_full[d][:len(ck23["pool_fp"][d])] == ck23["pool_fp"][d]
+    _g2_full = all(rebuilt_full[d][:len(ck23["pool_fp"][d])] == ck23["pool_fp"][d]
                   for d in pool["input_ids"])
     print(f"=== G2 pool_fp 4/4={g2}", flush=True)
 
@@ -480,7 +480,7 @@ def main():
         d1 = np.concatenate(lbf[L]["d1"])
         pmax = np.concatenate(lbf[L]["pmax"])
         Hv = np.concatenate(lbf[L]["H"])
-        a1 = np.concatenate(lbf[L]["a1"])
+        _a1 = np.concatenate(lbf[L]["a1"])
         c = np.concatenate(lab[L])
         base = float(c.mean())
         acc_obs[L] = base
@@ -630,7 +630,7 @@ def main():
            "loader_at0_14": {"path": LOADER, "sha256": _sha256_file(LOADER)},
            "ref_at0_14": {"path": REF_AT0_14, "sha256": _sha256_file(REF_AT0_14)},
            "numpy": np.__version__, "torch": torch.__version__}
-    log_path = os.environ.get("AT15_LOG", f"/tmp/at0_15.log")
+    log_path = os.environ.get("AT15_LOG", "/tmp/at0_15.log")
     g6 = {"n_sources": int(len(src)), "n_jc": int(len(src["jc"])),
           "all_sha_hex64": bool(all(len(str(src[k].get("sha256", ""))) == 64
                                     for k in ("pool", "embed", "loader_at0_14", "ref_at0_14"))),

@@ -59,10 +59,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if os.path.join(ROOT, "tools") not in sys.path:
     sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-import numpy as np
-import torch
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 
-from artifact_io import dump_json_atomic
+from artifact_io import dump_json_atomic  # noqa: E402
 
 # --- константы TZ ----------------------------------------------------------
 CKPT_DIR = "/data/prism_kernels/exp27b/results"

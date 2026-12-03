@@ -4,14 +4,16 @@
 suffix-decoding стиль. Ключ = последние n токенов; предсказание = мажоритарное
 продолжение из ранних вхождений. cov / acc|cov / joint по n=2..8; контроль: порядок
 контекта перемешан (тот же multiset)."""
-import json, os, sys, glob
+import json
+import os
+import glob
 _HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.join(_HERE, ".."))   # = experiments/, чтобы "../results" -> <repo>/results
 os.makedirs(os.path.join(_HERE, "..", "..", "results", "e63"), exist_ok=True)   # каталога results/e63 в репо нет
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
-from transformers import AutoTokenizer
+import numpy as np  # noqa: E402
+from transformers import AutoTokenizer  # noqa: E402
 
 NPZ = "/data/prism_kernels/exp62/gen_layers_qwen.npz"
 MK = "/data/Qwen/Qwen3.5-0.8B"

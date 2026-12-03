@@ -10,15 +10,19 @@ L1 (p1-насыщение ⇒ zlib-cost→пол на той же оси), L5 (n
 только после точки генерации, не по ярлыку).
 Корпусная половина — CPU, сейчас; own — из results/e81/REPLAY.json gen_ids (e81b).
 """
-import json, zlib, numpy as np
+import json
+import zlib
+import numpy as np
 from pathlib import Path
 from transformers import AutoTokenizer
 ROOT=Path(__file__).resolve().parent.parent.parent
-OUT=ROOT/"results"/"e85"; OUT.mkdir(parents=True,exist_ok=True)
+OUT=ROOT/"results"/"e85"
+OUT.mkdir(parents=True,exist_ok=True)
 tk=AutoTokenizer.from_pretrained("/data/Qwen/Qwen3.5-0.8B")
 pin=json.load(open(ROOT/"data"/"calib_pins"/"wiki___data_Qwen_Qwen3.5_0.8B__n16__min64__max256__plain.json"))
 def mdl_curve(ids):
-    co=zlib.compressobj(9); cost=[]
+    co=zlib.compressobj(9)
+    cost=[]
     for t in ids:
         b=tk.decode([t]).encode("utf-8","replace")
         co.compress(b)
@@ -27,9 +31,11 @@ def mdl_curve(ids):
     cost[-1]+=len(fin) if fin else 0
     return np.array(cost,dtype=float)
 def mdl_after_novelty(cost,ids,kmax=12):
-    seen=set(); ev=[]
+    seen=set()
+    ev=[]
     for i,t in enumerate(ids):
-        if t not in seen and i>4: ev.append(i)
+        if t not in seen and i>4:
+            ev.append(i)
         seen.add(t)
     base=float(np.mean(cost[4:]))
     out=[]
@@ -38,11 +44,15 @@ def mdl_after_novelty(cost,ids,kmax=12):
         out.append(float(np.mean(vals))/max(base,1e-9) if vals else float("nan"))
     return np.array(out)
 # --- corpus (сейчас) ---
-curves=[];nov=[]
+curves=[]
+nov=[]
 for i in range(16):
     ids=tk(pin["texts"][i],add_special_tokens=False)["input_ids"]
-    c=mdl_curve(ids); curves.append(c); nov.append(mdl_after_novelty(c,ids))
-early=np.array([x[4:28] for x in curves]); late=np.array([x[-24:] for x in curves])
+    c=mdl_curve(ids)
+    curves.append(c)
+    nov.append(mdl_after_novelty(c,ids))
+early=np.array([x[4:28] for x in curves])
+late=np.array([x[-24:] for x in curves])
 N=np.nanmean(np.array(nov,dtype=float),0)
 res=dict(corpus_cost_early=float(early.mean()),corpus_cost_late=float(late.mean()),
          corpus_cost_ratio_late_over_early=float(late.mean()/max(early.mean(),1e-9)),
@@ -54,7 +64,9 @@ print("corpus MDL: early/late tok cost %.2f/%.2f ratio %.2f; novelty-kernel(k=1.
 try:
     b=json.load(open(ROOT/"results"/"e81"/"REPLAY.json"))
     if "gen_ids" in b:
-        oc=[];on=[];l0=[]
+        oc=[]
+        on=[]
+        l0=[]
         for i,toks in enumerate([b["gen_ids"][f"w{j}"] for j in range(16)]):
             pids=tk(pin["texts"][i],add_special_tokens=False)["input_ids"]
             full=list(pids)+list(toks)
@@ -64,7 +76,8 @@ try:
             # автономного prompt-потока (~6B), которого нет в непрерывном потоке full-версии
             l0.append(float(np.max(np.abs(pc[:-1]-c[:len(pids)-1]))))
             gc=c[len(pids):]                         # gen-стоимость НА ПОТОКЕ (с контекстом промпта)
-            oc.append(gc); on.append(mdl_after_novelty(gc,list(toks)))
+            oc.append(gc)
+            on.append(mdl_after_novelty(gc,list(toks)))
         L0max=float(np.max(l0))
         assert L0max<1e-9, f"L0 pipeline guard BROKEN: max|diff|={L0max}"
         oe=np.array([x[4:28] for x in oc])                      # то же окно, что у корпуса (ревью A/qwen #9)
@@ -84,8 +97,11 @@ except FileNotFoundError:
     print("own: ждём REPLAY.json (e81b v3, results/e81/) — корпус-калибровка готова")
 def _clean(o):
     if isinstance(o,(float,np.floating)):
-        o=float(o); return None if np.isnan(o) else o
-    if isinstance(o,dict): return {k:_clean(v) for k,v in o.items()}
-    if isinstance(o,(list,tuple)): return [_clean(v) for v in o]
+        o=float(o)
+        return None if np.isnan(o) else o
+    if isinstance(o,dict):
+        return {k:_clean(v) for k,v in o.items()}
+    if isinstance(o,(list,tuple)):
+        return [_clean(v) for v in o]
     return o
 (OUT/"MDL_corpus.json").write_text(json.dumps(_clean(res),indent=1,ensure_ascii=False,default=float,allow_nan=False))

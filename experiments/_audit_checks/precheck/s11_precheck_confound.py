@@ -8,7 +8,8 @@
   2) величину чисто дистанционного контраста той же дозы: φ(ближайшие 2) − φ(дальние 2);
   3) w_gap (насколько веса hi2 больше весов lo2) — без него контраст не интерпретируем.
 """
-import os, sys, json, zlib
+import os
+import sys
 os.environ.setdefault("PRISM_KAGGLE_ROOT", "/tmp/phi_s11_confound")
 HERE = os.path.abspath("experiments/_audit_checks")
 sys.path.insert(0, HERE)
@@ -28,7 +29,8 @@ PATH = {"gpt2": "gpt2", "opt": "facebook/opt-125m", "smol": "HuggingFaceTB/SmolL
 model, tok = load_model(PATH)
 ns["force_eager"](model)
 mdt = ns["model_dtype"](model)
-n_layers = len(ns["blocks_of"](model)); mid = max(1, min(n_layers - 1, int(round(0.5 * n_layers))))
+n_layers = len(ns["blocks_of"](model))
+mid = max(1, min(n_layers - 1, int(round(0.5 * n_layers))))
 print(f"{NAME}: layers={n_layers} mid={mid} dtype={mdt}", flush=True)
 
 def two_from_window(S, i, which):
@@ -46,7 +48,7 @@ for dname, text in TEXTS.items():
     ids = tokens_of(tok, text, 320)
     T = len(ids)
     H, atts = hidden_attn(model, ids, None, dev)
-    got = [l for l, a in enumerate(atts) if a is not None]
+    got = [li for li, a in enumerate(atts) if a is not None]
     S_all, _ = mean_maps(atts)
     ai = mid - 1
     assert ai in got, (ai, got)
@@ -54,12 +56,17 @@ for dname, text in TEXTS.items():
     allow = {"hi": np.zeros((T, T), bool), "lo": np.zeros((T, T), bool),
              "near2": np.zeros((T, T), bool), "far2": np.zeros((T, T), bool)}
     for i in range(ROWMIN, T):
-        hi = two_from_window(S, i, "hi"); lo = two_from_window(S, i, "lo")
-        for j in hi: allow["hi"][i, j] = True
-        for j in lo: allow["lo"][i, j] = True
+        hi = two_from_window(S, i, "hi")
+        lo = two_from_window(S, i, "lo")
+        for j in hi:
+            allow["hi"][i, j] = True
+        for j in lo:
+            allow["lo"][i, j] = True
         # чисто дистанционные плечи той же дозы: два ближайших {i,i-1} и два самых дальних {i-3,i-2}
-        for j in (i, i - 1): allow["near2"][i, j] = True
-        for j in (i - 2, i - 3): allow["far2"][i, j] = True
+        for j in (i, i - 1):
+            allow["near2"][i, j] = True
+        for j in (i - 2, i - 3):
+            allow["far2"][i, j] = True
         Wa = S[i, max(0, i - K + 1):i + 1]
         Wsum = float(Wa.sum())
         if Wsum > 0:
@@ -97,7 +104,7 @@ print(f"w_gap: med={med(rows['w_gap']):.3f} p10={np.percentile(rows['w_gap'],10)
 print("\n=== φ (строки i>=4), медиана по 8 докам ===")
 for a in ("win", "hi", "lo", "near2", "far2"):
     print(f"  {a:6s} phi={med(phi[a])}")
-d_prim = [h - l for h, l in zip(phi["hi"], phi["lo"])]
+d_prim = [h - li for h, li in zip(phi["hi"], phi["lo"])]
 d_dist = [n2 - f2 for n2, f2 in zip(phi["near2"], phi["far2"])]
 print(f"\nΔ_primary(hi2-lo2)  медиана={med(d_prim):+.4f}  sd={np.std(d_prim, ddof=1):.4f}")
 print(f"Δ_distance(near2-far2) медиана={med(d_dist):+.4f}  sd={np.std(d_dist, ddof=1):.4f}")

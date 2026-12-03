@@ -6,14 +6,18 @@
  w_c = гл. собств. сим(A) в плоскости, поднятая обратно; w_slow = топ-собств. сим(C8 train).
 σ/floor симулятора — дефолты семейства контролей (объявлено; mismatch входит в obj как есть).
 obj/AIC/BIC на TEST-доках; гейт победителя obj_test < 30 (ТЗ §5 ст.1)."""
-import os, sys, json, math, time
+import os
+import sys
+import json
+import math
+import time
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp55_modes as M
-import exp53b_servo as E
-from exp55_sbi import nelder
+import exp55_modes as M  # noqa: E402
+import exp53b_servo as E  # noqa: E402
+from exp55_sbi import nelder  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NDOC_F = 24
@@ -24,12 +28,16 @@ def unit(v):
     return v / max(np.linalg.norm(v), 1e-12)
 
 def cov1(docs, lag=1):
-    C = np.zeros((M.D, M.D), np.float64); n = 0
+    C = np.zeros((M.D, M.D), np.float64)
+    n = 0
     for d in docs:
         idx = np.nonzero(d["ok"][lag:] & d["ok"][:-lag])[0]
-        P = d["V"][idx].astype(np.float64); N = d["V"][idx + lag].astype(np.float64)
-        P = P - P.mean(0, keepdims=True); N = N - N.mean(0, keepdims=True)
-        C += P.T @ N; n += len(idx)
+        P = d["V"][idx].astype(np.float64)
+        N = d["V"][idx + lag].astype(np.float64)
+        P = P - P.mean(0, keepdims=True)
+        N = N - N.mean(0, keepdims=True)
+        C += P.T @ N
+        n += len(idx)
     return C / max(n, 1)
 
 def directions(tr):
@@ -44,7 +52,8 @@ def directions(tr):
     _, Qv = np.linalg.eigh((A + A.T) / 2)
     coef = Qv[:, -1]
     w_c = unit(coef[0] * vr + coef[1] * vi)          # диагностическая (scalar-модел её не использует)
-    S8c = cov1(tr, 8); S8 = (S8c + S8c.T) / 2
+    S8c = cov1(tr, 8)
+    S8 = (S8c + S8c.T) / 2
     w_slow = unit(np.linalg.eigh(S8)[1][:, -1])
     return dict(w_beta=w_beta, plane=U, w_c=w_c, w_slow=w_slow)
 
@@ -103,7 +112,8 @@ if __name__ == "__main__":
     out = {}
     for name, sp in STRUCTS.items():
         t0 = time.time()
-        f = lambda p, sp=sp: obj_on(ytr, str_, p, sp, dr, floor=FLOOR)[0]
+        def f(p, sp=sp):
+            return obj_on(ytr, str_, p, sp, dr, floor=FLOOR)[0]
         x, _ = nelder(f, sp["x0"], sp["st"], iters=110)
         ftr, _ = obj_on(ytr, str_, x, sp, dr, seed=77, floor=FLOOR)
         fte, sc_te = obj_on(yte, ste, x, sp, dr, seed=78, floor=FLOOR)   # независимая сим-реализация для test (self-audit)

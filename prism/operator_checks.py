@@ -22,18 +22,18 @@ __all__ = [
 ]
 
 
-def _check_OX(O: np.ndarray, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    O = np.asarray(O, dtype=np.float64)
+def _check_OX(Om: np.ndarray, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    _O2 = np.asarray(Om, dtype=np.float64)
     X = np.asarray(X, dtype=np.float64)
-    if O.ndim != 2 or O.shape[0] != O.shape[1]:
-        raise ValueError(f"O must be square 2-D, got {O.shape}")
-    if X.ndim < 2 or X.shape[-2] != O.shape[1]:
+    if Om.ndim != 2 or Om.shape[0] != Om.shape[1]:
+        raise ValueError(f"O must be square 2-D, got {Om.shape}")
+    if X.ndim < 2 or X.shape[-2] != Om.shape[1]:
         raise ValueError(
-            f"X must have its second-to-last axis = O.shape[1]={O.shape[1]}, got {X.shape}")
-    return O, X
+            f"X must have its second-to-last axis = O.shape[1]={Om.shape[1]}, got {X.shape}")
+    return Om, X
 
 
-def operator_fraction(O: np.ndarray, X: np.ndarray, norm_type: str) -> float:
+def operator_fraction(Om: np.ndarray, X: np.ndarray, norm_type: str) -> float:
     """``‖OX‖²_F/‖X‖²_F`` (``norm_type="energy"``) or ``‖OX‖_F/‖X‖_F`` (``"norm"``).
 
     ``norm_type`` is identity-relevant (norm vs energy differ by a square —
@@ -46,8 +46,8 @@ def operator_fraction(O: np.ndarray, X: np.ndarray, norm_type: str) -> float:
     if norm_type not in ("energy", "norm"):
         raise ValueError(f"norm_type={norm_type!r} not in energy|norm "
                          "(norm vs energy differ by a square, paper §6 item 19)")
-    O, X = _check_OX(O, X)
-    OX = np.tensordot(O, X, axes=([1], [-2]))          # [..., m, q]
+    Om, X = _check_OX(Om, X)
+    OX = np.tensordot(Om, X, axes=([1], [-2]))          # [..., m, q]
     num = float((OX ** 2).sum())
     den = float((X ** 2).sum())
     if den <= 0:
@@ -55,17 +55,17 @@ def operator_fraction(O: np.ndarray, X: np.ndarray, norm_type: str) -> float:
     return num / den if norm_type == "energy" else float(np.sqrt(num / den))
 
 
-def isotropic_reference(O: np.ndarray) -> float:
+def isotropic_reference(Om: np.ndarray) -> float:
     """``E‖OX‖²/‖X‖²`` over isotropic ``X`` = ``‖O‖²_F / dim_in``.
 
     Any claim «O eats f·(reference)» must be quoted against this AND against a
     content-matched null (paper §6 item 23); the operator alone already eats
     ``1 − conc`` of a random input (E-39 supplement: conc_iid ≈ 0.115).
     """
-    O = np.asarray(O, dtype=np.float64)
-    if O.ndim != 2 or O.shape[0] != O.shape[1]:
-        raise ValueError(f"O must be square 2-D, got {O.shape}")
-    return float((O ** 2).sum() / O.shape[1])
+    _O2 = np.asarray(Om, dtype=np.float64)
+    if Om.ndim != 2 or Om.shape[0] != Om.shape[1]:
+        raise ValueError(f"O must be square 2-D, got {Om.shape}")
+    return float((Om ** 2).sum() / Om.shape[1])
 
 
 def apply_P(J: np.ndarray, p: np.ndarray) -> np.ndarray:

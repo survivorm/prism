@@ -4,7 +4,6 @@
 Запуск: python experiments/_audit_checks/s11_v3_units.py
 Маркер: S11_V3_UNITS_DONE (в stdout).
 """
-import math
 import os
 import sys
 
@@ -198,7 +197,6 @@ check("pilot mde_global present", res_p["pilot"]["mde_global"] is not None,
 
 
 # --- 11. негативные тесты гейтов -----------------------------------------------------------
-import numpy as _np  # noqa: E402
 
 
 def make_fake_forward(poison_n0=False):

@@ -427,7 +427,8 @@ def selfcheck():
     lam = np.sort(rng.standard_normal(K))[::-1].clip(1e-6)
     o2 = off2_cum(Pp, U, lam)
     assert abs(o2[-1] - 1.0) < 1e-12 and (o2 >= -1e-12).all()
-    Pone = np.zeros(K); Pone[3] = 1.0
+    Pone = np.zeros(K)
+    Pone[3] = 1.0
     assert np.allclose(off2_cum(Pone, U, lam), 0.0, atol=1e-12)
     # 6. spearman sanity: identity, anti, monotone invariance
     x = rng.standard_normal(50)
@@ -458,9 +459,9 @@ def main(layers=None, out=None):
     e30b = {}
     if os.path.isfile(E30B):
         e30b_raw = json.load(open(E30B))
-        for l in layers:
-            if str(l) in e30b_raw.get('layers', {}):
-                e30b[l] = e30b_raw['layers'][str(l)]['off2_cum_med']
+        for li in layers:
+            if str(li) in e30b_raw.get('layers', {}):
+                e30b[li] = e30b_raw['layers'][str(li)]['off2_cum_med']
 
     res = {'meta': {
         'experiment': 'E-32-tail (docs/E32t.md) — token-space localization of b',
@@ -484,11 +485,11 @@ def main(layers=None, out=None):
                      'spearman_agg_cumulative for audit); per-doc over doc-median curves'),
         'neg_frac_per_r_b': 'TRIVIALLY 0 (C_b is a cumulative sum of squares) — informational only',
         'hidden_space_sweep': 'NOT computed (needs bilinear H probes, O(K²) injections) — TЗ secondary',
-        'e30b_ref': {str(l): len(e30b.get(l, [])) > 0 for l in layers},
+        'e30b_ref': {str(li): len(e30b.get(li, [])) > 0 for li in layers},
     }, 'layers': {}, 'per_doc': {}}
     t0 = time.time()
-    for l in layers:
-        ck = torch.load(JCACHE[l], map_location='cpu', weights_only=False)
+    for li in layers:
+        ck = torch.load(JCACHE[li], map_location='cpu', weights_only=False)
         U128 = list(ck['U128'])
         forward, W_U, g, _ = load_decoder(U128)
         # keys are (dom, si, t); group by (dom, si)
@@ -496,29 +497,29 @@ def main(layers=None, out=None):
         agg_docs = []
         for di, ds in enumerate(doms):
             d = doc_layer(forward, W_U, g, ck, ds)
-            res['per_doc'][f'{l}|{ds[0]}/{ds[1]}'] = d
+            res['per_doc'][f'{li}|{ds[0]}/{ds[1]}'] = d
             agg_docs.append(d)
-            print(f'  L{l} {ds[0]}/{ds[1]}: n_valid={d["n_valid"]} '
+            print(f'  L{li} {ds[0]}/{ds[1]}: n_valid={d["n_valid"]} '
                   f'sp_full={d["spearman_doc_mean"]:.3f} sp_tail={d["spearman_tail_doc_mean"]:.3f}',
                   flush=True)
         agg = aggregate_layer(agg_docs)
         # control: my aggregated off2 curve (full basis) vs E-30b (same corpus)
-        if l in e30b:
-            ref = np.array(e30b[l])
+        if li in e30b:
+            ref = np.array(e30b[li])
             # protocol-matched control: E-30b aggregated over ALL 128 positions
             # (its sentinel test ran on normalized P128, sum == 1 -> vacuous)
             agg['off2_vs_e30b_maxabs'] = float(np.max(np.abs(
                 np.array(agg['full']['off2_all_med']) - ref)))
             agg['off2_vs_e30b_spearman'] = spearman(
                 agg['full']['off2_all_med'], ref)
-        agg['verdict_full'] = verdict(agg['full'], e30b.get(l))
-        agg['verdict_tail'] = verdict(agg['tail'], e30b.get(l))
-        res['layers'][str(l)] = agg
+        agg['verdict_full'] = verdict(agg['full'], e30b.get(li))
+        agg['verdict_tail'] = verdict(agg['tail'], e30b.get(li))
+        res['layers'][str(li)] = agg
         F, Tb = agg['full'], agg['tail']
-        print(f'L{l} full: {agg["verdict_full"]} sp={F["spearman_agg"]:.3f} '
+        print(f'L{li} full: {agg["verdict_full"]} sp={F["spearman_agg"]:.3f} '
               f'overlap={F["overlap_top5"]} tail_b={F["tail_share_b"]:.3f} top5={F["top5_b_modes"]}',
               flush=True)
-        print(f'L{l} tail: {agg["verdict_tail"]} sp={Tb["spearman_agg"]:.3f} '
+        print(f'L{li} tail: {agg["verdict_tail"]} sp={Tb["spearman_agg"]:.3f} '
               f'overlap={Tb["overlap_top5"]} tail_b={Tb["tail_share_b"]:.3f} top5={Tb["top5_b_modes"]}',
               flush=True)
     res['meta']['runtime_s'] = int(time.time() - t0)

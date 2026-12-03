@@ -51,7 +51,7 @@ def analyze_pool(CEg, CEt, match_mask, layers, idx, n_null,
     Возвращает dict: n1, rho_ctl (r2-окно), verdicts, n_post/n_match, c4_ratios.
     """
     idx = list(idx)
-    nd = len(idx)
+    _nd = len(idx)
     n_pos = CEg.shape[2]
     li = {L: layers.index(L) for L in layers}
 

@@ -10,7 +10,6 @@ from types import MappingProxyType
 from prism.interventions import make_base
 from prism.pipeline import (
     ExperimentSpec,
-    OutputArtifacts,
     default_output_subdir,
     load_artifacts,
     run_many,

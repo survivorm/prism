@@ -41,8 +41,8 @@ if ROOT not in sys.path:
 if os.path.join(ROOT, "tools") not in sys.path:
     sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from scipy.stats import spearmanr, binomtest  # type: ignore[import-untyped]
-from artifact_io import dump_json_atomic
+from scipy.stats import spearmanr, binomtest  # type: ignore[import-untyped]  # noqa: E402
+from artifact_io import dump_json_atomic  # noqa: E402
 
 EXP13 = os.path.join(ROOT, "results", "exp13_domain_esg.json")
 EXP38D = os.path.join(ROOT, "results", "exp38d_holonomy_spectrum.json")
@@ -114,7 +114,7 @@ def main():
     e13 = json.load(open(EXP13, encoding="utf-8"))
     e38 = json.load(open(EXP38D, encoding="utf-8"))
     nreg = json.load(open(NULLREG, encoding="utf-8"))
-    audit = json.load(open(AUDIT, encoding="utf-8"))
+    _audit = json.load(open(AUDIT, encoding="utf-8"))
 
     nulls_reg = {n["id"]: n for n in nreg["nulls"]}
     n5 = nulls_reg["N5_overlap_random_subspaces_r8_K64"]
@@ -432,7 +432,7 @@ def main():
             c = rho_r_table[f"L{L}/r{rv}"]
             cells.append(f"{c['rho']:.3f} [{c['ci95_lower']:.3f}, {c['ci95_upper']:.3f}]")
         lines.append(f"| L{L} | " + " | ".join(cells) + " |")
-    lines.append(f"\n24/24 ячейки; p_med из артефакта в JSON (не в таблице).\n")
+    lines.append("\n24/24 ячейки; p_med из артефакта в JSON (не в таблице).\n")
     lines.append("## Провенанс\n")
     lines.append(f"- machine: exp13_e38d_null_ci **{meta['machine_subrevision']}** "
                  f"(disk-only реанализ, без trackio-рана — правило 7.2 для прогонов, "

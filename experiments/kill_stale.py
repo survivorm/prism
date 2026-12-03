@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """kill_stale.py — убить зависшие прогоны exp51 (python-only), без самоубийств."""
-import os, signal, sys
+import os
+import signal
+import sys
 pat = sys.argv[1] if len(sys.argv) > 1 else "exp51"
 me = os.getpid()
 ppid = os.getppid()

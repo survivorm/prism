@@ -11,7 +11,6 @@
 import json
 import math
 import os
-import sys
 import time
 import traceback
 
@@ -123,7 +122,6 @@ DYAD_DOC = " the cat" * 150
 def find_final_norm(model):
     """Финальный LayerNorm/RMSNorm: берём последний, в чьём имени НЕТ номера слоя.
     Qwen -> model.norm, pythia -> gpt_neox.final_layer_norm, gpt2 -> ln_f. Возвращает (имя, модуль)."""
-    import torch.nn as nn
     names = ("LayerNorm", "RMSNorm", "T5LayerNorm")
     cands = [(n, m) for n, m in model.named_modules() if type(m).__name__.endswith(names)]
     clean = [(n, m) for n, m in cands if not any(ch.isdigit() for ch in n.rsplit(".", 1)[-1])]
@@ -363,7 +361,8 @@ def _one_doc(res, model, tok, dev, dname, ids, L, lens_ctx=None):
     o = rec["layers"].get(str(L[-1]), {}).get("orig", {})
     s = rec["layers"].get(str(L[-1]), {}).get("shuf", {})
     t = rec["layers"].get(str(L[-1]), {}).get("trunc", {})
-    fmt = lambda v: "None" if v is None else f"{v:.3f}"
+    def fmt(v):
+        return 'None' if v is None else f'{v:.3f}'
     print(f"  {dname:15s} T={rec['n_tokens']:4d} L{L[-1]}: phi {fmt(o.get('phi'))} / {fmt(s.get('phi'))} "
           f"/ {fmt(t.get('phi'))}  rho1 {fmt(o.get('rho1'))} / {fmt(s.get('rho1'))}", flush=True)
 
@@ -573,7 +572,9 @@ def main():
         if not lv:
             continue
         for ph, ce, ent in zip(lv["phi"], lv["ce"], lv["ent"]):
-            pool["phi"].append(ph); pool["ce"].append(ce); pool["ent"].append(ent)
+            pool["phi"].append(ph)
+            pool["ce"].append(ce)
+            pool["ent"].append(ent)
             pool["phi_key"].append(nm)
     r_ce, n_ce = corr_small(pool["ce"], pool["phi"])
     r_ent, _ = corr_small(pool["ent"], pool["phi"])

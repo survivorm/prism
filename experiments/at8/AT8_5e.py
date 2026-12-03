@@ -26,10 +26,10 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "experiments", "at8"))
 
-import AT8_3 as A3             # RND, RND_SHA
-import AT8_4 as A4             # fwd
-import AT8_5 as A5             # sign_test, boot_ci
-import AT8_5c as A5C           # select_holdout, T_MIN/T_MAX, logline-утилиты
+import AT8_3 as A3             # RND, RND_SHA  # noqa: E402
+import AT8_4 as A4             # fwd  # noqa: E402
+import AT8_5 as A5             # sign_test, boot_ci  # noqa: E402
+import AT8_5c as A5C           # select_holdout, T_MIN/T_MAX, logline-утилиты  # noqa: E402
 
 MACHINE = "at8_5e-r1"
 SUBREV = "r1"
@@ -244,7 +244,7 @@ def reanalyze(store_path, art_out):
         """(a−b)/s_i per-doc, W_seam means; idx по блоку 9n (как 5d)."""
         rows = []
         for name in names:
-            T, cut = docs[name]["T"], docs[name]["cut"]
+            _T, cut = docs[name]["T"], docs[name]["cut"]
             xa = np.asarray(a_store[f"{name}|{a_tag}|{n}"], dtype="float64")
             xb = np.asarray(b_store[f"{name}|{b_tag}|{n}"], dtype="float64")
             idx = cut + 9 * n + np.arange(L) - 1

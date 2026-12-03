@@ -11,19 +11,25 @@
 #  ngram-фон: доменный LOO (другие 15 документов того же домена), контроли — wiki-LOO.
 #  Домены без own: own-tmpl будет частью B после E-72 (template-конфаунд).
 # Оценка dip — тот же ast-дубль ядра L23; nll — shift-CE по документу; один проход.
-import ast, json, math, time
+import ast
+import json
+import math
 from collections import defaultdict
 from pathlib import Path
-import numpy as np, torch
-torch.set_grad_enabled(False); torch.set_num_threads(8)
-from transformers import AutoModelForCausalLM, AutoTokenizer
+import numpy as np
+import torch
+torch.set_grad_enabled(False)
+torch.set_num_threads(8)
+from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent.parent
-OUT = ROOT/"results"/"e78"; OUT.mkdir(parents=True, exist_ok=True)
+OUT = ROOT/"results"/"e78"
+OUT.mkdir(parents=True, exist_ok=True)
 RAW = OUT/"SURPLUS_raw.txt"
 BASE = "/data/Qwen/Qwen3.5-0.8B"
 PINS = ROOT/"data"/"calib_pins"
 DOMS = ["wiki", "math", "code", "chat"]
-N = 5; LAM = 0.4
+N = 5
+LAM = 0.4
 src = open(ROOT/"experiments"/"kaggle_e64gpu"/"e64_gpu.py").read()
 fns = {n.name: ast.get_source_segment(src, n) for n in ast.parse(src).body
        if isinstance(n, ast.FunctionDef)}
@@ -46,7 +52,8 @@ class NG:
                 for i in range(len(doc)-k+1):
                     self.c[k][tuple(doc[i:i+k])] += 1
             V.update(doc)
-        self.V = len(V); self.uni_tot = sum(self.c[1].values())
+        self.V = len(V)
+        self.uni_tot = sum(self.c[1].values())
         self.c0 = self.V + 1                                 # неизвестный токен
     def nll(self, doc):
         tot = 0.0
@@ -70,9 +77,10 @@ class NG:
 def main():
     done = set()
     if RAW.exists():
-        for l in open(RAW):
+        for li in open(RAW):
             try:
-                r = json.loads(l); done.add((r["set"], r["doc"]))
+                r = json.loads(li)
+                done.add((r["set"], r["doc"]))
             except Exception:
                 pass
     tk = AutoTokenizer.from_pretrained(BASE)
@@ -84,11 +92,11 @@ def main():
     # контроли
     rng = np.random.default_rng(0)
     wiki = pools["wiki"]
-    sent = [s for s in wiki[0] if isinstance(s, str)]        # не используется: id-пул
+    _sent = [s for s in wiki[0] if isinstance(s, str)]        # не используется: id-пул
     loop_doc = (wiki[3][:16]*14)[:224]                        # 16 токенов ×14 — копия-петля
     shuffle_docs = []
     for d in wiki[:4]:
-        parts, cur = [], []
+        _parts, _cur = [], []
         # перемешать предложениями нельзя по id-пулу без декода — декод→шафл→энкод
         txt = tk.decode(d, skip_special_tokens=True)
         sents = [x for x in txt.split(". ") if x.strip()]
@@ -126,9 +134,9 @@ def main():
             f.write(json.dumps(r) + "\n")
         print(f"loop nll {r['nll']:.2f} dip {r['dip']:+.3f}", flush=True)
     # 2) ngram: фон = доменный LOO; контроли — wiki без этого дока (его и нет в wiki-пуле)
-    for l in open(RAW):
-        rows.append(json.loads(l)) if l not in () else None
-    rows = [json.loads(l) for l in open(RAW)]
+    for li in open(RAW):
+        rows.append(json.loads(li)) if li not in () else None
+    rows = [json.loads(li) for li in open(RAW)]
     ng_cache = {}
     def ng_for(setname, j):
         key = "wiki" if setname in ("shuffle", "loop") else setname
@@ -147,8 +155,10 @@ def main():
         r["S"] = round(r["nll"] - g.nll(ids), 4)
         s_rows.append(r)
     dom_rows = [r for r in s_rows if r["set"] in DOMS]
-    Sd = np.array([r["S"] for r in dom_rows]); Dd = np.array([r["dip"] for r in dom_rows])
-    order = np.argsort(np.argsort(Sd)); orderD = np.argsort(np.argsort(Dd))
+    Sd = np.array([r["S"] for r in dom_rows])
+    Dd = np.array([r["dip"] for r in dom_rows])
+    order = np.argsort(np.argsort(Sd))
+    orderD = np.argsort(np.argsort(Dd))
     rho = float(np.corrcoef(order, orderD)[0, 1])
     rng2 = np.random.default_rng(1)
     boots = []
@@ -156,13 +166,15 @@ def main():
         ix = rng2.integers(0, len(Sd), len(Sd))
         if len(set(ix.tolist())) < 10:
             continue
-        a = np.argsort(np.argsort(Sd[ix])); b = np.argsort(np.argsort(Dd[ix]))
+        a = np.argsort(np.argsort(Sd[ix]))
+        b = np.argsort(np.argsort(Dd[ix]))
         if a.std() > 0 and b.std() > 0:
             boots.append(np.corrcoef(a, b)[0, 1])
     lo, hi = np.percentile(boots, [2.5, 97.5])
     loop_r = next((r for r in s_rows if r["set"] == "loop"), None)
     sh = [r for r in s_rows if r["set"] == "shuffle"]
-    medS = float(np.median(Sd)); base_dip = float(np.median(Dd[np.array([r["set"] for r in dom_rows]) == "wiki"]))
+    medS = float(np.median(Sd))
+    base_dip = float(np.median(Dd[np.array([r["set"] for r in dom_rows]) == "wiki"]))
     verd = dict(rho=round(rho, 3), ci95=[round(float(lo), 3), round(float(hi), 3)],
                 verdict=("S-драйвер жив" if rho >= 0.5 else ("мёртв" if rho <= 0.2 else "не разрешено")),
                 loop_pred=dict(S=loop_r["S"] if loop_r else None, dip=loop_r["dip"] if loop_r else None,

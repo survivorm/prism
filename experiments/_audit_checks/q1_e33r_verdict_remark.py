@@ -159,7 +159,7 @@ def main() -> int:
     N.append('Строки для заказчика (канон):')
     N.append('- `docs/strayed_experiments.md` (карточка E-33r): статус — '
              'verdict-ремарка выполнена (Q1, '
-             f'`results/exp33r_fixp_L23_r2.json`);')
+             '`results/exp33r_fixp_L23_r2.json`);')
     N.append('- `docs/ref-exp.md` (блок E-33r, postscript E-33r.2): '
              'отсылка к артефакту — `exp33r_fixp_L23_r2.json` (remar-нутый '
              'вердикт);')

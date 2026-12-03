@@ -4,15 +4,16 @@
 что каждая ветка (anchor/S-anchor/null mismatch + SMOKE-bypass) срабатывает там, где должна.
 Запуск: python3 experiments/at11/at11_t110_guardcheck.py  ->  GUARDS_OK
 """
-import os, sys
+import os
+import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC = open(os.path.join(ROOT, "experiments", "at11", "AT11_t110.py"), encoding="utf-8").read()
 lines = SRC.split("\n")
 
 def frag(start_marker, end_marker):
-    i = next(k for k, l in enumerate(lines) if start_marker in l)
-    j = next(k for k, l in enumerate(lines[i:], start=i) if end_marker in l)
+    i = next(k for k, li in enumerate(lines) if start_marker in li)
+    j = next(k for k, li in enumerate(lines[i:], start=i) if end_marker in li)
     return "def _w():\n" + "\n".join(lines[i:j + 1])
 
 F_ANCH = frag("# ---------- HARD-ГЕЙТ якорей real_B", 'finish_early("s_anchor_mismatch"')
@@ -34,7 +35,8 @@ def run_anch(real_B, real_S, smoke):
               real_B=real_B, real_S=real_S, SMOKE=smoke, art={"gates": {}},
               logline=lambda s: None, early=[])
     ns["finish_early"] = lambda st, rs: (ns["early"].append(st), 2)[1]
-    exec(F_ANCH, ns); ns["_w"]()
+    exec(F_ANCH, ns)
+    ns["_w"]()
     return ns["early"]
 
 
@@ -45,18 +47,23 @@ def run_null(NB, NS, smoke):
               PAIRS0=None, PIN_NULL_B2=None)
     # фрагмент ссылается на art["nulls_construction"], NB/NS, PIN_*, logline, finish_early
     ns["finish_early"] = lambda st, rs: (ns["early"].append(st), 2)[1]
-    exec(F_NULL, ns); ns["_w"]()
+    exec(F_NULL, ns)
+    ns["_w"]()
     return ns["early"]
 
 
 good_B = {p: ANCH_B[p] for p in PAIRS}
 good_S = {L: ANCH_S[L] for L in LAY}
-bad_B = dict(good_B); bad_B[("5", "11")] += 1.4e-3
-bad_S = dict(good_S); bad_S["17"] += 1.1e-3
+bad_B = dict(good_B)
+bad_B[("5", "11")] += 1.4e-3
+bad_S = dict(good_S)
+bad_S["17"] += 1.1e-3
 NB_ok = {p: {"crossdoc": PIN_NULL_B[p][0], "bigshift": PIN_NULL_B[p][1], "n_cd": 700, "n_sh": 720} for p in PAIRS}
 NS_ok = {L: {"crossdoc": PIN_NULL_S[L][0], "bigshift": PIN_NULL_S[L][1], "n_cd": 700, "n_sh": 720} for L in LAY}
-NB_bad = {p: dict(v) for p, v in NB_ok.items()}; NB_bad[("11", "17")]["bigshift"] += 0.0101
-NS_bad = {L: dict(v) for L, v in NS_ok.items()}; NS_bad["23"]["crossdoc"] -= 0.0101
+NB_bad = {p: dict(v) for p, v in NB_ok.items()}
+NB_bad[("11", "17")]["bigshift"] += 0.0101
+NS_bad = {L: dict(v) for L, v in NS_ok.items()}
+NS_bad["23"]["crossdoc"] -= 0.0101
 
 cases = [
     ("anchors ok", run_anch(good_B, good_S, False), []),

@@ -36,9 +36,9 @@ from scipy import stats
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "experiments", "at8"))
 
-import AT8_4 as A4            # fwd, PHRASE_IDS, P2_IDS, P2
-import AT8_5 as A5            # sign_test, holm, flip_null_p95, boot_ci
-import AT8_5c as A5C          # HOLDOUT_REF, PINS_GLOBS, gate_holdout, gate_cinv, used_shas
+import AT8_4 as A4            # fwd, PHRASE_IDS, P2_IDS, P2  # noqa: E402
+import AT8_5 as A5            # sign_test, holm, flip_null_p95, boot_ci  # noqa: E402
+import AT8_5c as A5C          # HOLDOUT_REF, PINS_GLOBS, gate_holdout, gate_cinv, used_shas  # noqa: E402
 
 # ------------------------- константы (ТЗ-разделы в скобках) -------------------------
 MACHINE = "at8_5d-r1"                       # ТЗ §8

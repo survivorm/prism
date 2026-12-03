@@ -419,8 +419,8 @@ def main() -> int:
     ]
     lines.append(f"git diff --numstat (свои изменения): {diffstat or '— (свои файлы новые)'}")
     lines.append("новые файлы (untracked):")
-    for l in my_files:
-        lines.append(f"  {l}")
+    for li in my_files:
+        lines.append(f"  {li}")
     lines.append("")
     lines.append("Канон (`docs/paper.md`, `docs/ref-exp.md`, `docs/strayed_experiments*.md`) не тронут.")
     lines.append("")
@@ -430,7 +430,7 @@ def main() -> int:
     print(f"[S1B] сводка: {SUMMARY}", flush=True)
     # проверка провенанса: свои файлы — untracked (git status после записи сводки)
     st = subprocess.run(["git", "status", "--short"], cwd=ROOT, capture_output=True, text=True).stdout
-    st_untracked = {l.split()[1] for l in st.splitlines() if l.startswith("??")}
+    st_untracked = {li.split()[1] for li in st.splitlines() if li.startswith("??")}
     for f in ("experiments/_audit_checks/s1b_weight_path.py",
               "results/_audit_checks/s1b_weight_path.json",
               "results/_audit_checks/s1b_weight_path_r1.json",

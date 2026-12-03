@@ -7,14 +7,16 @@
 Батарея (те же σ-бутстрап/победители/clip/strict/Δ(1)) + Δ(k)-кривые.
 Гейт (по ревью r5): решение по Δ(1) (null∈[−0.02,0.02]), osc-составу и clip
 в СРАВНЕНИИ с null-распределениями, не по абсолютному F1."""
-import json, os, sys
+import json
+import os
+import sys
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.join(_HERE, ".."))   # = experiments/, чтобы "../results" -> <repo>/results
 sys.path.insert(0, _HERE)
-from exp62_batt_lib import run, K  # noqa: E402
+from exp62_batt_lib import run  # noqa: E402
 
 NPZ = "/data/prism_kernels/exp62/gen_layers_qwen.npz"
 L = "23"
@@ -41,7 +43,8 @@ def null_iid(U, seed):
     T, D = U.shape
     delta = float(np.median(np.linalg.norm(np.diff(U, axis=0), axis=1)))
     out = np.empty_like(U)
-    x = rng.normal(size=D); x /= np.linalg.norm(x)
+    x = rng.normal(size=D)
+    x /= np.linalg.norm(x)
     out[0] = x
     for t in range(1, T):
         g = rng.normal(size=D)
@@ -56,11 +59,14 @@ def null_ar(U, seed, phi):
     rng = np.random.default_rng(20000 + seed)
     T, D = U.shape
     delta = float(np.median(np.linalg.norm(np.diff(U, axis=0), axis=1)))
-    out = np.empty_like(U); x = U[0].copy()
-    d = rng.normal(size=D); d /= np.linalg.norm(d)
+    out = np.empty_like(U)
+    x = U[0].copy()
+    d = rng.normal(size=D)
+    d /= np.linalg.norm(d)
     out[0] = x
     for t in range(1, T):
-        g = rng.normal(size=D); g /= np.linalg.norm(g)
+        g = rng.normal(size=D)
+        g /= np.linalg.norm(g)
         d = phi * d + math.sqrt(max(1e-9, 1 - phi * phi)) * g
         d /= np.linalg.norm(d)
         x = x + delta * d

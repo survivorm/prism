@@ -347,7 +347,7 @@ def behaviour_fit(Hq: torch.Tensor, Zf: torch.Tensor, lens: list[int]) -> dict:
             sse += float(((pred - Zf[f["idx"]]) ** 2).sum())
             del Ah, W, pred
         grid[f"{lam:g}"] = 1.0 - sse / sum(f["sst"] for f in folds)
-    best = max(LAM_GRID_FIT, key=lambda l: grid[f"{l:g}"])
+    best = max(LAM_GRID_FIT, key=lambda li: grid[f"{li:g}"])
     muX, muY = Hq.mean(0), Zf.mean(0)
     W = _ridge(Hq - muX, Zf - muY, best)
     bias = muY - muX @ W
@@ -405,7 +405,7 @@ def hid_transport(Hq: torch.Tensor, Hf: torch.Tensor, lens: list[int]) -> dict:
             sse += float(((Hq[f["idx"]] @ W - Hf[f["idx"]]) ** 2).sum())
             del Ah, W
         grid[f"{lam:g}"] = 1.0 - sse / sum(f["sst"] for f in folds)
-    best = max(LAM_GRID_HID, key=lambda l: grid[f"{l:g}"])
+    best = max(LAM_GRID_HID, key=lambda li: grid[f"{li:g}"])
     G = Hq.T @ Hq
     G.diagonal().add_(lam_abs(G, best))
     A = torch.linalg.solve(G, Hq.T @ Hf)

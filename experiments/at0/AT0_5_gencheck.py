@@ -1346,12 +1346,12 @@ def main():
                    f"дип+плато (frac ≥ {FRAC_MIN} на каждом слое, CI95 lo > {FRAC_MIN}; "
                    f"primary-пул: non-degen ∩ K96) "
                    f"⇒ «три моды» мертвы как in-sample generative объяснение, T3 остаётся только горб")
-    logline(f"ВЕРДИКТ (primary-пул: non-degen ∩ K96; in-sample GOF; C1: CI95 + source): "
+    logline("ВЕРДИКТ (primary-пул: non-degen ∩ K96; in-sample GOF; C1: CI95 + source): "
             + ", ".join(f"L{L} {fl[L]:.3f} ({per_layer[L]['n_covered']}/{per_layer[L]['n_eligible_k96']}) "
                        f"CI95[{per_layer[L]['frac_covered_ci95'][0]:.3f},{per_layer[L]['frac_covered_ci95'][1]:.3f}] "
                        f"{layer_state[L]}" for L in layers if L in fl)
             + f" → {branch}")
-    logline(f"пул per layer: " + "; ".join(
+    logline("пул per layer: " + "; ".join(
         f"L{L}: elig {per_layer[L]['n_eligible_k96']} {per_layer[L]['source_split']}, "
         f"src_cov { {s: v['frac'] for s, v in per_layer[L]['frac_covered_by_source'].items()}}, "
         f"short {per_layer[L]['n_short']}, degen {per_layer[L]['n_degen']}, "
@@ -1361,7 +1361,7 @@ def main():
         for L in layers))
     fl_oos = {L: per_layer[L]["frac_covered_oos"] for L in layers
               if per_layer[L]["frac_covered_oos"] is not None}
-    logline(f"OOS (fit k=2..48, тест plat_hi_oos; reportable): "
+    logline("OOS (fit k=2..48, тест plat_hi_oos; reportable): "
             + ", ".join(f"L{L} {v:.3f}" for L, v in fl_oos.items()))
 
     # лестница/норма — сводка (reportable)
@@ -1399,7 +1399,7 @@ def main():
         if cands:
             cal_cells.append((cands[0], L))
     calibration = calibrate_null_on_null(cal_cells, paths, cells, idx_of, layers)
-    logline(f"калибровка null-on-null (reportable): " + "; ".join(
+    logline("калибровка null-on-null (reportable): " + "; ".join(
         f"{k_}: marg {['%.3f' % v for v in v_['marginal']]}, joint {v_['joint']:.3f}, "
         f"d_eff {v_['d_eff_diag']:.0f}/{v_['d_eff_full']:.0f} (diag/full)" for k_, v_ in calibration.items()))
 
@@ -1436,7 +1436,7 @@ def main():
                   if (nm, L) in cells and cells[(nm, L)]["k"] == K and not degen[nm]
                   and f"{nm}|L{L}" in fullcov_cal]
             fullcov_per_layer[L] = (float(np.mean(cc)) if cc else None)
-        logline(f"full-cov null-калибровка (r5 C2, reportable): "
+        logline("full-cov null-калибровка (r5 C2, reportable): "
                 + ", ".join(f"L{L} {v:.3f}" if v is not None else f"L{L} n/a"
                             for L, v in fullcov_per_layer.items())
                 + f"; how: {dict((h, sum(1 for c in fullcov_cal.values() if c['how'] == h)) for h in ('chol', 'svd'))}")

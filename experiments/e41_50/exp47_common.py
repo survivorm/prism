@@ -85,7 +85,6 @@ def schur_angles(R: torch.Tensor):
     bsize — размеры блоков): Q[:, k] — ИНВАРИАНТНОЕ подпространство блока k
     (для 2-блока — плоскость вращения с наибольшим |theta|, если блоки отсортированы).
     """
-    import numpy as np
     from scipy.linalg import schur
 
     T, Q = schur(R.detach().cpu().numpy(), output="real")

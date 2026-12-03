@@ -27,7 +27,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import argparse
 import hashlib
 import json
-import math
 import os
 import sys
 
@@ -78,7 +77,8 @@ def main():
     ap.add_argument("--model", choices=("qwen", "lfm3"), default="qwen")
     ap.add_argument("--n-docs", type=int, default=32)
     ap.add_argument("--families", default="flat,rtn,noise,u_ns")
-    ap.add_argument("--npz", default=None); ap.add_argument("--docs-json", default=None)
+    ap.add_argument("--npz", default=None)
+    ap.add_argument("--docs-json", default=None)
     ap.add_argument("--model-dir", default=None,
                     help="пересобрать A из этого чекпойнта (тест D, без full-load: safetensors slice)")
     ap.add_argument("--out", default=None)
@@ -124,7 +124,8 @@ def main():
         base_us[k] = (u, hn)
         # sanity: рамочный маршрут 128-трюка против [D,D] — один раз
     if True:
-        k0 = next(iter(base_us)); u0, hn0 = base_us[k0]
+        k0 = next(iter(base_us))
+        u0, hn0 = base_us[k0]
         us0 = smoothed_us(u0, hn0, W)
         J, _, _ = C.J_analytic(A0, us0[5], eps)
         V_small = J.T @ torch.linalg.eigh(J @ J.T)[1][:, -16:]

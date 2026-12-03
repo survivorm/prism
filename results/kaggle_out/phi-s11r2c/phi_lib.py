@@ -15,15 +15,15 @@ results/kaggle_out/phi-cross-model-v4/... без пересчёта. Менят�
 
 Тексты ВСТРОЕНЫ в скрипт (никакого Hub streaming: пул обязан быть закреплён, см. docs/kaggle.md п.20).
 """
-import json
-import math
-import os
-import sys
-import time
-import traceback
+import json  # noqa: E402
+import math  # noqa: E402
+import os  # noqa: E402
+import sys  # noqa: E402
+import time  # noqa: E402
+import traceback  # noqa: E402
 
-import numpy as np
-import torch
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 
 ROOT = os.environ.get("PRISM_KAGGLE_ROOT", "/kaggle/working")
 OUT = os.path.join(ROOT, "results", "theory_phi")
@@ -129,7 +129,6 @@ DYAD_DOC = " the cat" * 150
 def find_final_norm(model):
     """Финальный LayerNorm/RMSNorm: берём последний, в чьём имени НЕТ номера слоя.
     Qwen -> model.norm, pythia -> gpt_neox.final_layer_norm, gpt2 -> ln_f. Возвращает (имя, модуль)."""
-    import torch.nn as nn
     names = ("LayerNorm", "RMSNorm", "T5LayerNorm")
     cands = [(n, m) for n, m in model.named_modules() if type(m).__name__.endswith(names)]
     clean = [(n, m) for n, m in cands if not any(ch.isdigit() for ch in n.rsplit(".", 1)[-1])]
@@ -326,7 +325,6 @@ def tokens_of(tok, text, win):
 
 def phi_of_hidden(H, kmax=10, skip=0):
     """phi по массиву состояний [T,D]: единственная точка входа для всех стадий."""
-    import numpy as np
     if H is None or H.shape[0] < kmax + 12:
         return {"phi": None, "rho1": None, "n": 0 if H is None else int(H.shape[0])}
     dn = delta_norms(H)
@@ -612,7 +610,6 @@ class Stage:
     """
 
     def __init__(self, stage, marker, budget_env=None, default_budget=3600):
-        import hashlib
         self.stage, self.marker = stage, marker
         self.t0 = time.time()
         self.budget = int(os.environ.get(budget_env or f"PHI_BUDGET_{stage.upper()}", default_budget))

@@ -6,13 +6,17 @@ P2 шиповое доминирование: доля x(1)² в SST (14 лаг�
    выбор вырожденной пары (0.02,0.05) в JOINT-synth.
 P3 локализация остатка: лаговый профиль |z| остатка real−fit: если энергия на k≤3 —
    остаток = недостающий шип у osc-победителей (misspecification), не баг."""
-import os, sys, json, math
+import os
+import sys
+import json
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp53b_servo as E
-K = np.arange(1, 25); n = 24; NL = 14
+import exp53b_servo as E  # noqa: E402
+K = np.arange(1, 25)
+n = 24
+NL = 14
 WG = np.round(np.arange(0.10, 2.001, 0.02), 3)
 RG = np.round(np.arange(0.02, 0.991, 0.01), 3)
 RGX = np.round(np.concatenate([RG, np.arange(0.992, 0.9996, 0.001)]), 4)
@@ -46,7 +50,8 @@ fit60c, fitSym, sseO = {}, {}, {}
 Y = {}
 for di, doc in enumerate(docs):
     nm = doc["name"]
-    y, sd = cs(unit(doc)); w = 1.0 / sd ** 2
+    y, sd = cs(unit(doc))
+    w = 1.0 / sd ** 2
     Y[nm] = (y, sd)
     bo = None
     for om in WG:
@@ -87,7 +92,8 @@ def joint(tgt):
             for dm in DOMS:
                 x = tgt[dm][:NL]
                 co = np.linalg.lstsq(G, x, rcond=None)[0]
-                sse += float(np.sum((x - G @ co) ** 2)); tot += float(np.sum(x ** 2))
+                sse += float(np.sum((x - G @ co) ** 2))
+                tot += float(np.sum(x ** 2))
             if best is None or sse < best[0]:
                 best = (sse, tot, a, b)
     return dict(R2=round(1 - best[0] / best[1], 3), r1=float(best[2]), r2=float(best[3]))
@@ -100,7 +106,8 @@ def means(fits):
                    np.mean([Y[x][1] for x in nmz], 0))
     return out
 
-mS = means(fitSym); mC = means(fit60c)
+mS = means(fitSym)
+mC = means(fit60c)
 print("P1 JOINT-synth на 60c-сетах:", joint({dm: mC[dm][1] for dm in DOMS}),
       "| на симметричных:", joint({dm: mS[dm][1] for dm in DOMS}),
       "| real:", joint({dm: mS[dm][0] for dm in DOMS}), flush=True)

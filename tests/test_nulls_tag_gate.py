@@ -50,15 +50,15 @@ def test_mp_brackets_monte_carlo_is_plaintiff():
 
 def test_operator_nulls():
     rng = np.random.default_rng(3)
-    O = np.eye(8) * 0.5
+    Om = np.eye(8) * 0.5
     X = rng.standard_normal((4, 8, 6)) * 3
-    iid = operator_null(O, X, kind="iid", rng=rng)
+    iid = operator_null(Om, X, kind="iid", rng=rng)
     assert iid.shape == X.shape
     assert abs(float((iid ** 2).sum()) - float((X ** 2).sum())) < 1e-6 * (X ** 2).sum()
-    cm = operator_null(O, X, kind="content_matched", rng=rng)
+    cm = operator_null(Om, X, kind="content_matched", rng=rng)
     assert np.allclose(np.linalg.norm(X, axis=-1), np.linalg.norm(cm, axis=-1))
     with pytest.raises(ValueError):
-        operator_null(O, X, kind="bogus")
+        operator_null(Om, X, kind="bogus")
 
 
 def test_reduction_control_and_bootstrap_and_floor():
@@ -106,10 +106,10 @@ def test_fail_loud_identity_fields():
     """M4/M6/M7/M10/M11: identity-relevant enum fields and frame preconditions
     must raise, never silently pick the other quantity."""
     rng = np.random.default_rng(7)
-    O = np.eye(6) * 0.5
+    Om = np.eye(6) * 0.5
     X = rng.standard_normal((6, 4))
     with pytest.raises(ValueError, match="norm_type"):
-        operator_fraction(O, X, norm_type="angle")
+        operator_fraction(Om, X, norm_type="angle")
     with pytest.raises(ValueError, match="alternative"):
         permutation_test(0.1, rng.standard_normal(20), alternative="gt")
     p = np.exp(rng.standard_normal(6))

@@ -30,7 +30,11 @@ in-sample -> out-of-doc):
   7. smoke: AT11B_MAXDOCS=2 AT11B_OUT_SUFFIX=_smoke -> status SMOKE, гейты C3 report-only,
      вердиктов нет, out-of-doc не считается (fit_keys=0).
 """
-import os, sys, json, time, hashlib
+import os
+import sys
+import json
+import time
+import hashlib
 import numpy as np
 import torch
 

@@ -22,7 +22,6 @@ Closed forms (exact, no eigendecomposition):
 
 from __future__ import annotations
 
-import math
 
 import numpy as np
 

@@ -9,7 +9,8 @@
 # пары на N=64 (null совпадения), (б) half-vs-half ВНУТРИ corpus — потолок стабильности оценки.
 # Пре-рег (заранее): mean cos(real) > верх 95-перцентиля rotated-контроля И > 0.7 ⇒ «одна мода»;
 #   cos(real) < нижняя половина rotated-полосы ⇒ «разные подсистемы»; между — «не разрешено».
-import ast, json
+import ast
+import json
 from pathlib import Path
 import numpy as np
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -23,7 +24,8 @@ fns = {n.name: ast.get_source_segment(src, n) for n in tree.body if isinstance(n
 ns = {"np": np}
 for w in ["vpath_units", "dcurve", "curves_series", "subspaces"]:
     exec(fns[w], ns)
-dcurve = ns["dcurve"]; subspaces = ns["subspaces"]
+dcurve = ns["dcurve"]
+subspaces = ns["subspaces"]
 
 def lift_docs(path, layer):
     """список V [T,R] по документам npz-файла"""
@@ -40,9 +42,10 @@ def lift_docs(path, layer):
         w, V = np.linalg.eigh(C)
         B = V[:, -R:]                       # [1024,R]
         A = U @ B                            # [T,R]
-        Ad = np.concatenate([A[:-1], A[1:]], axis=1)  # lift 2R? нет: keep R из [:-1]->[1:]
+        _Ad = np.concatenate([A[:-1], A[1:]], axis=1)  # lift 2R? нет: keep R из [:-1]->[1:]
         # М-lite в духе λ1_lite: X=A[:-1], Y=A[1:], M=(X^T Y)(X^T X)^-1
-        X = A[:-1]; Y = A[1:]
+        X = A[:-1]
+        Y = A[1:]
         Gxx = X.T @ X + 1e-9*np.eye(R)
         M = np.linalg.solve(Gxx.T, (X.T @ Y).T).T
         out.append(dict(M=M, X=X, Y=Y, T=len(A)))
@@ -50,9 +53,11 @@ def lift_docs(path, layer):
 
 def lam1_subspace(rows, k=2):
     """объединённый М по документам (нормировка по ||X||^2), λ₁-подпространство [R,k]"""
-    Sxy = np.zeros((R, R)); Sxx = np.zeros((R, R))
+    Sxy = np.zeros((R, R))
+    Sxx = np.zeros((R, R))
     for r in rows:
-        Sxy += r["X"].T @ r["Y"]; Sxx += r["X"].T @ r["X"]
+        Sxy += r["X"].T @ r["Y"]
+        Sxx += r["X"].T @ r["X"]
     M = np.linalg.solve(Sxx.T, Sxy.T).T
     # эрмитова часть (period-2 сидит в симметричной части flip-моды)
     Ms = 0.5*(M + M.T)
@@ -81,8 +86,10 @@ def main():
             rot.append(pangles(U_c, Q))
         rot = np.array(rot)
         # контроль (б): half-vs-half внутри corpus (стабильность оценки)
-        h1 = corpus[::2]; h2 = corpus[1::2]
-        Uh1, _ = lam1_subspace(h1); Uh2, _ = lam1_subspace(h2)
+        h1 = corpus[::2]
+        h2 = corpus[1::2]
+        Uh1, _ = lam1_subspace(h1)
+        Uh2, _ = lam1_subspace(h2)
         stab = pangles(Uh1, Uh2)
         cells[f"L{L}"] = dict(cos_real=round(real, 3), rot_p95=round(float(np.percentile(rot, 95)), 3),
                               rot_med=round(float(np.median(rot)), 3), stab_half=round(stab, 3),

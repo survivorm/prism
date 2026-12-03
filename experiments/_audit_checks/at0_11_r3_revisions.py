@@ -818,9 +818,9 @@ def main():
     print("=== DELTA 11de: %s" % {k: (v["prev"], v["r2"]) for k, v in st["_delta_de"].items()}, flush=True)
     if st["trk"]["ok"]:
         try:
-            trackio.log({"stage": "finished", "stage_s": round(time.time() - st["t0"], 1),
+            trackio.log({"stage": "finished", "stage_s": round(time.time() - st["t0"], 1),  # noqa: F821  # условный import (169), guard trk.ok
                          "status": pay11["status"]})
-            trackio.finish()
+            trackio.finish()  # noqa: F821
         except Exception as e:
             print("# trackio finish FAILED: %s" % e, flush=True)
     if SMOKE:

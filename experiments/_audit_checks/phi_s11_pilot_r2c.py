@@ -22,7 +22,12 @@ ROWMIN_arm = max(4, max(offsets)): pair25 → 5, остальные → 4 (TZ §
 Смоук: PHI_PILOT_SMOKE=1 → gpt2 × 1 док, артефакт в /tmp, маркер S11_PILOT_SMOKE_OK.
 Вердикт STOP-точек НЕ выносится скриптом — только значения (TZ §4.3).
 """
-import os, sys, math, json, zlib, time
+import os
+import sys
+import math
+import json
+import zlib
+import time
 from datetime import datetime, timezone
 
 import numpy as np
@@ -33,7 +38,7 @@ HERE = os.path.abspath("experiments/_audit_checks")
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.abspath("."))
 
-from phi_lib import (TEXTS, tokens_of, load_model, hidden_ctl, phi_of_hidden,
+from phi_lib import (TEXTS, tokens_of, load_model, hidden_ctl, phi_of_hidden,  # noqa: E402
                      blocks_of, model_dtype)  # noqa: E402
 from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS  # noqa: E402
 from tools.artifact_io import dump_json_atomic  # noqa: E402

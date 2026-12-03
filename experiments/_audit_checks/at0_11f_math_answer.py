@@ -200,7 +200,7 @@ def main():
 
     # ---------- Δ(L) по слоям + нули ----------
     stage("deltas_nulls")
-    p = np.arange(S - 1, dtype=np.float64)
+    _p = np.arange(S - 1, dtype=np.float64)
     per_layer = {}
     c5_ratios = {}
     for L in LAYERS:

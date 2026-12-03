@@ -160,11 +160,11 @@ def gates_from_lam(lam):
 def verdict_of(min_ratio_t, layers):
     """4 pre-registered исхода E-38c (informative = L18/L22; L23 — третий
     исход). min_ratio_t: dict слой→значение."""
-    inf = {l: v for l, v in min_ratio_t.items() if l in ("18", "22")}
+    inf = {li: v for li, v in min_ratio_t.items() if li in ("18", "22")}
     all_na = all(v >= 1.0 for v in min_ratio_t.values())
-    near = [l for l, v in inf.items() if v < 1.0]
+    near = [li for li, v in inf.items() if v < 1.0]
     l23_app = min_ratio_t.get("23", float("inf")) < 1.0
-    l1822_na = all(min_ratio_t[l] >= 1.0 for l in ("18", "22"))
+    l1822_na = all(min_ratio_t[li] >= 1.0 for li in ("18", "22"))
     l23_arch = bool(l23_app and l1822_na)
     if all_na:
         return "non_abelian_not_applicable"
@@ -583,10 +583,10 @@ def _write_summary(art, g1, g2, g3, g4, verdict):
                  f"{n4l['median']}, q01 = {n4l['q01']} (per_draw: mean = "
                  f"{pd['mean']}, sd = {pd['sd']}, min = {pd['min']} — "
                  f"зеркало per_draw C5)")
-    lines.append(f"- observed old vs N4: "
+    lines.append("- observed old vs N4: "
                  + ", ".join(f"L{L}: {s}" for L, s in
                              art["nulls"]["comparison"]["old_observed_vs_N4"].items()))
-    lines.append(f"- observed local vs N4_local: "
+    lines.append("- observed local vs N4_local: "
                  + ", ".join(f"L{L}: {s}" for L, s in
                              art["nulls"]["comparison"]["local_observed_vs_N4_local"].items()))
     lines.append("")

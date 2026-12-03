@@ -350,7 +350,7 @@ def fit_params(h_Q, z_F_rows, folds) -> dict:
             del W, pred
         grid_sb1[f"{lam:g}"] = 1.0 - sse / s1 if s1 > 0 else float("nan")
         grid[f"{lam:g}"] = 1.0 - sse / s2 if s2 > 0 else float("nan")
-    best = float(max(LAM_GRID_FIT, key=lambda l: grid_sb1[f"{l:g}"]))
+    best = float(max(LAM_GRID_FIT, key=lambda li: grid_sb1[f"{li:g}"]))
     muX, muY = X.mean(0), Y.mean(0)
     Xc = X - muX
     W_in = solve_ridge(gram(Xc), Xc.double().T @ (Y.double() - muY.double()), best).float()
@@ -431,9 +431,9 @@ def run_point(N_docs: int, store: dict, E_F: torch.Tensor, E_Q: torch.Tensor,
             key = "A" if i_doc < half else "B"
 
             def add(nm, zc):
-                acc[nm].add(zc, zf, plf)
-                if harness and nm in acc_half:
-                    acc_half[nm][key].add(zc, zf, plf)
+                acc[nm].add(zc, zf, plf)  # noqa: F821  # del zf,plf(459)/del acc*(501) после вызова — ложное pyflakes
+                if harness and nm in acc_half:  # noqa: F821  # del zf,plf(459)/del acc*(501) после вызова — ложное pyflakes
+                    acc_half[nm][key].add(zc, zf, plf)  # noqa: F821  # del zf,plf(459)/del acc*(501) после вызова — ложное pyflakes
 
             A = hid["W_folds"][k]
             zq = hq @ E_Q.T
@@ -483,7 +483,7 @@ def run_point(N_docs: int, store: dict, E_F: torch.Tensor, E_Q: torch.Tensor,
         loo_B = acc_half["hid_loo"]["B"].out()["kl_mean"]
         q_B = acc_xy["Q"]["B"].out()["kl_mean"]
         kl_B = {s: acc_xi[s]["B"].out()["kl_mean"] for s in acc_xi}
-        chosen = min(XI0_GRID, key=lambda s: acc_xi[f"{s:g}"]["A"].out()["kl_mean"])
+        chosen = min(XI0_GRID, key=lambda s: acc_xi[f"{s:g}"]["A"].out()["kl_mean"])  # noqa: F821  # min() вызывает lambda сразу; del acc_xi (501) позже — ложное pyflakes
         q_pos = acc_xy["Q"]["A"].out()["kl_pos"] + acc_xy["Q"]["B"].out()["kl_pos"]
         l_pos = acc_xy["loo"]["A"].out()["kl_pos"] + acc_xy["loo"]["B"].out()["kl_pos"]
         rec["harness"] = {
@@ -494,7 +494,7 @@ def run_point(N_docs: int, store: dict, E_F: torch.Tensor, E_Q: torch.Tensor,
             "rescue_B_at_chosen": 1.0 - kl_B[f"{chosen:g}"] / max(loo_B, 1e-30),
             "rescue_B_w1": 1.0 - loo_B / max(q_B, 1e-30),
             "corr_xi_vs_dkl": corr([float(v) for v in xi[eval_pos]],
-                                   [q - l for q, l in zip(q_pos, l_pos)]),
+                                   [q - li for q, li in zip(q_pos, l_pos)]),
             "corr_xi_vs_klQ": corr([float(v) for v in xi[eval_pos]], q_pos),
             "note": "ξ₀ выбран по half_A (доки 0..half-1), rescue_B — на half_B (вложенно)",
         }

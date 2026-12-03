@@ -3,7 +3,9 @@
 на каждом из L{1,5,11,17,23} ОДНИХ И ТЕХ ЖЕ 64 траекторий exp47b (траектория
 побайтово воспроизведена, гейт sha+cos). Ответ: форма — свойство траектории или L23.
 L23 здесь = контрольная точка (должна дать базлайн E-61: F1 0.913, osc 45/64)."""
-import json, os, sys
+import json
+import os
+import sys
 import numpy as np
 
 _HERE = os.path.dirname(os.path.abspath(__file__))

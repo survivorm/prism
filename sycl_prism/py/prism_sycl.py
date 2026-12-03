@@ -578,9 +578,9 @@ def eigbot(A, r, max_iter=512):
     if _is_reference():
         return ref.eig_bottom(a.astype(np.float64), int(r))
     mu = 1e-12 * np.linalg.norm(a.astype(np.float64), axis=(1, 2))
-    I = np.eye(n, dtype=np.float64)
+    Im = np.eye(n, dtype=np.float64)
     try:
-        L = np.linalg.cholesky(a.astype(np.float64) + mu[:, None, None] * I)
+        L = np.linalg.cholesky(a.astype(np.float64) + mu[:, None, None] * Im)
     except np.linalg.LinAlgError as e:
         raise RuntimeError(
             f"prism_sycl: eigbot: host-Cholesky(A + μI) не сошёлся: {e} "
@@ -690,8 +690,8 @@ def eigjac(A, max_sweeps=12, tol=1e-5, curve=None):
                 f"({max_sweeps}), получено shape={c_arr.shape}")
         if not c_arr.flags["C_CONTIGUOUS"]:
             raise RuntimeError(
-                f"prism_sycl: eigjac: curve должен быть C-contiguous "
-                f"(исправление: np.ascontiguousarray(curve))")
+                "prism_sycl: eigjac: curve должен быть C-contiguous "
+                "(исправление: np.ascontiguousarray(curve))")
     # m2 (само-аудит r4): device dA+dVT = 2*batch*n², хост: vt32, vecs, out_vecs.
     _check_mem("eigjac", 5 * 4 * batch * n * n, f"батч [{batch},{n},{n}]")
     if _is_reference():

@@ -85,7 +85,8 @@ def _o1_rel(a, e, iso) -> float:
     a_i = ‖P(p_i)J_i‖²_F, e_i = ‖J_i‖²_F, iso_i = ‖P(p_i)‖²_F/K — то же определение,
     что и в корпусе, только на группе (нужно для per-doc/per-domain null-контролей).
     """
-    a = np.asarray(a, dtype=np.float64); e = np.asarray(e, dtype=np.float64)
+    a = np.asarray(a, dtype=np.float64)
+    e = np.asarray(e, dtype=np.float64)
     iso = np.asarray(iso, dtype=np.float64)
     return float((a.sum() / e.sum()) / iso.mean())
 
@@ -173,12 +174,20 @@ def _layer_numbers(layer: int) -> dict:
             Kc = Jc - PJ                                     # = (I−P)J, объект E-37
             cross_s.append((Jc * PJ).sum(dim=(1, 2)))         # ⟨J_t, P J_t⟩
             k_raw_s.append(Kc.pow(2).sum(dim=(1, 2)))         # ‖K_t‖²_F
-            p2_s.append(s2); p3_s.append(Pc.pow(3).sum(-1))
+            p2_s.append(s2)
+            p3_s.append(Pc.pow(3).sum(-1))
             del Kc
-            dev_row += dev.sum(0); p_row += Pc.sum(0)
-            b_s.append(b); bc_s.append(b * s2)
-            e_raw_s.append(raw); e_P_s.append(eP); uni_s.append(uni); iso_s.append(iso)
-            ed += float(raw.sum()); ep += float(eP.sum()); un += float(uni.sum())
+            dev_row += dev.sum(0)
+            p_row += Pc.sum(0)
+            b_s.append(b)
+            bc_s.append(b * s2)
+            e_raw_s.append(raw)
+            e_P_s.append(eP)
+            uni_s.append(uni)
+            iso_s.append(iso)
+            ed += float(raw.sum())
+            ep += float(eP.sum())
+            un += float(uni.sum())
             isod += float(iso.sum())
             # G = Σ_t J_t J_tᵀ одним BLAS-матмулом: A[k, (t,d)] = J[t,k,d]
             A = J[d][js].permute(1, 0, 2).reshape(K, -1).double()
@@ -187,15 +196,20 @@ def _layer_numbers(layer: int) -> dict:
             del Jc, Pc, PJ, A, GG
         G_doc += G
         per_doc.append((ed, ep, un, float(G.trace()), float(G.sum()), isod / s_len))
-    e_raw = torch.cat(e_raw_s); e_P = torch.cat(e_P_s)
-    uni = torch.cat(uni_s); iso = torch.cat(iso_s)
-    cross = torch.cat(cross_s); k_raw = torch.cat(k_raw_s)
-    p2 = torch.cat(p2_s); p3 = torch.cat(p3_s)
+    e_raw = torch.cat(e_raw_s)
+    e_P = torch.cat(e_P_s)
+    uni = torch.cat(uni_s)
+    iso = torch.cat(iso_s)
+    cross = torch.cat(cross_s)
+    k_raw = torch.cat(k_raw_s)
+    p2 = torch.cat(p2_s)
+    p3 = torch.cat(p3_s)
     del ck
     sent = _sentinel_mask(layer, P, J)                  # [N, S] — тот же срез, что у E-37
     alive = (~sent).reshape(-1)                          # [n_pos] в том же порядке
     assert int(alive.sum()) > 0
-    b_all = torch.cat(b_s); bc_all = torch.cat(bc_s)
+    b_all = torch.cat(b_s)
+    bc_all = torch.cat(bc_s)
     assert e_raw.min() > 0
     # (P J)ᵢ = pᵢ(Jᵢ − m) ⇒ Σ‖PJ‖² обязано совпасть с Σᵢ p²dᵢ — это и есть a_sum ниже
     a_sum, b_sum, bc_sum = float(e_P.sum()), float(b_all.sum()), float(bc_all.sum())
@@ -287,8 +301,12 @@ def _layer_numbers(layer: int) -> dict:
             s2u = Pu.pow(2).sum(-1)
             iso_u = (s2u - 2 * Pu.pow(3).sum(-1) + s2u.pow(2)) / K
             a = Pu.pow(2) * dv                                # [chunk, K] = pᵢ²dᵢ
-            a_l.append(a.sum(1)); e_l.append(g.pow(2).sum((1, 2))); iso_l.append(iso_u)
-            s_a += float(a.sum()); s_b += float(dv.sum()); s_e += float(g.pow(2).sum())
+            a_l.append(a.sum(1))
+            e_l.append(g.pow(2).sum((1, 2)))
+            iso_l.append(iso_u)
+            s_a += float(a.sum())
+            s_b += float(dv.sum())
+            s_e += float(g.pow(2).sum())
             s_bc += float(dv.sum(1).mul(s2u).sum())
             del Pu, Ju, g
         a_n, e_n, iso_n = torch.cat(a_l), torch.cat(e_l), torch.cat(iso_l)
@@ -453,11 +471,11 @@ def _selfcheck(res: dict, p_identical: bool) -> dict:
                  "константа по слоям: сравнивать O1_rel между слоями корректно, а сам iso "
                  "про слой ничего не говорит")}
     chk["algebra"] = {
-        "O2_equals_O3_max_rel": max(res["layers"][str(l)]["identity_O2_vs_O3_rel"]
-                                    for l in LAYERS),
+        "O2_equals_O3_max_rel": max(res["layers"][str(li)]["identity_O2_vs_O3_rel"]
+                                    for li in LAYERS),
         "O2_equals_O3_tol": 1e-4,
-        "g_uni_gauge_free_max": max(res["layers"][str(l)]["g_uni_gauge_free_max"]
-                                    for l in LAYERS),
+        "g_uni_gauge_free_max": max(res["layers"][str(li)]["g_uni_gauge_free_max"]
+                                    for li in LAYERS),
         "g_uni_gauge_free_tol": GF_UNI_MAX,
         "note": ("O2 = O3, потому что обе меры = ‖Jᵀ1‖²/(K‖J‖²_F): "
                  "Σ_k(u_kᵀ1)²λ_k = 1ᵀJJᵀ1 = ‖Jᵀ1‖². У J^gf uniform-доля нулевая, "
@@ -472,25 +490,25 @@ def _selfcheck(res: dict, p_identical: bool) -> dict:
                 f"(rel {v['rel_err']:.3%} > {ANCHOR_TOL:.0%}) — протокол разъехался")
     assert chk["algebra"]["O2_equals_O3_max_rel"] <= 1e-4, "тождество O2=O3 не подтвердилось"
     chk["null_iid_control"] = {
-        "O1_rel_iid_by_layer": {str(l): res["layers"][str(l)]["nulls"]["iid"]["O1_rel"]
-                                for l in LAYERS},
+        "O1_rel_iid_by_layer": {str(li): res["layers"][str(li)]["nulls"]["iid"]["O1_rel"]
+                                for li in LAYERS},
         "tol": 0.25,
         "note": ("на изотропном J отношение O1/iso обязано быть ~1: это проверка всего "
                  "механизма разложения, а не данных")}
-    for l, v in chk["null_iid_control"]["O1_rel_iid_by_layer"].items():
+    for li, v in chk["null_iid_control"]["O1_rel_iid_by_layer"].items():
         assert abs(v - 1.0) <= chk["null_iid_control"]["tol"], \
-            f"L{l}: изотропный null дал O1/iso = {v} — разложение или iso неверны"
+            f"L{li}: изотропный null дал O1/iso = {v} — разложение или iso неверны"
     # отношения на ОДНОЙ подвыборке (real/iid/direction) + то, что подвыборка не уехала
     chk["same_subsample_ratios"] = {}
-    for l in LAYERS:
-        r = res["layers"][str(l)]
+    for li in LAYERS:
+        r = res["layers"][str(li)]
         t = r["nulls_same_slice"]
         rel_sub, rel_corp = t["O1_rel_by_kind"]["real"], r["O1_rel"]
         assert abs(rel_sub / rel_corp - 1.0) <= 0.05, (
-            f"L{l}: real O1/iso на срезе null'ов {rel_sub:.4g} не совпадает с корпусным "
+            f"L{li}: real O1/iso на срезе null'ов {rel_sub:.4g} не совпадает с корпусным "
             f"{rel_corp:.4g} — срез позиций собран неверно")
         k = r["K_from_I_minus_P"]["alive_non_sentinel"]
-        chk["same_subsample_ratios"][str(l)] = {
+        chk["same_subsample_ratios"][str(li)] = {
             "real_over_direction_same_subsample": t["real_over_direction"],
             "real_over_direction_old_mixed_agg": r["O1_rel_over_null_direction"],
             "iid_by_domain_max_dev": max(abs(v - 1.0) for v in
@@ -501,7 +519,7 @@ def _selfcheck(res: dict, p_identical: bool) -> dict:
             "frac_minus_e37_alive": k["minus_e37"],
             "sent_frac": r["sentinel"]["sent_frac"],
         }
-        assert 0.0 < k["cos_J_PJ"] <= 1.0, f"L{l}: cos(J,PJ) = {k['cos_J_PJ']} вне (0,1]"
+        assert 0.0 < k["cos_J_PJ"] <= 1.0, f"L{li}: cos(J,PJ) = {k['cos_J_PJ']} вне (0,1]"
     assert chk["algebra"]["g_uni_gauge_free_max"] <= GF_UNI_MAX, (
         "у J^gf осталась uniform-компонента — p не нормирован или P не тот")
     return chk

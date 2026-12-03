@@ -223,7 +223,7 @@ def main():
     log(f"# pool: {nd} доков { {d: len(v) for d, v in dom_pos.items()} }")
 
     a12r3 = json.load(open(A12_R3, encoding="utf-8"))
-    a12r2 = json.load(open(A12_R2, encoding="utf-8"))
+    _a12r2 = json.load(open(A12_R2, encoding="utf-8"))
     a11f = json.load(open(A11F, encoding="utf-8"))
     st = np.load(STORE_R3)
     hs_g = st["hs_g"]
@@ -505,7 +505,7 @@ def main():
                              "margin": max(e["null_mean_p99_abs"], MARGIN_FLOOR),
                              "n_D_pos": int(sum(1 for x in Ds if x > 0))}
         per_dom[dom] = drec
-    log(f"# per-domain готово")
+    log("# per-domain готово")
 
     # ---------- secondary: rep_ratio / fidelity (n = 32) ----------
     fid_all = {rec["doc"]: rec["fidelity"]

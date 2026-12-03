@@ -223,7 +223,7 @@ def summarize():
     lmap = {e["doc"]: e.get("spear_a") for e in json.load(open(Q3))["per_doc"]}
     pairs = [(e["spear_a"], lmap[e["doc"]]) for e in R["per_doc"]
              if e["spear_a"] is not None and lmap.get(e["doc"]) is not None]
-    mine = [a for a, _ in pairs]
+    _mine = [a for a, _ in pairs]
     ll = [b for _, b in pairs]
     lmed, lci = bootstrap_ci_median(ll, n=BOOT_N, seed=BOOT_SEED)
     dmed, dci = bootstrap_ci_median([a - b for a, b in pairs], n=BOOT_N, seed=BOOT_SEED)

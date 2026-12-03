@@ -8,17 +8,19 @@
 + честный null: j_paired на реальных 64 доках против ЕГО ШЕ же shuffled-бейслайна и против
   синтетики C1/C3/C5 на ТОМ ЖЕ бюджете 64 доков (прежний thr калиброван на 200 — несравнимо).
 Оценка delta — ровно оценщик lag14 (per-doc median_t cos(v_i+k, v_i)); ничего не переопределяем."""
-import os, sys, json
+import os
+import sys
+import json
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
-import matplotlib
+import numpy as np  # noqa: E402
+import matplotlib  # noqa: E402
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp55_modes as M
-import exp53b_servo as E
-import exp55_sbi as S
+import exp55_modes as M  # noqa: E402
+import exp53b_servo as E  # noqa: E402
+import exp55_sbi as S  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "results", "e56")
@@ -49,12 +51,18 @@ res["ext_curve"] = {str(k): dict(delta=cur_ext[k]["delta"], med=cur_ext[k]["med"
 
 fig, ax = plt.subplots(1, 2, figsize=(12, 4.5))
 ax[0].errorbar(k14, d14, yerr=s14, fmt="o-", capsize=3)
-ax[0].axhline(0, color="k", lw=.6); ax[0].set_title("pooled Δ(k) ± σ (стаг0, 14 лагов)")
-ax[0].set_xlabel("lag k"); ax[0].grid(alpha=.3)
+ax[0].axhline(0, color="k", lw=.6)
+ax[0].set_title("pooled Δ(k) ± σ (стаг0, 14 лагов)")
+ax[0].set_xlabel("lag k")
+ax[0].grid(alpha=.3)
 ax[1].errorbar(ke, de, yerr=se, fmt="s-", capsize=3)
-ax[1].axhline(0, color="k", lw=.6); ax[1].set_title("расширенные лаги до 64 (тот же оценщик)")
-ax[1].set_xlabel("lag k"); ax[1].grid(alpha=.3)
-fig.tight_layout(); fig.savefig(f"{OUT}/f1_delta_sigma.png", dpi=110); plt.close(fig)
+ax[1].axhline(0, color="k", lw=.6)
+ax[1].set_title("расширенные лаги до 64 (тот же оценщик)")
+ax[1].set_xlabel("lag k")
+ax[1].grid(alpha=.3)
+fig.tight_layout()
+fig.savefig(f"{OUT}/f1_delta_sigma.png", dpi=110)
+plt.close(fig)
 
 # ---------- шаг 2: per-doc кривые + классификация ----------
 def perdoc(doc, lags):
@@ -88,10 +96,13 @@ fig, ax = plt.subplots(figsize=(11, 5))
 for nm, v in pdoc.items():
     xs = [k for k in KS if k <= 20]
     ax.plot(xs, [v["curve"][k] for k in xs], color=COL[v["dom"]], alpha=.35, lw=.9)
-ax.axhline(0, color="k", lw=.6); ax.set_xlabel("lag k")
+ax.axhline(0, color="k", lw=.6)
+ax.set_xlabel("lag k")
 ax.set_title(f"Δ_doc(k), {len(pdoc)} доков (цвет — домен); типы: {cnt}")
 ax.grid(alpha=.3)
-fig.tight_layout(); fig.savefig(f"{OUT}/f2_perdoc_curves.png", dpi=110); plt.close(fig)
+fig.tight_layout()
+fig.savefig(f"{OUT}/f2_perdoc_curves.png", dpi=110)
+plt.close(fig)
 
 # ---------- шаг 4: траектории u_t в top-3 PCA ----------
 picks = [d for dom in doms for d in docs if d["dom"] == dom][:3]
@@ -108,9 +119,13 @@ for i, d in enumerate(picks):
     for a, b, lbl in ((0, 1, "xy"), (0, 2, "xz"), (1, 2, "yz")):
         axx = fig.add_subplot(3, 3, i * 3 + (lbl == "xy") + 2 * (lbl == "xz") + 3 * (lbl == "yz"))
         sc = axx.scatter(Y[:, a], Y[:, b], c=np.arange(len(Y)), cmap="viridis", s=7)
-        axx.set_title(f"{d['name']} {lbl}"); axx.grid(alpha=.3); axx.set_aspect("equal")
+        axx.set_title(f"{d['name']} {lbl}")
+        axx.grid(alpha=.3)
+        axx.set_aspect("equal")
 fig.colorbar(sc, ax=fig.axes, fraction=.02, label="t")
-fig.tight_layout(); fig.savefig(f"{OUT}/f3_pca_trajectories.png", dpi=100); plt.close(fig)
+fig.tight_layout()
+fig.savefig(f"{OUT}/f3_pca_trajectories.png", dpi=100)
+plt.close(fig)
 json.dump(trajs, open(f"{OUT}/f3_traj_coords.json", "w"), default=float)
 
 # ---------- честный null: j_paired на бюджете real (64), не 200 ----------

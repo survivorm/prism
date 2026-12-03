@@ -16,7 +16,6 @@ committer-date <= started_at артефакта. Считается двумя �
 import datetime as dt
 import hashlib
 import json
-import os
 import subprocess
 import sys
 import time

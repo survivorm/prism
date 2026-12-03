@@ -176,9 +176,9 @@ def main() -> int:
 
     worst = max((abs(e['rel_err']) for e in repro_err if 'rel_err' in e),
                 default=0.0)
-    changed = [l for l, r in out_layers.items()
+    changed = [li for li, r in out_layers.items()
                if r['decision_buggy'] != r['decision_hc3']]
-    both_perm = [l for l, r in out_layers.items()
+    both_perm = [li for li, r in out_layers.items()
                  if r['decision_hc3'] == r['decision_perm_hc3']]
 
     res = {
@@ -212,8 +212,8 @@ def main() -> int:
         },
     }
 
-    sig_bug = [l for l, r in out_layers.items() if r['decision_buggy'] == 'B_accepted']
-    sig_hc3 = [l for l, r in out_layers.items() if r['decision_hc3'] == 'B_accepted']
+    sig_bug = [li for li, r in out_layers.items() if r['decision_buggy'] == 'B_accepted']
+    sig_hc3 = [li for li, r in out_layers.items() if r['decision_hc3'] == 'B_accepted']
     if len(sig_hc3) == len(out_layers) and len(sig_bug) == 0:
         summary = ('honest HC3 делает alpha значимым на всех слоях '
                    '(%d/%d) там, где багованная формула не давала значимости '
@@ -240,9 +240,9 @@ def main() -> int:
                      indent=1))
     print('\nlayer  n   alpha   se_bug   se_hc3   ratio  p_bug   p_hc3   '
           'perm_p  dec_bug->dec_hc3')
-    for l, r in out_layers.items():
+    for li, r in out_layers.items():
         print('%5s %4d %8.3f %8.3f %8.4f %7.1f %7.3f %8.2e %8.4f  %s -> %s'
-              % (l, r['n'], r['alpha'], r['alpha_se_buggy'],
+              % (li, r['n'], r['alpha'], r['alpha_se_buggy'],
                  r['alpha_se_hc3'], r['se_ratio_honest_over_buggy'],
                  r['alpha_p_buggy'], r['alpha_p_hc3'],
                  r['perm_p_honest_hc3'], r['decision_buggy'],

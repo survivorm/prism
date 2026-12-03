@@ -10,8 +10,8 @@ T2: v_t с сохранением выравнивания (None-пропуск�
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
-import json
-import numpy as np
+import json  # noqa: E402
+import numpy as np  # noqa: E402
 
 z = np.load("/data/prism_kernels/exp47b/exp47b_gen_kinematics.npz", allow_pickle=True)
 docs = json.load(open("../results/exp47b_gen_kinematics.json"))["docs"]
@@ -65,11 +65,13 @@ for d in docs:
 
 Pc = np.vstack(pooled_centered)
 _, S2, _ = np.linalg.svd(Pc, full_matrices=False)
-ev = S2 ** 2 / (S2 ** 2).sum(); cum = np.cumsum(ev)
+ev = S2 ** 2 / (S2 ** 2).sum()
+cum = np.cumsum(ev)
 cs = np.array(cs_all)
 nrm = np.array(normed_pairs)
 def spear(x, y):
-    rx = np.argsort(np.argsort(x)); ry = np.argsort(np.argsort(y))
+    rx = np.argsort(np.argsort(x))
+    ry = np.argsort(np.argsort(y))
     return float(np.corrcoef(rx, ry)[0, 1])
 big = nrm[:, 0] > 0.02
 out = {

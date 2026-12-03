@@ -23,9 +23,9 @@ import torch
 
 torch.set_num_threads(1)   # не забирать все ядра (другие refit'ы/задачи)
 
-import exp33r_gauge_anatomy as E33R
-from exp36_gauge_anatomy import (
-    CKPT_DIR, DELTA_GRID, LAYERS, _clean, _fmt, _np2py, dsvd_right,
+import exp33r_gauge_anatomy as E33R  # noqa: E402
+from exp36_gauge_anatomy import (  # noqa: E402
+    CKPT_DIR, LAYERS, _clean, _fmt, dsvd_right,
     p_apply, verdict,
 )
 
@@ -57,7 +57,7 @@ def main():
     t0 = time.time()
     res = json.load(open(JSON))
     docs = res["meta"]["n_docs"]
-    cks = {l: E33R.load_layer(CKPT_DIR, l) for l in LAYERS}
+    cks = {li: E33R.load_layer(CKPT_DIR, li) for li in LAYERS}
     ck0 = cks[LAYERS[0]]
     domains = sorted({k[0] for k in ck0["JR"]})
     doclist = [(d, s) for d in domains for s in range(ck0["n_samples"])]
@@ -75,9 +75,9 @@ def main():
         if i in done:
             continue
         row = {}
-        for l in LAYERS:
-            Jdoc, Pdoc, sent = E33R.load_doc(cks[l], d, s)
-            row[str(l)] = doc_d3_norm(Jdoc, Pdoc, sent, R, DT)
+        for li in LAYERS:
+            Jdoc, Pdoc, sent = E33R.load_doc(cks[li], d, s)
+            row[str(li)] = doc_d3_norm(Jdoc, Pdoc, sent, R, DT)
             del Jdoc, Pdoc, sent
         done[i] = row
         json.dump(_clean({str(k): v for k, v in done.items()}),
@@ -87,18 +87,18 @@ def main():
 
     # --- update JSON (ckpt хранит NaN как None через _clean) ---
     for i in range(docs):
-        for l in LAYERS:
-            res["per_doc"][str(i)][str(l)]["d3"] = {
-                k: [None if v is None else v for v in done[i][str(l)][k]]
-                for k in done[i][str(l)]}
+        for li in LAYERS:
+            res["per_doc"][str(i)][str(li)]["d3"] = {
+                k: [None if v is None else v for v in done[i][str(li)][k]]
+                for k in done[i][str(li)]}
 
     # summary d3
-    for l in LAYERS:
+    for li in LAYERS:
         d3s = {}
         for v in ("fp", "dyn", "dp"):
             key = "d3_" + v
             arr_raw = np.concatenate(
-                [np.asarray(res["per_doc"][str(i)][str(l)]["d3"][key],
+                [np.asarray(res["per_doc"][str(i)][str(li)]["d3"][key],
                              dtype=float) for i in range(docs)])
             n_total = arr_raw.size
             arr = arr_raw[np.isfinite(arr_raw)]
@@ -109,7 +109,7 @@ def main():
                 "n": int(arr.size),
                 "frac_nan": 1.0 - arr.size / max(1, n_total),
             }
-        res["summary"][str(l)]["d3"] = d3s
+        res["summary"][str(li)]["d3"] = d3s
 
     # meta
     res["meta"]["d3_refit"] = {
@@ -155,9 +155,9 @@ def main():
     d3 = ["## D3: fixed-P vs dynamic (Δ=1, медианы, rad)",
           "| layer | P(p̄)·J | P(p_t)·J | ΔP_t·J |",
           "|---|---|---|---|"]
-    for l in LAYERS:
-        d = res["summary"][str(l)]["d3"]
-        d3.append(f"| {l} | {_fmt(d['d3_fp'].get('median'))} "
+    for li in LAYERS:
+        d = res["summary"][str(li)]["d3"]
+        d3.append(f"| {li} | {_fmt(d['d3_fp'].get('median'))} "
                   f"| {_fmt(d['d3_dyn'].get('median'))} "
                   f"| {_fmt(d['d3_dp'].get('median'))} |")
     d3.append("")

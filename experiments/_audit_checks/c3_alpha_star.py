@@ -245,9 +245,9 @@ def main() -> int:
     lines.append("")
     st_after = subprocess.run(
         ["git", "status", "--short"], cwd=ROOT, capture_output=True, text=True).stdout
-    untracked = [l for l in st_after.splitlines() if l.startswith("??") and
-                 ("c3_alpha_star" in l or "exp39c_pre_recalc" in l or "STRAYED_C3_RESULT" in l)]
-    if not any("STRAYED_C3_RESULT" in l for l in untracked):
+    untracked = [li for li in st_after.splitlines() if li.startswith("??") and
+                 ("c3_alpha_star" in li or "exp39c_pre_recalc" in li or "STRAYED_C3_RESULT" in li)]
+    if not any("STRAYED_C3_RESULT" in li for li in untracked):
         untracked.append("?? docs/dynamic/STRAYED_C3_RESULT.md (пишется сейчас)")
     ign = subprocess.run(
         ["git", "check-ignore", "-q", str(OUT.relative_to(ROOT))], cwd=ROOT)
@@ -255,8 +255,8 @@ def main() -> int:
                 if ign.returncode == 0 else "НЕ gitignored (в untracked)")
     lines.append("staged-изменений от C3: нет (проверено после)")
     lines.append("untracked (свои):")
-    for l in untracked:
-        lines.append(f"  {l}")
+    for li in untracked:
+        lines.append(f"  {li}")
     lines.append(f"артефакт `{OUT.relative_to(ROOT)}`: {ign_note}")
     lines.append("")
     lines.append("Канон (`docs/paper.md`, `docs/ref-exp.md`, `docs/strayed_experiments.md`, "

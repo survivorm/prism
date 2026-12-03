@@ -37,7 +37,6 @@ import argparse
 import hashlib
 import json
 import os
-import sys
 import time
 
 import numpy as np
@@ -132,9 +131,9 @@ def _forward_prefix(m, s: dict, S: int, layers: list[int], positions: list[int])
         out = m(input_ids=ids, attention_mask=attn, output_hidden_states=True)
     logits = out.logits[0].float().cpu()
     hs: dict[int, dict[int, torch.Tensor]] = {}
-    for l in layers:
-        hs[l] = {
-            p: out.hidden_states[l + 1][0, S - 1 - p, :].float().cpu()
+    for li in layers:
+        hs[li] = {
+            p: out.hidden_states[li + 1][0, S - 1 - p, :].float().cpu()
             for p in positions
             if p < S
         }
@@ -171,7 +170,7 @@ def main(
     layers = list(layers)
     domains = list(domains)
     D = m.config.hidden_size
-    V = m.config.vocab_size
+    _V = m.config.vocab_size
 
     print(f"Loading pool: {n_samples} x {len(domains)} @ 256 tokens...")
     pool = _load_pool(model, domains, n_samples, 256)
@@ -233,8 +232,8 @@ def main(
         # v11: accept only COMPLETE ckpts (partial -> missing keys in
         # _metrics -> KeyError). Key coverage, NOT count: leftover extra
         # keys (stale v10 (128,64)/(128,65)) are fine; missing keys not.
-        _exp = {(d, si, l, S, p) for d in domains for si in range(n_samples)
-                for l in layers for (S, _, p) in cfgs}
+        _exp = {(d, si, li, S, p) for d in domains for si in range(n_samples)
+                for li in layers for (S, _, p) in cfgs}
         _miss = _exp - set(ck["JR"])
         if _miss:
             print(f"ckpt coverage: missing {len(_miss)} keys -> fresh run")
@@ -248,11 +247,13 @@ def main(
         if isinstance(ckpt_fp, str):
             # legacy v10 ckpt: no per-domain fp -> the only unverifiable
             # domain is math (v11 pool fix); regenerate it, reuse the rest.
-            dom_ok = lambda d: d != "math"
-            fp_note = "legacy ckpt: U128 set-equality; math regenerated"
+            def dom_ok(d):
+                return d != 'math'
+            _fp_note_ = "legacy ckpt: U128 set-equality; math regenerated"
         else:
-            dom_ok = lambda d: pool_fp[d] == ckpt_fp.get(d)
-            fp_note = "per-domain pool fp"
+            def dom_ok(d):
+                return pool_fp[d] == ckpt_fp.get(d)
+            _fp_note = "per-domain pool fp"
         if u128_ok:
             for k in ck["JR"]:
                 if k in _exp and dom_ok(k[0]):
@@ -272,8 +273,8 @@ def main(
     for dom in domains:
         for si in range(n_samples):
             for S in Ss:
-                need_p = sorted({p for l in layers for (S2, _, p) in cfgs
-                                 if S2 == S and (dom, si, l, S, p) not in JR})
+                need_p = sorted({p for li in layers for (S2, _, p) in cfgs
+                                 if S2 == S and (dom, si, li, S, p) not in JR})
                 if need_p:
                     fwd[(dom, si, S)] = _forward_prefix(m, pool[dom][si], S, layers, need_p)
     print(f"Forward cache: {len(fwd)} forwards")
@@ -284,9 +285,9 @@ def main(
     done = len(JR)
     for dom in domains:
         for si in range(n_samples):
-            for l in layers:
+            for li in layers:
                 for (S, _, p) in cfgs:
-                    if (dom, si, l, S, p) in JR:
+                    if (dom, si, li, S, p) in JR:
                         continue  # reused from checkpoint
                     f = fwd[(dom, si, S)]
                     p128 = torch.softmax(f["logits"][-(p + 1)], dim=-1)[U128]
@@ -294,14 +295,14 @@ def main(
                     ids_k = pool[dom][si]["input_ids"][:, : S - p]
                     mask_k = pool[dom][si]["attention_mask"][:, : S - p]
                     Jr = compute_jacobian_for_tokens(
-                        m, l, ids_k.to(m.device), mask_k.to(m.device), U128,
+                        m, li, ids_k.to(m.device), mask_k.to(m.device), U128,
                     ).float()
-                    JR[(dom, si, l, S, p)] = Jr.cpu()
-                    P128[(dom, si, l, S, p)] = p128.cpu()
-                    RANKS[(dom, si, l, S, p)] = _ranks(Jr)
-                    H[(dom, si, l, S, p)] = f["hs"][l][p]
+                    JR[(dom, si, li, S, p)] = Jr.cpu()
+                    P128[(dom, si, li, S, p)] = p128.cpu()
+                    RANKS[(dom, si, li, S, p)] = _ranks(Jr)
+                    H[(dom, si, li, S, p)] = f["hs"][li][p]
                     done += 1
-                print(f"  {dom} s{si} L{l}: {len(cfgs)} J done ({done}/{total})")
+                print(f"  {dom} s{si} L{li}: {len(cfgs)} J done ({done}/{total})")
     if done > 0 or len(JR) < total:  # v11: persist newly computed J (reuse+new)
         torch.save({"JR": JR, "P128": P128, "RANKS": RANKS, "H": H,
                     "cfgs": cfgs, "U128": U128, "pool_fp": pool_fp,
@@ -364,16 +365,16 @@ def _metrics(JR, P128, RANKS, H, D, layers, domains, n_samples, cfgs,
     # строка провенанса U128_source в манифесте, на метрики не влияет.
 
     # ---- per-layer metrics -------------------------------------------------
-    n = n_samples * len(domains)
+    _n = n_samples * len(domains)
     Ss = sorted({S for S, _, _ in cfgs})
     Ks = (32, 64, 128)
     pos_pairs_S64 = ((0, 1), (1, 2), (2, 4), (4, 8), (8, 16))
     pos_pairs_Sother = ((0, 1), (1, 2))
     pos_pairs_S128 = ((0, 1), (1, 2), (32, 33))  # v11: dip diagnostic (64,65 = causal identity, retired)
     per_layer: dict[str, dict] = {}
-    for l in layers:
-        missing = [(d, si, l, 64, 0) for d in domains for si in range(n_samples)
-                   if (d, si, l, 64, 0) not in JR]
+    for li in layers:
+        missing = [(d, si, li, 64, 0) for d in domains for si in range(n_samples)
+                   if (d, si, li, 64, 0) not in JR]
         assert not missing, f"JR missing {len(missing)} keys, e.g. {missing[:3]}"
         Lres: dict = {"D": D}
         Lres["configs"] = {}
@@ -382,7 +383,7 @@ def _metrics(JR, P128, RANKS, H, D, layers, domains, n_samples, cfgs,
         for S in Ss:
             stds = []
             for dom in domains:
-                hs_d = torch.stack([H[(dom, si, l, S, 0)] for si in range(n_samples)])
+                hs_d = torch.stack([H[(dom, si, li, S, 0)] for si in range(n_samples)])
                 stds.append(hs_d.std(dim=0, unbiased=False).norm().item())
             sig_d[S] = float(np.mean(stds))
         Lres["sigma_d"] = {str(S): sig_d[S] for S in Ss}
@@ -394,11 +395,11 @@ def _metrics(JR, P128, RANKS, H, D, layers, domains, n_samples, cfgs,
                 for dom in domains:
                     js, hs = [], []
                     for si in range(n_samples):
-                        Jk = JR[(dom, si, l, S, 0)][:K]
-                        pkv = P128[(dom, si, l, S, 0)][:K]
+                        Jk = JR[(dom, si, li, S, 0)][:K]
+                        pkv = P128[(dom, si, li, S, 0)][:K]
                         pkv = pkv / pkv.sum()
                         js.append(softmax_jacobian(Jk, pkv).cpu())
-                        hs.append(H[(dom, si, l, S, 0)])
+                        hs.append(H[(dom, si, li, S, 0)])
                     for i in range(n_samples):
                         for j2 in range(i + 1, n_samples):
                             d = (hs[i] - hs[j2]).norm().item()
@@ -417,10 +418,12 @@ def _metrics(JR, P128, RANKS, H, D, layers, domains, n_samples, cfgs,
                     rk_ent, rk_st, rk_pr, gs = [], [], [], []
                     for dom in domains:
                         for si in range(n_samples):
-                            Jk = JR[(dom, si, l, S, p)][:K]
+                            Jk = JR[(dom, si, li, S, p)][:K]
                             rk = _ranks(Jk)
-                            rk_ent.append(rk[0]); rk_st.append(rk[1]); rk_pr.append(rk[2])
-                            pkv = P128[(dom, si, l, S, p)][:K]
+                            rk_ent.append(rk[0])
+                            rk_st.append(rk[1])
+                            rk_pr.append(rk[2])
+                            pkv = P128[(dom, si, li, S, p)][:K]
                             pkv = pkv / pkv.sum()
                             Jp = softmax_jacobian(Jk, pkv)
                             gs.append(float(Jp.pow(2).sum() / Jk.pow(2).sum().clamp_min(1e-12)))
@@ -435,7 +438,7 @@ def _metrics(JR, P128, RANKS, H, D, layers, domains, n_samples, cfgs,
         _pu = {64: pos_pairs_S64, 128: pos_pairs_S128}
         Lres["pos_pairs"] = {str(S): [list(pr) for pr in
             _pu.get(S, pos_pairs_Sother)] for S in Ss}
-        print(f"L{l}: configs done")
+        print(f"L{li}: configs done")
 
         # C_a per (S, K) on pos pairs: 3 conventions + L; per-sample lists
         # for the baseline (S=64, K=64) feed the local half-split bootstrap.
@@ -449,11 +452,11 @@ def _metrics(JR, P128, RANKS, H, D, layers, domains, n_samples, cfgs,
                     cpos, csame_l, csame_r, craw, lpos, lsame, lraw = [], [], [], [], [], [], []
                     for dom in domains:
                         for si in range(n_samples):
-                            J1, J2 = JR[(dom, si, l, S, p1)][:K], JR[(dom, si, l, S, p2)][:K]
-                            H1, H2 = H[(dom, si, l, S, p1)], H[(dom, si, l, S, p2)]
+                            J1, J2 = JR[(dom, si, li, S, p1)][:K], JR[(dom, si, li, S, p2)][:K]
+                            H1, H2 = H[(dom, si, li, S, p1)], H[(dom, si, li, S, p2)]
                             d = (H1 - H2).norm().item()
-                            pk1 = (P128[(dom, si, l, S, p1)][:K] / P128[(dom, si, l, S, p1)][:K].sum())
-                            pk2 = (P128[(dom, si, l, S, p2)][:K] / P128[(dom, si, l, S, p2)][:K].sum())
+                            pk1 = (P128[(dom, si, li, S, p1)][:K] / P128[(dom, si, li, S, p1)][:K].sum())
+                            pk2 = (P128[(dom, si, li, S, p2)][:K] / P128[(dom, si, li, S, p2)][:K].sum())
                             J1p = softmax_jacobian(J1, pk1)
                             J2p = softmax_jacobian(J2, pk2)
                             J1s_l = softmax_jacobian(J1, pk1)
@@ -469,7 +472,7 @@ def _metrics(JR, P128, RANKS, H, D, layers, domains, n_samples, cfgs,
                             lraw.append((J1 - J2).norm().item() / max(d, 1e-12))
                             if S == 64 and K == 64:
                                 base_samples.append((dom, cpos[-1], csame_l[-1], craw[-1]))
-                                base_cos_p.append(_cos(P128[(dom, si, l, S, p1)], P128[(dom, si, l, S, p2)]))
+                                base_cos_p.append(_cos(P128[(dom, si, li, S, p1)], P128[(dom, si, li, S, p2)]))
                     key = f"S{S}_K{K}_pair{p1}_{p2}"
                     Lres["configs"].setdefault(key, {})
                     Lres["configs"][key].update({
@@ -487,7 +490,7 @@ def _metrics(JR, P128, RANKS, H, D, layers, domains, n_samples, cfgs,
         }
         # v11 dip diagnostic: C_a(S=128, pos 32->33, ctx 96/97) vs pos0 (ctx 127).
         Lres["trunc_test"] = Lres["configs"].get("S128_K64_pair32_33", {})
-        per_layer[str(l)] = Lres
+        per_layer[str(li)] = Lres
     return per_layer
 
 def _selfcheck() -> None:
@@ -497,7 +500,8 @@ def _selfcheck() -> None:
     r = _ranks(J1)
     assert abs(r[0] - 1.0) < 1e-4 and abs(r[1] - 1.0) < 1e-3, f"rank-1: {r}"
     # rank-8 block: [I8 | 0] -> all three ranks = 8 exactly.
-    Jf = torch.zeros(8, 16); Jf[:, :8] = torch.eye(8)
+    Jf = torch.zeros(8, 16)
+    Jf[:, :8] = torch.eye(8)
     r = _ranks(Jf)
     assert all(abs(x - 8.0) < 1e-4 for x in r), f"rank-8: {r}"
     # F formula: r_eff = min dim -> F = 1/sqrt(min*(K+D-min)).

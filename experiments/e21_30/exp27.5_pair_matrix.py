@@ -77,10 +77,10 @@ def main() -> None:
     outs_pt: dict = {}
     sanity_ok = True
 
-    for l in LAYER_SET:
+    for li in LAYER_SET:
         Jg, hs = [], []
         for (di, si) in pts:
-            key = (di, si, l, S, POS)
+            key = (di, si, li, S, POS)
             Jk = JR[key][:K]
             pkv = P128[key][:K]
             pkv = pkv / pkv.sum()
@@ -118,14 +118,14 @@ def main() -> None:
             "samples": [f"{d}_{si}" for (d, si) in pts],
             "matrix": M.tolist(),
         }
-        out_json["layers"][str(l)] = blk
-        outs_pt[str(l)] = M
-        line = (f"L{l:2d}: min={v.min():+.3f} p5={np.percentile(v, 5):+.3f} "
+        out_json["layers"][str(li)] = blk
+        outs_pt[str(li)] = M
+        line = (f"L{li:2d}: min={v.min():+.3f} p5={np.percentile(v, 5):+.3f} "
                 f"mean={v.mean():+.3f} p95={np.percentile(v, 95):+.3f} "
                 f"max={v.max():+.3f} | same {np.mean(same):+.3f} "
                 f"cross {np.mean(cross):+.3f}")
         if rjson is not None:
-            jb = rjson["layers"][str(l)]["configs"][f"S{S}_K{K}_p0"]["C_b_mean"]
+            jb = rjson["layers"][str(li)]["configs"][f"S{S}_K{K}_p0"]["C_b_mean"]
             ok = abs(float(np.mean(same)) - jb) < 1e-4
             sanity_ok = sanity_ok and ok
             line += f" | JSON C_b_mean {jb:+.4f} match={ok}"

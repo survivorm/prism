@@ -2,13 +2,15 @@
 """E-62x: (A) тест r2=1 — двухвременка или «dip+floor» (ревью E-62, приоритет 1);
 (B) робастность фазового R̄ к семени σ-бутстрапа (самоаудит: L23-контроль fixw
 не сошёлся с E-60d — 0.57 vs 0.79). Источники: Qwen L{1,5,11,17,23}, LFM3 L23, 4B."""
-import json, os, sys
+import json
+import os
+import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.join(_HERE, ".."))   # = experiments/, чтобы "../results/..." -> <repo>/results/...
 os.makedirs(os.path.join(_HERE, "..", "..", "results", "e62"), exist_ok=True)
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, _HERE)
 from exp62_batt_lib import curve_u, K  # noqa: E402
 
@@ -30,7 +32,8 @@ def fits(tgt, dm_order):
             for dm in dm_order:
                 x = tgt[dm][:NL]
                 co = np.linalg.lstsq(G, x, rcond=None)[0]
-                sse += float(np.sum((x - G @ co) ** 2)); tt += float(np.sum(x ** 2))
+                sse += float(np.sum((x - G @ co) ** 2))
+                tt += float(np.sum(x ** 2))
             if best["2"] is None or sse < best["2"][0]:
                 best["2"] = (sse, tt, a, b)
         G1 = np.stack([Ga2, ONES], 1)
@@ -126,7 +129,8 @@ def main():
             Rb = {dm: [] for dm in W}
             for n in order:
                 V = curve_u(z[f"{n}_L23_u"], z[f"{n}_L23_hn"])
-                y = []; sg = []
+                y = []
+                sg = []
                 for k in K:
                     P = np.einsum("ij,ij->i", V[:-k], V[k:])
                     y.append(float(np.median(P)))

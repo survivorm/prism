@@ -8,14 +8,16 @@
 Запуск:
   setsid nohup ./run_one.sh at0_10_line_r3 ".venv/bin/python -u experiments/_audit_checks/at0_10_line_r3.py" < /dev/null &
 """
-import os, sys, json
+import os
+import sys
+import json
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # для import at0_10_line
 from tools.artifact_io import dump_json_atomic  # noqa: E402
-from at0_10_line import load_docs, pooled_acf, JC, B_NULL, WIN  # noqa: E402
+from at0_10_line import load_docs, pooled_acf, B_NULL, WIN  # noqa: E402
 
 R1 = os.path.join(ROOT, "results/_audit_checks/at0_10_line.json")
 OUT = os.path.join(ROOT, "results/_audit_checks/at0_10_line_r3.json")

@@ -102,7 +102,9 @@ def leaf_diff(a, b, path=""):
                 removed.append(f"{path}.{k}" if path else str(k))
             else:
                 added_k, removed_k, changed_k = leaf_diff(a[k], b[k], f"{path}.{k}" if path else str(k))
-                added += added_k; removed += removed_k; changed += changed_k
+                added += added_k
+                removed += removed_k
+                changed += changed_k
         for k in b:
             if k not in a:
                 added.append(f"{path}.{k}" if path else str(k))
@@ -111,7 +113,9 @@ def leaf_diff(a, b, path=""):
             changed.append(f"{path}.__len__")
         for i, (x, y) in enumerate(zip(a, b)):
             added_i, removed_i, changed_i = leaf_diff(x, y, f"{path}[{i}]")
-            added += added_i; removed += removed_i; changed += changed_i
+            added += added_i
+            removed += removed_i
+            changed += changed_i
     else:
         if a != b:
             changed.append(path)
@@ -332,15 +336,18 @@ def ma1_recompute(claim, store, pool, z_raw_check):
                 per_obj_doc[obj][nm] = {"z_excess": zex, "z_raw_band": zraw,
                                         "z_excess_eff": None, "d_eff": de}
                 out.setdefault(obj, {"zex": [], "zraw": [], "zeff": [], "de": [], "fc": []})
-                out[obj]["zex"].append(zex); out[obj]["zraw"].append(zraw)
+                out[obj]["zex"].append(zex)
+                out[obj]["zraw"].append(zraw)
                 continue
             rho1n = th / (1.0 + th ** 2)
             fct = float(np.sqrt((1.0 + 2.0 * rho1n ** 2) * D / de))
             per_obj_doc[obj][nm] = {"z_excess": zex, "z_raw_band": zraw,
                                     "z_excess_eff": s_doc / (se * fct), "d_eff": de}
             out.setdefault(obj, {"zex": [], "zraw": [], "zeff": [], "de": [], "fc": []})
-            out[obj]["zex"].append(zex); out[obj]["zraw"].append(zraw)
-            out[obj]["zeff"].append(s_doc / (se * fct)); out[obj]["de"].append(de)
+            out[obj]["zex"].append(zex)
+            out[obj]["zraw"].append(zraw)
+            out[obj]["zeff"].append(s_doc / (se * fct))
+            out[obj]["de"].append(de)
             out[obj]["fc"].append(fct)
     for obj in OBJECTS:
         zex, zraw, zeff = (np.array(out[obj][k]) for k in ("zex", "zraw", "zeff"))

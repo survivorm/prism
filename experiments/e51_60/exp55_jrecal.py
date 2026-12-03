@@ -8,13 +8,15 @@ J — свойство цели, не фита ⇒ независимо от nel
 - перезапись gate_J в exp55_sbi_gate.json с полной провенанс-меткой (gate_J_original/reason)
   и пересчётом gate_all из сохранённых булевых гейтов + нового gate_J.
 Пересчитываются J только для C1,C2,C3,C5,C7 (single-mode; C4/C6 — multi-mode, вне объёма)."""
-import os, sys, json
+import os
+import sys
+import json
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp55_modes as M
-import exp55_sbi as S
+import exp55_modes as M  # noqa: E402
+import exp55_sbi as S  # noqa: E402
 
 # те же контрольные конфигурации, что в exp55_sbi (target-доки, SEED_T)
 OM8 = S.OM8

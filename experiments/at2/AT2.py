@@ -7,7 +7,12 @@
 Ноль новых форвардов: кэш exp27b + E (tied embed). Среда: /opt/miniconda3 base
 py3.12.9 + torch 2.14.1; 4 CPU-трёда; CPU.
 """
-import atexit, importlib.util, json, os, sys, time
+import atexit
+import importlib.util
+import json
+import os
+import sys
+import time
 from datetime import datetime
 
 os.environ["OMP_NUM_THREADS"] = "4"
@@ -206,7 +211,7 @@ def main():
         H[L], JRs[L], P128s[L] = f["H"], f["JR"], f["P128"]
         logline(f"load L{L}: H {tuple(H[L].shape)} JR {tuple(JRs[L].shape)}")
     f23 = load_layer(L_CTRL, ("H", "P128", "P128_RAW"))
-    H23, P23, PR23 = f23["H"], f23["P128"], f23["P128_RAW"]
+    H23, _P23, PR23 = f23["H"], f23["P128"], f23["P128_RAW"]
     ck_meta = torch.load(os.path.join(CACHE_DIR, "exp27b_jcache_L23.pt"),
                          map_location="cpu", weights_only=False)
     U128 = np.asarray(ck_meta["U128"], dtype=np.int64)
@@ -259,14 +264,16 @@ def main():
     del z_full, zf, p_soft, hi, lo
 
     # --- lk4 + S4 ---------------------------------------------------------------
-    lk4_tot = 0; lk4_dom = {d: 0 for d in DOMAINS}
+    lk4_tot = 0
+    lk4_dom = {d: 0 for d in DOMAINS}
     lk4_mask = {}
     lk4_k = {k: {} for k in KS}
     for d in range(N_DOCS):
         dom = DOMAINS[d // N_PER_DOM]
         row = toks[dom][d % N_PER_DOM]
         h = lk4_hits(row)
-        lk4_tot += int(h.sum()); lk4_dom[dom] += int(h.sum())
+        lk4_tot += int(h.sum())
+        lk4_dom[dom] += int(h.sum())
         lk4_mask[d] = hit_to_cache_mask(h)
         for k in KS:
             lk4_k[k][d] = hit_to_cache_mask(lk4_hits_kahead(row, k))
@@ -304,7 +311,7 @@ def main():
                                    sp.cpu().numpy()))
     # d_eff per (l,doc,S) (J-базисы — t=0 как репрезентативный, пре-рег §4)
     def lift(L, d, t, idxs, r):
-        lam, w, jrt, sp = ew[(L, d)][t]
+        lam, w, jrt, sp = ew[(L, d)][t]  # noqa: F821  # del ew (377) позже всех вызовов lift — ложное pyflakes
         V = np.zeros((D, r), dtype=np.float32)
         for j, i in enumerate(idxs):
             if lam[i] > 1e-12:
@@ -383,7 +390,8 @@ def main():
     for L in LAYS:
         for d in range(min(2, N_DOCS_RUN)):
             for t in (0, 64, 127):
-                jr = JRs[L][d, t].double(); P = P128s[L][d, t].double()
+                jr = JRs[L][d, t].double()
+                P = P128s[L][d, t].double()
                 C = jr.T @ torch.diag(P) @ jr
                 eC = torch.linalg.eigvalsh(C).sort(descending=True).values
                 sp = torch.sqrt(P)

@@ -36,8 +36,8 @@ def doc_features(ids):
         if len(a) > lag:
             rep[f"lag{lag}"] = float((a[lag:] == a[:-lag]).mean())
     # паритет: доля повторов на чётных лагах минус на нечётных (T12)
-    even = np.mean([rep[f"lag{l}"] for l in (2, 4, 6, 8) if f"lag{l}" in rep]) if rep else 0.0
-    odd = np.mean([rep[f"lag{l}"] for l in (1, 3, 5, 7) if f"lag{l}" in rep]) if rep else 0.0
+    even = np.mean([rep[f"lag{li}"] for li in (2, 4, 6, 8) if f"lag{li}" in rep]) if rep else 0.0
+    odd = np.mean([rep[f"lag{li}"] for li in (1, 3, 5, 7) if f"lag{li}" in rep]) if rep else 0.0
     return {"n_tokens": int(len(a)), "repeats": rep, "parity": float(even - odd),
             "uniq_frac": float(len(np.unique(a)) / max(1, len(a)))}
 
@@ -57,7 +57,7 @@ def measure(name, path, docs, dev):
                 continue
             H, _ = hidden_ctl(model, ids, None, None, dev)
             r = doc_features(ids)
-            r["phi"] = {str(l): phi_of_hidden(H[l])["phi"] for l in L}
+            r["phi"] = {str(li): phi_of_hidden(H[li])["phi"] for li in L}
             r["phi_mid"] = r["phi"][str(mid)]
             if r["phi_mid"] is not None:
                 r["rho1"] = phi_of_hidden(H[mid])["rho1"]

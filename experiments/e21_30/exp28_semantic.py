@@ -90,10 +90,10 @@ def perm_test(x, labels, B=B_PERM, seed=SEED):
     """Mean x[labels] - mean x[~labels]; one-sided p via B random masks with the
     EXACT same number of positives as the real labels (argsort selection)."""
     x = np.asarray(x, float)
-    l = np.asarray(labels, bool)
-    stat = float(x[l].mean() - x[~l].mean()) if l.sum() else 0.0
+    li = np.asarray(labels, bool)
+    stat = float(x[li].mean() - x[~li].mean()) if li.sum() else 0.0
     M = x.size
-    k = int(l.sum())
+    k = int(li.sum())
     if k == 0 or k == M:
         return stat, 1.0
     g = np.random.default_rng(seed)
@@ -275,10 +275,12 @@ def main():
     top8_tok = [[int(Ua[j]), round(float(V2[j] ** 2), 4)] for j in top8]  # L2-share
     STRUCT = {220: 'space', 198: 'nl', 11: 'comma', 271: 'nnl'}
     nU = np.isin(idsA[:, 1:], Ua)                                             # [N,T1], next token in U128
-    nU_idx = {int(t): i for i, t in enumerate(Ua)}
+    _nU_idx = {int(t): i for i, t in enumerate(Ua)}
     is_struct = np.isin(idsA[:, 1:], list(STRUCT))                            # [N,T1]
     pos = (np.arange(T1)[None, :] + T1 * np.arange(N)[:, None]).reshape(-1)  # flat [N*T1]
-    lab_f = lab.reshape(-1); nU = nU.reshape(-1); is_struct = is_struct.reshape(-1)
+    lab_f = lab.reshape(-1)
+    nU = nU.reshape(-1)
+    is_struct = is_struct.reshape(-1)
     Pn = P.numpy()
     pbv = Pn[pos[lab_f] // T1, pos[lab_f] % T1, :].mean(0)
     prv = Pn[pos[~lab_f] // T1, pos[~lab_f] % T1, :].mean(0)

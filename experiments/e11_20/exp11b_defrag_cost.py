@@ -242,7 +242,7 @@ def main(
                 basis_rows = U_r.T  # [r, K]
 
                 t0 = time.perf_counter()
-                J_r = compute_jacobian_batched(
+                _J_r = compute_jacobian_batched(
                     m, layer, ids, attn, basis_rows, token_set
                 )
                 torch.cuda.synchronize() if torch.cuda.is_available() else None

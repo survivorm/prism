@@ -3,13 +3,15 @@
 RG→0.98; Cochran Q по strict-ident winners; SBC: 100 синтетик на док из фитированных
 параметров + Gaussian σ(лаг), рефит ω при r=r̂ — калибрует Q против допущения метода.
 Дополнительно: рефит r_clip-доков при r∈{0.90,0.95,0.98}; контроль ω̂(fix r̂) vs ω̂(free)."""
-import os, sys, json, math
+import os
+import sys
+import json
+import math
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp55_modes as M
-import exp53b_servo as E
+import exp53b_servo as E  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 K = np.arange(1, 25)
@@ -177,19 +179,24 @@ print("r_clip refit ω̂(r):", {k: round(v["med"], 2) for k, v in rclip_res.item
 # spearman по strict
 rho = None
 if len(ident) >= 8:
-    A_ = np.array([o["omega"] for o in ident]); B_ = np.array([o["hump"] for o in ident])
+    A_ = np.array([o["omega"] for o in ident])
+    B_ = np.array([o["hump"] for o in ident])
     rho = float(np.corrcoef(np.argsort(np.argsort(A_)), np.argsort(np.argsort(B_)))[0, 1])
 
 def gmm_bic(x, k):
     if len(x) < 4 * k:
         return np.inf
     mu = np.linspace(x.min(), x.max(), k + 2)[1:-1] if k > 1 else np.array([x.mean()])
-    sdv = np.full(k, x.std() / max(k, 1) + 1e-6); pk = np.full(k, 1.0 / k); ll = -np.inf
+    sdv = np.full(k, x.std() / max(k, 1) + 1e-6)
+    pk = np.full(k, 1.0 / k)
+    ll = -np.inf
     for _ in range(150):
         L = -np.log(2 * np.pi * sdv ** 2) / 2 - ((x[:, None] - mu) / sdv) ** 2 / 2 + np.log(pk)
         m = L.max(1, keepdims=True)
-        r = np.exp(L - m); r /= r.sum(1, keepdims=True)
-        pk = r.mean(0); mu = (r * x[:, None]).sum(0) / r.sum(0)
+        r = np.exp(L - m)
+        r /= r.sum(1, keepdims=True)
+        pk = r.mean(0)
+        mu = (r * x[:, None]).sum(0) / r.sum(0)
         sdv = np.sqrt((r * (x[:, None] - mu) ** 2).sum(0) / r.sum(0)) + 1e-6
         ll = float(np.sum(m[:, 0] + np.log(np.exp(L - m).sum(1))))
     return -2 * ll + (2 * k + k - 1) * math.log(len(x))
@@ -210,8 +217,11 @@ res = dict(n_win=len(win), n_ident=len(ident), n_rclip=len(rclip), world=world,
            docs=[{k: v for k, v in o.items() if k not in ("sd", "coef", "y_real")} for o in out])
 print("МИР:", world, "| spearman(strict):", rho, "| gmm_ident:", gm, flush=True)
 def sane(o):
-    if isinstance(o, dict):  return {k: sane(v) for k, v in o.items()}
-    if isinstance(o, list):  return [sane(v) for v in o]
-    if isinstance(o, (float, np.floating)) and not math.isfinite(float(o)):  return None
+    if isinstance(o, dict):
+        return {k: sane(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [sane(v) for v in o]
+    if isinstance(o, (float, np.floating)) and not math.isfinite(float(o)):
+        return None
     return o
 json.dump(sane(res), open(os.path.join(HERE, "..", "results", "exp59c.json"), "w"), indent=1, allow_nan=False)

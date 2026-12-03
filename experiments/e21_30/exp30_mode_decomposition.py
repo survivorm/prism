@@ -185,7 +185,7 @@ def process_layer(ck: dict, Qs: list[torch.Tensor], sample_cap: int | None = Non
     al = np.abs(np.einsum("nij,nik->njk", out["V5"], u_top5))
     unif0_u = (u_top5.sum(1) ** 2) / K               # [N,5] (Σ_i u_k[i])²/K
     lam_top5 = lam[:, :TOP]                          # [N,5] по убыв.
-    rho_gf_r, rho_null_r, off2 = out["rho_gf_r"], out["rho_null_r"], out["off2"]
+    rho_gf_r, rho_null_r, _off2 = out["rho_gf_r"], out["rho_null_r"], out["off2"]
     off2f = out["off2_full"]                         # [N,K] весь спектр
     idx = {r: i for i, r in enumerate(RS_REPORT)}
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -256,18 +256,18 @@ def main(ckpt_dir: str, out_path: str, layers=LAYERS, seed: int = E34.SEED,
            "aggregation": "per-sample medians -> median/IQR over samples (E-34 protocol)",
            "sentinel_sum": E34.SENTINEL_SUM, "seed": seed}
     rep_full = {}
-    for l in layers:
-        ck = torch.load(f"{ckpt_dir}/exp27b_jcache_L{l}.pt",
+    for li in layers:
+        ck = torch.load(f"{ckpt_dir}/exp27b_jcache_L{li}.pt",
                                       map_location="cpu", weights_only=True)
         res = process_layer(ck, Qs, sample_cap)
-        rep[l] = res
+        rep[li] = res
         pr = res["PR_modes"][0]
-        print(f"L{l}: PR_modes={pr:.1f}  rho_gf(5)={res['rho_gf_r']['5'][0]:.4f} "
+        print(f"L{li}: PR_modes={pr:.1f}  rho_gf(5)={res['rho_gf_r']['5'][0]:.4f} "
               f"rho_gf(128)={res['rho_gf_r']['128'][0]:.4f}  "
               f"ratio(5)={res['rho_gf_over_null_r']['5'][0]:.2f} "
               f"ratio(128)={res['rho_gf_over_null_r']['128'][0]:.2f}", flush=True)
-        if l in full_spectrum_layers:
-            rep_full[str(l)] = res.pop("full_spectrum")
+        if li in full_spectrum_layers:
+            rep_full[str(li)] = res.pop("full_spectrum")
         else:
             res.pop("full_spectrum")
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
@@ -275,7 +275,7 @@ def main(ckpt_dir: str, out_path: str, layers=LAYERS, seed: int = E34.SEED,
         fpath = out_path.replace("mode_decomposition", "full_spectrum")
         with open(fpath, "w") as f:
             json.dump({"experiment": "E-30b full spectrum d(off^2)(r), r=1..K",
-                       "layers": {str(l): s for l, s in rep_full.items()},
+                       "layers": {str(li): s for li, s in rep_full.items()},
                        "aggregation": rep["aggregation"]},
                       f, indent=2, ensure_ascii=False)
         print(f"wrote {fpath}")
@@ -385,7 +385,7 @@ def selfcheck() -> None:
     P1v = P0 / P0.sum()
     ESG1 = J1 @ J1.T
     pe1 = ESG1 @ P1v
-    A1 = (ESG1 * np.outer(P1v, P1v) - np.outer(P1v * pe1, P1v)
+    _A1 = (ESG1 * np.outer(P1v, P1v) - np.outer(P1v * pe1, P1v)
           - np.outer(P1v, P1v * pe1) + float(P1v @ pe1) * np.outer(P1v, P1v))
     # плотный референс: A_r = P·E_r·P, E_r = Σ_{k≤r} λ_k u_k u_kᵀ (по убыванию)
     eA1 = np.linalg.eigh((ESG1 + ESG1.T) / 2)          # ascending

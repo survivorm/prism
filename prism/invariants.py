@@ -113,7 +113,7 @@ def _chk_trace_identities(rng):
     assert abs(float(np.trace(P @ P)) - trace_P2(p)) < 1e-9
 
 
-from scipy.linalg import expm
+from scipy.linalg import expm  # noqa: E402
 
 
 def _rot(rng, r, angle):
@@ -181,8 +181,8 @@ def _chk_kappa_cond_invariance(rng):
     for exact arithmetic (σ(OᵀGO)=σ(G)); guards our cond usage, not the math."""
     A = rng.standard_normal((8, 8))
     G = A @ A.T + 1e-3 * np.eye(8)
-    O, _ = np.linalg.qr(rng.standard_normal((8, 8)))
-    assert abs(np.linalg.cond(O.T @ G @ O) - np.linalg.cond(G)) < 1e-8
+    Om, _ = np.linalg.qr(rng.standard_normal((8, 8)))
+    assert abs(np.linalg.cond(Om.T @ G @ Om) - np.linalg.cond(G)) < 1e-8
 
 
 def _kin_pair(rng, K=12, D=24, r=4, angle=0.12):

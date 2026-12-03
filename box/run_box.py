@@ -28,7 +28,13 @@ Env:
   KTL_REPO     (default https://github.com/ARahim3/kaggle-tpu-lab)
   GOAL_PROMPT  (default: run+debug the TPU-blocked prism experiments)
 """
-import os, sys, time, subprocess, argparse, urllib.request, json
+import os
+import sys
+import time
+import subprocess
+import argparse
+import urllib.request
+import json
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -66,7 +72,8 @@ def compact(messages, max_tokens, threshold=0.85, recent=8, summarize=None):
     recent_n = min(recent, max(0, len(messages) - 1))
     head, recent = (messages[1:-recent_n], messages[-recent_n:]) if recent_n else (messages[1:], [])
     if summarize is None:
-        summarize = lambda _t: "[context compacted: earlier turns summarized/omitted]"
+        def summarize(_t):
+            return '[context compacted: earlier turns summarized/omitted]'
     summary = summarize(_msg_text(m) for m in head)
     new = system + [{"role": "assistant", "content": f"[summary] {summary}",
                      "extra": {"compaction": True}}] + recent
@@ -249,7 +256,8 @@ def boot_vllm(kaggle_dir="/kaggle/working/ktl", tp=8):
 # ----------------------------------------------------------------------------
 def _mini_templates():
     """Load mini-swe's own system/instance templates (they define the bash-tool format)."""
-    import yaml, importlib.resources
+    import yaml
+    import importlib.resources
     p = importlib.resources.files("minisweagent").joinpath("config/mini.yaml")
     cfg = yaml.safe_load(p.read_text())
     return cfg["agent"]["system_template"], cfg["agent"]["instance_template"]
@@ -285,7 +293,7 @@ def build_agent(vllm_url, vllm_model, max_tokens, cwd=REPO):
     cp = os.path.join(HERE, "context-pack.md")
     if os.path.isfile(cp):
         system += open(cp).read()
-    goal = os.environ.get("GOAL_PROMPT", (
+    _goal = os.environ.get("GOAL_PROMPT", (
         "PRISM causal status: exp16 (readout, DONE — lm_head edit moved the analytical "
         "bridge 0.600->0.754, confirming the bridge as a causal lever) and exp18 "
         "(logit-KD, DONE but DEGENERATE — the 0.8B self-targets gave KD loss ~0) are "
@@ -317,7 +325,8 @@ def keepalive(max_hours=9):
     from threading import Thread
     stop = {"v": False}
     def loop():
-        t0 = time.time(); i = 0
+        t0 = time.time()
+        i = 0
         while not stop["v"] and time.time() - t0 < max_hours * 3600:
             i += 1
             print(f"[box-keepalive] t={int(time.time()-t0)}s alive={i}", flush=True)

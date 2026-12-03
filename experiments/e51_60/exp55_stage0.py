@@ -3,13 +3,15 @@
 per-domain таблица, гипотеза Kung (1a — гипотезы, НЕ вердикт), scale-чек ритма (loops).
 Ограничение (фиксирую честно): полный контроль «ритм текста» требует декодированного
 сгенерированного текста exp47b (в артефакте только sha хэши) — отдельная микро-задача."""
-import os, sys, json, math
+import os
+import sys
+import json
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp55_modes as M
-import exp53b_servo as E
+import exp55_modes as M  # noqa: E402
+import exp53b_servo as E  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OLD = os.path.join(HERE, "..", "..", "results", "exp53b_servo.json")
@@ -49,7 +51,7 @@ for name, dd in sorted(doms.items()):
 
 try:
     jd = json.load(open(os.path.join(HERE, "..", "..", "results", "exp47b_gen_kinematics.json")))["docs"]
-    lp = [np.median([l[2] for l in d["loops"]]) if d["loops"] else float("nan") for d in jd]
+    lp = [np.median([li[2] for li in d["loops"]]) if d["loops"] else float("nan") for d in jd]
     out["rhythm_scale_check"] = {"median_loop_tokens": float(np.nanmedian(lp)),
                                  "note": "окно T=384 шага (D,T из exp53b); медианный цикл ~378 токенов ≈"
                                          " соизмеримо с длиной окна → период цикла порядка всего окна,"

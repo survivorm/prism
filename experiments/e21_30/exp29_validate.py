@@ -41,11 +41,11 @@ def main():
             print(f"  FAIL {name} {detail}")
 
     layers = [int(x) for x in args.layers.split(",") if x]
-    for l in layers:
-        print(f"L{l}:")
-        ck = torch.load(os.path.join(args.ckpt_dir, f"exp27b_jcache_L{l}.pt"),
+    for li in layers:
+        print(f"L{li}:")
+        ck = torch.load(os.path.join(args.ckpt_dir, f"exp27b_jcache_L{li}.pt"),
                         map_location="cpu", weights_only=False)
-        S, D = ck["S"], ck["D"]
+        S, _D = ck["S"], ck["D"]
         n = ck["n_samples"] * len(ck["domains"])
         docs = [(dom, si) for dom in ck["domains"] for si in range(ck["n_samples"])]
         idx = torch.randperm(n * S)[:args.n_check]
@@ -70,7 +70,7 @@ def main():
         maxdiff = max(abs(a - b) for a, b in zip(trE, trF))
         ok("T_eff eigh vs weighted-trace", maxdiff < 0.05, f"maxdiff={maxdiff:.2e}")
         my_T = float(torch.tensor(trF).mean())
-        js_T = res["layers"][str(l)]["T_eff"]
+        js_T = res["layers"][str(li)]["T_eff"]
         rel = abs(my_T - js_T) / max(abs(js_T), 1e-9)
         ok("T_eff vs JSON", rel < 0.05, f"mine={my_T:.3f} json={js_T:.3f}")
         ps = [float(ck["P128"][k].sum()) for k in list(ck["P128"])[:64]]
@@ -91,22 +91,22 @@ def main():
             w = Fa @ y            # [K]
             q = Ja.t() @ w        # [D]
             cf_vals.append(float((d * q).sum() / d.pow(2).sum().clamp_min(1e-20)))
-        js_cf = res["layers"][str(l)]["intra"]["lag1"]["cf"]
+        js_cf = res["layers"][str(li)]["intra"]["lag1"]["cf"]
         my_cf = float(torch.tensor(cf_vals).mean())
         print(f"  info intra lag1: mine(subset n={len(cf_vals)})={my_cf:.5f} "
               f"json={js_cf:.5f} min={min(cf_vals):.4f} max={max(cf_vals):.4f}")
         ok("cf values bounded", all(-1 < x < 2 for x in cf_vals))
         for L in (1, 2, 4, 8, 16):
             exp_n = n * max(0, S - L)
-            got = res["layers"][str(l)]["intra"][f"lag{L}"]["n"]
+            got = res["layers"][str(li)]["intra"][f"lag{L}"]["n"]
             ok(f"n intra lag{L}", got == exp_n, f"{got}=={exp_n}")
         exp_ni = n * (n - 1) * S
-        ok("n inter", res["layers"][str(l)]["inter"]["n"] == exp_ni,
-           f"{res['layers'][str(l)]['inter']['n']}=={exp_ni}")
+        ok("n inter", res["layers"][str(li)]["inter"]["n"] == exp_ni,
+           f"{res['layers'][str(li)]['inter']['n']}=={exp_ni}")
         ok("manifest sha",
-           res["manifest"][str(l)]["sha256_16"] ==
-           _sha16(os.path.join(args.ckpt_dir, f"exp27b_jcache_L{l}.pt")))
-    Ts = {l: res["layers"][str(l)]["T_eff"] for l in layers}
+           res["manifest"][str(li)]["sha256_16"] ==
+           _sha16(os.path.join(args.ckpt_dir, f"exp27b_jcache_L{li}.pt")))
+    Ts = {li: res["layers"][str(li)]["T_eff"] for li in layers}
     print("  info T_eff by layer:", Ts)
     print("VALIDATION", "FAILED: " + str(fails) if fails else "ALL PASS")
     sys.exit(1 if fails else 0)

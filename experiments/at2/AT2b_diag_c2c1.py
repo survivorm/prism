@@ -31,7 +31,12 @@
 at2b_diag_c2c1_r1. Валидация V1-V4 — гейты: любой FAIL = STOP (интерпретация
 запрещена).
 """
-import atexit, importlib.util, json, os, sys, time
+import atexit
+import importlib.util
+import json
+import os
+import sys
+import time
 from datetime import datetime
 
 # ТОЖЕ, что в AT2b.py: фиксация 4 тредов ДО импорта numpy/torch (иначе BLAS-
@@ -43,7 +48,7 @@ os.environ["MKL_NUM_THREADS"] = "4"
 import numpy as np
 import torch
 torch.set_num_threads(4)
-from safetensors import safe_open
+from safetensors import safe_open  # noqa: E402
 
 # ------------------------------------------------------------------- константы
 # (идентичны AT2b.py)
@@ -230,7 +235,7 @@ def main():
     Vpca, Vpcadc = {}, {}
     lam_store = {}    # (L,d,t) -> (lam, top_i, weak_i) для C1a
     H_np = {}
-    ew_all = None
+    _ew_all = None
 
     # pass 1 + d_eff per layer (как в AT2b.py, r_final из rematching)
     deff = {}
@@ -274,10 +279,10 @@ def main():
         logline(f"subspaces L{L}: eigh done")
     ratios = [max(v.values()) / min(v.values()) for v in deff.values()]
     r_final = R
-    rematched = False
+    _rematched_ = False
     if max(ratios) > 1.2:
         r_final = int(round(min(min(v.values()) for v in deff.values())))
-        rematched = True
+        _rematched = True
         logline(f"d_eff rematching: max/min = {max(ratios):.2f} > 1.2 -> r = {r_final}")
     validations["V4_r_final"] = {"r_final": r_final, "expected": 7, "ok": bool(r_final == 7)}
     logline(f"V4 r_final = {r_final} (ожид 7) -> {'OK' if r_final == 7 else 'FAIL'}")

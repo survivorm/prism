@@ -21,7 +21,6 @@
 """
 from __future__ import annotations
 
-import json
 import math
 import os
 import resource
@@ -172,7 +171,7 @@ def main() -> int:
                                      else "internal (эквивалентность по same_code_control)"}
         out = arms.fwd(ids, am)
         h = out["hidden"][EXP["n_layers_S"]]      # после финальной нормы: ниже ВСЕХ слоёв (см. шаг 2)
-        vals, dmax = [], 0.0
+        vals, _dmax = [], 0.0
         W_K_now = arms.lm.weight.detach()[ts_idx].float()
         for tt in range(EXP["rowmin"], T):
             J_S_p = softmax_jacobian(P0S.fused_j_s(h[0, tt], W_K_now, g_S, eps_S)["J_S"], drec["p_L"][tt])

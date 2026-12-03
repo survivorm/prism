@@ -56,8 +56,8 @@ from scipy import special as sps
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "experiments", "at8"))
 
-import AT8_5 as A5
-import AT8_5d as A5D
+import AT8_5 as A5  # noqa: E402
+import AT8_5d as A5D  # noqa: E402
 
 S5D = os.path.join(ROOT, "results", "AT8", "AT8_5d_store.json")
 S5C = os.path.join(ROOT, "results", "AT8", "AT8_5c_store.json")
@@ -168,7 +168,7 @@ def main():
     for n in DOSES:
         direct = []
         for name in sorted(geo):
-            T, cut = geo[name]["T"], geo[name]["cut"]
+            _T_, cut = geo[name]["T"], geo[name]["cut"]
             ctrl = np.asarray(cc5c[f"{name}|ctrl|0"], dtype="float64")
             ic = cut + np.arange(L) - 1
             s_i = max(float(np.mean(ctrl[ic][8:])), A5D.MIN_S)
@@ -200,7 +200,7 @@ def main():
     for n in DOSES:
         vals = []
         for name in sorted(geo):
-            T, cut = geo[name]["T"], geo[name]["cut"]
+            _T, cut = geo[name]["T"], geo[name]["cut"]
             ctrl = np.asarray(cc5c[f"{name}|ctrl|0"], dtype="float64")
             ic = cut + np.arange(L) - 1
             s_i = max(float(np.mean(ctrl[ic][8:])), A5D.MIN_S)
@@ -216,7 +216,7 @@ def main():
         assert dev < 1e-9, f"N̄ n={n}: пересчёт {nbar_raw[n]} != машина {res12['null'][str(n)]['n_mean']}"
         assert abs(abs(nbar_raw[n]) - NBAR_REF[n]) < 2e-3, \
             f"|N̄| n={n} = {abs(nbar_raw[n]):.4f} != {NBAR_REF[n]} (RECOMMENDATIONS §5)"
-    logline(f"|N̄| (null n_mean) = " + " / ".join(f"{abs(nbar_raw[n]):.4f}" for n in DOSES)
+    logline("|N̄| (null n_mean) = " + " / ".join(f"{abs(nbar_raw[n]):.4f}" for n in DOSES)
             + " (кросс-чек §5 OK, машина==пересчёт 1e-9)")
 
     rng = np.random.default_rng(SEED)

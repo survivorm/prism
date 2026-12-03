@@ -37,7 +37,11 @@ Disk-only: кэши E-27b (jc_a/jc_b) + таблица E из safetensors; но�
 7. u_dom — SVD, детерминированно; знак u_dom инвариантен для всех вердиктов
    (вердикты по |mean r| и |x2|).
 """
-import os, sys, json, time, hashlib
+import os
+import sys
+import json
+import time
+import hashlib
 import numpy as np
 import torch
 
@@ -164,7 +168,7 @@ def main():
 
     # ---------- КОНТРОЛЬ 1: пайплайн (100 ключей L23) ----------
     u128 = torch.tensor([int(t) for t in ck23["U128"]])
-    u128_np = u128.numpy()
+    _u128_np = u128.numpy()
     rng_ck = np.random.default_rng(3)
     keys23 = list(ck23["P128_RAW"].keys())
     ck_sample = [keys23[i] for i in rng_ck.choice(len(keys23), 100, replace=False)]
@@ -372,7 +376,7 @@ def main():
 
     verdicts = {"d_top128_acf": v_d2, "d_top128_trend": v_d3, "e_decomp": vE}
     print("=== РЕЗУЛЬТАТ ===", flush=True)
-    print(f"d1 curve: " + " ".join(f"L{L}={d1_curve[L]:.5f}" for L in LAYERS)
+    print("d1 curve: " + " ".join(f"L{L}={d1_curve[L]:.5f}" for L in LAYERS)
           + f" (uniform 128/V={unif:.2e})", flush=True)
     print(f"d2: max ACF23={acf_obs_max:.4f} (null_p99={np.percentile(acf_null, 99):.4f}) -> {v_d2}", flush=True)
     print(f"d3: rho_pooled={rho_pooled:.4f} (p={p_rho:.4f}, null_p99="
@@ -402,7 +406,7 @@ def main():
             "d3_null_p99_abs": float(np.percentile(np.abs(rho_null), 99)),
             "d3_per_doc_rho": [float(x) for x in rho_obs_doc],
             "verdict_d3": v_d3,
-            "rules": {"d2": f"TOP128_DYNAMIC: max ACF_ref(1..8) > p99(perm null) (полный прогон: ref=L23)",
+            "rules": {"d2": "TOP128_DYNAMIC: max ACF_ref(1..8) > p99(perm null) (полный прогон: ref=L23)",
                       "d3": "TREND: |rho| > p99(|null|) И two-sided p < 0.05"},
             "observable": "t128_L(p) = sum top-128 softmax(H_L(p)@E.T) — концентрация "
                           "на СВОЁМ базисе (не фиксированный U128 частот корпуса)"},

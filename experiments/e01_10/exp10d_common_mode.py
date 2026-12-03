@@ -100,12 +100,12 @@ def main(
         for si, sample in enumerate(samples):
             ids = sample["input_ids"]
             attn = sample["attention_mask"]
-            S = ids.shape[1]
+            _S = ids.shape[1]
 
             # Forward pass with hidden states
             with torch.no_grad():
                 out = m(input_ids=ids, attention_mask=attn, output_hidden_states=True)
-                hidden = out.hidden_states[layer + 1]  # [1, S, D]
+                _hidden = out.hidden_states[layer + 1]  # [1, S, D]
 
             # Project hidden states through v0
             # J[h] @ v0 gives common-mode coordinate

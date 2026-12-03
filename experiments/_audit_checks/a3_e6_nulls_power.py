@@ -157,10 +157,18 @@ def selftest():
     numH = np.zeros((Vq, Vq))
     for i in range(Vq):
         for j in range(Vq):
-            zpp = zL.copy(); zpp[i] += hstep; zpp[j] += hstep
-            zpm = zL.copy(); zpm[i] += hstep; zpm[j] -= hstep
-            zmp = zL.copy(); zmp[i] -= hstep; zmp[j] += hstep
-            zmm = zL.copy(); zmm[i] -= hstep; zmm[j] -= hstep
+            zpp = zL.copy()
+            zpp[i] += hstep
+            zpp[j] += hstep
+            zpm = zL.copy()
+            zpm[i] += hstep
+            zpm[j] -= hstep
+            zmp = zL.copy()
+            zmp[i] -= hstep
+            zmp[j] += hstep
+            zmm = zL.copy()
+            zmm[i] -= hstep
+            zmm[j] -= hstep
             numH[i, j] = (kl(pL, softmax(zpp)) - kl(pL, softmax(zpm))
                           - kl(pL, softmax(zmp)) + kl(pL, softmax(zmm))) / (4 * hstep ** 2)
     st['kl_first_hessian'] = bool(np.max(np.abs(numH - F)) < 1e-5)
@@ -244,7 +252,7 @@ def forward_phase():
         # E = view на веса embed_tokens (f32, без копии); после del m живёт
         # только этот кусок (~1.5G/0.6G), не вся модель
         E = extract_embeddings(m).numpy().astype(np.float32, copy=False)
-        hs = {l: [] for l in need_layers}
+        hs = {li: [] for li in need_layers}
         zs = []
         for s, sample in enumerate(samples):
             ids = sample['input_ids'].to('cpu')
@@ -254,16 +262,16 @@ def forward_phase():
                         output_hidden_states=True)
             z = out.logits[0, -1, :].numpy().astype(np.float64)
             zs.append(z)
-            for l in need_layers:
-                h = out.hidden_states[l + 1][0, -1, :].numpy().astype(
+            for li in need_layers:
+                h = out.hidden_states[li + 1][0, -1, :].numpy().astype(
                     np.float64)
-                hs[l].append(h)
+                hs[li].append(h)
         print(f'[A3] {label}: {time.time() - t0:.0f}s '
               f'(D={m.config.hidden_size}, layers={m.config.num_hidden_layers})',
               flush=True)
         del m
         gc.collect()
-        return {l: np.stack(v) for l, v in hs.items()}, np.stack(zs), E
+        return {li: np.stack(v) for li, v in hs.items()}, np.stack(zs), E
 
     print('[A3] forward 0.8B (S=64)...', flush=True)
     hsS, zS, ES = run_model(SMALL_MODEL, set(lS), '0.8B')
@@ -504,7 +512,7 @@ def write_summary(res, st, c_mean, ci_lo, ci_hi, pair_diffs, power_count,
     for k, p in enumerate(res['params']['layer_pairs']):
         L.append(f'| {p} | {c_mean[k]:.4f} | [{ci_lo[k]:.4f}, '
                  f'{ci_hi[k]:.4f}] |')
-    L.append(f'')
+    L.append('')
     L.append(f'**power_count = {power_count}** пар из {len(pair_diffs)} с CI '
              f'вне 0 (порог ≥2) → **null_informative = {null_informative}**')
     L.append('')
@@ -548,9 +556,9 @@ def write_summary(res, st, c_mean, ci_lo, ci_hi, pair_diffs, power_count,
     L.append(f'- started/finished: {pr["started_at"]} / {pr["finished_at"]}, '
              f'{pr["duration_s"]}s')
     L.append(f'- self-test: {st["ok"]}')
-    L.append(f'- Сэмплы: пин (wiki,4B,n16,min32,max64) НЕТ → сэмплы нового '
-             f'прогона ≠ сэмплам E-6 (per-сэмпл контрасты не пересекают '
-             f'прогоны; per-слой агрегаты сопоставимы)')
+    L.append('- Сэмплы: пин (wiki,4B,n16,min32,max64) НЕТ → сэмплы нового '
+             'прогона ≠ сэмплам E-6 (per-сэмпл контрасты не пересекают '
+             'прогоны; per-слой агрегаты сопоставимы)')
     L.append('')
     L.append('A3_DONE')
     with open(SUMMARY, 'w', encoding='utf-8') as f:

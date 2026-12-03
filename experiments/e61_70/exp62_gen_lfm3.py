@@ -11,9 +11,13 @@ import os, sys  # noqa: E401
 _HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.join(_HERE, ".."))   # = experiments/, чтобы "../results/..." -> <repo>/results/...
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "e41_50"))
-import hashlib, json, os, sys, time
-import numpy as np
-import torch
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import os  # noqa: E402
+import sys  # noqa: E402
+import time  # noqa: E402
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
@@ -38,7 +42,7 @@ def main():
     a = ap.parse_args()
     torch.set_num_threads(10)
     torch.manual_seed(47)
-    from transformers import AutoTokenizer, DynamicCache
+    from transformers import DynamicCache
     import transformers as _T
     # LFM3: load_calibration_data вызывает AutoTokenizer без trust_remote_code —
     # интерактивный prompt в nohup = deadlock. Тенируем from_pretrained с дефолтом

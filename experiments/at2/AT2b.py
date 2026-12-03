@@ -13,7 +13,12 @@
 Фикс R2E-1: no-penalty на intercept — A[-1,-1] -= ALPHA (в r1 было A[0,0] — feature 0).
 Ноль новых форвардов: кэш exp27b + E (tied embed). CPU, 4 треда.
 """
-import atexit, importlib.util, json, os, sys, time
+import atexit
+import importlib.util
+import json
+import os
+import sys
+import time
 from datetime import datetime
 
 os.environ["OMP_NUM_THREADS"] = "4"
@@ -282,14 +287,16 @@ def main():
     del z_full, p_soft, p_u128, hi, lo, kl_doc
 
     # --- lk4 + S4 ---------------------------------------------------------------
-    lk4_tot = 0; lk4_dom = {d: 0 for d in DOMAINS}
+    lk4_tot = 0
+    lk4_dom = {d: 0 for d in DOMAINS}
     lk4_mask = {}                                        # k=0 канон (N8-стратум)
     lk4_k = {k: {} for k in KS}
     for d in range(N_DOCS):
         dom = DOMAINS[d // N_PER_DOM]
         row = toks[dom][d % N_PER_DOM]
         h = lk4_hits(row)
-        lk4_tot += int(h.sum()); lk4_dom[dom] += int(h.sum())
+        lk4_tot += int(h.sum())
+        lk4_dom[dom] += int(h.sum())
         lk4_mask[d] = hit_to_cache_mask(h)
         for k in KS:
             m = h if k == 0 else lk4_hits_kahead(row, k)
@@ -410,7 +417,8 @@ def main():
     for L in LAYS:
         for d in range(min(2, N_DOCS_RUN)):
             for t in (0, 64, 127):
-                jr = JRs[L][d, t].double(); P = P128s[L][d, t].double()
+                jr = JRs[L][d, t].double()
+                P = P128s[L][d, t].double()
                 C = jr.T @ torch.diag(P) @ jr
                 eC = torch.linalg.eigvalsh(C).sort(descending=True).values
                 sp = torch.sqrt(P)
@@ -512,7 +520,8 @@ def main():
     for k in KS:
         n = S_LEN - k
         y_all = z_U128[:, :n, :]
-        worst_w = 0.0; worst_i = 0.0
+        worst_w = 0.0
+        worst_i = 0.0
         for d in range(N_DOCS_RUN):
             yf = np.vstack([y_all[d2] for d2 in range(N_DOCS_RUN) if d2 != d])
             Xf = np.zeros(((N_DOCS_RUN - 1) * n, r_final), dtype=np.float64)
@@ -524,7 +533,8 @@ def main():
             wr = float(np.abs(W[:r_final]).max()) / (float(np.abs(W).max()) + 1e-30)
             im_j = yf.astype(np.float64).mean(0)    # [128] mean(y_f) per dim, f64 (yf — f32)
             ir = float(np.abs(W[-1] - im_j).max()) / (float(np.abs(im_j).max()) + 1e-30)
-            worst_w = max(worst_w, wr); worst_i = max(worst_i, ir)
+            worst_w = max(worst_w, wr)
+            worst_i = max(worst_i, ir)
         ok_k = (worst_w < 1e-10) and (worst_i < 1e-10)
         s6_worst[f"k{k}"] = {"W_X_rel_max": worst_w, "intercept_rel_max": worst_i, "ok": bool(ok_k)}
         s6_ok = s6_ok and ok_k

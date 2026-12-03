@@ -286,7 +286,7 @@ def compute_verdict(axis_A, axis_B, cells, n_dose=N_DOSE, w_axis=W_AXIS):
       38/58=0.655 срабатывает, без W=8 (B3); старое чтение — diagnostic notrecovered_share_full;
     - ratio=None (A3: отсутствующая доза) → NOT_RESOLVED.
     """
-    lrec_w64 = axis_A["W64"]["lrec"]
+    _lrec_w64 = axis_A["W64"]["lrec"]
     ratio = axis_A["W64"]["ratio"]
     ratio_inf = axis_A["W64"].get("ratio_inf", False)
     b = axis_A["W64"]["b"]
@@ -468,7 +468,6 @@ def load_dip_machinery():
 def load_docs():
     meta = json.load(open(os.path.join(_ROOT, POOL_PIN)))
     assert meta["fp"] == POOL_FP, f"pool_fp mismatch: {meta['fp']} != {POOL_FP}"
-    import torch
     from transformers import AutoTokenizer
     tk = AutoTokenizer.from_pretrained(MODEL)
     docs, names = [], []
@@ -494,7 +493,7 @@ def docs_sha256(docs, names):
 def measure(m, ids, torch):
     caps = {}
     hook = m.model.layers[LAYER].register_forward_hook(
-        lambda mod, i, o, l=LAYER: caps.__setitem__(l, o.detach()))
+        lambda mod, i, o, li=LAYER: caps.__setitem__(li, o.detach()))
     t = torch.tensor([ids])
     try:
         with torch.no_grad():
@@ -571,7 +570,7 @@ def run_main():
     sys.modules["fla"] = None
     sys.modules["fla.ops"] = None
     torch.set_grad_enabled(False)
-    from transformers import AutoModelForCausalLM, AutoTokenizer, AutoConfig
+    from transformers import AutoModelForCausalLM, AutoConfig
 
     t0 = time.time()
     os.makedirs(os.path.dirname(RUNLOG), exist_ok=True)
@@ -581,9 +580,12 @@ def run_main():
     class _Tee:
         def __init__(self, a, b): self.a, self.b = a, b
         def write(self, s):
-            self.a.write(s); self.b.write(s); self.b.flush()
+            self.a.write(s)
+            self.b.write(s)
+            self.b.flush()
         def flush(self):
-            self.a.flush(); self.b.flush()
+            self.a.flush()
+            self.b.flush()
     sys.stdout = _Tee(sys.__stdout__, _logf)
     logline(f"AT8_2 (T8.2) start {datetime.now(timezone.utc).isoformat()} "
             f"py={sys.version.split()[0]} torch={torch.__version__} (CPU, windowed recovery, "
@@ -768,10 +770,11 @@ def run_main():
     assert "wiki_1" in names, "S8: wiki_1 отсутствует в пуле (фиксированный пул, ТЗ §2)"
     di1 = names.index("wiki_1")
     ids1 = docs[di1]
-    T1 = len(ids1); cut1 = T1 // 2
+    T1 = len(ids1)
+    cut1 = T1 // 2
     L8 = len(phrase_ids) * 8
-    c8 = res[f"wiki_1__ctrl"]
-    i8 = res[f"wiki_1__n8"]
+    c8 = res["wiki_1__ctrl"]
+    i8 = res["wiki_1__n8"]
     dip_post_e71b = i8["dip_inj"]["64"][0]        # общий путь: win_dips(h1, cut1+L8, 64)
     dip_ctrl_e71b = c8["dip_ctrl"]["64"][0]       # общий путь: win_dips(h0, cut1, 64)
     # независимый пересчёт по определению E-71B на тех же h23 (один forward):
@@ -945,8 +948,8 @@ def doc_bootstrap(cells, n_resamples=2000, seed=0):
                     lrecs[n].append(lr[n])
         if sub_b:
             fracs.append(float(np.mean([c["to_global"] for c in sub_b])))
-    ci = lambda v: [round(float(np.percentile(v, 2.5)), 4),
-                    round(float(np.percentile(v, 97.5)), 4)] if v else None
+    def ci(v):
+        return [round(float(np.percentile(v, 2.5)), 4), round(float(np.percentile(v, 97.5)), 4)] if v else None
     return dict(n_resamples=n_resamples, seed=seed,
                 docs_axis_A=docs_a, docs_axis_B=docs_b,
                 ratio_ci95=ci([r for r in ratios if r is not None]),

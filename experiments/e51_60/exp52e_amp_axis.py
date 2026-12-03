@@ -20,7 +20,10 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
            "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
-import argparse, json, os as _os, sys  # noqa: E402
+import argparse  # noqa: E402
+import json  # noqa: E402
+import os as _os  # noqa: E402
+import sys  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
@@ -51,7 +54,9 @@ def per_doc_metrics(A, us, eps):
     n_pair = 0
     for t in range(len(J) - 1):
         kd = kinetic_decomposition(J[t], J[t + 1], r=R, svds=(allsv[t], allsv[t + 1]))
-        num += kd["E_radial"]; den += kd["norm_dJ_sq"]; n_pair += 1
+        num += kd["E_radial"]
+        den += kd["norm_dJ_sq"]
+        n_pair += 1
         if "E_radial" in kd.get("ambiguous", []):
             amb += 1
         lin_bad += 0 if kd.get("linearization_valid", True) else 1
@@ -59,7 +64,8 @@ def per_doc_metrics(A, us, eps):
     S = [sv[1][:R] for sv in allsv]
     ad = []
     for t in range(len(S) - 2):
-        a = float(np.linalg.norm(S[t] - S[t + 1])); b = float(np.linalg.norm(S[t + 1] - S[t + 2]))
+        a = float(np.linalg.norm(S[t] - S[t + 1]))
+        b = float(np.linalg.norm(S[t + 1] - S[t + 2]))
         c = float(np.linalg.norm(S[t] - S[t + 2]))
         if a > 1e-12:
             ad.append((a + b - c) / a)
@@ -85,7 +91,8 @@ def main():
     ap.add_argument("--model", choices=("qwen", "lfm3"), default="qwen")
     ap.add_argument("--n-docs", type=int, default=16)
     ap.add_argument("--model-dir", default=None)
-    ap.add_argument("--npz", default=None); ap.add_argument("--docs-json", default=None)
+    ap.add_argument("--npz", default=None)
+    ap.add_argument("--docs-json", default=None)
     ap.add_argument("--families", default="rtn")   # rtn,flat,u_ns
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -101,7 +108,8 @@ def main():
         z0 = np.load(npz, allow_pickle=True)
         head, normw = head_from_ckpt(a.model_dir, torch.as_tensor(U))
         if "g_norm" in z0.files:
-            g = torch.from_numpy(z0["g_norm"].astype(np.float64)); eps = float(z0["eps"])
+            g = torch.from_numpy(z0["g_norm"].astype(np.float64))
+            eps = float(z0["eps"])
         else:
             g = normw.double() if float(normw.abs().mean()) > 0.5 else 1.0 + normw.double()
         A0 = C.head_M(head[torch.as_tensor(U)], g)

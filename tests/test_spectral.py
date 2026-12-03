@@ -202,7 +202,7 @@ def test_gauge_share_with_esg_convention():
     Js = [torch.randn(16, 32) for _ in range(6)]
     ev, eig = compute_esg(Js, n_components=16)
     # direct check on the pooled Gramian (esg convention: rows = eigenvectors)
-    G = sum(J.float() @ J.float().T for J in Js) / len(Js)
+    _G = sum(J.float() @ J.float().T for J in Js) / len(Js)
     u = torch.ones(16) / 4.0
     direct = float(sum(ev[k].item() * (eig[k] @ u) ** 2 for k in range(16)) / ev.sum().item())
     assert gauge_share(ev, eig.T) == pytest.approx(direct, rel=1e-5)

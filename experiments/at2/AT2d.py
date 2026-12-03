@@ -49,7 +49,13 @@ plumbing (строго > 0; магнитуда — лестница, новый 
 (F2: 97.5-я перцентиль, per-cell односторонний α = 0.025, FWER ~2.5%); артефакт
 двухпроходный + manifest, маркер — в лог-файл (m6/m7).
 """
-import atexit, hashlib, importlib.util, json, os, sys, time
+import atexit
+import hashlib
+import importlib.util
+import json
+import os
+import sys
+import time
 from datetime import datetime
 
 # CPU-защита ДО импорта transformers: fla 0.5.x = triton/CUDA-only; без fla
@@ -61,8 +67,8 @@ os.environ["OMP_NUM_THREADS"] = "4"
 os.environ["OPENBLAS_NUM_THREADS"] = "4"
 os.environ["MKL_NUM_THREADS"] = "4"
 
-import numpy as np
-import torch
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 torch.set_num_threads(4)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -545,7 +551,9 @@ def main():
             alpha_tab[(L, k)] = {}
             for d in range(N_DOCS_RUN):
                 Hdd = Hf[d]
-                JRd = JRf[d]; Pdr = Pfr[d]; gain = GAIN[L]
+                JRd = JRf[d]
+                Pdr = Pfr[d]
+                gain = GAIN[L]
                 st = {}
                 for name, V in ((f"top{k}", VJ[f"top{k}"]), (f"weak{k}", VJ[f"weak{k}"]),
                                 (f"gbar{k}", VJ[f"gbar{k}"]), (f"pca{k}", Vpca[k][d]),

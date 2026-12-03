@@ -4,16 +4,21 @@
 Kung-1a понижена до генератора гипотез (v1: ложные моды на C7, obj=201 на истине).
 J — с shuffle-бейслайном (J_excess). Контроли: цель seed=11, фит-симуляции seed=77.
 Гейты в конце печати; любой непройденный — остановка по ТЗ."""
-import os, sys, json, math, time
+import os
+import sys
+import json
+import math
+import time
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp55_modes as M
+import exp55_modes as M  # noqa: E402
 
 SEED_T, SEED_F, NDOC = 11, 77, 20
 rd = np.random.default_rng(5)
-w1 = M.unit(rd.standard_normal(M.D)); w2 = M.unit(rd.standard_normal(M.D))
+w1 = M.unit(rd.standard_normal(M.D))
+w2 = M.unit(rd.standard_normal(M.D))
 u1, u2 = w1, M.unit(w2 - (w2 @ w1) * w1)
 OM8 = 2 * math.pi / 8
 BETA = ('r', 0.15, 0.4, w1)                         # усиленный β-канал (v1 C1 был невидим)
@@ -49,25 +54,35 @@ def make_obj(y, s, struct_fn):
     return obj
 
 def nelder(f, x0, step, iters=120):
-    n = len(x0); pts = [np.array(x0, float)]
+    n = len(x0)
+    pts = [np.array(x0, float)]
     for i in range(n):
-        q = np.array(x0, float); q[i] += step[i]; pts.append(q)
+        q = np.array(x0, float)
+        q[i] += step[i]
+        pts.append(q)
     vals = [f(q) for q in pts]
     for _ in range(iters):
-        o = np.argsort(vals); pts = [pts[i] for i in o]; vals = [vals[i] for i in o]
+        o = np.argsort(vals)
+        pts = [pts[i] for i in o]
+        vals = [vals[i] for i in o]
         cen = np.mean(pts[:-1], 0)
-        xr = cen + (cen - pts[-1]); fr = f(xr)
+        xr = cen + (cen - pts[-1])
+        fr = f(xr)
         if fr < vals[0]:
-            xe = cen + 2.0 * (cen - pts[-1]); fe = f(xe)
+            xe = cen + 2.0 * (cen - pts[-1])
+            fe = f(xe)
             pts[-1], vals[-1] = (xe, fe) if fe < fr else (xr, fr)
         elif fr < vals[-2]:
             pts[-1], vals[-1] = xr, fr
         else:
-            xc = cen + 0.5 * (pts[-1] - cen); fc = f(xc)
-            if fc < vals[-1]: pts[-1], vals[-1] = xc, fc
+            xc = cen + 0.5 * (pts[-1] - cen)
+            fc = f(xc)
+            if fc < vals[-1]:
+                pts[-1], vals[-1] = xc, fc
             else:
                 for i in range(1, n + 1):
-                    pts[i] = pts[0] + 0.5 * (pts[i] - pts[0]); vals[i] = f(pts[i])
+                    pts[i] = pts[0] + 0.5 * (pts[i] - pts[0])
+                    vals[i] = f(pts[i])
     o = np.argsort(vals)
     return pts[o[0]], vals[o[0]]
 
@@ -139,9 +154,11 @@ def run_all():
             yb = sum(((cb[k]["delta"][0] - y[i]) / s[i]) ** 2 for i, k in enumerate(M.LAGS14))
         def f_(p, sp=sp):
             b = sp["fit"](np.array(p))
-            if b is None: return 1e6
+            if b is None:
+                return 1e6
             for v_, (lo, hi) in zip(p, sp["bnds"]):
-                if not (lo <= v_ <= hi): return 1e6
+                if not (lo <= v_ <= hi):
+                    return 1e6
             return None
         def obj_wrap(p, sp=sp, y=y, s=s):
             for v_, (lo, hi) in zip(p, sp["bnds"]):

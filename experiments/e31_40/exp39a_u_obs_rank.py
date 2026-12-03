@@ -381,7 +381,7 @@ def _round3_findings(strat, rank_report):
            and strat[s]["kappa_ci"][0] is not None]
     if len(rot) >= 2:
         lo_hi = [(strat[s]["kappa_ci"][0], strat[s]["kappa_ci"][1]) for s in rot]
-        ci_overlap = max(l for l, _ in lo_hi) <= min(h for _, h in lo_hi)
+        ci_overlap = max(li for li, _ in lo_hi) <= min(h for _, h in lo_hi)
         kaps = [strat[s]["kappa"] for s in rot]
         spread = max(kaps) / min(kaps) - 1.0
         if ci_overlap:
@@ -478,8 +478,10 @@ def main(results_dir=None):
     # bottom-R subspace gives ρ ≈ σ_bottom16²/N ≈ 3.9e-5). Fix: transpose.
     VU = Vh.T   # now VU = V: right SVs as columns
 
-    body = np.zeros(S_s, dtype=bool); body[BODY_LO:BODY_HI + 1] = True
-    pos0 = np.zeros(S_s, dtype=bool); pos0[0] = True
+    body = np.zeros(S_s, dtype=bool)
+    body[BODY_LO:BODY_HI + 1] = True
+    pos0 = np.zeros(S_s, dtype=bool)
+    pos0[0] = True
     U3 = U.reshape(N_n, S_s, Dd)
     subsets = {
         "all": U,
@@ -503,7 +505,7 @@ def main(results_dir=None):
     # ---------- 2. baseline κ(L23) — validated (review 2.3) ----------
     print("κ baseline: SVD over 4096 positions ...")
     kb, _kb_vals, _kb_negH = _kappa_from_J(J, S_s, R)
-    kap0, kap0_ci, n_kap = kb["median"], kb["ci"], kb["n"]
+    kap0, kap0_ci, _n_kap = kb["median"], kb["ci"], kb["n"]
     min_det0, neg_det0 = kb["min_det_R01_signed"], kb["n_negative_det_R01"]
     print(f"  κ_base = {kap0} CI {kap0_ci} (ref 38d = {KAPPA_L23_REF})")
     # round 3 §2.1: det(H) population split — warn if the two populations
@@ -740,7 +742,7 @@ def main(results_dir=None):
         if min(_ks) > 0:
             _best_worst_ratio = min(_ks) / max(_ks)
         _ci_overlap = (len(_ci) >= 2
-                       and max(l for l, _ in _ci) <= min(h for _, h in _ci))
+                       and max(li for li, _ in _ci) <= min(h for _, h in _ci))
         # round 7 §2: strategy_effect_null must REFLECT the paired test
         # result, not contradict it (round 6 said "N=32 insufficient" while
         # the paired test on the same N=32 said "significant").

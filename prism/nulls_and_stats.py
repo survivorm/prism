@@ -60,18 +60,18 @@ def binom_sf(k: int, n: int, p: float) -> float:
                      for j in range(k, n + 1))
 
 
-def u_curve(O: dict, grid: list) -> dict | None:
+def u_curve(Om: dict, grid: list) -> dict | None:
     """Нормированная кривая u(λ) = (O(λ)−O(0))/(O(1)−O(0)) по grid; None если
     no_range (пре-рег AT0_8 §6.1: |O(1)−O(0)| < 1e-6·max(1, |O(0)|, |O(1)|)).
     Вынос из дублей experiments/ (AT0_8_threshold — ламбда-интерполяция; AT0_8_r2 —
     пересчёт per-doc субмножеств)."""
-    o0, o1 = O[grid[0]], O[grid[-1]]
+    o0, o1 = Om[grid[0]], Om[grid[-1]]
     if abs(o1 - o0) < 1e-6 * max(1.0, abs(o0), abs(o1)):
         return None
-    return {lam: (O[lam] - o0) / (o1 - o0) for lam in grid}
+    return {lam: (Om[lam] - o0) / (o1 - o0) for lam in grid}
 
 
-def operator_null(O: np.ndarray, X: np.ndarray, kind: str = "iid",
+def operator_null(Om: np.ndarray, X: np.ndarray, kind: str = "iid",
                   rng: np.random.Generator | None = None) -> np.ndarray:
     """Random ``X`` of the same shape as ``X`` for the two-null protocol.
 
@@ -81,11 +81,11 @@ def operator_null(O: np.ndarray, X: np.ndarray, kind: str = "iid",
     directions re-randomized: the dir-matched null of E-39 supplement / E44
     §5.1.1. Rows = axis ``-2`` (the token axis the operator acts on).
     """
-    O = np.asarray(O, dtype=np.float64)
+    _O2 = np.asarray(Om, dtype=np.float64)
     X = np.asarray(X, dtype=np.float64)
     rng = rng or np.random.default_rng(0)
-    if X.shape[-2] != O.shape[1]:
-        raise ValueError(f"X token axis {X.shape[-2]} != O dim {O.shape[1]}")
+    if X.shape[-2] != Om.shape[1]:
+        raise ValueError(f"X token axis {X.shape[-2]} != O dim {Om.shape[1]}")
     if kind == "iid":
         Z = rng.standard_normal(X.shape)
         return Z * float(np.sqrt((X ** 2).sum() / (Z ** 2).sum()))

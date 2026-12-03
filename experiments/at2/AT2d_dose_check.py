@@ -18,7 +18,10 @@ output = (x/rms(x)) * (1 + weight), weight init=0):
 Решение по перепуску: max |mismatch − 1| < 10% → «matched by construction»
 состоит количественно; больше → перепуск r6.
 """
-import json, os, sys, time
+import json
+import os
+import sys
+import time
 import numpy as np
 import torch
 
@@ -93,7 +96,7 @@ def doses(Hdd, V, w, win0, win1, new):
 # веса (input_layernorm СЛЕДУЮЩЕГО слоя / final norm для L23) — как в AT2d
 cfg_j = json.load(open(os.path.join(A.MODEL_DIR, "config.json")))
 ltypes = cfg_j["text_config"]["layer_types"] if "text_config" in cfg_j else cfg_j["layer_types"]
-from safetensors import safe_open
+from safetensors import safe_open  # noqa: E402
 W = {}
 with safe_open(A.MODEL_SFT, framework="pt") as f:
     for L in LAYS:
@@ -170,7 +173,7 @@ for L in LAYS:
     print(f"L{L}: done ({time.time() - t0:.0f}s)")
 
 json.dump(out, open("/tmp/at2d_dose_check.json", "w"), indent=1, ensure_ascii=False)
-print(f"\n=== SANITY: OLD формула vs артефакт (max rel diff per cell) ===")
+print("\n=== SANITY: OLD формула vs артефакт (max rel diff per cell) ===")
 for cell, v in out["per_cell"].items():
     print(f"  {cell}: max_rel_diff = {v['old_vs_artifact_max_rel_diff']:.3e}")
 print("\n=== FINGERPRINT g≡1 (D_g1 vs E*1024; reviewer: 4.096 vs ~4.1) ===")

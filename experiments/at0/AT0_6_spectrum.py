@@ -97,7 +97,7 @@ for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "4")
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
-import numpy as np
+import numpy as np  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -589,7 +589,7 @@ def run_h2p(docs, h2p_pool, doc_names, pset, grid, Bn=B):
     M1); null = max по тем же p в тех же B-перестановках. grid: per-doc (q_obs, medians)."""
     rows = []
     for nm in sorted(h2p_pool):
-        di = doc_names[nm]
+        _di = doc_names[nm]
         T = grid["T"][nm]
         n_p = pmax_idx(T)
         pmax = pmax_grid(T)
@@ -620,7 +620,7 @@ def run_h2_desc(docs, h2_pool, strata, doc_names, grid, Bn=B):
     Интерпретация: где линии есть без T0.3-detected (в т.ч. пороговые промахи: math_14 ρ=0.895)."""
     rows = []
     for nm in sorted(h2_pool):
-        di = doc_names[nm]
+        _di = doc_names[nm]
         n_p = pmax_idx(grid["T"][nm])
         q_obs = grid["q_obs"][nm][:n_p]
         Qp = grid["Qp"][nm]

@@ -27,25 +27,38 @@ Shuffled-последовательности ОДНИ для всех клет�
 # reorg 16.11: cross-series imports (соседние подкаталоги experiments/)
 import os, sys  # noqa: E401
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "e61_70"))
-import hashlib, inspect, json, os, sys
+import hashlib
+import inspect
+import json
+import os
+import sys
 from datetime import datetime
-for v in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS"): os.environ.setdefault(v,"4")
+for v in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS"):
+    os.environ.setdefault(v,"4")
 # CPU-only: transformers.use_kernel_func_from_hub_with_fallback безусловно импортирует fla
 # (USE_HUB_KERNELS=NO его не глушит), а fla-l2norm поднимает triton-драйвер и крашится
 # "0 active drivers". sys.modules[...]=False делает импорт ModuleNotFoundError ->
 # чистый torch-fallback (тот же референсный путь, что в ранних CPU-прогонах).
-sys.modules["fla"]=False; sys.modules["fla.ops"]=False
-import numpy as np, torch, transformers
+sys.modules["fla"]=False
+sys.modules["fla.ops"]=False
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+import transformers  # noqa: E402
 torch.set_num_threads(4)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from exp62_batt_lib import curve_u
-from transformers import AutoModelForCausalLM, AutoConfig
+from exp62_batt_lib import curve_u  # noqa: E402
+from transformers import AutoModelForCausalLM, AutoConfig  # noqa: E402
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NPZ="/data/prism_kernels/exp62/gen_layers_qwen.npz"; L=23; BASE="/data/Qwen/Qwen3.5-0.8B"
-SEEDS=[11,12]; PIN_DIP=-0.0722; PIN_TOL=0.002
+NPZ="/data/prism_kernels/exp62/gen_layers_qwen.npz"
+L=23
+BASE="/data/Qwen/Qwen3.5-0.8B"
+SEEDS=[11,12]
+PIN_DIP=-0.0722
+PIN_TOL=0.002
 PINFILE=ROOT+"/results/e64/ESTIMATOR_PIN.json"
-OUT=ROOT+"/results/e92/R92_RANDCORPUS.json"; MAN=ROOT+"/results/ARTIFACTS_MANIFEST.json"
-import gc
+OUT=ROOT+"/results/e92/R92_RANDCORPUS.json"
+MAN=ROOT+"/results/ARTIFACTS_MANIFEST.json"
+import gc  # noqa: E402
 z=np.load(NPZ,allow_pickle=True)
 meta=json.load(open(NPZ.replace(".npz","_meta.json")))
 dom={n:meta[n]["dom"] for n in meta}
@@ -53,7 +66,8 @@ dom={n:meta[n]["dom"] for n in meta}
 lad=json.load(open(ROOT+"/results/e90/LADDER_V2.json"))
 names=[n for n in sorted(lad["meta"]["nonloopy"]) if dom.get(n)!="wiki"]
 if not names:
-    print("FATAL: пустой пул (LADDER_V2 meta.nonloopy ∩ nonwiki) — STOP (RC=5)",flush=True); sys.exit(5)
+    print("FATAL: пустой пул (LADDER_V2 meta.nonloopy ∩ nonwiki) — STOP (RC=5)",flush=True)
+    sys.exit(5)
 
 def dip_path(model,toks):
     with torch.no_grad():
@@ -61,15 +75,18 @@ def dip_path(model,toks):
     # npz-ключ "L23" = forward_hook на m.model.layers[23] = ВЫХОД слоя 23 = hidden_states[24]
     # (hidden_states[0]=эмбеддинги). Взяли hidden_states[L+1]; hs[L] был off-by-one (PIN FAIL 11.11).
     h=o.hidden_states[L+1][0,:len(toks)].double().numpy()
-    hn=np.linalg.norm(h,axis=1,keepdims=True); u=h/np.maximum(hn,1e-12)
-    P=curve_u(u,hn.ravel()); Pn=P/np.maximum(np.linalg.norm(P,axis=1,keepdims=True),1e-12)
+    hn=np.linalg.norm(h,axis=1,keepdims=True)
+    u=h/np.maximum(hn,1e-12)
+    P=curve_u(u,hn.ravel())
+    Pn=P/np.maximum(np.linalg.norm(P,axis=1,keepdims=True),1e-12)
     c1=np.einsum("ij,ij->i",Pn[:-1],Pn[1:])
     return float(np.median(c1))
 
 docs=[]
 for nm in names:
     toks=np.asarray(z[f"{nm}_tok"]).ravel().astype(int).tolist()
-    if len(toks)>=64: docs.append((nm,toks))  # полная npz-длина (384), сравнимо с пином
+    if len(toks)>=64:
+        docs.append((nm,toks))  # полная npz-длина (384), сравнимо с пином
 print(f"docs={len(docs)}",flush=True)
 # shuffled-последовательности общие для всех клеток (парное сравнение, M2)
 rngl=np.random.default_rng(7)
@@ -86,11 +103,16 @@ def fn_sha(fn):
     return hashlib.sha256(inspect.getsource(fn).encode("utf-8")).hexdigest()
 
 def sanitize(o):
-    if isinstance(o,dict): return {k:sanitize(v) for k,v in o.items()}
-    if isinstance(o,(list,tuple)): return [sanitize(v) for v in o]
-    if isinstance(o,np.floating): o=float(o)
-    elif isinstance(o,np.integer): return int(o)
-    if isinstance(o,float) and (np.isnan(o) or np.isinf(o)): return None
+    if isinstance(o,dict):
+        return {k:sanitize(v) for k,v in o.items()}
+    if isinstance(o,(list,tuple)):
+        return [sanitize(v) for v in o]
+    if isinstance(o,np.floating):
+        o=float(o)
+    elif isinstance(o,np.integer):
+        return int(o)
+    if isinstance(o,float) and (np.isnan(o) or np.isinf(o)):
+        return None
     return o
 
 sanity={}
@@ -109,15 +131,18 @@ print("SANITY(c) ESTIMATOR_PIN loaded: pyc_match=%s | fns_used sha256: curve_u=%
          sanity["estimator_pin"]["fns_used_sha256"]["dip_path"][:12]),flush=True)
 
 res={}
-mt=AutoModelForCausalLM.from_pretrained(BASE,dtype=torch.float32).eval(); mt.requires_grad_(False)
-res["trained"]=cells(mt,docs2); print("trained готов",flush=True)
+mt=AutoModelForCausalLM.from_pretrained(BASE,dtype=torch.float32).eval()
+mt.requires_grad_(False)
+res["trained"]=cells(mt,docs2)
+print("trained готов",flush=True)
 # (b) регресс-пин ДО доверия random-клеткам
 tv=float(np.median(res["trained"]["corpus"]))
 # пин воспроизводим ТЕМ ЖЕ npz-пайплайном (numpy, без torch): pool35=names, кривые из npz
 def _npz_dip(nm_):
     u_=np.asarray(z[f"{nm_}_L{L}_u"],dtype=np.float64)
     hn_=np.asarray(z[f"{nm_}_L{L}_hn"],dtype=np.float64).reshape(-1,1)
-    P_=curve_u(u_,hn_.ravel()); Pn_=P_/np.maximum(np.linalg.norm(P_,axis=1,keepdims=True),1e-12)
+    P_=curve_u(u_,hn_.ravel())
+    Pn_=P_/np.maximum(np.linalg.norm(P_,axis=1,keepdims=True),1e-12)
     return float(np.median(np.einsum("ij,ij->i",Pn_[:-1],Pn_[1:])))
 pin_npz=float(np.median([_npz_dip(n) for n in names]))
 repro_ok=abs(pin_npz-PIN_DIP)<=0.0005
@@ -141,12 +166,15 @@ trained_subset={k:mt.state_dict()[k] for k in mt.state_dict()
                 if k in ("model.embed_tokens.weight","model.norm.weight","lm_head.weight")
                 or ".input_layernorm." in k or ".post_attention_layernorm." in k}
 print(f"trained_subset: {len(trained_subset)} keys (embed+final norm+layer norms+lm_head); блоки/visual/mtp — random",flush=True)
-del mt; gc.collect()
+del mt
+gc.collect()
 
 for sd in SEEDS:
     torch.manual_seed(sd)
     cfg=AutoConfig.from_pretrained(BASE)
-    mr=AutoModelForCausalLM.from_config(cfg,dtype=torch.float32); mr.requires_grad_(False); mr.eval()
+    mr=AutoModelForCausalLM.from_config(cfg,dtype=torch.float32)
+    mr.requires_grad_(False)
+    mr.eval()
     # (a) смоук 1 док×32 токена: finiteness hidden
     stoks=docs2[0][1][:32]
     with torch.no_grad():
@@ -160,27 +188,36 @@ for sd in SEEDS:
         sys.exit(3)
     sanity[f"smoke_rand{sd}"]=dict(doc=docs2[0][0],n_tok=32,finite=True,
                                     min=float(hs.min()),max=float(hs.max()))
-    res[f"rand{sd}"]=cells(mr,docs2); print(f"rand{sd} готов",flush=True)
-    del mr; gc.collect()
+    res[f"rand{sd}"]=cells(mr,docs2)
+    print(f"rand{sd} готов",flush=True)
+    del mr
+    gc.collect()
 
 for sd in SEEDS:
     torch.manual_seed(sd)
     cfg=AutoConfig.from_pretrained(BASE)
-    mh=AutoModelForCausalLM.from_config(cfg,dtype=torch.float32); mh.requires_grad_(False); mh.eval()
+    mh=AutoModelForCausalLM.from_config(cfg,dtype=torch.float32)
+    mh.requires_grad_(False)
+    mh.eval()
     n_copied=0
     with torch.no_grad():
         for name,p in mh.named_parameters():
             if name in trained_subset:
                 if tuple(p.shape)!=tuple(trained_subset[name].shape):
-                    print(f"HALF seed={sd} SHAPE MISMATCH: {name} — STOP (RC=4)",flush=True); sys.exit(4)
-                p.copy_(trained_subset[name]); n_copied+=1
+                    print(f"HALF seed={sd} SHAPE MISMATCH: {name} — STOP (RC=4)",flush=True)
+                    sys.exit(4)
+                p.copy_(trained_subset[name])
+                n_copied+=1
     bad=[k for k in trained_subset if not torch.equal(mh.state_dict()[k],trained_subset[k])]
     if bad:
-        print(f"HALF seed={sd} VERIFY FAILED: {bad} — STOP (RC=4)",flush=True); sys.exit(4)
+        print(f"HALF seed={sd} VERIFY FAILED: {bad} — STOP (RC=4)",flush=True)
+        sys.exit(4)
     sanity[f"half{sd}"]=dict(params_copied=n_copied,verified_keys=len(trained_subset),
                              note="блоки побайто = full-random того же сида (один init-поток; проверено torch.equal по всем ключам)")
-    res[f"half{sd}"]=cells(mh,docs2); print(f"half{sd} готов (copied={n_copied}, verified={len(trained_subset)})",flush=True)
-    del mh; gc.collect()
+    res[f"half{sd}"]=cells(mh,docs2)
+    print(f"half{sd} готов (copied={n_copied}, verified={len(trained_subset)})",flush=True)
+    del mh
+    gc.collect()
 
 tab={}
 for k,v in res.items():

@@ -184,7 +184,7 @@ def main():
         mx = max(u.values())
         argmax = min(lam for lam in LAM11 if u[lam] == mx)
         f2[o] = {"max_u": float(mx), "argmax_lam": argmax, "overshoot": bool(mx > 1.0)}
-    logline(f"F2: overshoot (до гейта, все наблюдаемые): "
+    logline("F2: overshoot (до гейта, все наблюдаемые): "
             + ", ".join(f"{o}={'yes' if f2[o]['overshoot'] else 'no'}"
                         for o in OBS_ALL if f2[o]["overshoot"] is not None
                         and f2[o]["overshoot"]))
@@ -306,8 +306,8 @@ def main():
     sub = seedavg_subset(CLEAN_SUBSET)
     u_sub = u_curve(sub, LAM11)
     a, b, du, speed = max_speed_interval(u_sub)
-    peak = max(LAM11, key=lambda l: u_sub[l])
-    trough = min(LAM11, key=lambda l: u_sub[l])
+    peak = max(LAM11, key=lambda li: u_sub[li])
+    trough = min(LAM11, key=lambda li: u_sub[li])
     sensitivity = {
         "subset": CLEAN_SUBSET,
         "raw_seedavg": {f"{lam:.2f}": round(sub[lam], 6) for lam in LAM11},

@@ -3,12 +3,15 @@
 T1: сетка ω×r, per-doc R²; ω* = argmax среднего; Δ_doc = R²(ω*_doc)−R²(ω*) — мир по strict-osc.
 T2: r* при ω*. T3: синтез per-doc осцилляторов при ω* против shared-exponential на тех же
 подмножествах. Фаза: R̄=|mean e^{iφ}|. Guard: cond(design√w). Инварианты assert'ами."""
-import os, sys, json, math
+import os
+import sys
+import json
+import math
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp53b_servo as E
+import exp53b_servo as E  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 K = np.arange(1, 25)
@@ -64,7 +67,8 @@ for di, d in enumerate(docs):
     _, cf = wls_fit(y, w, [rk * np.cos(WG[jm] * K), rk * np.sin(WG[jm] * K), ONES])
     G = np.stack([rk * np.cos(WG[jm] * K), rk * np.sin(WG[jm] * K), ONES], 1) * w[:, None] ** .5
     CONDB.append(bool(np.linalg.cond(G) > 1e8))
-    Ys.append(y); SDs.append(sd)
+    Ys.append(y)
+    SDs.append(sd)
     if di % 16 == 15:
         print(f"...{di+1}", flush=True)
 
@@ -109,7 +113,8 @@ for di in range(len(docs)):
                     om_doc=float(WG[jd]), r_at_star=float(RG[int(np.argmax(R2[di, star]))]),
                     strict=bool(strict[di])))
 S = [p for p in per if p["strict"]]
-dlt = np.array([p["delta"] for p in S]); omS = np.array([p["om_doc"] for p in S])
+dlt = np.array([p["delta"] for p in S])
+omS = np.array([p["om_doc"] for p in S])
 med, p90 = float(np.median(dlt)), float(np.percentile(dlt, 90))
 iqr = float(np.percentile(omS, 75) - np.percentile(omS, 25))
 if med > 0.15:
@@ -159,7 +164,8 @@ def shared_exp_r2(target):
             sse = tot = 0.0
             for x in Xs:
                 co = np.linalg.lstsq(G, x, rcond=None)[0]
-                sse += float(np.sum((x - G @ co) ** 2)); tot += float(np.sum(x ** 2))
+                sse += float(np.sum((x - G @ co) ** 2))
+                tot += float(np.sum(x ** 2))
             if best is None or sse < best[0]:
                 best = (sse, tot, a, b)
     return 1 - best[0] / best[1], float(best[2]), float(best[3])
@@ -183,8 +189,11 @@ print("фазы R̄:", {k: round(v, 2) for k, v in phi_bar.items()}, flush=True)
 print("МИР:", world, flush=True)
 
 def sane(o):
-    if isinstance(o, dict):  return {k: sane(v) for k, v in o.items()}
-    if isinstance(o, list):  return [sane(v) for v in o]
-    if isinstance(o, (float, np.floating)) and not math.isfinite(float(o)):  return None
+    if isinstance(o, dict):
+        return {k: sane(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [sane(v) for v in o]
+    if isinstance(o, (float, np.floating)) and not math.isfinite(float(o)):
+        return None
     return o
 json.dump(sane(res), open(os.path.join(HERE, "..", "results", "exp60.json"), "w"), indent=1, allow_nan=False)

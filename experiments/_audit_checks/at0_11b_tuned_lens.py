@@ -20,7 +20,11 @@ Readout (ревью TZ P1): z_probe = (T h) @ E^T = h @ (T^T E^T) = h @ W, W = T
    C3 пул/пайплайн);
 5. сиды: 3 (контроль пайплайна), B=200 не используются (нет MC-нулей).
 """
-import os, sys, json, time, hashlib
+import os
+import sys
+import json
+import time
+import hashlib
 import numpy as np
 import torch
 

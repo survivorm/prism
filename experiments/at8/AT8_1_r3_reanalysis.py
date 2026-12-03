@@ -254,23 +254,23 @@ def main():
         mx = max(u.values())
         argmax = min(lam for lam in LAM11 if u[lam] == mx)
         f2[o] = {"max_u": float(mx), "argmax_lam": argmax, "overshoot": bool(mx > 1.0)}
-    logline(f"F2 (описательный): overshoot: "
+    logline("F2 (описательный): overshoot: "
             + ", ".join(f"{o} (max_u={f2[o]['max_u']:.3f}@{f2[o]['argmax_lam']})"
                         for o in OBS_ALL if f2[o]["overshoot"] is True))
 
     # ---- Raw-отчёт (F5 + §6 «что прислать»)
     dip_raw = raw_from_artifact(curves, "dip")
     d0, d1 = dip_raw[0.0], dip_raw[1.0]
-    lmin = min(LAM11, key=lambda l: (dip_raw[l], LAM11_IDX[l]))  # tie — меньший λ (MINOR-4)
-    lmax = max(LAM11, key=lambda l: (dip_raw[l], -LAM11_IDX[l]))
+    lmin = min(LAM11, key=lambda li: (dip_raw[li], LAM11_IDX[li]))  # tie — меньший λ (MINOR-4)
+    lmax = max(LAM11, key=lambda li: (dip_raw[li], -LAM11_IDX[li]))
     vmin, vmax = dip_raw[lmin], dip_raw[lmax]
     raw_report = {
         "dip_seedavg": {f"{lam:.2f}": round(dip_raw[lam], 6) for lam in LAM11},
         "dip_0": d0, "dip_1": d1, "delta_dip1_minus_dip0": d1 - d0,
         "min_dip": {"value": vmin, "lam": lmin,
-                    "argmin_set": [l for l in LAM11 if dip_raw[l] == vmin]},
+                    "argmin_set": [li for li in LAM11 if dip_raw[li] == vmin]},
         "max_dip": {"value": vmax, "lam": lmax,
-                    "argmax_set": [l for l in LAM11 if dip_raw[l] == vmax]},
+                    "argmax_set": [li for li in LAM11 if dip_raw[li] == vmax]},
         "sign_note": "Δ > 0: dip(1) ВЫШЕ dip(0) (меньше коллапса на обученном конце); "
                      "отрицательный overshoot = min dip ГЛУБЖЕ dip(1)",
         "per_seed": {},
@@ -283,7 +283,7 @@ def main():
         nllh_s = {lam: float(np.median([v["nll"] for v in
                                         cells[f"s{sd}_lam{lam:.2f}"]["holdout"].values()]))
                   for lam in LAM11}
-        lmin_s = min(LAM11, key=lambda l: (ds[l], LAM11_IDX[l]))
+        lmin_s = min(LAM11, key=lambda li: (ds[li], LAM11_IDX[li]))
         cond1_s = ds[lmin_s] < ds[1.0]
         loopy_s = {lam: float(cells[f"s{sd}_lam{lam:.2f}"]["gen"]["loopy"]) for lam in LAM11}
         c1_s = bool(loopy_s[lmin_s] > 0.0)
@@ -435,7 +435,7 @@ def main():
     families_note = (f"{n_inconsistent} измеримых семейства inconsistent, {n_vacuous} vacuous "
                      "⇒ нет единого координированного порога (mode: rep16 no_transition — "
                      "raw(0) = 0.8824 > 0, F4-правило; остаётся loopy@0.85 — D7′)")
-    logline(f"families v3: " + ", ".join(f"{k}={v['status']}" for k, v in families_v3.items()))
+    logline("families v3: " + ", ".join(f"{k}={v['status']}" for k, v in families_v3.items()))
 
     # ---- S9 (патч 5: декларация v2 без изменений)
     bis = art.get("bisection", {})
@@ -480,8 +480,8 @@ def main():
     for t in sp_sub[1:]:
         if t[2] > best[2]:
             best = t
-    peak = max(LAM11, key=lambda l: u_sub[l])
-    trough = min(LAM11, key=lambda l: u_sub[l])
+    peak = max(LAM11, key=lambda li: u_sub[li])
+    trough = min(LAM11, key=lambda li: u_sub[li])
     sensitivity = {
         "subset": CLEAN_SUBSET,
         "raw_seedavg": {f"{lam:.2f}": round(sub[lam], 6) for lam in LAM11},

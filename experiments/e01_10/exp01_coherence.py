@@ -168,8 +168,8 @@ def _one_forward(m, s: dict, layers: list[int]) -> dict:
         out = m(input_ids=ids, attention_mask=attn, output_hidden_states=True)
     logits = out.logits[0].float().cpu()
     hs: dict[int, list[torch.Tensor]] = {}
-    for l in layers:
-        hs[l] = [out.hidden_states[l + 1][0, i, :].float().cpu() for i in (-1, -2, -3)]
+    for li in layers:
+        hs[li] = [out.hidden_states[li + 1][0, i, :].float().cpu() for i in (-1, -2, -3)]
     return {"logits": logits, "hs": hs}
 
 
@@ -253,7 +253,7 @@ def main(
     for dom in domains:
         for si in range(n_samples):
             f = fwd[(dom, si)]
-            for l in layers:
+            for li in layers:
                 for pos in (0, 1, 2):
                     ids_k = per_domain[dom][si]["input_ids"]
                     mask_k = per_domain[dom][si]["attention_mask"]
@@ -264,19 +264,19 @@ def main(
                     pk = p[token_set]
                     pk = (pk / pk.sum()).to(m.device)
                     Jr = compute_jacobian_for_tokens(
-                        m, l, ids_k.to(m.device), mask_k.to(m.device), token_set,
+                        m, li, ids_k.to(m.device), mask_k.to(m.device), token_set,
                     ).float()
                     Jp = softmax_jacobian(Jr, pk).float()
-                    J[(dom, si, l, pos)] = Jp.cpu()
-                    JRAW[(dom, si, l, pos)] = Jr.cpu()
-                    PK[(dom, si, l, pos)] = pk.cpu()
-                    H[(dom, si, l, pos)] = f["hs"][l][pos]
+                    J[(dom, si, li, pos)] = Jp.cpu()
+                    JRAW[(dom, si, li, pos)] = Jr.cpu()
+                    PK[(dom, si, li, pos)] = pk.cpu()
+                    H[(dom, si, li, pos)] = f["hs"][li][pos]
                     done += 1
             print(f"  {dom} s{si}: {len(layers)}L x 3pos J done ({done}/{total})")
 
     # Per-layer: separate (a)/(b) curves + sigma_d + split gates + ESG half-split.
     per_layer: dict[str, dict] = {}
-    for l in layers:
+    for li in layers:
         res: dict = {}
         # (a) intra-sample adjacent positions: (S-1,S) and (S-2,S-1).
         # v6: L per convention — a_ls (pos-pk), a_ls_same, a_ls_nog (no shared L).
@@ -289,11 +289,11 @@ def main(
         for dom in domains:
             for si in range(n_samples):
                 for p1, p2 in ((1, 0), (2, 1)):
-                    J1, J2 = J[(dom, si, l, p1)], J[(dom, si, l, p2)]
-                    H1, H2 = H[(dom, si, l, p1)], H[(dom, si, l, p2)]
+                    J1, J2 = J[(dom, si, li, p1)], J[(dom, si, li, p2)]
+                    H1, H2 = H[(dom, si, li, p1)], H[(dom, si, li, p2)]
                     d = (H1 - H2).norm().item()
-                    J1r, J2r = JRAW[(dom, si, l, p1)], JRAW[(dom, si, l, p2)]
-                    p1v = PK[(dom, si, l, p1)]  # earlier position's gauge on both
+                    J1r, J2r = JRAW[(dom, si, li, p1)], JRAW[(dom, si, li, p2)]
+                    p1v = PK[(dom, si, li, p1)]  # earlier position's gauge on both
                     J1s = softmax_jacobian(J1r, p1v)
                     J2s = softmax_jacobian(J2r, p1v)
                     a_cd.append((d, _cos(J1, J2)))
@@ -315,14 +315,14 @@ def main(
         for dom in domains:
             for si in range(n_samples):
                 for pos in (0, 1, 2):
-                    Jr = JRAW[(dom, si, l, pos)]
-                    pv = PK[(dom, si, l, pos)]
+                    Jr = JRAW[(dom, si, li, pos)]
+                    pv = PK[(dom, si, li, pos)]
                     Jp = softmax_jacobian(Jr, pv)
                     gs_vals.append(
                         float(Jp.pow(2).sum() / Jr.pow(2).sum().clamp_min(1e-12))
                     )
                 for p1, p2 in ((1, 0), (2, 1)):
-                    v1, v2 = PK[(dom, si, l, p1)], PK[(dom, si, l, p2)]
+                    v1, v2 = PK[(dom, si, li, p1)], PK[(dom, si, li, p2)]
                     cp_vals.append(_cos(v1, v2))
         res["gauge_share_mean"] = float(np.mean(gs_vals))
         # gs_vals order: pos (0,1,2) per sample -> pos0 = gs_vals[0::3] etc.
@@ -338,16 +338,16 @@ def main(
         for dom in domains:
             for si in range(n_samples):
                 for pos in (0, 1, 2):
-                    _ph.update(PK[(dom, si, l, pos)].numpy().tobytes())
-                    _pk_sum += PK[(dom, si, l, pos)]
+                    _ph.update(PK[(dom, si, li, pos)].numpy().tobytes())
+                    _pk_sum += PK[(dom, si, li, pos)]
         res["pk_hash"] = _ph.hexdigest()[:16]
         res["pk_top_token_ids"] = [token_set[i] for i in _pk_sum.topk(8).indices.tolist()]
         # (b) intra-domain: C(n,2) sample pairs within one domain.
         intra = []
         b_cd_pool: list[tuple[float, float]] = []
         for dom in domains:
-            jb = [J[(dom, si, l, 0)] for si in range(n_samples)]
-            hb = [H[(dom, si, l, 0)] for si in range(n_samples)]
+            jb = [J[(dom, si, li, 0)] for si in range(n_samples)]
+            hb = [H[(dom, si, li, 0)] for si in range(n_samples)]
             cd_dom, ls_dom = _pair_stats(jb, hb)
             b_cd_pool.extend(cd_dom)
             intra.append(
@@ -359,7 +359,7 @@ def main(
         # samples' last-position h, mean over domains.
         stds = []
         for dom in domains:
-            hs_d = torch.stack([H[(dom, si, l, 0)] for si in range(n_samples)])
+            hs_d = torch.stack([H[(dom, si, li, 0)] for si in range(n_samples)])
             stds.append(hs_d.std(dim=0, unbiased=False).norm().item())
         res["sigma_d"] = float(np.mean(stds))
 
@@ -411,18 +411,18 @@ def main(
             for d2 in domains[di + 1:]:
                 for si in range(n_samples):
                     for sj in range(n_samples):
-                        J1, J2 = J[(d1, si, l, 0)], J[(d2, sj, l, 0)]
-                        H1, H2 = H[(d1, si, l, 0)], H[(d2, sj, l, 0)]
+                        J1, J2 = J[(d1, si, li, 0)], J[(d2, sj, li, 0)]
+                        H1, H2 = H[(d1, si, li, 0)], H[(d2, sj, li, 0)]
                         d = (H1 - H2).norm().item()
                         cd_cd.append((d, _cos(J1, J2)))
                         cd_ls.append((J1 - J2).norm().item() / max(d, 1e-12))
                         n_cross += 1
         res["cross_domain"] = _curve_from_pairs(cd_cd, cd_ls, n_cross)
-        per_layer[str(l)] = res
+        per_layer[str(li)] = res
         cb = res["C_at_sigma_d_b"]
         ca = res["C_at_sigma_d_a"]
         print(
-            f"  L{l}: sigma_d={res['sigma_d']:.3f} "
+            f"  L{li}: sigma_d={res['sigma_d']:.3f} "
             f"C_b@sigma_d={cb} C_a@sigma_d={ca}"
         )
 
@@ -457,18 +457,18 @@ def main(
             import matplotlib.pyplot as plt
 
             fig, axes = plt.subplots(2, 2, figsize=(12, 9), sharex=False)
-            for ax, l in zip(axes.flat, layers):
-                blk_a = per_layer[str(l)]["intra_sample"]
+            for ax, li in zip(axes.flat, layers):
+                blk_a = per_layer[str(li)]["intra_sample"]
                 ax.plot(blk_a["delta_centers"], blk_a["C"], marker="o", ms=4,
                         label="a: intra-sample (positions)")
-                for b in per_layer[str(l)]["intra_domain"]:
+                for b in per_layer[str(li)]["intra_domain"]:
                     ax.plot(b["delta_centers"], b["C"], marker="s", ms=4, alpha=0.5)
-                blk_c = per_layer[str(l)]["cross_domain"]
+                blk_c = per_layer[str(li)]["cross_domain"]
                 ax.plot(blk_c["delta_centers"], blk_c["C"], marker="^", ms=4, alpha=0.7,
                         label="c: cross-domain")
-                sd = per_layer[str(l)]["sigma_d"]
+                sd = per_layer[str(li)]["sigma_d"]
                 ax.axvline(sd, color="gray", ls="--", lw=0.8)
-                ax.set_title(f"L{l} (sigma_d={sd:.3f})")
+                ax.set_title(f"L{li} (sigma_d={sd:.3f})")
                 ax.set_xscale("log")
                 ax.set_xlabel("|h-h'|")
                 ax.set_ylabel("C")
@@ -499,8 +499,8 @@ def main(
             return "WEAK"
         return "COHERENT"
 
-    for l in layers:
-        g = per_layer[str(l)]
+    for li in layers:
+        g = per_layer[str(li)]
         g["noise_floor"] = NOISE_FLOOR
         for key, tag in (
             ("C_at_sigma_d_a", "pospk"),
@@ -516,9 +516,10 @@ def main(
             if (cb is not None and ca is not None and cb > 1.5 * ca)
             else ""
         )
-        r = lambda x: None if x is None else round(x, 3)
+        def r(x):
+            return None if x is None else round(x, 3)
         print(
-            f"L{l}: C_b={r(cb)} C_a(pospk)={r(ca)}{flag} "
+            f"L{li}: C_b={r(cb)} C_a(pospk)={r(ca)}{flag} "
             f"C_a(samepk)={r(g['C_at_sigma_d_a_samepk'])} "
             f"C_a(raw)={r(g['C_at_sigma_d_a_nogauge'])} "
             f"gauge_share={r(g['gauge_share_mean'])} cos_p={r(g['cos_p_mean'])}"

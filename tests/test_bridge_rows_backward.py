@@ -142,10 +142,10 @@ def test_bridge_rows_chunk_size_invariance():
     J_tgt = torch.randn(K, 64)
 
     def run(chunk: int):
-        mm, l, A, B, Aa, Ba = _tiny_with_lora(123)
+        mm, li, A, B, Aa, Ba = _tiny_with_lora(123)
         W_eff, kl, p = _kl_and_p(mm, B, A)
         return bridge_rows_backward(
-            mm, l, IDS, AM, TOKEN_SET, p, W_eff[TOKEN_SET], J_tgt,
+            mm, li, IDS, AM, TOKEN_SET, p, W_eff[TOKEN_SET], J_tgt,
             extra_loss=KL_W * kl, chunk_size=chunk,
         )
 

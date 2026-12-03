@@ -3,13 +3,17 @@
 real−synth против шума; (1) R̄ по всем 16 доменам при своей ω*; (2) состав популяции
 (exp-winners их (a,b); osc-winners r̂<0.2 = «осциллятор-предел-затухания») — классы или
 континуум; (3) chat sep детально. Всё на RGX/WG, победитель по SSE (равнопараметрично)."""
-import os, sys, json, math
+import os
+import sys
+import json
+import math
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp53b_servo as E
-K = np.arange(1, 25); n = 24
+import exp53b_servo as E  # noqa: E402
+K = np.arange(1, 25)
+n = 24
 WG = np.round(np.arange(0.10, 2.001, 0.02), 3)
 RG = np.round(np.arange(0.02, 0.991, 0.01), 3)
 RGX = np.round(np.concatenate([RG, np.arange(0.992, 0.9996, 0.001)]), 4)
@@ -38,11 +42,13 @@ def wls(y, w, cols):
     co = np.linalg.lstsq(G * w[:, None] ** .5, y * w ** .5, rcond=None)[0]
     return float(np.sum(w * (y - G @ co) ** 2)), co
 
-fits = {}; params = {}
+fits = {}
+params = {}
 Y = {d["name"]: None for d in docs}
 for di, doc in enumerate(docs):
     nm = doc["name"]
-    y, sd = cs(unit(doc)); w = 1.0 / sd ** 2
+    y, sd = cs(unit(doc))
+    w = 1.0 / sd ** 2
     Y[nm] = (y, sd)
     bo = None
     for om in WG:
@@ -59,9 +65,11 @@ for di, doc in enumerate(docs):
             if be is None or sse < be[0]:
                 be = (sse, cf[0] * a ** K + cf[1] * b ** K + cf[2], float(a), float(b))
     if bo[0] < be[0]:
-        fits[nm] = bo[1]; params[nm] = dict(m="osc", om=bo[2], r=bo[3], dom=doc["dom"])
+        fits[nm] = bo[1]
+        params[nm] = dict(m="osc", om=bo[2], r=bo[3], dom=doc["dom"])
     else:
-        fits[nm] = be[1]; params[nm] = dict(m="exp", a=be[2], b=be[3], dom=doc["dom"])
+        fits[nm] = be[1]
+        params[nm] = dict(m="exp", a=be[2], b=be[3], dom=doc["dom"])
     if di % 16 == 15:
         print(f"...{di+1}", flush=True)
 
@@ -82,11 +90,13 @@ for dm in DOMS:
 print("(1) R̄ (все 16) при ω*_own:", flush=True)
 ph = {}
 for dm in DOMS:
-    om_ = om_own[dm]; ps = []
+    om_ = om_own[dm]
+    ps = []
     for doc in docs:
         if doc["dom"] != dm:
             continue
-        y, sd = Y[doc["name"]]; w = 1.0 / sd ** 2
+        y, sd = Y[doc["name"]]
+        w = 1.0 / sd ** 2
         c, s = np.cos(om_ * K), np.sin(om_ * K)
         cand = [wls(y, w, [r ** K * c, r ** K * s, ONES]) for r in RGX]
         cf = min(cand, key=lambda t: t[0])[1]

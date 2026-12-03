@@ -16,11 +16,13 @@ S10 показала: phi_decone(m) ≈ phi_base, phi_de32 → пол. Но |cos
 Запуск (правило 7.2, через trackio): ./run_one.sh phi_s10b_probe "python3 experiments/trackio_run.py phi_s10b_probe --rev r1 --seed 1 \
     --device cpu --model gpt2 -- .venv/bin/python -u experiments/_audit_checks/phi_s10b_probe.py"
 """
-import os, sys, json
+import os
+import sys
+import json
 import numpy as np
 os.environ.setdefault("PRISM_KAGGLE_ROOT", "/tmp/phi_local")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from phi_lib import (load_model, tokens_of, phi_of_hidden, capture_streams, blocks_of, TEXTS, MAXLEN, med)
+from phi_lib import (load_model, tokens_of, phi_of_hidden, capture_streams, blocks_of, TEXTS, MAXLEN)
 
 from datetime import datetime, timezone
 _STARTED = datetime.now(timezone.utc).isoformat()

@@ -16,7 +16,13 @@ d ∈ {1,2,4,8,16,32}, j = t+1-d, inf = ce0 - cej, kl, cells/perdoc/by_d, пол
 Артефакт: results/local_probe/s11_v3_probe_inf_v2.json (или --out).
 Маркер: S11_V3_PROBE_V2_DONE.
 """
-import argparse, json, os, sys, time, zlib, hashlib, datetime
+import argparse
+import json
+import os
+import time
+import zlib
+import hashlib
+import datetime
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -125,7 +131,8 @@ def main():
                 cnt[i] = cnt.get(i, 0) + 1
             V = len(cnt)
             y = ids[t + 1]
-            lp0 = fwd(ids[:t + 1]); n_fwd += 1
+            lp0 = fwd(ids[:t + 1])
+            n_fwd += 1
             ce0 = float(-lp0[y])
             p0 = lp0.exp()
             cb0 = bag_ce(cnt, y, V)
@@ -146,7 +153,8 @@ def main():
                 assert jp != tok and bucket(cnt[jp]) == b
                 ctx = list(ids[:t + 1])
                 ctx[j] = jp
-                lpj = fwd(ctx); n_fwd += 1
+                lpj = fwd(ctx)
+                n_fwd += 1
                 cej = float(-lpj[y])
                 kl = float(torch.sum(p0 * (lp0 - lpj)))
                 cnt_j = dict(cnt)

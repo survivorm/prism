@@ -8,7 +8,9 @@
 по построению, так что контраст = «важность при фиксированной опоре» без конфаунда.
 Мерим φ и разброс по докам для c=1,2,4 -> отсюда MDE настоящего контраста.
 """
-import os, sys, json
+import os
+import sys
+import json
 os.environ.setdefault("PRISM_KAGGLE_ROOT", "/tmp/phi_s11_soft")
 HERE = os.path.abspath("experiments/_audit_checks")
 sys.path.insert(0, HERE)
@@ -29,7 +31,8 @@ dev = "cpu"
 model, tok = load_model(PATH)
 ns["force_eager"](model)
 mdt = ns["model_dtype"](model)
-n_layers = len(ns["blocks_of"](model)); mid = max(1, min(n_layers - 1, int(round(0.5 * n_layers))))
+n_layers = len(ns["blocks_of"](model))
+mid = max(1, min(n_layers - 1, int(round(0.5 * n_layers))))
 print(f"{NAME}: layers={n_layers} mid={mid} dtype={mdt}", flush=True)
 
 CS = [1.0, 2.0, 4.0]
@@ -68,10 +71,10 @@ print("\n=== φ по i>=4, медиана 8 доков ===")
 print(f"  win        {med(res['win'])}")
 for c in CS:
     dh = [h - w for h, w in zip(res[f'hi_c{c}'], res["win"])]
-    dl = [l - w for l, w in zip(res[f'lo_c{c}'], res["win"])]
+    dl = [li - w for li, w in zip(res[f'lo_c{c}'], res["win"])]
     print(f"  c={c}: hi {med(res[f'hi_c{c}']):.4f} (Δ {med(dh):+.4f} sd {float(np.std(dh, ddof=1)):.4f})"
           f"   lo {med(res[f'lo_c{c}']):.4f} (Δ {med(dl):+.4f} sd {float(np.std(dl, ddof=1)):.4f})")
-    d = [h - l for h, l in zip(res[f'hi_c{c}'], res[f'lo_c{c}'])]
+    d = [h - li for h, li in zip(res[f'hi_c{c}'], res[f'lo_c{c}'])]
     sd = float(np.std(d, ddof=1))
     print(f"        contrast hi-lo: Δ={med(d):+.4f} sd={sd:.4f} MDE80_sign={1.92*sd:.4f} MDE50_sign={1.385*sd:.4f}")
 json.dump(res, open(f"/tmp/s11_soft_{NAME}.json", "w"), indent=1)

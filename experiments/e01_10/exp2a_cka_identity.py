@@ -14,7 +14,6 @@ from transformers import AutoModelForCausalLM
 
 from prism.calibration import (
     load_calibration_data,
-    uniform_layer_mapping,
 )
 
 
@@ -143,7 +142,7 @@ def main(
         "small_identity": {},
     }
 
-    def identity_cka(model, l, group):
+    def identity_cka(model, li, group):
         h_list = []
         for sample in group:
             ids = sample["input_ids"].to(model.device)
@@ -152,26 +151,26 @@ def main(
                 out = model(
                     input_ids=ids, attention_mask=attn, output_hidden_states=True
                 )
-            h_list.append(out.hidden_states[l + 1][:, -1, :])
+            h_list.append(out.hidden_states[li + 1][:, -1, :])
         return torch.cat(h_list, dim=0).float()
 
     # Large model identity
     print("\n=== CKA(Large->Large) identity (disjoint sample groups) ===")
-    for l in range(0, n_L, step_L):
-        H1 = identity_cka(model_L, l, grp_A)
-        H2 = identity_cka(model_L, l, grp_B)
+    for li in range(0, n_L, step_L):
+        H1 = identity_cka(model_L, li, grp_A)
+        H2 = identity_cka(model_L, li, grp_B)
         cka = cka_similarity(H1, H2)
-        results["large_identity"][f"L{l}"] = cka
-        print(f"  L{l}: legacy-CKA={cka:.6f} (ожидаемое при N=2: ~1/D, НЕ ~1 — см. докстринг)")
+        results["large_identity"][f"L{li}"] = cka
+        print(f"  L{li}: legacy-CKA={cka:.6f} (ожидаемое при N=2: ~1/D, НЕ ~1 — см. докстринг)")
 
     # Small model identity
     print("\n=== CKA(Small->Small) identity (disjoint sample groups) ===")
-    for l in range(0, n_S, step_S):
-        H1 = identity_cka(model_S, l, grp_A)
-        H2 = identity_cka(model_S, l, grp_B)
+    for li in range(0, n_S, step_S):
+        H1 = identity_cka(model_S, li, grp_A)
+        H2 = identity_cka(model_S, li, grp_B)
         cka = cka_similarity(H1, H2)
-        results["small_identity"][f"L{l}"] = cka
-        print(f"  L{l}: legacy-CKA={cka:.6f} (ожидаемое при N=2: ~1/D, НЕ ~1 — см. докстринг)")
+        results["small_identity"][f"L{li}"] = cka
+        print(f"  L{li}: legacy-CKA={cka:.6f} (ожидаемое при N=2: ~1/D, НЕ ~1 — см. докстринг)")
 
     # Save
     os.makedirs(results_dir, exist_ok=True)

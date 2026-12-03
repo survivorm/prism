@@ -1,5 +1,4 @@
 """Selfcheck for prism/noise.py (TZ part 3, §5.6)."""
-import math
 
 import numpy as np
 import pytest

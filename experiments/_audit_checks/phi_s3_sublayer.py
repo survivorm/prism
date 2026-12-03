@@ -36,7 +36,7 @@ def attn_offset_profile(model, ids, dev):
     with torch.no_grad():
         o = model(input_ids=_as_ids(ids).unsqueeze(0).to(dev), output_attentions=True)
     prof = {}
-    for l, A in enumerate(o.attentions or []):
+    for li, A in enumerate(o.attentions or []):
         if A is None:
             continue
         a = A[0].float().mean(dim=0)  # [T,T] усреднение по головам
@@ -49,7 +49,7 @@ def attn_offset_profile(model, ids, dev):
             # средний вес на паре (i, i-off), нормированный на сумму строки
             rec[str(off)] = float((a.diagonal(offset=-off) / row[off:]).mean())
         rec["self"] = float((a.diagonal() / row).mean())
-        prof[str(l)] = rec
+        prof[str(li)] = rec
     return prof
 
 
@@ -69,42 +69,42 @@ def measure(name, path, dev):
     blocks = blocks_of(model)
     n_layers = len(blocks)
     out = {"n_layers": n_layers, "layers": {}, "docs": {}}
-    acc = {l: {"resid": [], "attn": [], "mlp": []} for l in range(n_layers + 1)}
-    shares = {l: {"attn": [], "mlp": []} for l in range(1, n_layers + 1)}
+    acc = {li: {"resid": [], "attn": [], "mlp": []} for li in range(n_layers + 1)}
+    shares = {li: {"attn": [], "mlp": []} for li in range(1, n_layers + 1)}
     attn_prof = {}
     pc = {}
     for dname, text in TEXTS.items():
         ids = tokens_of(tok, text, MAXLEN)
         store, H = capture_streams(model, ids, dev)
-        for l in range(n_layers + 1):
-            acc[l]["resid"].append(phi_of_hidden(H[l])["phi"])
-        for l in range(n_layers):
-            a, m = store["attn"][l], store["mlp"][l]
+        for li in range(n_layers + 1):
+            acc[li]["resid"].append(phi_of_hidden(H[li])["phi"])
+        for li in range(n_layers):
+            a, m = store["attn"][li], store["mlp"][li]
             if a is not None:
-                acc[l + 1]["attn"].append(phi_of_hidden(a)["phi"])
+                acc[li + 1]["attn"].append(phi_of_hidden(a)["phi"])
             if m is not None:
-                acc[l + 1]["mlp"].append(phi_of_hidden(m)["phi"])
-            rn = np.linalg.norm(H[l + 1], axis=1).mean() + 1e-9
+                acc[li + 1]["mlp"].append(phi_of_hidden(m)["phi"])
+            rn = np.linalg.norm(H[li + 1], axis=1).mean() + 1e-9
             if a is not None:
-                shares[l + 1]["attn"].append(float(np.linalg.norm(a, axis=1).mean() / rn))
+                shares[li + 1]["attn"].append(float(np.linalg.norm(a, axis=1).mean() / rn))
             if m is not None:
-                shares[l + 1]["mlp"].append(float(np.linalg.norm(m, axis=1).mean() / rn))
+                shares[li + 1]["mlp"].append(float(np.linalg.norm(m, axis=1).mean() / rn))
         try:
             ap = attn_offset_profile(model, ids, dev)
             if not ap:
                 raise RuntimeError("output_attentions вернул пусто (sdpa/eager?), "
                                    f"attn_impl={getattr(model.config, '_attn_implementation', '?')}")
-            for l, rec in ap.items():
-                attn_prof.setdefault(l, {}).setdefault("offsets", {})
+            for li, rec in ap.items():
+                attn_prof.setdefault(li, {}).setdefault("offsets", {})
                 for off, v in rec.items():
-                    attn_prof[l]["offsets"].setdefault(off, []).append(v)
+                    attn_prof[li]["offsets"].setdefault(off, []).append(v)
         except Exception as e:
             # НЕ pass: молча съеденная метрика читается как «связи нет» (правило 8 само-аудита)
             out.setdefault("attn_profile_error", f"{type(e).__name__}: {e}")
         # PC-абляция: средний слой и слой максимума phi (по первому доку, потом уточняется)
         try:
-            cur = {l: med(acc[l]["resid"]) for l in range(n_layers + 1)}
-            lmax = max(cur, key=lambda l: cur[l] if cur[l] else -1)
+            cur = {li: med(acc[li]["resid"]) for li in range(n_layers + 1)}
+            lmax = max(cur, key=lambda li: cur[li] if cur[li] else -1)
             for tag, L in (("mid", n_layers // 2), ("lmax", lmax)):
                 for k in KS:
                     pc.setdefault(tag, {}).setdefault(str(k), []).append(pc_ablate(H[L], k))
@@ -112,22 +112,23 @@ def measure(name, path, dev):
             out["docs"].setdefault(dname, {})["pc_err"] = f"{type(e).__name__}: {e}"
         out["docs"][dname] = {"n_tokens": int(len(ids))}
         print(f"    {dname}: resid_mid={med(acc[n_layers//2]['resid'])}", flush=True)
-    for l in range(n_layers + 1):
-        out["layers"][str(l)] = {
-            "phi_resid": med(acc[l]["resid"]), "phi_attn": med(acc[l]["attn"]),
-            "phi_mlp": med(acc[l]["mlp"]),
-            "share_attn": med(shares.get(l, {}).get("attn")), "share_mlp": med(shares.get(l, {}).get("mlp")),
-            "attn_local": {off: med(attn_prof.get(str(l), {}).get("offsets", {}).get(off)) for off in
+    for li in range(n_layers + 1):
+        out["layers"][str(li)] = {
+            "phi_resid": med(acc[li]["resid"]), "phi_attn": med(acc[li]["attn"]),
+            "phi_mlp": med(acc[li]["mlp"]),
+            "share_attn": med(shares.get(li, {}).get("attn")), "share_mlp": med(shares.get(li, {}).get("mlp")),
+            "attn_local": {off: med(attn_prof.get(str(li), {}).get("offsets", {}).get(off)) for off in
                            [str(o) for o in OFFSETS] + ["self"]},
         }
     out["pc"] = {tag: {k: med(v) for k, v in d.items()} for tag, d in pc.items()}
     # связь «локальность внимания ↔ phi слоя» по слоям
     ls, ph = [], []
-    for l in range(1, n_layers + 1):
-        loc = out["layers"][str(l)]["attn_local"].get("1")
-        p = out["layers"][str(l)]["phi_resid"]
+    for li in range(1, n_layers + 1):
+        loc = out["layers"][str(li)]["attn_local"].get("1")
+        p = out["layers"][str(li)]["phi_resid"]
         if loc is not None and p is not None:
-            ls.append(loc); ph.append(p)
+            ls.append(loc)
+            ph.append(p)
     # phi(attn_out) систематически ~0.9: выход внимания — это скользящее среднее V по префиксу,
     # то есть гладкая по построению величина. Сравнивать её с phi(residual) по модулю нельзя —
     # она приводится рядом как описательная (и вместе с share_attn, долей нормы).
@@ -153,9 +154,9 @@ def main(stage):
             r = measure(name, path, stage.dev)
             stage.out["models"][name] = r
             print(f"  corr(локальность, phi)={r['corr_locality_phi']} pc={r['pc']}", flush=True)
-            for l in (2, r["n_layers"] // 2, r["n_layers"] - 1):
-                L = r["layers"][str(l)]
-                print(f"    L{l}: resid={L['phi_resid']} attn={L['phi_attn']} mlp={L['phi_mlp']} "
+            for li in (2, r["n_layers"] // 2, r["n_layers"] - 1):
+                L = r["layers"][str(li)]
+                print(f"    L{li}: resid={L['phi_resid']} attn={L['phi_attn']} mlp={L['phi_mlp']} "
                       f"share={L['share_attn']}/{L['share_mlp']}", flush=True)
         except Exception as e:
             stage.err(name, e)

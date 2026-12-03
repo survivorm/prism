@@ -119,7 +119,7 @@ def main() -> int:
         'machine': 'strayed_dead_links',
         'machine_subrevision': 'r1',
         'source': os.path.relpath(src, root),
-        'total_refs': sum(1 for l in links),
+        'total_refs': sum(1 for li in links),
         'links': links,
         'dead_links': dead,
         'no_self_meta': no_meta,

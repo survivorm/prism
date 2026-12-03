@@ -74,7 +74,7 @@ except NameError:  # inlined into a notebook cell
     _HERE = os.getcwd()
 sys.path.insert(0, os.path.abspath(os.path.join(_HERE, "..")))
 
-from _e38_cache import LAYERS, S, D, load_layer  # noqa: E402
+from _e38_cache import LAYERS, S, load_layer  # noqa: E402
 from prism.spectral import top_r_svd  # noqa: F401 (kept for traceability)
 from prism.json_utils import dump as json_dump  # noqa: E402
 
@@ -210,8 +210,8 @@ def main(results_dir=None, device="auto"):
         return float(np.median(fin)) if fin.size else "nan"
 
     per_layer = {}
-    for l in LAYERS:
-        ck = load_layer(l)
+    for li in LAYERS:
+        ck = load_layer(li)
         J, H = ck["J"], ck["H"]           # [N, S, K, D], [N, S, D]
         N, Ss, Kk, Dd = J.shape
         n_triples = Ss - 2
@@ -239,7 +239,7 @@ def main(results_dir=None, device="auto"):
                                 turn / arc.clamp_min(1e-8)).numpy().T   # [T, N] (v1 layout)
         n_omega_skipped = int((deg_h | deg_arc).sum())
 
-        per_layer[str(l)] = {}
+        per_layer[str(li)] = {}
         # Memory + speed layout (T4 16 GB):
         # ONE fp32 SVD of J per layer (K=128 => full_matrices=False yields
         # all 128 right-singular vectors), so every R in the sweep is a
@@ -383,14 +383,14 @@ def main(results_dir=None, device="auto"):
                 "profile_kappa": [float(np.median(kappa_tn[t]))
                                   for t in range(0, n_triples, 8)],
             }
-            per_layer[str(l)][str(R)] = entry
+            per_layer[str(li)][str(R)] = entry
             del Htot
             if device.startswith("cuda"):
                 torch.cuda.empty_cache()
 
         # headline r=16: consistency vs E-28, H_012_doc0, .npz dump
-        rh = per_layer[str(l)][str(R_HEADLINE)]
-        if l == 23:
+        rh = per_layer[str(li)][str(R_HEADLINE)]
+        if li == 23:
             abs_diff = abs(rh["kappa_median"] - KAPPA_L23_E28)
             rh["consistency_e28"] = {
                 "kappa_L23_this": rh["kappa_median"],
@@ -401,20 +401,22 @@ def main(results_dir=None, device="auto"):
                 # can false-fail; 5e-3 is the pre-registered tolerance.
                 "within_tol_5e-3": bool(abs_diff < 5e-3),
                 "within_tol_1e-3": bool(abs_diff < 1e-3)}
-        if l == 23:
+        if li == 23:
             # P2 (docs/E38_fixes2.md): full H_012_doc0 as .npz (float64),
             # not JSON. doc 0 = flat indices 0..Ss-1, so the triple
             # (t, t+1, t+2) starts at f0 = t (the old v2 code used
             # f0 = Ss + t — that is doc 1; the .npz was mislabeled).
             f0 = torch.arange(n_triples, device=device)   # doc 0
-            V0 = Vt[f0]; V1 = Vt[f0 + 1]; V2 = Vt[f0 + 2]
+            V0 = Vt[f0]
+            V1 = Vt[f0 + 1]
+            V2 = Vt[f0 + 2]
             R01, _ = _procrustes_batched(V0, V1)
             R12, _ = _procrustes_batched(V1, V2)
             R20, _ = _procrustes_batched(V2, V0)
             H012 = torch.stack(
                 [R01[b] @ R12[b] @ R20[b] for b in range(n_triples)], dim=0
             ).cpu().double()
-            np.savez(os.path.join(out_dir, f"exp38d_H012_doc0_L{l}.npz"),
+            np.savez(os.path.join(out_dir, f"exp38d_H012_doc0_L{li}.npz"),
                      H012=H012.numpy())
             del V0, V1, V2, R01, R12, R20
             if device.startswith("cuda"):
@@ -422,7 +424,7 @@ def main(results_dir=None, device="auto"):
 
         r = rh
         del J, H, Vt
-        print(f"L{l} r={R_HEADLINE}: κ_med={r['kappa_median']:.5f} "
+        print(f"L{li} r={R_HEADLINE}: κ_med={r['kappa_median']:.5f} "
               f"maxθ={r['theta']['max_theta']:.5f} "
               f"ρ(trH,Ω)={r['trH_vs_omega']['rho_median']:.3f} "
               f"degen={r['degenerate_frac']:.3f} "

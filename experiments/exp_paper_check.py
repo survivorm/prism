@@ -220,7 +220,7 @@ for k, want in (("flat_l0.01", 0.325), ("flat_l0.1", 0.211), ("flat_noleash", 0.
 
 # ---------------------------------------------------------------- E-45b / E-46: память
 l45b = log("exp45b_analysis.log")
-row_vse = [l for l in l45b.splitlines() if l.strip().startswith("ВСЕ")][0].split()
+row_vse = [li for li in l45b.splitlines() if li.strip().startswith("ВСЕ")][0].split()
 need(row_vse[4], "E-45b g_uni на свежем тексте")           # 0.1409
 chk("0.1403" in PAPER, "E-45b: перенос g_uni на кэш exp27b (0.1403) не в статье")
 l46 = log("exp46_verdicts.log")
@@ -304,9 +304,11 @@ for dom in ("wiki", "math", "code", "chat"):
     sel = [r for r in rows if r["dom"] == dom]
     need(f"{float(np.mean([r['n_loops'] for r in sel])):.1f}", f"E-48b петель/док {dom}")
 
-f = lambda xs: [x for x in xs if isinstance(x, (int, float))]
+def f(xs):
+    return [x for x in xs if isinstance(x, (int, float))]
 loop = [r for r in rows if r["n_loops"] > 0]
-pk = lambda r: f(r["in_loop"].get("acf_peak_by_loop") or [])
+def pk(r):
+    return f(r['in_loop'].get('acf_peak_by_loop') or [])
 n_acf = sum(1 for r in loop if pk(r) and max(pk(r)) >= 3)
 need_in("4.11", f"{n_acf}/{len(loop)}", f"E-48b петлевые документы с AC(s) ≥ 3 ({n_acf}/{len(loop)})")
 chk(n_acf / len(loop) < 0.89, "E-48b: периодичность петли у LFM3 перестала быть слабее Qwen (24/27)")

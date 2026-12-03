@@ -30,7 +30,7 @@ import hashlib
 import json
 import os
 import sys
-from math import comb, erf, sqrt as _sqrt
+from math import comb, sqrt as _sqrt
 
 import numpy as np
 from scipy import stats as _spstats
@@ -388,7 +388,7 @@ def r2c_decide_model(name, m, s7, art):
     b34 = axis_b.get("P34_minus_P25") or {}
     d_shape = b34.get("d_med")
     p_t = b34.get("p_t")
-    n_b = b34.get("n")
+    _n_b = b34.get("n")
     if d_shape is not None and mde_t is not None:
         if abs(d_shape) >= max(R2C_DELTA_FLOOR, mde_t) and p_t is not None and p_t <= R2C_P_TOL:
             axis_b_out = "T35_shape (форма профиля без offset-1)"
@@ -480,7 +480,7 @@ def _main_r1(d, s7, out):
                                                   "случайный выбор; НЕ основание менять T31"}
         print(f"   extras@k4: rand2={base['rand2_phi']} win1swap={base['win1swap_phi']} "
               f"overlap(nosink,win)={base['overlap_nosink_win_k4']} H_count={h_count}")
-        print(f"   junk@k4: " + str({a: (m.get("junk_share") or {}).get(a, {}).get("4")
+        print("   junk@k4: " + str({a: (m.get("junk_share") or {}).get(a, {}).get("4")
                                      for a in ("win", "topk_all", "rand")}))
         print("   гейты: " + " ".join(f"{k}={v['ok']}" for k, v in base["gates"].items())
               + f"   (провал: {base['gates_failed'] or '—'})")

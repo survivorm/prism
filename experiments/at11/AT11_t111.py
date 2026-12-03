@@ -9,7 +9,14 @@ B: ok-пул 36 (NPZ). Δh_0 := EΔx (эмбеддинг-инкремент, с�
 Запуск: `python3 experiments/at11/AT11_t111.py` (системный python3 — носитель пинов);
 смоук: `--smoke` (2 math-дока, гейты не проверяются).
 """
-import atexit, hashlib, importlib.util, json, os, subprocess, sys, time
+import atexit
+import hashlib
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import time
 from datetime import datetime
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -19,7 +26,7 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, ROOT)
-from tools.artifact_io import dump_json_atomic
+from tools.artifact_io import dump_json_atomic  # noqa: E402
 
 SMOKE = "--smoke" in sys.argv
 REVISION = "r1"
@@ -322,7 +329,8 @@ def main():
         if tr is not None:
             tr.log({"finished_at": datetime.now().isoformat(), "status": "crash",
                     "error": f"{status}: {reason}"}, step=int(time.time() - t0))
-            tr.finish(); tr_done[0] = True
+            tr.finish()
+            tr_done[0] = True
         print(f"AT11_T111_STOP_{status}")
         return 2
 
@@ -611,7 +619,8 @@ def main():
                    step=int(time.time() - t0))
         tr.log({"stage": "done", "stage_s": round(time.time() - t0, 1),
                 "finished_at": datetime.now().isoformat(), "status": "ok"}, step=int(time.time() - t0))
-        tr.finish(); tr_done[0] = True
+        tr.finish()
+        tr_done[0] = True
     logline(f"duration {time.time() - t0:.1f}s")
     logline("AT11_T111_DONE")
     return 0

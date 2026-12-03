@@ -17,7 +17,11 @@ Sentinel: P128_RAW sum < 0.5 — позиция исключается, если
 # reorg 16.11: cross-series imports (соседние подкаталоги experiments/)
 import os, sys  # noqa: E401
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "e21_30"))
-import argparse, gc, json, os, sys
+import argparse
+import gc
+import json
+import os
+import sys
 import numpy as np
 import torch
 
@@ -150,7 +154,8 @@ def main():
     ap.add_argument("--selfcheck", action="store_true")
     a = ap.parse_args()
     if a.selfcheck:
-        sc(); return
+        sc()
+        return
     torch.set_num_threads(1)
     E28._pin_p_cores()
     rng = np.random.default_rng(SEED)
@@ -161,11 +166,12 @@ def main():
     docs = sorted([(dom, si) for dom in ck["domains"] for si in range(ck["n_samples"])])
     if a.sample_cap:
         docs = docs[:min(a.sample_cap, len(docs))]
-    del ck; gc.collect()
+    del ck
+    gc.collect()
     out["n_docs"] = len(docs)
     # position leg per layer
-    for l in a.layers:
-        ck = E28.load_layer(a.ckpt_dir, l)
+    for li in a.layers:
+        ck = E28.load_layer(a.ckpt_dir, li)
         st1, st8, sents = [], [], []
         for (dom, si) in docs:
             J, P, sent = load_doc(ck, dom, si, S)
@@ -176,9 +182,10 @@ def main():
             if r["chain8"]:
                 st8.append((r["chain8"]["cos_real"], r["chain8"]["p"]))
             del J, P
-            print(f"  L{l} {dom}/{si}", flush=True)
-        del ck; gc.collect()
-        out["layers"][str(l)] = {
+            print(f"  L{li} {dom}/{si}", flush=True)
+        del ck
+        gc.collect()
+        out["layers"][str(li)] = {
             "pos1": {"cos_real": med_iqr([s[0] for s in st1]),
                      "p": med_iqr([s[1] for s in st1]), "n_docs": len(st1)},
             "pos8": {"cos_real": med_iqr([s[0] for s in st8]),
@@ -198,24 +205,25 @@ def main():
                 st.append((r["cos_real"], r["p"], r["n"]))
             del Ja, Jb, Pa, Pb
             gc.collect()
-        del cka, ckb; gc.collect()
+        del cka, ckb
+        gc.collect()
         out["depth"][f"{la}-{lb}"] = {
             "cos_real": med_iqr([s[0] for s in st]),
             "p": med_iqr([s[1] for s in st]),
             "n_docs": len(st),
             "note": "coherence-прокси, НЕ транспорт T^h (D_l в кэше нет)",
         }
-    ps = {l: out["layers"][str(l)]["pos1"]["p"][0] for l in a.layers
-          if out["layers"][str(l)]["pos1"]["p"] is not None}
+    ps = {li: out["layers"][str(li)]["pos1"]["p"][0] for li in a.layers
+          if out["layers"][str(li)]["pos1"]["p"] is not None}
     if not ps:
         out["verdict"] = ("нет данных: P(p) вырожден на всех слоях (sentinel/degenerate) — "
                           "preflight неинформативен, смотреть depth-прокси")
     else:
         # двухсторонний: p~0.5 = тривиально; p<=0.05 = сигнал; p>=0.95 = anti-signal
         trig = all(0.05 < p < 0.95 for p in ps.values())
-        sig = [l for l, p in ps.items() if p <= 0.05]
-        anti = [l for l, p in ps.items() if p >= 0.95]
-        out["p_values_pos1"] = {str(l): p for l, p in ps.items()}
+        sig = [li for li, p in ps.items() if p <= 0.05]
+        anti = [li for li, p in ps.items() if p >= 0.95]
+        out["p_values_pos1"] = {str(li): p for li, p in ps.items()}
         out["verdict"] = ("gauge-связность тривиальна (транспорт ≈ случайный), E-33 закрыт как контроль"
                           if trig else
                           f"транспорт отличим от случайного (signal layers={sig}, anti-signal layers={anti}) — разворачивать полный вариант 1 (плакетка)")
@@ -226,7 +234,8 @@ def main():
 
 
 def sc():
-    torch.manual_seed(0); np.random.seed(0)
+    torch.manual_seed(0)
+    np.random.seed(0)
     # gauge_vec: rank-1 J = u v^T -> u_g = u/|u|
     u = np.random.default_rng(0).standard_normal(8).astype(np.float32)
     u /= np.linalg.norm(u)
@@ -237,7 +246,8 @@ def sc():
     assert gu is not None
     assert abs(float((gu[0] * torch.tensor(u)).sum())) > 0.99
     # P(p)u formula vs (diag(p)-pp^T)u
-    p = torch.exp(torch.randn(8)); p = p / p.sum()
+    p = torch.exp(torch.randn(8))
+    p = p / p.sum()
     x = torch.arange(8, dtype=torch.float32) + 1.0  # не в ker(P)=span{1}
     a1 = Pp(p, x)
     Pmat = torch.diag(p) - p.unsqueeze(1) * p.unsqueeze(0)
@@ -261,7 +271,8 @@ def sc():
     rng = np.random.default_rng(0)
     S_ = 24  # L=8: t ∈ [0, S-8) = 16 позиций, минимум 10
     vs = torch.randn(S_, 8)
-    u_ = torch.randn(Ks); u_ = u_ / u_.norm()
+    u_ = torch.randn(Ks)
+    u_ = u_ / u_.norm()
     Jc = torch.stack([torch.outer(u_, vs[t]) for t in range(S_)])
     Pc = torch.stack([pu] * S_)
     sent0 = np.zeros(S_, dtype=bool)

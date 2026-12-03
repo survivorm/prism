@@ -3,10 +3,12 @@
 (a) cos(v_L(t), v_L'(t)) по t; (b) corr по k кривых Δ_L vs Δ_L' per-doc;
 (c) контроль чужим doc; (d) preferred direction cos(v_L(t), mean_t v_L).
 v — тангенсы curve_u; общий сдвиг направлений НЕ путаем: (a) за минусом (d)."""
-import json, os, sys
+import json
+import os
+import sys
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.join(_HERE, ".."))   # = experiments/, чтобы "../results" -> <repo>/results
 sys.path.insert(0, _HERE)
@@ -30,7 +32,8 @@ for L in LAY:
     res["a_preferred"][f"L{L}"] = {}
     for nm in names:
         V = Vs[(nm, L)]
-        m = V.mean(0); m /= max(np.linalg.norm(m), 1e-12)
+        m = V.mean(0)
+        m /= max(np.linalg.norm(m), 1e-12)
         res["a_preferred"][f"L{L}"][nm[:4]] = float(np.mean(V @ m))
 for La, Lb in ((1, 23), (5, 23), (11, 23), (17, 23), (11, 17)):
     ka = f"L{La}_L{Lb}"
@@ -39,8 +42,10 @@ for La, Lb in ((1, 23), (5, 23), (11, 23), (17, 23), (11, 17)):
         A, B = Vs[(nm, La)], Vs[(nm, Lb)]
         n_ = min(len(A), len(B))
         A, B = A[:n_], B[:n_]
-        mA = A.mean(0); mA /= max(np.linalg.norm(mA), 1e-12)
-        mB = B.mean(0); mB /= max(np.linalg.norm(mB), 1e-12)
+        mA = A.mean(0)
+        mA /= max(np.linalg.norm(mA), 1e-12)
+        mB = B.mean(0)
+        mB /= max(np.linalg.norm(mB), 1e-12)
         cosAB = A @ B.T
         np.fill_diagonal(cosAB[np.arange(0, min(n_, n_)), np.arange(0, min(n_, n_))] if False else np.eye(n_, dtype=bool), np.nan)
         a.append(float(np.nanmean(cosAB)))

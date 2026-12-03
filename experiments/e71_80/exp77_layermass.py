@@ -9,14 +9,20 @@
 # E-71A записывается как отдельный результат.
 # Патч-правило (аудит п.2): рандомизуются ТОЛЬКО dim==2 тензоры внутри model.layers.*
 # (Linear/G-матрицы); layernorm/rmsnorm/эмбеддинги/norm/lm_head — trained везде.
-import ast, hashlib, json, time
+import ast
+import hashlib
+import json
+import time
 from pathlib import Path
-import numpy as np, torch
-torch.set_grad_enabled(False); torch.set_num_threads(8)
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from prism.calibration import load_calibration_data
+import numpy as np
+import torch
+torch.set_grad_enabled(False)
+torch.set_num_threads(8)
+from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
+from prism.calibration import load_calibration_data  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent.parent
-OUT = ROOT/"results"/"e77"; OUT.mkdir(parents=True, exist_ok=True)
+OUT = ROOT/"results"/"e77"
+OUT.mkdir(parents=True, exist_ok=True)
 RAW = OUT/"LAYERMASS_raw.txt"
 BASE = "/data/Qwen/Qwen3.5-0.8B"
 LAYERS = [11, 23]
@@ -32,9 +38,10 @@ def done_keys():
     if not RAW.exists():
         return set()
     ks = set()
-    for l in open(RAW):
+    for li in open(RAW):
         try:
-            r = json.loads(l); ks.add((r["mode"], r["k"], r["seed"]))
+            r = json.loads(li)
+            ks.add((r["mode"], r["k"], r["seed"]))
         except Exception:
             pass
     return ks
@@ -44,7 +51,7 @@ def main():
                                              n_samples=16, domain="wiki")]
     tk0 = AutoTokenizer.from_pretrained("Qwen/Qwen3.5-4B")
     POOL_FP = hashlib.sha256(json.dumps([d["input_ids"][0].tolist() for d in pool]).encode()).hexdigest()[:16]
-    docs = [torch.tensor(tk0.decode(d["input_ids"][0].tolist()[:48]).strip()[:192], dtype=torch.long)
+    _docs = [torch.tensor(tk0.decode(d["input_ids"][0].tolist()[:48]).strip()[:192], dtype=torch.long)
             if False else None for d in pool]
     # тексты пула как в E-71: декод 48 qwen-id, своя токенизация 0.8B, срез 192
     texts = [tk0.decode(d["input_ids"][0].tolist()[:48]).strip() for d in pool]
@@ -78,13 +85,14 @@ def main():
         sd_r[n] = b
     mass_tot = sum(mass_by_layer.values())
     del rnd_full
-    import gc; gc.collect()
+    import gc
+    gc.collect()
     FULL_R = dict(sd_tr)                       # старт: всё trained
     FULL_R.update(RND)                         # + все слойные linear — random
 
     caps = {}
-    hs = [m_tr.model.layers[l].register_forward_hook(lambda mod, i, o, l=l: caps.__setitem__(l, o.detach()))
-          for l in LAYERS]
+    hs = [m_tr.model.layers[li].register_forward_hook(lambda mod, i, o, li=li: caps.__setitem__(li, o.detach()))
+          for li in LAYERS]
 
     def dip_cell():
         d11, d23 = [], []
@@ -146,7 +154,7 @@ def main():
                     continue
                 run(mode, k, s)
     # гейт k=0
-    rows = [json.loads(l) for l in open(RAW)]
+    rows = [json.loads(li) for li in open(RAW)]
     k0 = [r["dip_L23"] for r in rows if r["k"] == 0 and r["mode"] != "base"]
     base = [r["dip_L23"] for r in rows if r["mode"] == "base"]
     if k0 and base:

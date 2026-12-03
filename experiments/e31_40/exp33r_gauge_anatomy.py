@@ -72,16 +72,18 @@ import _e38_cache as _ec  # noqa: E402  (cache_id + где лежит P128_RAW)
 def load_layer(ckpt_dir, layer):
     path = os.path.join(ckpt_dir, f"{_ec.CACHE_ID}_jcache_L{layer}.pt")
     ck = torch.load(path, map_location="cpu", weights_only=False)
-    ck["S"] = int(ck["S"]); ck["n_samples"] = int(ck["n_samples"])
+    ck["S"] = int(ck["S"])
+    ck["n_samples"] = int(ck["n_samples"])
     k0 = next(iter(ck["JR"].values()))
     # JR[(dom, si, t)] has shape [K, D] (128 tokens x 1024 hidden)
-    ck["K"] = int(k0.shape[0]); ck["D"] = int(k0.shape[1])
+    ck["K"] = int(k0.shape[0])
+    ck["D"] = int(k0.shape[1])
     return ck
 
 
 def load_doc(ck, dom, si):
     """Ключи кэша — кортежи (dom, si, t)."""
-    S, K = ck["S"], ck["K"]
+    S, _K = ck["S"], ck["K"]
     Jdoc = torch.stack([ck["JR"][(dom, si, t)] for t in range(S)]).float()
     Pdoc = torch.stack([ck["P128"][(dom, si, t)] for t in range(S)]).float()
     PRaw = torch.stack([ck["P128_RAW"][(dom, si, t)] for t in range(S)]).float()
@@ -265,16 +267,19 @@ def batch_metrics(Jdoc, Pdoc, sent, r=R_MAIN, diag=False, p0_method='fix'):
             dgr, dgg, dgp_ = {}, {}, {}
             for dt in DELTA_GRID:
                 mr_ = ~(sent[:-dt] | sent[dt:])
-                Va = Vh1[:-dt, :rt].transpose(-1, -2); Vb = Vh1[dt:, :rt].transpose(-1, -2)
+                Va = Vh1[:-dt, :rt].transpose(-1, -2)
+                Vb = Vh1[dt:, :rt].transpose(-1, -2)
                 svr = torch.linalg.svdvals(Va.transpose(-1, -2) @ Vb).clamp(max=1.0 - 1e-12)
                 fr = (s1[:-dt, rt - 1] / s1[:-dt, 0].clamp_min(1e-30) < FLAT_REL).numpy()
                 dgr[dt] = np.where(mr_ & ~fr, torch.acos(svr).max(-1).values.numpy(), np.nan)
-                Wa = Vh3[:-dt, :rt].transpose(-1, -2); Wb = Vh3[dt:, :rt].transpose(-1, -2)
+                Wa = Vh3[:-dt, :rt].transpose(-1, -2)
+                Wb = Vh3[dt:, :rt].transpose(-1, -2)
                 svg = torch.linalg.svdvals(Wa.transpose(-1, -2) @ Wb).clamp(max=1.0 - 1e-12)
                 fg = (s3[:-dt, rt - 1] / s3[:-dt, 0].clamp_min(1e-30) < FLAT_REL).numpy()
                 dgg[dt] = np.where(mr_ & ~fg, torch.acos(svg).max(-1).values.numpy(), np.nan)
                 if rt in (16, 32) and p0_method != 'pair_mean':
-                    Vfa = Vhfp[:-dt, :rt].transpose(-1, -2); Vfb = Vhfp[dt:, :rt].transpose(-1, -2)
+                    Vfa = Vhfp[:-dt, :rt].transpose(-1, -2)
+                    Vfb = Vhfp[dt:, :rt].transpose(-1, -2)
                     svf2 = torch.linalg.svdvals(Vfa.transpose(-1, -2) @ Vfb).clamp(max=1.0 - 1e-12)
                     ff = (sfp[:-dt, rt - 1] / sfp[:-dt, 0].clamp_min(1e-30) < FLAT_REL).numpy()
                     dgp_[dt] = np.where(mr_ & ~ff, torch.acos(svf2).max(-1).values.numpy(), np.nan)
@@ -327,11 +332,13 @@ def med_iqr(x):
 
 
 def spearman(a, b):
-    a = np.asarray(a, dtype=float); b = np.asarray(b, dtype=float)
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
     m = np.isfinite(a) & np.isfinite(b)
     if m.sum() < 8:
         return None
-    ra = np.argsort(np.argsort(a[m])); rb = np.argsort(np.argsort(b[m]))
+    ra = np.argsort(np.argsort(a[m]))
+    rb = np.argsort(np.argsort(b[m]))
     return float(np.corrcoef(ra, rb)[0, 1])
 
 
@@ -371,7 +378,7 @@ def agg_positions(vals_per_doc, min_n=8):
             'n_docs': len(meds)}
 
 
-def aggregate_layer(rows, l, a, ds_l, dS23):
+def aggregate_layer(rows, li, a, ds_l, dS23):
     entry = {}
     if not rows:
         return entry
@@ -434,7 +441,7 @@ def aggregate_layer(rows, l, a, ds_l, dS23):
             bres[str(rt)] = {'med': float(np.median(sps)), 'n': len(sps)} if sps else None
         entry['diag']['B_rho_by_r'] = bres
     # slice 6: correlations
-    if l == 23 and dS23:
+    if li == 23 and dS23:
         sp_gf, sp_raw = [], []
         for m, ds in zip(rows, dS23):
             dg = np.asarray(m['dgf_1'], dtype=float)
@@ -486,7 +493,8 @@ def main():
     a.add_argument('--selfcheck', action='store_true')
     a = a.parse_args()
     if a.selfcheck:
-        selfcheck(); return
+        selfcheck()
+        return
     torch.set_num_threads(1)
     E28._pin_p_cores()
     np.random.seed(SEED)
@@ -505,9 +513,9 @@ def main():
     layer_out = {}
     dS23 = []
     depth_keep = {}   # l -> [{vtop_raw, vtop_gf, vt16_raw, vt16_gf}] for the depth leg
-    for l in layers:
+    for li in layers:
         t0 = time.time()
-        ck = load_layer(a.ckpt_dir, l)
+        ck = load_layer(a.ckpt_dir, li)
         if ck['n_samples'] != n_samples:
             raise RuntimeError('n_samples differs across layers')
         rows, ds_l = [], []
@@ -518,15 +526,15 @@ def main():
             rows.append(m)
             del Jdoc, Pdoc
             ds_l.append(dS_of_H(load_H(ck, dom, si)).numpy())
-            print(f'layer {l} doc {i+1}/{len(docs)} {dom}/{si}', flush=True)
-        if l == 23:
+            print(f'layer {li} doc {i+1}/{len(docs)} {dom}/{si}', flush=True)
+        if li == 23:
             dS23 = ds_l
-        layer_out[str(l)] = aggregate_layer(rows, l, a, ds_l, dS23)
-        depth_keep[l] = [{k_: r_[k_] for k_ in ('vtop_raw', 'vtop_gf', 'vt16_raw', 'vt16_gf')}
+        layer_out[str(li)] = aggregate_layer(rows, li, a, ds_l, dS23)
+        depth_keep[li] = [{k_: r_[k_] for k_ in ('vtop_raw', 'vtop_gf', 'vt16_raw', 'vt16_gf')}
                          for r_ in rows]
         del ck, rows, ds_l
         gc.collect()
-        print(f'layer {l} done: {time.time()-t0:.0f}s', flush=True)
+        print(f'layer {li} done: {time.time()-t0:.0f}s', flush=True)
 
     # ---------------- depth coherence (raw vs gf) ----------------
     depth_out = {}
@@ -537,8 +545,10 @@ def main():
             continue
         res_raw, res_gf = [], []
         for i in range(min(len(depth_keep[la]), len(depth_keep[lb]))):
-            va = depth_keep[la][i]['vtop_raw']; vb = depth_keep[lb][i]['vtop_raw']
-            wga = depth_keep[la][i]['vtop_gf']; wgb = depth_keep[lb][i]['vtop_gf']
+            va = depth_keep[la][i]['vtop_raw']
+            vb = depth_keep[lb][i]['vtop_raw']
+            wga = depth_keep[la][i]['vtop_gf']
+            wgb = depth_keep[lb][i]['vtop_gf']
             rr = depth_leg(va, vb, np.zeros(S, dtype=bool), rng)
             rg = depth_leg(wga, wgb, np.zeros(S, dtype=bool), rng)
             if rr:
@@ -579,10 +589,10 @@ def main():
         try:
             nd = json.load(open(neg_path))
             per_l = {}
-            for l in layers:
-                e = nd['layers'].get(str(l))
+            for li in layers:
+                e = nd['layers'].get(str(li))
                 if e:
-                    per_l[str(l)] = {'pos1': e.get('pos1'), 'pos8': e.get('pos8')}
+                    per_l[str(li)] = {'pos1': e.get('pos1'), 'pos8': e.get('pos8')}
             neg = {'note': 'E-33 original: transport of u_g under P(p); u_g ≈ uniform, '
                            'P(p)·1 = 0 — degenerate test, kept as negative control',
                    'layers': per_l,
@@ -592,7 +602,7 @@ def main():
             neg = None
 
     # ---------------- verdict ----------------
-    gains = {l: (layer_out[str(l)]['delta']['1']['gain'] or {}).get('med') for l in layers}
+    gains = {li: (layer_out[str(li)]['delta']['1']['gain'] or {}).get('med') for li in layers}
     gain_pos = sum(1 for v in gains.values() if v is not None and v > 0.05)
     gain_neg = sum(1 for v in gains.values() if v is not None and v < -0.05)
     gain_strong_neg = sum(1 for v in gains.values() if v is not None and v < -0.5)
@@ -636,7 +646,7 @@ def main():
         'depth': depth_out,
         'negative_control': neg,
         'verdict': verdict,
-        'verdict_gains': {str(l): g for l, g in gains.items()},
+        'verdict_gains': {str(li): g for li, g in gains.items()},
     }
 
     def _clean(o):
@@ -670,7 +680,8 @@ def selfcheck():
     one = torch.ones(K) / K ** 0.5
 
     # (1) p_apply vs diag(p) − pp^T
-    p = torch.rand(K); p /= p.sum()
+    p = torch.rand(K)
+    p /= p.sum()
     J1 = torch.randn(K, D)
     Pm = torch.diag(p) - torch.outer(p, p)
     ref = Pm @ J1
@@ -686,8 +697,10 @@ def selfcheck():
     # (3) rank-1 J = u v^T, p = uniform = 1/√K.
     # Exact: P·J = (1/√K)(u − c·Ī)vᵀ, c = <u,Ī> — gauge component c·Īvᵀ killed 100%,
     # top-right subspace (v) unchanged, survive = √(1−c²)/√K (NOT 1−c²).
-    u = torch.randn(K); u = u / u.norm()
-    v = torch.randn(D); v = v / v.norm()
+    u = torch.randn(K)
+    u = u / u.norm()
+    v = torch.randn(D)
+    v = v / v.norm()
     Jun = (u.unsqueeze(1) * v.unsqueeze(0)).unsqueeze(0)
     pup = torch.ones(K) / K
     m = batch_metrics(Jun, pup.unsqueeze(0), np.zeros(1, dtype=bool), r=2)
@@ -722,14 +735,15 @@ def selfcheck():
         assert np.nanmax(np.abs(om - 1.0)) < 1e-3, (dt, om)
         om1 = np.asarray(m2[f'omega_{dt}_r1'], float)
         assert np.nanmax(np.abs(om1 - 1.0)) < 1e-3, (dt, 'omega_r1')
-        assert np.isfinite(m2[f'ratio_2'][0]), 'ratio_2'
+        assert np.isfinite(m2['ratio_2'][0]), 'ratio_2'
         for rt in (rt for rt in DIAG_R if rt in m2['diag']['dgf']):
             assert np.asarray(m2['diag']['dgf'][rt][dt], float).shape[0] == TT - dt
     # (4c) Omega non-degenerate: random J + random p → top-r subspaces differ,
     # Ω ≈ r/D (r=2, D=16 → 0.125), certainly < 0.8; the inverted formula
     # U_gf·U_rawᵀ gives exactly 1 for ANY orthonormal bases (old test 4a was degenerate).
     Jr2 = torch.randn(TT, K, D)
-    Pr2 = torch.rand(TT, K); Pr2 = Pr2 / Pr2.sum(-1, keepdim=True)
+    Pr2 = torch.rand(TT, K)
+    Pr2 = Pr2 / Pr2.sum(-1, keepdim=True)
     mr2 = batch_metrics(Jr2, Pr2, np.zeros(TT, dtype=bool), r=2, diag=True)
     om_med = float(np.nanmedian(mr2['omega_1']))
     assert om_med < 0.8, (om_med, 'Omega: random subspaces expect ~r/D, not 1')
@@ -746,7 +760,8 @@ def selfcheck():
     assert abs(float(pp.sum()) - 1.0) < 1e-6 and abs(float(pp[0, 0]) - 0.75) < 1e-6
     # (5a) selfcheck (a): p_t ≡ p (constant) → fixed-P == gf bitwise
     Jc = torch.randn(TT, K, D)
-    pc = torch.rand(K); pc = pc / pc.sum()
+    pc = torch.rand(K)
+    pc = pc / pc.sum()
     mc = batch_metrics(Jc, pc.unsqueeze(0).expand(TT, -1), np.zeros(TT, dtype=bool),
                        r=2, diag=True, p0_method='fix')
     dg1 = np.asarray(mc['diag']['dgf'][1][1], float)
@@ -768,8 +783,10 @@ def selfcheck():
 
     # (5) sentinel endpoints: sent[t]=True removes (t, t+1)
     Js = torch.randn(6, K, D)
-    Ps = torch.rand(6, K); Ps = Ps / Ps.sum(-1, keepdim=True)
-    sent = np.zeros(6, dtype=bool); sent[2] = True
+    Ps = torch.rand(6, K)
+    Ps = Ps / Ps.sum(-1, keepdim=True)
+    sent = np.zeros(6, dtype=bool)
+    sent[2] = True
     ms = batch_metrics(Js, Ps, sent, r=2)
     d1 = ms['draw_1']
     assert not np.isfinite(d1[1]) and not np.isfinite(d1[2]), 'sentinel t=2'

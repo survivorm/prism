@@ -44,10 +44,10 @@ for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 sys.modules["fla"] = False
 sys.modules["fla.ops"] = False
 
-import numpy as np
-import torch
-import torch.nn.functional as F
-from transformers import AutoModelForCausalLM, AutoTokenizer, DynamicCache
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+import torch.nn.functional as F  # noqa: E402
+from transformers import AutoModelForCausalLM, AutoTokenizer, DynamicCache  # noqa: E402
 
 torch.set_grad_enabled(False)
 torch.set_num_threads(4)
@@ -220,7 +220,7 @@ def model_facts(m):
     cfg = tc if tc is not None else m.config
     lt = getattr(cfg, "layer_types", None)
     if lt is None:
-        lt = [type(l).__name__ for l in m.model.layers]
+        lt = [type(li).__name__ for li in m.model.layers]
     return {
         "num_hidden_layers": int(cfg.num_hidden_layers),
         "hidden_size": int(cfg.hidden_size),
@@ -585,11 +585,14 @@ def selftest_lam_c():
     assert out["A"]["bisect_interval"] == [0.5, 0.55]
     assert out["B"]["outcome"] == "non_monotone_excluded"
     assert out["C"]["outcome"] == "no_range"
-    D = dict(A); D[0.55] = 0.6; D[0.6] = 0.4   # выброс 0.55 не удержан (0.6 < 0.5) → первое
+    D = dict(A)
+    D[0.55] = 0.6
+    D[0.6] = 0.4   # выброс 0.55 не удержан (0.6 < 0.5) → первое
                                                 # удержанное пересечение — пара (0.65, 0.7)
     out2, _, _ = lam_c_machine({"D": {s: D for s in SEEDS}}, LAM11, LAM11_IDX, ["D"])
     assert out2["D"]["seeds"] == {11: 0.65, 12: 0.65, 13: 0.65}, out2["D"]["seeds"]
-    E = dict(A); E[0.7] = 1.2                    # overshoot
+    E = dict(A)
+    E[0.7] = 1.2                    # overshoot
     out3, _, _ = lam_c_machine({"E": {s: E for s in SEEDS}}, LAM11, LAM11_IDX, ["E"])
     assert out3["E"]["overshoot"] is True
     # bisection_plan: интервалы [0.5,0.55] и [0.2,0.4] → mid 0.525, 0.3
@@ -831,7 +834,7 @@ def main(results_dir: str | None = None):
             f"{'cuda' if torch.cuda.is_available() else 'cpu'})")
 
     selftest = selftest_lam_c()
-    logline(f"selftest_lam_c: PASS (lambda_c machine + bisection plan + refine)")
+    logline("selftest_lam_c: PASS (lambda_c machine + bisection plan + refine)")
     assert selftest
 
     e64_sha = None
@@ -850,7 +853,8 @@ def main(results_dir: str | None = None):
     logline(f"base state: {len(BASE_SHAS)} тензоров, sha зафиксированы (S2-референс)")
 
     tk = AutoTokenizer.from_pretrained(model_path)
-    tk_decode = lambda toks: tk.decode(toks, skip_special_tokens=False)
+    def tk_decode(toks):
+        return tk.decode(toks, skip_special_tokens=False)
 
     sd0 = {k: v.detach().clone() for k, v in m.state_dict().items()}
 

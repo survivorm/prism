@@ -4,12 +4,17 @@
 # Классы вопросов: wiki-продолжения (16, пул), бытовые вопросы (12), арифметика/факты (12, OpenMath).
 # Метрики: p_same, rep16, self-4gram-repetition (доля повторов 4-грамм внутри текста), loopy-ставка,
 # обрыв (no-eos), примеры текстов в md. Порог «говорящей» модели: loopy≤25% И rep4≤0.25 по классам.
-import json, os, time
-import numpy as np, torch
-torch.set_grad_enabled(False); torch.set_num_threads(10)
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from prism.calibration import load_calibration_data
-OUT="results/e72"; os.makedirs(OUT,exist_ok=True)
+import json
+import os
+import time
+import numpy as np
+import torch
+torch.set_grad_enabled(False)
+torch.set_num_threads(10)
+from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
+from prism.calibration import load_calibration_data  # noqa: E402
+OUT="results/e72"
+os.makedirs(OUT,exist_ok=True)
 GEN=64
 wiki=[d for d in load_calibration_data("Qwen/Qwen3.5-0.8B",max_length=256,min_length=64,n_samples=16,domain="wiki")]
 wiki_prompts=[t["text"] if isinstance(t,dict) and "text" in t else "" for t in wiki]
@@ -31,28 +36,38 @@ def rep4(s_ids):
     return float(1-len(set(g))/max(1,len(g))) if g else 0.0
 res={"models":{}}
 FN=f"{OUT}/SCREEN.json"
-if os.path.exists(FN): res.update(json.load(open(FN)))
+if os.path.exists(FN):
+    res.update(json.load(open(FN)))
 def save(): json.dump(res,open(FN,"w"),default=float)
 CANDS=[("qwen35_4b","Qwen/Qwen3.5-4B",False),
        ("lfm3_1.7b","LiquidAI/LFM3-1.7B",True),
        ("qwen3vl_4b_inst","Qwen/Qwen3-VL-4B-Instruct",True)]
 for tag,mid,is_chat in CANDS:
-    if tag in res["models"]: print("skip",tag,flush=True); continue
+    if tag in res["models"]:
+        print("skip",tag,flush=True)
+        continue
     try:
         tk=AutoTokenizer.from_pretrained(mid,trust_remote_code=True)
         m=AutoModelForCausalLM.from_pretrained(mid,trust_remote_code=True,
             dtype=torch.float32,attn_implementation="eager").eval()
     except Exception as e:
-        print("!! load",tag,e,flush=True); res["models"][tag]=dict(error=str(e)); save(); continue
+        print("!! load",tag,e,flush=True)
+        res["models"][tag]=dict(error=str(e))
+        save()
+        continue
     per={}
     for st,prompts in SETS.items():
-        t0=time.time(); rows=[]
+        t0=time.time()
+        rows=[]
         for pi,p in enumerate(prompts):
             try:
                 if is_chat:
-                    try: txt=tk.apply_chat_template([{"role":"user","content":p}],add_generation_prompt=True,tokenize=False)
-                    except Exception: txt="USER: "+p+"\nASSISTANT:"
-                else: txt=p
+                    try:
+                        txt=tk.apply_chat_template([{"role":"user","content":p}],add_generation_prompt=True,tokenize=False)
+                    except Exception:
+                        txt="USER: "+p+"\nASSISTANT:"
+                else:
+                    txt=p
                 ids=tk(txt,add_special_tokens=False,return_tensors="pt")["input_ids"]
                 with torch.no_grad():
                     out=m.generate(ids,max_new_tokens=GEN,do_sample=False,
@@ -72,7 +87,10 @@ for tag,mid,is_chat in CANDS:
             loopy_frac=round(float(np.mean([r["rep4"]>0.45 for r in ok])),2) if ok else None,
             cut_frac=round(float(np.mean([r["n"]>=GEN-1 for r in ok])),2) if ok else None,
             samples=[r["text"][:150] for r in ok[:3]])
-        res["models"][tag]=per; save()
+        res["models"][tag]=per
+        save()
         print(f"[{time.time()-t0:.0f}s] {tag}/{st} p_same {per[st]['p_same']} rep4 {per[st]['rep4']} loopy {per[st]['loopy_frac']} err {per[st]['n_err']}",flush=True)
-    del m; import gc; gc.collect()
+    del m
+    import gc
+    gc.collect()
 print("E72 DONE",flush=True)

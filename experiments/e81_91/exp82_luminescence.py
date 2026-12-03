@@ -15,43 +15,66 @@ B) Тушение (Stern-Volmer): тушащий Q = локальный сюрп
    Сравнение площади |S| по лагам 2..8, доковый бутстрап CI.
 Null-гейт: та же статистика на случайных t0 (не сюрпризных) как фон.
 """
-import json, numpy as np
+import json
+import numpy as np
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent.parent
-D=ROOT/"results"/"e64"/"tpu"; OUT=ROOT/"results"/"e82"; OUT.mkdir(parents=True,exist_ok=True)
-RNG=np.random.default_rng(82); sfx="_L23"; KM=24
-zo=np.load(D/"P1_own.npz"); zc=np.load(D/"P2_corpus.npz")
+D=ROOT/"results"/"e64"/"tpu"
+OUT=ROOT/"results"/"e82"
+OUT.mkdir(parents=True,exist_ok=True)
+RNG=np.random.default_rng(82)
+sfx="_L23"
+KM=24
+zo=np.load(D/"P1_own.npz")
+zc=np.load(D/"P2_corpus.npz")
 def rows(z):
     o=[]
     for k in sorted(z.files):
         if k.endswith(sfx):
-            H=z[k].astype(np.float64);H-=H.mean(0)
+            H=z[k].astype(np.float64)
+            H-=H.mean(0)
             o.append(H/(np.linalg.norm(H,axis=1,keepdims=True)+1e-12))
     return o
-Uo=rows(zo); Uc=rows(zc)
-C=np.cov(np.concatenate(Uc+Uo,0).T);_,V=np.linalg.eigh(C);B=V[:,-2:]
-Xs=[];Ys=[]
+Uo=rows(zo)
+Uc=rows(zc)
+C=np.cov(np.concatenate(Uc+Uo,0).T)
+_,V=np.linalg.eigh(C)
+B=V[:,-2:]
+Xs=[]
+Ys=[]
 for U in Uo+Uc:
-    A=U@B;Xs.append(A[:-1]);Ys.append(A[1:])
+    A=U@B
+    Xs.append(A[:-1])
+    Ys.append(A[1:])
 M=np.linalg.solve(sum(x.T@x for x in Xs).T,sum(x.T@y for x,y in zip(Xs,Ys)).T).T
-w,Vv=np.linalg.eigh(.5*(M+M.T));pl=Vv[:,np.argsort(w)[:2]]
+w,Vv=np.linalg.eigh(.5*(M+M.T))
+pl=Vv[:,np.argsort(w)[:2]]
 def signser(U,kk):
-    A=U@B;Dl=A[1:]-A[:-1];Dl/= (np.linalg.norm(Dl,axis=1,keepdims=True)+1e-12)
+    A=U@B
+    Dl=A[1:]-A[:-1]
+    Dl/= (np.linalg.norm(Dl,axis=1,keepdims=True)+1e-12)
     return Dl@pl[:,kk]
-P1=[signser(U,0) for U in Uo]; P2=[signser(U,1) for U in Uo]
+P1=[signser(U,0) for U in Uo]
+P2=[signser(U,1) for U in Uo]
 def acf(p,K=KM):
-    p=p-p.mean(); v=np.dot(p,p)+1e-12
+    p=p-p.mean()
+    v=np.dot(p,p)+1e-12
     return np.array([np.dot(p[:-(k)],p[k:])/v for k in range(1,K+1)])
 A={"own_e1":np.median([acf(p) for p in P1],0),"own_e2":np.median([acf(p) for p in P2],0)}
 out={"acf":{k:[round(float(x),4) for x in v] for k,v in A.items()}}
 def fit_models(v):
-    m=np.abs(v)>=0.02; ks=np.arange(1,len(v)+1)[m]; ys=np.log(np.abs(v[m])); n=len(ks)
-    if n<6: return None
+    m=np.abs(v)>=0.02
+    ks=np.arange(1,len(v)+1)[m]
+    ys=np.log(np.abs(v[m]))
+    n=len(ks)
+    if n<6:
+        return None
     r={}
     for nm,X,y in (("exp",np.stack([ks,np.ones(n)]),ys),
                    ("power",np.stack([np.log(ks),np.ones(n)]),ys)):
         beta,res,_,_=np.linalg.lstsq(X.T.reshape(n,2),ys,rcond=None)
-        pred=X.T@beta; rss=float(np.sum((ys-pred)**2))
+        pred=X.T@beta
+        rss=float(np.sum((ys-pred)**2))
         r[nm]=dict(bic=round(n*np.log(rss/n+1e-12)+2*np.log(n),2),tau_or_mu=round(float(beta[0]),3))
     best=None
     for be in (0.3,0.5,0.7,1.0):
@@ -61,7 +84,8 @@ def fit_models(v):
             pred=pred- (np.mean(ys)-np.mean(pred))
             rss=float(np.sum((ys-pred)**2))
             bic=n*np.log(rss/n+1e-12)+3*np.log(n)
-            if best is None or bic<best[0]: best=(bic,tau,be)
+            if best is None or bic<best[0]:
+                best=(bic,tau,be)
     r["kww"]=dict(bic=round(float(best[0]),2),tau=round(float(best[1]),2),beta=best[2])
     return r
 for k,v in A.items():
@@ -77,19 +101,26 @@ def S_after(ps,surp,mode,K=8):
         for t0 in range(8,T):
             ok = (s[t0]>=q1 if mode=="highQ" else s[t0]<=q3 if mode=="lowQ" else True)
             if mode=="rand":
-                if RNG.random()>0.25: continue
-            if not ok: continue
+                if RNG.random()>0.25:
+                    continue
+            if not ok:
+                continue
             sg=np.sign(p[t0])
-            if sg==0: continue
+            if sg==0:
+                continue
             ev.append(sg*p[t0+1:t0+K+1])
-    E=np.array(ev); return float(np.mean(np.abs(E[:,1:8].mean(1)))), E.shape[0]
+    E=np.array(ev)
+    return float(np.mean(np.abs(E[:,1:8].mean(1)))), E.shape[0]
 res={}
 for cond in ("highQ","lowQ","rand"):
     a,n=S_after(P1,None,cond) if False else S_after(P1,p1s,cond)
-    res[f"S_{cond}"]=round(a,4); print(f"S_{cond}={a:.4f} (n={n})",flush=True)
+    res[f"S_{cond}"]=round(a,4)
+    print(f"S_{cond}={a:.4f} (n={n})",flush=True)
 diff=[]
 for _ in range(2000):
-    hi,_=S_after(P1,p1s,"highQ"); lo,_=S_after(P1,p1s,"lowQ"); diff.append(hi-lo)
+    hi,_=S_after(P1,p1s,"highQ")
+    lo,_=S_after(P1,p1s,"lowQ")
+    diff.append(hi-lo)
 d=np.array(diff)
 out["quench"]=dict(highQ=res["S_highQ"],lowQ=res["S_lowQ"],rand=res["S_rand"],
     hi_minus_lo=round(res["S_highQ"]-res["S_lowQ"],4),

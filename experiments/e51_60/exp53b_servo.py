@@ -13,8 +13,8 @@ import os as _os
 _RES = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))), "results")
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
-import json
-import numpy as np
+import json  # noqa: E402
+import numpy as np  # noqa: E402
 
 RNG = np.random.default_rng(532)
 D, T = 1024, 384
@@ -81,7 +81,9 @@ def cca_spectrum(Ps, Ns, reps=1):
     def build(pairs):
         X = np.concatenate([p for p, _ in pairs])
         Y = np.concatenate([n for _, n in pairs])
-        Sxx = X.T @ X / len(X); Syy = Y.T @ Y / len(Y); Sxy = Y.T @ X / len(X)
+        Sxx = X.T @ X / len(X)
+        Syy = Y.T @ Y / len(Y)
+        Sxy = Y.T @ X / len(X)
         f = SHRINK * np.trace(Sxx) / D
         Sxx = Sxx + f * np.eye(D, dtype=np.float32)
         f = SHRINK * np.trace(Syy) / D
@@ -91,10 +93,10 @@ def cca_spectrum(Ps, Ns, reps=1):
             return ((Q / np.sqrt(np.maximum(w, 1e-30))) @ Q.T).astype(np.float32)
         M = wisqrt(Syy) @ Sxy @ wisqrt(Sxx)
         return np.linalg.svd(M, compute_uv=False)
-    real = build(pairs)
+    real = build(Ps)
     nulls = []
     for _ in range(reps):
-        sh = [(shuffle_seq(p), shuffle_seq(n)) for p, n in pairs]
+        sh = [(shuffle_seq(p), shuffle_seq(n)) for p, n in Ps]
         nulls.append(build(sh))
     tau = float(np.median([n[0] for n in nulls]))   # верх null'а (медиана по репликам)
     return real[:15].astype(float).tolist(), tau, int((real > tau).sum()), [float(n[0]) for n in nulls]
@@ -107,7 +109,9 @@ def stage0(docs, tag, lag1_null_from_curve=None):
     for d in docs:
         pr = [(t - 1, t) for t in range(1, T - 1) if d["ok"][t - 1] and d["ok"][t]]
         x, s = scalar_ar(pr, d["Vc"])
-        xs.append(x); ss.append(s); per.append((x, s))
+        xs.append(x)
+        ss.append(s)
+        per.append((x, s))
     b = float(np.sum(xs) / np.sum(ss))
     bx = []
     for _ in range(2000):
@@ -136,8 +140,10 @@ def stage0(docs, tag, lag1_null_from_curve=None):
         idx = np.nonzero(d["ok"][1:] & d["ok"][:-1])[0]
         if len(idx) < 10:
             continue
-        P = d["Vc"][idx]; N = d["Vc"][idx + 1]
-        xt = (P * N).sum(1); st = (P * P).sum(1)
+        P = d["Vc"][idx]
+        N = d["Vc"][idx + 1]
+        xt = (P * N).sum(1)
+        st = (P * P).sum(1)
         if st.sum() <= 1e-30:
             continue
         bs = []
@@ -173,14 +179,16 @@ def stage1(docs, tag):
         r = np.array([(g * y).sum(), (p * y).sum()])
         yty = float((y * y).sum())
         per.append((S, r, yty, int(m.sum())))
-    Sp = sum(x[0] for x in per); rp = sum(x[1] for x in per)
+    Sp = sum(x[0] for x in per)
+    rp = sum(x[1] for x in per)
     coef = np.linalg.solve(Sp, rp)
     sst = sum(x[2] for x in per)
     R2_abs = float(1 - (sst - float(rp @ coef)) / sst)   # residual SS = SST − r·coef
     bb = []
     for _ in range(2000):
         i = RNG.integers(0, len(per), len(per))
-        S = sum(per[j][0] for j in i); r = sum(per[j][1] for j in i)
+        S = sum(per[j][0] for j in i)
+        r = sum(per[j][1] for j in i)
         try:
             c = np.linalg.solve(S, r)
             bb.append(c)
@@ -245,7 +253,10 @@ def feat_blocks(docs_sel, half_from, centerY=True):
         y = d["V"][T // 2 + idx]
         if centerY:
             y = y - d["V"][d["ok"]].mean(0, keepdims=True)
-        Gs.append(g); Ps.append(p); Us.append(u); Ys.append(y)
+        Gs.append(g)
+        Ps.append(p)
+        Us.append(u)
+        Ys.append(y)
     return np.concatenate(Gs), np.concatenate(Ps), np.concatenate(Us), np.concatenate(Ys)
 
 
@@ -285,7 +296,8 @@ def stage24(docs):
 def smooth_ma(V, k=9):
     c = np.concatenate([np.zeros((1, V.shape[1]), V.dtype), np.cumsum(V, 0)], 0)
     idx = np.arange(len(V))
-    lo = np.maximum(idx - k // 2, 0); hi = np.minimum(idx + k // 2 + 1, len(V))
+    lo = np.maximum(idx - k // 2, 0)
+    hi = np.minimum(idx + k // 2 + 1, len(V))
     return (c[hi] - c[lo]) / (hi - lo)[:, None]
 
 
@@ -327,8 +339,10 @@ def lag_curve(docs, null=True):
 def simulate(n_docs, alpha=0.07, beta=0.0, beta_w=0.0, gamma=0.0, sig=0.018,
              floor=0.004, w_mode=0.5, m_phi=0.95, seed=1):
     rng = np.random.default_rng(seed)
-    c = rng.standard_normal(D); c /= np.linalg.norm(c)
-    w = rng.standard_normal(D); w /= np.linalg.norm(w)
+    c = rng.standard_normal(D)
+    c /= np.linalg.norm(c)
+    w = rng.standard_normal(D)
+    w /= np.linalg.norm(w)
     docs = []
     for i in range(n_docs):
         U = np.zeros((T, D), np.float32)

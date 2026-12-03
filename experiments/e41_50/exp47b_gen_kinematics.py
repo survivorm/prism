@@ -119,7 +119,7 @@ def main(model="/data/Qwen/Qwen3.5-0.8B", n_docs=8, max_new=384, prompt_len=64,
                 mod.weight.data = ((wf / sc).round().clamp(-lev, lev) * sc).reshape_as(w).to(w.dtype)
                 nq += 1
         print(f"[rtn] int{rtn_bits} per-group({rtn_group}) деQuantized Linear-слоёв: {nq}", flush=True)
-    tok = AutoTokenizer.from_pretrained(model)
+    _tok = AutoTokenizer.from_pretrained(model)
     n_layers = int(m.config.num_hidden_layers)
     norm = m.model.norm
     eps = float(getattr(norm, "variance_epsilon",
@@ -191,7 +191,7 @@ def main(model="/data/Qwen/Qwen3.5-0.8B", n_docs=8, max_new=384, prompt_len=64,
             feats = {"a": [], "s": [], "p": [], "g": [], "ent": [], "top1": [],
                      "eq_prev": [], "hnorm": []}
             u = h / h.norm()
-            V_prev = u_prev = None
+            V_prev = _u_prev_ = None
             # Кадр при промптной позиции — отдельно от V_prev (NaN первого шага не трогаем).
             V_at_cur = C.V16_from_J(C.J_analytic(A, h, eps)[0])[0]
             tokens = ids[0].tolist()
@@ -214,9 +214,11 @@ def main(model="/data/Qwen/Qwen3.5-0.8B", n_docs=8, max_new=384, prompt_len=64,
                 logits = out.logits[0, -1]
                 u_new = h_new / h_new.norm()
                 a, s, pl, gg, V_cur = _step(V_prev, u, u_new, A, eps, h_new)
-                feats["a"].append(a); feats["s"].append(s)
-                feats["p"].append(pl); feats["g"].append(gg)
-                V_prev, u_prev = V_cur, u
+                feats["a"].append(a)
+                feats["s"].append(s)
+                feats["p"].append(pl)
+                feats["g"].append(gg)
+                V_prev, _u_prev = V_cur, u
                 u = u_new
                 # Аудит E46+ (A6): писался V_cur = кадр СЛЕДУЮЩЕЙ позиции, то есть
                 # сохранённые u[i] и V[i] были сдвинуты на шаг. Теперь оба на позиции i.
@@ -241,7 +243,8 @@ def main(model="/data/Qwen/Qwen3.5-0.8B", n_docs=8, max_new=384, prompt_len=64,
                 x, y = ss[in_mask], aa[in_mask]
                 ok = ~(np.isnan(x) | np.isnan(y))
                 if ok.sum() > 5:
-                    x = x - x.mean(); y = y - y.mean()
+                    x = x - x.mean()
+                    y = y - y.mean()
                     d = math.sqrt(float((x * x).sum() * (y * y).sum()))
                     r_seg = float((x * y).sum() / d) if d > 0 else float("nan")
             docs_out.append({

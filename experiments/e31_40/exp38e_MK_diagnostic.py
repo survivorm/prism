@@ -187,7 +187,7 @@ def main():
     # ≈ cos(u_g, 1/√K) ≈ 0.9 (NOT ≈ 1 — see header).
     cons_ratio = float(np.nanmedian(beta_vec.numpy()) / sigma_1_MK)
     jtu_ratio = float(np.nanmedian(beta_vs_JtU.numpy()))
-    bs = beta_scaled.numpy()
+    _bs = beta_scaled.numpy()
 
     gate_raw = ("gate_failed" if ratio_median > 10
                 else ("gauge_blind_sep" if ratio_median < 0.1 else "mixed"))

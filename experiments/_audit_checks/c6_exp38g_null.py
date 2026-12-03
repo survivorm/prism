@@ -20,7 +20,6 @@ Stage-маркеры: [C6] STAGE <имя> t=<wall_s> (лог = source of truth).
 """
 import hashlib
 import json
-import math
 import os
 import subprocess
 import sys

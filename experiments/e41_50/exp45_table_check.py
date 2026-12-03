@@ -45,12 +45,12 @@ def num(s: str) -> float:
 def rows_of(doc_text: str, header: str) -> list[list[str]]:
     """Ячейки строк markdown-таблицы, идущей сразу за строкой, содержащей `header`."""
     lines = doc_text.split("\n")
-    i = next(k for k, l in enumerate(lines) if header in l and l.startswith("|"))
+    i = next(k for k, li in enumerate(lines) if header in li and li.startswith("|"))
     out = []
-    for l in lines[i + 2:]:
-        if not l.startswith("|"):
+    for li in lines[i + 2:]:
+        if not li.startswith("|"):
             break
-        out.append([c.strip() for c in l.strip().strip("|").split("|")])
+        out.append([c.strip() for c in li.strip().strip("|").split("|")])
     return out
 
 

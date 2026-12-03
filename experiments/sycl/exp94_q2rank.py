@@ -32,11 +32,9 @@ r1 и r2 различаются ~1e-4»: по факту |Δlogprob| доход�
 Запуск: ./run_one.sh e94q2rank python3 experiments/exp94_q2rank.py
 """
 import glob
-import io
 import json
 import math
 import os
-import subprocess
 import sys
 import tarfile
 import tempfile

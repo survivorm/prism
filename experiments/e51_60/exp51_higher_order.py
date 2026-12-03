@@ -101,7 +101,8 @@ def gauge_along_lines(vv, mats):
 def leaf_bases(x, A, eps):
     """v1 (линия) и 2-фрейм [v1, орт. в2] листа."""
     J, _, _ = C.J_analytic(A, x, eps)
-    Gm = J @ J.T; Gm = 0.5 * (Gm + Gm.T)
+    Gm = J @ J.T
+    Gm = 0.5 * (Gm + Gm.T)
     _, Ue = torch.linalg.eigh(Gm)
     v1 = nzr(J.T @ Ue[:, -1])
     v2 = nzr(J.T @ Ue[:, -2])
@@ -144,7 +145,8 @@ def inv_I4(dg, w=8):
         X = torch.stack(d[t:t + w], 1)
         Cc = (X @ X.T) / w
         ev, WV = torch.linalg.eigh(Cc)
-        lam1 = ev[-1].clamp(min=1e-12); lam2 = ev[-2].clamp(min=1e-12)
+        lam1 = ev[-1].clamp(min=1e-12)
+        lam2 = ev[-2].clamp(min=1e-12)
         e.append(float(lam2 / lam1))                       # ∈ (0,1]: 1 = шар, <<1 = поток
         ax.append(WV[:, -1])
     drift = [float(1 - abs(ax[i] @ ax[0])) for i in range(len(ax))] if ax else []
@@ -181,7 +183,8 @@ def run_controls(T=256, D=400):
     res = {}
     g = torch.Generator().manual_seed(3)
     u0 = nz(torch.randn(D, dtype=torch.float64, generator=g))
-    w0 = torch.randn(D, dtype=torch.float64, generator=g); w0 = nz(w0 - u0 * (u0 @ w0))
+    w0 = torch.randn(D, dtype=torch.float64, generator=g)
+    w0 = nz(w0 - u0 * (u0 @ w0))
     series = {"geo": [u0 * math.cos(0.012 * t) + w0 * math.sin(0.012 * t) for t in range(T)],
               "white": None}
     g2 = torch.Generator().manual_seed(4)
@@ -207,7 +210,10 @@ def run_controls(T=256, D=400):
         # I2/I3 — инвариантны (детерминанты Грэма / CR) БЕЗ транспорта; на транспор-
         # тированных рамках они ВЫРОЖДАЮТСЯ (правая композиция: gv ≡ ±v0 точно —
         # тривиализация теоремы E50), поэтому считаются на исходных vv/pl.
-        I1 = inv_I1(gdg); I2 = inv_I2(pl); I3 = inv_I3(vv); e, _ = inv_I4(gdg)
+        I1 = inv_I1(gdg)
+        I2 = inv_I2(pl)
+        I3 = inv_I3(vv)
+        e, _ = inv_I4(gdg)
         res[kind] = {"I1_l1": safe_med(I1[1]), "I1_l8": safe_med(I1[8]),
                      "I2_mean": round(float(np.mean(I2)), 3) if I2 else None,
                      "I3_sd": round(float(np.std(I3)), 4) if len(I3) > 3 else None,
@@ -268,7 +274,10 @@ def _stack1(vs):
 
 def bundle(vv, pl, specs=None):
     gv, gpl, gdg, gdev = gauge_along_lines(vv, pl)
-    I1 = inv_I1(gdg); I2 = inv_I2(pl); I3 = inv_I3(vv); e, _dr = inv_I4(gdg)
+    I1 = inv_I1(gdg)
+    I2 = inv_I2(pl)
+    I3 = inv_I3(vv)
+    e, _dr = inv_I4(gdg)
     return dict(I1_1=safe_med(I1[1]), I1_8=safe_med(I1[8]),
                 I1_1_all=I1[1], I1_8_all=I1[8],
                 I2=round(float(np.mean(I2)), 4) if I2 else None,
@@ -325,7 +334,9 @@ def main():
         v1s, pl, specs = [], [], []
         for x in us:
             v1, P, sig = leaf_bases(x, A, eps)
-            v1s.append(v1); pl.append(P); specs.append(sig)
+            v1s.append(v1)
+            pl.append(P)
+            specs.append(sig)
         b = bundle(v1s, pl, specs)
         row = dict(dom=doc["dom"], key=key,
                    I1_1=b["I1_1"], I1_1_ci_DIAGNOSTIC=boot_mean_ci(b["I1_1_all"]),
@@ -360,7 +371,8 @@ def main():
             row[f"sur{j}"] = {k: bb[k] for k in NULL_KEYS}
             row[f"sur{j}"]["step"] = round(E50.mean_step(_stack1(sv)), 5)
         rep.setdefault(doc["dom"], []).append(row)
-        cache_fh.write(json.dumps(row, allow_nan=False) + "\n"); cache_fh.flush()
+        cache_fh.write(json.dumps(row, allow_nan=False) + "\n")
+        cache_fh.flush()
         print(key, "done", flush=True)
 
     FIELDS = ("I1_1", "I1_8", "I2", "I3_sd", "I4_e")

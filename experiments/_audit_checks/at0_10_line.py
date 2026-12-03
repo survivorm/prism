@@ -20,7 +20,10 @@ a priori, до прогона). Disk-only: ноль форвардов, кэши
 5. контроли (нулевые p99) печатаются ПЕРВЫМИ;
 6. сиды: default_rng(100 + L) на слой.
 """
-import os, sys, time, hashlib
+import os
+import sys
+import time
+import hashlib
 import numpy as np
 import torch
 

@@ -32,6 +32,7 @@ import os
 
 import numpy as np
 from scipy.stats import spearmanr
+import torch
 
 LAYERS = (6, 12, 18, 22, 23)
 K = 128
@@ -137,8 +138,10 @@ def batched_layer(JT: "torch.Tensor", PT: "torch.Tensor",
     off2_t1 = n_f2.cpu().numpy() - lam.cpu().numpy() ** 2 - diagT2
     R_null = null_rho_batched(row2, Qs)
     out = np.empty((JT.shape[0], 5), dtype=np.float64)
-    oR = off2_raw.cpu().numpy(); dR = n_diag2.cpu().numpy()
-    oA = off2_gf.cpu().numpy(); dA2 = n_diagA2.cpu().numpy()
+    oR = off2_raw.cpu().numpy()
+    dR = n_diag2.cpu().numpy()
+    oA = off2_gf.cpu().numpy()
+    dA2 = n_diagA2.cpu().numpy()
     for i in range(out.shape[0]):
         out[i, 0] = _rho_r(float(oR[i]), np.sqrt(dR[i]))[0]
         out[i, 1] = _rho_r(float(oA[i]), np.sqrt(dA2[i]))[0]
@@ -239,8 +242,8 @@ def main(ckpt_dir: str, out_path: str, layers=LAYERS, seed: int = SEED,
                                  "J_rand = Qᵀ·diag(√ESG_ii); в тексте ТЗ «diag·Q» — опечатка "
                                  "(ESG_rand = diag(d), offdiag ≡ 0)"},
         "layers": {}}
-    for l in layers:
-        ck = torch.load(os.path.join(ckpt_dir, f"exp27b_jcache_L{l}.pt"),
+    for li in layers:
+        ck = torch.load(os.path.join(ckpt_dir, f"exp27b_jcache_L{li}.pt"),
                         map_location="cpu", weights_only=False)
         assert len(ck["U128"]) == K
         block = process_layer(ck, rng, Qs)
@@ -249,14 +252,14 @@ def main(ckpt_dir: str, out_path: str, layers=LAYERS, seed: int = SEED,
             keys = list(block["per_sample"])[:sample_cap]
             block["per_sample"] = {k: block["per_sample"][k] for k in keys}
             block["smoke_sample_cap"] = sample_cap
-        report["layers"][str(l)] = block
+        report["layers"][str(li)] = block
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     with open(out_path, "w") as f:
         json.dump(report, f, indent=1)
     print(f"[OK] E-34 -> {out_path}")
-    for l, b in report["layers"].items():
+    for li, b in report["layers"].items():
         m = b["layer_median"]
-        print(f"  L{l}: ρ_raw={m[0]:.4f} ρ_gf={m[1]:.4f} ρ_top1={m[2]:.4f} "
+        print(f"  L{li}: ρ_raw={m[0]:.4f} ρ_gf={m[1]:.4f} ρ_top1={m[2]:.4f} "
               f"ρ_null={m[3]:.4f} ρ_gf/ρ_null={b['null_ratio_median'][1]:.2f} "
               f"sent={b['sentinel_fraction']:.3f} [{b['sentinel_source']}] "
               f"corr(ρ_raw,dP)={b['correlation_rho_dP']['median']}")
@@ -292,7 +295,8 @@ def selfcheck() -> None:
     rho_gf_ref = _rho_r(offA2, float(np.linalg.norm(np.diag(A))))[0]
     assert abs(R[0, 1] - rho_gf_ref) < 1e-4, (R[0, 1], rho_gf_ref)
     w, v = np.linalg.eigh(ESG)
-    l1 = w[-1]; u1 = v[:, -1]
+    l1 = w[-1]
+    u1 = v[:, -1]
     if u1[np.argmax(np.abs(u1))] < 0:
         u1 = -u1
     E1 = ESG - l1 * np.outer(u1, u1)

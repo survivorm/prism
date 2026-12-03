@@ -12,7 +12,10 @@
 
 Запуск: ./run_one.sh at0_9_r3 ".venv/bin/python -u experiments/_audit_checks/at0_9_reanalysis_r3.py"
 """
-import os, sys, json, hashlib
+import os
+import sys
+import json
+import hashlib
 import numpy as np
 import torch
 
@@ -97,7 +100,8 @@ def main():
     assert ev["P128_identical"] and ev["H_differs_across_layers"], ev
     assert ev["P128_RAW_identical_where_present"] in (True, None), ev
 
-    vA = verdict_A(d["A_layer_lag"]); vB = verdict_B(d["B_frame_lag"])
+    vA = verdict_A(d["A_layer_lag"])
+    vB = verdict_B(d["B_frame_lag"])
     print("=== A r3 (s_ent/s_pmax исключены как инвариантные по слою) ===", flush=True)
     for pair, r in vA.items():
         print(f"{pair} (lag {r['lag']}, cross_file={r['cross_file']}): median_rho="

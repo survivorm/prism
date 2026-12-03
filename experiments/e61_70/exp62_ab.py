@@ -13,10 +13,12 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.join(_HERE, ".."))   # = experiments/, чтобы "../results/..." -> <repo>/results/...
 os.makedirs(os.path.join(_HERE, "..", "..", "results", "e62"), exist_ok=True)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "e01_10"))
-import json, os, sys, time
+import os  # noqa: E402
+import sys  # noqa: E402
+import time  # noqa: E402
 os.environ.setdefault("PRISM_CALIB_PIN_WRITE", "1")
-import numpy as np
-import torch
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from exp62_batt_lib import run  # noqa: E402

@@ -50,12 +50,12 @@ def _step_cm(dev):
     if _XLA and str(dev).startswith("xla"):
         _xm.mark_step()
 
-from transformers import AutoModelForCausalLM  # type: ignore[import-not-found]
+from transformers import AutoModelForCausalLM  # type: ignore[import-not-found]  # noqa: E402
 
-from prism.calibration import load_calibration_data
-from prism.cache_io import find_targets_dir
-from prism.layer_selection import classify_pair, get_layer_types
-from prism.jacobian import (
+from prism.calibration import load_calibration_data  # noqa: E402
+from prism.cache_io import find_targets_dir  # noqa: E402
+from prism.layer_selection import classify_pair, get_layer_types  # noqa: E402
+from prism.jacobian import (  # noqa: E402
     _extract_hidden_state,
     bridge_objective,
     bridge_rows_backward,

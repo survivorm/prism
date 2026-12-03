@@ -16,7 +16,12 @@
   (оба класса — один частотный бакет ⇒ частота зафиксирована, различие только по локальности)
 Замена j' — из того же cnt-бакета, детерминированный rng по (doc, j).
 """
-import json, os, sys, time, zlib, hashlib, datetime
+import json
+import os
+import time
+import zlib
+import hashlib
+import datetime
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

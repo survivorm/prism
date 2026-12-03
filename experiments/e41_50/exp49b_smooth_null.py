@@ -38,7 +38,8 @@ def frames_of(us, A, eps, r=16):
     out = []
     for x in us:
         J, _, _ = C.J_analytic(A, x, eps)
-        Gm = J @ J.T; Gm = 0.5 * (Gm + Gm.T)
+        Gm = J @ J.T
+        Gm = 0.5 * (Gm + Gm.T)
         _, Ue = torch.linalg.eigh(Gm)
         V = J.T @ Ue[:, -r:]
         out.append(torch.linalg.qr(V / V.norm(dim=0, keepdim=True))[0])

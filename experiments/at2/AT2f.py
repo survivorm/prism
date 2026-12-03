@@ -28,19 +28,19 @@ import sys
 
 sys.modules["fla"] = None  # инвариант AT2e: fla 0.5.x CUDA-only; guard ДО импортов
 
-import os
+import os  # noqa: E402
 os.environ.setdefault("OMP_NUM_THREADS", "6")
 os.environ.setdefault("MKL_NUM_THREADS", "6")
 
-import atexit
-import base64
-import hashlib
-import json
-import time
-from datetime import datetime
+import atexit  # noqa: E402
+import base64  # noqa: E402
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import time  # noqa: E402
+from datetime import datetime  # noqa: E402
 
-import numpy as np
-import torch
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 
 torch.set_num_threads(6)
 
@@ -268,7 +268,7 @@ def matrices_from_Z(Z, pwin, a):
     """Z[k] = (32, V) dz; C = Z_0 P Z_0ᵀ/a², O = Σ_{k∈K1} Z_k P Z_kᵀ/a².
     Умножение: (Z P) Zᵀ, P = diag(p) − p pᵀ (P не идемпотентен — проверено в AT2e)."""
     C = np.zeros((Z[0].shape[0], Z[0].shape[0]))
-    O = np.zeros_like(C)
+    Om = np.zeros_like(C)
     for k in K_NEED:
         if k not in (0,) + K1:
             continue
@@ -279,8 +279,8 @@ def matrices_from_Z(Z, pwin, a):
         if k == 0:
             C = M
         else:
-            O = O + M
-    return (C + C.T) / 2.0, (O + O.T) / 2.0
+            Om = Om + M
+    return (C + C.T) / 2.0, (Om + Om.T) / 2.0
 
 
 def _sym_transform(C, G):
@@ -290,10 +290,10 @@ def _sym_transform(C, G):
     return Lc, (M + M.T) / 2.0
 
 
-def pencil(O, C, G, eps):
+def pencil(Om, C, G, eps):
     """Обобщённая задача (O, C + εG): собственные числа по убыванию и векторы в
     КООРДИНАТАХ B₀ (столбец j = координаты j-го собственного вектора)."""
-    Lc, M = _sym_transform(O, C + eps * G)
+    Lc, M = _sym_transform(Om, C + eps * G)
     w, U = np.linalg.eigh(M)                    # по возрастанию
     order = np.argsort(w)[::-1]
     w = w[order]
@@ -358,7 +358,7 @@ def _synth_pair(rng, r, sep, noise, V):
     o = np.zeros(n)
     o[:r] = 1.0 + sep
     C = (V * c) @ V.T
-    O = (V * o) @ V.T
+    Om = (V * o) @ V.T
 
     def psd_noise(scale):
         W = rng.standard_normal((n, n))
@@ -366,8 +366,8 @@ def _synth_pair(rng, r, sep, noise, V):
         return N * (scale / max(1e-12, float(np.linalg.eigvalsh(N).max())))
 
     C = C + psd_noise(noise)
-    O = O + psd_noise(noise)
-    return (C + C.T) / 2.0, (O + O.T) / 2.0
+    Om = Om + psd_noise(noise)
+    return (C + C.T) / 2.0, (Om + Om.T) / 2.0
 
 
 def calibrate(r: int = CALIB_R, n: int = CALIB_N, seed: int = CALIB_SEED) -> dict:
@@ -830,7 +830,7 @@ def decide(cells: list[dict], calib: dict) -> dict:
             pos += int(ok)
         return pos, detail
     # SUB
-    sub_cells = [c for c in tested if c.get("sub", {}).get("status") == "ok"
+    _sub_cells = [c for c in tested if c.get("sub", {}).get("status") == "ok"
                  and c["sub"].get("equal_class_ok") is not None]
     sub_pos, sub_det = per_base(lambda c: c.get("sub", {}).get("passes") is True
                                 and c["sub"].get("equal_class_ok") is True)
@@ -843,22 +843,22 @@ def decide(cells: list[dict], calib: dict) -> dict:
     l11_bases = sorted({c["b0_sha256"] for c in tested if c["L"] == 11})
     addr_pos, addr_det = per_base(lambda c: c.get("addr", {}).get("passes") is True)
     p_addr = binom_p(addr_pos, len(l11_bases))
-    holm = holm({ "SUB": p_sub, "CAUSAL": p_caus, "ADDR": p_addr}, HOLM_FAMILY)
+    holm_res = holm({ "SUB": p_sub, "CAUSAL": p_caus, "ADDR": p_addr}, HOLM_FAMILY)
     out["SUB"] = {"n_tested": n_sub, "n_positive_bases": sub_pos, "p": p_sub,
                   "verdict": ("MODEL_USES_WEAK_CONE"
-                              if holm["SUB"]["reject"] and sub_pos >= 3
+                              if holm_res["SUB"]["reject"] and sub_pos >= 3
                               else "INSTRUMENT_ARTIFACT" if sub_pos > 0
                               else "MODEL_IGNORES_WEAK_CONE"),
                   "per_base": sub_det}
     out["CAUSAL"] = {"n_tested": n_sub, "n_positive_bases": caus_pos, "p": p_caus,
-                     "verdict": ("CAUSAL_ASYM" if holm["CAUSAL"]["reject"] and caus_pos >= 3
+                     "verdict": ("CAUSAL_ASYM" if holm_res["CAUSAL"]["reject"] and caus_pos >= 3
                                  else "NO_CAUSAL"),
                      "per_base": caus_det}
     out["ADDR"] = {"n_tested": len(l11_bases), "n_positive_bases": addr_pos, "p": p_addr,
-                   "verdict": ("ADDRESSABLE" if holm["ADDR"]["reject"] and addr_pos >= 3
+                   "verdict": ("ADDRESSABLE" if holm_res["ADDR"]["reject"] and addr_pos >= 3
                                else "NOT_ADDRESSABLE"),
                    "per_base": addr_det, "layer": 11}
-    out["holm"] = holm
+    out["holm"] = holm_res
     out["SCRATCHPAD_SUBSPACE"] = bool(
         out["ID"]["verdict"] == "IDENTIFIABLE"
         and out["SUB"]["verdict"] == "MODEL_USES_WEAK_CONE"

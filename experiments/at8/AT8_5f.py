@@ -34,10 +34,10 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "experiments", "at8"))
 
-import AT8_3 as A3        # RND, RND_SHA
-import AT8_4 as A4        # fwd, PHRASE_IDS, P2_IDS, P2_CANDS
-import AT8_5 as A5        # boot_ci
-import AT8_5c as A5C      # select_holdout, MODEL
+import AT8_3 as A3        # RND, RND_SHA  # noqa: E402
+import AT8_4 as A4        # fwd, PHRASE_IDS, P2_IDS, P2_CANDS  # noqa: E402
+import AT8_5 as A5        # boot_ci  # noqa: E402
+import AT8_5c as A5C      # select_holdout, MODEL  # noqa: E402
 
 MODEL = A5C.MODEL
 S5C = os.path.join(ROOT, "results", "AT8", "AT8_5c_store.json")
@@ -238,7 +238,7 @@ def build_seqs_r5(docs):
         raise SystemExit("R5: P2B == R4B — стоп")
     seqs, ok = {}, []
     for doc in docs:
-        cut, T = doc["cut"], doc["T"]
+        cut, _T = doc["cut"], doc["T"]
         cont = list(doc["ids"][cut:])
         for cell, blk in (("p_doc", P2B), ("r_doc", R4B),
                           ("p_cont", P2B), ("r_cont", R4B)):
@@ -506,7 +506,7 @@ def smoke():
     logline(f"P3: выбор OK ({P3})")
     docs = [d for d in docs_all if d["name"] == "wiki_0"]
     m = load_model(tk)
-    status = "crash"
+    _status_ = "crash"
     try:
         for ph in PHASES:
             seqs, ok = BUILDERS[ph](docs_all)
@@ -528,7 +528,7 @@ def smoke():
             dump_store(ph, ce_data, docs, len(sub), time.time() - t0,
                        partial=False, out_path=out)
             logline(f"smoke {ph} → {out}")
-        status = "ok"
+        _status = "ok"
         logline(f"AT8_5F_SMOKE_DONE (wall {time.time() - t0:.1f} s)")
         return 0
     finally:

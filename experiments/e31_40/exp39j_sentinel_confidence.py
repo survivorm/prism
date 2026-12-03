@@ -230,7 +230,7 @@ def recheck_verdict(path):
     """
     with open(path) as f:
         d = json.load(f)
-    inc, pr, bs = d["incremental"], d["primary"], d["baselines"]
+    inc, pr, _bs = d["incremental"], d["primary"], d["baselines"]
     old = d.get("verdict")
     d["verdict"] = _verdict(pr[0]["rho"], inc["rho_partial"], inc["p_perm"],
                             inc["delta_rho_vs_best_baseline"], inc["delta_boot_ci95"])
@@ -286,7 +286,7 @@ def main(device="cpu", results_dir="results", **kw):
             mass, nll, ent, maxp = doc_position_stats(m, ids, U128)
             sent = mass < SENT_THRESHOLD
             n_nll = len(nll)                              # S-1
-            late_n = n_nll - LATE_FROM                    # p >= 32
+            _late_n = n_nll - LATE_FROM                    # p >= 32
             rec = dict(e32[(dom, si)])
             rec.update({
                 "sent_frac_mine": float(sent.mean()),

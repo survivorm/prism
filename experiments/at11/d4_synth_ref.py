@@ -21,10 +21,10 @@ Estimand (зафиксирован, проверен 27.11): random-walk по г
 import os
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[v] = "4"
-import json
-import sys
+import json  # noqa: E402
+import sys  # noqa: E402
 
-import numpy as np
+import numpy as np  # noqa: E402
 
 D = 1024
 T = 384
@@ -43,7 +43,7 @@ TOL = 1e-3
 def main():
     rng = np.random.default_rng(SEED)
     # h_0 — константа (общая для всех t): один вектор.
-    h0 = rng.standard_normal(D)
+    _h0 = rng.standard_normal(D)
     # xi_k(t) ~ iid N(0, I_D) для k = 1..23, t = 0..T-1.
     # Храним как (Lmax, T, D) — 23*384*1024*8 = 72 МБ, ок.
     xi = rng.standard_normal((max(LAYERS), T, D))
@@ -52,9 +52,9 @@ def main():
     dxi = xi[:, 1:, :] - xi[:, :-1, :]  # (Lmax, T-1, D)
     S = np.zeros((max(LAYERS), T - 1, D))
     acc = np.zeros((T - 1, D))
-    for l in range(1, max(LAYERS) + 1):
-        acc = acc + dxi[l - 1]
-        S[l - 1] = acc  # S_l = сумма первых l слоёв
+    for li in range(1, max(LAYERS) + 1):
+        acc = acc + dxi[li - 1]
+        S[li - 1] = acc  # S_l = сумма первых l слоёв
 
     out = {}
     ok = True

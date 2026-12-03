@@ -3,10 +3,13 @@
 R̄ вычисляется при ФИКСИРОВАННЫХ ω*(L23) на наборе strict-доков L23
 (strict_names из layers_qwen_L23.part) для каждого слоя. Если R̄strict@ω*_L23
 на L11 ≈ своему локальному R̄strict (0.86) — тот же осциллятор; если << — сосед."""
-import json, math, os, sys
+import json
+import math
+import os
+import sys
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.join(_HERE, ".."))   # = experiments/, чтобы "../results" -> <repo>/results
 os.makedirs(os.path.join(_HERE, "..", "..", "results", "e63"), exist_ok=True)   # каталога results/e63 в репо нет
@@ -48,13 +51,15 @@ for L in (1, 5, 11, 17, 23):
         order = sorted(names, key=lambda n: int(n.rsplit("_", 1)[-1]))
         for n in order:
             V = curve_u(z[f"{n}_L{L}_u"], z[f"{n}_L{L}_hn"])
-            y = []; sg = []
+            y = []
+            sg = []
             for k in K:
                 P = np.einsum("ij,ij->i", V[:-k], V[k:])
                 y.append(float(np.median(P)))
                 sg.append(max(float(np.median(
                     P[rng.integers(0, len(P), (200, len(P)))], axis=1).std()), 2e-3))
-            y = np.array(y); w = 1 / np.array(sg) ** 2
+            y = np.array(y)
+            w = 1 / np.array(sg) ** 2
             c, s = np.cos(om * K), np.sin(om * K)
             cand = [wls(y, w, [r ** K * c, r ** K * s, ONES]) for r in RGX]
             cf = cand[int(np.argmin([q[0] for q in cand]))][1]

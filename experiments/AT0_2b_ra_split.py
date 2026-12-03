@@ -54,7 +54,7 @@ import sys
 
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "4")
-import numpy as np
+import numpy as np  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -560,7 +560,7 @@ def main():
                  "provenance_limited": provenance_limited,   # v2 C6
                  "script_sha256": sha256_file(os.path.join(ROOT, "experiments/AT0_2b_ra_split.py")),
                  "n_docs": n_docs, "n_absent": n_absent, "gate_max": n_gate,
-                 "layers": [int(l) for l in LAYERS],
+                 "layers": [int(li) for li in LAYERS],
                  "degen_docs": sorted(degen_docs), "corpus_docs": sorted(corpus_docs),
                  "null_note": ("f_dc — MEAN-DIRECTION null (v2 C4; sign-flip Rademacher, B=199): "
                                "перестановка вырождена (mean инвариантен к любому reorder); "

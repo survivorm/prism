@@ -40,26 +40,26 @@ if ROOT not in sys.path:
 if os.path.join(ROOT, "tools") not in sys.path:
     sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-import torch
+import torch  # noqa: E402
 
-from transformers import AutoModelForCausalLM
+from transformers import AutoModelForCausalLM  # noqa: E402
 
-from prism.calibration import (
+from prism.calibration import (  # noqa: E402
     LAST_POOL_FPS,
     build_global_token_set,
     extract_embeddings,
     load_calibration_data,
     uniform_layer_mapping,
 )
-from prism.bridge import (
+from prism.bridge import (  # noqa: E402
     _gramian_key,
     _inverse_gramian,
     _project_to_vocab,
     _valid_mask,
     _weighted_cosine_loss,
 )
-from prism.jacobian import compute_jacobian_for_tokens
-from artifact_io import dump_json_atomic
+from prism.jacobian import compute_jacobian_for_tokens  # noqa: E402
+from artifact_io import dump_json_atomic  # noqa: E402
 
 L_MODEL = "/data/Qwen/Qwen3.5-4B"
 S_MODEL = "/data/Qwen/Qwen3.5-0.8B"
@@ -287,7 +287,7 @@ def main(smoke=False):
             "min_length": MIN_LEN, "max_length": MAX_LEN,
             "K": K, "lams": LAMS, "threshold": THRESHOLD,
             "tol_rel": TOL_REL,
-            "pairs": [[l, s] for l, s in sampled],
+            "pairs": [[li, s] for li, s in sampled],
             "pair_rule": "uniform_layer_mapping(32,24)[::32//5] — TZ §1.4",
         },
         "sources": {
@@ -373,7 +373,7 @@ def main(smoke=False):
     lines.append(f"- источники: L = {L_MODEL} (32×2560), S = {S_MODEL} (24×1024); "
                  f"пин `{PIN_NAME}` (pool_fp `{pool_fp}`, sha {str(meta['sources']['pin']['sha256'])[:16]}…); "
                  f"gramian-cache `{gkey}` (sha {str(meta['sources']['gramian_cache']['file_sha256'])[:16]}…)")
-    lines.append(f"- пары (l_L→l_S): " + ", ".join(f"{l}→{s}" for l, s in sampled) +
+    lines.append("- пары (l_L→l_S): " + ", ".join(f"{li}→{s}" for li, s in sampled) +
                  " — uniform_layer_mapping(32,24)[::6] (TZ §1.4)")
     lines.append(f"- token_set (K=8, build_global_token_set по 0.8B, n=1 — TZ §1.5): {token_set}")
     lines.append("- machine_note: " + meta["machine_note"])

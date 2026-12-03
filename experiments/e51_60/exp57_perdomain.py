@@ -1,13 +1,15 @@
 #!/usr/bin/env python
 """E-57: per-domain анализ по предзарегистрированным критериям (docs/E57.md).
 SHAPE (cos по k∈3..16), SHIFT (bootstrap-CI медиан hump_pos), AMBER — итог-вердикт."""
-import os, sys, json
+import os
+import sys
+import json
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp55_modes as M
-import exp53b_servo as E
+import exp55_modes as M  # noqa: E402
+import exp53b_servo as E  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 rng = np.random.default_rng(7)
@@ -33,7 +35,8 @@ for dom in doms:
     curE = M.lag14(dd, lags=KS)                      # форма на плотной сетке 3..16
     y = [curK[k]["delta"][0] for k in range(1, 15)]
     s = [max((curK[k]["delta"][2] - curK[k]["delta"][1]) / 3.92, 2e-3) for k in range(1, 15)]
-    sh[dom] = np.array([curE[k]["delta"][0] for k in KS]); sh[dom] /= max(np.linalg.norm(sh[dom]), 1e-12)
+    sh[dom] = np.array([curE[k]["delta"][0] for k in KS])
+    sh[dom] /= max(np.linalg.norm(sh[dom]), 1e-12)
     pr = [perdoc(d) for d in dd]
     pr = [(a, r) for a, r in pr if r is not None]
     hps = np.array([max(r, key=r.get) for _, r in pr])

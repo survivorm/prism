@@ -3,12 +3,15 @@ Convention: L = output of model.model.layers[L] = hidden_states[L+1] (hidden_sta
 r1 table (at2e_l11_hnorm.py) used hidden_states[L] = output of layer L-1 — off by one.
 Also cross-checks the forward-hook convention (should match to ~1e-6).
 """
-import sys; sys.modules["fla"] = None
-import os
-os.environ["OMP_NUM_THREADS"] = "4"; os.environ["MKL_NUM_THREADS"] = "4"
+import sys
+sys.modules["fla"] = None
+import os  # noqa: E402
+os.environ["OMP_NUM_THREADS"] = "4"
+os.environ["MKL_NUM_THREADS"] = "4"
 os.environ["OPENBLAS_NUM_THREADS"] = "4"
-import torch, numpy as np
-from transformers import AutoModelForCausalLM
+import torch  # noqa: E402
+import numpy as np  # noqa: E402
+from transformers import AutoModelForCausalLM  # noqa: E402
 torch.set_num_threads(4)
 model = AutoModelForCausalLM.from_pretrained("/data/Qwen/Qwen3.5-0.8B", torch_dtype=torch.float32,
                                             attn_implementation="eager")
@@ -39,7 +42,8 @@ for dom in ("wiki", "math", "code", "chat"):
             "hook_max_dev": float((h - hh).abs().max()),
         }
     out[dom] = row
-    h11.remove(); h12.remove()
+    h11.remove()
+    h12.remove()
     print(f"{dom}/0: " + "  ".join(
         f"L{L}: t32={row[f'L{L}']['t32']:.4f} t96={row[f'L{L}']['t96']:.4f} "
         f"hook_dev={row[f'L{L}']['hook_max_dev']:.2e}" for L in (11, 12)), flush=True)

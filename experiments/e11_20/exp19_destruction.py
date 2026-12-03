@@ -24,7 +24,6 @@ smallest possible graph (last-layer, no decoder). ~30–60 s total on TPU.
 """
 
 import argparse
-import gc
 import json
 import os
 import re

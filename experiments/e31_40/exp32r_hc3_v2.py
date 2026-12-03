@@ -126,7 +126,7 @@ def se_cluster(X, XtX_inv, resid, doc_of, n_clusters):
     Возвращает (se_vec, V, meat, G).
     """
     k = X.shape[1]
-    n = X.shape[0]
+    _n = X.shape[0]
     S = np.zeros((n_clusters, k))
     for g in range(n_clusters):
         m = doc_of == g
@@ -165,8 +165,12 @@ def main() -> int:
             cluster_eff = rng.standard_normal() * 0.5
             yi = beta_true[0] + beta_true[1] * xi + cluster_eff + \
                 rng.standard_normal() * 0.3
-            xs.append(xi); ys.append(yi); docs.append(g)
-    xs = np.array(xs); ys = np.array(ys); docs = np.array(docs)
+            xs.append(xi)
+            ys.append(yi)
+            docs.append(g)
+    xs = np.array(xs)
+    ys = np.array(ys)
+    docs = np.array(docs)
     X, XtX_inv, lev, n = design_unweighted(xs)
     beta = XtX_inv @ (X.T @ ys)
     resid = ys - X @ beta
@@ -182,7 +186,8 @@ def main() -> int:
         np.max(np.abs(np.diag(V_h) - np.diag(V_r1))) < 1e-12)
     # (3) взвешенный HC3: ручная сборка WLS (w_i по наблюдению, w_i != 1),
     #     резидюи fit'а WLS (канонический путь)
-    wv = np.ones(n); wv[::2] = 2.0
+    wv = np.ones(n)
+    wv[::2] = 2.0
     WX = X * wv[:, None]
     WXtX_inv = np.linalg.inv(WX.T @ X)
     beta_wls = WXtX_inv @ (WX.T @ ys)
@@ -235,7 +240,7 @@ def main() -> int:
     # ---------- PRODUCTION ----------
     ck = torch.load(CKPT, map_location='cpu', weights_only=False)
     cache = ck['cache']
-    store = json.load(open(STORE, encoding='utf-8'))
+    _store = json.load(open(STORE, encoding='utf-8'))
     r1 = json.load(open(R1, encoding='utf-8'))
 
     by_layer: dict[int, list] = {}
@@ -251,9 +256,11 @@ def main() -> int:
         for gi, k in enumerate(keys):
             xv = np.asarray(cache[k]['dp_v'], float)
             yv = np.asarray(cache[k]['nb_v'], float)
-            x_parts.append(xv); y_parts.append(yv)
+            x_parts.append(xv)
+            y_parts.append(yv)
             doc_of.append(np.full(len(xv), gi))
-        x = np.concatenate(x_parts); y = np.concatenate(y_parts)
+        x = np.concatenate(x_parts)
+        y = np.concatenate(y_parts)
         doc_of = np.concatenate(doc_of)
         G = len(keys)
         n = len(x)
@@ -261,7 +268,8 @@ def main() -> int:
         X, XtX_inv, lev, _ = design_unweighted(x)
         beta = XtX_inv @ (X.T @ y)
         resid = y - X @ beta
-        alpha = float(beta[1]); beta0 = float(beta[0])
+        alpha = float(beta[1])
+        beta0 = float(beta[0])
 
         # --- old (buggy) ---
         se_b = se_buggy(XtX_inv, resid, lev)
@@ -333,35 +341,35 @@ def main() -> int:
                 default=0.0)
     ok_repro = bool(worst < 1e-6)
 
-    def layer_dec(l, key):
-        return out_layers[str(l)][key]
+    def layer_dec(li, key):
+        return out_layers[str(li)][key]
 
-    flips_hc3 = [l for l in LAYERS if layer_dec(l, 'decision_B_old')
-                 != layer_dec(l, 'decision_B_new_hc3')]
-    flips_cl = [l for l in LAYERS if layer_dec(l, 'decision_B_old')
-                != layer_dec(l, 'decision_B_cluster')]
+    flips_hc3 = [li for li in LAYERS if layer_dec(li, 'decision_B_old')
+                 != layer_dec(li, 'decision_B_new_hc3')]
+    flips_cl = [li for li in LAYERS if layer_dec(li, 'decision_B_old')
+                != layer_dec(li, 'decision_B_cluster')]
 
     # A/B/C классификация: old (buggy p) vs new (HC3 p) vs cluster (cluster p).
     # A и C не зависят от SE (фиксированы layer_profile); меняется только B.
     abc_old, abc_new, abc_cluster = {}, {}, {}
-    for l in LAYERS:
-        d = out_layers[str(l)]
-        abc_old[str(l)] = {
+    for li in LAYERS:
+        d = out_layers[str(li)]
+        abc_old[str(li)] = {
             'A': d['A_decision'], 'B': d['decision_B_old'],
             'C': d['C_decision']}
-        abc_new[str(l)] = {
+        abc_new[str(li)] = {
             'A': d['A_decision'], 'B': d['decision_B_new_hc3'],
             'C': d['C_decision']}
-        abc_cluster[str(l)] = {
+        abc_cluster[str(li)] = {
             'A': d['A_decision'], 'B': d['decision_B_cluster'],
             'C': d['C_decision']}
 
-    n_hc3_sig = sum(1 for l in LAYERS
-                    if out_layers[str(l)]['decision_B_new_hc3'] == 'B_accepted')
-    n_cl_sig = sum(1 for l in LAYERS
-                   if out_layers[str(l)]['decision_B_cluster'] == 'B_accepted')
-    n_old_sig = sum(1 for l in LAYERS
-                    if out_layers[str(l)]['decision_B_old'] == 'B_accepted')
+    n_hc3_sig = sum(1 for li in LAYERS
+                    if out_layers[str(li)]['decision_B_new_hc3'] == 'B_accepted')
+    n_cl_sig = sum(1 for li in LAYERS
+                   if out_layers[str(li)]['decision_B_cluster'] == 'B_accepted')
+    n_old_sig = sum(1 for li in LAYERS
+                    if out_layers[str(li)]['decision_B_old'] == 'B_accepted')
 
     if n_cl_sig < n_hc3_sig:
         summary = (
@@ -425,15 +433,15 @@ def main() -> int:
             'max_rel_err': worst, 'ok': ok_repro, 'per_field': repro_err},
         'layers': out_layers,
         'verdict': {
-            'B_decision_old_buggy': {str(l): out_layers[str(l)]['decision_B_old']
-                                     for l in LAYERS},
-            'B_decision_new_hc3': {str(l): out_layers[str(l)]['decision_B_new_hc3']
-                                    for l in LAYERS},
-            'B_decision_cluster': {str(l): out_layers[str(l)]['decision_B_cluster']
-                                   for l in LAYERS},
+            'B_decision_old_buggy': {str(li): out_layers[str(li)]['decision_B_old']
+                                     for li in LAYERS},
+            'B_decision_new_hc3': {str(li): out_layers[str(li)]['decision_B_new_hc3']
+                                    for li in LAYERS},
+            'B_decision_cluster': {str(li): out_layers[str(li)]['decision_B_cluster']
+                                   for li in LAYERS},
             'ABC_old': abc_old, 'ABC_new': abc_new, 'ABC_cluster': abc_cluster,
-            'flips_old_to_hc3': [str(l) for l in flips_hc3],
-            'flips_old_to_cluster': [str(l) for l in flips_cl],
+            'flips_old_to_hc3': [str(li) for li in flips_hc3],
+            'flips_old_to_cluster': [str(li) for li in flips_cl],
             'n_B_sig': {'old_buggy': n_old_sig, 'new_hc3': n_hc3_sig,
                         'cluster': n_cl_sig},
             'old_verdict_status': 'WITHDRAWN in revision v2 (багованная SE)',
@@ -466,11 +474,11 @@ def main() -> int:
                      ensure_ascii=False, indent=1))
     print('\nlayer  n   G  alpha  se_old  se_hc3  se_cl  p_old  p_hc3  p_cl  '
           'B_old->B_hc3->B_cl')
-    for l in LAYERS:
-        d = out_layers[str(l)]
+    for li in LAYERS:
+        d = out_layers[str(li)]
         print('%5s %4d %2d %8.3f %8.4f %8.4f %8.4f %8.2e %8.2e %8.2e  '
               '%s->%s->%s'
-              % (l, d['n'], d['n_docs'], d['alpha'], d['alpha_se_old_buggy'],
+              % (li, d['n'], d['n_docs'], d['alpha'], d['alpha_se_old_buggy'],
                  d['alpha_se_new_hc3'], d['alpha_se_cluster'],
                  d['alpha_p_old'], d['alpha_p_new'], d['alpha_p_cluster'],
                  d['decision_B_old'][2:], d['decision_B_new_hc3'][2:],
@@ -499,17 +507,17 @@ def _write_summary(res):
     L.append('| слой | n | G | alpha | SE_old (buggy) | SE_new (HC3) | '
              'SE_cluster | p_old | p_hc3 | p_cluster | B_old | B_hc3 | B_cluster |')
     L.append('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
-    for l in LAYERS:
-        d = res['layers'][str(l)]
+    for li in LAYERS:
+        d = res['layers'][str(li)]
         L.append('| L%s | %d | %d | %.4f | %.4f | %.4f | %.4f | %.3e | '
                  '%.3e | %.3e | %s | %s | %s |'
-                 % (l, d['n'], d['n_docs'], d['alpha'], d['alpha_se_old_buggy'],
+                 % (li, d['n'], d['n_docs'], d['alpha'], d['alpha_se_old_buggy'],
                     d['alpha_se_new_hc3'], d['alpha_se_cluster'],
                     d['alpha_p_old'], d['alpha_p_new'], d['alpha_p_cluster'],
                     d['decision_B_old'], d['decision_B_new_hc3'],
                     d['decision_B_cluster']))
     L.append('')
-    L.append(f"## Verdict (registered rule: two-sided p < 0.05 => B accepted)")
+    L.append("## Verdict (registered rule: two-sided p < 0.05 => B accepted)")
     L.append(f"- **B_old (buggy, WITHDRAWN in v2):** значим на "
              f"{res['verdict']['n_B_sig']['old_buggy']}/{len(LAYERS)}")
     L.append(f"- **B_new (canonical HC3):** значим на "

@@ -15,11 +15,11 @@ import json
 import os
 import sys
 
-import numpy as np, pytest
+import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from AT8_2 import (classify_cell, _ratio_lr, _fit, compute_verdict,
-                   axis_B, N_DOSE, EPS_MIN)
+                   axis_B, N_DOSE)
 
 
 def mk(doc, n, W, T, ik, ck, dip_global, dip_control_whole):

@@ -1,18 +1,27 @@
-import subprocess, sys, os, json, hashlib, time, re
+import subprocess
+import sys
+import os
+import json
+import time
+import re
 t0=time.time()
 subprocess.check_call([sys.executable,"-m","pip","install","-q","transformers==5.15.1","tokenizers==0.22.2","datasets==5.0.1"])
-import numpy as np, torch
-from huggingface_hub import snapshot_download
-from transformers import AutoModelForCausalLM, AutoTokenizer
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+from huggingface_hub import snapshot_download  # noqa: E402
+from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 IN="/kaggle/input"
 def locate(fname):
     for root,dirs,files in os.walk(IN):
-        if fname in files: return os.path.join(root,fname)
+        if fname in files:
+            return os.path.join(root,fname)
     raise FileNotFoundError(fname)
 CTX=json.load(open(locate("AT16_contexts.json")))
 print("16k conds:",{k:len(v) for k,v in CTX.items()},flush=True)
-os.makedirs("/data/Qwen",exist_ok=True); tgt="/data/Qwen/Qwen3.5-0.8B"
-if not os.path.exists(tgt): os.symlink(snapshot_download("Qwen/Qwen3.5-0.8B"),tgt)
+os.makedirs("/data/Qwen",exist_ok=True)
+tgt="/data/Qwen/Qwen3.5-0.8B"
+if not os.path.exists(tgt):
+    os.symlink(snapshot_download("Qwen/Qwen3.5-0.8B"),tgt)
 m=AutoModelForCausalLM.from_pretrained(tgt,dtype=torch.float32).to("cuda").eval()
 tk=AutoTokenizer.from_pretrained(tgt)
 KEYS={"склад":"MKL-4082","сервер":"QRD-7731","лицензи":"ZTR-1195","домофон":"BVX-6620"}
@@ -27,11 +36,16 @@ for cond,ids in CTX.items():
         x=torch.cat([ctxp,torch.tensor([tk(q,add_special_tokens=False)["input_ids"]],dtype=torch.long,device="cuda")],dim=1)
         gen=[]
         with torch.no_grad():
-            cache=None; o=m(input_ids=x,use_cache=True); cache=o.past_key_values
+            cache=None
+            o=m(input_ids=x,use_cache=True)
+            cache=o.past_key_values
             for _ in range(48):
-                nx=int(o.logits[0,-1].argmax()); gen.append(nx)
-                if len(gen)>=48: break
-                with torch.no_grad(): o=m(input_ids=torch.tensor([[nx]],device="cuda"),past_key_values=cache,use_cache=True)
+                nx=int(o.logits[0,-1].argmax())
+                gen.append(nx)
+                if len(gen)>=48:
+                    break
+                with torch.no_grad():
+                    o=m(input_ids=torch.tensor([[nx]],device="cuda"),past_key_values=cache,use_cache=True)
         ans=tk.decode(gen)
         al=ans.lower()
         hit=float(KEYS[what] in ans)

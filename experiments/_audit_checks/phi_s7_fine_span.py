@@ -28,7 +28,6 @@ def measure(name, path, dev):
     out = {"n_layers": n_layers, "mid_layer": mid, "n_positions": npos, "span": {}}
     mdt = model_dtype(model)
     poisoned = None
-    import zlib
     per_doc = {}
     for dname, text in TEXTS.items():
         if poisoned is not None:

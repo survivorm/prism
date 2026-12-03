@@ -414,8 +414,8 @@ def extract_metrics(path, events):
     _cur_scen = "no_edit"  # начальное состояние (ТЗ §4 п.12)
 
     # scenario-tagging: pre-scan (есть ли заголовки)
-    has_scen = any((RE_SCEN_A.match(l) or RE_SCEN_B.match(l) or RE_SCEN_C.match(l))
-                   for _, d in events for l in d.splitlines())
+    has_scen = any((RE_SCEN_A.match(li) or RE_SCEN_B.match(li) or RE_SCEN_C.match(li))
+                   for _, d in events for li in d.splitlines())
 
     for t, data in events:
         step = int(t)
@@ -853,7 +853,7 @@ def main():
     # --- trackio
     import trackio  # лениво: смоук не требует установленного trackio
 
-    t4_names = {r[0] for r in T4_RUNS}
+    _t4_names = {r[0] for r in T4_RUNS}
     n_metrics_total = 0
     raw_hits_all = Counter()
 
@@ -904,7 +904,7 @@ def main():
         # e27b_early: таблица — duration = макс колонки Time, метрик нет (ТЗ §3.2/§4)
         if name == "e27b_early":
             times = [float(m.group(1)) for m in
-                     (RE_TIME_COL.match(l.lstrip()) for l in text_all.splitlines()) if m]
+                     (RE_TIME_COL.match(li.lstrip()) for li in text_all.splitlines()) if m]
             if not times:
                 raise RuntimeError(f"{name}: табличный лог без Time-строк")
             duration_s = max(times)

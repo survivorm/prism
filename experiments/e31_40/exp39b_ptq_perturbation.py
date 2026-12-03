@@ -59,9 +59,7 @@ P1.3: sentinel-фильтра нет — κ/β/cos считаются на вс�
 
 import json
 import os
-import sys
 import time
-import warnings
 
 import numpy as np
 import torch
@@ -71,7 +69,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 # NB: no sys.path insertions — locally the script dir is already sys.path[0];
 # on Kaggle the notebook cell has no __file__ (the old lines crashed the cell).
 
-from _e38_cache import D, load_layer  # noqa: E402
+from _e38_cache import load_layer  # noqa: E402
 
 # --- inlined prism helpers (canonical: prism/{jacobian,interventions,jstruct}.py) ---
 # build_kernel.py inlines only a fixed prism module list and strips prism
@@ -231,8 +229,8 @@ def _kappa_from_J(J, r, device, chunk_docs=4):
         R12, _ = _procrustes_batched(V1, V2)
         R20, _ = _procrustes_batched(V2, V0)
         H = torch.einsum("bij,bjk,bkl->bil", R01, R12, R20)  # [B, r, r] fp64
-        I = torch.eye(r, device=device, dtype=torch.float64)
-        kappa = torch.linalg.norm(H - I, ord="fro", dim=[1, 2])  # [B]
+        Im = torch.eye(r, device=device, dtype=torch.float64)
+        kappa = torch.linalg.norm(H - Im, ord="fro", dim=[1, 2])  # [B]
         kappa_list.append(kappa.cpu().numpy())
         del V0, V1, V2, R01, R12, R20, H
         if device.type == "cuda":
@@ -250,7 +248,7 @@ def _beta_sigma1(M_K, H):
     K, Dd = M_K.shape
     w = M_K.T @ (torch.ones(K, device=M_K.device, dtype=M_K.dtype) / np.sqrt(K))
     s1 = torch.linalg.svdvals(M_K.float())[0].item()
-    beta_list = []
+    _beta_list = []
     hnorm = H.norm(dim=2)
     U_hat = H / hnorm.clamp(min=1e-12).unsqueeze(2)  # [n, S, D]
     alpha = U_hat @ w  # [n, S] (w: [D])
@@ -456,7 +454,7 @@ def main(device=None, results_dir=None, small_model=None):
     W_lm = _resolve_lm_head_weight(model)  # [V, D] fp16 (GPU)
     # T4 memory: the full [V,D] weight copies live on CPU — the per-layer loop
     # only needs the 128 token-set rows (M_K), PPL moves one fp32 copy at a time.
-    vocab = W_lm.shape[0]
+    _vocab = W_lm.shape[0]
     W_lm64 = W_lm.double().detach().cpu()  # fp16 baseline → fp64, no quantization
     W_lm32 = W_lm.float().detach().cpu()  # N4: one fp32 copy for PPL matmuls (~1 GB)
     del W_lm
@@ -562,7 +560,7 @@ def main(device=None, results_dir=None, small_model=None):
     # Capture last_hidden_state chunked (lm_head input, post final RMSNorm).
     # No double norm (P0.4), no full-batch logits tensor (OOM fix).
     ppl = {}
-    V_vocab = W_lm64.shape[0]
+    _V_vocab = W_lm64.shape[0]
     ppl_chunk = 8
     # N4: base uses the single precast fp32 copy; other levels cast once.
     for name, Wq in {"base": W_lm32, "int8_rtn": levels["int8_rtn"],

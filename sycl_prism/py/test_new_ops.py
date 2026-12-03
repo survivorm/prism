@@ -31,8 +31,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 
-import prism_sycl as ps
-import prism_sycl_ref as ref
+import prism_sycl as ps  # noqa: E402
 
 JCACHE_DIR = "/data/prism_kernels/exp27b/results"
 LAYERS = (6, 23)
@@ -799,7 +798,9 @@ def test_svd_top_output_contract():
             assert arr.flags["C_CONTIGUOUS"], \
                 f"svd_top {shape} r={r}: {nm} не C-contiguous ({arr.strides})"
         # документированный потребитель: без копии
-        torch.from_numpy(U); torch.from_numpy(S); torch.from_numpy(Vh)
+        torch.from_numpy(U)
+        torch.from_numpy(S)
+        torch.from_numpy(Vh)
         Sr = np.linalg.svd(A.astype(np.float64), full_matrices=False)[1][:r]
         rel = float(np.abs(S - Sr).max() / max(Sr.max(), 1e-30))
         assert rel <= 1e-3, f"svd_top {shape} r={r}: σ rel={rel}"

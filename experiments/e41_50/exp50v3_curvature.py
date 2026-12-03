@@ -61,6 +61,7 @@ D контролей (300) < D данных (2048) осознанно: конт�
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -136,7 +137,7 @@ def loop_curvature(Vs, t, L):
     """κ(t,L): петля t→t+L→t транспортом попарных геодезических; остаток в span V_t.
     ОПРЕДЕЛЕН только для r ≥ 2 (r=1: O(1) дискретен, Xl=±1 ⇒ schur≡0)."""
     V0 = Vs[t]
-    r = V0.shape[1]
+    _r = V0.shape[1]
     T = torch.eye(V0.shape[0], dtype=torch.float64)
     for k in range(t, t + L):
         T = pullback_step(Vs[k + 1], Vs[k], T)        # forward R(V_k→V_{k+1})
@@ -150,10 +151,13 @@ def loop_curvature(Vs, t, L):
     r_ = Xl.shape[0]
     if _EYE16 is None or _EYE16.shape[0] != r_:
         _EYE16 = torch.eye(r_, dtype=torch.float64)
-    dxl = float((Xl.T @ Xl - _EYE16).abs().max()); dq = float((Q.T @ Q - _EYE16).abs().max())
-    _DEV["xl"] = max(_DEV["xl"], dxl); _DEV["q"] = max(_DEV["q"], dq)
+    dxl = float((Xl.T @ Xl - _EYE16).abs().max())
+    dq = float((Q.T @ Q - _EYE16).abs().max())
+    _DEV["xl"] = max(_DEV["xl"], dxl)
+    _DEV["q"] = max(_DEV["q"], dq)
     d = _DEV_BY.setdefault(_TAG[0], {"xl": 0.0, "q": 0.0})
-    d["xl"] = max(d["xl"], dxl); d["q"] = max(d["q"], dq)
+    d["xl"] = max(d["xl"], dxl)
+    d["q"] = max(d["q"], dq)
     th, _, _ = C.schur_angles(Q)
     return float(torch.sqrt((th * th).sum()))
 
@@ -241,7 +245,8 @@ def _d16_of(Vs, rng, nrep=N_SW):
 
 def _d16_sur_of(Vs, tag, nrep=N_SUR):
     """То же, что вердикт к данным: sur-null (step-matched), среднее по позициям."""
-    D = Vs[0].shape[0]; r = Vs[0].shape[1]
+    D = Vs[0].shape[0]
+    r = Vs[0].shape[1]
     k0 = kappa_curve(Vs, (MAIN_LAG,))[MAIN_LAG]
     ks = [kappa_curve(synth_white_matched(Vs, D, r, len(Vs), det_seed(f"{tag}_s{j}")),
                       (MAIN_LAG,))[MAIN_LAG] for j in range(nrep)]
@@ -262,7 +267,8 @@ def controls():
     g = torch.Generator().manual_seed(3)
     V0 = torch.linalg.qr(torch.randn(D, r, dtype=torch.float64, generator=g))[0]
     E = torch.randn(D, r, dtype=torch.float64, generator=g)
-    E = E - V0 @ (V0.T @ E); E = torch.linalg.qr(E)[0]
+    E = E - V0 @ (V0.T @ E)
+    E = torch.linalg.qr(E)[0]
     th = torch.tensor([0.008 + 0.0004 * j for j in range(r)], dtype=torch.float64)
     geo = [V0 * torch.cos(th * t) + E * torch.sin(th * t) for t in range(T)]
     res["geo_k16"] = safe_med(kappa_curve(geo, (16,))[16])
@@ -278,7 +284,8 @@ def controls():
             c = synth_coh(D, r, T, s, dl)
             kv = safe_med(kappa_curve(c, (16,))[16])
             kw = safe_med(kappa_curve(synth_white_matched(c, D, r, T, s + 100), (16,))[16])
-            coh_by.append(kv); wm_by.append(kw)
+            coh_by.append(kv)
+            wm_by.append(kw)
             grid.append([dl, s, kv, kw])
     cg = synth_coh(D, r, T, 7, 0.02, generic=True)
     kg = safe_med(kappa_curve(cg, (16,))[16])
@@ -329,7 +336,8 @@ def frames_of(u, hn, A, eps, W, r=16):
     out = []
     for x in us:
         J, _, _ = C.J_analytic(A, x, eps)
-        Gm = J @ J.T; Gm = 0.5 * (Gm + Gm.T)
+        Gm = J @ J.T
+        Gm = 0.5 * (Gm + Gm.T)
         _, Ue = torch.linalg.eigh(Gm)
         V = J.T @ Ue[:, -r:]
         out.append(torch.linalg.qr(V / V.norm(dim=0, keepdim=True))[0])
@@ -367,7 +375,8 @@ def main():
             rng = np.random.default_rng(det_seed(f"{key}_W{W}"))   # независимость W-проходов
             Vs = frames_of(u, hn, A, eps, W)
             kr = kappa_curve(Vs)
-            D_ = Vs[0].shape[0]; r_ = Vs[0].shape[1]
+            D_ = Vs[0].shape[0]
+            r_ = Vs[0].shape[1]
             row = {"dom": doc["dom"], "key": key,
                    "k_real": {str(L): safe_med(v) for L, v in kr.items()}}
             ks = {L: [] for L in LAGS}

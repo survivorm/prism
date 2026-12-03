@@ -94,7 +94,8 @@ def frames_of(us, A, eps, r=16):
     out = []
     for x in us:
         J, _, _ = C.J_analytic(A, x, eps)
-        Gm = J @ J.T; Gm = 0.5 * (Gm + Gm.T)
+        Gm = J @ J.T
+        Gm = 0.5 * (Gm + Gm.T)
         _, Ue = torch.linalg.eigh(Gm)
         V = J.T @ Ue[:, -r:]
         out.append(torch.linalg.qr(V / V.norm(dim=0, keepdim=True))[0])   # float64 (ревью §1.3)
@@ -161,32 +162,41 @@ def main():
             dom = key.split("_")[0]
             def put(name, tau, sl):
                 per.setdefault(name, {"tau": [], "sl": [], "dom": []})
-                per[name]["tau"].append(tau); per[name]["sl"].append(sl); per[name]["dom"].append(dom)
-            tr_, sl_ = cond(Vs); put("real", tr_, sl_)
+                per[name]["tau"].append(tau)
+                per[name]["sl"].append(sl)
+                per[name]["dom"].append(dom)
+            tr_, sl_ = cond(Vs)
+            put("real", tr_, sl_)
             others = [k for k in fr if k.split("_")[0] == dom and k != key]
             blk_d, bmix_d = [], []
             for j in range(N_REP):
-                t_, s_ = cond([Vs[i] for i in RNG.permutation(T)]); put("shuffle", t_, s_)
+                t_, s_ = cond([Vs[i] for i in RNG.permutation(T)])
+                put("shuffle", t_, s_)
                 bl = [Vs[i * W:(i + 1) * W] for i in range(T // W)]
                 bid = RNG.permutation(T // W)
-                t_, s_ = cond([v for b in bid for v in bl[b]]); put("block", t_, s_)
+                t_, s_ = cond([v for b in bid for v in bl[b]])
+                put("block", t_, s_)
                 blk_d.append(t_)
                 ok_ = fr[others[RNG.integers(len(others))]]
                 assert len(ok_) >= T, f"чужой документ короче T={T} (ревью §2.4)"
                 # blockmix: блоки длины W из чужого документа (без шва: целиковые блоки)
                 obl = [ok_[i * W:(i + 1) * W] for i in range(T // W)]
                 obid = RNG.permutation(T // W)
-                t_, s_ = cond([v for b in obid for v in obl[b]]); put("blockmix", t_, s_)
+                t_, s_ = cond([v for b in obid for v in obl[b]])
+                put("blockmix", t_, s_)
                 bmix_d.append(t_)
                 # interleave_check (диагностика, НЕ null: τ>1 ожидаем)
                 mixed = [Vs[t] if t % 2 == 0 else ok_[t] for t in range(T)]
-                t_, s_ = cond(mixed); put("interleave_check", t_, s_)
+                t_, s_ = cond(mixed)
+                put("interleave_check", t_, s_)
             t_, s_ = cond(fr[others[RNG.integers(len(others))]])
             put("other_doc", t_, s_)
             if tr_ is not None and blk_d:
-                pair_blk["d"].append(tr_ - float(np.mean(blk_d))); pair_blk["dom"].append(dom)
+                pair_blk["d"].append(tr_ - float(np.mean(blk_d)))
+                pair_blk["dom"].append(dom)
             if tr_ is not None and bmix_d:
-                pair_bmix["d"].append(tr_ - float(np.mean(bmix_d))); pair_bmix["dom"].append(dom)
+                pair_bmix["d"].append(tr_ - float(np.mean(bmix_d)))
+                pair_bmix["dom"].append(dom)
             print(f"W{W} cond {key}", flush=True)
 
         agg = {}

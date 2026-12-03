@@ -21,7 +21,11 @@ out.attentions возвращает ровно 6 матриц по порядк�
 4. артефакт — dump_json_atomic;
 5. сиды: 1100+doc_idx (перестановки), 3 (контроль 1), B=200, окна [120,127]/[0,7].
 """
-import os, sys, json, time, hashlib
+import os
+import sys
+import json
+import time
+import hashlib
 import numpy as np
 import torch
 
@@ -105,8 +109,8 @@ def main():
     OBS = {}
     for dkey, arrs in att.items():
         per_layer = []
-        for l in range(len(arrs)):
-            a = arrs[l]                      # [8, S, S]
+        for li in range(len(arrs)):
+            a = arrs[li]                      # [8, S, S]
             A_prev = np.zeros(S)
             A_prev[1:] = a[:, np.arange(1, S), np.arange(0, S - 1)].mean(axis=0)
             A_start = a[:, :, 0].mean(axis=0)
@@ -171,7 +175,7 @@ def main():
     ok &= c3
     # C5: энтропия (фиксированная поддержка: max = ln 8)
     h_f23 = np.concatenate([OBS[k][f23_l][2] for k in OBS])
-    h_all = np.concatenate([OBS[k][l][2] for k in OBS for l in range(len(FA_IDX))])
+    h_all = np.concatenate([OBS[k][li][2] for k in OBS for li in range(len(FA_IDX))])
     c5 = (h_all.min() >= 0.0) and (h_all.max() <= np.log(8) + 1e-9) and (h_f23.mean() > 0.2)
     print(f"=== CONTROL 5 (entropy): min = {h_all.min():.4f}, max = {h_all.max():.4f} "
           f"(<= ln(8)={np.log(8):.3f}, фиксированная поддержка), mean H(F23) = "

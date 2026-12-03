@@ -10,7 +10,13 @@ RW-INCREMENT |x| ≤ 0.05 (WHITE-STATE — референс, не чек).
 Запуск: `python3 experiments/at11/AT11_t110.py` (системный python3 3.12.9 — носитель пинов [R2-6]);
 смоук: `--smoke` (2 дока, гейты не проверяются).
 """
-import atexit, hashlib, importlib.util, json, os, sys, time
+import atexit
+import hashlib
+import importlib.util
+import json
+import os
+import sys
+import time
 from datetime import datetime
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -20,7 +26,7 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, ROOT)
-from tools.artifact_io import dump_json_atomic
+from tools.artifact_io import dump_json_atomic  # noqa: E402
 
 SMOKE = "--smoke" in sys.argv
 REVISION = "r1"
@@ -277,7 +283,8 @@ def main():
         if tr is not None:
             tr.log({"finished_at": datetime.now().isoformat(), "status": "crash",
                     "error": f"{status}: {reason}"}, step=int(time.time() - t0))
-            tr.finish(); tr_done[0] = True
+            tr.finish()
+            tr_done[0] = True
         print(f"AT11_T110_STOP_{status}")
         return 2
 
@@ -468,7 +475,8 @@ def main():
         tr.log({"stage": "done", "stage_s": round(time.time() - t0, 1),
                 "finished_at": datetime.now().isoformat(), "status": "ok"},
                step=int(time.time() - t0))
-        tr.finish(); tr_done[0] = True
+        tr.finish()
+        tr_done[0] = True
     logline(f"duration {time.time() - t0:.1f}s")
     logline("AT11_T110_DONE")
     return 0

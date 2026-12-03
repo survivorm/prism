@@ -358,13 +358,14 @@ def main() -> int:
     arms.set("BOTH", 0.0)
     n_l = EXP["n_layers"]
     captured = {}
-    h22 = model.model.layers[n_l - 2].register_forward_hook(lambda m, a, o: captured.setdefault("l22", o.detach().clone()))
-    h23 = model.model.layers[n_l - 1].register_forward_hook(lambda m, a, o: captured.setdefault("l23", o.detach().clone()))
+    h22 = model.model.layers[n_l - 2].register_forward_hook(lambda m, a, o: captured.setdefault("l22", o.detach().clone()))  # noqa: F821  # del captured (395) после всех forward — ложное pyflakes
+    h23 = model.model.layers[n_l - 1].register_forward_hook(lambda m, a, o: captured.setdefault("l23", o.detach().clone()))  # noqa: F821  # del captured (395) после всех forward — ложное pyflakes
     with torch.no_grad():
         o_probe = model(input_ids=probe_ids, attention_mask=probe_mask, output_hidden_states=True,
                         use_cache=False)
         x23 = captured["l23"][:, :, :]                       # истинный ВЫХОД слоя 23 = вход финальной нормы
-    h22.remove(); h23.remove()
+    h22.remove()
+    h23.remove()
     hs_probe = o_probe.hidden_states
     with torch.no_grad():
         model_norm_of_x23 = norm(x23[0, -1, :])              # финальная норма, применённая к её входу

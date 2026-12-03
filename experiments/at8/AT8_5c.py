@@ -29,9 +29,9 @@ from scipy import stats
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "experiments", "at8"))
 
-import AT8_3 as A3            # s_base_reason, T_MIN_A3, T_MAX_A3
-import AT8_4 as A4            # fwd, shuf_perm_for, PHRASE_IDS, RND, DOSES
-import AT8_5 as A5            # sign_test, holm, flip_null_p95, boot_ci
+import AT8_3 as A3            # s_base_reason, T_MIN_A3, T_MAX_A3  # noqa: E402
+import AT8_4 as A4            # fwd, shuf_perm_for, PHRASE_IDS, RND, DOSES  # noqa: E402
+import AT8_5 as A5            # sign_test, holm, flip_null_p95, boot_ci  # noqa: E402
 
 MACHINE = "at8_5c-r1"
 SUBREV = "r1"
@@ -299,7 +299,7 @@ def build_seqs(docs):
         return seq
 
     for doc in docs:
-        T = doc["T"]
+        _T = doc["T"]
         dom_docs = by_dom[doc["domain"]]
         j = dom_docs.index(doc)
         nbA = dom_docs[(j + 1) % len(dom_docs)]
@@ -500,7 +500,7 @@ def zone_per_doc(mats_n, z, how):
 
 def compute(rows):
     """Всё, что публикуется: primary, форма (rel), INV, ΔS, нуль, контроль (ТЗ §3)."""
-    dT, dS, nN, rz, d_com = rows["dT"], rows["dS"], rows["nN"], rows["rz"], rows["d_com"]
+    dT, dS, nN, rz, _d_com = rows["dT"], rows["dS"], rows["nN"], rows["rz"], rows["d_com"]
     rng = np.random.default_rng(SEED)
     out = dict(primary={}, agg_table={}, null={}, delta_S={}, pos_control={},
                dose_profile={}, theta_pos={})

@@ -41,7 +41,13 @@ Thread-pinning OMP/OPENBLAS/MKL=4 + torch 4 тр. ДО импортов (S8 bit-
                     main-прогона; swap обязан дать control FAIL, lower < 0);
   (без флагов)    : main-прогон at2c_t21c_r1 (trackio).
 """
-import atexit, hashlib, importlib.util, json, os, sys, time
+import atexit
+import hashlib
+import importlib.util
+import json
+import os
+import sys
+import time
 from datetime import datetime
 
 # ТОЖЕ, что в AT2b.py/диагностике: фиксация 4 тредов ДО импорта numpy/torch
@@ -339,14 +345,16 @@ def main():
     del z_full, p_soft, p_u128, hi, lo, kl_doc, idx_next, E
 
     # --- lk4 + S4 ---------------------------------------------------------------
-    lk4_tot = 0; lk4_dom = {d: 0 for d in DOMAINS}
+    lk4_tot = 0
+    lk4_dom = {d: 0 for d in DOMAINS}
     lk4_mask = {}                                        # k=0 канон (N8-стратум)
     lk4_k = {k: {} for k in KS}
     for d in range(N_DOCS):
         dom = DOMAINS[d // N_PER_DOM]
         row = toks[dom][d % N_PER_DOM]
         h = lk4_hits(row)
-        lk4_tot += int(h.sum()); lk4_dom[dom] += int(h.sum())
+        lk4_tot += int(h.sum())
+        lk4_dom[dom] += int(h.sum())
         lk4_mask[d] = hit_to_cache_mask(h)
         for k in KS:
             m = h if k == 0 else lk4_hits_kahead(row, k)
@@ -378,7 +386,9 @@ def main():
     deff = {}
     for L in LAYS:
         ck = load_layer(L, ("H", "JR", "P128"))
-        Ht = ck["H"]; JRt = ck["JR"]; Pt = ck["P128"]
+        Ht = ck["H"]
+        JRt = ck["JR"]
+        Pt = ck["P128"]
         ew_cache[L] = []
         for d in range(N_DOCS_RUN):
             ew_cache[L].append([])
@@ -439,7 +449,8 @@ def main():
     r_weak_eff = {}
     for L in LAYS:
         ck = load_layer(L, ("H", "JR"))
-        Ht = ck["H"]; JRt = ck["JR"]
+        Ht = ck["H"]
+        JRt = ck["JR"]
         # СТАЦИОНАРНЫЙ per-layer J-базис (ТОЧНО как диагностика C1c; ТЗ §2)
         Jagg = JRt.mean(axis=(0, 1)).double()           # [128, 1024]: mean_{d,t} J_{d,t}
         del JRt

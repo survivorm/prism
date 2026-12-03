@@ -2,14 +2,19 @@
 """E-60b (revew follow-ups): A) r-grid→0.9995 для clip-доков: r-boundary или ω-boundary;
 B) per-domain ω* (strict и all), фазы при своей ω*, бут CI; C) T3 С INTERCEPT (sensitivity
 и для E-58: не экспоненты ли травят floor)."""
-import os, sys, json, math, collections
+import os
+import sys
+import json
+import math
+import collections
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp53b_servo as E
+import exp53b_servo as E  # noqa: E402
 
-K = np.arange(1, 25); n = 24
+K = np.arange(1, 25)
+n = 24
 WG = np.round(np.arange(0.10, 2.001, 0.02), 3)
 RG = np.round(np.arange(0.02, 0.991, 0.01), 3)
 RGX = np.round(np.concatenate([RG, np.arange(0.992, 0.9996, 0.001)]), 4)
@@ -40,7 +45,8 @@ def wls(y, w, cols):
 Ys, SDs = {}, {}
 for doc in docs:
     y, sd = cs(unit(doc))
-    Ys[doc["name"]] = y; SDs[doc["name"]] = sd
+    Ys[doc["name"]] = y
+    SDs[doc["name"]] = sd
 
 # --- A: clip-доки на расширенной r-сетке
 clip_docs = [nm for nm, p in per60.items() if p["r_at_star"] >= 0.989]
@@ -83,17 +89,20 @@ R2dS = collections.defaultdict(list)
 R2dRG = collections.defaultdict(list)   # diag: старая сетка для сравнения
 grid = {}
 for doc in docs:
-    nm = doc["name"]; y, sd = Ys[nm], SDs[nm]
+    nm = doc["name"]
+    y, sd = Ys[nm], SDs[nm]
     w = 1.0 / sd ** 2
     tot = float(np.sum(w * y ** 2))
-    prof = np.zeros(len(WG)); profG = np.zeros(len(WG))
+    prof = np.zeros(len(WG))
+    profG = np.zeros(len(WG))
     for j, om in enumerate(WG):
         c, s = np.cos(om * K), np.sin(om * K)
         fits = [wls(y, w, [r_ ** K * c, r_ ** K * s, ONES])[0] for r_ in RGX]
         prof[j] = 1 - min(fits) / tot
         profG[j] = 1 - min(fits[:len(RG)]) / tot
     grid[nm] = prof
-    R2d[doc["dom"]].append(prof); R2dRG[doc["dom"]].append(profG)
+    R2d[doc["dom"]].append(prof)
+    R2dRG[doc["dom"]].append(profG)
     if per60[nm]["strict"]:
         R2dS[doc["dom"]].append(prof)
 B = {}
@@ -155,7 +164,8 @@ def shared_exp_r2(target, withC, nlag=24):
             sse = tot = 0.0
             for x in Xs:
                 co = np.linalg.lstsq(G, x, rcond=None)[0]
-                sse += float(np.sum((x - G @ co) ** 2)); tot += float(np.sum(x ** 2))
+                sse += float(np.sum((x - G @ co) ** 2))
+                tot += float(np.sum(x ** 2))
             if best is None or sse < best[0]:
                 best = (sse, tot, a, b)
     return dict(R2=round(1 - best[0] / best[1], 3), r1=float(best[2]), r2=float(best[3]))
@@ -164,7 +174,8 @@ def synth_at(om_key):
     """синтез strict-доков; om_key='star' (ω*=0.6) или 'free' (ω_doc)."""
     out = {}
     for dm in ['chat', 'code', 'math', 'wiki']:
-        acc = np.zeros(n); cnt = 0
+        acc = np.zeros(n)
+        cnt = 0
         for doc in docs:
             nm = doc["name"]
             if doc["dom"] != dm or not per60[nm]["strict"]:
@@ -180,14 +191,16 @@ def synth_at(om_key):
                         sse, cf_ = wls(y, w, [r_ ** K * cc, r_ ** K * ss, ONES])
                         if bfree is None or sse < bfree[0]:
                             bfree = (sse, om, r_, cf_)
-                acc += G_eval(bfree[3], bfree[1], bfree[2]); cnt += 1
+                acc += G_eval(bfree[3], bfree[1], bfree[2])
+                cnt += 1
                 continue
             c, s = np.cos(om_ * K), np.sin(om_ * K)
             cand = [(wls(y, w, [r ** K * c, r ** K * s, ONES]), r) for r in RG]
             fit, r_ = min(cand, key=lambda t: t[0][0])
             cf = fit[1]
             rk = r_ ** K
-            acc += cf[0] * rk * c + cf[1] * rk * s + cf[2]; cnt += 1
+            acc += cf[0] * rk * c + cf[1] * rk * s + cf[2]
+            cnt += 1
         out[dm] = acc / max(cnt, 1)
     return out
 

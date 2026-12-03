@@ -34,8 +34,8 @@ from prism.jacobian import compute_jacobian_for_tokens
 def _ridge_inverse_gramian(E: torch.Tensor, lam: float) -> torch.Tensor:
     """Compute (E^T @ E + λI)^{-1} via direct solve."""
     G = E.float().T @ E.float()
-    I = torch.eye(G.shape[0], device=G.device, dtype=G.dtype)
-    return torch.linalg.inv(G + lam * I)
+    Im = torch.eye(G.shape[0], device=G.device, dtype=G.dtype)
+    return torch.linalg.inv(G + lam * Im)
 
 
 def jacobian_gap_ridge(

@@ -3,12 +3,16 @@
 ТЗ: docs/E55.md (аддендум R1-R3). САМОАУДИТ-инварианты: одна и та же функция Δ-оценщика для
 synthetic и real (AGENTS.md №1); генераторы = собственные моды, не внешняя накачка (R1);
 фазовый ток — прямая статистика, порог из C2/C3 (R2)."""
-import os, sys, json, math, time
+import os
+import sys
+import json
+import math
+import time
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import exp53b_servo as E
+import exp53b_servo as E  # noqa: E402
 
 D, T = E.D, E.T
 LAGS14 = (1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 20, 24, 32)
@@ -35,7 +39,8 @@ def simulate_modes(n_docs, seed, modes, floor=0.004, sig=0.018, jitter_phase=Fal
         ph0 = rng.uniform(0, 2 * math.pi) if jitter_phase else 0.0
         ascale = float(amp_scale[i])
         U = np.zeros((T, D), np.float32)
-        x = rng.standard_normal(D); U[0] = x / np.linalg.norm(x)
+        x = rng.standard_normal(D)
+        U[0] = x / np.linalg.norm(x)
         eta = (rng.standard_normal(D) * (floor / math.sqrt(D))).astype(np.float32)
         st = {}
         for t in range(T - 1):
@@ -46,7 +51,8 @@ def simulate_modes(n_docs, seed, modes, floor=0.004, sig=0.018, jitter_phase=Fal
                 if kind == 'r':
                     _, r, sd, dv = m
                     a = r * st.get(j, 0.0) + rng.normal(0, sd)          # β-канал: amp_scale НЕ трогает (v12п1)
-                    st[j] = a; v += a * dv
+                    st[j] = a
+                    v += a * dv
                 elif kind == 'c':
                     _, r, om, sd, wv = m
                     s1, s2 = st.get(j, (0.0, 0.0))
@@ -83,7 +89,8 @@ def lag14(docs, lags=LAGS14):
             real.append(np.median([float(Vn[i + k] @ Vn[i]) for i in range(len(Vn) - k)]))
             W = E.shuffle_seq(Vn)
             nl.append(np.median([float(W[i + k] @ W[i]) for i in range(len(W) - k)]))
-        real = np.array(real); nl = np.array(nl)
+        real = np.array(real)
+        nl = np.array(nl)
         dl = E.bci((real - nl).tolist())
         out[k] = dict(med=float(np.median(real)), delta=dl, null=float(np.median(nl)))
     return out
@@ -93,14 +100,19 @@ def lag14(docs, lags=LAGS14):
 def phase_current(docs):
     """R2-статистика, глобальная (без выбора плоскости — при Sa≈0 выбор плоскости шумит,
     self-audit): J_glob = ‖Sa‖_F / ‖Sm‖_F от lag-1 ковариации; + J в топ-плоскости."""
-    C1 = np.zeros((D, D), np.float64); n = 0
+    C1 = np.zeros((D, D), np.float64)
+    n = 0
     for d in docs:
         idx = np.nonzero(d["ok"][1:] & d["ok"][:-1])[0]
-        P = d["V"][idx].astype(np.float64); N = d["V"][idx + 1].astype(np.float64)
-        P = P - P.mean(0, keepdims=True); N = N - N.mean(0, keepdims=True)   # ревью v13п2: per-doc центрирование = cov1 (η уходит в сим.часть)
-        C1 += P.T @ N; n += len(idx)
+        P = d["V"][idx].astype(np.float64)
+        N = d["V"][idx + 1].astype(np.float64)
+        P = P - P.mean(0, keepdims=True)
+        N = N - N.mean(0, keepdims=True)   # ревью v13п2: per-doc центрирование = cov1 (η уходит в сим.часть)
+        C1 += P.T @ N
+        n += len(idx)
     C1 /= max(n, 1)
-    Sm = (C1 + C1.T) / 2; Sa = (C1 - C1.T) / 2
+    Sm = (C1 + C1.T) / 2
+    Sa = (C1 - C1.T) / 2
     j_glob = float(np.linalg.norm(Sa) / max(np.linalg.norm(Sm), 1e-12))
     if j_glob < 0.05:                        # ревью E55п3/6: Sa≈0 ⇒ плоскость не определена, j_plane=0 семантически
         return j_glob, 0.0
@@ -123,14 +135,18 @@ def j_paired(docs):
     eigh на shuffled давал Sa≈0→случайную плоскость→Jsh→∞). Та же плоскость к real и
     shuffled C1. Возвращает (j_glob, j_plane, j_plane_shuf, j_excess)."""
     def c1_of(ds, shuffle=False):
-        C = np.zeros((D, D), np.float64); n = 0
+        C = np.zeros((D, D), np.float64)
+        n = 0
         for d in ds:
             idx = np.nonzero(d["ok"][1:] & d["ok"][:-1])[0]
-            P = d["V"][idx].astype(np.float64); N = d["V"][idx + 1].astype(np.float64)
+            P = d["V"][idx].astype(np.float64)
+            N = d["V"][idx + 1].astype(np.float64)
             if shuffle:
                 P = E.shuffle_seq(P)
-            P = P - P.mean(0, keepdims=True); N = N - N.mean(0, keepdims=True)
-            C += P.T @ N; n += len(idx)
+            P = P - P.mean(0, keepdims=True)
+            N = N - N.mean(0, keepdims=True)
+            C += P.T @ N
+            n += len(idx)
         return C / max(n, 1)
     C1r = c1_of(docs)
     Sm = (C1r + C1r.T) / 2
@@ -162,9 +178,10 @@ def kung_fit(delta, sigma, lags=None, pmax=3):
     K = len(y)
     best = None
     for p in range(0, pmax + 1):
-        modes, obj = [], float(sum((y / w) ** 2))   # мёртвый `amps` убран (ревью v13 мелочь)
+        _modes_, obj = [], float(sum((y / w) ** 2))   # мёртвый `amps` убран (ревью v13 мелочь)
         if p > 0:
-            L = max(2, (K + 1) // 2); M = K + 1 - L
+            L = max(2, (K + 1) // 2)
+            M = K + 1 - L
             if L * M < p:
                 continue
             H = np.empty((L, M))   # Hankel от ρ(1..K); веса входят через WLS амплитуд и obj
@@ -201,7 +218,7 @@ def kung_fit(delta, sigma, lags=None, pmax=3):
             coef, *_ = np.linalg.lstsq(Amat, b, rcond=None)
             fit = np.stack([c[1] for c in cols], 1) @ coef
             obj = float((((fit - y) / w) ** 2).sum())
-            seen, modes = set(), []
+            seen, _modes = set(), []
             for (key, _col) in cols:
                 key = (key[0], round(key[1], 4), round(key[2], 4))
                 seen.add(key)
@@ -223,7 +240,8 @@ def unit(v):
 
 def controls(n_docs=24, seed=11):
     rd = np.random.default_rng(5)
-    w1 = unit(rd.standard_normal(D)); w2 = unit(rd.standard_normal(D))
+    w1 = unit(rd.standard_normal(D))
+    w2 = unit(rd.standard_normal(D))
     u1, u2 = w1, unit(w2 - (w2 @ w1) * w1)
     b_m = ('r', 0.15, 0.09, w1)                    # общий β-канал
     om8 = 2 * math.pi / 8

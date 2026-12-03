@@ -44,7 +44,6 @@ P1-7; a boolean key is ALSO always written for a stable JSON schema):
 
 Deterministic: no randomness.
 """
-import json
 import os
 import sys
 import time
@@ -75,18 +74,18 @@ OUT = os.path.join(REPO, "results", "exp38c_degeneracy_preflight.json")
 def main():
     t0 = time.time()
     per_layer = {}
-    for l in LAYERS:
-        ck = load_layer(l, want=("J",))  # J only — P/H not needed (fixes2 §6)
+    for li in LAYERS:
+        ck = load_layer(li, want=("J",))  # J only — P/H not needed (fixes2 §6)
         J = ck["J"]                     # [N, S, K, D]
         N, Ss, Kk, Dd = J.shape
         del ck
         if min(Kk, Dd) < R:  # docs/E38_fixes2.md P1-9: the top-R slice would
             # silently shrink and "top-16" semantics break — fail loudly.
-            raise ValueError(f"layer {l}: min(K,D)={min(Kk, Dd)} < R={R}")
+            raise ValueError(f"layer {li}: min(K,D)={min(Kk, Dd)} < R={R}")
         if not torch.isfinite(J).all():
             # docs/E38_fixes2.md P1-12: NaN/Inf in a cache would propagate
             # into ratio_t and make the verdict silently drop the layer.
-            raise ValueError(f"layer {l}: non-finite J in cache")
+            raise ValueError(f"layer {li}: non-finite J in cache")
         # accumulate per (t, doc): gap_min (main eps), well_separated (per sweep eps)
         # NB: the predicate is well_separated (NEUTRAL, spectral), NOT
         # "applicable" — [M-4] maps the opposite way (near-degenerate ⇒
@@ -149,7 +148,7 @@ def main():
         ref_threshold = EPS_MAIN * s1sq_global_med
         global_ratio = (float(gap_t_med.min() / ref_threshold)
                         if ref_threshold > 0 else float("inf"))
-        per_layer[str(l)] = {
+        per_layer[str(li)] = {
             "fraction_well_separated": {
                 # P2 (docs/E38_fixes2.md): string keys — a float key
                 # becomes "0.005" after json round-trip anyway.
@@ -180,11 +179,11 @@ def main():
             "profile_gap_min_t": [float(x) for x in gap_t_med[::4]],
             "profile_gap_min_t_note": "every 4th t (length S/4); "
                                       "s1sq_profile_t has full length S",
-            "informative": bool(l in (18, 22)),
+            "informative": bool(li in (18, 22)),
         }
-        r = per_layer[str(l)]
+        r = per_layer[str(li)]
         del J
-        print(f"L{l}: fraction_well_separated@0.01={r['fraction_well_separated']['0.01']:.3f} "
+        print(f"L{li}: fraction_well_separated@0.01={r['fraction_well_separated']['0.01']:.3f} "
               f"(sweep {[r['fraction_well_separated'][str(e)] for e in EPS_SWEEP]}) | "
               f"min_ratio_t={r['min_ratio_t']:.3f} (global-ref ratio="
               f"{r['min_t_gap_min_over_threshold']:.3f}) informative={r['informative']}")
@@ -200,14 +199,14 @@ def main():
     # always written for a stable schema). P0-2: the 'inconclusive'
     # fallback — the old if/elif chain could emit NO aggregate (e.g. L6
     # near-degenerate, L18/L22 not).
-    inf = {l: r for l, r in per_layer.items() if r["informative"]}
+    inf = {li: r for li, r in per_layer.items() if r["informative"]}
     verdicts = {}
     all_not_applicable = all(r["min_ratio_t"] >= 1.0
                              for r in per_layer.values())
-    near_degen = [l for l, r in inf.items() if r["min_ratio_t"] < 1.0]
+    near_degen = [li for li, r in inf.items() if r["min_ratio_t"] < 1.0]
     l23_applicable = per_layer["23"]["min_ratio_t"] < 1.0
-    l1822_not_applicable = all(per_layer[l]["min_ratio_t"] >= 1.0
-                               for l in ("18", "22"))
+    l1822_not_applicable = all(per_layer[li]["min_ratio_t"] >= 1.0
+                               for li in ("18", "22"))
     l23_arch = bool(l23_applicable and l1822_not_applicable)
     if all_not_applicable:
         verdicts["aggregate"] = "non_abelian_not_applicable"

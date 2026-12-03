@@ -82,7 +82,6 @@ fixed inputs and platform. (The old np.random.seed call was a no-op:
 all stochasticity goes through bootstrap_ci's own default_rng.)
 """
 import hashlib
-import json
 import os
 import sys
 import time

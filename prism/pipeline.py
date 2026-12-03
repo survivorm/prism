@@ -196,9 +196,9 @@ def validate_spec(spec: ExperimentSpec) -> None:
         raise ValueError(f"len(token_set) must be >= 2, got {len(spec.token_set)}")
     if len(spec.layers) < 1:
         raise ValueError("layers must be non-empty")
-    for l in spec.layers:
-        if not (isinstance(l, int) and l >= 0):
-            raise ValueError(f"layer must be a non-negative int, got {l!r}")
+    for li in spec.layers:
+        if not (isinstance(li, int) and li >= 0):
+            raise ValueError(f"layer must be a non-negative int, got {li!r}")
     if spec.n_docs < 1:
         raise ValueError(f"n_docs must be >= 1, got {spec.n_docs}")
     if spec.S < 2:

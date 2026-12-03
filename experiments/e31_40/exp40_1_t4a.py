@@ -77,13 +77,14 @@ def main(results_dir: str = "results") -> dict:
         # тождество Σ_i p_i d_i ≡ 0 упирается в округление исходной нормировки
         P_all = P_all / P_all.sum(dim=-1, keepdim=True)
         sent = sentinel_mask(L).reshape(-1)
-        alive = ~sent
+        _alive = ~sent
         n_pos, K, D = J_all.shape
         p_bar = P_all.mean(dim=0)                                   # p_0 = фикс. среднее p
         # (a3.3) iso inline vs closed form — p не зависит от слоя, проверка на месте
         Pm = torch.as_tensor(P_matrix(p_bar)).double()
         iso_inline = float(Pm.pow(2).sum() / K)
-        s2p = float(p_bar.pow(2).sum()); s3p = float(p_bar.pow(3).sum())
+        s2p = float(p_bar.pow(2).sum())
+        s3p = float(p_bar.pow(3).sum())
         iso_closed = (s2p - 2 * s3p + s2p ** 2) / K        # closed form — это ‖P‖²_F
         a3["iso_inline_eq_closed_rel"][str(L)] = abs(iso_inline - iso_closed) / iso_closed
         assert a3["iso_inline_eq_closed_rel"][str(L)] < 1e-9, "iso inline != closed"
@@ -121,7 +122,8 @@ def main(results_dir: str = "results") -> dict:
         # (a3.1) O2 ≡ O3: явный P-матричный умножитель против построчной формы
         o23 = []
         for pos in torch.linspace(0, n_pos - 1, 8).long():
-            Jp = J_all[pos]; pp = P_all[pos]
+            Jp = J_all[pos]
+            pp = P_all[pos]
             o3 = float((torch.as_tensor(P_matrix(pp)).double() @ Jp).pow(2).sum())
             o2 = float(triple_from_chunk(Jp[None], pp[None])["a"][0])
             o23.append(abs(o2 - o3) / max(o3, 1e-300))
@@ -136,14 +138,16 @@ def main(results_dir: str = "results") -> dict:
         for pv in ("p_t", "p_0"):
             for sl in ("all", "alive"):
                 A = acc[pv][sl]
-                c_rom = A["cross"] / A["e"]; s2_rom = A["a"] / A["e"]
+                c_rom = A["cross"] / A["e"]
+                s2_rom = A["a"] / A["e"]
                 fr_rom = A["k2"] / A["e"]
                 res_rom = fr_rom - (1 - 2 * c_rom + s2_rom)
                 rt = ratios[pv]
                 # mean по той же маске, что и rom-накопление
                 sel = (np.ones(len(rt["c_t"]), bool) if sl == "all"
                        else (~sent).numpy())
-                c_m = float(rt["c_t"][sel].mean()); s2_m = float(rt["s2_t"][sel].mean())
+                c_m = float(rt["c_t"][sel].mean())
+                s2_m = float(rt["s2_t"][sel].mean())
                 fr_m = float(rt["frac_t"][sel].mean())
                 res_mean = fr_m - (1 - 2 * c_m + s2_m)
                 cells[f"{pv}_ratio_of_means_{sl}"] = {
@@ -153,7 +157,8 @@ def main(results_dir: str = "results") -> dict:
                     "c": c_m, "s": s2_m ** 0.5, "frac_K": fr_m,
                     "residual": res_mean, "closed": abs(res_mean) < CLOSED_TOL,
                     "s2_definition": "mean_t(O1_t)"}
-                c_md = float(np.median(rt["c_t"][sel])); s2_md = float(np.median(rt["s2_t"][sel]))
+                c_md = float(np.median(rt["c_t"][sel]))
+                s2_md = float(np.median(rt["s2_t"][sel]))
                 fr_md = float(np.median(rt["frac_t"][sel]))
                 res_med = fr_md - (1 - 2 * c_md + s2_md)
                 cells[f"{pv}_median_{sl}"] = {

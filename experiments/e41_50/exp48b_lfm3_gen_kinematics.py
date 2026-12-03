@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import os
 import sys
 import time
@@ -95,7 +94,7 @@ def main(model="/data/LiquidAI/LFM3-1.7B", n_docs=8, max_new=384, prompt_len=64,
 
     t0 = time.time()
     m = load_lfm3(model, dev)
-    tok = AutoTokenizer.from_pretrained(model, trust_remote_code=True)
+    _tok = AutoTokenizer.from_pretrained(model, trust_remote_code=True)
     nrm = m.model.embedding_norm
     eps = float(nrm.variance_epsilon)
     g_n = nrm.weight.detach().float()                    # LFM3: g = w, НЕ 1+w
@@ -186,8 +185,10 @@ def main(model="/data/LiquidAI/LFM3-1.7B", n_docs=8, max_new=384, prompt_len=64,
                 h_new = cap["x"].to(dev)
                 u_new = h_new / h_new.norm()
                 a, s, pl, gg, V_cur = _step(V_prev, u, u_new, A, eps, h_new)
-                feats["a"].append(a); feats["s"].append(s)
-                feats["p"].append(pl); feats["g"].append(gg)
+                feats["a"].append(a)
+                feats["s"].append(s)
+                feats["p"].append(pl)
+                feats["g"].append(gg)
                 V_prev, u = V_cur, u_new
                 # Аудит E46+ (A6): раньше писался V_cur = КАДР СЛЕДУЮЩЕЙ позиции, из-за чего
                 # сохранённые u[i] и V[i] были сдвинуты на шаг (naive офлайн «u[t] против V[t]»

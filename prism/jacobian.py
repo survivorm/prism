@@ -962,8 +962,8 @@ def compute_hidden_jacobian_rows(
     no-grad refreshes / evals).
     """
     model.eval()
-    n_layers = _n_layers(model)
-    S = input_ids.shape[1]
+    __n_layers_ = _n_layers(model)
+    _S = input_ids.shape[1]
 
     h, h_norm = _forward_h_norm(model, layer_idx, input_ids, attention_mask)
 

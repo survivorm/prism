@@ -119,8 +119,8 @@ def factor_residual(W, h, gamma):
     r = h.norm()
     u = h / r
     c = float(D) ** 0.5
-    I = torch.eye(W.shape[1], dtype=W.dtype)
-    P = I - torch.outer(u, u)
+    Im = torch.eye(W.shape[1], dtype=W.dtype)
+    P = Im - torch.outer(u, u)
     # gamma scales OUTPUT directions (rows of J_norm): J_norm = (sqrt(D)/r) diag(gamma)(I-uu^T)
     Jnorm = (c / r) * (P * gamma[:, None])
     Jd = W @ Jnorm
@@ -164,5 +164,5 @@ def procrustes_gap(Q1, Q2):
     and a transposed gap > 0 (audit docs/audit4.pdf B5: 0.499 vs 0.405 on random
     frames). No committed E-38h number used this function (no consumers)."""
     U, _, Vt = torch.linalg.svd(Q2.t() @ Q1, full_matrices=False)
-    O = U @ Vt
-    return float((Q1 - Q2 @ O).norm() / Q1.shape[1])
+    Om = U @ Vt
+    return float((Q1 - Q2 @ Om).norm() / Q1.shape[1])

@@ -5,13 +5,14 @@ Vo[t]=U[t+1]−(U[t+1]·U[t])U[t], Δ(k)=median cos(V̂_t,V̂_{t+k})) мерял
 47b-путях и на null'ах, построенных из них (iid/blk8/16/32/AR). Если null догоняет
 −0.136 — «законы о дипах» (S2 симплектика, S1 renewal, S4 mean-reversion) объясняют
 свойство V-оценщика; если нет — у real есть реальный добавок."""
-import json, os, sys
+import json
+import os
 _HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.join(_HERE, ".."))   # = experiments/, чтобы "../results" -> <repo>/results
 os.makedirs(os.path.join(_HERE, "..", "..", "results", "e63"), exist_ok=True)   # каталога results/e63 в репо нет
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
-import numpy as np
+import numpy as np  # noqa: E402
 
 ZP = "/data/prism_kernels/exp47b/exp47b_gen_kinematics.npz"
 docs = json.load(open("../results/exp47b_gen_kinematics.json"))["docs"]
@@ -43,16 +44,22 @@ def null_iid(U, seed):
     T, D = U.shape
     delta = float(np.median(np.linalg.norm(np.diff(U, axis=0), axis=1)))
     out = np.empty_like(U)
-    x = rng.normal(size=D); x /= np.linalg.norm(x); out[0] = x
+    x = rng.normal(size=D)
+    x /= np.linalg.norm(x)
+    out[0] = x
     for t in range(1, T):
-        g = rng.normal(size=D); g -= x * float(g @ x)
-        x = x + delta * g / np.linalg.norm(g); x /= np.linalg.norm(x); out[t] = x
+        g = rng.normal(size=D)
+        g -= x * float(g @ x)
+        x = x + delta * g / np.linalg.norm(g)
+        x /= np.linalg.norm(x)
+        out[t] = x
     return out
 
 
 def null_block(U, seed, blk):
     rng = np.random.default_rng(30000 + seed)
-    T = len(U); nb = T // blk
+    T = len(U)
+    nb = T // blk
     idx = rng.permutation(nb)
     out = np.concatenate([U[b * blk:(b + 1) * blk] for b in idx], 0)
     if len(out) < T:
@@ -60,17 +67,24 @@ def null_block(U, seed, blk):
     return out
 
 
-import math
+import math  # noqa: E402
 def null_ar(U, seed, phi):
     rng = np.random.default_rng(20000 + seed)
     T, D = U.shape
     delta = float(np.median(np.linalg.norm(np.diff(U, axis=0), axis=1)))
-    out = np.empty_like(U); x = U[0].copy()
-    d = rng.normal(size=D); d /= np.linalg.norm(d); out[0] = x
+    out = np.empty_like(U)
+    x = U[0].copy()
+    d = rng.normal(size=D)
+    d /= np.linalg.norm(d)
+    out[0] = x
     for t in range(1, T):
-        g = rng.normal(size=D); g /= np.linalg.norm(g)
-        d = phi * d + math.sqrt(max(1e-9, 1 - phi * phi)) * g; d /= np.linalg.norm(d)
-        x = x + delta * d; x /= np.linalg.norm(x); out[t] = x
+        g = rng.normal(size=D)
+        g /= np.linalg.norm(g)
+        d = phi * d + math.sqrt(max(1e-9, 1 - phi * phi)) * g
+        d /= np.linalg.norm(d)
+        x = x + delta * d
+        x /= np.linalg.norm(x)
+        out[t] = x
     return out
 
 

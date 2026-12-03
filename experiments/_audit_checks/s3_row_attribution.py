@@ -478,7 +478,9 @@ def main() -> int:
     lines.append("|---|---|---|---|---|---|---|---|")
     for L in LAYERS:
         e = layers_payload[f"L{L}"]["same_doc"]
-        t = e["top3_share"]; s = e["share_sum_top3"]; a = e["after_removal"]
+        t = e["top3_share"]
+        s = e["share_sum_top3"]
+        a = e["after_removal"]
         lines.append(
             f"| L{L} | {t['median']:.6f} [{t['ci95'][0]:.6f}, {t['ci95'][1]:.6f}] | "
             f"{s['median']:.6f} [{s['ci95'][0]:.6f}, {s['ci95'][1]:.6f}] | "
@@ -492,7 +494,9 @@ def main() -> int:
     lines.append("|---|---|---|---|---|")
     for L in LAYERS:
         e = layers_payload[f"L{L}"]["diff_doc"]
-        t = e["top3_share"]; s = e["share_sum_top3"]; a = e["after_removal"]
+        t = e["top3_share"]
+        s = e["share_sum_top3"]
+        a = e["after_removal"]
         lines.append(
             f"| L{L} | {t['median']:.6f} [{t['ci95'][0]:.6f}, {t['ci95'][1]:.6f}] | "
             f"{s['median']:.6f} [{s['ci95'][0]:.6f}, {s['ci95'][1]:.6f}] | "
@@ -532,8 +536,8 @@ def main() -> int:
     lines.append("")
     lines.append(f"git diff --numstat (свои изменения): {diffstat or '— (свои файлы новые)'}")
     lines.append("новые файлы (untracked):")
-    for l in my_files:
-        lines.append(f"  {l}")
+    for li in my_files:
+        lines.append(f"  {li}")
     lines.append("")
     lines.append("Канон (`docs/paper.md`, `docs/ref-exp.md`, `docs/strayed_experiments.md`, "
                  "`docs/strayed_experiments_TZ.md`) не тронут.")

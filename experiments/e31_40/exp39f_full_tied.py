@@ -285,7 +285,7 @@ def _kappa_per_position(J, r, device, chunk_docs=4):
     out = torch.empty(n * n_tr, device=device, dtype=torch.float64)
     n_flat = n * n_tr
     chunk = max(1, min(n_flat, (1500 * 10**6) // (3 * Dd * r * 4 + 48 * r * r)))
-    I = torch.eye(r, device=device, dtype=torch.float64)
+    Im = torch.eye(r, device=device, dtype=torch.float64)
     for b0 in range(0, n_flat, chunk):
         b1 = min(b0 + chunk, n_flat)
         fa = f0[b0:b1]
@@ -293,7 +293,7 @@ def _kappa_per_position(J, r, device, chunk_docs=4):
         R12, _ = _procrustes_batched(V_all[fa + 1], V_all[fa + 2])
         R20, _ = _procrustes_batched(V_all[fa + 2], V_all[fa])
         Holo = torch.einsum("bij,bjk,bkl->bil", R01, R12, R20)
-        out[b0:b1] = torch.linalg.norm(Holo - I, ord="fro", dim=[1, 2])
+        out[b0:b1] = torch.linalg.norm(Holo - Im, ord="fro", dim=[1, 2])
         del R01, R12, R20, Holo
         if device.type == "cuda":
             torch.cuda.empty_cache()

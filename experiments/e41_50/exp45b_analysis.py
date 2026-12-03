@@ -169,7 +169,7 @@ def main():
     if trigger:
         # частичная корреляция Спирмена: из обеих величин вычитается линейный прогноз по рангу ‖h‖
         rzh = np.argsort(np.argsort(hn)).astype(np.float64)
-        rzf = {}
+        _rzf = {}
 
         def resid(v):
             r = np.argsort(np.argsort(np.where(np.isfinite(v), v, 0.0))).astype(np.float64)

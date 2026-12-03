@@ -84,12 +84,12 @@ def main():
     print(f"  info: correct-RMSNorm-formula max_err vs autograd = {err_c:.3e}")
 
     # ---------- 2. _run_decoder_to_norm == true final norm state ------------
-    l = 6
+    li = 6
     with torch.no_grad():
         prefix_cache = PJ._run_prefix_pass(model, ids, attn)
-        h_ext = PJ._extract_hidden_state(model, ids, attn, l)
+        h_ext = PJ._extract_hidden_state(model, ids, attn, li)
         h_n = h_ext.to(next(model.parameters()).dtype).detach().clone()
-        h_norm_code = PJ._run_decoder_to_norm(text_model, prefix_cache, h_n, S, l)
+        h_norm_code = PJ._run_decoder_to_norm(text_model, prefix_cache, h_n, S, li)
 
         true_out = model(input_ids=ids, attention_mask=attn, output_hidden_states=True)
         with torch.no_grad():
@@ -103,18 +103,18 @@ def main():
 
     # ---------- 3. compute_jacobian_for_tokens vs finite differences --------
     token_set = [101, 770, 2996, 3155]
-    J_code = compute_jacobian_for_tokens(model, l, ids, attn, token_set).clone()
+    J_code = compute_jacobian_for_tokens(model, li, ids, attn, token_set).clone()
 
     with torch.no_grad():
         prefix_cache = PJ._run_prefix_pass(model, ids, attn)
-        h_base = PJ._extract_hidden_state(model, ids, attn, l)
+        h_base = PJ._extract_hidden_state(model, ids, attn, li)
         h_base = h_base.to(next(model.parameters()).dtype).detach().clone()
 
         def decode_logits(h):
             h2 = h.detach().clone()
-            return PJ._run_decoder_pass(model, prefix_cache, h2, S, l)[:, -1, token_set]
+            return PJ._run_decoder_pass(model, prefix_cache, h2, S, li)[:, -1, token_set]
 
-        logits0 = decode_logits(h_base)
+        _logits0 = decode_logits(h_base)
         eps = 1e-4
         J_fd = torch.zeros(len(token_set), D)
         for j in range(D):
