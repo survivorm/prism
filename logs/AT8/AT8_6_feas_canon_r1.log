@@ -1,0 +1,54 @@
+# задач=32 max_new=192 sample_k=4 T=0.7
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: expAT8_6_feas_r1
+trackio: expAT8_6_feas_r1
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:00<00:52,  6.08it/s]Loading weights:  58%|█████▊    | 187/320 [00:00<00:00, 851.18it/s]Loading weights:  94%|█████████▍| 301/320 [00:00<00:00, 961.64it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 837.75it/s]
+# модель /data/Qwen/Qwen3.5-0.8B threads=6 loaded 2.9s
+[greedy  0] gold= 29 ans=29 correct
+[greedy  1] gold= 31 ans=10 plan_error
+[greedy  2] gold= 16 ans=16 correct
+[greedy  3] gold= 12 ans=12 correct
+[greedy  4] gold= 90 ans=90 correct
+[greedy  5] gold= 15 ans=15 correct
+[greedy  6] gold= 48 ans=48 correct
+[greedy  7] gold=  9 ans=9 correct
+[greedy  8] gold= 21 ans=4 plan_error
+[greedy  9] gold= 31 ans=20 plan_error
+[greedy 10] gold= 29 ans=29 correct
+[greedy 11] gold= 57 ans=57 correct
+[greedy 12] gold=  9 ans=9 correct
+[greedy 13] gold= 90 ans=90 correct
+[greedy 14] gold= 25 ans=25 correct
+[greedy 15] gold= 26 ans=26 correct
+[greedy 16] gold= 42 ans=42 correct
+[greedy 17] gold= 47 ans=77 plan_error
+[greedy 18] gold=  8 ans=8 correct
+[greedy 19] gold= 42 ans=42 correct bad_eq@62 '5 * 12 - 18 = 60'
+[greedy 20] gold= 52 ans=52 correct
+[greedy 21] gold= 46 ans=46 correct
+[greedy 22] gold= 80 ans=80 correct
+[greedy 23] gold= 19 ans=19 correct
+[greedy 24] gold= 15 ans=15 correct
+[greedy 25] gold= 21 ans=21 correct
+[greedy 26] gold= 31 ans=35 plan_error
+[greedy 27] gold= 37 ans=37 correct
+[greedy 28] gold= 24 ans=24 correct
+[greedy 29] gold= 28 ans=28 correct bad_eq@223 '2 + 6 - 20 = 20'
+[greedy 30] gold= 21 ans=21 correct
+[greedy 31] gold= 13 ans=13 correct
+# greedy: ok=27/32 → сэмплируем 4× на 5 ошибках
+[sample  1] ok 3/4 stable=False
+[sample  8] ok 2/4 stable=False
+[sample  9] ok 4/4 stable=False
+[sample 17] ok 0/4 stable=True
+[sample 26] ok 2/4 stable=False
+# итог: acc_greedy=0.8438 taxonomy={'correct': 27, 'arith_slip': 0, 'plan_error': 5, 'no_answer': 0} stable_err=1/5 локализуемо_по_правилу=0/5 wall=2152.0s → /home/survivor/work/prism/results/AT8/AT8_6_feas.json
+AT8_6_FEAS_DONE
+* Run finished. Uploading logs to Trackio (please wait...)
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0
