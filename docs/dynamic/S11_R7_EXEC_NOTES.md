@@ -140,3 +140,30 @@ R3: промт `docs/dynamic/PROMPT_TZ_S11_R7_REVIEW_R3.md`, объект v3 `cf
   заголовок v6). Раунды: R1 REVISE (7 MAJOR) -> v2; R2 REVISE (NEW-1..4) -> v3; R3 REVISE
   (MAJOR 2) -> v4; R4 REVISE (правки 3) -> v5; R5 REVISE (правки 2) -> v6; R6 PASS.
 - Далее: s11_v3_probe_r7.py -> само-аудит -> смоук -> внешнее ревью кода+артефакта -> run.
+
+## Код s11_v3_probe_r7.py — само-аудит и смоук (2026-12-03, до внешнего ревью)
+- `experiments/_audit_checks/s11_v3_probe_r7.py` (2052 строки, sha16 `e95e76bb73c5918b`): r6 как
+  библиотека (import s11_v3_probe_r6 — одни функции контраста/статуса/LODO/closure на оба прогона);
+  r7-ядро: донор/пробы/подстановка/window_class/qa_pairable/пары/п.дегр/G7-S0/суб-статусы/ветки
+  (в)/(г)/§9-таблица/гейты G7-1..10 (+G7-3g само-воспроизводимость граф-генератора)/trackio
+  (tz_revision из заголовка ТЗ + run_revision int).
+- Само-аудит найдено и исправлено ДО смоука: возврат 6-го значения donors из graft-скана; int()
+  падение gates7_s0 на ключе G7_3g; делёж None в max_ratio; `del idx` живой; qa_pairable вне схемы
+  (ok_unsucc); мёртвые тесты батареи; CJK-литерал в тесте (-> \u6f22); регистронезависимый term-гейт
+  («Важность» с заглавной не ловилась); G7-7 до отчёта давал ложный INSTRUMENT_DEFECT (r6-прецедент:
+  в прогоне ok = только артефактная часть, полный гейт в --reanalyze).
+- --self-check: 63 проверок (донор/отбор/identical/cap, success-инвариант, классы окна incl.
+  границы 1.5=in, доли all/effect/empty-null, порядок причин qa, приоритеты G7-S0 (GRAFT_EMPTY>
+  CAND_LT24>DOCS_LT10, BAND_EMPTY), ds>=20 на широкой (rej 16..19), cap/уникальность пар, ручной
+  пересчёт обеих seed-семей, identity >=24 правило, null-fill+label NO_CARRIER_q(sub), YES/STABLE
+  на 8 доках, closure CLOSE_PARTIAL_Q_A_UNTESTABLE, ветки (в)/(г) incl. 0.5/0.5 и GRAFT_EMPTY-вакуум,
+  композиция next_step, k_min 6..48 (k_min(48)=32, минимальность), wording/CJK/term, G7-8 статус-
+  несовпадение, selection_sha, tonting-недостижимость (432<=528), tz_rev=v6).
+- СМОУК --limit-docs 3 --no-trackio (rate 2.3-3.6 с/ф при чужом LA 28): полный путь; G7-0..4/3g/10
+  ok=True; графт lift-и 0.25…1.67 (эффект <2x на 12 пробах — pre-registered риск §7 «графт не
+  поднимает A» жив); структ. вердикты NO_CARRIER_D'(GRAFT_EMPTY)/NO_CARRIER_A'(BAND_EMPTY),
+  closure NO_CARRIER_BOTH, next_step=(б) RPE по §9; --reanalyze побайтово (G7_8 0.0, идентичен);
+  seed-коллизии 0/0; артефакт читается allow_nan=False. /tmp/s11_r7_smoke_artifact.json
+  (смоук, статус ok_smoke — не результат).
+- ПЕРЕД ПОЛНЫМ прогоном: внешнее ревью кода+смоук-артефакта (этот файл/код/артефакт), LA/память,
+  запуск ./run_one.sh.
