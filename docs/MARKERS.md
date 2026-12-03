@@ -385,3 +385,14 @@
   — фикс (narrow_precheck в support.q_d), перепуск с идентичным вердиктом
   (attempt-1 сохранён); trackio-дубль имени expS11_probe_r6_r2 (trackio 0.45.1:
   attempt-1 6c204390 / финал 9aac7ee5 — финальный = meta.script_sha256).
+
+## M23. S11 r7 стадия −1: сборка пула n48 (s11_v3_pool48, 03.12)
+
+- Маркер: `S11_POOL48_DONE` — последняя строка `logs/S11/s11_v3_pool48.log` (sha16
+  `5c7748611884b0a1`; лог written via /tmp → cp в logs/S11).
+- Скрипт: `experiments/_audit_checks/s11_v3_pool48.py` (идемпотентен: повтор только верифицирует).
+- Продукт: `data/calib_pins/wiki___data_Qwen_Qwen3.5_0.8B__n48__min384__max512__plain.json`
+  (sha256 `ed567c6426c27b79…`, pool_fingerprint `f2202b3bfdbc8aac`).
+- Гейты сборки: G7-0 super-set (`texts[:16] == n16` побайтово, n16 sha `251ea70a…`) PASS;
+  F-TOKENS: min 380 gpt2-токенов (док 9), max 5503, медиана 644, <226 — ноль.
+- TZ: `docs/TZ_S11_R7_GRAFT.md` §1 F-POOL/§3 стадия −1 (v2).
