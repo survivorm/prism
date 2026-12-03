@@ -11,13 +11,15 @@
       потому что «логика» про план, а не про таблицу умножения;
   F2. Устойчива ли ошибка (greedy vs K сэмплов при T=0.7) — иначе «место ошибки»
       не свойство задачи, а флуктуация декодирования;
-  F3. Локализуемо ли место ошибки по ПРАВИЛУ без доступа к золоту (первое локально
-      неверное уравнение) или только по золоту — это определяет, где вообще можно
-      вставлять фразу в основном эксперименте.
+  F3. Локализуемо ли место ошибки по ПРАВИЛУ без доступа к золоту — `error_position`:
+      первое локально неверное уравнение, иначе перед оператором ответа, иначе конец
+      текста. Это определяет, где вообще можно вставлять фразу в основном эксперименте.
 
-Отказ от CoT-промпта («Let's think step by step.»): в пилоте на 80 новых токенах он не
-доходит до ответа ни у одной задачи (0/12 любым экстрактором) — скорить его = мерить
-обрывок, а не компетентность. Дальше только «Q\\nAnswer:».
+Отказ от CoT-промпта («Let's think step by step.»): при малом бюджете новых токенов он
+не доходит до оператора ответа, т.е. скорить его = мерить обрывок, а не компетентность.
+Основной прогон — с «Q + Answer:»; само утверждение мерится отдельным прогонцем
+`--prompt-style cot --max-new 80 --sample-k 0` (артефакт results/AT8/AT8_6_cotprobe.json),
+потому что первый пилотский артефакт стёрт перезагрузкой /tmp и его числа непроверяемы.
 
 Артефакт несёт полный текст задачи, gold-выражение, промпт, полный ген, источник
 извлечённого числа (`via`) — gold проверяем из артефакта, а не из прозы.
@@ -120,18 +122,74 @@ ITEMS = [
 ]
 
 ANS_RE = re.compile(r"(?:the\s+)?answer\s*(?:is|=|:)\s*(-?\d+)", re.I)
-# для стоп-критерия: число обязано быть ЗАВЕРШЁННЫМ (за ним есть символ, и это не цифра).
-# Цифры генерируются посимвольно, и матч на префиксе «Answer:\n2» обрывал «29» —
-# в смyке это уполовинило точность (0.67→0.25) молча.
+# число обязано быть ЗАВЕРШЁННЫМ (за ним есть символ, и это не цифра): цифры идут
+# посимвольно, и матч на префиксе «Answer:\n2» обрывал «29» — точность упала
+# 0.667→0.250 молча (SELFAUDIT D2). Тот же гард с r1.1 и у экстрактора (REVIEW R1 #4).
 ANS_DONE_RE = re.compile(r"(?:the\s+)?answer\s*(?:is|=|:)\s*(-?\d+)(?!\d)", re.I)
-EQ_RE = re.compile(r"(-?\d+(?:\s*[-+*/]\s*-?\d+)+)\s*=\s*(-?\d+)")
+
+# ── матчер уравнений, scorer r1.1 ────────────────────────────────────────────────
+# r1 видел только «голые» уравнения («17 + 25 = 42») и был слеп к единицам и LaTeX:
+# на текстах двух smoke-прогонов из 34 сегментов с «=» и цифрой он видел 18 (REVIEW R1 #1).
+# Класс arith_slip при этом недостижим, а localizable_by_rule занижен не потому, что
+# позиция нелокализуема, а потому что уравнение не увидены.
+_MATH_SUBS = [(r"\\times", "*"), (r"\\cdot", "*"), (r"\\div", "/"),
+              (r"\\text\{[^}]*\}", ""),          # единицы в LaTeX-тексте → пустое место
+              ("\u00d7", "*"), ("\u00f7", "/"), ("\u2212", "-"), ("\u2013", "-"),
+              (r"\btimes\b", "*")]
+_UNIT = r"(?:\s+[A-Za-z]{1,12})?"      # ОДНО слово-единица сразу после числа
+_NUM = r"-?\d[\d,]*(?:\.\d+)?" + _UNIT
+EQ_RE = re.compile(rf"({_NUM}(?:\s*[-+*/]\s*{_NUM})+)\s*=\s*(-?\d[\d,]*(?:\.\d+)?){_UNIT}")
+
+
+def norm_math(text: str) -> str:
+    """LaTeX/unicode/словесные операторы → ASCII БЕЗ смены длины строки, чтобы offset'ы
+    матчей оставались валидными позициями в исходном тексте."""
+    for pat, rep in _MATH_SUBS:
+        text = re.sub(pat, lambda m, r=rep: r + " " * max(0, m.end() - m.start() - len(r)), text)
+    return text
+
+
+def find_eqs(text: str, trust_tail: bool = True):
+    """[(offset, lhs, rhs, ok)] по нормализованному тексту; offset — в исходном.
+    trust_tail=False (генерация умерла по бюджету/EOS, а не на операторе ответа) ⇒
+    уравнение, обрывающееся в самом конце, пропускаем: правую часть могли отрезать
+    посреди цифр («…= 8» вместо «= 88») — иначе это молча станет arith_slip."""
+    out = []
+    for m in EQ_RE.finditer(norm_math(text)):
+        if m.end() >= len(text) and not trust_tail:
+            continue
+        try:
+            ok = abs(_eval_lhs(m.group(1)) - float(m.group(2))) < 1e-9
+        except Exception:  # noqa: BLE001 — неразбираемое «уравнение» не уравнение
+            continue
+        out.append((m.start(), m.group(1).strip(), float(m.group(2)), ok))
+    return out
+
+
+def eq_visibility(text: str):
+    """(n_line, n_read) — сколько строк текста выглядят как уравнение (есть «=», ≥2 чисел
+    и оператор) и в скольких из них матчер разобрал ХОТЯ БЫ одно уравнение. Единица счёта
+    — строка, а не «=»: цепочка «Total seats = 4 * 8 = 32» даёт два «=» и была бы
+    засчитана дважды. Именованный LHS («Total seats =») не мешает: правая часть вычислима.
+    Слепота прибора обязана быть видна в артефакте, иначе «arith_slip = 0» снова
+    прочитается как «арифметических сбоев нет» (REVIEW R1 #1)."""
+    nt = norm_math(text)
+    n_line = n_read = 0
+    for line in nt.split("\n"):
+        if "=" not in line or len(re.findall(r"\d", line)) < 2 or not re.search(r"[-+*/]", line):
+            continue
+        n_line += 1
+        if EQ_RE.search(line):
+            n_read += 1
+    return n_line, n_read
 
 
 class AnswerStop(StoppingCriteria):
     """Истина, как только в сгенерированном тексте появился ЗАВЕРШЁННЫЙ оператор ответа
     (после числа есть хотя бы один символ, и это не цифра — иначе обрываем число).
-    Хвост генерации в пилоте — бесконечный повтор того же ответа; экстрактор и так
-    берёт первый ответ, поэтому он не несёт информации."""
+    Хвост генерации после ответа — повтор того же ответа, для скоринга он не несёт
+    ничего (экстрактор берёт ПЕРВЫЙ ответ), а с ним генерация стоила ~2× дороже:
+    в smoke-прогонах 117-146 с/генерация без стопа против 53 с со стопом."""
 
     def __init__(self, tok, prompt_len: int) -> None:
         self.tok, self.pl = tok, prompt_len
@@ -142,7 +200,9 @@ class AnswerStop(StoppingCriteria):
         return torch.tensor([bool(m) and m.end() < len(txt)])
 
 
-def prompt_of(q: str) -> str:
+def prompt_of(q: str, style: str = "raw") -> str:
+    if style == "cot":
+        return q + "\nLet's think step by step.\nAnswer:"
     return q + "\nAnswer:"
 
 
@@ -150,56 +210,136 @@ def gold_of(expr: str) -> int:
     return int(eval(expr, {"__builtins__": {}}, {}))  # noqa: S307 — константы из ITEMS
 
 
-def _eval(lhs: str) -> float:
-    return float(eval(lhs, {"__builtins__": {}}, {}))  # noqa: S307
+def _eval_lhs(lhs: str) -> float:
+    """LHS может нести единицы («40 pencils - 50 pencils») — буквы и разделители тысяч
+    выбрасываются, остаётся арифметика; assert бережёт от eval над мусором."""
+    s = re.sub(r"[A-Za-z,]", "", lhs)
+    assert re.fullmatch(r"[\d\.\s+\-*/()]*", s), f"в LHS остался мусор: {lhs!r}"
+    return float(eval(s, {"__builtins__": {}}, {}))  # noqa: S307
 
 
-def last_correct_eq(text: str):
+def last_correct_eq(text: str, trust_tail: bool = True):
     """RHS последнего арифметически ВЕРНОГО уравнения: последнее по позиции уравнение
     часто верстальное («To find out how many ... 1.»), а не ответ модели."""
-    for m in reversed(list(EQ_RE.finditer(text))):
-        try:
-            if abs(_eval(m.group(1)) - float(m.group(2))) < 1e-9:
-                return int(m.group(2)), m.group(0).strip()
-        except Exception:
-            continue
+    for off, lhs, rhs, ok in reversed(find_eqs(text, trust_tail)):
+        if ok:
+            return int(rhs), f"{lhs} = {rhs:g}"
     return None, None
 
 
-def parse_answer(text: str):
+def parse_answer(text: str, trust_tail: bool = True):
     """Порядок фиксирован (pre-reg): явный answer → верное уравнение → None.
-    Числа вне уравнений («12 apples» в тексте) не трогаем."""
-    m = ANS_RE.search(text)
-    if m:
+    Числа вне уравнений («12 apples» в тексте) не трогаем.
+    «первый ответ = финальный» держится ровно пока активен AnswerStop (генерация
+    обрывается на первом завершённом ответе); со выключенным стопом самокоррекция в
+    прозе («the answer is 10 … actually 31») была бы засчитана по первому — это
+    осознанный выбор (мерим первую ставку модели), но он зависит от стопа.
+    trust_tail=False ⇒ число в самом конце не доверено (может быть обрезано посреди
+    цифр, REVIEW R1 #4) и уходит в отдельный `via`, чтобы потеря была видна."""
+    for m in ANS_DONE_RE.finditer(text):
+        if m.end() >= len(text) and not trust_tail:
+            return None, "answer-tail-ambiguous:" + text[max(0, m.start() - 20):m.end()][:50]
         return int(m.group(1)), "answer-statement:" + text[max(0, m.start() - 25):m.end()][:60]
-    v, src = last_correct_eq(text)
+    v, src = last_correct_eq(text, trust_tail)
     if v is not None:
         return v, "last-correct-eq:" + src
     return None, "none"
 
 
-def first_bad_step(text: str):
-    """F3: первое ЛОКАЛЬНО неверное уравнение (LHS вычислим, RHS не совпал) —
-    позиция вставки, не требующая знания gold. (char_offset, уравнение)."""
-    for m in EQ_RE.finditer(text):
-        try:
-            bad = abs(_eval(m.group(1)) - float(m.group(2))) > 1e-9
-        except Exception:
-            continue
-        if bad:
-            return m.start(), m.group(0).strip()
+def first_bad_step(text: str, trust_tail: bool = True):
+    """Первое ЛОКАЛЬНО неверное уравнение (LHS вычислим, RHS не совпал) — позиция,
+    не требующая знания золота. (char_offset, уравнение)."""
+    for off, lhs, rhs, ok in find_eqs(text, trust_tail):
+        if not ok:
+            return off, f"{lhs} = {rhs:g}"
     return None, None
 
 
-def classify(text: str, gold: int):
+def error_position(text: str, trust_tail: bool = True):
+    """F3 — КУДА вставлять, не зная gold. Три ветки, и все три пишутся в артефакт:
+      bad_eq         — первое локально неверное уравнение;
+      before_answer  — перед первым завершённым оператором ответа (план-ошибка: все
+                       локальные уравнения верны, позиция = «не куда вклиниться в счёт,
+                       а перед ставкой»; в r1 здесь был None, т.е. «вставлять некуда»
+                       на 5/5 реальных ошибок канона — REVIEW R1 #2);
+      end_of_text    — ответа нет вовсе (текст умер по бюджету/EOS).
+    Возвращает (rule, char_offset, опора)."""
+    off, eq = first_bad_step(text, trust_tail)
+    if off is not None:
+        return "bad_eq", off, eq
+    for m in ANS_DONE_RE.finditer(text):
+        return "before_answer", m.start(), m.group(0)
+    return "end_of_text", len(text), None
+
+
+def position_key(text: str, trust_tail: bool = True):
+    """Сопоставимая МЕЖДУ генерациями подпись позиции вставки: (правило, сколько
+    уравнений стоит перед точкой вставки). Сравнивать char_offset между РАЗНЫМИ
+    генерациями бессмысленно — там смещения различаются всегда; первая версия
+    n_same_pos делала именно это и давала 0/5 на всех задачах (самокоррекция после
+    REVIEW R1 #8, поймано на каноне)."""
+    rule, off, _ = error_position(text, trust_tail)
+    return rule, sum(1 for e_off, *_ in find_eqs(text, trust_tail) if e_off < off)
+
+
+def is_usable(n_ok_samples, n_same_pos, n_samples: int) -> bool:
+    """Годность задачи для эксперимента вставки: greedy ошибся, ни один сэмпл не спас
+    (иначе «место ошибки» — флуктуация), и позиция ошибки не гуляет по сэмплам.
+    Одно определение на скрипт и на реанализ: два места с одним правилом и разными
+    порогами — это уже было (AGENTS п.1)."""
+    return (n_ok_samples == 0 and n_samples >= 2
+            and n_same_pos is not None and n_same_pos >= n_samples - 1)
+
+
+def novel_operands(question: str, text: str, trust_tail: bool = True):
+    """Диагностика (ЕЩЁ НЕ правило позиции): операнд, которого нет ни в задаче, ни в
+ результатах предыдущих уравнений — кандидат на «ошибку выбора числа».
+    Мотивация из канона (i=1): «40 pencils - 50 pencils = -10», где 50 неоткуда, а
+    арифметически уравнение ВЕРНО → ни один локальный критерий его не ловит (в отличие
+    от того, что предпологал ревью R1 #1: починка матчера этот кейс не вскрывает).
+    Продвигается в правило позиции только если не срабатывает на ВЕРНЫХ записях —
+    счётчики n_novel_on_correct / n_novel_on_wrong в summary и есть эта проверка
+    (известный ложный класс: dozen→12, half→2, т.е. числа из слов задачи)."""
+    allowed = {float(x) for x in re.findall(r"\d[\d,]*", question)}
+    hits = []
+    for off, lhs, rhs, _ok in find_eqs(text, trust_tail):
+        for x in (float(y) for y in re.findall(r"-?\d[\d,]*(?:\.\d+)?", lhs)):
+            if x not in allowed:
+                hits.append((off, int(x) if x == int(x) else x, lhs.strip()))
+        allowed.add(rhs)          # результат этого уравнения дальше законен
+    return hits
+
+
+def n_steps(expr: str) -> int:
+    """число действий в gold-выражении (страта банка; docstring r1 обещал «1-2 действия»,
+    а в банке есть трёхшаговая задача — REVIEW R1 #7)."""
+    return len(re.findall(r"[-+*/]", expr))
+
+
+def inter_eq_gold(expr: str, gold: int) -> bool:
+    """True, если результат НАСТОЯЩЕЙ подоперации равен gold: тогда обрывок без ответа
+    («3 * 5 = 15» при gold 15) даёт ложный `correct` через last-correct-eq (REVIEW R1 #6).
+    Однореакционные задачи не считаются: там единственное уравнение и есть решение."""
+    if n_steps(expr) < 2:
+        return False
+    e = expr.replace(" ", "")
+    vals = set()
+    for pat in (r"\d+\s*\*\s*\d+", r"\(\d+\s*[-+]\s*\d+\)", r"\d+\s*[-+]\s*\d+"):
+        for p in re.findall(pat, expr):
+            if p.replace(" ", "") != e:
+                vals.add(int(eval(p, {"__builtins__": {}}, {})))  # noqa: S307
+    return gold in vals
+
+
+def classify(text: str, gold: int, trust_tail: bool = True):
     """correct | arith_slip (есть локально неверное уравнение) | plan_error (все
     локальные уравнения верны, ответ не тот) | no_answer."""
-    ans, via = parse_answer(text)
+    ans, via = parse_answer(text, trust_tail)
     if ans is None:
         return None, "no_answer", via
     if ans == gold:
         return ans, "correct", via
-    off, _ = first_bad_step(text)
+    off, _ = first_bad_step(text, trust_tail)
     return ans, ("arith_slip" if off is not None else "plan_error"), via
 
 
@@ -261,6 +401,8 @@ def main() -> int:
     ap.add_argument("--sample-k", type=int, default=4)
     ap.add_argument("--temp", type=float, default=0.7)
     ap.add_argument("--smoke", type=int, default=0, help="только первые N задач")
+    ap.add_argument("--prompt-style", choices=("raw", "cot"), default="raw",
+                    help="cot — проверка утверждения «CoT не доходит до ответа за бюджет»")
     ap.add_argument("--out", default=STORE)
     args = ap.parse_args()
 
@@ -274,7 +416,8 @@ def main() -> int:
     for (q, e), g in zip(items, golds, strict=True):
         assert g > 0, f"gold<=0 для {e}"
         assert str(g) not in q, f"gold {g} в тексте задачи ({e}) — копировальная ручка в стимуле"
-    logline(f"# задач={len(items)} max_new={args.max_new} sample_k={args.sample_k} T={args.temp}")
+    logline(f"# задач={len(items)} max_new={args.max_new} sample_k={args.sample_k} "
+            f"T={args.temp} prompt={args.prompt_style}")
 
     tr = init_trackio({"device": "cpu", "model": MODEL, "log": LOG_OUT,
                        "revision": "r1", "n_items": len(items), "max_new": args.max_new,
@@ -294,17 +437,29 @@ def main() -> int:
         recs = []
         for i, (q, e) in enumerate(items):
             g = golds[i]
-            p = prompt_of(q)
+            p = prompt_of(q, args.prompt_style)
             out, stopped = gen_one(tk, model, p, args.max_new, False, args.temp, 0)
-            ans, cls, via = classify(out, g)
-            off, eq = first_bad_step(out)
+            # trust_tail: генерация умерла не на операторе ответа ⇒ число на самом конце
+            # текста может быть обрезано посреди цифр, и мы ему не верим (REVIEW R1 #4)
+            trust = stopped
+            ans, cls, via = classify(out, g, trust)
+            rule, off, ref = error_position(out, trust)
+            ns, ne = eq_visibility(out)
             recs.append({"i": i, "q": q, "gold_expr": e, "gold": g, "prompt": p,
                          "dec": "greedy", "out": out, "ans": ans, "cls": cls, "via": via,
-                         "ok": ans == g, "first_bad_step": off, "first_bad_eq": eq,
+                         "ok": ans == g, "first_bad_step": off if rule == "bad_eq" else None,
+                         "first_bad_eq": ref, "pos_rule": rule, "pos_char": off,
+                         "pos_key": position_key(out, trust),
+                         "n_steps": n_steps(e), "inter_eq_gold": inter_eq_gold(e, g),
+                         "correct_kind": ("explicit" if via.startswith("answer-statement")
+                                          else "fallback" if via.startswith("last-correct-eq")
+                                          else "none"),
+                         "eq_line": ns, "eq_read": ne,
+                         "n_novel_operand": len(novel_operands(q, out, trust)),
                          "stopped_at_answer": stopped,
                          "n_new": len(tk(out, add_special_tokens=False).input_ids)})
-            logline(f"[greedy {i:2d}] gold={g:3d} ans={ans} {cls}"
-                    + (f" bad_eq@{off} {eq!r}" if off is not None else ""))
+            logline(f"[greedy {i:2d}] gold={g:3d} ans={ans} {cls} pos={rule}"
+                    + (f" @{off} {ref!r}" if rule != "end_of_text" else ""))
         tstage(tr, t0, "greedy_pass", n_ok=sum(r["ok"] for r in recs))
 
         wrong = [r for r in recs if not r["ok"]]
@@ -315,8 +470,11 @@ def main() -> int:
             for s in range(args.sample_k):
                 seed = 6000 + 100 * r["i"] + s
                 out, stopped = gen_one(tk, model, r["prompt"], args.max_new, True, args.temp, seed)
-                a, c, _ = classify(out, r["gold"])
+                a, c, _ = classify(out, r["gold"], stopped)
+                rule, off, _ = error_position(out, stopped)
                 votes.append({"seed": seed, "ans": a, "cls": c, "ok": a == r["gold"],
+                              "pos_rule": rule, "pos_char": off,
+                              "pos_key": position_key(out, stopped),
                               "stopped_at_answer": stopped, "out": out})
             r["samples"] = votes
             r["n_ok_samples"] = int(sum(v["ok"] for v in votes))
@@ -325,8 +483,13 @@ def main() -> int:
             # При sample_k=0 (смук) — None, а не True: «ни один сэмпл не спас» было бы
             # утверждением над пустым множеством сэмплов.
             r["stable_error"] = (None if args.sample_k == 0 else r["n_ok_samples"] == 0)
+            # устойчивость ПОЗИЦИИ: задача годится для вставки только если место ошибки
+            # не гуляет по сэмплам (REVIEW R1 #8: в r1 устойчивость мерилась по ответу)
+            pos = [v["pos_key"] for v in votes]
+            r["n_same_pos"] = (None if not pos else
+                               int(sum(1 for x in pos if x == r["pos_key"])))
             logline(f"[sample {r['i']:2d}] ok {r['n_ok_samples']}/{args.sample_k} "
-                    f"stable={r['stable_error']}")
+                    f"stable={r['stable_error']} same_pos={r['n_same_pos']}/{len(votes)}")
         tstage(tr, t0, "sample_pass", n_wrong=len(wrong))
 
         summ = {
@@ -337,18 +500,43 @@ def main() -> int:
             "n_wrong": len(wrong),
             "n_stable_error": int(sum(bool(r.get("stable_error")) for r in wrong)),
             "n_wrong_for_stability": len(wrong) if args.sample_k else 0,
+            # годность задачи для эксперимента = устойчивая ошибка И консистентная позиция
+            "n_usable_for_insertion": int(sum(
+                is_usable(r.get("n_ok_samples"), r.get("n_same_pos"), args.sample_k)
+                for r in wrong)),
             "localizable_by_rule": int(sum(r["first_bad_step"] is not None for r in wrong)),
+            "localizable_arith": int(sum(r["pos_rule"] == "bad_eq" for r in wrong)),
+            "localizable_plan": int(sum(r["pos_rule"] == "before_answer" for r in wrong)),
+            "pos_rule_counts": {k: sum(1 for r in recs if r["pos_rule"] == k)
+                                for k in ("bad_eq", "before_answer", "end_of_text")},
+            "eq_visibility": [int(sum(r["eq_line"] for r in recs)),
+                              int(sum(r["eq_read"] for r in recs))],
+            "n_novel_on_correct": int(sum(r["n_novel_operand"] for r in recs if r["ok"])),
+            "n_novel_on_wrong": int(sum(r["n_novel_operand"] for r in recs if not r["ok"])),
+            "n_steps_dist": {k: sum(1 for r in recs if r["n_steps"] == k) for k in (1, 2, 3)},
+            "n_inter_eq_gold": int(sum(r["inter_eq_gold"] for r in recs)),
+            "correct_kind": {k: sum(1 for r in recs if r["cls"] == "correct"
+                                    and r["correct_kind"] == k)
+                             for k in ("explicit", "fallback")},
+            "n_correct_fallback_inter_eq_gold": int(sum(
+                1 for r in recs if r["cls"] == "correct" and r["correct_kind"] == "fallback"
+                and r["inter_eq_gold"])),
             "via_counts": {v: sum(1 for r in recs if r["via"].startswith(v))
                            for v in ("answer-statement", "last-correct-eq", "none")},
             "n_stopped_at_answer": int(sum(r["stopped_at_answer"] for r in recs)),
         }
         art = {
             "kind": "AT8_6_feas", "status_zashchita": "НЕ засчитанный прогон (разведка для ТЗ)",
-            "model": MODEL, "revision": "r1",
+            "model": MODEL, "revision": "r1", "scorer": "r1.1",
             "seed_rule": f"6000+100*i+s, T={args.temp}, top_p=0.95",
-            "prompt_rule": "q + '\\nAnswer:' (CoT-промпт отвергнут: не доходит до ответа)",
-            "extract_rule": "первый явный «answer is|:» → RHS последнего ВЕРНОГО уравнения → None",
+            "prompt_rule": ("cot: q + 'Let's think step by step.' + 'Answer:'"
+                            if args.prompt_style == "cot" else "q + '\\nAnswer:'"),
+            "extract_rule": "первый завершённый «answer is|:» → RHS последнего ВЕРНОГО "
+                            "уравнения → None; число на конце недоверенного хвоста — не ответ",
+            "pos_rule": "bad_eq → before_answer → end_of_text (без знания gold)",
             "stop_rule": "стоп по первому оператору ответа (AnswerStop) либо по max_new",
+            "prompt_style": args.prompt_style,
+            "trackio": "ok" if tr is not None else "failed",
             "max_new": args.max_new, "sample_k": args.sample_k, "temp": args.temp,
             "threads": n_thread, "torch": torch.__version__,
             "items_fp": hashlib.sha256(
@@ -360,7 +548,10 @@ def main() -> int:
         dja(art, args.out)
         logline(f"# итог: acc_greedy={summ['acc_greedy']} taxonomy={summ['taxonomy']} "
                 f"stable_err={summ['n_stable_error']}/{summ['n_wrong_for_stability']} "
-                f"локализуемо_по_правилу={summ['localizable_by_rule']}/{summ['n_wrong']} "
+                f"годных_для_вставки={summ['n_usable_for_insertion']} "
+                f"локализуемо=arith {summ['localizable_arith']} + plan "
+                f"{summ['localizable_plan']} из {summ['n_wrong']} "
+                f"| видимость уравнений {summ['eq_visibility'][1]}/{summ['eq_visibility'][0]} "
                 f"wall={art['wall_s']}s → {args.out}")
         logline("AT8_6_FEAS_DONE")
         status = "ok"

@@ -1,0 +1,128 @@
+{
+ "kind": "AT8_6_feas_rescored",
+ "note": "disk-only реанализ стора машиной r1.1; генераций нет; стор не менялся",
+ "store": "results/AT8/AT8_6_feas.json",
+ "store_script_sha256": "b79c1b30f14c0aa0438a0d19d1f0d77a406d0d8fc20a95828a17a776b790ece0",
+ "store_revision": "r1",
+ "scorer_from": "r1",
+ "scorer_to": "r1.1",
+ "rescore_script_sha256": "bbfbc2a9c58f3c6c537a23bce388f46512b10483e08b9ac59af25266f4740580",
+ "n_items": 32,
+ "acc_greedy_r1": 0.8438,
+ "acc_greedy_r11": 0.8438,
+ "taxonomy_r1": {
+  "correct": 27,
+  "arith_slip": 0,
+  "plan_error": 5,
+  "no_answer": 0
+ },
+ "changed_records": [],
+ "localizable_r1": {
+  "by_rule": 0,
+  "n_wrong": 5
+ },
+ "localizable_r11": {
+  "arith": 0,
+  "plan": 5,
+  "end_of_text": 0,
+  "n_wrong": 5
+ },
+ "eq_visibility_r11": [
+  47,
+  42
+ ],
+ "eq_visibility_r1": [
+  47,
+  35
+ ],
+ "novel_operands": {
+  "on_correct": 6,
+  "on_wrong": 2
+ },
+ "n_steps_dist": {
+  "1": 2,
+  "2": 29,
+  "3": 1
+ },
+ "i_inter_eq_gold": [
+  24
+ ],
+ "correct_kind": {
+  "explicit": 22,
+  "fallback": 5
+ },
+ "n_correct_fallback_inter_eq_gold": 0,
+ "wrong_records_r11": [
+  {
+   "i": 1,
+   "cls_new": "plan_error",
+   "pos_rule": "before_answer",
+   "pos_key": [
+    "before_answer",
+    1
+   ],
+   "n_ok_samples": 3,
+   "n_same_pos": 0,
+   "n_samples": 4
+  },
+  {
+   "i": 8,
+   "cls_new": "plan_error",
+   "pos_rule": "before_answer",
+   "pos_key": [
+    "before_answer",
+    0
+   ],
+   "n_ok_samples": 2,
+   "n_same_pos": 1,
+   "n_samples": 4
+  },
+  {
+   "i": 9,
+   "cls_new": "plan_error",
+   "pos_rule": "before_answer",
+   "pos_key": [
+    "before_answer",
+    1
+   ],
+   "n_ok_samples": 4,
+   "n_same_pos": 0,
+   "n_samples": 4
+  },
+  {
+   "i": 17,
+   "cls_new": "plan_error",
+   "pos_rule": "before_answer",
+   "pos_key": [
+    "before_answer",
+    1
+   ],
+   "n_ok_samples": 0,
+   "n_same_pos": 3,
+   "n_samples": 4
+  },
+  {
+   "i": 26,
+   "cls_new": "plan_error",
+   "pos_rule": "before_answer",
+   "pos_key": [
+    "before_answer",
+    1
+   ],
+   "n_ok_samples": 2,
+   "n_same_pos": 0,
+   "n_samples": 4
+  }
+ ],
+ "usable_for_insertion": [
+  17
+ ],
+ "n_usable_for_insertion": 1,
+ "wall_s": 0.02,
+ "taxonomy_r11": {
+  "correct": 27,
+  "arith_slip": 0,
+  "plan_error": 5,
+  "no_answer": 0
+ }
+}

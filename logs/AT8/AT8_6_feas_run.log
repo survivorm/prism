@@ -1,0 +1,11 @@
+# задач=3 max_new=80 sample_k=0 T=0.7 prompt=cot
+# модель /data/Qwen/Qwen3.5-0.8B threads=6 loaded 5.5s
+[greedy  0] gold= 29 ans=17 plan_error pos=end_of_text
+[greedy  1] gold= 31 ans=None no_answer pos=end_of_text
+[greedy  2] gold= 16 ans=27 plan_error pos=end_of_text
+# greedy: ok=0/3 → сэмплируем 0× на 3 ошибках
+[sample  0] ok 0/0 stable=None same_pos=None/0
+[sample  1] ok 0/0 stable=None same_pos=None/0
+[sample  2] ok 0/0 stable=None same_pos=None/0
+# итог: acc_greedy=0.0 taxonomy={'correct': 0, 'arith_slip': 0, 'plan_error': 2, 'no_answer': 1} stable_err=0/0 годных_для_вставки=0 локализуемо=arith 0 + plan 0 из 3 | видимость уравнений 2/4 wall=141.1s → results/AT8/AT8_6_cotprobe.json
+AT8_6_FEAS_DONE
