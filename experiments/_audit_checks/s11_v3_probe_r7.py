@@ -183,14 +183,28 @@ def pick_graft7(doc, probe_idx, j, cand, k):
     return int(cand[int(rng.integers(len(cand)))])
 
 
-def seed_collisions(keys):
-    """Disk-only само-чек: число коллизий ключей внутри семьи формул (meta.n_seed_collisions)."""
-    seen, coll = set(), 0
-    for key in keys:
-        if key in seen:
-            coll += 1
-        seen.add(key)
-    return {"n_draws": len(keys), "n_unique_keys": len(seen), "n_collisions": coll}
+def seed_collisions(seed_values):
+    """Disk-only само-чек: коллизии ЗНАЧЕНИЙ сидов внутри семьи (R1 MINOR-5): n_collisions =
+    n_draws - n_unique(значений); коллизия значений = два рисуев одним сидом."""
+    return {"n_draws": len(seed_values), "n_unique_values": len(set(seed_values)),
+            "n_collisions": len(seed_values) - len(set(seed_values))}
+
+
+def family_seed_values(positions, k_used, family):
+    """Значения сидов исполненных рисуев семьи (для n_seed_collisions, §2.4): base — формула
+    SEED7+crc32('doc|j|k')%100003, graft — SEED7+crc32('doc|pi|j|k')%2**31."""
+    vals = []
+    for (d, key) in positions:
+        if family == "base" and key[0] != "base":
+            continue
+        if family == "graft" and key[0] == "base":
+            continue
+        for k in range(k_used):
+            kk = (f"{d}|{T_PRED}|{k}" if family == "base"
+                  else f"{d}|{key[0]}|{key[1]}|{k}")
+            m = 100003 if family == "base" else 2 ** 31
+            vals.append(int(SEED7 + zlib.crc32(kk.encode()) % m))
+    return vals
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -230,12 +244,14 @@ def pick_donor(A):
 
 
 def far_candidates_for_probes(ids, A, thr_t1, cand_base, j_star):
-    """Far-позиции для проб: j_g in [177,201], j_g != j*, ids[j_g] != w (тождественные исключены),
-    n_cand>0 (кандидаты графнутой позиции обязаны существовать — success-гейт их читает)."""
+    """Far-позиции для проб (§2.1, R1-ревью MAJOR-2): допустимость ровно `j_g in far`, `j_g != j*`,
+    `ids[j_g] != w` — фильтр n_cand_base УБРАН: он считает кандидатов по токену самой позиции в
+    БАЗЕ, а success-гейт читает candidates^g(j_g) по `w` в графнутом контексте (r6:539-551) —
+    логической связи нет, незааявленный фильтр молча сужал бы популяцию к NO_CARRIER."""
     w = int(ids[j_star])
     far_js = [j for j in band_js(FAR) if J_POP[0] <= j <= J_POP[1] and j != j_star]
     identical = [j for j in far_js if int(ids[j]) == w]
-    ok = [j for j in far_js if int(ids[j]) != w and cand_base[j]["n_cand"] > 0]
+    ok = [j for j in far_js if int(ids[j]) != w]
     return far_js, identical, ok, w
 
 
@@ -350,9 +366,11 @@ def phase_graft_scan(ids_all, docs, model, torch, nf, scan, thr_by_doc, cand_by_
     """Для каждого дока: отбор <=4 проб, подстановка (не вставка) ids_g[j_g]=w, полный форвард.
 
     Возвращает (probes список сериализуемых записей, gctx {(doc,pi)->ids_g[:225]},
-    cand_g {(doc,pi)->doc_cand_info(ids_g)}, agg_g {(doc,pi)->A^g[225]}, ce0g {(doc)->{pi:ce0^g}}).
+    cand_g {(doc,pi)->doc_cand_info(ids_g)}, agg_g {(doc,pi)->A^g[225]}, ce0g {(doc)->{pi:ce0^g}},
+    sel_meta [{doc, n_far_total, n_valid, n_prio, n_identical_excluded, n_dropped_by_cap, order}] —
+    публикация счёта отбора (R1-ревью MAJOR-2)).
     """
-    probes, gctx, cand_g, agg_g, ce0g = [], {}, {}, {}, {}
+    probes, gctx, cand_g, agg_g, ce0g, sel_meta = [], {}, {}, {}, {}, []
     idx = {d: i for i, d in enumerate(docs)}
     for d in docs:
         ids = ids_all[d]
@@ -362,6 +380,7 @@ def phase_graft_scan(ids_all, docs, model, torch, nf, scan, thr_by_doc, cand_by_
         thr_t3 = float(thr_by_doc[d][1])
         j_star, a_star = donors[d]["j_star"], donors[d]["A_star"]
         chosen, meta = select_graft_probes(d, ids, A, thr_t1, cand_by_doc[d], j_star)
+        sel_meta.append({"doc": int(d), **meta})
         w = int(ids[j_star])
         for pi, j_g in enumerate(chosen):
             ctx = list(ids[:T_PRED + 1])
@@ -394,7 +413,7 @@ def phase_graft_scan(ids_all, docs, model, torch, nf, scan, thr_by_doc, cand_by_
                    "executed": True,
                    "n_identical_excluded_doc": int(meta["n_identical_excluded"])}
             probes.append(rec)
-    return probes, gctx, cand_g, agg_g, ce0g
+    return probes, gctx, cand_g, agg_g, ce0g, sel_meta
 
 
 def _pad_to(ids_g, ids_full):
@@ -658,40 +677,6 @@ def measure_positions7(docs, pairs_qd, pairs_qa, cand_by_doc, support_state):
     return sorted(pos, key=lambda x: (x[0], str(x[1][0]), x[1][1])), anchors_skipped
 
 
-def tonting7(docs, probes, cand_by_doc, support_state, P):
-    """Д-7 (недостижима при корректном счёте P, §2.4 NEW-10): при P > P_CAP циклически от доков
-    с наибольшими номерами отбрасывается последний проб дока; P пересчитывается после каждого
-    отбрасывания. Возвращает список отброшенных (doc, probe_idx) — прогон их исключает."""
-    dropped = []
-    probes = list(probes)
-    while P > P_CAP:
-        cand = [p for p in probes if (p["doc"], p["probe_idx"]) not in set(dropped)]
-        by_doc = {}
-        for p in cand:
-            by_doc.setdefault(int(p["doc"]), []).append(p)
-        if not by_doc:
-            break
-        d_max = max(by_doc)
-        p_last = max(by_doc[d_max], key=lambda p: int(p["probe_idx"]))
-        dropped.append((int(p_last["doc"]), int(p_last["probe_idx"])))
-        probes = [p for p in cand if (p["doc"], p["probe_idx"]) not in set(dropped)]
-        P = _recount_P(docs, probes, cand_by_doc, support_state)
-        if not dropped or len(dropped) > 192:
-            break
-    return dropped, probes
-
-
-def _recount_P(docs, probes, cand_by_doc, support_state):
-    """P после отбора проб: пересчёт пар по оставшимся пробам — обёртка ставится в run();
-    здесь только нижняя оценка (позиции проб + ANCHOR) для цикла tonting."""
-    ok = {(int(p["doc"]), int(p["probe_idx"])) for p in probes if p["success"]}
-    n_anchor = sum(1 for d in docs if cand_by_doc[d][T_PRED]["n_cand"] > 0)
-    per_pos = 0
-    for (d, pi) in ok:
-        per_pos += 1                      # j_g
-    return n_anchor + per_pos * 2         # верхняя оценка: каждая успешная проба <=2 парных сторон
-
-
 def build_recs7(docs, positions, scan, cand_by_doc, cand_g, gctx_keys, ce0g):
     idx = {d: i for i, d in enumerate(docs)}
     recs = {}
@@ -806,8 +791,10 @@ CARD_NOTE7 = ("Карточка S11 в docs/ref-exp.md: r7 ответил на �
               "не закрывался и закрытым не считается (ТЗ r7 §0, §8).")
 
 # приоритет кодов для композиции next_step (возрастающий = по ТЗ §9)
-CODE_PRIORITY = {"GRAFT_EMPTY": 1, "BAND_EMPTY": 1, "CAND_LT24": 1, "DOCS_LT10": 1,
-                 "BR_V": 1, "BR_G": 1, "SUB_FLOOR": 2, "NO": 2, "SIGN_REVERSED": 2,
+CODE_PRIORITY = {"BR_V": 0, "BR_G": 0,  # §9 (в)/(г) «приоритет над (б)» — ЯВНЫМ нулём, не алфавитом
+                 # (алфавитный tie-break ставил BAND_EMPTY(→тот же текст (б)) раньше BR_*)
+                 "GRAFT_EMPTY": 1, "BAND_EMPTY": 1, "CAND_LT24": 1, "DOCS_LT10": 1,
+                 "SUB_FLOOR": 2, "NO": 2, "SIGN_REVERSED": 2,
                  "YES": 3, "YES_NEG": 3, "POWER": 4, "LODO": 4, "AMBIGUOUS": 4, "SUPPORT": 4}
 NS_BY_CODE = {"YES": NS_YES, "YES_NEG": NS_YES_NEG, "NO": NS_NO, "SUB_FLOOR": NS_NO,
               "GRAFT_EMPTY": NS_B, "BAND_EMPTY": NS_B, "CAND_LT24": NS_B, "DOCS_LT10": NS_B,
@@ -840,7 +827,16 @@ def next_step7(codes, label):
         if c not in uniq:
             uniq.append(c)
     uniq.sort(key=lambda c: (CODE_PRIORITY.get(c, 5), c))
-    parts = [NS_BY_CODE[c] for c in uniq if c in NS_BY_CODE]
+    # позиция текста = минимум приоритетов кодов, его порождающих; порядок ТЕКСТОВ по
+    # (min-prio, текст): §9 «(в)/(г) приоритет над (б)» выполняется и когда (б) порождена
+    # второй осью (BAND_EMPTY/CAND_LT24), иначе позиционный tie-break ломал приоритет
+    prio_of = {}
+    for c in uniq:
+        for t in ([NS_BY_CODE[c]] if c in NS_BY_CODE else []):
+            p = CODE_PRIORITY.get(c, 5)
+            prio_of[t] = min(prio_of.get(t, 99), p)
+    parts = sorted(prio_of, key=lambda t: (prio_of[t], t))
+    # (тексты дедуплицированы по построению; коды осей видны в verdict.codes)
     if not parts:
         parts = [NS_AMB]
     if label.endswith("_PARTIAL_LODO"):
@@ -915,6 +911,7 @@ def analyze7(sel, recs, docs, support_state, sub, shares_eff_pub):
                "stability": {"q_d": stab_val["Q_D"], "q_a": stab_val["Q_A"],
                              "detail_d": contr["Q_D"]["lodo"], "detail_a": contr["Q_A"]["lodo"]},
                "rule_text": RULE_TEXT7, "next_step": next_step7(codes, label),
+               "code_priority": dict(CODE_PRIORITY),
                "s9_mandatory": R6.needs_section9(label), "codes": codes}
     return contr, verdict
 
@@ -1035,6 +1032,8 @@ def gate_g7_8(base, reart, tol=1e-12):
                 str(r.get("substatus")):
             diffs.append(float("inf"))
     label_ok = str(base["verdict"]["closure"]) == str(reart["verdict"]["closure"])
+    if str(base["verdict"].get("next_step")) != str(reart["verdict"].get("next_step")):
+        diffs.append(float("inf"))   # R1-ревью NOTE (G7-8): next_step — тоже детерминант артефакта
     mx = max(diffs, default=0.0)
     return {"ok": bool(mx <= tol and label_ok), "max_abs_diff": jnum(mx), "tol": tol,
             "closure_identical": bool(label_ok), "closure_base": base["verdict"]["closure"],
@@ -1294,7 +1293,7 @@ def versions_now():
 
 GRAFT_RULE_DOC = {
     "donor": "argmax A[j] по j in [1,223], связь — меньший j; w=ids[j*]",
-    "probes": "far j_g != j*, ids[j_g] != w, n_cand>0; rng(SEED7+doc*7919+303).permutation, "
+    "probes": "far j_g != j*, ids[j_g] != w; rng(SEED7+doc*7919+303).permutation, "
               "приоритет — позиции с базовым T1-партнёром (NEW-8 предикат), <=4",
     "substitute": "ids_g[j_g] = w (подстановка, не вставка); длина/y/s фиксированы",
     "success": "(A^g[j_g] >= 2*A[j_g]) AND (candidates^g(j_g) nonempty)",
@@ -1329,10 +1328,6 @@ def k_min_table7():
 
 def meta_block7(ctx, est, k_used, k_max_allowed, escalated, status, tz_rev, versions):
     sel, nf = ctx["selection"], ctx["nf"]
-    draws_base = [f"{d}|{T_PRED}|{k}" for (d, key) in ctx["positions"] if key[0] == "base"
-                  for k in range(k_used)]
-    draws_graft = [f"{d}|{key[0]}|{key[1]}|{k}" for (d, key) in ctx["positions"] if key[0] != "base"
-                   for k in range(k_used)]
     return {"machine": MACHINE, "machine_subrevision": MACHINE_SUBREVISION, "kind": KIND,
             "script_sha256": ctx["self_sha"], "tz_sha256": TZ_SHA256, "tz_path": TZ_PATH,
             "tz_revision": tz_rev, "run_revision": RUN_REVISION,
@@ -1360,8 +1355,10 @@ def meta_block7(ctx, est, k_used, k_max_allowed, escalated, status, tz_rev, vers
             "n_docs_scanned": len(ctx["docs"]),
             "probe_identities": [[int(p["doc"]), int(p["probe_idx"]), int(p["j_g"]),
                                   int(p["tok_w"])] for p in ctx["probes"]],
-            "n_seed_collisions": {"base_family": seed_collisions(draws_base),
-                                  "graft_family": seed_collisions(draws_graft)},
+            "n_seed_collisions": {"base_family": seed_collisions(
+                                     family_seed_values(ctx["positions"], k_used, "base")),
+                                 "graft_family": seed_collisions(
+                                     family_seed_values(ctx["positions"], k_used, "graft"))},
             "early_stop_qa": bool(ctx["support_state"]["Q_A"] == "NO_CARRIER"),
             "early_stop_qd": bool(ctx["support_state"]["Q_D"] == "NO_CARRIER"),
             "marker": MARKER, "status": status, "docs": [int(d) for d in ctx["docs"]],
@@ -1387,6 +1384,7 @@ def artifact_block7(args, ctx, meta, contr, descriptive, gates, verdict, status)
     return {"source": "s11_v3_probe_r7", "kind": KIND, "machine": MACHINE,
             "machine_subrevision": MACHINE_SUBREVISION, "meta": meta, "scan": scan,
             "grafts": {"probes": ctx["probes"], "shares": ctx["shares"],
+                       "probe_selection": ctx.get("sel_meta", []),
                        "qa_pairable_counts": {
                            cls: int(sum(1 for p in ctx["probes"] if p["qa_pairable"] == cls))
                            for cls in ("ok", "below_thrT3", "no_low_partner")},
@@ -1455,6 +1453,10 @@ def phase_prepare7(args):
     deviations = [{"id": "D-1", "note": "n_fwd_est включает фактическую фиксированную часть "
                                         "(скан/графт-скан/identity); формула n_fixed + P*k; жёсткий "
                                         "гейт <= 4000"}]
+    deviations.append({"id": "D-7", "note": "ветка тонтинга при P>P_CAP не реализована (мертва "
+                                        "аналитически: верх P = 48+48*(3+2)*2 = 528 = P_CAP; срабатывание "
+                                        "трактуется как INSTRUMENT_DEFECT по §2.4 NEW-10, R1 MINOR-4); "
+                                        "список отброшенных пуст — прогон не отбрасывал"})
     deviations.append({"id": "D-2", "note": "G7-7 отчётная часть pending до --reanalyze (D-2 r6)"})
     deviations.append({"id": "D-3", "note": f"SEED_BOOT={SEED_BOOT} зафиксирован ТЗ §7 D-3"})
     deviations.append({"id": "D-4", "note": "k_min расширен до 48 той же формулой; полная таблица "
@@ -1526,9 +1528,10 @@ def run7(args):
     devs_base = R6.phase_identity(ids_all, docs, fwd, ce0_by_doc, nf)
     tlog("identity_base")
     # ── стадия 3: графт-скан ─────────────────────────────────────────────────
-    probes, gctx, cand_g, agg_g, ce0g = phase_graft_scan(
+    probes, gctx, cand_g, agg_g, ce0g, sel_meta = phase_graft_scan(
         ids_all, docs, model, torch, nf, ctx["scan"], ctx["thr"], ctx["cand_by_doc"], ctx["donors"])
     ctx.update(probes=probes, gctx=gctx, cand_g=cand_g, agg_g=agg_g, ce0g=ce0g,
+               sel_meta=sel_meta,
                ce0_by_doc=ce0_by_doc, y_by_doc=y_by_doc)
     n_succ = sum(1 for p in probes if p["success"])
     logline(f"графт-скан: probes={len(probes)} success={n_succ} fwd={nf['n']} "
@@ -1579,6 +1582,12 @@ def run7(args):
                                    "rule": id_rule}}
     ctx.update(selection=selection, support_state=support_state, sub=sub, near_band=near_band,
                degraded=degraded, id_probes=id_probes)
+    if "NO_CARRIER" in support_state.values():
+        # NEW-5b / R1-ревью MINOR-5: фактические P_measured/n_fwd_est_final перепубликованы в meta
+        # с явным кодом; остановленный вопрос не измеряется, его contrasts — null-filled
+        ctx["deviations"].append({"id": "D-10", "note": "ранний стоп вопроса: не измеряется, "
+                                  "contrasts null-filled; фактические P_measured/n_fwd_est_final — "
+                                  f"meta (support={json.dumps(support_state, ensure_ascii=False)})"})
     if degraded:
         print_support7(sup, "published wide")
     # identity графт-проб (<=8, всегда — NEW-5a)
@@ -1601,10 +1610,8 @@ def run7(args):
                                     "torch_get_num_threads": nf["threads"]}, store, zoo_art)
     for k in ("G7_1", "G7_2", "G7_3", "G7_3g", "G7_4", "G7_10"):
         logline(f"гейт {k}: ok={gates[k].get('ok')}")
-    if not gates["G7_10"].get("ok"):
-        ctx["deviations"].append({"id": "D-10a", "note": "G7-10 ok=false (threads != якорей): S0 "
-                                                         "охватывает G7-1..G7-9, прогон продолжен "
-                                                         "с явной пометкой (A-6 r6)"})
+    gates["G7_10"]["note"] = "S0 охватывает G7-1..G7-9 (A-6 r6): ok=false не останавливает прогон, " \
+        "факт опубликован в гейте (R1-ревью: кода D-10a в перечне §7 нет)"
     s0_ok, s0_keys, s0_bad = gates7_s0(gates)
     if gates["G7_3g"].get("ok") is False:
         s0_ok, s0_bad = False, s0_bad + ["G7_3g"]
@@ -1615,14 +1622,12 @@ def run7(args):
                                                     support_state)
     P = len(positions)
     if P > P_CAP:
-        dropped, probes_kept = tonting7(docs, probes, ctx["cand_by_doc"], support_state, P)
-        ctx["deviations"].append({"id": "D-7", "note": f"P={P} > P_CAP={P_CAP}: тонтинг отбросил "
-                                        f"{dropped}; ветка недостижима при корректном счёте P — "
-                                        "требует разбора (NEW-10)"})
-        ctx["probes"] = probes_kept
-        positions, anchors_skipped = measure_positions7(docs, pairs_qd, pairs_qa,
-                                                        ctx["cand_by_doc"], support_state)
-        P = len(positions)
+        # R1-ревью MINOR-4 / TZ §2.4 NEW-10: срабатывание ветки тонтинга означает, что P посчитан
+        # НЕ по §2.4 — отказ прибора, не управляющий ресурс: тонтинг удалён (не пересобирал пары,
+        # рвал ссылки selection/pairs); ветка мертва аналитически: верх P = 48+48*(3+2)*2 = 528.
+        ctx["deviations"].append({"id": "D-7", "note": f"P={P} > P_CAP={P_CAP}: ветка мертва по §2.4 "
+                                        "(верх 528); срабатывание = INSTRUMENT_DEFECT, вердикта нет"})
+        return early_stop7(args, ctx, gates, ["P_CAP"])
     ctx.update(positions=positions, P=P, anchors_skipped=anchors_skipped)
     selection["anchors_skipped_no_candidates"] = anchors_skipped
     n_fixed_actual = int(nf["n"])
@@ -1799,7 +1804,7 @@ def self_check():
     cands = _cands_for(range(1, 225), bad=(185,))
     chosen, meta = select_graft_probes(3, ids, A2, thr_t1, cands, 223)
     ck("probe_identical_excluded", 180 not in chosen and 180 in meta["n_identical_js"])
-    ck("probe_no_cand_excluded", 185 not in chosen and len(chosen) <= N_PROBES_MAX)
+    ck("probe_no_cand_NOT_excluded", 185 in meta["order"] and len(chosen) <= N_PROBES_MAX)
     A3 = [0.01] * 225
     A3[223] = 0.9
     A3[201] = 0.05               # базовое значение ниже thr_t1=0.06 — годный партнёр
@@ -1987,9 +1992,30 @@ def self_check():
     s2x = selection_sha7([], prs, [], NEAR, {"0": [0.1, 0.4]}, {})
     s3x = selection_sha7([], prs, [], NEAR_WIDE, {"0": [0.1, 0.4]}, {})
     ck("selsha_stable_sensitive", s1x == s2x and s1x != s3x)
-    # 18. tonting структурно недостижима: верхняя оценка P <= 528
+    # 18. ветка тонтинга мертва: структурный верх P = 528 = P_CAP (превысить нельзя)
     est_max = 48 + 2 * 192
     ck("p_cap_structural", 48 + 48 * (3 + 2) * 2 == 528 and est_max <= 528)
+    # 18b. R1-ревью: MAJOR-2 (нет фильтра n_cand_base), MAJOR-1 (порядок (в)/(г) до (б)),
+    # MINOR-2 (дедуп текста ветки), MINOR-5 (коллизии значений сидов)
+    cands_zero = {j: _cand(0, 500 + j) for j in range(0, 225)}
+    ids_fresh = [1000 + i for i in range(225)]          # без мутаций предыдущих тестов
+    far_z, ident_z, ok_z, w_z = far_candidates_for_probes(ids_fresh, [0.01] * 225, 0.06,
+                                                          cands_zero, 223)
+    # ids в батарее уникальны -> identical=0; весь far (25) допустим, несмотря на n_cand=0 везде
+    ck("probe_eligibility_no_ncand_filter", len(far_z) == 25 and not ident_z and len(ok_z) == 25)
+    ns2 = next_step7(["CAND_LT24", "BR_G"], "NO_CARRIER_D'_PARTIAL")
+    ck("branch_g_before_b", 0 <= ns2.index("(\u0433)") < ns2.index("(\u0431)"), ns2[:60])
+    ns3 = next_step7(["CAND_LT24", "BR_V"], "NO_CARRIER_BOTH_X")
+    ck("branch_v_before_b", 0 <= ns3.index("(\u0432)") < ns3.index("(\u0431)"))
+    ns4 = next_step7(["GRAFT_EMPTY", "BAND_EMPTY"], "NO_CARRIER_BOTH")
+    ck("nextstep_text_dedup", ns4.count("RPE-") == 1, ns4[:80])
+    ns5 = next_step7(["CAND_LT24", "BAND_EMPTY", "BR_G"], "NO_CARRIER_BOTH_X")
+    ck("branch_g_before_b_even_with_band_empty", 0 <= ns5.index("(\u0433)") < ns5.index("(\u0431)"))
+    ck("ns_dedup_smoke_case", ns4.count("\u043d\u0435 \u0434\u0430\u0451\u0442") == 1)
+    sv = family_seed_values([(0, (0, 201)), (0, ("base", 224))], 3, "base")
+    ck("family_seed_values_formula", sv == [20261203 + zlib.crc32(f"0|224|{k}".encode()) % 100003
+                                            for k in range(3)])
+    ck("seed_value_collisions", seed_collisions([5, 5, 5, 7])["n_collisions"] == 2)
     # 19. tz_revision
     ck("tz_rev_v6", tz_revision() == "v6")
     # 20. R6 адаптер контраста с tuple-ключами
