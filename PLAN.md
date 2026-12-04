@@ -1921,8 +1921,19 @@ docs/paper.md, docs/ref-exp.md не трогать; файлы параллел�
   **Полный префлайт r1 ЗАКРЫТ (PASS, решение: банк 64):** Q1 — 40/64 задач дают ≥1
   flip при K=8 (n_pos_rule_40=8 < 10 ⇒ расширение, TZ S1); Q2 — C7 откалиброван
   (m=9, task_flip 9/9, before-site 75 %) — STOP не сработал; Q3 — позиция ок (8/9);
-  Q4 — s/gen ≈ 32 с ⇒ бюджет ≈17.5 ч на 40-ветку. Артефакт results/AT8/
-  AT8_7_preflight_smoke1.json + лог. Далее: основной прогон на Kaggle (GPU T4).
+  Q4 — s/gen ≈ 32 с ⇒ бюджет ≈17.5 ч на 40-ветку (CPU). Артефакт results/AT8/
+  AT8_7_preflight.json (полный) + лог AT8_7_preflight_r1_20261203_192442.log.
+  Далее: основной прогон на Kaggle. **T4 тоже 12 ч (решение 04.12)** — один прогон,
+  банк 64 целиком, без деления: ~1700 генераций (576 base + ~14 error×80), даже при
+  10 с/ген ≈4.7 ч < 12 ч. CPU s/gen 31.57 с — локальный, под нагрузкой; на T4 быстрее.
+  **Запущен (04.12, автономка):** push v1 → canonical-слаг
+  `voroninmichael/prism-at8-7-logic-as-attractor-main` (title slugifies с «-main»;
+  id в push_all + metadata обновлён, иначе re-push 409). Self-source на v1 Kaggle
+  отбросил (ядро ещё не существует — ожидаемо; на v2+ даст персистентную модель).
+  Статус QUEUED (GPU-квота доступна). Watcher `_watch_slug.sh …-main
+  /data/prism_kernels/at8_7_out 600` (PID 95312, лог /tmp/watch_prism-at8-7-logic-as-attractor-main.log).
+  По завершении: артифакт AT8_7_main.json из /data → disk-only вердикт
+  (AT8_7_analyze.py) → ref-exp карточка → коммит.
 - [x] **Kaggle-скелет: полировка (04.12, автономка):** критический баг инлайна —
   `script_sha` в `main()` брал `__file__` (AT8_7_main:483, at8_7_feas:575), в notebook
   это NameError. Фикс: модульная константа `_SCRIPT_SHA` (try/except NameError);

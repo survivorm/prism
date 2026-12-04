@@ -1,0 +1,14 @@
+{
+  "kernel_type": "notebook",
+  "is_gpu_enabled": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "accelerator": "gpu",
+  "language": "python",
+  "code_file": "kernel.ipynb",
+  "id": "voroninmichael/prism-at8-7-logic-as-attractor-main",
+  "title": "Prism: AT8_7 logic-as-attractor (main)",
+  "kernel_sources": [
+    "voroninmichael/prism-readout-pull",
+    "voroninmichael/prism-at8-7-logic-as-attractor"
+  ]
+}

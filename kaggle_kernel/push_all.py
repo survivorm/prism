@@ -399,7 +399,9 @@ KERNELS = {
         # Provisional id (never pushed): Kaggle derives the canonical slug from the
         # title. After the first successful push, verify `kaggle kernels list` and
         # update here (re-push 409 otherwise).
-        "id": "voroninmichael/prism-at8-7-logic-as-attractor",
+        # Pushed v1 (04.12): Kaggle slugifies the title to -main (title's "(main)").
+        # Canonical id below; re-push with the provisional id 409s.
+        "id": "voroninmichael/prism-at8-7-logic-as-attractor-main",
         "title": "Prism: AT8_7 logic-as-attractor (main)",
         "exp_file": "experiments/at8/AT8_7_main.py",
         # Machine (gen_one/classify/chain-rules/trackio) inlined as a cell. extra_local
