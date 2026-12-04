@@ -106,6 +106,11 @@ def _fc(cond: dict) -> int:
 
 
 def analyze(store: dict) -> dict:
+    # pin main-скрипта: любой потребитель analyze() получает провенанс-проверку
+    # (R2-ревью: было только в main())
+    main_sha = _main_script_sha()
+    assert main_sha == MAIN_SCRIPT_SHA256, (
+        f"git {MAIN_SCRIPT_COMMIT} sha {main_sha[:16]}… != pinned {MAIN_SCRIPT_SHA256[:16]}…")
     records = store["records"]
     # единица анализа: error-задача с местом вставки
     unit = [r for r in records
@@ -263,10 +268,8 @@ def main(store_path: str | None = None, out: str | None = None) -> int:
         out = os.path.join(ROOT, "results", "AT8", "AT8_7_main_verdict.json")
     store = json.load(open(store_path))
     assert store.get("kind") == "AT8_7_main", f"не AT8_7_main стор: {store.get('kind')}"
-    main_sha = _main_script_sha()
-    assert main_sha == MAIN_SCRIPT_SHA256, (
-        f"git {MAIN_SCRIPT_COMMIT} sha {main_sha[:16]}… != pinned {MAIN_SCRIPT_SHA256[:16]}…")
     res = analyze(store)
+    main_sha = _main_script_sha()
     script_sha = hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest()
     art = {"kind": "AT8_7_verdict", "status": "ok",
            "analyze_machine": "at8_7-analyze-r1a",
