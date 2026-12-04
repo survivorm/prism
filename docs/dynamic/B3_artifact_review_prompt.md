@@ -1,7 +1,11 @@
 # Артефакт-ревью STRAYED KAGGLE B3 (скриптованный)
 
 Ты — внешний ревьюер АРТЕФАКТА. B3 = E-8 полный ранг: слой-свип 5 слоёв × N≥4 (0.8B, TPU).
-Машина: `kaggle_kernel/kernel-exp8-svd-tpu/exp8_svd.py` (r2 = HEAD, с STARTED_ISO-фиксом).
+Машина: `kaggle_kernel/kernel-exp8-svd-tpu/exp8_svd.py` (r2 split-run = HEAD).
+**r2: split-run** — две TPU-фазы: s1 (wiki+math, b3_J_s1.pt) + s2 (code+chat, метрики на CPU).
+Лог-файлы: `kaggle_kernel/kernel-exp8-svd-tpu/b3_s1_r2.log` + `b3_s2_r2.log` (JSON-lines Kaggle-вывод).
+Статусы: ok | crash | stopped_timing | stopped_sha_mismatch | stopped_e_prov_mismatch —
+если stopped_* → вердикт = REVISE (сценарий по addendum §4, не артефакт).
 Результат — ФАЙЛ `docs/dynamic/B3_artifact_review.md` с `## VERDICT: PASS|REVISE|FAIL`
 и финальной строкой `B3_ARTIFACT_REVIEW_DONE` (и в выводе, и в файле).
 
@@ -77,36 +81,38 @@ print('OK: sanity согласован со sweep')
 "
 ```
 
-### 3. Provenance vs log-маркеры (+ r1-инцидент: started==finished — ожидаемо для r1)
+### 3. Provenance vs log-маркеры (r2-канон: started_at = старт s1 (лог1), finished_at = финиш s2 (лог2),
+duration = sum фаз; queue-время вне duration; split_run {s1,s2})
 ```
-cd /home/survivor/work/prism && .venv/bin/python -c "
+cd /home/survivor/work/prism && python -c "
 import json, re
 from datetime import datetime
 d = json.load(open('results/e8_rank_sweep.json'))
 p = d['provenance']
 print('provenance:', p)
-out = ''
-for ln in open('kaggle_kernel/kernel-exp8-svd-tpu/b3_v1_r1.log', encoding='utf-8', errors='replace'):
-    try: e = json.loads(ln)
-    except Exception: continue
-    if e.get('stream_name') == 'stdout': out += e.get('data', '')
-s = re.search(r'STARTED_AT=([\d\-T:+]+)', out)
-f = re.search(r'FINISHED_AT=([\d\-T:+]+)', out)
-print('log STARTED_AT:', s.group(1), '| log FINISHED_AT:', f.group(1))
-assert f.group(1) == p['finished_at'], 'finished_at != log'
-if s.group(1) == p['started_at']:
-    print('started_at == log (r2-канон: фикс работает)')
-else:
-    print(f\"r1-инцидент: artifact started_at={p['started_at']} != log STARTED_AT={s.group(1)} — ОЖИДАЕМО для r1 (зафиксировать в NOTES)\")
-    assert p['started_at'] == p['finished_at'], 'если started != finished и != log — это НЕ r1-инцидент'
-vd = re.search(r'\[OK\] B3 .*verdict=(\S+)', out)
+def decode_log(path):
+    out = ''
+    for ln in open(path, encoding='utf-8', errors='replace'):
+        try: e = json.loads(ln)
+        except Exception: continue
+        if e.get('stream_name') == 'stdout': out += e.get('data', '')
+    return out
+out1 = decode_log('kaggle_kernel/kernel-exp8-svd-tpu/b3_s1_r2.log')
+out2 = decode_log('kaggle_kernel/kernel-exp8-svd-tpu/b3_s2_r2.log')
+s1 = re.search(r'STARTED_AT=([\d\-T:+]+)', out1); f2 = re.search(r'FINISHED_AT=([\d\-T:+]+)', out2)
+print('s1 log STARTED_AT:', s1.group(1), '| s2 log FINISHED_AT:', f2.group(1))
+assert f2.group(1) == p['finished_at'], 'finished_at != log s2'
+assert s1.group(1) == p['started_at'], 'started_at != log s1 (addendum §2: старт s1)'
+vd = re.search(r'\[OK\] B3 r2 s2 done\. verdict=(\S+)', out2)
 print('log verdict:', vd.group(1) if vd else '(нет маркера)')
 if vd:
     assert vd.group(1) == d['verdict'], 'log verdict != artifact'
-fmt = '%Y-%m-%dT%H:%M:%S%z'
-delta = (datetime.strptime(p['finished_at'], fmt) - datetime.strptime(p['started_at'], fmt)).total_seconds()
-print('duration_s:', p['duration_s'], '| finished-started (artifact):', delta)
-print('OK (р1-инцидент зафиксирован, если есть)')
+sr = p['split_run']
+print('split_run:', {k: (v['started_at'], v['finished_at'], v['duration_s']) for k, v in sr.items()})
+assert abs((sr['s1']['duration_s'] + sr['s2']['duration_s']) - p['duration_s']) < 2.0, 'duration != sum(s1,s2)'
+assert sr['s1']['sha256'] and sr['s2']['sha256'], 'sha s1/s2 отсутствуют'
+assert sr['s1']['script_sha256_self'] and sr['s2']['script_sha256_self'], 'script_sha256_self отсутствуют'
+print('OK: r2 split-провенанс согласован')
 "
 ```
 
@@ -129,21 +135,23 @@ print('OK: 5×7 свип, CI95/диапазоны валидны')
 "
 ```
 
-### 5. Машина: r2-фикс в HEAD (STARTED_ISO), allow_nan=False, pool_fp STOP-гейт, device=str
+### 5. Машина: r2-маркеры в HEAD (split, E_prov/sha-гейты, timing-gate, metrics-CPU, allow_nan=False)
 ```
-cd /home/survivor/work/prism && grep -n -m8 "STARTED_ISO\|allow_nan\|EXPECTED_POOL_FP\|pool_fp !=\|\"device\"" kaggle_kernel/kernel-exp8-svd-tpu/exp8_svd.py
+cd /home/survivor/work/prism && grep -n -m16 "machine_subrevision\|allow_nan\|\"metrics_device\"\|TIMING_GATE_S\|S1_DS\|E_prov != s1_store\|EXPECTED_S1_SHA\|set_num_threads(METRIC_THREADS)\|split_run" kaggle_kernel/kernel-exp8-svd-tpu/exp8_svd.py
 ```
-Сверка: `STARTED_ISO = time.strftime(...)` в начале (рядом с STARTED), `"started_at": STARTED_ISO`
-в artifact, `json.dump(..., allow_nan=False)`, pool_fp STOP-гейт (assert/fail при mismatch),
-`"device": str(xdev)`.
+Сверка: `machine_subrevision: r2`, `json.dump(..., allow_nan=False)`, `metrics_device: cpu`,
+`TIMING_GATE_S` (6600с), mount `S1_DS` (b3_J_s1.pt из prism-b3-s1out), E_prov-гейт
+(`E_prov != s1_store["E_prov"]` → STOP до J), sha-гейт (`EXPECTED_S1_SHA`), `split_run` в артефакте.
 
-### 6. Часы для заказчика (duration_s из артефакта; бюджет B3 ≤4 TPU-ч)
+### 6. Часы для заказчика (r2: sum(s1.duration, s2.duration) + очереди отдельно; бюджет B3 ≤4 TPU-ч)
 ```
-cd /home/survivor/work/prism && .venv/bin/python -c "
+cd /home/survivor/work/prism && python -c "
 import json
 d = json.load(open('results/e8_rank_sweep.json'))
-print('duration_s:', d['provenance']['duration_s'], '| status:', d['provenance']['status'])
-h = d['provenance']['duration_s'] / 3600
+p = d['provenance']
+sr = p['split_run']
+print('s1:', sr['s1']['duration_s'], 's | s2:', sr['s2']['duration_s'], 's | sum:', p['duration_s'], 's | status:', p['status'])
+h = p['duration_s'] / 3600
 print(f'={h:.2f} TPU-ч (бюджет <=4: {\"OK\" if h <= 4 else \"ПРЕВЫШЕНИЕ\"})')
 "
 ```

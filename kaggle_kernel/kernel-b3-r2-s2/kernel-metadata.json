@@ -1,0 +1,15 @@
+{
+  "id": "voroninmichael/prism-b3-s2",
+  "title": "Prism: b3-s2",
+  "code_file": "script.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "voroninmichael/prism-b2-pool",
+    "voroninmichael/prism-b3-s1out"
+  ]
+}
