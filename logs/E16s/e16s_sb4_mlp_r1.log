@@ -1,0 +1,46 @@
+[03:39:39] === E16s SB4 (r1) start, pid=2456966, rss=0.5 ГБ ===
+[03:39:39] stage self_check
+[03:40:00] SC L1: r2_loo_syn = 0.9970 (best λ_rel = 0.1)
+[03:40:01] SC L0: SSE_0 = 5.308e+06 (идентичность ok)
+[03:55:40] SC L2 (wd=0, E=60): nl_effect_syn = 0.0995 (гейт > 0.03)
+[03:57:33] SC детерминизм: |ΔSSE|/SSE = 0.00e+00 (порог 1e-06)
+[04:13:56] SC L2 (wd=0.01): SSE_L2/SSE_L1 = 0.9097 (порог ≤ 1.5)
+[04:26:40] SC E-чувствительность (фолд 0, wd=0): EE60=0.0992 | EE80=0.1084 | EE100=0.1115 | EE150=0.1123
+[04:26:40] self-check: PASS (a–e, E-чувствительность)
+[04:26:40] EXCEPTION:
+Traceback (most recent call last):
+  File "/home/survivor/work/prism/experiments/e16/e16s_sb4_mlp.py", line 576, in main
+    rc_sc = self_check()
+            ^^^^^^^^^^^^
+  File "/home/survivor/work/prism/experiments/e16/e16s_sb4_mlp.py", line 311, in self_check
+    dump_json_atomic(OUT_DIR / "sb4_selfcheck_r1.json", payload)
+  File "/home/survivor/work/prism/tools/artifact_io.py", line 18, in dump_json_atomic
+    os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
+                                ^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 410, in abspath
+TypeError: expected str, bytes or os.PathLike object, not dict
+
+[04:40:12] === E16s SB4 (r1) start, pid=2577281, rss=0.5 ГБ ===
+[04:40:17] stage self_check
+[04:40:34] SC L1: r2_loo_syn = 0.9970 (best λ_rel = 0.1)
+[04:40:34] SC L0: SSE_0 = 5.308e+06 (идентичность ok)
+[04:56:34] SC G-noise (a, scale=1): nl_effect_syn = 0.0995 (гейт > 0.03)
+[05:11:53] SC G-noise (b, scale=4.02): nl_effect_syn = 0.0894 (гейт > 0.03)
+[05:15:52] SC детерминизм: |ΔSSE|/SSE = 0.00e+00 (порог 1e-06)
+[05:39:34] === E16s SB4 (r1) start, pid=2695178, rss=0.5 ГБ ===
+[05:39:39] === E16s SB4 (r1) start, pid=2695178, rss=0.5 ГБ ===
+[05:39:43] E16S_SB4_SELF_CHECK_FAIL rc=2
+[05:39:47] crash-stub артефакт: /home/survivor/work/prism/results/E16s/sb4_mlp.json (deviations=['self_check_failed'])
+[04:40:17] stage self_check @ 1s
+[05:31:28] SC L2 (wd=0.01): SSE_L2/SSE_L1 = 0.9097 (порог ≤ 1.5)
+[05:45:01] SC E-чувствительность (фолд 0, wd=0): EE60=0.0992 | EE80=0.1084 | EE100=0.1115 | EE150=0.1123
+[05:45:01] self-check: PASS (a)–(g, G-noise a+b)
+[05:50:00] ЗАМЕТКА 04.12: строки self-check-запуска 04:40 (pid 2577281) [05:31:28], [05:45:01], [05:45:01] утрачены из канон-лога (многопроцессный O_APPEND-конфликт); восстановлены из /tmp/e16s_sb4_mlp_sc_r3.log (полный лог там)
+[06:45:52] === E16s SB4 (r1) start, pid=2818516, rss=0.5 ГБ ===
+[06:45:57] G-pin: ok=True (T_d[:8], doc_sha[:8], n_pos=30748, n_docs=512)
+[06:45:57] stage L1_consistency
+[06:46:14] G-folds: min=3694, sum=30748 → ok=True
+[06:46:14] G-consistency: rel_diff_max = 6.22e-15 (порог 1e-09); λ* = 0.1 (артефакт: 0.1) → ok=True
+[06:46:14] stage preflight
+[06:46:30] preflight: t_1e = 15.25 s → t_est = 4.28 h (потолок 5.0 h) → ok=True
+[06:46:30] stage G_noise_real
