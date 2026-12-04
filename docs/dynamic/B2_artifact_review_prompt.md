@@ -1,7 +1,11 @@
 # Артефакт-ревью STRAYED KAGGLE B2 (скриптованный)
 
 Ты — внешний ревьюер АРТЕФАКТА. B2 = E-3 cross-model: цена G^-1 в боевом режиме
-(4B→0.8B bridge, TPU). Машина: `kaggle_kernel/kernel-exp3-xmodel-tpu/exp3_xmodel.py` (r6 = HEAD).
+(4B→0.8B bridge, TPU). Машина: `kaggle_kernel/kernel-exp3-xmodel-tpu/exp3_xmodel.py` (r7 split-run = HEAD).
+**r7: split-run** — два kernel'а: j1 (wiki+math, b2_J_j1.pt) + j2 (code+chat, метрики на CPU).
+Лог-файлы: `kaggle_kernel/kernel-exp3-xmodel-tpu/b2_j1_r7.log` + `b2_j2_r7.log` (JSON-lines Kaggle-вывод).
+Статусы: ok | crash | stopped_timing | stopped_sha_mismatch — если stopped_* → вердикт = REVISE
+(сценарий по addendum §4, не артефакт).
 Результат — ФАЙЛ `docs/dynamic/B2_artifact_review.md` с `## VERDICT: PASS|REVISE|FAIL`
 и финальной строкой `B2_ARTIFACT_REVIEW_DONE` (и в выводе, и в файле).
 
@@ -74,37 +78,39 @@ print('OK: sanity согласован')
 "
 ```
 
-### 3. Provenance vs log-маркеры (r6-канон: started_at != finished_at, совпадают с log)
+### 3. Provenance vs log-маркеры (r7-канон: started_at = старт j1 (лог1), finished_at = финиш j2 (лог2),
+duration = sum фаз; queue-время вне duration — note; split_run {j1,j2})
 ```
-cd /home/survivor/work/prism && .venv/bin/python -c "
+cd /home/survivor/work/prism && python -c "
 import json, re
 from datetime import datetime
 d = json.load(open('results/e3_xmodel_gap.json'))
 p = d['provenance']
 print('provenance:', p)
-# log — JSON-lines (data экранированы): декодируем stdout-строки СНАЧАЛА
-out = ''
-for ln in open('kaggle_kernel/kernel-exp3-xmodel-tpu/b2_v6_r6.log', encoding='utf-8', errors='replace'):
-    try: e = json.loads(ln)
-    except Exception: continue
-    if e.get('stream_name') == 'stdout': out += e.get('data', '')
-s = re.search(r'STARTED_AT=([\d\-T:+]+)', out)
-f = re.search(r'FINISHED_AT=([\d\-T:+]+)', out)
-print('log STARTED_AT:', s.group(1), '| log FINISHED_AT:', f.group(1))
-assert f.group(1) == p['finished_at'], 'finished_at != log'
-if s.group(1) == p['started_at']:
-    print('started_at == log (r6-канон: STARTED_ISO-фикс работает)')
-else:
-    print(f"REGRESSION: artifact started_at={p['started_at']} != log STARTED_AT={s.group(1)} — это НЕ r6-канон (MAJOR/FAIL)")
-    assert p['started_at'] == p['finished_at'], 'если started != finished и != log — двойной инцидент (MAJOR)'
-vd = re.search(r'\\[OK\\] B2 .*verdict=(\\S+)', out)
+def decode_log(path):
+    out = ''
+    for ln in open(path, encoding='utf-8', errors='replace'):
+        try: e = json.loads(ln)
+        except Exception: continue
+        if e.get('stream_name') == 'stdout': out += e.get('data', '')
+    return out
+out1 = decode_log('kaggle_kernel/kernel-exp3-xmodel-tpu/b2_j1_r7.log')
+out2 = decode_log('kaggle_kernel/kernel-exp3-xmodel-tpu/b2_j2_r7.log')
+s1 = re.search(r'STARTED_AT=([\d\-T:+]+)', out1); f2 = re.search(r'FINISHED_AT=([\d\-T:+]+)', out2)
+print('j1 log STARTED_AT:', s1.group(1), '| j2 log FINISHED_AT:', f2.group(1))
+assert f2.group(1) == p['finished_at'], 'finished_at != log j2'
+assert s1.group(1) == p['started_at'], 'started_at != log j1 (addendum §2.5: старт j1)'
+vd = re.search(r'\[OK\] B2 r7 j2 done\. verdict=(\S+)', out2)
 print('log verdict:', vd.group(1) if vd else '(нет маркера)')
 if vd:
     assert vd.group(1) == d['verdict'], 'log verdict != artifact'
+sr = p['split_run']
+print('split_run:', {k: (v['started_at'], v['finished_at'], v['duration_s']) for k, v in sr.items()})
 fmt = '%Y-%m-%dT%H:%M:%S%z'
-delta = (datetime.strptime(p['finished_at'], fmt) - datetime.strptime(p['started_at'], fmt)).total_seconds()
-print('duration_s:', p['duration_s'], '| finished-started (artifact):', delta)
-print('OK (р1-инцидент зафиксирован)')
+assert abs((sr['j1']['duration_s'] + sr['j2']['duration_s']) - p['duration_s']) < 2.0, 'duration != sum(j1,j2)'
+assert sr['j1']['sha256'] and sr['j2']['sha256'], 'sha j1/j2 отсутствуют'
+assert sr['j1']['script_sha256_self'] and sr['j2']['script_sha256_self'], 'script_sha256_self отсутствуют'
+print('OK: r7 split-провенанс согласован')
 "
 ```
 
@@ -127,23 +133,25 @@ print('OK:', len(d['pairs']), 'пар, CI95/n_valid валидны')
 "
 ```
 
-### 5. Машина: r6-фиксы в HEAD (STARTED_ISO, mount-path, device, precision, clone), allow_nan=False, device=str
+### 5. Машина: r7-маркеры в HEAD (split, J23-fix, metrics-CPU, timing-gate, allow_nan=False)
 ```
-cd /home/survivor/work/prism && grep -n -m14 "STARTED_ISO\|allow_nan\|\"device\"\|DS_OWNER\|to(device)\|_deep_clone_cache\|E_S_c" kaggle_kernel/kernel-exp3-xmodel-tpu/exp3_xmodel.py
+cd /home/survivor/work/prism && grep -n -m16 "machine_subrevision\|allow_nan\|\"metrics_device\"\|J2_TIMING_GATE_S\|J1_DS\|J23\[(dom, doc, 0)\]\|torch.set_num_threads(METRIC_THREADS)\|split_run" kaggle_kernel/kernel-exp3-xmodel-tpu/exp3_xmodel.py
 ```
-Сверка: `STARTED_ISO = time.strftime(...)` в начале (рядом с STARTED), `"started_at": STARTED_ISO`
-в artifact, `json.dump(..., allow_nan=False)`, `"device": str(xdev)`, mount-path резолвер
-(`DS_OWNER`), модели `.to(device)`, грамий на CPU (`E_S_c`), robust `_deep_clone_cache`.
+Сверка: `machine_subrevision: r7`, `json.dump(..., allow_nan=False)`, `metrics_device: cpu`,
+`J2_TIMING_GATE_S` (6600с), mount `J1_DS` (b2_J_j1.pt из prism-b2-pool v2), J23-расчёт слоя 23,
+`set_num_threads(METRIC_THREADS)` в run_metrics, `split_run` в артефакте.
 
-### 6. Часы для заказчика (duration_s из артефакта + TPU)
+### 6. Часы для заказчика (r7: sum(j1.duration, j2.duration) + очереди отдельно)
 ```
-cd /home/survivor/work/prism && .venv/bin/python -c "
+cd /home/survivor/work/prism && python -c "
 import json
 d = json.load(open('results/e3_xmodel_gap.json'))
-print('duration_s:', d['provenance']['duration_s'], '| status:', d['provenance']['status'])
+p = d['provenance']
+sr = p['split_run']
+print('j1:', sr['j1']['duration_s'], 's | j2:', sr['j2']['duration_s'], 's | sum:', p['duration_s'], 's | status:', p['status'])
 "
 ```
-Запиши часы в отчёт (TPU; бюджет 20 ч суммарно по волне).
+Запиши часы в отчёт: TPU-часы = sum(j1, j2) (queue-время НЕ входит — отдельно, note).
 
 ## Формат (write + 2–3 append, компактно)
 `## Проверки` (6 × PASS/FAIL + 1–2 строки), `## MAJOR`, `## MINOR`, `## NIT`,

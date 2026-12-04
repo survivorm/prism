@@ -1,6 +1,12 @@
 """STRAYED KAGGLE B2: E-3 cross-model (4B -> 0.8B) — цена inverse Gramian (G^-1) в боевом режиме.
 
-TZ: docs/dynamic/TZ_KAGGLE_B2.md (v1.1). Машина: Kaggle TPU (v5), transformers 5.15.1, torch XLA.
+TZ: docs/dynamic/TZ_KAGGLE_B2.md (v1.2, PASS) + addendum r7.1 (docs/dynamic/TZ_KAGGLE_B2_r7_addendum.md).
+Машина: Kaggle TPU (v5), transformers 5.15.1, torch XLA. machine_subrevision: r7.
+
+r7 split-run (per-session TPU-лимит, v6 CANCEL ~2ч10м): ОДИН исходник, два последовательных
+kernel'а — j1 (DOCPOS[0:16] = wiki+math + J23) -> b2_J_j1.pt -> датасет v2 ->
+j2 (DOCPOS[16:32] = code+chat + J23 + чекпоинт + тайминг-гейт) -> метрики на CPU -> артефакт.
+Плейсхолдеры PHASE / EXPECTED_S1_SHA / SOURCE_SHA256 подставляет gen_r7.py (в git, на Kaggle не идёт).
 
 Научный вопрос: какова численная цена отбрасывания G^-1 = pinv(E_S^T E_S) в кросс-модельном
 режиме (E_L != E_S), где мост реально ставится? (В identity G^-1 — тавтология: gap~0 для любого J.)
@@ -26,36 +32,46 @@ F7 (QR sign-lock) — дословно из experiments/e01_10/exp3_ablation.py.
   prefix_len = 128 - p; p in {0,1,2,3}.
 
 Кросс-чек: J_S ядра (0.8B, L23, p=0, 8 док) vs jcache_L23_subset: max rel. diff < 1e-3.
+r7: слой 23 вычисляется явно (J23) — фикс латентного бага r6 (WINDOWS не включает 23 -> KeyError).
 
-Артефакт: /kaggle/working/results/e3_xmodel_gap.json. Лог: STARTED_AT=/STAGE:/FINISHED_AT=/
-STATUS: ok|crash + финальный баннер [OK]/[FAIL] (Kaggle COMPLETE != успех).
+Артефакт: /kaggle/working/results/e3_xmodel_gap.json (j2; метрики на CPU).
+j1: /kaggle/working/results/b2_J_j1.pt (J + bridges + phase meta). j2: b2_J_j2.pt (provenance).
+Лог: STARTED_AT=/STAGE:/FINISHED_AT=/ STATUS: ok|crash|stopped_timing|stopped_sha_mismatch +
+финальный баннер [OK]/[FAIL]/[STOP] (Kaggle COMPLETE != успех).
 """
 from __future__ import annotations
 
-import subprocess, sys
-subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--no-deps'] +
-                      ['transformers==5.15.1', 'safetensors==0.8.0'])
-import transformers as _tf
-_v = _tf.__version__
-print(f'  [pip] transformers={_v}', flush=True)
-if _v != '5.15.1':
-    print(f'[FAIL] transformers pinned to 5.15.1 but got {_v}; aborting before model load', flush=True)
-    sys.exit(0)
-
 import os
-os.environ["PJRT_DEVICE"] = "TPU"
-os.environ.setdefault("HF_HOME", "/kaggle/working/.hf_cache")
+import sys
+IS_KAGGLE = os.path.isdir("/kaggle/working")
 import time, json, hashlib, traceback, glob
 import contextlib
 import torch
 torch.set_num_threads(1)
-import torch_xla.core.xla_model as xm
-xdev = xm.xla_device()
+if IS_KAGGLE:
+    import subprocess
+    subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--no-deps'] +
+                          ['transformers==5.15.1', 'safetensors==0.8.0'])
+    import transformers as _tf
+    _v = _tf.__version__
+    print(f'  [pip] transformers={_v}', flush=True)
+    if _v != '5.15.1':
+        print(f'[FAIL] transformers pinned to 5.15.1 but got {_v}; aborting before model load', flush=True)
+        sys.exit(0)
+    os.environ["PJRT_DEVICE"] = "TPU"
+    os.environ.setdefault("HF_HOME", "/kaggle/working/.hf_cache")
+    import torch_xla.core.xla_model as xm
+    xdev = xm.xla_device()
+    print(f"[TPU] device={xdev} torch={torch.__version__} transformers={_tf.__version__}", flush=True)
+else:
+    # Local-режим (смоки: импорт метрик-фазы на CPU) — без pip/XLA.
+    import transformers as _tf
+    xdev = torch.device("cpu")
+    print(f"[LOCAL-CPU] device={xdev} torch={torch.__version__} transformers={_tf.__version__}", flush=True)
 device = xdev   # XLA device-object (эталон exp19): все модели/тензоры на нём; str(device)="xla:0"
 WORKING = "/kaggle/working" if os.path.isdir("/kaggle/working") else os.path.expanduser("~/.kaggle_test")
 RES = os.path.join(WORKING, "results")
 os.makedirs(RES, exist_ok=True)
-print(f"[TPU] device={xdev} torch={torch.__version__} transformers={_tf.__version__}", flush=True)
 
 STARTED = time.time()
 STARTED_ISO = time.strftime('%Y-%m-%dT%H:%M:%S%z')
@@ -67,10 +83,10 @@ def log_stage(name, t0):
 def fail(msg):
     print(f"STATUS: crash", flush=True)
     print(f"[FAIL] {msg}", flush=True)
-    try:
-        print(traceback.format_exc(), flush=True)
-    except Exception:
-        pass
+    # traceback — только в except-контексте (в чистых STOP'ах format_exc() = "NoneType: None")
+    tb = traceback.format_exc()
+    if tb and tb != "NoneType: None":
+        print(tb, flush=True)
     sys.exit(0)
 
 # ---------------------------------------------------------------------------
@@ -94,6 +110,16 @@ SEED = 0
 CHUNK = 4096
 DT = torch.float16   # модели + E в fp16 (прецедент exp19); J и A-матрицы — fp32
 
+# r7 split-run (addendum r7.1 §2.3): генератор gen_r7.py подставляет литералы.
+PHASE = "__PHASE__"                     # gen_r7.py: "j1" | "j2"
+EXPECTED_S1_SHA = "__EXPECTED_S1_SHA__"  # j2: sha256 b2_J_j1.pt (оператор при генерации); j1: не используется
+SOURCE_SHA256 = "__SOURCE_SHA256__"      # gen_r7.py: sha256 исходника exp3_xmodel.py (инжекция)
+METRIC_THREADS = 4          # j2-метрики на CPU (addendum §2.2): torch.set_num_threads(4)
+J2_TIMING_GATE_S = 6600.0   # 1h50m: predicted_phase = per_pair*16 > gate -> чистый STOP (addendum §2.2)
+J1_OUT = os.path.join(RES, "b2_J_j1.pt")
+J2_OUT = os.path.join(RES, "b2_J_j2.pt")
+J2_PARTIAL = os.path.join(RES, "b2_J_j2_partial.pt")
+
 INPUT = "/kaggle/input"
 DS_OWNER, DS_SLUG = "voroninmichael", "prism-b2-pool"
 # Kaggle монтирует датасеты в /kaggle/input/datasets/<owner>/<slug> (новая конвенция);
@@ -104,6 +130,7 @@ _DS = next((c for c in (os.path.join(INPUT, "datasets", DS_OWNER, DS_SLUG),
 POOL = os.path.join(_DS, "exp27b_pool_ids_L23.pt")
 U128 = os.path.join(_DS, "u128_ids.json")
 JCACHE = os.path.join(_DS, "jcache_L23_subset.pt")
+J1_DS = os.path.join(_DS, "b2_J_j1.pt")   # j2: датасет v2 (latest) — b2_J_j1.pt из v2
 
 # ---------------------------------------------------------------------------
 # Данные + STOP-гейты (до моделей)
@@ -115,22 +142,26 @@ def sha256_file(p):
             h.update(chunk)
     return h.hexdigest()
 
-t0 = time.time()
-print(f"STAGE: load_data", flush=True)
-pool = torch.load(POOL, map_location='cpu', weights_only=False)
-pool_fp = pool['meta']['pool_fp']
-if pool_fp != EXPECTED_POOL_FP:
-    fail(f"pool_fp mismatch: got {pool_fp}, expected {EXPECTED_POOL_FP} (STOP до моделей)")
-with open(U128) as f:
-    u128_meta = json.load(f)
-U128_IDS = list(u128_meta['u128_ids'])
-assert len(U128_IDS) == 128, f"U128 != 128: {len(U128_IDS)}"
-assert max(U128_IDS) < 248320, f"U128 id out of vocab: {max(U128_IDS)}"
-jc = torch.load(JCACHE, map_location='cpu', weights_only=False)
-JC_JR = jc['JR']
-DOCPOS = [(dom, doc, p) for dom in DOMAINS for doc in range(DOCS_PER_DOMAIN) for p in POSM]
-assert len(DOCPOS) == 32
-log_stage("load_data", t0)
+def load_data():
+    """Pool/u128/jcache + STOP-гейты (до моделей — порядок как в r6)."""
+    t0 = time.time()
+    print(f"STAGE: load_data", flush=True)
+    pool = torch.load(POOL, map_location='cpu', weights_only=False)
+    pool_fp = pool['meta']['pool_fp']
+    if pool_fp != EXPECTED_POOL_FP:
+        fail(f"pool_fp mismatch: got {pool_fp}, expected {EXPECTED_POOL_FP} (STOP до моделей)")
+    with open(U128) as f:
+        u128_meta = json.load(f)
+    U128_IDS = list(u128_meta['u128_ids'])
+    assert len(U128_IDS) == 128, f"U128 != 128: {len(U128_IDS)}"
+    assert max(U128_IDS) < 248320, f"U128 id out of vocab: {max(U128_IDS)}"
+    jc = torch.load(JCACHE, map_location='cpu', weights_only=False)
+    JC_JR = jc['JR']
+    DOCPOS = [(dom, doc, p) for dom in DOMAINS for doc in range(DOCS_PER_DOMAIN) for p in POSM]
+    assert len(DOCPOS) == 32
+    log_stage("load_data", t0)
+    return {"pool": pool, "pool_fp": pool_fp, "u128_meta": u128_meta,
+            "U128_IDS": U128_IDS, "JC_JR": JC_JR, "DOCPOS": DOCPOS}
 
 # ---------------------------------------------------------------------------
 # J-механика (ПЕРЕНОС из exp19_destruction.py)
@@ -359,7 +390,23 @@ def matmul_chunks(A, B, chunk=CHUNK):
         out += A[:, i:i + chunk].float() @ B[i:i + chunk, :].float()
     return out
 
-def main():
+# ---------------------------------------------------------------------------
+# r7 split-run (addendum r7.1): helpers
+# ---------------------------------------------------------------------------
+def script_sha256_self():
+    """Self-hash: sha256 /kaggle/src/script.py, посчитан ЯДРОМ в рантайме (не инъекция)."""
+    p = "/kaggle/src/script.py"
+    if os.path.isfile(p):
+        return sha256_file(p)
+    return "unavailable_local"
+
+def _atomic_save(store, path):
+    """tmp + rename (атомарно): защита от килла в середине записи (addendum §2.2)."""
+    tmp = path + ".tmp"
+    torch.save(store, tmp)
+    os.replace(tmp, path)
+
+def load_models():
     t0 = time.time()
     print(f"STAGE: load_models", flush=True)
     kw = {"torch_dtype": DT, "attn_implementation": "eager"}
@@ -374,7 +421,11 @@ def main():
     for l in ANCHORS: assert l < n_L, f"anchor {l} >= n_L {n_L}"
     for l in WINDOWS: assert l < n_S, f"window {l} >= n_S {n_S}"
     log_stage("load_models", t0)
+    return m4, mS, n_L, n_S, D_L, D_S
 
+def gramian_stage(m4, mS, D_L):
+    """Эмбеддинги + грамиан/пинв/bridges — CPU (r5-фикс точности).
+    r7: bridges сохраняются в j1.pt как CPU fp32 (метрики на CPU, addendum §2.2/§2.5)."""
     t0 = time.time()
     print(f"STAGE: embeddings_gramian", flush=True)
     E_L = extract_embeddings(m4)   # [248320, 2560] fp16 (XLA)
@@ -382,7 +433,6 @@ def main():
     assert E_L.shape == (248320, 2560), f"E_L shape {E_L.shape}"
     assert E_S.shape == (248320, 1024), f"E_S shape {E_S.shape}"
     # Грамиан + пинв + bridge — на CPU (XLA fp32/pinv неточен: G@G_inv-I = 5.7e-2 на TPU vs 1e-4 на CPU, v4-инцидент).
-    # E->CPU->fp32, точная линалка, bridge-матрицы вернуть на XLA для downstream-матмулов.
     E_L_c = E_L.to("cpu").float()
     E_S_c = E_S.to("cpu").float()
     # G_inv = pinv(E_S^T E_S) [1024, 1024] (полный ранг: V > D)
@@ -396,31 +446,81 @@ def main():
     A_CR = matmul_chunks(E_L_c.T.contiguous(), E_S_c)
     A_CL = A_CR @ G_inv
     A_ID = (G @ G_inv).float()
-    # bridge-матрицы -> XLA для downstream (J_Lx @ A_CL и др.)
-    A_CR = A_CR.to(device); A_CL = A_CL.to(device); A_ID = A_ID.to(device)
-    # R (F7, ОДНА на все) + A_RL = R^T @ A_CL (оба XLA)
-    R = random_orthogonal_matrix(D_L, D_L, device, seed=0)
+    # R (F7, ОДНА на все, seed 0) + A_RL = R^T @ A_CL — r7: CPU (метрики на CPU; bridges -> j1.pt)
+    R = random_orthogonal_matrix(D_L, D_L, torch.device("cpu"), seed=0)
     A_RL = R.T @ A_CL
-    del E_L, E_S, E_L_c, E_S_c, G, G_inv, A_CR
+    del E_L, E_S, E_L_c, E_S_c, G, G_inv
     log_stage("embeddings_gramian", t0)
+    E_prov = {
+        "4B_embedding_safetensors": embedding_safetensors_sha(LARGE),
+        "0.8B_embedding_safetensors": embedding_safetensors_sha(SMALL),
+    }
+    # фикс латентного бага r6: A_CR НЕ del (нужен метрик-стадии и j1-store)
+    return {"A_CL": A_CL, "A_CR": A_CR, "A_RL": A_RL, "A_ID": A_ID,
+            "gi_err": gi_err, "E_prov": E_prov}
 
+def j_stage(m4, mS, data, pairs, checkpoint_path=None, timing_gate_s=None):
+    """J для заданных (doc,pos): J4 (4B, ANCHORS) + JS (0.8B, WINDOWS) — CPU fp32 (для сохранения).
+    + J23 (0.8B, L23, p=0) для всех p=0-доков фазы (cross-check; фикс бага r6:
+    слой 23 не вычислялся вовсе — WINDOWS не включает 23).
+    checkpoint_path: j2 — атомарная перезапись после КАЖДОЙ пары (накопленный store).
+    timing_gate_s: j2 — после первых 4 пар: predicted = per_pair*16 > gate -> чистый STOP.
+    """
     t0 = time.time()
-    print(f"STAGE: jacobians", flush=True)
-    token_ids = torch.tensor(U128_IDS, dtype=torch.long, device=device)
-    J4 = {}   # (dom,doc,p) -> {layer: [128,2560] fp32}
-    JS = {}   # (dom,doc,p) -> {layer: [128,1024] fp32}
-    for (dom, doc, p) in DOCPOS:
-        ids = pool['ids'][dom][doc]
+    print(f"STAGE: jacobians ({len(pairs)} pairs)", flush=True)
+    token_ids = torch.tensor(data["U128_IDS"], dtype=torch.long, device=device)
+    J4 = {}   # (dom,doc,p) -> {layer: [128,2560] fp32 CPU}
+    JS = {}   # (dom,doc,p) -> {layer: [128,1024] fp32 CPU}
+    J23 = {}  # (dom,doc,0) -> [128,1024] fp32 CPU
+    for i, (dom, doc, p) in enumerate(pairs):
+        ids = data['pool']['ids'][dom][doc]
         assert len(ids) == S, f"{(dom, doc)}: len != {S}"
         prefix_len = S - p
         input_ids = torch.tensor(list(ids[:prefix_len]), dtype=torch.long, device=device).unsqueeze(0)
         attn = torch.ones_like(input_ids)
-        J4[(dom, doc, p)] = compute_j_for_layers(m4, input_ids, attn, ANCHORS, token_ids)
-        JS[(dom, doc, p)] = compute_j_for_layers(mS, input_ids, attn, WINDOWS, token_ids)
-        log_stage(f"J ({dom},{doc},{p})", t0)
+        J4[(dom, doc, p)] = {l: J.cpu() for l, J in
+                             compute_j_for_layers(m4, input_ids, attn, ANCHORS, token_ids).items()}
+        JS[(dom, doc, p)] = {l: J.cpu() for l, J in
+                             compute_j_for_layers(mS, input_ids, attn, WINDOWS, token_ids).items()}
+        log_stage(f"J ({dom},{doc},{p}) [{i+1}/{len(pairs)}]", t0)
+        if checkpoint_path is not None:
+            _atomic_save({"J4": J4, "JS": JS, "J23": J23}, checkpoint_path)
+        if timing_gate_s is not None and i == 3:
+            per_pair = (time.time() - t0) / 4.0
+            predicted = per_pair * 16.0
+            if predicted > timing_gate_s:
+                print(f"[STOP] j2 timing gate: per_pair={per_pair:.1f}s, "
+                      f"predicted_phase={predicted:.0f}s > {timing_gate_s:.0f}s (1h50m)", flush=True)
+                print(f"  checkpoint saved: {checkpoint_path} (4 pairs)", flush=True)
+                print(f"FINISHED_AT={time.strftime('%Y-%m-%dT%H:%M:%S%z')}", flush=True)
+                print("STATUS: stopped_timing", flush=True)
+                print("[STOP] чистый стоп до оставшихся пар (per-session TPU-лимит)", flush=True)
+                sys.exit(0)
+    for (dom, doc, p) in pairs:
+        if p != 0:
+            continue
+        ids = data['pool']['ids'][dom][doc]
+        input_ids = torch.tensor(list(ids), dtype=torch.long, device=device).unsqueeze(0)  # p=0: prefix_len = S
+        attn = torch.ones_like(input_ids)
+        J23[(dom, doc, 0)] = compute_j_for_layers(mS, input_ids, attn, [23], token_ids)[23].cpu()
+        log_stage(f"J23 ({dom},{doc},0)", t0)
+        if checkpoint_path is not None:
+            _atomic_save({"J4": J4, "JS": JS, "J23": J23}, checkpoint_path)
     log_stage("jacobians", t0)
+    return J4, JS, J23
 
-    # --- cross-check J_S (L23, p=0, 8 док) vs jcache ---
+def run_metrics(J4, JS, J23, bridges, JC_JR, data, j1_meta, j2_meta, j2_pt_sha, n_L, n_S, D_L, D_S):
+    """Метрики на CPU (r7, addendum §2.2): fp32, torch.set_num_threads(4).
+    Логика — TZ §1 (value-independent): cross-check -> per_pair(10) -> identity -> per-domain -> verdict.
+    Возвращает dict артефакта (пишет на диск j2-ядро)."""
+    torch.set_num_threads(METRIC_THREADS)
+    A_CL, A_CR = bridges["A_CL"], bridges["A_CR"]
+    A_RL, A_ID = bridges["A_RL"], bridges["A_ID"]
+    gi_err = bridges["gi_err"]
+    E_prov = bridges["E_prov"]
+    DOCPOS = data["DOCPOS"]
+
+    # --- cross-check J_S (L23, p=0, 8 док) vs jcache (r7: J23 — слой 23 вычислен) ---
     t0 = time.time()
     print(f"STAGE: cross_check", flush=True)
     max_rel = 0.0; n_cmp = 0
@@ -430,8 +530,8 @@ def main():
         k = (dom, doc, 0)
         if k not in JC_JR:
             continue
-        J_kernel = JS[k][23].float()
-        J_ref = JC_JR[k].float().to(device)   # jcache на CPU -> device для сравнения с J_kernel (XLA)
+        J_kernel = J23[k].float()
+        J_ref = JC_JR[k].float()   # оба CPU (r7)
         rel = float((J_kernel - J_ref).abs().max() / (J_ref.abs().max() + 1e-8))
         max_rel = max(max_rel, rel); n_cmp += 1
     cc = {"n_compared": n_cmp, "max_rel_diff": max_rel, "pass": bool(max_rel < 1e-3 and n_cmp >= 8)}
@@ -470,7 +570,6 @@ def main():
         for _ in range(B_BOOT):
             idx = torch.randint(0, len(doc_deltas), (len(doc_deltas),), generator=rng)
             boots.append(float(sum(doc_deltas[int(i)] for i in idx) / len(doc_deltas)))
-        ci = [float(min(boots)), float(max(boots))]
         ci95 = [float(torch.tensor(boots).quantile(0.025)),
                 float(torch.tensor(boots).quantile(0.975))]
         mean_c = sum(gc_l) / len(gc_l)
@@ -541,14 +640,9 @@ def main():
         vrule = (f"G^-1 в cross-model не несёт значимой цены: на {n_sig}/5 P1-пар "
                  f"mean(Delta) CI95 вне нуля в +стороне.")
 
-    E_prov = {
-        "4B_embedding_safetensors": embedding_safetensors_sha(LARGE),
-        "0.8B_embedding_safetensors": embedding_safetensors_sha(SMALL),
-    }
-
     artifact = {
         "machine": "e3_xmodel_gap",
-        "machine_subrevision": "r6",
+        "machine_subrevision": "r7",
         "experiment": "B2 (E-3 cross-model: цена G^-1 в боевом режиме)",
         "verdict": verdict,
         "verdict_rule": vrule,
@@ -564,18 +658,20 @@ def main():
             "D_L": D_L, "D_S": D_S, "V": 248320,
             "anchors": ANCHORS, "windows": WINDOWS,
             "N_docs": 8, "P_positions": POSM, "S": S,
-            "u128_n": len(U128_IDS),
-            "u128_source_sha256": u128_meta.get("source_sha256"),
-            "pool_fp": pool_fp, "B_boot": B_BOOT, "seed": SEED,
+            "u128_n": len(data["U128_IDS"]),
+            "u128_source_sha256": data["u128_meta"].get("source_sha256"),
+            "pool_fp": data["pool_fp"], "B_boot": B_BOOT, "seed": SEED,
             "dtype": str(DT), "threshold": 0.0,
             "weights": "uniform (B1)", "device": str(xdev),
+            "metrics_device": "cpu",
             "E_full": True,
             "E_prov": E_prov,
         },
         "provenance": {
-            "started_at": STARTED_ISO,
-            "finished_at": time.strftime('%Y-%m-%dT%H:%M:%S%z'),
-            "duration_s": round(time.time() - STARTED, 1),
+            "started_at": j1_meta["started_at"],    # старт j1 (addendum §2.5)
+            "finished_at": j2_meta["finished_at"],  # финиш j2
+            "duration_s": round(j1_meta["duration_s"] + j2_meta["duration_s"], 1),
+            "duration_note": "sum(j1, j2) — queue-время НЕ входит (отдельно, note); j1.duration = до save store (~1 мин save вне, см. NOTE в логе j1)",
             "status": "ok",
             "pool_sha256": sha256_file(POOL),
             "u128_file_sha256": sha256_file(U128),
@@ -583,15 +679,118 @@ def main():
             "transformers_version": _tf.__version__,
             "log_md5": None,
             "log_md5_note": "kernel stdout не доступен себе; null (TZ §5 допущение)",
+            "split_run": {
+                "j1": {
+                    "started_at": j1_meta["started_at"],
+                    "finished_at": j1_meta["finished_at"],
+                    "duration_s": j1_meta["duration_s"],
+                    "script_sha256_self": j1_meta["script_sha256_self"],
+                    "source_sha256": j1_meta["source_sha256"],
+                    "sha256": EXPECTED_S1_SHA,   # sha b2_J_j1.pt (оператор: SHA_J1)
+                },
+                "j2": {
+                    "started_at": j2_meta["started_at"],
+                    "finished_at": j2_meta["finished_at"],
+                    "duration_s": j2_meta["duration_s"],
+                    "script_sha256_self": j2_meta["script_sha256_self"],
+                    "source_sha256": j2_meta["source_sha256"],
+                    "sha256": j2_pt_sha,         # self-calc
+                },
+            },
         },
     }
-    art_path = os.path.join(RES, "e3_xmodel_gap.json")
-    with open(art_path, "w") as f:
-        json.dump(artifact, f, indent=2, allow_nan=False)
-    print(f"ARTIFACT: {art_path}", flush=True)
-    print(f"FINISHED_AT={time.strftime('%Y-%m-%dT%H:%M:%S%z')}", flush=True)
-    print(f"STATUS: ok", flush=True)
-    print(f"[OK] B2 E-3 cross-model done. verdict={verdict}", flush=True)
+    return artifact
+
+def main():
+    self_hash = script_sha256_self()
+    data = load_data()   # pool_fp STOP-гейт — до моделей (порядок r6 сохранён)
+    if PHASE == "j1":
+        m4, mS, n_L, n_S, D_L, D_S = load_models()
+        bridges = gramian_stage(m4, mS, D_L)
+        J4, JS, J23 = j_stage(m4, mS, data, data["DOCPOS"][:16])
+        finished = time.strftime('%Y-%m-%dT%H:%M:%S%z')
+        store = {
+            "J4": J4, "JS": JS, "J23": J23,
+            "A_CL": bridges["A_CL"], "A_CR": bridges["A_CR"],
+            "A_RL": bridges["A_RL"], "A_ID": bridges["A_ID"],
+            "gi_err": bridges["gi_err"], "E_prov": bridges["E_prov"],
+            "pool_fp": data["pool_fp"], "u128_meta": data["u128_meta"],
+            "n_L": n_L, "n_S": n_S, "D_L": D_L, "D_S": D_S,
+            "phase_meta": {
+                "phase": "j1",
+                "started_at": STARTED_ISO,
+                "finished_at": finished,
+                "duration_s": round(time.time() - STARTED, 1),
+                "script_sha256_self": self_hash,
+                "source_sha256": SOURCE_SHA256,
+                "transformers_version": _tf.__version__,
+            },
+        }
+        _atomic_save(store, J1_OUT)
+        # NOTE (ревью MINOR-2): phase_meta.finished_at = "J-фаза завершена, store готов" (до save);
+        # лог FINISHED_AT = фактический конец фазы (после save ~280MB). Разница ~1 мин.
+        print(f"SAVED: {J1_OUT} ({os.path.getsize(J1_OUT) / 1e6:.1f} MB)", flush=True)
+        print(f"FINISHED_AT={time.strftime('%Y-%m-%dT%H:%M:%S%z')}", flush=True)
+        print("STATUS: ok", flush=True)
+        print(f"[OK] B2 r7 j1 done: 16 пар (wiki+math) + J23 x4 -> {J1_OUT}", flush=True)
+    elif PHASE == "j2":
+        # j1-store из датасета v2 — sha256-гейт ДО J-расчёта (addendum §2.2/§4)
+        t0 = time.time()
+        print(f"STAGE: load_j1", flush=True)
+        if not os.path.isfile(J1_DS):
+            fail(f"b2_J_j1.pt not found in dataset mount: {J1_DS} (STOP до J-расчёта)")
+        got = sha256_file(J1_DS)
+        if got != EXPECTED_S1_SHA:
+            print(f"FINISHED_AT={time.strftime('%Y-%m-%dT%H:%M:%S%z')}", flush=True)
+            print("STATUS: stopped_sha_mismatch", flush=True)
+            print(f"[STOP] b2_J_j1.pt sha256 mismatch: got {got}, expected {EXPECTED_S1_SHA} "
+                  f"— STOP до J-расчёта", flush=True)
+            sys.exit(0)
+        j1_store = torch.load(J1_DS, map_location='cpu', weights_only=False)
+        log_stage("load_j1", t0)
+        m4, mS, n_L, n_S, D_L, D_S = load_models()
+        J4b, JSb, J23b = j_stage(m4, mS, data, data["DOCPOS"][16:],
+                                 checkpoint_path=J2_PARTIAL, timing_gate_s=J2_TIMING_GATE_S)
+        j2_meta = {
+            "phase": "j2",
+            "started_at": STARTED_ISO,
+            "finished_at": time.strftime('%Y-%m-%dT%H:%M:%S%z'),
+            "duration_s": round(time.time() - STARTED, 1),
+            "script_sha256_self": self_hash,
+            "source_sha256": SOURCE_SHA256,
+            "transformers_version": _tf.__version__,
+        }
+        _atomic_save({"J4": J4b, "JS": JSb, "J23": J23b, "phase_meta": j2_meta}, J2_OUT)
+        j2_pt_sha = sha256_file(J2_OUT)
+        print(f"SAVED: {J2_OUT} ({os.path.getsize(J2_OUT) / 1e6:.1f} MB) sha256={j2_pt_sha[:16]}...", flush=True)
+        # метрики на CPU: все J (j1 + j2), bridges — из j1.pt (addendum §2.2)
+        J4 = {**j1_store["J4"], **J4b}
+        JS = {**j1_store["JS"], **JSb}
+        J23 = {**j1_store["J23"], **J23b}
+        bridges = {"A_CL": j1_store["A_CL"], "A_CR": j1_store["A_CR"],
+                   "A_RL": j1_store["A_RL"], "A_ID": j1_store["A_ID"],
+                   "gi_err": j1_store["gi_err"], "E_prov": j1_store["E_prov"]}
+        artifact = run_metrics(J4, JS, J23, bridges, data["JC_JR"], data,
+                               j1_store["phase_meta"], j2_meta, j2_pt_sha,
+                               n_L, n_S, D_L, D_S)
+        # Ревью MINOR-2: finished_at = фактический финиш j2 (ПОСЛЕ метрик, addendum §2.5).
+        # j2_meta (в j2.pt) = состояние на момент save (до метрик) — провенанс файла.
+        j2_meta["finished_at"] = time.strftime('%Y-%m-%dT%H:%M:%S%z')
+        j2_meta["duration_s"] = round(time.time() - STARTED, 1)
+        artifact["provenance"]["finished_at"] = j2_meta["finished_at"]
+        artifact["provenance"]["duration_s"] = round(
+            j1_store["phase_meta"]["duration_s"] + j2_meta["duration_s"], 1)
+        artifact["provenance"]["split_run"]["j2"]["finished_at"] = j2_meta["finished_at"]
+        artifact["provenance"]["split_run"]["j2"]["duration_s"] = j2_meta["duration_s"]
+        art_path = os.path.join(RES, "e3_xmodel_gap.json")
+        with open(art_path, "w") as f:
+            json.dump(artifact, f, indent=2, allow_nan=False)
+        print(f"ARTIFACT: {art_path}", flush=True)
+        print(f"FINISHED_AT={j2_meta['finished_at']}", flush=True)
+        print("STATUS: ok", flush=True)
+        print(f"[OK] B2 r7 j2 done. verdict={artifact['verdict']}", flush=True)
+    else:
+        fail(f"unknown PHASE: {PHASE!r} (gen_r7.py: j1|j2)")
 
 if __name__ == "__main__":
     try:
