@@ -1,0 +1,39 @@
+--- t_bands
+PASS band_edges: квантили направлений  {'q0.5': 512, 'q0.8': 819, 'q0.95': 973, 'q0.99': 1014}
+PASS band_edges: монотонность/внутрь (D=8)  [4, 6, 7, 7]
+PASS band_edges: монотонность/внутрь (D=64)  [32, 51, 61, 63]
+PASS band_edges: монотонность/внутрь (D=1024)  [512, 819, 973, 1014]
+PASS band_edges: монотонность/внутрь (D=4096)  [2048, 3277, 3891, 4055]
+PASS band_edges: q вне (0,1) отклонён  пропустили []
+PASS band_edges: граница = f(D, q), не f(веса)  61 vs 61
+--- t_identities
+PASS тождество: Σ_j sig_j = tr G  6.82e-16
+PASS тождество: Σ_j err_j = ‖E‖²_F  0.00e+00
+PASS идеальная карта: err = 0 РОВНО  max=0.000e+00
+PASS идеальная карта: R²_glob = 1  1.000000000000
+PASS err_j неотрицателен (это энергия)  min=0.000e+00
+PASS r2_j не содержит NaN  NaN=0
+--- t_scale
+PASS масштаб Y не меняет R² (λ от tr G)  1.000000000000 vs 1.000000000000
+--- t_discriminative
+PASS независимая мишень ⇒ R²_glob < 0  -1.0268
+PASS нелинейные тонкие ⇒ толстые R² > 0.5  medR²=1.0000
+PASS неоценимые направления отделены от плохих  est=31 un=0
+PASS неидентифицируемые тонкие ⇒ полосный R²_thin виден и ≤ 1  0.9999999789332539
+PASS обратный случай различим  thin=0.9156 > thick=-2.0254
+--- t_degenerate
+PASS нулевое направление: ни NaN (None допустим только в пустом кольце)  []
+PASS в непустых кольцах метрики не None  []
+PASS неоценимые направления посчитаны (n_unestimable > 0)  un=1
+PASS идеальная карта: R²_vs0 = 1 (baseline «ноль»)  1.000000000000
+PASS идеальная карта: dmap = 0  0.000e+00
+--- t_noncontiguous_regress
+PASS solve-результат non-contiguous (условие регрессии)  stride=(1, 6)
+PASS X@A совпадает с X@A.contiguous()  Δ=0.000e+00
+PASS нулевое non-contiguous решение даёт нулевой остаток
+--- t_contract
+PASS маркер и константы модуля  MARKER=SB5_H1_THIN_DONE CHUNK=4096 LAMS=(0.01, 0.1, 1.0)
+PASS артефакт подписан как диагностика (не метка)  kind=diagnostic_no_verdict в main()
+
+проверок провалено: 0
+H1_THIN_GATES_OK

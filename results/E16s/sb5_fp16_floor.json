@@ -1,0 +1,61 @@
+{
+ "kind": "diagnostic_no_verdict",
+ "store": "/data/e16s_sb3a/sb3a_layers.pt",
+ "store_sha256": "e0bc8a39aec40cf13d1dee2aac3cefe78ffb638070f163e7c15044683bfca01f",
+ "script_sha": "8715dbe387e6138549a625c4996201551ae166b8e2eec9078b893956ecefa7c4",
+ "u16": 0.00048828125,
+ "n_rows": 460,
+ "per_layer": {
+  "3": {
+   "lmax": 328.6384084741628,
+   "lmedian": 1.0367191038351039e-15,
+   "median_over_max": 3.1545889862615056e-18,
+   "median_over_u16": 6.4605982438635635e-15,
+   "n_thin_lt_1e-3_max": 698,
+   "ipr_thin_median": 0.0033010695701090166,
+   "ipr_top_median": 0.0031101089586137837,
+   "haar_ipr": 0.0029296875,
+   "ipr_thin_over_haar": 1.1267650799305444,
+   "thin_ipr_share_on_top4": 0.008777411210963152,
+   "ipr_share_on_top4_random_expect": 0.00390625,
+   "frac_mass_on_top4": 0.18991636704530968,
+   "thin_spectral_shift_fp16_step_rel_max": 1.6342199717391704e-06,
+   "thin_level_rel_max": 0.0009979535861528719
+  },
+  "11": {
+   "lmax": 757.4976366503425,
+   "lmedian": 1.332407346064831e-15,
+   "median_over_max": 1.758959080000225e-18,
+   "median_over_u16": 3.6023481958404605e-15,
+   "n_thin_lt_1e-3_max": 782,
+   "ipr_thin_median": 0.00343692134401306,
+   "ipr_top_median": 0.004270588715239186,
+   "haar_ipr": 0.0029296875,
+   "ipr_thin_over_haar": 1.1731358187564578,
+   "thin_ipr_share_on_top4": 0.013869136288693263,
+   "ipr_share_on_top4_random_expect": 0.00390625,
+   "frac_mass_on_top4": 0.2281248241109237,
+   "thin_spectral_shift_fp16_step_rel_max": 8.070500683187839e-07,
+   "thin_level_rel_max": 0.000998696046066804
+  },
+  "23": {
+   "lmax": 18922.718770453437,
+   "lmedian": 3.4495759933277076e-14,
+   "median_over_max": 1.8229811662761647e-18,
+   "median_over_u16": 3.733465428533585e-15,
+   "n_thin_lt_1e-3_max": 810,
+   "ipr_thin_median": 0.003241208490749033,
+   "ipr_top_median": 0.003251466665281126,
+   "haar_ipr": 0.0029296875,
+   "ipr_thin_over_haar": 1.10633249817567,
+   "thin_ipr_share_on_top4": 0.022968616351568258,
+   "ipr_share_on_top4_random_expect": 0.00390625,
+   "frac_mass_on_top4": 0.25544435619182276,
+   "thin_spectral_shift_fp16_step_rel_max": 1.0674028997590239e-06,
+   "thin_level_rel_max": 0.0009940456684936914
+  }
+ },
+ "duration_s": 7.5,
+ "finished_at": "2026-12-04T18:19:58.181437",
+ "status": "ok"
+}

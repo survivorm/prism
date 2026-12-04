@@ -1,0 +1,18 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp115_e16s_sb5_fp16_floor_full_r1
+L3: median/top=1.399e-03 (= 2.86·u16) n_thin=356 уровень_тонких/top=9.993e-04 | макс.сдвиг спектра от fp16-шумa/top=1.201e-06 (тонкие: 3.375e-07) ⇒ сдвиг/уровень=3.377e-04 (3s)
+[18:20:43] stage layer3 @ 4s
+L11: median/top=6.134e-04 (= 1.26·u16) n_thin=654 уровень_тонких/top=9.974e-04 | макс.сдвиг спектра от fp16-шумa/top=1.065e-06 (тонкие: 1.634e-07) ⇒ сдвиг/уровень=1.639e-04 (4s)
+[18:20:47] stage layer11 @ 8s
+L23: median/top=5.535e-04 (= 1.13·u16) n_thin=722 уровень_тонких/top=9.994e-04 | макс.сдвиг спектра от fp16-шумa/top=2.770e-06 (тонкие: 1.554e-07) ⇒ сдвиг/уровень=1.555e-04 (3s)
+[18:20:50] stage layer23 @ 11s
+* Run finished. Uploading logs to Trackio (please wait...)
+ARTIFACT /home/survivor/work/prism/results/E16s/sb5_fp16_floor_full.json
+FP16_FLOOR_FULL_DONE
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0

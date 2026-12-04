@@ -1,0 +1,43 @@
+{
+ "kind": "diagnostic_no_verdict",
+ "store": "/data/e16s_sb3a/sb3a_layers.pt",
+ "u16": 0.00048828125,
+ "n_rows": 30748,
+ "per_layer": {
+  "3": {
+   "lmax": 24201.8637907308,
+   "lmedian": 33.84693375074746,
+   "median_over_max": 0.001398525916987876,
+   "median_over_u16": 2.86418107799117,
+   "n_thin": 356,
+   "thin_level_over_max": 0.000999289312562337,
+   "weyl_bound_shift_over_max": 1.2008490768150165e-06,
+   "thin_shift_over_max": 3.3750416613217925e-07,
+   "ratio_thin_shift_to_level": 0.00033774419668991035
+  },
+  "11": {
+   "lmax": 51187.851562129974,
+   "lmedian": 31.3978360667732,
+   "median_over_max": 0.0006133845259878437,
+   "median_over_u16": 1.2562115092231039,
+   "n_thin": 654,
+   "thin_level_over_max": 0.000997350061224867,
+   "weyl_bound_shift_over_max": 1.0652410667755369e-06,
+   "thin_shift_over_max": 1.634446397817575e-07,
+   "ratio_thin_shift_to_level": 0.0001638789088567635
+  },
+  "23": {
+   "lmax": 1286720.0497551886,
+   "lmedian": 712.2581025096612,
+   "median_over_max": 0.0005535455071561024,
+   "median_over_u16": 1.1336611986556977,
+   "n_thin": 722,
+   "thin_level_over_max": 0.000999360855581699,
+   "weyl_bound_shift_over_max": 2.7702310515675966e-06,
+   "thin_shift_over_max": 1.554203949612481e-07,
+   "ratio_thin_shift_to_level": 0.00015551979456988278
+  }
+ },
+ "status": "ok",
+ "finished_at": "2026-12-04T18:20:50.805187"
+}

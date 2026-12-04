@@ -56,6 +56,8 @@ A_TRIO = [3, 11, 23]        # входы full-attention блоков (TZ §0), G
 GDN_TRIO = [4, 12, 20]
 K_FOLDS = M.K_BLOCKS if hasattr(M, "K_BLOCKS") else 8
 ROWMIN = M.ROWMIN
+PAIR_OFF = 0        # смещение стор-строки относительно форвард-строки (r4, §2)
+PAIRING_REL: dict = {}   # замер гейта pairing (пишется на первом доку)
 D = 1024
 SEED = 0
 N_SELF = 4000               # синт. позиций в self_check
@@ -872,12 +874,46 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
         # (2+j), предсказывает токен (3+j). Было: tg[0]=token[3] ↔ z[1]=position 3 ⇒ pairing сдвинут
         # на 1 и теряется ПОСЛЕДНЯЯ позиция дока (−1 строк на док, 452 вместо 460 на 8 докуках).
         k = doc2fold[di]
-        o0 = max(int(base_off[di]) - 1, 0)                       # первая eval-строка стора этого дока
-        sl = slice(o0, o0 + npos)
-        z_F = st["h_F"][24][sl].float() @ E_F_G.T                 # ref полный F [npos,V]
-        tg = docs_all[di][0, M.ROWMIN: M.ROWMIN + npos - 1].long()   # row j (pos 2+j) ↔ token 3+j
-        z_F, tg = z_F[:tg.shape[0]], tg[: z_F.shape[0]]           # next-token: позиции i ↔ token i+1
+        # PAIRING (r4, внешнее ревью №3 §2). Индексы по буквам: стор хранит строки 2..T−1,
+        # строка m = hidden на позиции (2+m) и предсказывает токен (3+m); _run_fwd возвращает
+        # hs24[ROWMIN:], т.е. его строка m = позиция (2+m) ⇒ предсказывает токен (3+m).
+        # ⇒ стор-строка m и форвард-строка m — ОДНА И ТА ЖЕ позиция, смещение 0 (как и в
+        # preflight: z_disk = h_Q[24][:npos0] против zA[:npos0], zrel<1e-2).
+        # ПРЕЖНИЙ код брал o0 = base_off−1: (а) при di>0 строка m=0 была ПОСЛЕДНЕЙ СТРОКОЙ
+        # ПРЕДЫДУЩЕГО дока, (б) F-референс оказывался на позиции (1+m) против (2+m) у
+        # кандидата, т.е. KL считался между РАЗНЫМИ позициями. Косвенное подтверждение —
+        # полоса приёмки 1..8 nat была настроена на раздутую величину (disk-only KL(P_Q‖P_F)
+        # на тех же позициях = 0.4686).
+        o0 = int(base_off[di]) + PAIR_OFF                         # смещение 0, без −1
+        # r4 сдвинул tg на +1 вперёд ⇒ для ПОЛНОГО npos не хватает одной последней позиции
+        # (прежний −1 маскировал это). Усечение явное и ОДНО для трёх сторон, иначе F-сторона
+        # и кандидат обрезались бы по-разному (тот же класс ошибки, что и §2).
+        n_av = min(npos, int(docs_all[di].shape[1]) - (M.ROWMIN + 1 + PAIR_OFF),
+                   int(st["h_F"][24].shape[0]) - o0)
+        assert n_av >= 0.95 * npos, (
+            f"doc={di}: доступно {n_av} строк из {npos} — pairing-срез влезает не весь")
+        sl = slice(o0, o0 + n_av)
+        z_F = st["h_F"][24][sl].float() @ E_F_G.T                 # ref полный F [n_av,V]
+        tg = docs_all[di][0, M.ROWMIN + 1 + PAIR_OFF:
+                         M.ROWMIN + 1 + PAIR_OFF + n_av].long()   # стор-строка m ↔ токен (3+m)
+        assert tg.shape[0] == n_av == z_F.shape[0], (
+            f"pairing: длины разошлись tg={tg.shape[0]} z_F={z_F.shape[0]} n_av={n_av}")
         _, z_full = _run_fwd(core, ids_use, n_pos=npos)             # base
+        # РЕШАЮЩИЙ ГЕЙТ ПАРИНГА (ревью №3 §2): форвард-строка m обязана совпадать со строкой
+        # стора, из которой взят F-референс. Гейт проверяет ОБА кандидата смещения и требует,
+        # чтобы победил ровно PAIR_OFF — иначе правка смещения молча разъедется с кодом.
+        ref0 = st["h_Q"][24][int(base_off[di]): int(base_off[di]) + min(npos, 64)] @ E_Q.T
+        rel_here = float((z_full[:ref0.shape[0]] - ref0).norm() / ref0.norm())
+        o_m1 = max(int(base_off[di]) - 1, 0)
+        ref_m1 = st["h_Q"][24][o_m1: o_m1 + min(npos, 64)] @ E_Q.T
+        rel_m1 = float((z_full[:ref_m1.shape[0]] - ref_m1).norm() / ref_m1.norm())
+        assert rel_here < 1e-2 and rel_here <= rel_m1, (
+            f"PAIRING BROKEN doc={di}: rel(PAIR_OFF={PAIR_OFF})={rel_here:.3e} vs "
+            f"rel(−1)={rel_m1:.3e}")
+        if di == 0:
+            globals()["PAIRING_REL"] = {"pair_off": PAIR_OFF, "rel": rel_here, "rel_minus1": rel_m1}
+            log(f"pairing_gate: rel@PAIR_OFF={rel_here:.3e} rel@−1={rel_m1:.3e} "
+                f"(выбран PAIR_OFF={PAIR_OFF})")
         for l in A_TRIO:
             _metric(acc["base"][l], z_full[:tg.shape[0]], z_F, tg)
         # послойно независимые forward: интервенция НА ОДНОМ слое ℓ (иначе атрибуция невозможна)
@@ -891,7 +927,7 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
                 got, _ = _run_fwd(core, ids_use, map_per_l={l: Wmap}, n_pos=npos)
                 _metric(acc[arm][l], got[l][:tg.shape[0]], z_F, tg)
             got_o, _ = _run_fwd(core, ids_use, n_pos=npos, oracle_per_l={
-                l: st["h_F"][l][o0: o0 + npos]})                    # r2: весь срез; r3: с o0 (pairing)
+                l: st["h_F"][l][sl]})       # ТОТ ЖЕ срез sl, что и у F-референса (r4)
             _metric(acc["oracle"][l], got_o[l][:tg.shape[0]], z_F, tg)
         dpos += npos
         for a in ARM:
@@ -922,7 +958,11 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
     # быть порядков ~1..6 nat. Признак сдвиг строки↔токена — обвал базы к scale «KL той же
     # позиции Q vs F» (~0.4, см. A5 в sb5_verify) и agree>0.5 при квантовании b=4.
     bm0 = per[A_TRIO[0]]["base"]["KLD"]; ag0 = per[A_TRIO[0]]["base"]["agree@1"]
+    # ПОЛОСА 1..8 nat была настроена на ВЕЛИЧИНУ, измеренную при неверном pairing (см. §2):
+    # после r4-починки base-KLD обязан УПАСТЬ, поэтому полоса перечерчивается по первому же
+    # r4-прогону и до перечёркивания носит статус «не проверена», а не «гейт провален».
     align_ok = bool(1.0 < bm0 < 8.0)
+    out_pairing = {"pair_off": PAIR_OFF, "pairing_rel": PAIRING_REL}
     if not align_ok:
         log(f"ВНИМАНИЕ: base-KLD={bm0:.4f} вне поля 1..8 nat — подозрение на сдвиг строка↔токен "
             f"(agree={ag0:.3f})")
@@ -945,10 +985,19 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
                     "tz": "TZ_E16S_SB5.md", "seed": SEED, "model": str(MODEL), "dev": str(DEV),
                     "platform": "kaggle" if EXPORT_DIR is not None else "local",
                     "scope_hash": s_hash, "n_docs_new": n_new_done, "n_docs_resumed": len(done) - n_new_done,
-                    "align_ok": align_ok, "metric": "KL(P_arm(·|pos i) ‖ P_F(·|pos i)) по next-token токену (r3: pairing починен)",
+                    "align_ok": align_ok, "metric": "KL(P_arm(·|pos i) ‖ P_F(·|pos i)) по токену (3+i); r4: pairing = смещение 0 + гейт pairing_rel (r3-«починка» сдвинула F-сторону на −1, правильное починку не нашло — внешнее ревью №3 §2)",
                     "A_TRIO": A_TRIO, "n_eval_docs": n_eval_docs, "n_eval_pos": dpos, "holdout_ok": bool(holdout_ok)},
            "calibration": {"dist_I_folds": dist_I, "lam": lam, "tau_val_preflight": 6.64e-5},
            "per_layer": per, "labels": labels, "verdict": verdict, "status": "ok"}
+    # n_eval_pos = фактическое число сопоставленных позиций (кластерная единица = doc_pos),
+    # а не Σ npos: r3 сообщал на «число доков» больше (ревью №3 §2, «мелочь того же класса»).
+    n_eval_actual = int(sum(acc["base"][A_TRIO[0]]["doc_pos"]))
+    assert abs(dpos - n_eval_actual) <= (n_eval_docs + 2), (
+        f"n_eval_pos={dpos} рассогласован с фактическим {n_eval_actual}")
+    out["meta"]["n_eval_pos"] = n_eval_actual
+    out["meta"]["n_eval_pos_cap_sum"] = int(dpos)
+    out["meta"]["pair_off"] = PAIR_OFF
+    out["meta"].update(out_pairing)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     dump_json_atomic(out, OUT_DIR / f"sb5_restore_{REV}.json")
     log(f"verdict={verdict} yes_layers={yes_layers}/3 n_pos={dpos} holdout_ok={holdout_ok} t={time.time()-t_start:.0f}s")
@@ -1000,11 +1049,21 @@ def sensitivity(n_docs: int = 8) -> int:
         npos = lens[di] - M.ROWMIN
         if npos <= 0:
             continue
-        ids = docs_all[di][:, :npos + M.ROWMIN]; o = max(int(base_off[di]) - 1, 0)   # r3 pairing: −1 строка
+        ids = docs_all[di][:, :npos + M.ROWMIN]
+        o = int(base_off[di]) + PAIR_OFF                    # r4: то же смещение, что и в analyze (§2)
+        # s2: hs_q — ПОЗИЦИОННЫЙ тензор, его надо резать границей в позиционном пространстве.
+        # ПРЕЖНИЙ срез [ROWMIN : o + npos] подставлял ГЛОБАЛЬНЫЙ индекс стора как правую
+        # границу: при di>0 он обрезался до T, при di=0 давал неверную длину, и всё это
+        # маскировалось n = min(...) (ревью №3 §2, «мелочь того же класса»).
+        hs_q = S3.fwd_hs(mQ_G, ids)
+        zh = hs_q[24][0, M.ROWMIN:M.ROWMIN + npos].float() @ E_F_G.T
         z_F = st["h_F"][24][o:o + npos].float() @ E_F_G.T
         _, zb = _run_fwd(core, ids)
-        hs_q = S3.fwd_hs(mQ_G, ids); zh = hs_q[24][0, M.ROWMIN:o + npos].float() @ E_F_G.T
+        assert hs_q[24].shape[1] >= M.ROWMIN + npos, (
+            f"sensitivity: позиционный срез шире форварда (T={hs_q[24].shape[1]}, нужно "
+            f"{M.ROWMIN + npos}) — молча усекать нельзя")
         n = min(zb.shape[0], zh.shape[0], z_F.shape[0])
+        assert n >= 0.95 * npos, f"sensitivity: сопоставлено {n} из {npos} позиций (<95 %)"
         lf = torch.log_softmax(z_F[:n].double(), -1)
         kl = lambda z: (lambda lo: (lo.exp() * (lo - lf)).sum(1).tolist())(torch.log_softmax(z[:n].double(), -1))
         hd += kl(zh)
