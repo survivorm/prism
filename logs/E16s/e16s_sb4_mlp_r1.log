@@ -44,3 +44,6 @@ TypeError: expected str, bytes or os.PathLike object, not dict
 [06:46:14] stage preflight
 [06:46:30] preflight: t_1e = 15.25 s → t_est = 4.28 h (потолок 5.0 h) → ok=True
 [06:46:30] stage G_noise_real
+[06:59:29] G-noise-real: nl_effect_injected = 0.0014 (δ = 0.1045, σ = 4.0140; гейт > 0.03) → ok=False
+[06:59:29] STOP: G-noise-real не пройден — прибор невалиден в реальном канале (частичная публикация, метки нет)
+[06:59:32] артефакт: /home/survivor/work/prism/results/E16s/sb4_mlp.json (sha256 7d4b44375063622a…, status=invalid)
