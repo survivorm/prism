@@ -96,7 +96,11 @@ def write_tensor(name: str, t: torch.Tensor, out: Path) -> dict:
         return {"kind": "single", "file": fn, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
                 "shape": list(t.shape), "dtype": str(t.dtype)}
     parts, total = write_shards(name, data, out)
-    return {"kind": "shards", "parts": parts, "bytes": total, "shape": list(t.shape), "dtype": str(t.dtype)}
+    # sha256 кладём и для shards: без него на Kaggle (где стора-оригинала нет) проверка
+    # сборки не существовала бы вовсе — побитова сверка со срезом ловит mismatch
+    # определений, но не обрыв/перемустку части.
+    return {"kind": "shards", "parts": parts, "bytes": total, "shape": list(t.shape),
+            "dtype": str(t.dtype), "sha256": hashlib.sha256(data).hexdigest()}
 
 
 def pack_dir(src: Path, dst_tar: Path) -> dict:
@@ -121,16 +125,22 @@ def build(out: Path) -> int:
     n_pos = sum(T - man3a["rowmin"] for T in lens)
     log(f"стор docs={len(lens)} n_pos={n_pos} layers={st['layers']} dtype={st['h_F'].dtype}")
 
-    # --- 1. срезы стора (только нужные слои; порядок слоёв фиксируется списком)
+    # --- 1. срезы стора. Экспортируются ВСЕ слои, а не только trio:
+    # локальный путь даёт mmap whole-store (25 слоёв), и машина читает h_Q[l+1]
+    # (sanity-сдвиг в preflight) и h_Q[24]. Экспорт 4 слоёв делал Kaggle-путь
+    # структурно другим (preflight падал на "store layers != 0..24") — класс
+    # расхождений «локально/удалённо» лечится полнотой, а не списком разрешённых слоёв.
     desc = {}
-    for l in LAYERS_TRIO:
-        for key in ("h_F", "h_Q"):
-            d = write_tensor(f"{key}_l{l}", own(st[key][l]), out)
-            desc[f"{key}_l{l}"] = d
-            log(f"срез {key}[{l}] {d['kind']} {d['bytes']/1e6:.0f}МБ shape={d['shape']}")
-    d = write_tensor("h_F_l24", own(st["h_F"][LAYER_H24]), out)
-    desc["h_F_l24"] = d
-    log(f"срез h_F[24] {d['kind']} {d['bytes']/1e6:.0f}МБ")
+# Контракт: h_Q — все слои (машина читает h_Q[l+1] и h_Q[24]), h_F — только trio+h24
+# (oracle-плечо и ref берут их по индексам). Полный 25-слойный h_F удвоил бы датасет
+# ради слоёв, которые ни в одной ветке не читаются.
+    exp_layers = {"h_Q": [int(l) for l in st["layers"]],
+                  "h_F": sorted(set(LAYERS_TRIO) | {LAYER_H24})}
+    for key, ls in exp_layers.items():
+      for l in ls:
+        d = write_tensor(f"{key}_l{l}", own(st[key][l]), out)
+        desc[f"{key}_l{l}"] = d
+    log(f"срезы: {len(desc)} файлов, сумма {sum(v['bytes'] for v in desc.values())/1e9:.2f} ГБ")
 
     # --- 2. токены (пин + тот же токенизатор ⇒ те же доки; сверка lens↔стор обязательна)
     import e16s_sb5 as SB5
@@ -179,7 +189,8 @@ def build(out: Path) -> int:
         "model_src": {"path": str(MODEL), "files": {f: sha256_file(MODEL / f) for f in MODEL_FILES
                                                     if (MODEL / f).is_file()}},
         "n_docs": len(lens), "n_pos": n_pos, "T_d": lens, "rowmin": man3a["rowmin"],
-        "layers_trio": LAYERS_TRIO, "layer_h24": LAYER_H24, "dtype_store": str(st["h_F"].dtype),
+        "layers_trio": LAYERS_TRIO, "layer_h24": LAYER_H24, "layers_exported": exp_layers,
+        "dtype_store": str(st["h_F"].dtype),
         "ids": {"shape": desc["ids"]["shape"], "dtype": desc["ids"]["dtype"], "pad": -1,
                 "max_id": mx, "sha256": desc["ids"].get("sha256")},
         "tensors": desc, "model_bundle": mdesc,
@@ -243,7 +254,7 @@ def verify(out: Path) -> int:
         ti = torch.load(out / ids["file"], weights_only=True)
     if int(ti.numel()) != ids["shape"][0] * ids["shape"][1]:
         fails.append("ids: numel не сходится")
-    if int(ti[ti >= 0].max()) != ids["max_id"]:
+    if int(ti[ti >= 0].max()) != man["ids"]["max_id"]:
         fails.append("ids: max_id не совпал")
     if not all(int((ti[i] >= 0).sum()) == T for i, T in enumerate(man["T_d"])):
         fails.append("ids: длины доков != T_d стора")
@@ -260,7 +271,7 @@ def verify(out: Path) -> int:
     if b:                                                    # tar реально читаем и сверяем побайтово
         with tempfile.TemporaryDirectory() as td:
             with tarfile.open(out / b["file"]) as tf:
-                tf.extractall(td)
+                tf.extractall(td, filter="data")
             got = {p.name: sha256_file(p) for p in Path(td).iterdir() if p.is_file()}
             if got != b["members"]:
                 fails.append(f"model_small.tar: содержимое != манифест ({sorted(set(got) ^ set(b['members']))})")

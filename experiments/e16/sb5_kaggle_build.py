@@ -47,6 +47,8 @@ def main() -> int:
                     help="датасет с накопленными sb5_ckpt_*.json (монтируется в ядро, обновляется обёрткой)")
     ap.add_argument("--session", default="s1", help="id сессии (имя дельта-чекпоинта)")
     ap.add_argument("--slug", default="prism-e16s-sb5-restore")
+    ap.add_argument("--export-dir", default="/data/e16s_sb5_kaggle2",
+                    help="локальный каталог экспорта для пред-push гейта (--check-export)")
     ap.add_argument("--no-flat-check", action="store_true",
                     help="не собирать локально flat-окружение (только для отладки самого билдера)")
     ap.add_argument("--dataset", default="prism-e16s-sb5", help="Kaggle-dataset с экспортом (MANIFEST.json в корне)")
@@ -66,9 +68,9 @@ def main() -> int:
     # ГЕЙТ ПЕРЕД УДАЛЁННЫМ прогоном: flat-окружение ядра (все модули в одном каталоге, без
     # packages) собирается и импортируется ЛОКАЛЬНО. Два удалённых прогона сгорели на
     # ModuleNotFoundError (sb2c_relation), который локально виден за секунды.
+    import subprocess
     if not a.no_flat_check:
         import shutil
-        import subprocess
         import tempfile
         td = Path(tempfile.mkdtemp(prefix="sb5flat_"))
         try:
@@ -86,6 +88,20 @@ def main() -> int:
             print("flat-import OK:", out[-1] if out else "")
         finally:
             shutil.rmtree(td, ignore_errors=True)
+        # Тот же принцип для ДАННЫХ: Kaggle-путь загрузки стора исполняется локально
+        # (с побитовой сверкой со срезом оригинала) до того, как что-либо улетит на ядро.
+        if a.export_dir:
+            if not Path(a.export_dir, "MANIFEST.json").is_file():
+                print(f"FAIL нет экспорта {a.export_dir}/MANIFEST.json")
+                return 1
+            r2 = subprocess.run([sys.executable, "experiments/e16/e16s_sb5.py", "--check-export"],
+                                cwd=str(ROOT), capture_output=True, text=True, timeout=1800,
+                                env=dict(os.environ, SB5_EXPORT=a.export_dir, OMP_NUM_THREADS="4"))
+            tail2 = (r2.stdout + r2.stderr).strip().splitlines()
+            if r2.returncode != 0 or "CHECK_EXPORT_OK" not in r2.stdout:
+                print("FAIL export-путь не проходит локально:", *tail2[-5:], sep="\n  ")
+                return 1
+            print("export-check OK:", tail2[-1])
     # Перенос состояния МЕЖДУ сессиями: накопленный чекпоинт ездит отдельным датасетом
     # (--ckpt-dataset), а не вложением в ноутбук: при 25 сессиях вложение дало бы квадратичный
     # рост ядра (итог ~8МБ × 25 пушей). Вложение (--ckpt-dir) оставлено как аварийный фолбэк.

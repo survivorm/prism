@@ -1,0 +1,61 @@
+{
+ "kind": "diagnostic_no_verdict",
+ "store": "/data/e16s_sb3a/sb3a_layers.pt",
+ "store_sha256": "e0bc8a39aec40cf13d1dee2aac3cefe78ffb638070f163e7c15044683bfca01f",
+ "n_folds": 8,
+ "D": 1024,
+ "per_layer": {
+  "3": {
+   "lam": 0.1,
+   "r2_loo": 0.9351684646747125,
+   "rel_delta_norm_per_sqrtD": [
+    0.1585,
+    0.1584,
+    0.1587,
+    0.1586,
+    0.1587,
+    0.1585,
+    0.1585,
+    0.1586
+   ],
+   "energy_ratio_hdelta_over_h": 0.1776,
+   "random_orth_energy_ratio": 4.0579,
+   "identity_energy_ratio": 0.0
+  },
+  "11": {
+   "lam": 0.1,
+   "r2_loo": 0.9287214287542134,
+   "rel_delta_norm_per_sqrtD": [
+    0.1602,
+    0.1605,
+    0.1607,
+    0.1602,
+    0.1605,
+    0.1603,
+    0.1607,
+    0.1607
+   ],
+   "energy_ratio_hdelta_over_h": 0.1576,
+   "random_orth_energy_ratio": 4.0705,
+   "identity_energy_ratio": 0.0
+  },
+  "23": {
+   "lam": 0.1,
+   "r2_loo": 0.9362379643363339,
+   "rel_delta_norm_per_sqrtD": [
+    0.1547,
+    0.1551,
+    0.1554,
+    0.1547,
+    0.155,
+    0.1549,
+    0.1551,
+    0.1553
+   ],
+   "energy_ratio_hdelta_over_h": 0.1822,
+   "random_orth_energy_ratio": 4.0941,
+   "identity_energy_ratio": 0.0
+  }
+ },
+ "readout": "||Δ||/√D: I=0, случайная ортогональная=√2. energy = ||hΔ||/||h|| на holdout. Если energy(chord) того же порядка, что у мягкой карты, различие null_rand↔identity не обязало быть видимым при разрешении ±0.113 nat (cluster-CI)."
+}

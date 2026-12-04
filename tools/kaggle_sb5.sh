@@ -152,6 +152,7 @@ txt = "\n".join(p.read_text(errors="ignore") for p in pathlib.Path(sys.argv[1]).
 raise SystemExit(0 if "SB5_KAGGLE_SESSION_DONE" in txt else 1)
 PY
   sb5_status
-  n=$(( ${SESSION#s} + 1 )); SESSION="s$n"
+  case "$SESSION" in s[0-9]*) SESSION="s$(( ${SESSION#s} + 1 ))" ;;
+    *) echo "SB5_KAGGLE_FAIL: имя сессии должно быть вида sN (получено $SESSION)"; exit 1 ;; esac
 done
 echo "SB5_KAGGLE_LOOP_DONE session_next=$SESSION ckdir=$CKDIR"

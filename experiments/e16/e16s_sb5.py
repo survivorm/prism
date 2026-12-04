@@ -119,33 +119,102 @@ def _load_tensor(name: str) -> torch.Tensor:
     return torch.load(io.BytesIO(_read_ds(name, info)), map_location="cpu", weights_only=True)
 
 
+def _get_dtype(name: str) -> torch.dtype:
+    """dtype из манифеста ('torch.float16'|'float16'). torch.zeros(dtype=str) — TypeError,
+    локально этот путь не исполнялся (store брался mmap'ом), поэтому ловился только на ядре."""
+    dt = getattr(torch, str(name).replace("torch.", ""), None)
+    if not isinstance(dt, torch.dtype):
+        raise RuntimeError(f"манифест: dtype_store={name!r} не является torch.dtype")
+    return dt
+
+
 def _load_export_store() -> dict:
     """Собрать стор из срезов датасета; побитовая сверка с оригиналом гарантирует, что Kaggle-прогон
-    видит ровно те же числа, что локальный (store_src.sha256 из манифеста стора)."""
+    видит ровно те же числа, что локальный (store_src.sha256 из манифеста стора).
+    Слой поднимается лениво: весь стор 0..24 в памяти не нужен, а недоступность слоя обязана
+    падать громко, а не молча нулями (так нули превращались в «результат»)."""
     man = _exp_manifest()
     src = man["store_src"]
     if Path(src["path"]).is_file() and sha256_file(Path(src["path"])) != src["sha256"]:
         raise RuntimeError("export: локальный стор-оригинал изменился после экспорта")
-    trio = list(man["layers_trio"]); l24 = int(man["layer_h24"])
+    have_local = Path(src["path"]).is_file()
     n_pos = int(man["n_pos"])
-    out = {"T_d": list(man["T_d"]), "layers": sorted(trio + [l24])}
+    exp = {k: [int(x) for x in v] for k, v in (man.get("layers_exported") or {}).items()}
+    if not exp:
+        raise RuntimeError("export: в манифесте нет layers_exported — экспорт собран старой версией")
+    need = set(int(x) for x in man["layers_trio"]) | {int(man["layer_h24"])}
     for key in ("h_F", "h_Q"):
-        ls = trio + ([l24] if key == "h_F" else [])
-        top = max(ls) + 1
-        t = torch.zeros(top, n_pos, D, dtype=man["dtype_store"].replace("torch.", ""))
-        for l in ls:
-            sl = _load_tensor(f"{key}_l{l}")
-            if tuple(sl.shape) != (n_pos, D):
-                raise RuntimeError(f"export {key}[{l}]: shape {tuple(sl.shape)} != ({n_pos},{D})")
-            t[l] = sl
-            if Path(src["path"]).is_file():                      # побитовая сверка со срезами оригинала
-                ref = torch.load(src["path"], map_location="cpu", mmap=True, weights_only=True)[key][l]
-                if not torch.equal(sl, ref):
-                    raise RuntimeError(f"export {key}[{l}] != срез стора-оригинала")
-        out[key] = t
+        if not need <= set(exp.get(key, [])):
+            raise RuntimeError(f"export: {key} нет слоёв {sorted(need - set(exp.get(key, [])))}")
+        for l in exp[key]:
+            if f"{key}_l{l}" not in man["tensors"]:
+                raise RuntimeError(f"export: в манифесте нет среза {key}_l{l}")
+    dt = _get_dtype(man["dtype_store"])
+    out = {"T_d": list(man["T_d"]), "layers": sorted(set().union(*exp.values()))}
+    names = {key: {l: f"{key}_l{l}" for l in exp[key]} for key in ("h_F", "h_Q")}
+
+    class _Layers:
+        """Ленивое чтение срезов + обязательная сверка shape/dtype/sha256 (и с оригиналом, если он рядом)."""
+
+        def __init__(self, key):
+            self.key = key
+            self.cache = {}
+            self.ref = (torch.load(src["path"], map_location="cpu", mmap=True, weights_only=True)
+                        if have_local else None)
+
+        def __getitem__(self, idx):
+            # локальный стор — тензор, и потребители пишут и st[k][l], и st[k][l, :n]:
+            # обёрка обязана держать оба, иначе Kaggle-путь падает на локально-рабочем коде
+            if isinstance(idx, tuple):
+                l, slc = idx
+                return self[int(l)][slc]
+            l = int(idx)
+            if l in self.cache:
+                return self.cache[l]
+            if l not in exp[self.key]:
+                raise RuntimeError(f"export: слой {self.key}[{l}] не экспортирован (есть {exp[self.key]})")
+            name = names[self.key][l]
+            t = _load_tensor(name)
+            info = man["tensors"][name]
+            if tuple(t.shape) != (n_pos, D):
+                raise RuntimeError(f"export {name}: shape {tuple(t.shape)} != ({n_pos},{D})")
+            if str(t.dtype) != str(info["dtype"]):
+                raise RuntimeError(f"export {name}: dtype {t.dtype} != {info['dtype']}")
+            if t.dtype != dt:                                   # ядру нужен dtype оригинального стора
+                t = t.to(dt)
+            if self.ref is not None:      # локальный гейт: тот же побитовый контроль, что и задуман
+                ref = self.ref[self.key][l]
+                if not torch.equal(t, ref.to(t.dtype)):
+                    raise RuntimeError(f"export {name} != срез стора-оригинала")
+                del ref
+            self.cache[l] = t
+            return t
+
+        def __len__(self):
+            return len(exp[self.key])
+
+        # те же атрибуты, что у локального тензора-стора (логи/проверки их читают)
+        @property
+        def shape(self):
+            return (len(exp[self.key]), n_pos, D)
+
+        @property
+        def dtype(self):
+            return dt
+
+        @property
+        def device(self):
+            return torch.device("cpu")
+
+        def __repr__(self):
+            return f"<ExportLayers {self.key} {exp[self.key]}>"
+
+    for key in ("h_F", "h_Q"):
+        out[key] = _Layers(key)
     if len(out["T_d"]) != int(man["n_docs"]):
         raise RuntimeError("export: n_docs != len(T_d)")
-    log(f"export-стор: docs={len(out['T_d'])} n_pos={n_pos} layers={out['layers']} (побитово сверен)")
+    log(f"export-стор: docs={len(out['T_d'])} n_pos={n_pos} layers={exp} dtype={dt} "
+        f"(сверка с оригиналом: {'есть' if have_local else 'нет — только shape/dtype'})")
     return out
 
 
@@ -432,12 +501,32 @@ def _load_store():
     return torch.load(STORE3A, map_location="cpu", mmap=True)
 
 
+def check_export() -> int:
+    """Локальный гейт Kaggle-пути: собрать стор из срезов датасета и сверить каждый
+    экспортированный слой с mmap-оригиналом. Раньше этот путь исполнялся только на ядре
+    (и умирал там за секунды) — теперь это обязательная проверка перед push."""
+    if EXPORT_DIR is None:
+        print("FAIL нужен SB5_EXPORT=<каталог экспорта>")
+        return 1
+    t0 = time.time()
+    st = _load_export_store()
+    need = sorted(set(int(l) for l in A_TRIO) | {int(_exp_manifest()["layer_h24"])})
+    for key in ("h_F", "h_Q"):
+        for l in need:
+            t = st[key][l]
+            print(f"  {key}[{l}] shape={tuple(t.shape)} dtype={t.dtype} "
+                  f"rms={float(t.float().pow(2).mean().sqrt()):.4f} сверен=bit")
+    print(f"CHECK_EXPORT_OK layers={st['layers']} n_docs={len(st['T_d'])} t={time.time() - t0:.0f}s")
+    return 0
+
+
 def preflight(n_docs: int = 3) -> int:
     """Загрузка Q + квант + value-anchor + G1 + сборка логитов, на n_docs. Пишет калибры τ.
     НЕ метка. Валидирует: хуки, slice↔блок (value-anchor), tied-head-сборку, G1 (W=I)."""
     log(f"preflight n_docs={n_docs}; store={STORE3A}")
     st = _load_store()
-    assert list(st["layers"]) == list(range(25)), "store layers != 0..24"
+    if list(st["layers"]) != list(range(25)):
+        raise SystemExit(f"SB5_FATAL store layers != 0..24: {list(st['layers'])[:5]}…{list(st['layers'])[-2:]}")
     log(f"store keys={list(st.keys())} h_Q={tuple(st['h_Q'].shape)} dtype={st['h_Q'].dtype}")
 
     # LT fail-closed из text_config (TZ R2-M1)
@@ -1005,6 +1094,8 @@ def main() -> int:
     ap.add_argument("--sensitivity", action="store_true")
     ap.add_argument("--analyze", action="store_true")
     ap.add_argument("--status", action="store_true", help="что уже есть в чекпоинте (для resume-обёртки)")
+    ap.add_argument("--check-export", action="store_true",
+                    help="локальная проверка Kaggle-пути загрузки стора (нужен SB5_EXPORT)")
     ap.add_argument("--n-docs", type=int, default=3)
     ap.add_argument("--n-eval-pos-cap", type=int, default=2000)
     a = ap.parse_args()
@@ -1017,6 +1108,8 @@ def main() -> int:
         return preflight(a.n_docs)
     if a.sensitivity:
         return sensitivity(a.n_docs)
+    if a.check_export:
+        return check_export()
     if a.analyze:
         tr = M.Trackio(TRACKIO_RUN, {"device": str(DEV), "model": str(MODEL), "revision": REV,
                                      "script_sha": script_sha(), "seed": SEED,
