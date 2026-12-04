@@ -1,5 +1,6 @@
 {
  "stage": "light",
+ "script_sha": "493ecd002b613254f8c1aa60e4a2df1034293df3f50e8398448fa080a5161ea5",
  "n_docs": 8,
  "n_pos": 460,
  "rel_head_embed": 0.12622295320034027,
@@ -9,8 +10,23 @@
   "max": 6.300415945940377
  },
  "B_icc": 0.05259778223828215,
- "B_cluster_over_position_ci_width": 0.9372102621682792,
+ "B_cluster_over_position_ci_width": 2.0799241626938443,
+ "B_design_effect": 3.9717746964629415,
+ "B_ci_width_positional": 0.10863661571568961,
+ "B_ci_width_cluster": 0.22595592198034864,
+ "B_cluster_impl": "SB5.boot_ci_cluster, nboot=2000, k=8 (ресемпл доков с возвращением)",
+ "B_per_doc_mean_base": [
+  0.46863386135293683,
+  0.7129902132462581,
+  0.5285526362655897,
+  0.5203622921905995,
+  0.27881019779662214,
+  0.3749957299957612,
+  0.23251982967038234,
+  0.23206399116486318
+ ],
+ "B_ci_scope": "base-mean (не Дельта_chord: плеча chord в этой стадии нет; cluster-CI по D — stage C)",
  "fails": [],
  "verdict": "VERIFY_LIGHT_OK",
- "t_s": 23.6
+ "t_s": 19.3
 }

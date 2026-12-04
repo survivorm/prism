@@ -173,7 +173,6 @@ def stage_light(n_docs: int) -> int:
                     fails.append(f"A4b off-by-one не детектируется ({k_sh:.3} < 2x базы)")
 
     base = np.concatenate(per_doc)
-    doc_ids_a = np.array(doc_ids)
     log(f"A5 disk-only база: mean={base.mean():.4f} median={np.median(base):.4f} max={base.max():.4f} "
         f"n={base.size} (эталон 11:41: mean 0.4686 median 0.2250 max 6.3004, doc0)")
     if not (0.2 < base.mean() < 1.2):
@@ -196,32 +195,38 @@ def stage_light(n_docs: int) -> int:
         nbar = float(ns.mean())
         icc = (msb - msw) / (msb + (nbar - 1) * msw)
         rng = np.random.default_rng(0)
-        ud = np.unique(doc_ids_a)
-        idx_by_doc = {int(d): np.flatnonzero(doc_ids_a == d) for d in ud}
         pb = np.array([base[rng.integers(0, base.size, base.size)].mean() for _ in range(400)])
-
-        def cl_sample() -> float:
-            pick = np.concatenate([idx_by_doc[int(d)][rng.integers(0, len(idx_by_doc[int(d)]),
-                                                                  len(idx_by_doc[int(d)]))]
-                                   for d in ud])
-            return float(base[pick].mean())
-        cb = np.array([cl_sample() for _ in range(400)])
+        # r3: РЕСЕМПЛ ДОКОВ С ВОЗВРАЩЕНИЕМ (k кластеров, не «все доки всегда»). Предыдущая
+        # реализация брала ВСЕ ud каждый раз — фиксированный кластерный набор, дававший ложное
+        # «кластерная проверка пройдена x0.94». Тот же код, что и в машине (SB5.boot_ci_cluster),
+        # чтобы определения CI не разъезжались.
+        lo_c, hi_c, est_c, nd = SB5.boot_ci_cluster([float(x) for x in base],
+                                                    [0.0] * int(base.size), [int(x) for x in ns],
+                                                    nboot=2000)
+        cb_w = hi_c - lo_c
         w_p = float(np.percentile(pb, 97.5) - np.percentile(pb, 2.5))
-        w_c = float(np.percentile(cb, 97.5) - np.percentile(cb, 2.5))
+        w_c = float(cb_w)
         ratio = w_c / max(w_p, EPS_LOG)
         deff = float(1 + (nbar - 1) * max(icc, 0.0))       # implied design effect: n_eff = n/DE
         log(f"B ICC(base-KLD)={icc:+.4f} | ширина 95% CI СРЕДНЕЙ base: position={w_p:.6f} "
             f"cluster-by-doc={w_c:.6f} -> x{ratio:.2f} | DE=1+(nbar-1)ICC={deff:.2f} "
-            f"(n_eff≈{base.size / max(deff, 1.0):.0f} из {base.size}) | МЕРИТ ТОЛЬКО base-mean")
+            f"(n_eff≈{base.size / max(deff, 1.0):.0f} из {base.size}) | k_docs={nd} | "
+            f"МЕРИТ ТОЛЬКО base-mean")
         if ratio < 1.0:
             fails.append(f"B cluster-CI уже позиционного (x{ratio:.2f}) — ресемплинг не захватывает "
                          "между-доковую дисперсию, 'кластерная проверка' ничего не проверяет")
+        # сверка с формулой DE: у корректного cluster-CI ширина ≈ позиционная × √DE (±грубость формулы)
+        if deff > 1.2 and ratio < 1.1 and w_c < 0.8 * w_p * math.sqrt(deff):
+            fails.append(f"B cluster-CI ({w_c:.4f}) заметно уже формулы DE (≈{w_p * math.sqrt(deff):.4f}) "
+                         f"— кластерный ресемпл всё ещё слаб (ICC={icc:+.3f})")
 
     art = {"stage": "light", "script_sha": SB5.script_sha(), "n_docs": n_docs, "n_pos": int(base.size),
            "rel_head_embed": rel_head,
            "A5_disk_only": {"mean": float(base.mean()), "median": float(np.median(base)),
                             "max": float(base.max())},
            "B_icc": icc, "B_cluster_over_position_ci_width": ratio, "B_design_effect": deff,
+           "B_ci_width_positional": w_p, "B_ci_width_cluster": w_c,
+           "B_cluster_impl": "SB5.boot_ci_cluster, nboot=2000, k=8 (ресемпл доков с возвращением)",
            "B_per_doc_mean_base": [float(g.mean()) for g in per_doc],
            "B_ci_scope": "base-mean (не Дельта_chord: плеча chord в этой стадии нет; cluster-CI по D — stage C)",
            "fails": fails,

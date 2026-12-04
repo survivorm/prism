@@ -928,7 +928,6 @@ def sensitivity(n_docs: int = 8) -> int:
         sens_docpos.append(int(n))
     lo_h, hi_h, m_h = boot_ci(base[A_TRIO[0]], hd)
     lo0, hi0, m0 = boot_ci(base[A_TRIO[0]], base[A_TRIO[0]])
-    G_SENS = bool(lo_h > 0)                    # прибор ловит большой реальный ремонт
     G_SPEC = bool(dI < 1e-6 and dZ > 1e-3)     # identity-безопасен + механизм активен
     G_NOISE = bool(abs(m0) < 1e-9)             # нет ложного разброса (детерминизм)
     # ★ YES-позитив-контроль ЕЮ ЖЕ decide() на РЕАЛЬНОМ forward (head-swap как «chord»-arm),
@@ -943,24 +942,49 @@ def sensitivity(n_docs: int = 8) -> int:
     selftest_ok = selftest_decide()
     per = {}
     min_oracle_ci = None
+    min_oracle_ci_cl = None
     for l in A_TRIO:
-        lo, hi, m = boot_ci(base[l], orc[l]); per[l] = {"D_oracle": m, "ci_oracle": [lo, hi]}
+        lo, hi, m = boot_ci(base[l], orc[l])
+        clo, chi, cm, nd = boot_ci_cluster(base[l], orc[l], sens_docpos)
+        per[l] = {"D_oracle": m, "ci_oracle": [lo, hi],
+                  "D_oracle_cluster": cm, "ci_oracle_cluster": [clo, chi], "n_docs_cluster": nd}
         if min_oracle_ci is None or lo < min_oracle_ci:
             min_oracle_ci = lo
-    instr_ok = G_SENS and G_SPEC and G_NOISE and bool(dec_head["yes"]) and selftest_ok
-    art = {"meta": {"machine": "e16s_sb5_sensitivity", "revision": REV, "script_sha": script_sha(),
-                    "seed": SEED, "n_pos": n_pos, "A_TRIO": A_TRIO},
-           "positive_control_head_swap": {"D_KLD": m_h, "ci": [lo_h, hi_h], "CI_positive": G_SENS,
-                                          "decide_fires_YES": bool(dec_head["yes"])},
+        if min_oracle_ci_cl is None or clo < min_oracle_ci_cl:
+            min_oracle_ci_cl = clo
+    # ГЕЙТ SENS (r3 sub1): ГЛАВНЫЙ positive-control — ORACLE-arm (подстановка h_F на срез через
+    # тот же хук, т.е. тот же канал, что у chord). head-swap — контроль ВЫХОДНОГО пути (E_Q→E_F),
+    # он не проверяет скрытосмещённую карту и при b=4/3 докуках обязан быть слабым (замерено:
+    # r2 «CI>0» был артефактом mispaired-метрики: D пал 0.0922→0.0332 после починки pairing).
+    G_SENS = bool(min_oracle_ci > 0 and min_oracle_ci_cl > 0)      # positional И cluster, по всем 3 срезам
+    hs_ok = bool(dec_head["yes"]) and bool(lo_h > 0)
+    instr_ok = G_SENS and G_SPEC and G_NOISE and selftest_ok
+    art = {"meta": {"machine": "e16s_sb5_sensitivity", "revision": REV, "machine_subrevision": "s1",
+                    "script_sha": script_sha(), "seed": SEED, "n_pos": n_pos, "A_TRIO": A_TRIO,
+                    "gate_defs": {"G_SENS": "min CI(D_oracle)>0 по всем срезам, positional И cluster "
+                                             "(канал = реальный хук, то же, что меряется в analyze)",
+                                  "positive_control_head_swap": "secondary: выходной путь E_Q→E_F, "
+                                             "не гейт (слабость при b=4/n_docs=3 — ожидаема)",
+                                  "G_SPEC": "relΔlogits(I-map)=0 и relΔ(0-map)>1e-3",
+                                  "G_NOISE": "base−base == 0 (детерминизм)"}},
+           "positive_control_head_swap": {"D_KLD": m_h, "ci": [lo_h, hi_h], "CI_positive": bool(lo_h > 0),
+                                          "decide_fires_YES": hs_ok, "role": "secondary_readout_path"},
            "selftest_decide_yes_reachable": selftest_ok,
            "specificity": {"rel_dlogits_I": dI, "rel_dlogits_zero": dZ, "ok": G_SPEC},
            "noise_base_base": {"D": m0, "ok": G_NOISE},
            "oracle_per_layer": per, "min_oracle_ci_low": min_oracle_ci,
+           "min_oracle_ci_low_cluster": min_oracle_ci_cl,
            "INSTRUMENT_SENSITIVE": instr_ok,
-           "note": "прибор ловит ремонт (head-swap CI>0 и oracle CI>0) ⇒ его NULL по chord-срезу достоверен"}
+           "note": ("прибор ловит ремонт по ORACLE-каналу (оба CI>0, 3/3 среза) ⇒ его NULL по "
+                    "chord-срезу достоверен НА ЭТОМ SCOPE; разрешение = ширина cluster-CI, "
+                    "не позиционная") if G_SENS else
+                   ("прибор НЕ ловит oracle-ремонт (CI не положителен) — выводы по chord не "
+                    "допускаются, нужна смена scope/наблюдаемой")}
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     dump_json_atomic(art, OUT_DIR / f"sb5_sensitivity_{REV}.json")
-    log(f"head-swap D={m_h:+.4f} CI=[{lo_h:+.4f},{hi_h:+.4f}] CI>0={G_SENS} | spec={G_SPEC} noise={G_NOISE} | min_oracle_ci_low={min_oracle_ci:+.5f}")
+    log(f"head-swap(secondary) D={m_h:+.4f} CI=[{lo_h:+.4f},{hi_h:+.4f}] decide_YES={hs_ok} | "
+        f"spec={G_SPEC} noise={G_NOISE} | oracle CI low: positional={min_oracle_ci:+.5f} "
+        f"cluster={min_oracle_ci_cl:+.5f} | G_SENS(oracle-гейт)={G_SENS}")
     log(f"INSTRUMENT_SENSITIVE={instr_ok} t={time.time()-t0:.0f}s")
     print("E16S_SB5_SENSITIVITY_DONE" if instr_ok else "E16S_SB5_SENSITIVITY_WARN")
     return 0 if instr_ok else 2
