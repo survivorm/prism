@@ -161,8 +161,9 @@ def synth_rows(D: int = 256, n: int = 6000, k_folds: int = 8, noise: float = 0.0
         f["G"], f["B"] = Xf.T @ Xf, Xf.T @ Yf
         f["sst"] = float((Yf ** 2).sum())
         f["n"] = int(len(f["test"]))
-    return {"G": G, "B": B, "sst": float((Y ** 2).sum()), "n": n, "folds": fl,
-            "ev": torch.linalg.eigvalsh(G).clamp_min(0.0), "V": V, "A_star": A_star}
+    return {"G": G, "B": B, "sst": float((Y ** 2).sum()), "n": n, "folds": fl, "X": X, "Y": Y,
+            "noise": float(noise), "ev": torch.linalg.eigvalsh(G).clamp_min(0.0), "V": V,
+            "A_star": A_star}
 
 
 def band_risk(A: torch.Tensor, st: dict) -> dict:
@@ -253,6 +254,33 @@ def main() -> int:
         inst = float(sum((x - base).norm() for x in fits) / len(fits) / base.norm())
         globals().setdefault("_inst", {})[nm] = inst
         print(f"   T3 {nm}: λ_rel={rec['par']:.1e} межфолд.неустойч={inst:.4f}")
+    # stability_ratio (ТЗ §4 T3): наблюдаемый межфолдовый разброс / MC-разброс fit'ов ТОГО ЖЕ
+    # размера фолда при шуме той же σ. ≈1 ⇒ разброс объясняется размером фолда; ≫1 ⇒ структурой
+    # (выбросы/аномальные доки). МЕРИТСЯ и отчитывается; вердикт — абсолютный порог ниже.
+    n_f = st3["folds"][0]["n"]
+    noise = float(st3.get("noise", 0.05))
+    X0, Y0, ns = st3["X"], st3["Y"], st3["n"]
+    spread_mc = []
+    for rep in range(4):
+        gen = torch.Generator().manual_seed(1000 + rep)
+        Xn = X0 + noise * torch.randn(X0.shape, dtype=torch.float64, generator=gen)
+        Yn = Y0 + noise * torch.randn(Y0.shape, dtype=torch.float64, generator=gen)
+        fl = []
+        for j_ in range(len(st3["folds"])):
+            idx = st3["folds"][j_]["test"]
+            keep = torch.ones(ns, dtype=torch.bool); keep[idx] = False
+            Xk, Yk = Xn[keep], Yn[keep]                    # gramma train-фолда заново (S×S)
+            ev_tr, V_tr = P2.eigen_G(Xk.T @ Xk)
+            A_b, _ = P2.solve_generalized_ridge(ev_tr, V_tr.T @ (Xk.T @ Yk),
+                                                P2.prior_mean(I3, V_tr), par)
+            fl.append(V_tr @ A_b)
+        base_mc = sum(fl) / len(fl)
+        spread_mc.append(float(sum((x - base_mc).norm() for x in fl) / len(fl) / base_mc.norm()))
+    mc = float(sum(spread_mc) / len(spread_mc))
+    ratio = (i_new_val := globals()["_inst"]["новая (A₀=I)"]) / mc if mc > 0 else float("inf")
+    print(f"   T3 stability_ratio = {globals()['_inst']['новая (A₀=I)']:.4f}/{mc:.4f} = "
+          f"{ratio:.2f} (MC-разброс размера фолда; ≈1 ⇒ разброс = размер фолда)")
+    globals()["_stab"] = {"mc_spread": mc, "stability_ratio": ratio}
     i_new, i_old = globals()["_inst"]["новая (A₀=I)"], globals()["_inst"]["прежняя (A₀=0)"]
     chk("T3 нетривиален: неустойчивость прежней > 1e-3 (иначе гейт вакуумен)", i_old > 1e-3,
         f"прежняя {i_old:.4f}")
@@ -274,6 +302,12 @@ def main() -> int:
     crits = P2.criteria_with_folds(st4, I, LAM_REL, method="ridge")
     for r, c in zip(rows, crits):
         r["gcv"], r["sure"], r["loo"] = c["gcv"], c["sure"], c["loo_fold"]
+    # T4(а) структурный: dof обязан равняться tr S(λ)=Σ g/(g+λ) (замер в ТЗ: 29.9897 при D=30)
+    for r in rows[:2]:
+        lam = r["par"] * float(st4["G"].diagonal().mean())
+        tr_S = float((ev / (ev + lam)).sum())
+        chk(f"T4(а) df == tr S(λ) при λ_rel={r['par']:.1e}",
+            abs(r["df"] - tr_S) <= 1e-8 * max(1.0, tr_S), f"df={r['df']:.6f} trS={tr_S:.6f}")
     oracle = min(r["risk"] for r in rows)
     for crit in ("gcv", "sure", "loo"):
         pick = min(rows, key=lambda r: r[crit])
