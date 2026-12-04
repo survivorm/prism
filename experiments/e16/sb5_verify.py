@@ -212,7 +212,7 @@ def stage_light(n_docs: int) -> int:
             fails.append(f"B position-CI занижен в {ratio:.1f}x (ICC={icc:+.3f}) => "
                          "«прибор разрешает 0.005 nat» требует cluster-CI по докам")
 
-    art = {"stage": "light", "n_docs": n_docs, "n_pos": int(base.size),
+    art = {"stage": "light", "script_sha": SB5.script_sha(), "n_docs": n_docs, "n_pos": int(base.size),
            "rel_head_embed": rel_head,
            "A5_disk_only": {"mean": float(base.mean()), "median": float(np.median(base)),
                             "max": float(base.max())},
@@ -333,7 +333,7 @@ def stage_hookyes(n_docs: int) -> int:
             fails.append(f"C l={l}: distance-matched null ЛУЧШЕ base ({nm:.5f} < {bm:.5f}) — null не нуль")
 
     any_yes = any(p["decide_yes"] for p in per.values())
-    art = {"stage": "hookyes", "n_docs": n_docs, "n_pos": int(n_pos), "per_layer": per,
+    art = {"stage": "hookyes", "script_sha": SB5.script_sha(), "n_docs": n_docs, "n_pos": int(n_pos), "per_layer": per,
            "ANY_LAYER_YES": any_yes, "fails": fails,
            "verdict": "HOOKYES_MACHINE_CAN_SAY_YES" if any_yes and not fails
            else "HOOKYES_MACHINE_CANNOT_SAY_YES", "t_s": round(time.time() - t0, 1)}

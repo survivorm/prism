@@ -11,8 +11,7 @@ per-position (held-out). Отклик = KL(P_R‖P_F) полный словар�
 Логи: stdout (+ tee в logs/E16s/e16s_sb5_<mode>_r1.log). Тяжёлый прогон — только ./run_one.sh.
 """
 from __future__ import annotations
-import argparse, hashlib, json, math, os, random, sys, time
-from datetime import datetime
+import argparse, hashlib, io, json, math, os, random, sys, time
 from pathlib import Path
 
 sys.modules["fla"] = None
@@ -25,14 +24,24 @@ sys.path.insert(0, str(ROOT / "tools"))
 import e16s_sb2_sweep as M
 from e16s_sb2_extract import CAP, quantize_model_
 import e16s_sb3a_layers as S3
-from e16s_sb3a_layers import fold_grams
 import prism_map as PM
 from artifact_io import dump_json_atomic
 
-MODEL = Path("/data/Qwen/Qwen3.5-0.8B")
-PIN = ROOT / "data/calib_pins/wiki__Qwen_Qwen3.5_0.8B__n512__min1__max256__plain.json"
-STORE3A = Path("/data/e16s_sb3a/sb3a_layers.pt")
-OUT_DIR = ROOT / "results/E16s"
+MODEL = Path(os.environ.get("SB5_MODEL", "/data/Qwen/Qwen3.5-0.8B"))
+PIN = Path(os.environ.get("SB5_PIN", str(ROOT / "data/calib_pins/wiki__Qwen_Qwen3.5_0.8B__n512__min1__max256__plain.json")))
+STORE3A = Path(os.environ.get("SB5_STORE", "/data/e16s_sb3a/sb3a_layers.pt"))
+# Kaggle-датасет (sb5_export_kaggle.py): если задан — стор/токены/пин/модель берутся из него,
+# /data не нужен. Манифест датасета обязателен и сверяется побитово (см. _load_export).
+EXPORT_DIR = Path(os.environ["SB5_EXPORT"]) if os.environ.get("SB5_EXPORT") else None
+OUT_DIR = Path(os.environ.get("SB5_OUT", str(ROOT / "results/E16s")))
+OUT_DIR.mkdir(parents=True, exist_ok=True)      # в Kaggle-ядре каталога репо нет
+CKPT_DIR = Path(os.environ.get("SB5_CKPT", str(OUT_DIR)))
+# Точность решения (fp64-KLD) на T4 деградирована в ~32 раза и ест гигабайты на чанк —
+# поэтому дефолт cpu; cuda только явным SB5_ALLOW_CUDA=1 (осознанная смена чисел).
+DEV = torch.device(os.environ.get("SB5_DEV", "cpu"))
+if DEV.type == "cuda":
+    if os.environ.get("SB5_ALLOW_CUDA") != "1":
+        raise RuntimeError("SB5_DEV=cuda требует SB5_ALLOW_CUDA=1 (fp64-метрика на T4 = смена чисел/памяти)")
 REV = "r2"
 TRACKIO_RUN = f"exp113_e16s_sb5_restore_{REV}"
 A_TRIO = [3, 11, 23]        # входы full-attention блоков (TZ §0), GDN-контроль [4,12,20]
@@ -42,6 +51,7 @@ ROWMIN = M.ROWMIN
 D = 1024
 SEED = 0
 N_SELF = 4000               # синт. позиций в self_check
+CK_EVERY = 5                # checkpoint/resume: писать чекпоинт каждые N доков
 BUDGET_ANALYZE = 5400.0     # TZ §8; уточняется preflight-замером
 ARM = ["base", "chord", "oracle", "null_rand", "null_wrong"]
 torch.manual_seed(SEED)
@@ -58,8 +68,196 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
+def script_sha() -> str:
+    """Провенанс кода машины. В Kaggle-ядре __file__ = .ipynb (обёртка-драйвер), а не исходник
+    машины ⇒ обёртка передаёт SB5_SCRIPT_SHA явным env; локально — sha самого файла."""
+    ov = os.environ.get("SB5_SCRIPT_SHA")
+    return ov if ov else sha256_file(Path(__file__))
+
+
+# ------------------------------------------------------------ Kaggle-датасет (sb5_export_kaggle.py)
+def _read_ds(name: str, info: dict) -> bytes:
+    if info["kind"] == "single":
+        raw = (EXPORT_DIR / info["file"]).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != info["sha256"]:
+            raise RuntimeError(f"export {name}: sha цельного файла != манифесту")
+        return raw
+    buf = []
+    for p in info["parts"]:
+        raw = (EXPORT_DIR / p["file"]).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != p["sha256"]:
+            raise RuntimeError(f"export {name}: sha шарда {p['file']} != манифесту")
+        buf.append(raw)
+    return b"".join(buf)
+
+
+EXP_MAN = None
+
+
+def _exp_manifest() -> dict:
+    global EXP_MAN
+    if EXP_MAN is None:
+        EXP_MAN = json.loads((EXPORT_DIR / "MANIFEST.json").read_text(encoding="utf-8"))
+    return EXP_MAN
+
+
+def _load_tensor(name: str) -> torch.Tensor:
+    man = _exp_manifest()
+    info = man["tensors"][name] if name in man["tensors"] else man["ids"]
+    return torch.load(io.BytesIO(_read_ds(name, info)), map_location="cpu", weights_only=True)
+
+
+def _load_export_store() -> dict:
+    """Собрать стор из срезов датасета; побитовая сверка с оригиналом гарантирует, что Kaggle-прогон
+    видит ровно те же числа, что локальный (store_src.sha256 из манифеста стора)."""
+    man = _exp_manifest()
+    src = man["store_src"]
+    if Path(src["path"]).is_file() and sha256_file(Path(src["path"])) != src["sha256"]:
+        raise RuntimeError("export: локальный стор-оригинал изменился после экспорта")
+    trio = list(man["layers_trio"]); l24 = int(man["layer_h24"])
+    n_pos = int(man["n_pos"])
+    out = {"T_d": list(man["T_d"]), "layers": sorted(trio + [l24])}
+    for key in ("h_F", "h_Q"):
+        ls = trio + ([l24] if key == "h_F" else [])
+        top = max(ls) + 1
+        t = torch.zeros(top, n_pos, D, dtype=man["dtype_store"].replace("torch.", ""))
+        for l in ls:
+            sl = _load_tensor(f"{key}_l{l}")
+            if tuple(sl.shape) != (n_pos, D):
+                raise RuntimeError(f"export {key}[{l}]: shape {tuple(sl.shape)} != ({n_pos},{D})")
+            t[l] = sl
+            if Path(src["path"]).is_file():                      # побитовая сверка со срезами оригинала
+                ref = torch.load(src["path"], map_location="cpu", mmap=True, weights_only=True)[key][l]
+                if not torch.equal(sl, ref):
+                    raise RuntimeError(f"export {key}[{l}] != срез стора-оригинала")
+        out[key] = t
+    if len(out["T_d"]) != int(man["n_docs"]):
+        raise RuntimeError("export: n_docs != len(T_d)")
+    log(f"export-стор: docs={len(out['T_d'])} n_pos={n_pos} layers={out['layers']} (побитово сверен)")
+    return out
+
+
+def export_docs() -> list[torch.Tensor]:
+    """Токены из датасета. Длины обязаны совпасть с T_d стора — иначе стор и токены разъехались."""
+    man = _exp_manifest()
+    ids = _load_tensor("ids")
+    docs = [ids[i][ids[i] >= 0].long().unsqueeze(0) for i in range(ids.shape[0])]
+    lens = [int(d.shape[1]) for d in docs]
+    if lens != list(man["T_d"]):
+        bad = sum(a != b for a, b in zip(lens, man["T_d"]))
+        raise RuntimeError(f"export: длины доков != T_d стора (расхождений {bad})")
+    if PIN.is_file():                                            # тот же пин ⇒ токены побитово те же
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            from transformers import AutoTokenizer
+            tok = AutoTokenizer.from_pretrained(str(_model_dir()))
+            texts = json.loads(PIN.read_text(encoding="utf-8"))["texts"]
+            for i, t in enumerate(texts[:min(len(docs), 64)]):
+                ref = tok(t, return_tensors="pt", truncation=True, max_length=CAP).input_ids[0]
+                if not torch.equal(ref, docs[i][0][:ref.shape[0]]):
+                    raise RuntimeError(f"export: токены дока {i} != токенизация пина (дрейф токенизатора)")
+        log(f"export-токены: {len(docs)} доков, побитово совпали с пином (выборка 64)")
+    return docs
+
+
+def _model_dir() -> Path:
+    """Собрать каталог модели из датасета (мелкие файлы из tar + склейка шардов)."""
+    man = _exp_manifest()
+    dst = CKPT_DIR / "model_rebuilt"
+    dst.mkdir(parents=True, exist_ok=True)
+    b = man["model_bundle"].get("bundle")
+    if b:
+        import tarfile
+        with tarfile.open(EXPORT_DIR / b["file"]) as tf:
+            for m in tf.getmembers():
+                if m.isfile() and not (dst / m.name).is_file():
+                    tf.extract(m, path=dst, filter="data")
+    for f, d in man["model_bundle"].items():
+        if f == "bundle":
+            continue
+        out = dst / f
+        if out.is_file() and sha256_file(out) == d["sha256_full"]:
+            continue
+        raw = b"".join((EXPORT_DIR / p["file"]).read_bytes() for p in d["parts"])
+        if hashlib.sha256(raw).hexdigest() != d["sha256_full"]:
+            raise RuntimeError(f"export: склейка модели {f} != оригиналу")
+        out.write_bytes(raw)
+    return dst
+
+
+# ------------------------------------------------------------ checkpoint / resume
+def ckpt_status() -> int:
+    """Для обёртки Kaggle: что уже сделано (между сессиями), без загрузки модели."""
+    import glob
+    files = sorted(glob.glob(str(CKPT_DIR / f"sb5_ckpt_{REV}_*.json")))
+    if not files:
+        print("SB5_STATUS none")
+        return 0
+    for f in files:
+        d = json.loads(Path(f).read_text(encoding="utf-8"))
+        td = sorted(d.get("t_per_doc") or [])
+        med = td[len(td) // 2] if td else 0.0
+        n_done = len(d.get("done", []))
+        sc = d.get("scope", {})
+        print(f"SB5_STATUS file={Path(f).name} scope={d['scope_hash']} docs={n_done}/"
+              f"{sc.get('n_eval_docs')} cap={sc.get('n_pos_cap')} dev={sc.get('dev')} "
+              f"t_med={med:.1f}s left={int(sc.get('n_eval_docs', 0)) - n_done} "
+              f"eta_s={med * max(int(sc.get('n_eval_docs', 0)) - n_done, 0):.0f} "
+              f"written={d.get('written')}")
+    print("SB5_STATUS_DONE")
+    return 0
+
+
+def ckpt_path(scope: str) -> Path:
+    return CKPT_DIR / f"sb5_ckpt_{REV}_{scope}.json"
+
+
+def scope_hash(n_eval_docs: int, n_pos_cap: int) -> tuple[str, dict]:
+    """Отпечаток скоупа прогона. Resume обязан совпасть всем, иначе чекпоинт с других чисел."""
+    man = _exp_manifest() if EXPORT_DIR is not None else None
+    sc = {"rev": REV, "script_sha": script_sha(), "seed": SEED, "a_trio": A_TRIO,
+          "k_folds": K_FOLDS, "n_eval_docs": n_eval_docs, "n_pos_cap": n_pos_cap,
+          "bits": M.BITS, "group": M.GROUP, "rowmin": ROWMIN, "cap": CAP, "dev": str(DEV),
+          "store_sha": (man or {}).get("store_src", {}).get("sha256") or sha256_file(STORE3A),
+          "tau": None}
+    h = hashlib.sha256(json.dumps(sc, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    return h, sc
+
+
+def ckpt_load(scope: str) -> dict | None:
+    p = ckpt_path(scope)
+    if not p.is_file():
+        return None
+    d = json.loads(p.read_text(encoding="utf-8"))
+    if d.get("scope_hash") != scope:
+        raise RuntimeError(f"чекпоинт {p.name}: scope_hash != текущего скоупа — resume запрещён")
+    log(f"resume: чекпоинт {len(d.get('done', []))} доков готово "
+        f"(позиций {max((d['acc']['base'][k]['n'] for k in d['acc']['base']), default=0)})")
+    return d
+
+
+def ckpt_save(scope: str, sc: dict, acc: dict, done: list[int], t_per_doc: list[float]) -> None:
+    kl = {a: {l: acc[a][l]["kl_pos"] for l in A_TRIO} for a in ARM}
+    agg = {a: {l: {"agree": acc[a][l]["agree"], "nll": acc[a][l]["nll"], "n": acc[a][l]["n"]}
+               for l in A_TRIO} for a in ARM}
+    body = {"scope_hash": scope, "scope": sc, "done": sorted(done), "acc": {a: {l: {**agg[a][l],
+            "kl_pos": kl[a][l]} for l in A_TRIO} for a in ARM}, "t_per_doc": t_per_doc,
+            "written": time.strftime("%Y-%m-%dT%H:%M:%S"), "n_done": len(done)}
+    p = ckpt_path(scope)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(p)                                  # атомарно: полупичанный чекпоинт = битый прогон
+
+
 def build_docs(tok, n_docs: int):
-    """Пин → токенизированные доки (как sb3a: CAP truncation). tok — готовый AutoTokenizer."""
+    """Пин → токенизированные доки (как sb3a: CAP truncation). tok — готовый AutoTokenizer.
+    SB5_EXPORT: токены из датасета (сверка с пином побитово, см. _load_export), не перетокенизация."""
+    if EXPORT_DIR is not None:
+        docs = export_docs()
+        if len(docs) < n_docs:
+            raise RuntimeError(f"export: доков {len(docs)} < запрошенных {n_docs}")
+        return docs[:n_docs], [int(d.shape[1]) for d in docs[:n_docs]], None
     texts = json.loads(PIN.read_text(encoding="utf-8"))["texts"]
     docs = [tok(t, return_tensors="pt", truncation=True, max_length=CAP).input_ids for t in texts[:n_docs]]
     lens = [int(d.shape[1]) for d in docs]
@@ -147,15 +345,30 @@ def self_check() -> int:
 # ------------------------------------------------------------------ preflight: валидация опасной машинерии
 def build_tokenizer():
     from transformers import AutoTokenizer
-    return AutoTokenizer.from_pretrained(str(MODEL))
+    src = _model_dir() if EXPORT_DIR is not None else MODEL
+    return AutoTokenizer.from_pretrained(str(src))
+
+
+def _load_causal():
+    """fp32 eval-модель на DEV из того источника, который задан (локальный чекпоинт или датасет).
+    Точность НЕ меняется по платформе: fp32 в обоих случаях (см. guard DEV)."""
+    from transformers import AutoModelForCausalLM
+    src = _model_dir() if EXPORT_DIR is not None else MODEL
+    return AutoModelForCausalLM.from_pretrained(str(src), dtype=torch.float32).eval().to(DEV)
+
+
+def _load_store():
+    """Стор: локальный /data (mmap) или сборка из Kaggle-датасета с побитовой сверкой."""
+    if EXPORT_DIR is not None:
+        return _load_export_store()
+    return torch.load(STORE3A, map_location="cpu", mmap=True)
 
 
 def preflight(n_docs: int = 3) -> int:
     """Загрузка Q + квант + value-anchor + G1 + сборка логитов, на n_docs. Пишет калибры τ.
     НЕ метка. Валидирует: хуки, slice↔блок (value-anchor), tied-head-сборку, G1 (W=I)."""
-    dev = torch.device("cpu")
     log(f"preflight n_docs={n_docs}; store={STORE3A}")
-    st = torch.load(STORE3A, map_location="cpu", mmap=True)
+    st = _load_store()
     assert list(st["layers"]) == list(range(25)), "store layers != 0..24"
     log(f"store keys={list(st.keys())} h_Q={tuple(st['h_Q'].shape)} dtype={st['h_Q'].dtype}")
 
@@ -174,13 +387,12 @@ def preflight(n_docs: int = 3) -> int:
     docs, lens, _ = build_docs(tok, n_docs)
     log(f"доков {len(docs)} lens={lens}")
 
-    from transformers import AutoModelForCausalLM
-    mQ = AutoModelForCausalLM.from_pretrained(str(MODEL), dtype=torch.float32).eval()
+    mQ = _load_causal()
     q = quantize_model_(mQ, M.BITS)
     core = mQ.model
     E_Q = core.embed_tokens.weight.detach().clone()
     # E_F: fp32 tied (из fp32 модели — но tie ⇒ embed; грузим fp32 embed отдельно, mQ уже квант)
-    mF = AutoModelForCausalLM.from_pretrained(str(MODEL), dtype=torch.float32).eval()
+    mF = _load_causal()
     E_F = mF.model.embed_tokens.weight.detach().clone()
     del mF
     log(f"E_Q={tuple(E_Q.shape)} E_F={tuple(E_F.shape)} quant={json.dumps(M.san(q), ensure_ascii=False)[:120]}")
@@ -306,7 +518,7 @@ def _run_fwd(core, ids, map_per_l=None, oracle_per_l=None, n_pos=None):
     Интервенция — на срезе eval-позиций дока [ROWMIN : ROWMIN+n_pos] = ровно те строки стора,
     что идут в метрику (r2: раньше была одна позиция slice(l,l+1) — REVIEW FATAL F1).
     Возврат ({l: logits_full}, base_logits). Каждый (arm,layer) — ОТДЕЛЬНЫЙ forward (атрибуция послойная)."""
-    cap = {}; hooks = []; src = {}
+    hooks = []; src = {}
     n_pos = int(ids.shape[1] - M.ROWMIN) if n_pos is None else int(n_pos)
     slv = slice(M.ROWMIN, M.ROWMIN + n_pos)
     for l, Mx in (map_per_l or {}).items():
@@ -315,7 +527,7 @@ def _run_fwd(core, ids, map_per_l=None, oracle_per_l=None, n_pos=None):
         hooks.append(core.layers[l].register_forward_pre_hook(_mk_oracle(slv, H))); src[l] = 1
     try:
         with torch.no_grad():
-            hs = S3.fwd_hs(mQ_G, ids)
+            hs = S3.fwd_hs(mQ_G, ids.to(DEV))
     finally:
         for hh in hooks:
             hh.remove()
@@ -388,7 +600,7 @@ def selftest_decide() -> bool:
 def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
     global mQ_G, E_Q_G, E_F_G
     t_start = time.time(); tr.stage("load")
-    st = torch.load(STORE3A, map_location="cpu", mmap=True)
+    st = _load_store()
     lens = st["T_d"]; n_all = len(lens)
     log(f"store docs={n_all} n_pos={sum(T-M.ROWMIN for T in lens)}")
     mfolds = M.kfold(M.doc_slices(lens), K_FOLDS)      # r2: ГЛОБАЛЬНЫЕ строки стора (F2: был arange)
@@ -405,26 +617,45 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
         log(f"fit l={l} (chord/PM) r2_loo={r2:.4f} lam={lam_l:.1e} dist_I(folds)={dist_I[l]}")
     gq = torch.Generator().manual_seed(SEED)
     Qrand = {k: torch.linalg.qr(torch.randn(D, D, generator=gq, dtype=torch.float64))[0] for k in range(K_FOLDS)}
-    I_D = torch.eye(D, dtype=torch.float64)
 
     tok = build_tokenizer()
-    from transformers import AutoModelForCausalLM
-    mQ_G = AutoModelForCausalLM.from_pretrained(str(MODEL), dtype=torch.float32).eval()
+    mQ_G = _load_causal()
     quantize_model_(mQ_G, M.BITS)
     core = mQ_G.model; E_Q_G = core.embed_tokens.weight.detach().float()
-    mF = AutoModelForCausalLM.from_pretrained(str(MODEL), dtype=torch.float32).eval()
+    mF = _load_causal()
     E_F_G = mF.model.embed_tokens.weight.detach().float(); del mF
-    cfg = json.loads((MODEL / "config.json").read_text(encoding="utf-8"))
+    cfg = json.loads(((_model_dir() if EXPORT_DIR is not None else MODEL) / "config.json").read_text(encoding="utf-8"))
     LT = cfg.get("text_config", cfg)["layer_types"]
     assert [i for i, t in enumerate(LT) if "full" in t] == [3, 7, 11, 15, 19, 23] and len(LT) == 24
     tr.stage("eval")
     acc = {a: {l: {"kl": 0.0, "agree": 0.0, "nll": 0.0, "n": 0, "kl_pos": []} for l in A_TRIO} for a in ARM}
     holdout_ok = True; dpos = 0
+    # checkpoint/resume: сессия (локальная или Kaggle) может оборваться — готовые доки не пересчитываются;
+    # resume по чужому скоупу запрещён (scope_hash = script_sha + стор + скоуп + DEV)
+    s_hash, sc = scope_hash(n_eval_docs, n_eval_pos_cap)
+    ck = ckpt_load(s_hash)
+    done: list[int] = []
+    t_doc: list[float] = []
+    if ck:
+        done = list(ck["done"])
+        t_doc = list(ck.get("t_per_doc") or [])
+        for a in ARM:
+            for l in A_TRIO:
+                s = ck["acc"][a].get(str(l)) or ck["acc"][a].get(l)
+                acc[a][l] = {"kl": sum(s["kl_pos"]), "agree": s["agree"], "nll": s["nll"], "n": s["n"],
+                             "kl_pos": list(s["kl_pos"])}
+        dpos = max(acc["base"][l]["n"] for l in A_TRIO)
+        log(f"resume: {len(done)}/{n_eval_docs} доков из чекпоинта (pos={dpos}), t/док медиана "
+            f"{sorted(t_doc)[len(t_doc) // 2] if t_doc else 0.0:.1f} s")
+    done_set = set(done); n_new_done = 0
     docs_all, _, _ = build_docs(tok, n_all)
     base_off = [0]
     for T in lens:
         base_off.append(base_off[-1] + (T - M.ROWMIN))
     for di in range(n_eval_docs):
+        if di in done_set:
+            continue
+        t0_doc = time.time()
         full_n = lens[di] - M.ROWMIN
         if full_n <= 0:
             continue
@@ -456,13 +687,18 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
         # fail-closed: карта fold k НЕ должна была видеть eval-док di на обучении
         _td = set(mfolds[k]["test_docs"])
         holdout_ok = holdout_ok and (di in _td) and (di not in mfolds[k]["train_docs"]) and (doc2fold[di] == k)
-        if di == 0:
-            t_est = (time.time() - t_start) * n_eval_docs * 1.15
-            log(f"doc0 npos={npos} t_est_eval={t_est:.0f}s (BUDGET={BUDGET_ANALYZE:.0f}) rss={S3.rss():.2f}G")
+        if di == 0 or (done_set and len(done_set) == 1 and di == max(done_set) + 1):
+            t_est = (time.time() - t_start + sum(t_doc)) * n_eval_docs * 1.15 / max(len(done), 1)
+            log(f"doc{di} npos={npos} t_est_eval={t_est:.0f}s (BUDGET={BUDGET_ANALYZE:.0f}) rss={S3.rss():.2f}G")
         if tr.on and (di + 1) % 10 == 0:
             tr.stage(f"doc{di+1}_pos{dpos}")
         if (di + 1) % 5 == 0:
             log(f"doc {di+1}/{n_eval_docs} pos={dpos} rss={S3.rss():.2f}G")
+        done.append(di); t_doc.append(time.time() - t0_doc); n_new_done += 1
+        if (di + 1) % CK_EVERY == 0 or di == n_eval_docs - 1:
+            ckpt_save(s_hash, sc, acc, done, t_doc)
+            tr.stage(f"ckpt_doc{di+1}_pos{dpos}")
+    ckpt_save(s_hash, sc, acc, done, t_doc)
     tr.stage("metrics")
     per = {l: {a: {"KLD": acc[a][l]["kl"] / max(acc[a][l]["n"], 1),
                    "agree@1": acc[a][l]["agree"] / max(acc[a][l]["n"], 1),
@@ -478,8 +714,10 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
                      "gates_ok": d["gates_ok"], "SB5_RESTORE": "YES" if d["yes"] else "NO"}
         yes_layers += int(d["yes"])
     verdict = "SB5_RESTORE_YES" if yes_layers >= 2 else "SB5_RESTORE_NO"
-    out = {"meta": {"machine": "e16s_sb5", "revision": REV, "script_sha": sha256_file(Path(__file__)),
-                    "tz": "TZ_E16S_SB5.md", "seed": SEED, "model": str(MODEL), "dev": "cpu",
+    out = {"meta": {"machine": "e16s_sb5", "revision": REV, "script_sha": script_sha(),
+                    "tz": "TZ_E16S_SB5.md", "seed": SEED, "model": str(MODEL), "dev": str(DEV),
+                    "platform": "kaggle" if EXPORT_DIR is not None else "local",
+                    "scope_hash": s_hash, "n_docs_new": n_new_done, "n_docs_resumed": len(done) - n_new_done,
                     "A_TRIO": A_TRIO, "n_eval_docs": n_eval_docs, "n_eval_pos": dpos, "holdout_ok": bool(holdout_ok)},
            "calibration": {"dist_I_folds": dist_I, "lam": lam, "tau_val_preflight": 6.64e-5},
            "per_layer": per, "labels": labels, "verdict": verdict, "status": "ok"}
@@ -504,7 +742,7 @@ def sensitivity(n_docs: int = 8) -> int:
     Точность: ширина CI на base−base == 0; орakл даёт минимальный ловимый эффект."""
     global mQ_G, E_Q_G, E_F_G
     t0 = time.time(); log(f"SENSITIVITY старт n_docs={n_docs}")
-    st = torch.load(STORE3A, map_location="cpu", mmap=True)
+    st = _load_store()
     lens = st["T_d"]; n_all = len(lens)
     mf = M.kfold(M.doc_slices(lens), K_FOLDS)          # r2: ГЛОБАЛЬНЫЕ строки (F2)
     _assert_folds_partition(mf, lens)
@@ -513,11 +751,10 @@ def sensitivity(n_docs: int = 8) -> int:
         fg = [PM.fold_grams(st["h_F"][l], st["h_Q"][l], f["test"]) for f in mf]
         Al, lam_l, r2 = PM.chord_fit(fg); Wf[l] = Al[0]; log(f"fit l={l} r2_loo={r2:.4f}")
     tok = build_tokenizer()
-    from transformers import AutoModelForCausalLM
-    mQ_G = AutoModelForCausalLM.from_pretrained(str(MODEL), dtype=torch.float32).eval()
+    mQ_G = _load_causal()
     quantize_model_(mQ_G, M.BITS)
     core = mQ_G.model; E_Q_G = core.embed_tokens.weight.detach().float()
-    mF = AutoModelForCausalLM.from_pretrained(str(MODEL), dtype=torch.float32).eval()
+    mF = _load_causal()
     E_F_G = mF.model.embed_tokens.weight.detach().float(); del mF
     base_off = [0]
     for T in lens:
@@ -565,7 +802,7 @@ def sensitivity(n_docs: int = 8) -> int:
         if min_oracle_ci is None or lo < min_oracle_ci:
             min_oracle_ci = lo
     instr_ok = G_SENS and G_SPEC and G_NOISE and bool(dec_head["yes"]) and selftest_ok
-    art = {"meta": {"machine": "e16s_sb5_sensitivity", "revision": REV, "script_sha": sha256_file(Path(__file__)),
+    art = {"meta": {"machine": "e16s_sb5_sensitivity", "revision": REV, "script_sha": script_sha(),
                     "seed": SEED, "n_pos": n_pos, "A_TRIO": A_TRIO},
            "positive_control_head_swap": {"D_KLD": m_h, "ci": [lo_h, hi_h], "CI_positive": G_SENS,
                                           "decide_fires_YES": bool(dec_head["yes"])},
@@ -589,10 +826,13 @@ def main() -> int:
     ap.add_argument("--preflight", action="store_true")
     ap.add_argument("--sensitivity", action="store_true")
     ap.add_argument("--analyze", action="store_true")
+    ap.add_argument("--status", action="store_true", help="что уже есть в чекпоинте (для resume-обёртки)")
     ap.add_argument("--n-docs", type=int, default=3)
     ap.add_argument("--n-eval-pos-cap", type=int, default=2000)
     a = ap.parse_args()
     torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "6")))
+    if a.status:
+        return ckpt_status()
     if a.self_check:
         return self_check()
     if a.preflight:
@@ -600,8 +840,10 @@ def main() -> int:
     if a.sensitivity:
         return sensitivity(a.n_docs)
     if a.analyze:
-        tr = M.Trackio(TRACKIO_RUN, {"device": "cpu", "model": str(MODEL), "revision": REV,
-                                     "script_sha": sha256_file(Path(__file__)), "seed": SEED})
+        tr = M.Trackio(TRACKIO_RUN, {"device": str(DEV), "model": str(MODEL), "revision": REV,
+                                     "script_sha": script_sha(), "seed": SEED,
+                                     "platform": "kaggle" if EXPORT_DIR is not None else "local",
+                                     "n_docs": a.n_docs, "n_pos_cap": a.n_eval_pos_cap})
         return analyze(tr, a.n_docs, a.n_eval_pos_cap)
     ap.print_help()
     return 1
