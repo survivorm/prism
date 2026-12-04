@@ -140,7 +140,7 @@ PYCHK
     esac
     sleep 120
   done
-  [[ $LAST == COMPLETE* ]] || { echo "SB5_KAGGLE_TIMEOUT ожидание $DEADLINE_S с (status=$LAST) — ждём дальше через --wait-only"; exit 1; }
+  [[ "$LAST" == *COMPLETE* ]] || { echo "SB5_KAGGLE_TIMEOUT ожидание $DEADLINE_S с (status=$LAST) — ждём дальше через --wait-only"; exit 1; }
 
   OUT=/tmp/ksb5_out_$SESSION; rm -rf "$OUT"; mkdir -p "$OUT"
   timeout 600 kaggle kernels output "$REF" -p "$OUT" >/tmp/ksb5_pull.log 2>&1 \

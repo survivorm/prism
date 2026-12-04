@@ -34,8 +34,16 @@ STORE3A = Path(os.environ.get("SB5_STORE", "/data/e16s_sb3a/sb3a_layers.pt"))
 # /data не нужен. Манифест датасета обязателен и сверяется побитово (см. _load_export).
 EXPORT_DIR = Path(os.environ["SB5_EXPORT"]) if os.environ.get("SB5_EXPORT") else None
 OUT_DIR = Path(os.environ.get("SB5_OUT", str(ROOT / "results/E16s")))
-OUT_DIR.mkdir(parents=True, exist_ok=True)      # в Kaggle-ядре каталога репо нет
+try:                                   # в ядре каталог может быть read-only (/kaggle/input)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+except OSError as _e:
+    raise SystemExit(f"SB5_FATAL OUT_DIR={OUT_DIR} недоступен на запись: {_e} "
+                     f"(нужен SB5_OUT в записуемом пути)")
 CKPT_DIR = Path(os.environ.get("SB5_CKPT", str(OUT_DIR)))
+try:                                   # в ядре working записуем, input — нет
+    CKPT_DIR.mkdir(parents=True, exist_ok=True)
+except OSError as _e:
+    raise SystemExit(f"SB5_FATAL CKPT_DIR={CKPT_DIR} недоступен на запись: {_e}")
 # Точность решения (fp64-KLD) на T4 деградирована в ~32 раза и ест гигабайты на чанк —
 # поэтому дефолт cpu; cuda только явным SB5_ALLOW_CUDA=1 (осознанная смена чисел).
 DEV = torch.device(os.environ.get("SB5_DEV", "cpu"))

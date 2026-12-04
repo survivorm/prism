@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import base64
 import gzip
+import os
 import hashlib
 import json
 import sys
@@ -24,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SRC = [  # плоский sys.path в ядре: все модули кладём в один каталог
     "experiments/e16/e16s_sb5.py", "experiments/e16/e16s_sb2_sweep.py",
-    "experiments/e16/e16s_sb2_extract.py", "experiments/e16/e16s_sb3a_layers.py",
+    "experiments/e16/e16s_sb2_extract.py", "experiments/e16/e16s_sb3a_layers.py", "experiments/e16/e16s_sb2c_relation.py",
     "tools/prism_map.py", "tools/artifact_io.py",
 ]
 MARK_CKPT = "SB5B64_CKPT"
@@ -46,6 +47,8 @@ def main() -> int:
                     help="датасет с накопленными sb5_ckpt_*.json (монтируется в ядро, обновляется обёрткой)")
     ap.add_argument("--session", default="s1", help="id сессии (имя дельта-чекпоинта)")
     ap.add_argument("--slug", default="prism-e16s-sb5-restore")
+    ap.add_argument("--no-flat-check", action="store_true",
+                    help="не собирать локально flat-окружение (только для отладки самого билдера)")
     ap.add_argument("--dataset", default="prism-e16s-sb5", help="Kaggle-dataset с экспортом (MANIFEST.json в корне)")
     ap.add_argument("--threads", type=int, default=2, help="OMP на Kaggle (2 vCPU)")
     ap.add_argument("--session-budget", type=float, default=27000.0, help="потолок стадии, с")
@@ -60,6 +63,29 @@ def main() -> int:
             print(f"FAIL нет исходника {rel}")
             return 1
         srcs[p.name] = base64.b64encode(p.read_bytes()).decode()
+    # ГЕЙТ ПЕРЕД УДАЛЁННЫМ прогоном: flat-окружение ядра (все модули в одном каталоге, без
+    # packages) собирается и импортируется ЛОКАЛЬНО. Два удалённых прогона сгорели на
+    # ModuleNotFoundError (sb2c_relation), который локально виден за секунды.
+    if not a.no_flat_check:
+        import shutil
+        import subprocess
+        import tempfile
+        td = Path(tempfile.mkdtemp(prefix="sb5flat_"))
+        try:
+            for n, b in srcs.items():
+                (td / n).write_bytes(base64.b64decode(b))
+            env = dict(os.environ, SB5_OUT=str(td / "out/E16s"), SB5_CKPT=str(td / "out"),
+                       SB5_DEV="cpu")
+            r = subprocess.run([sys.executable, "-c",
+                                "import e16s_sb5; print('FLAT_OK', e16s_sb5.REV)"],
+                               cwd=td, capture_output=True, text=True, timeout=300, env=env)
+            out = (r.stdout + r.stderr).strip().splitlines()
+            if r.returncode != 0:
+                print("FAIL flat-import ядра не собирается:", *(out[-6:]), sep="\n  ")
+                return 1
+            print("flat-import OK:", out[-1] if out else "")
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
     # Перенос состояния МЕЖДУ сессиями: накопленный чекпоинт ездит отдельным датасетом
     # (--ckpt-dataset), а не вложением в ноутбук: при 25 сессиях вложение дало бы квадратичный
     # рост ядра (итог ~8МБ × 25 пушей). Вложение (--ckpt-dir) оставлено как аварийный фолбэк.
@@ -80,14 +106,28 @@ def main() -> int:
         "for n,b in src.items(): open(W+'/e16/'+n,'wb').write(base64.b64decode(b))\n"
         f"cks=json.loads(gzip.decompress(base64.b64decode('{ck_b64}'))) if {bool(ck_files)} else {{}}\n"
         "for n,b in cks.items(): open(W+'/'+n,'wb').write(gzip.decompress(base64.b64decode(b)))\n"
-        "import glob as _gp\n"
+        "import glob as _gp, os as _os\n"
+        "print('SB5_TREE=', sorted(_os.listdir('/kaggle/input')))\n"
+        "_mans = sorted(_gp.glob('/kaggle/input/**/MANIFEST.json', recursive=True))\n"
+        "_exp = None\n"
+        "for _m in _mans:\n"
+        "    try:\n"
+        "        _j0 = __import__('json').loads(open(_m, 'rb').read())\n"
+        "    except Exception as _e:\n"
+        "        print('SB5_MANIFEST_SKIP', _m, repr(_e)[:80]); continue\n"
+        "    if 'tensors' in _j0 and 'ids' in _j0:\n"
+        "        _exp = _m.rsplit('/', 1)[0]; break\n"
+        "print('SB5_MANIFESTS=', _mans, 'chosen=', _exp)\n"
+        "assert _exp, 'SB5_EXPORT_NOT_FOUND в /kaggle/input: ' + str(_mans)\n"
+        "os.environ['SB5_EXPORT'] = _exp\n"
         # чекпоинты из смонтированного ckpt-датасета: во входном датасете (он с MANIFEST.json)
         # файлов sb5_ckpt_*.json нет — проверено на экспорте; если появится, исключить по _exp
-        "for _f in _gp.glob('/kaggle/input/**/sb5_ckpt_*.json', recursive=True):\n"
+        "for _f in [q for q in _gp.glob('/kaggle/input/**/sb5_ckpt_*.json', recursive=True)\n"
+        "           if not q.startswith(_exp + '/')]:\n"
         "    open(W + '/' + _f.rsplit('/',1)[-1], 'wb').write(open(_f,'rb').read())\n"
-        f"os.environ['SB5_EXPORT']=__import__('glob').glob('/kaggle/input/*/MANIFEST.json')[0].rsplit('/',1)[0]\n"
         "print('SB5_KERNEL_CKPT_FILES=',len(__import__('glob').glob(W+'/sb5_ckpt_*.json')))\n"
         "os.environ['SB5_CKPT']=W\n"
+        "os.environ['SB5_OUT']=W+'/results/E16s'\n"
         "os.environ['SB5_DEV']='cpu'\n"
         f"os.environ['OMP_NUM_THREADS']='{a.threads}'\n"
         f"os.environ['SB5_SCRIPT_SHA']='{hashlib.sha256((ROOT / 'experiments/e16/e16s_sb5.py').read_bytes()).hexdigest()}'\n"
@@ -125,7 +165,8 @@ print("{MARK_DONE}")
           "nbformat": 4, "nbformat_minor": 5}
     (kdir / "kernel.ipynb").write_text(json.dumps(nb), encoding="utf-8")
     machine = (ROOT / "experiments/e16/e16s_sb5.py").read_bytes()
-    meta = {"id": f"voroninmichael/{a.slug}", "title": "Prism: E16s SB5 restore full (CPU resume)",
+    # title ОБЯЗАН слагифицироваться ровно в id: несовпадение дало 409 Conflict при push
+    meta = {"id": f"voroninmichael/{a.slug}", "title": a.slug.replace("-", " "),
             "code_file": "kernel.ipynb", "language": "python", "kernel_type": "notebook",
             "is_private": True, "enable_gpu": False, "enable_internet": False,
             "dataset_sources": [f"voroninmichael/{x}" for x in [a.dataset, a.ckpt_dataset] if x],
