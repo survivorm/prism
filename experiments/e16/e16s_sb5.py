@@ -50,7 +50,10 @@ DEV = torch.device(os.environ.get("SB5_DEV", "cpu"))
 if DEV.type == "cuda":
     if os.environ.get("SB5_ALLOW_CUDA") != "1":
         raise RuntimeError("SB5_DEV=cuda требует SB5_ALLOW_CUDA=1 (fp64-метрика на T4 = смена чисел/памяти)")
-REV = "r3"
+REV = "r4"   # р4: pairing смещение 0 + гейт pairing_rel, боевой путь применяет Mx.T (transpose,
+# ревью №4 §2), null_minus_identity-артефакт H1, whit-κ без n-множителя (ревью №5 §1.2).
+# r3-артефакт НЕ затирается (правило 10: оба вердикта остаются в доках): r4 — другой скрипт ⇒
+# другой script_sha ⇒ другой scope_hash ⇒ чекпоинты r3/r4 не пересекаются.
 TRACKIO_RUN = f"exp113_e16s_sb5_restore_{REV}"
 A_TRIO = [3, 11, 23]        # входы full-attention блоков (TZ §0), GDN-контроль [4,12,20]
 GDN_TRIO = [4, 12, 20]
@@ -644,7 +647,15 @@ def _mk_hook(sl: slice, Mx):  # TZ §1: z_in' = z_in @ Mx на ВСЁМ вход
         if (sl.stop or z.shape[1]) - sl.start <= 1:
             raise RuntimeError(f"hook: интервенция на {sl} = ≤1 позиция из T={z.shape[1]} "
                                "(дилюция эффекта; прецендент FATAL R1-ревью)")
-        return (PM.slice_transform(z, sl, Mx),) + tuple(inputs[1:])
+        # ОРИЕНТАТА КАРТЫ (внешнее ревью №4 §2). Конвенция подгонки — `h @ A`
+        # (PM.chord_fit: "A применяется как h @ A"; test_chord_orientation: ‖h@A−h_F‖ < ‖h@Aᵀ−h_F‖),
+        # а PM.slice_transform по документированной семантике делает `z @ Mᵀ`. Без .Т боевой
+        # путь применял ТРАНСПОНИРОВАННУЮ карту ко всем arms (chord/null_rand/null_wrong) —
+        # т.е. все KL/D измерялись не на той карте. Прежний unit-test это НЕ ловил:
+        # A = I·2 (симметрична, Aᵀ=A) и slice(3,4) (n=1≠D ⇒ вообще ветка подстановки).
+        # Семантику slice_transform не меняем (её фиксирует tools/test_prism_map.py и oracle-
+        # ветка), транспонируем здесь, на боевом входе.
+        return (PM.slice_transform(z, sl, Mx.T if Mx.dim() == 2 else Mx),) + tuple(inputs[1:])
     return h
 
 
@@ -658,6 +669,11 @@ def _mk_oracle(sl: slice, hF_row):  # TZ §1: oracle = точные h_F[l][по�
                                "подстановка часть последовательности = дилюция (FATAL R1-ревью)")
         if n <= 1:
             raise RuntimeError(f"oracle: срез {sl} короче 2 позиций (T={z.shape[1]})")
+        # dtype: hF_row comes from a fp16 store; .float() is the source precision. NOTE the
+        # asymmetry (замер composition-гейта, 06.12): the map arm is cast to the activation
+        # dtype inside PM.slice_transform (fp32 here) while its coefficients are fitted in
+        # fp64 — both arms therefore share fp32 application. Kept equal on purpose: if one
+        # arm were fp64 and the other fp32, the arm comparison would carry a precision bias.
         return (PM.slice_transform(z, sl, hF_row.float()),) + tuple(inputs[1:])
     return h
 
@@ -869,10 +885,6 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
         npos = min(full_n, n_eval_pos_cap - dpos)
         if npos <= 0:
             break
-        ids_use = docs_all[di][:, :npos + M.ROWMIN]
-        # r3 OFF-BY-ONE (замер): стор хранит строки 2..T-1 (sb3a:151), строка j = hidden на позиции
-        # (2+j), предсказывает токен (3+j). Было: tg[0]=token[3] ↔ z[1]=position 3 ⇒ pairing сдвинут
-        # на 1 и теряется ПОСЛЕДНЯЯ позиция дока (−1 строк на док, 452 вместо 460 на 8 докуках).
         k = doc2fold[di]
         # PAIRING (r4, внешнее ревью №3 §2). Индексы по буквам: стор хранит строки 2..T−1,
         # строка m = hidden на позиции (2+m) и предсказывает токен (3+m); _run_fwd возвращает
@@ -890,32 +902,61 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
         # и кандидат обрезались бы по-разному (тот же класс ошибки, что и §2).
         n_av = min(npos, int(docs_all[di].shape[1]) - (M.ROWMIN + 1 + PAIR_OFF),
                    int(st["h_F"][24].shape[0]) - o0)
-        assert n_av >= 0.95 * npos, (
-            f"doc={di}: доступно {n_av} строк из {npos} — pairing-срез влезает не весь")
+        # ВНЕШНЕЕ РЕВЬЮ №5 CODE-A FATAL-1 (замер 06.12, 4 дока 232/323/325/506: T_raw 15/18/21/19):
+        # структурно n_av = npos−1 для КАЖДОГО дока (next-token: tg стартует с ROWMIN+1 ⇒
+        # последняя строка дока недоступна) — прежний assert ≥0.95·npos ложился на короткие
+        # доки (0.95·13=12.35 > 12) и убивал полный прогон на doc=232. Инвариант —
+        # n_av ≥ npos−1 (реальный офсетный баг уменьшает n_av на ≥2; семантику смещения
+        # ловит гейт PAIRING_REL ниже), экстремум n_av<2 — явный skip (ревью №5 §4).
+        assert n_av >= npos - 1, (
+            f"doc={di}: доступно {n_av} строк из {npos} — pairing-срез короче, чем на 1")
+        if n_av < 2:
+            # Хук при ≤1 позиции бросает RuntimeError на весь прогон (дилюция, FATAL R1-ревью),
+            # а n_av=1 проходит структурный assert n_av ≥ npos−1 (при npos=1: 1 ≥ 0)
+            # ⇒ явный skip короткого дока (внешнее ревью №5 §4): он вносит ≤2 позиции из ~460
+            # на док — вклад в кластерную статистику пренебрежим, метка skip — в артефакте.
+            log(f"doc={di}: skip — доступно {n_av} < 2 позиций (npos={npos})")
+            globals().setdefault("N_DOCS_SKIPPED", 0)
+            globals()["N_DOCS_SKIPPED"] += 1
+            continue
         sl = slice(o0, o0 + n_av)
         z_F = st["h_F"][24][sl].float() @ E_F_G.T                 # ref полный F [n_av,V]
         tg = docs_all[di][0, M.ROWMIN + 1 + PAIR_OFF:
                          M.ROWMIN + 1 + PAIR_OFF + n_av].long()   # стор-строка m ↔ токен (3+m)
         assert tg.shape[0] == n_av == z_F.shape[0], (
             f"pairing: длины разошлись tg={tg.shape[0]} z_F={z_F.shape[0]} n_av={n_av}")
-        _, z_full = _run_fwd(core, ids_use, n_pos=npos)             # base
+        # ОДНА длина на три стороны (кандидат / F-референс / oracle). causa: oracle-хук
+        # требует hF_rows == длина среза, а n_av = npos−1 (next-token съедает позицию) ⇒
+        # с n_pos=npos был бы RuntimeError. ids_use тоже по n_use, иначе срез и длины разойдутся.
+        n_use = n_av
+        # r3 OFF-BY-ONE (замер): стор хранит строки 2..T-1 (sb3a:151), строка j = hidden на позиции
+        # (2+j), предсказывает токен (3+j). Было: tg[0]=token[3] ↔ z[1]=position 3 ⇒ pairing сдвинут
+        # на 1 и теряется ПОСЛЕДНЯЯ позиция дока (−1 строк на док, 452 вместо 460 на 8 докуках).
+        ids_use = docs_all[di][:, :n_use + M.ROWMIN]
+        _, z_full = _run_fwd(core, ids_use, n_pos=n_use)             # base
         # РЕШАЮЩИЙ ГЕЙТ ПАРИНГА (ревью №3 §2): форвард-строка m обязана совпадать со строкой
         # стора, из которой взят F-референс. Гейт проверяет ОБА кандидата смещения и требует,
         # чтобы победил ровно PAIR_OFF — иначе правка смещения молча разъедется с кодом.
-        ref0 = st["h_Q"][24][int(base_off[di]): int(base_off[di]) + min(npos, 64)] @ E_Q.T
+        ref0 = (st["h_Q"][24][int(base_off[di]): int(base_off[di]) + min(npos, 64)].float()
+                @ E_Q_G.T)          # E_Q_G — модульная (E_Q локальна для preflight: NameError)
         rel_here = float((z_full[:ref0.shape[0]] - ref0).norm() / ref0.norm())
         o_m1 = max(int(base_off[di]) - 1, 0)
-        ref_m1 = st["h_Q"][24][o_m1: o_m1 + min(npos, 64)] @ E_Q.T
+        ref_m1 = (st["h_Q"][24][o_m1: o_m1 + min(npos, 64)].float() @ E_Q_G.T)
         rel_m1 = float((z_full[:ref_m1.shape[0]] - ref_m1).norm() / ref_m1.norm())
         assert rel_here < 1e-2 and rel_here <= rel_m1, (
             f"PAIRING BROKEN doc={di}: rel(PAIR_OFF={PAIR_OFF})={rel_here:.3e} vs "
             f"rel(−1)={rel_m1:.3e}")
-        if di == 0:
-            globals()["PAIRING_REL"] = {"pair_off": PAIR_OFF, "rel": rel_here, "rel_minus1": rel_m1}
-            log(f"pairing_gate: rel@PAIR_OFF={rel_here:.3e} rel@−1={rel_m1:.3e} "
-                f"(выбран PAIR_OFF={PAIR_OFF})")
+        # Замер пишется с ПЕРВОГО дока, где base_off > 0: при base_off=0 оба смещения
+        # (PAIR_OFF=0 и −1) дают o = max(0,0) = 0 ⇒ rel == rel_minus1 и детектор «какое
+        # смещение победит» вакуумен (внешнее ревью №5 §4). assert выше при этом работает
+        # на ВСЕХ доках (rel_here < 1e-2), только отчёт — с ненулевого off.
+        if base_off[di] > 0 and not globals().get("PAIRING_REL"):
+            globals()["PAIRING_REL"] = {"pair_off": PAIR_OFF, "rel": rel_here, "rel_minus1": rel_m1,
+                                        "doc": int(di)}
+            log(f"pairing_gate doc={di} (первый с base_off>0): rel@PAIR_OFF={rel_here:.3e} "
+                f"rel@−1={rel_m1:.3e} (выбран PAIR_OFF={PAIR_OFF})")
         for l in A_TRIO:
-            _metric(acc["base"][l], z_full[:tg.shape[0]], z_F, tg)
+            _metric(acc["base"][l], z_full[:n_use], z_F, tg)
         # послойно независимые forward: интервенция НА ОДНОМ слое ℓ (иначе атрибуция невозможна)
         for l in A_TRIO:
             k = doc2fold[di]
@@ -924,12 +965,12 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
                     "null_rand": PM.distance_matched_null(Wc, Qrand[k]),
                     "null_wrong": Wf[A_TRIO[(A_TRIO.index(l) + 1) % 3]][k]}
             for arm, Wmap in arms.items():
-                got, _ = _run_fwd(core, ids_use, map_per_l={l: Wmap}, n_pos=npos)
-                _metric(acc[arm][l], got[l][:tg.shape[0]], z_F, tg)
-            got_o, _ = _run_fwd(core, ids_use, n_pos=npos, oracle_per_l={
-                l: st["h_F"][l][sl]})       # ТОТ ЖЕ срез sl, что и у F-референса (r4)
-            _metric(acc["oracle"][l], got_o[l][:tg.shape[0]], z_F, tg)
-        dpos += npos
+                got, _ = _run_fwd(core, ids_use, map_per_l={l: Wmap}, n_pos=n_use)
+                _metric(acc[arm][l], got[l][:n_use], z_F, tg)
+            got_o, _ = _run_fwd(core, ids_use, n_pos=n_use, oracle_per_l={
+                l: st["h_F"][l][sl]})       # ТОТ ЖЕ срез sl (n_use строк) и та же n_pos
+            _metric(acc["oracle"][l], got_o[l][:n_use], z_F, tg)
+        dpos += n_use
         for a in ARM:
             for l in A_TRIO:
                 acc[a][l]["doc_pos"].append(int(tg.shape[0]))   # кластерная единица bootstrap (r3)
@@ -971,12 +1012,19 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
 
     labels, yes_layers = {}, 0
     for l in A_TRIO:
+        # H1 (SB5I, внешнее ревью №4 §6): разрешимость канала = null − IDENTITY/base,
+        # а НЕ null − chord (decide() ищет «ремонт», H1 — «канал вообще живой»).
+        # Отдельный артефакт в метках: решение по null−chord H1 не закрывает.
+        lo_ni, hi_ni, m_ni, nd_ni = boot_ci_cluster(
+            acc["null_rand"][l]["kl_pos"], acc["base"][l]["kl_pos"], acc["base"][l]["doc_pos"])
         d = decide(acc["base"][l]["kl_pos"], acc["chord"][l]["kl_pos"], acc["null_rand"][l]["kl_pos"],
                    per[l]["oracle"]["KLD"], per[l]["base"]["KLD"], doc_pos=acc["base"][l]["doc_pos"])
         labels[l] = {"KLD_base": per[l]["base"]["KLD"], "D_chord": d["D_chord"], "ci_D_chord": d["ci_chord"],
                      "D_chord_cluster": d["D_chord_cluster"], "ci_D_chord_cluster": d["ci_chord_cluster"],
                      "n_docs_cluster": d["n_docs_cluster"], "sandwich_ok": d["sandwich_ok"],
                      "D_null": d["D_null"], "ci_D_null": d["ci_null"], "ci_D_null_cluster": d["ci_null_cluster"],
+                     "null_minus_identity": {"mean": float(m_ni), "ci_cluster": [float(lo_ni), float(hi_ni)],
+                                             "n_docs": int(nd_ni)},
                      "ceil_ok": d["ceil_ok"],
                      "gates_ok": d["gates_ok"], "SB5_RESTORE": "YES" if d["yes"] else "NO"}
         yes_layers += int(d["yes"])
@@ -985,7 +1033,8 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
                     "tz": "TZ_E16S_SB5.md", "seed": SEED, "model": str(MODEL), "dev": str(DEV),
                     "platform": "kaggle" if EXPORT_DIR is not None else "local",
                     "scope_hash": s_hash, "n_docs_new": n_new_done, "n_docs_resumed": len(done) - n_new_done,
-                    "align_ok": align_ok, "metric": "KL(P_arm(·|pos i) ‖ P_F(·|pos i)) по токену (3+i); r4: pairing = смещение 0 + гейт pairing_rel (r3-«починка» сдвинула F-сторону на −1, правильное починку не нашло — внешнее ревью №3 §2)",
+                    "align_ok": align_ok, "n_docs_skipped": int(globals().get("N_DOCS_SKIPPED", 0)),
+           "metric": "KL(P_arm(·|pos i) ‖ P_F(·|pos i)) по токену (3+i); r4: pairing = смещение 0 + гейт pairing_rel (r3-«починка» сдвинула F-сторону на −1, правильное починку не нашло — внешнее ревью №3 §2)",
                     "A_TRIO": A_TRIO, "n_eval_docs": n_eval_docs, "n_eval_pos": dpos, "holdout_ok": bool(holdout_ok)},
            "calibration": {"dist_I_folds": dist_I, "lam": lam, "tau_val_preflight": 6.64e-5},
            "per_layer": per, "labels": labels, "verdict": verdict, "status": "ok"}

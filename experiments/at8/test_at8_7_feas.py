@@ -190,3 +190,11 @@ assert chain_stats("17 + 25 - 11 = 31 - 11 = 20 eggs.") == (1, 1)
 assert position_key_chain(T9, True) == ("bad_chain", 1), "цепочка до точки вставки считается одной"
 
 print("AT8_7_FEAS_TEST_DONE")
+
+
+def test_at8_7_feas_module() -> None:
+    """G1 (pytest-обёртка): ВСЕ проверки выше — module-level asserts, исполняемые при
+    импорте модуля (pytest импортирует файл при сборе): любой FAIL выше = collection
+    error (RC=2 = DEAD_TEST у G1). Эта функция — коллектор, дающий G1 ≥1 собранный тест;
+    если импорт модуля прошёл, она тривиально верна."""
+    assert True

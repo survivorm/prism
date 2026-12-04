@@ -40,7 +40,7 @@ def suff_stats(h_q: torch.Tensor, h_f: torch.Tensor,
                folds: list[dict] | None = None) -> dict:
     r"""Достаточные статистики G=XᵗX, B=XᵗY, sst=‖Y‖²_F (fp64) + per-fold для fold-LOO/GCV.
 
-    sst — СКАЛЯР tr(YᵗY) = Σᵢ‖yᵢ‖², а не матрица YᵗY. Причина (прецедент 05.12):Risk
+    sst — СКАЛЯР tr(YᵗY) = Σᵢ‖yᵢ‖², а не матрица YᵗY. Причина (прецедент 05.12): Риск
     формуле нужно tr C; первый вариант хранил матрицу C и звал `.sum()` — получил сумму
     ВСЕХ элементов YᵗY (=‖Σᵢyᵢ‖²), т.е. неверный риск на величину всех недиагоналей.
     Скаляр в API делает такую ошибку невозможной.
@@ -101,10 +101,11 @@ def solve_generalized_ridge(ev: torch.Tensor, Bt: torch.Tensor, a0t: torch.Tenso
                 поворот: Ã = VᵗÂ, Ã₀ = VᵗA₀, B̃ = VᵗB — тогда g_i·Ã_i = B̃_i + λÃ₀_i ровно;
                 вариант с g_i·B̃_i в числителе НЕ является решением поставленной задачи),
         w_i = g_i/(g_i+λ) ∈ [0,1]   — «доля данных» в i-м направлении.
-    Численно реализуется ДРОБЬЮ (g·B̃ + λÃ₀)/(g+λ), а не w·B̃/g: вторая форма при g→0 и λ→0
-    даёт 0/0 (ловилось гейтом T2: |Â−A₀| = 7.8e+307). При g_i=0 решение обязано быть ровно
-    Ã₀_i — неидентифицируемое направление отдаётся приору осознанно (Searle 1971: за пределами
-    range(G) нет ни одной оценной линейной функции; Moore–Penrose + приор = канон.
+    При g_i=0 решение обязано быть РОВНО Ã₀_i — неидентифицируемое направление отдаётся
+    приору осознанно (Searle 1971: за пределами range(G) нет ни одной оценной линейной
+    функции; Moore–Penrose + приор = канон). Форма w·B̃/g при g→0 даёт 0/0 — поэтому в коде
+    явная ветка `seen`; «две эквивалентные формы» (с g·B̃ в числителе) не эквивалентны — это
+    ловит known-answer T0/T2, а не докстринг (внешнее ревью №5 §4).
 
     Возврат: (Ã [D,D] в базисе G, w [D]). ОБРАТНЫЙ ПЕРЕХОД: Â = V·Ã (НЕ Ã·V и НЕ Ã·Vᵗ):
     из Ã = VᵗÂ и VᵗV = I следует Â = VÃ. (В test_prism_map2.py стояло Â = Ã·V с комментарием
@@ -134,25 +135,43 @@ def solve_generalized_ridge(ev: torch.Tensor, Bt: torch.Tensor, a0t: torch.Tenso
     return A, w
 
 
-def solve_whit(ev: torch.Tensor, Bt: torch.Tensor, a0t: torch.Tensor, g_mean: torch.Tensor,
+def solve_whit(ev: torch.Tensor, Bt: torch.Tensor, a0t: torch.Tensor,
                s2: float, kappa: float = 1.0) -> tuple[torch.Tensor, torch.Tensor]:
     r"""Винеровское/эмпирико-байесовское сжатие по направлениям (интерполяция в тонкое
-    пространство ЯВНО управляется одним числом κ):
-        w_i = g_i·ĝ_i / (g_i·ĝ_i + κ·σ̂²),   Ã_i = w_i·B̃_i/g_i + (1−w_i)·Ã₀_i.
-    Здесь g_i — средний (на строку) вес направления, ĝ_i = max(B̃_ii/g_i − 1, 0) — оценка
-    «сигнала» (усиления сверх приор-среднего), σ̂² — остаточная дисперсия на направление.
+    пространство ЯВНО управляется одним числом κ). КОНВЕНЦИЯ σ̂² (единая, внешнее ревью №5
+    §3г): σ̂² — на ЭЛЕМЕНТ выхода (D скаляров на направление), δ̂² — по ДИРЕКЦИИ целиком:
+        δ̂_i² = max(‖B̃_i/g_i − Ã₀_i‖² − D·σ̂²/g_i, 0)      (энергия отклонения СТРОКОЙ)
+        w_i  = g_i·δ̂_i² / (g_i·δ̂_i² + κ·D·σ̂²),  Ã_i = w_i·B̃_i/g_i + (1−w_i)·Ã₀_i
+    (δ̂²/D = ĝ_i — дисперсия на элемент; при κ=1 это post-mean модели
+    y_i = u_i + a₀_i + e_i, u_i~N(0,ĝ_i I_D), e_i~N(0,(σ̂²/g_i)I_D): w_i = g_iĝ_i/(g_iĝ_i+σ̂²).)
     Основа: James–Stein 1961; Oman 1984 (EB-интерпретация ridge); Hoerl–Kennard 1970;
     сводка спектральных методов — Frank–Kalal 1993 / Naes–Isaksson–Kowalski 1990.
     Пределы: σ̂²→0 ⇒ w→1 (весь рельеф из данных); κ→∞ ⇒ w→0 (полное доверие приорy=I).
-    Численно устойчиво к g→0: знаменатель содержит κσ̂², при σ̂²=0 и g=0 возвращаем приор.
+    g_i=0 — неидентифицируемое направление ⇒ w=0 ⇒ Â_i = Ã₀_i РОВНО (явная ветка `seen`,
+    как в ridge; ветка «num=denom=0 ⇒ w=1 ⇒ B̃/ε≈0» давала нуль вместо приора — ревью №5 §4).
+
+    ПОЧЕМУ num = g·δ̂², а не (g/n)·δ̂² (внешнее ревью №5 §1.2): с g_mean = g/n формула
+    сворачивается в w = gδ̂²/(gδ̂² + n·κ·Dσ̂²), т.е. κ_eff = n·κ — необъявленная
+    репараметризация: точка «κ=1» лежит на κ_code ≈ n⁻¹, и сетка κ=1e-6..1e6 сдвигается
+    на n. Чинится одной строкой; known-answer — гейтом в test_prism_map2 (T2).
+    ПОЧЕМУ НЕ diag(B̃) (внешнее ревью №4 §4.2): прежняя оценка сигнала была
+    `max(B̃_ii/g_i − 1, 0)`, т.е. брала ОДНУ координату выхода. При повороте выхода Y→YR
+    диагональ меняется полностью, значит интенсивность сжатия w_i зависела бы от произвольного
+    базиса выхода — нарушение эквивариантности (семья E в TZ_E16S_SB5M). Норма строки
+    инвариантна: ‖(B̃/g − Ã₀)R‖_row = ‖B̃/g − Ã₀‖_row при ортогональном R.
+    Вычитаемое D·σ̂²/g_i — вычитание шума (иначе δ̂² завышено ровно на шумовую энергию).
     """
     g = ev.clamp_min(0.0)
-    gm = g_mean.clamp_min(0.0)
-    signal = (torch.diagonal(Bt) / g.clamp_min(_EPS) - 1.0).clamp_min(0.0)
-    denom = gm * signal + max(float(s2), 0.0) * float(kappa)
-    w = torch.where(denom > 0, gm * signal / denom.clamp_min(_EPS), torch.ones_like(g))
-    A_ls = Bt / g.unsqueeze(1).clamp_min(_EPS)
-    A = w.unsqueeze(1) * A_ls + (1.0 - w).unsqueeze(1) * a0t
+    D = float(Bt.shape[1])
+    s2 = max(float(s2), 0.0)
+    seen = g > 0                                             # g=0 — неидентифицируемо: приор
+    dev = Bt / torch.where(seen, g, torch.ones_like(g)).unsqueeze(1) - a0t
+    delta2 = (dev.pow(2).sum(1) - D * s2 / torch.where(seen, g, torch.ones_like(g))).clamp_min(0.0)
+    delta2 = torch.where(seen, delta2, torch.zeros_like(delta2))
+    num = g * delta2                                         # НЕ (g/n): иначе κ_eff = n·κ
+    denom = num + kappa * D * s2
+    w = torch.where(seen, num / denom.clamp_min(_EPS), torch.zeros_like(g))
+    A = w.unsqueeze(1) * Bt / torch.where(seen, g, torch.ones_like(g)).unsqueeze(1)         + (1.0 - w).unsqueeze(1) * a0t
     return A, w
 
 
@@ -164,8 +183,8 @@ def liveness_gap(method: str, st: dict, A0: torch.Tensor, par_lo: float, par_hi:
     Bt, A0t = V.T @ st["B"], prior_mean(A0, V)
     md = float(st["G"].diagonal().mean())
     scale = md if method in ("ridge", "ridge_abs") else 1.0
-    a_lo, _ = _solve_in_basis(method, ev, Bt, A0t, par_lo * scale, st["n"], kappa)
-    a_hi, _ = _solve_in_basis(method, ev, Bt, A0t, par_hi * scale, st["n"], kappa)
+    a_lo, _ = _solve_in_basis(method, ev, Bt, A0t, par_lo * scale, st["n"], kappa, st)
+    a_hi, _ = _solve_in_basis(method, ev, Bt, A0t, par_hi * scale, st["n"], kappa, st)
     na = float((V @ a_hi).norm())
     return float((V @ (a_lo - a_hi)).norm()) / na if na > 0 else 0.0
 
@@ -178,13 +197,17 @@ def solve_pcr(ev: torch.Tensor, Bt: torch.Tensor, a0t: torch.Tensor, share: floa
     Отличие от Тихонова: обнуляет целиком, а не сжимает непрерывно — поэтому используется
     как отдельная ветка сравнения, а не как замена."""
     g = ev.clamp_min(0.0)
+    seen = g > 0   # g=0 — неидентифицируемо ⇒ приор РОВНО, при ЛЮБОМ share (внешнее ревью
+    # №5 §4: ветка «w·B̃/ε + (1−w)·A₀» при share=1.0 и g=0 давала B̃/1e-30 ~ 1e30 вместо приора
+    # — гейт T2(pcr) поймал это)
     tot = float(g.sum())
     if tot <= 0:
         w = torch.zeros_like(g)
     else:
         cum = torch.cumsum(g.flip(0), 0) / tot
         w = torch.flip(cum <= share, [0]).to(g.dtype)
-    A = w.unsqueeze(1) * (Bt / g.unsqueeze(1).clamp_min(_EPS)) + \
+    w = w * seen.to(g.dtype)
+    A = w.unsqueeze(1) * (Bt / torch.where(seen, g, torch.ones_like(g)).unsqueeze(1)) + \
         (1.0 - w).unsqueeze(1) * a0t
     return A, w
 
@@ -232,7 +255,12 @@ def criteria_with_folds(st: dict, A0: torch.Tensor, lam_grid: list[float],
     r"""Критерии выбора λ/κ по достаточным статистикам. Для каждого λ считаются:
       sse_total = ‖XÂ−Y‖² (обучающая невязка — монотонна по λ, выбирать ей НЕЛЬЗЯ),
       gcv  = SSE/(1 − df/n)²                 (Golub–Heath–Wahba 1979),
-      sure = SSE − n·σ̂² + 2·df·σ̂²           (Li 1986: GCV выводится из SURE; σ̂² = SSE/(n−df)),
+      sure = SSE − n·σ̂²_p + 2·df·σ̂²_p       (Li 1986: GCV выводится из SURE; σ̂²_p — пилот,
+             λ-независимый: ridge при λ_rel=1e-6, тот же пилот, что в whit. Форма
+             σ̂²(λ) = SSE(λ)/(n−df(λ)) НЕ классическая: она сворачивается в SSE·df/(n−df) —
+             деградированный ранжер, минимизированный на краю сетки (замер 06.12:
+             sure/gcv = 0.004…0.06 и → 0 при λ→∞; классическая форма совпадает с GCV/LOO
+             в выборе λ на замеренной фиксуре)),
       loo_fold = Σ_фолд SSE(Â_{−фолд}; фолд)  — сгруппированный LOO (фолд = документ),
                  это НЕ одно-строчный LOO, поэтому с GCV совпадать не обязан; сравнение
                  трёх критериев и есть гейт T4.
@@ -244,55 +272,81 @@ def criteria_with_folds(st: dict, A0: torch.Tensor, lam_grid: list[float],
     n = st["n"]
     out = []
     md = float(st["G"].diagonal().mean())          # масштаб λ_rel → λ_abs (ОДИН на все ветки)
+    # пилотный σ̂² для SURE (Li 1986): λ-независимый, ridge при фиксированном λ_rel=1e-6 —
+    # тот же пилот, что в _solve_in_basis("whit"). Метод-независимый: σ² — свойство данных.
+    A_p, w_p = solve_generalized_ridge(ev, Bt, A0t, 1e-6 * md)
+    s2_pilot = sse_gramm(V @ A_p, st["G"], st["B"], st["sst"]) / max(n - float(w_p.sum()), 1.0)
     for p in lam_grid:
         # ВНЕШНЯЯ сетка всегда относительная; масштаб применяется к ЛЮБОЙ ветке. Раньше
         # масштаб стоял только в ветке "ridge" (`... if method == "ridge" else p`), из-за чего
         # ridge_abs получал λ_abs = λ_rel (в ~1e2 раз сильнее штрафа) и «обнаружитель»
         # проваливался из-за параметризации, а не из-за приора (внешнее ревью №3 §4.4).
         par_abs = p * md if method in ("ridge", "ridge_abs") else p
-        A_b, w = _solve_in_basis(method, ev, Bt, A0t, par_abs, n, kappa)
+        A_b, w = _solve_in_basis(method, ev, Bt, A0t, par_abs, n, kappa, st)
         A_hat = V @ A_b                                # Â = VÃ (односторонний поворот)
         sse = sse_gramm(A_hat, st["G"], st["B"], st["sst"])
         d = float(w.sum())
-        s2 = sse / max(n - d, 1.0)
         rec = {"method": method, "par": p, "par_abs": par_abs, "lam_abs": par_abs,
                "sse": sse, "df": d,
                "gcv": sse / max((1.0 - d / n) ** 2, 1e-12) if d < n else float("inf"),
-               "sure": sse - n * s2 + 2.0 * d * s2,
+               "sure": sse - n * s2_pilot + 2.0 * d * s2_pilot,   # σ̂²_p — пилот (см. выше)
                "w_mean": float(w.mean())}
         if st.get("folds"):
             loo = 0.0
             for f in st["folds"]:
                 gtr = st["G"] - f["G"]
                 btr = st["B"] - f["B"]
-                sst_tr = st["sst"] - f["sst"]          # tr(trainᵗtrain) — аддитивно
+                sst_tr = st["sst"] - f["sst"]      # tr(trainᵗtrain) аддитивен по фолдам
                 ev_tr, V_tr = eigen_G(gtr)
+                # масштаб λ — ОТНОСИТЕЛЬНЫЙ и в фолде, как во внешней сетке: `p * mean diag
+                # G_train`. Раньше условие было `method == "ridge"`, из-за чего ridge_abs в
+                # fold-LOO получал λ_abs = p (в ~1e2 раз сильнее штрафа) — тот же дефект, что
+                # уже был починен в full-grid, но не здесь (внешнее ревью №4 §4.1). Из-за него
+                # «прежняя машина» в T3/T4 проваливалась из-за параметризации, а не из-за приора.
+                md_tr = float(gtr.diagonal().mean())
+                par_tr = p * md_tr if method in ("ridge", "ridge_abs") else p
+                # whit обязан знать РАЗМЕР TRAIN-фолда, а не полного n: df и σ̂² на полном n
+                # в фолде завышены (внешнее ревью №4 §4.1)
+                n_tr = n - int(f.get("n", 0))
                 Ab_tr, _ = _solve_in_basis(method, ev_tr, V_tr.T @ btr, prior_mean(A0, V_tr),
-                                           p * float(gtr.diagonal().mean()) if method == "ridge"
-                                           else p, n, kappa)
+                                           par_tr, n_tr, kappa,
+                                           {"G": gtr, "B": btr, "sst": sst_tr, "n": n_tr})
                 # карта в исходное пространство (Â = VÃ) и ГРАММА ТОГО ЖЕ фолда:
                 # перемешивание базисов train-фолда с граммой test-фолда молча портит LOO
                 loo += sse_gramm(V_tr @ Ab_tr, f["G"], f["B"], f["sst"])
-                del sst_tr
             rec["loo_fold"] = loo
+            rec["loo_par"] = [p * float((st["G"] - f["G"]).diagonal().mean())
+                              if method in ("ridge", "ridge_abs") else p for f in st["folds"]]
         out.append(rec)
     return out
 
 
 def _solve_in_basis(method: str, ev: torch.Tensor, Bt: torch.Tensor, a0t: torch.Tensor,
-                    par: float, n: int, kappa: float = 1.0) -> tuple[torch.Tensor, torch.Tensor]:
+                    par: float, n: int, kappa: float = 1.0,
+                    st: dict | None = None) -> tuple[torch.Tensor, torch.Tensor]:
     if method == "ridge":
         return solve_generalized_ridge(ev, Bt, a0t, par)
     if method == "ridge_abs":          # прежняя машина: приор-среднее = 0 (для гейтов-обнаружитей)
         return solve_generalized_ridge(ev, Bt, torch.zeros_like(a0t), par)
     if method == "whit":
-        # s2 обязан быть НЕ нулём: при σ̂²=0 знаменатель w_i = g·ĝ + κσ̂² не зависит от κ ⇒
-        # w ≡ 1 и Â не зависит от «параметра» (мёртвый кандидат, внешнее ревью №3 §4.3).
-        # Оценка σ̂² — остаточная дисперсия на направление при МНК в видимой полосе.
-        g_ = ev.clamp_min(1e-30)
-        resid = (Bt - ev.unsqueeze(1) * a0t).pow(2).sum(1)      # грубая, но честная оценка
-        s2_guess = float(resid.sum()) / max(n * ev.shape[0], 1.0)
-        return solve_whit(ev, Bt, a0t, ev / max(n, 1), s2_guess, par)
+        # σ̂² = SSE_pilot/(D(n−df_pilot)) — пилотный ridge с тем же λ (pilot-схема, а не
+        # «энергия B−GA₀»: та есть смесь сигнала и шума и к σ̂² отношения не имеет, ревью №4 §4.2).
+        # Без sst честная σ̂² недоступна ⇒ отказ, а не догадка (st=None — легальный только для
+        # archived-скриптов, которым нужен прежний diag-вариант).
+        if st is None:
+            raise ValueError("whit требует st с G/B/sst для pilot-σ̂² (внешнее ревью №4 §4.2)")
+        # пилотный λ — фиксированная малая риджизация, НЕ κ: κ — множитель при Dσ̂² в w_i и
+        # не обязан быть приемлемым λ (сетка κ = 1e-6..1e6); σ̂² обязана быть функцией ДАННЫХ.
+        lam_pilot = 1e-6 * float(st["G"].diagonal().mean())
+        A_pilot_b, w_pilot = solve_generalized_ridge(ev, Bt, a0t, lam_pilot)
+        # SSE в БАЗИСЕ V: sst − 2⟨Ã,B̃⟩ + ⟨Ã·(diag(ev)·Ã)⟩. Не sse_gramm(A_pilot_b, …) —
+        # она ждёт исходное пространство (ловля T10 liveness: ошибка в базисе давала σ̂²≫σ²,
+        # отчего δ̂²≡0 и w≡0 — битово мёртвый кандидат при любом κ)
+        sse_p = (float(st["sst"]) - 2.0 * float((A_pilot_b * Bt).sum())
+                 + float((A_pilot_b * (ev.unsqueeze(1) * A_pilot_b)).sum()))
+        df_p = float(w_pilot.sum())
+        s2 = sse_p / max(float(st["n"]) - df_p, 1.0) / float(a0t.shape[1])
+        return solve_whit(ev, Bt, a0t, s2, par)
     if method == "pcr":
         return solve_pcr(ev, Bt, a0t, share=par)
     raise ValueError(method)
