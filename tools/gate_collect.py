@@ -25,9 +25,12 @@ import sys
 import time
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gate_allowlist  # noqa: E402  (общий разбор allowlist для всех трёх гейтов)
 AREAS = ("experiments", "tools")
 GATE_ID = "G1"
-TIMEOUT_S = 120
+TIMEOUT_S = 40   # на файл; бюджет гейта (60 с) исполняет tools/gate_all.sh
 
 
 def test_named_files():
@@ -40,29 +43,8 @@ def test_named_files():
 
 
 def load_allowlist(path=None):
-    """[{gate, path, links, reason}] — путь и links; у G1 links не используется."""
-    path = path or os.path.join(REPO, "tools", "gate_allowlist.txt")
-    entries = []
-    if not os.path.exists(path):
-        return entries
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.rstrip("\n")
-            if not line.strip() or line.lstrip().startswith("#"):
-                continue
-            parts = line.split("\t")
-            if len(parts) < 2:
-                raise SystemExit(f"gate_allowlist.txt: строка без табуляции: {line!r}")
-            gate, rel = parts[0].strip(), parts[1].strip()
-            meta, reason = {}, ""
-            for extra in parts[2:]:
-                if "=" in extra and not reason:
-                    k, v = extra.split("=", 1)
-                    meta[k.strip()] = v.strip()
-                else:
-                    reason = (reason + " " + extra).strip()
-            entries.append({"gate": gate, "path": rel, "links": meta.get("links"), "reason": reason})
-    return entries
+    """{путь: meta} из общего разбора (ревью C-3: причина со `=` больше не теряется)."""
+    return gate_allowlist.load_for(GATE_ID, path or gate_allowlist.default_path(REPO))
 
 
 def collect_one(rel):
@@ -79,7 +61,7 @@ def collect_one(rel):
 
 def main():
     t0 = time.time()
-    allowed = {e["path"] for e in load_allowlist() if e["gate"] == GATE_ID}
+    allowed = set(load_allowlist())
     files = list(test_named_files())
     dead, dead_allowed, collected = [], [], 0
     for rel in files:

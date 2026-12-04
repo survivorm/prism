@@ -28,25 +28,15 @@ import sys
 import time
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gate_allowlist  # noqa: E402  (общий разбор allowlist для всех трёх гейтов)
 GATE_ID = "G6"
 
 
 def load_allowlist(path=None):
-    path = path or os.path.join(REPO, "tools", "gate_allowlist.txt")
-    out = set()
-    if not os.path.exists(path):
-        return out
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.rstrip("\n")
-            if not line.strip() or line.lstrip().startswith("#"):
-                continue
-            parts = line.split("\t")
-            if len(parts) < 2:
-                raise SystemExit(f"gate_allowlist.txt: строка без табуляции: {line!r}")
-            if parts[0].strip() == GATE_ID:
-                out.add(parts[1].strip())
-    return out
+    """{путь: meta} из общего разбора (ревью C-2: `values=abc` не роняет трейсбеком)."""
+    return gate_allowlist.load_for(GATE_ID, path or gate_allowlist.default_path(REPO))
 
 
 def canon():
@@ -84,7 +74,7 @@ def nrows_mismatch(obj):
 
 def main():
     t0 = time.time()
-    allowed = load_allowlist()
+    allowed = set(load_allowlist())   # ключ-по-пути; values=N проверяется ниже
     files = canon()
     total_mb = sum(os.path.getsize(f) for f in files) / 1e6
     invalid, nonfinite_files, nrows_bad, allowed_hits = [], [], [], []

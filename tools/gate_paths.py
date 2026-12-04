@@ -31,6 +31,9 @@ import sys
 import time
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gate_allowlist  # noqa: E402  (общий разбор allowlist для всех трёх гейтов)
 SENT = "/\x00REPO"
 GATE_ID = "G2"
 AREAS = ("experiments",)          # область: скрипты экспериментов (дизайн-тесты сужают/меняют)
@@ -38,26 +41,9 @@ SKIP_DIRS = {".git", "__pycache__", "build", ".venv", "node_modules"}
 
 
 def load_allowlist(path=None):
-    path = path or os.path.join(REPO, "tools", "gate_allowlist.txt")
-    out = {}
-    if not os.path.exists(path):
-        return out
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.rstrip("\n")
-            if not line.strip() or line.lstrip().startswith("#"):
-                continue
-            parts = line.split("\t")
-            if len(parts) < 2:
-                raise SystemExit(f"gate_allowlist.txt: строка без табуляции: {line!r}")
-            if parts[0].strip() != GATE_ID:
-                continue
-            links = None
-            for extra in parts[2:]:
-                if extra.strip().startswith("links="):
-                    links = int(extra.split("=", 1)[1])
-            out[parts[1].strip()] = links
-    return out
+    """{путь: {"links": K}} из общего разбора; запись без links= — ошибка (ревью C-1)."""
+    return gate_allowlist.load_for(GATE_ID, path or gate_allowlist.default_path(REPO),
+                                   require_links=True)
 
 
 def ev(node, env):
@@ -113,17 +99,30 @@ def scan_file(path):
     except SyntaxError:
         return []
     env = build_env(tree, {"__file__": os.path.join(SENT, rel)})
+    parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
     refs = []
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Call) or not node.args:
+        raw = None
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            # только самый внешний Div: у a/"b"/"c" внутренний (a/"b") — это каталог,
+            # и он дал бы лишнюю ссылку на каталог вместо файла.
+            holder = parents.get(node)
+            if isinstance(holder, ast.BinOp) and isinstance(holder.op, ast.Div):
+                continue
+            raw = ev(node, env)
+        elif isinstance(node, ast.Call) and node.args:
+            fname = ast.unparse(node.func)
+            if not (fname.endswith("join") or fname.endswith("Path")):
+                continue
+            args = [ev(a, env) for a in node.args]
+            if any(a is None for a in args):
+                continue
+            raw = os.path.normpath(os.path.join(*args))
+        if raw is None or SENT not in raw:
             continue
-        fname = ast.unparse(node.func)
-        if not (fname.endswith("join") or fname.endswith("Path")):
-            continue
-        args = [ev(a, env) for a in node.args]
-        if any(a is None for a in args) or not any(SENT in a for a in args):
-            continue
-        raw = os.path.normpath(os.path.join(*args))
+        raw = os.path.normpath(raw)
+        if any(ch in raw for ch in "*?["):
+            continue                       # glob-шаблон, не ссылка на файл
         if not (raw == SENT or raw.startswith(SENT + "/")):
             continue                       # ушло выше корня репо
         target = os.path.normpath(os.path.join(REPO, raw[len(SENT) + 1:] or "."))
@@ -170,8 +169,8 @@ def main():
                 print(f"INFO FILE_MISSING {rel}:{r['line']} -> {r['resolved']}")
         if rel in allowed:
             covered += len(long_refs)
-            want = allowed[rel]
-            if want is not None and want != len(long_refs):
+            want = allowed[rel].get("links")
+            if want != len(long_refs):
                 print(f"ALLOWLIST_STALE {rel}  (links={want}, фактически {len(long_refs)})")
                 bad_rc.append(rel)
     blocked = [rel for rel in found

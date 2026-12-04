@@ -177,3 +177,47 @@ def test_dump_json_atomic_rejects_nan_and_keeps_target_untouched(tmp_path):
         dump_json_atomic({"a": float("nan")}, str(target))
     assert target.read_text(encoding="utf-8") == before
     assert [p.name for p in tmp_path.iterdir()] == ["art.json"]     # tmp-файл убран
+
+
+# ------------------------------------------------ дыры покрытия, найденные ревью r1 (N-3, C-1)
+def test_g2_file_missing_is_info_and_rc0_through_main(tmp_path, monkeypatch, capsys):
+    """`file_missing` — INFO и RC=0 сквозняком через main(), а не только через scan_file."""
+    body = ("import os\n\nHERE = os.path.dirname(os.path.abspath(__file__))\n"
+            "OUT = os.path.join(HERE, 'results', 'missing.json')\n")
+    _write(tmp_path / "a" / "gate_probe.py", body)
+    (tmp_path / "a" / "results").mkdir()          # каталог есть, файла нет -> file_missing
+    monkeypatch.setattr(gate_paths, "REPO", str(tmp_path))
+    monkeypatch.setattr(gate_paths, "AREAS", (".",))
+    rc = gate_paths.main()
+    out = capsys.readouterr().out
+    assert rc == 0, out
+    assert "INFO FILE_MISSING a/gate_probe.py" in out, out
+
+
+def test_g2_allowlist_entry_without_links_is_malformed(tmp_path, monkeypatch):
+    """Запись G2 без links=K легализовала бы любое число дефектов — это ошибка, не снятие."""
+    body = ("import os\n\nHERE = os.path.dirname(os.path.abspath(__file__))\n"
+            "OUT = os.path.join(HERE, 'nope', 'results')\n")
+    _write(tmp_path / "a" / "gate_probe.py", body)
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools" / "gate_allowlist.txt").write_text(
+        "G2\ta/gate_probe.py\tпричина без links\n", encoding="utf-8")
+    monkeypatch.setattr(gate_paths, "REPO", str(tmp_path))
+    monkeypatch.setattr(gate_paths, "AREAS", (".",))
+    with pytest.raises(SystemExit) as exc:
+        gate_paths.main()
+    assert "ALLOWLIST_MALFORMED" in str(exc.value)
+
+
+def test_g1_allowlist_unused_is_reported(tmp_path, monkeypatch, capsys):
+    """`ALLOWLIST_UNUSED` — печатная ветка, которая не должна молча исчезнуть: запись на живой
+    файл без дефекта обязана быть видна (иначе allowlist тихо превращается в свалку)."""
+    _write(tmp_path / "test_ok.py", "def test_ok():\n    assert True\n")
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools" / "gate_allowlist.txt").write_text(
+        "G1\ttest_ok.py\tпричина: файл на самом деле живой\n", encoding="utf-8")
+    monkeypatch.setattr(gate_collect, "REPO", str(tmp_path))
+    monkeypatch.setattr(gate_collect, "AREAS", (".",))
+    assert gate_collect.main() == 0
+    out = capsys.readouterr().out
+    assert "ALLOWLIST_UNUSED test_ok.py" in out, out
