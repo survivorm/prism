@@ -1,0 +1,16 @@
+{
+ "stage": "light",
+ "n_docs": 8,
+ "n_pos": 460,
+ "rel_head_embed": 0.12622295320034027,
+ "A5_disk_only": {
+  "mean": 0.4190220586763445,
+  "median": 0.2612852723190646,
+  "max": 6.300415945940377
+ },
+ "B_icc": 0.05259778223828215,
+ "B_cluster_over_position_ci_width": 0.9372102621682792,
+ "fails": [],
+ "verdict": "VERIFY_LIGHT_OK",
+ "t_s": 23.6
+}

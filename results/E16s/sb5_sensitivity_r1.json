@@ -1,0 +1,59 @@
+{
+ "meta": {
+  "machine": "e16s_sb5_sensitivity",
+  "revision": "r1",
+  "script_sha": "b3382b4aec44f2dba8aa0b1832650c723c693d2659c5b3911b24bd92b93076fa",
+  "seed": 0,
+  "n_pos": 458,
+  "A_TRIO": [
+   3,
+   11,
+   23
+  ]
+ },
+ "positive_control_head_swap": {
+  "D_KLD": 0.07437856975872216,
+  "ci": [
+   0.0644187158159418,
+   0.08703700069621634
+  ],
+  "CI_positive": true,
+  "decide_fires_YES": true
+ },
+ "selftest_decide_yes_reachable": true,
+ "specificity": {
+  "rel_dlogits_I": 0.0,
+  "rel_dlogits_zero": 0.1533902883529663,
+  "ok": true
+ },
+ "noise_base_base": {
+  "D": 0.0,
+  "ok": true
+ },
+ "oracle_per_layer": {
+  "3": {
+   "D_oracle": 0.016865171897017812,
+   "ci_oracle": [
+    0.006480864736919325,
+    0.03282174748583352
+   ]
+  },
+  "11": {
+   "D_oracle": 0.004766669822180811,
+   "ci_oracle": [
+    0.0017848548455127716,
+    0.00912857609399188
+   ]
+  },
+  "23": {
+   "D_oracle": 0.0077388286277965766,
+   "ci_oracle": [
+    0.0013308873455977854,
+    0.019293516650618372
+   ]
+  }
+ },
+ "min_oracle_ci_low": 0.0013308873455977854,
+ "INSTRUMENT_SENSITIVE": true,
+ "note": "прибор ловит ремонт (head-swap CI>0 и oracle CI>0) ⇒ его NULL по chord-срезу достоверен"
+}
