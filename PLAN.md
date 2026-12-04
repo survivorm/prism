@@ -1918,10 +1918,28 @@ docs/paper.md, docs/ref-exp.md не трогать; файлы параллел�
   маркер AT8_7_PREFLIGHT_DONE, trackio ok, артефакт валиден (убран на
   AT8_7_preflight_smoke1.json). Само-аудит: пойманы и починены c7_phrase (str→float),
   v1 pos_rule (r1.1→r1.2 из out), мёртвый --resume, поле machine, load-time в логе.
-  **Запущен полный префлайт** (run_one.sh, nice -n 10, K=8, r1, PID 1417691,
-  ~2 ч): Q1 база 8 новых → 40/64; Q2 C7 на 5 v1 + новых ошибках, обе позиции → STOP;
-  Q3 позиция; Q4 s/gen. По завершении: прочитать лог + артефакт, решение 40/64 +
-  STOP/continue, затем основной прогон на Kaggle (GPU).
+  **Полный префлайт r1 ЗАКРЫТ (PASS, решение: банк 64):** Q1 — 40/64 задач дают ≥1
+  flip при K=8 (n_pos_rule_40=8 < 10 ⇒ расширение, TZ S1); Q2 — C7 откалиброван
+  (m=9, task_flip 9/9, before-site 75 %) — STOP не сработал; Q3 — позиция ок (8/9);
+  Q4 — s/gen ≈ 32 с ⇒ бюджет ≈17.5 ч на 40-ветку. Артефакт results/AT8/
+  AT8_7_preflight_smoke1.json + лог. Далее: основной прогон на Kaggle (GPU T4).
+- [x] **Kaggle-скелет: полировка (04.12, автономка):** критический баг инлайна —
+  `script_sha` в `main()` брал `__file__` (AT8_7_main:483, at8_7_feas:575), в notebook
+  это NameError. Фикс: модульная константа `_SCRIPT_SHA` (try/except NameError);
+  `build_kernel.py` теперь считает sha исходника на сборке и инжектит его в runner-
+  клетку `os.environ['PRISM_EXP_SCRIPT_SHA']`; fallback без env — явный сентинел
+  `kaggle-inline:sha-unknown`. Паста `runner_extra` без завершающего `\n` склеивала
+  строки — нормализовано (`rstrip("\n") + "\n"`, проверено негативным кейсом). Валидация:
+  ruff green; Kaggle-симуляция (exec инлайн-клеток без `__file__`/prism-пакета: no
+  NameError, sha из env, сентинел без env, ExpLog-суррогат активен); sha в runner ==
+  sha256sum файла; `__file__` во всех клетках только под try/except (cell 5 —
+  prism.calibration, уже был с guard'ом). Керн 11 клеток, sources = readout-pull
+  (модель 0.8B), n_bank=64, K=K0=8, max_new=192. Смоук локально (1 задача) —
+  AT8_7_MAIN_DONE. **Инцидент гита (04.12):** `git add <6 путей>` + `git commit`
+  забрал 90 чужих (E16S) файлов — параллельная сессия застэидила их в окне между
+  add и commit. Исправлено: soft-reset + `git commit -- <paths>`. Правило:
+  в шаренном working tree — всегда `git commit -- <explicit paths>`, никогда не
+  `git add` + `git commit`.
 
 **Границы (не менять):** paper.md до вердикта; стор `AT8_7_feas.json` (r1) и артефакты
 не перепускаются — данные только из них; LoRA-лестница (T8.4, слот AT8_6) не трогается;

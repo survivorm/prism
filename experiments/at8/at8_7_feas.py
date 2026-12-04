@@ -55,11 +55,53 @@ import time
 
 import torch
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+try:
+    ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+except NameError:  # notebook (Kaggle-кернел): __file__ отсутствует
+    ROOT = os.getcwd()
+try:
+    _SCRIPT_SHA = hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest()
+except NameError:  # notebook (Kaggle-инлайн): sha исходника влезает в env на сборке
+    _SCRIPT_SHA = os.environ.get("PRISM_EXP_SCRIPT_SHA", "kaggle-inline:sha-unknown")
 sys.path.insert(0, ROOT)
 
-from prism.explog import ExpLog                       # noqa: E402
-from tools.artifact_io import dump_json_atomic as dja  # noqa: E402
+import importlib
+try:
+    ExpLog = importlib.import_module("prism.explog").ExpLog
+except Exception:  # Kaggle: нет пакета prism (инлайн extra_local) — суррогат
+    class ExpLog:  # noqa: D401
+        def __init__(self):
+            self.buf = []
+
+        def __call__(self, msg):
+            print(msg, flush=True)
+            self.buf.append(str(msg))
+
+        def write_to(self, path):
+            import pathlib
+            pathlib.Path(path).write_text("\n".join(self.buf) + "\n")
+
+
+def _dja_fallback(obj, path):
+    import json as _j
+    import os as _os
+    import tempfile
+    d = _os.path.dirname(path) or "."
+    _os.makedirs(d, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=d)
+    try:
+        with _os.fdopen(fd, "w") as f:
+            _j.dump(obj, f, ensure_ascii=False, allow_nan=False)
+        _os.replace(tmp, path)
+    except BaseException:
+        _os.unlink(tmp)
+        raise
+
+
+try:
+    from tools.artifact_io import dump_json_atomic as dja  # noqa: E402
+except ImportError:  # Kaggle: нет пакета tools — атомарная запись через tempfile
+    dja = _dja_fallback
 from transformers import StoppingCriteria, StoppingCriteriaList  # noqa: E402
 
 MODEL = "/data/Qwen/Qwen3.5-0.8B"
@@ -358,7 +400,7 @@ def classify(text: str, gold: int, trust_tail: bool = True):
     return ans, ("arith_slip" if off is not None else "plan_error"), via
 
 
-# ── машинa r1.2: цепочечный разбор уравнений (AUDIT R2 MAJOR-1) ─────────────────
+# ── машина r1.2: цепочечный разбор уравнений (AUDIT R2 MAJOR-1) ─────────────────
 # r1.1 (EQ_RE) проверял только ПЕРВОЕ звено строки: цепочка «5 * 12 - 18 = 60 - 18 = 42»
 # объявлялась уравнением «5 * 12 - 18 = 60» — записью, которой в тексте нет (ложный
 # bad_eq на ВЕРНОЙ записи i=19); из «$x/2 + 6 - 20 = 20$» вырезался хвост «2 + 6 - 20»
@@ -534,7 +576,7 @@ def main() -> int:
 
     # sha скрипта — ОДИН раз на старте (AUDIT R2 M2: в cotprobe trackio-конфиг
     # писал 6aa0cff7…, а артефакт — 7f4b8da5…: файл правился во время прогона)
-    script_sha = hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest()
+    script_sha = _SCRIPT_SHA  # модульная константа: на Kaggle __file__ нет (инлайн)
     # лог — свой на прогон: ревизия + время (AUDIT R2 MAJOR-2: один фиксированный
     # путь делили канон, CoT-проба и смоуки — в git остался лог чужого прогона)
     log_path = os.path.join(ROOT, "logs", "AT8",

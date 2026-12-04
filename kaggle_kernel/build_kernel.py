@@ -6,6 +6,7 @@ Usage:
 """
 
 import argparse
+import hashlib
 import importlib
 import inspect
 import json
@@ -288,6 +289,9 @@ def build_kernel(
     with open(exp_file) as f:
         exp_src = f.read()
     exp_name = os.path.basename(exp_file).replace(".py", "")
+    # sha ИСХОДНИКА на момент сборки: в инлайне `__file__` нет, поэтому скрипты
+    # (script_sha в артефактах) читают его из env, а не из файла.
+    exp_sha256 = hashlib.sha256(exp_src.encode("utf-8")).hexdigest()
     main_name = f"main_{exp_name.replace('exp', '').replace('_', '')}"
 
     cells = [
@@ -482,7 +486,8 @@ def build_kernel(
         f"if 'targets_dir' in params: kwargs['targets_dir'] = os.path.join(RES, 'targets')\n"
         f"# Remove conflicting keys: if both model and small_model, prefer specific\n"
         f"if 'small_model' in kwargs and 'model' in kwargs: del kwargs['model']\n"
-        + runner_extra
+        + runner_extra.rstrip("\n") + "\n"
+        + f"os.environ['PRISM_EXP_SCRIPT_SHA'] = {exp_sha256!r}\n"
         + f"# Memory diagnostic before experiment\n"
         f"if torch.cuda.is_available():\n"
         f"    print(f'cuda:0 alloc={{torch.cuda.memory_allocated(0)/1024**3:.1f}}GiB reserved={{torch.cuda.memory_reserved(0)/1024**3:.1f}}GiB')\n"

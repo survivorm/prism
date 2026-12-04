@@ -393,6 +393,40 @@ KERNELS = {
         ],
         "datasets": ["voroninmichael/prism-exp16-targets"],
     },
+    # --- AT8_7 main (logika kak atrakator; TZ docs/TZ_AT8_7.md r1) ---
+    "at8_7_main": {
+        "dir": "kernel-at8-7",
+        # Provisional id (never pushed): Kaggle derives the canonical slug from the
+        # title. After the first successful push, verify `kaggle kernels list` and
+        # update here (re-push 409 otherwise).
+        "id": "voroninmichael/prism-at8-7-logic-as-attractor",
+        "title": "Prism: AT8_7 logic-as-attractor (main)",
+        "exp_file": "experiments/at8/AT8_7_main.py",
+        # Machine (gen_one/classify/chain-rules/trackio) inlined as a cell. extra_local
+        # is resolved as experiments/<name>.py, so the at8/ subdir is part of the name.
+        # Its prism/tools imports carry try/except fallbacks and __file__ is guarded,
+        # so the inlined cell is self-contained (no prism-exp-code dataset needed).
+        "extra_local": ["at8/at8_7_feas"],
+        # 0.8B model arrives via the readout-pull kernel output (qwen35-08b).
+        "sources": ["voroninmichael/prism-readout-pull"],
+        # Bank v2 64 tasks (preflight r1: n_pos_rule_40=8 < 10 -> expand, TZ S1).
+        # K=K0=8 (pre-reg), max_new=192. Machine at8_7-main-r1.
+        "runner_extra": "kwargs['n_bank'] = 64\n"
+                        "kwargs['k'] = 8\n"
+                        "kwargs['k0'] = 8\n"
+                        "kwargs['max_new'] = 192\n",
+        "note": "AT8_7 main (docs/TZ_AT8_7.md r1, after R1 review REVISE): logic as an "
+                "attractor. Bank v2 = 64 tasks (32 v1 + 8 new + 24 new; index 24 = 30-4*5 "
+                "with the inter_eq_gold trap removed). Base: greedy + K0=8 (T=0.7, seeds "
+                "6000+100*i+s) -> q0/q_var. Conditions C1-C7 x K=8 (before-site C1-C7, "
+                "before-task C1/C7, after-site C2 if arith>=3). flip_correct = explicit "
+                "answer-statement AND ans==gold (primary); flip_any = diagnostic. Phrases "
+                "C1-C7 from the gold_expr tree with TZ S2 asserts (gold not in C1-C6, "
+                "equal length = tokens +/-2). Preflight r1 (local, nice): C7 calibrated "
+                "(m=9, task_flip 9/9, before-site 75%), position ok (8/9), bank 64. GPU T4 "
+                "(rule: gpu-variants to kaggle); CPU-only preflight already done. Verdict "
+                "recomputed disk-only (AT8_7_analyze.py); the store is the single source.",
+    },
 }
 
 
