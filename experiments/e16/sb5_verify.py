@@ -256,7 +256,8 @@ def stage_hookyes(n_docs: int) -> int:
     lens = st["T_d"]
     ROWMIN = SB5.M.ROWMIN
     D = 1024
-    mf = SB5.M.kfold([torch.arange(T - ROWMIN) for T in lens], SB5.K_FOLDS)
+    mf = SB5.M.kfold(SB5.M.doc_slices(lens), SB5.K_FOLDS)   # r2: глобальные строки стора (F2)
+    SB5._assert_folds_partition(mf, lens)
     Wf = {}
     for l in SB5.A_TRIO:
         fg = [PM.fold_grams(st["h_F"][l], st["h_Q"][l], f["test"]) for f in mf]
@@ -299,8 +300,7 @@ def stage_hookyes(n_docs: int) -> int:
         rq = torch.linalg.qr(torch.randn(D, D, dtype=torch.float64,
                                          generator=torch.Generator().manual_seed(1000 + di)))[0]
         for l in SB5.A_TRIO:
-            row = o + (l - ROWMIN)
-            go, _ = SB5._run_fwd(core, ids, oracle_per_l={l: st["h_F"][l][row:row + 1]})
+            go, _ = SB5._run_fwd(core, ids, oracle_per_l={l: st["h_F"][l][o:o + npos]})
             gn, _ = SB5._run_fwd(core, ids, map_per_l={l: PM.distance_matched_null(Wf[l], rq)})
             base[l] += kl(zb[:npos])
             orc[l] += kl(go[l][:npos])
