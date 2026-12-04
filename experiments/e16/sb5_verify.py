@@ -35,7 +35,6 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
 
-import e16s_sb3a_layers as S3           # noqa: E402
 import e16s_sb5 as SB5                   # noqa: E402
 import prism_map as PM                   # noqa: E402
 
@@ -109,7 +108,7 @@ def stage_light(n_docs: int) -> int:
     fails: list[str] = []
     t0 = time.time()
     log(f"VERIFY light старт n_docs={n_docs} store={SB5.STORE3A}")
-    st = torch.load(SB5.STORE3A, map_location="cpu", mmap=True)
+    st = SB5._load_store()
     lens = st["T_d"]
     ROWMIN = SB5.M.ROWMIN
 
@@ -180,9 +179,13 @@ def stage_light(n_docs: int) -> int:
     if not (0.2 < base.mean() < 1.2):
         fails.append(f"A5 база вне разумного поля {base.mean():.4f}")
 
-    # B: внутри-доковая корреляция и cluster-bootstrap
+    # B: внутри-доковая корреляция и cluster-bootstrap.
+    # r3 (STAT_REVIEW FATAL-2): ЭТА стадия мерит разрешение СРЕДНЕЙ base-KLD, а НЕ Δ_chord —
+    # у плеча chord здесь нет данных (они в stage C, где теперь считается cluster-CI по D_oracle).
+    # Cluster-ресемпл = выбор k доков С ВОЗВРАЩЕНИЕМ (между-доковая дисперсия участвует).
     icc = None
     ratio = None
+    deff = None
     if len(per_doc) >= 4:
         means = np.array([g.mean() for g in per_doc])
         ns = np.array([len(g) for g in per_doc])
@@ -206,17 +209,21 @@ def stage_light(n_docs: int) -> int:
         w_p = float(np.percentile(pb, 97.5) - np.percentile(pb, 2.5))
         w_c = float(np.percentile(cb, 97.5) - np.percentile(cb, 2.5))
         ratio = w_c / max(w_p, EPS_LOG)
-        log(f"B ICC(base-KLD)={icc:+.4f} | ширина 95% CI среднего: position={w_p:.6f} "
-            f"cluster-by-doc={w_c:.6f} -> x{ratio:.2f}")
-        if icc > 0.02 and ratio > 1.5:
-            fails.append(f"B position-CI занижен в {ratio:.1f}x (ICC={icc:+.3f}) => "
-                         "«прибор разрешает 0.005 nat» требует cluster-CI по докам")
+        deff = float(1 + (nbar - 1) * max(icc, 0.0))       # implied design effect: n_eff = n/DE
+        log(f"B ICC(base-KLD)={icc:+.4f} | ширина 95% CI СРЕДНЕЙ base: position={w_p:.6f} "
+            f"cluster-by-doc={w_c:.6f} -> x{ratio:.2f} | DE=1+(nbar-1)ICC={deff:.2f} "
+            f"(n_eff≈{base.size / max(deff, 1.0):.0f} из {base.size}) | МЕРИТ ТОЛЬКО base-mean")
+        if ratio < 1.0:
+            fails.append(f"B cluster-CI уже позиционного (x{ratio:.2f}) — ресемплинг не захватывает "
+                         "между-доковую дисперсию, 'кластерная проверка' ничего не проверяет")
 
     art = {"stage": "light", "script_sha": SB5.script_sha(), "n_docs": n_docs, "n_pos": int(base.size),
            "rel_head_embed": rel_head,
            "A5_disk_only": {"mean": float(base.mean()), "median": float(np.median(base)),
                             "max": float(base.max())},
-           "B_icc": icc, "B_cluster_over_position_ci_width": ratio,
+           "B_icc": icc, "B_cluster_over_position_ci_width": ratio, "B_design_effect": deff,
+           "B_per_doc_mean_base": [float(g.mean()) for g in per_doc],
+           "B_ci_scope": "base-mean (не Дельта_chord: плеча chord в этой стадии нет; cluster-CI по D — stage C)",
            "fails": fails,
            "verdict": "VERIFY_LIGHT_OK" if not fails else "VERIFY_LIGHT_FAIL",
            "t_s": round(time.time() - t0, 1)}
@@ -250,9 +257,8 @@ def stage_hookyes(n_docs: int) -> int:
     fails: list[str] = []
     t0 = time.time()
     log(f"VERIFY hookyes старт n_docs={n_docs}")
-    import e16s_sb5 as M5
     from transformers import AutoModelForCausalLM
-    st = torch.load(SB5.STORE3A, map_location="cpu", mmap=True)
+    st = SB5._load_store()
     lens = st["T_d"]
     ROWMIN = SB5.M.ROWMIN
     D = 1024
@@ -282,6 +288,7 @@ def stage_hookyes(n_docs: int) -> int:
     base = {l: [] for l in SB5.A_TRIO}
     orc = {l: [] for l in SB5.A_TRIO}
     nul = {l: [] for l in SB5.A_TRIO}
+    dp = {l: [] for l in SB5.A_TRIO}      # числа позиций по доку (кластеры bootstrap, r3)
     n_pos = 0
     for di in range(n_docs):
         npos = lens[di] - ROWMIN
@@ -306,25 +313,41 @@ def stage_hookyes(n_docs: int) -> int:
             orc[l] += kl(go[l][:npos])
             nul[l] += kl(gn[l][:npos])
         n_pos += min(npos, zb.shape[0])
+        vp = int(min(npos, zb.shape[0]))
+        for l in SB5.A_TRIO:
+            dp[l].append(vp)               # кластерная единица для cluster-bootstrap по докам
 
     per = {}
+    ci_ratio_max = 0.0
     for l in SB5.A_TRIO:
         bm = sum(base[l]) / len(base[l])
         om = sum(orc[l]) / len(orc[l])
         nm = sum(nul[l]) / len(nul[l])
         d_or = SB5.boot_ci(base[l], orc[l])
         d_nu = SB5.boot_ci(nul[l], orc[l])
-        dec = SB5.decide(base[l], orc[l], nul[l], oracle_kld=om, base_kld=bm)
+        # r3 (STAT_REVIEW FATAL-2): тот же D_oracle, но с ресемплом ДОКОВ — позиционный CI при
+        # ICC>0 не обобщает на популяцию доков; machine теперь требует оба CI>0
+        c_or = SB5.boot_ci_cluster(base[l], orc[l], dp[l])
+        dec = SB5.decide(base[l], orc[l], nul[l], oracle_kld=om, base_kld=bm, doc_pos=dp[l])
+        w_p = d_or[1] - d_or[0]; w_c = c_or[1] - c_or[0]
+        ratio = w_c / max(w_p, 1e-12)
+        ci_ratio_max = max(ci_ratio_max, ratio)
         ceil_real = bool(om <= bm)
         per[l] = {"KLD_base": bm, "KLD_oracle": om, "KLD_null": nm,
                   "D_oracle": d_or[2], "ci_oracle": [d_or[0], d_or[1]],
+                  "D_oracle_cluster": c_or[2], "ci_oracle_cluster": [c_or[0], c_or[1]],
+                  "ci_width_ratio_cluster_over_positional": ratio, "n_docs_cluster": c_or[3],
                   "D_null_vs_oracle": d_nu[2], "ci_null": [d_nu[0], d_nu[1]],
                   "ceiling_real_oracle_le_base": ceil_real,
                   "decide_yes": dec["yes"], "decide_gates": {k: v for k, v in dec.items()
                                                              if k != "yes"}}
         log(f"l={l:2d} KLD base={bm:.5f} oracle={om:.5f} null={nm:.5f} | "
-            f"D_oracle={d_or[2]:+.5f} CI[{d_or[0]:+.5f},{d_or[1]:+.5f}] | "
+            f"D_oracle={d_or[2]:+.5f} CI[{d_or[0]:+.5f},{d_or[1]:+.5f}] "
+            f"cluster={c_or[2]:+.5f} CI[{c_or[0]:+.5f},{c_or[1]:+.5f}] x{ratio:.2f} | "
             f"D_null={d_nu[2]:+.5f} CI[{d_nu[0]:+.5f},{d_nu[1]:+.5f}] | decide YES={dec['yes']}")
+        if c_or[0] <= 0:
+            fails.append(f"C l={l}: кластерный CI(D_oracle) не положителен при n_docs={c_or[3]} — "
+                         "позиционный CI завышает разрешение прибора")
         if not dec["yes"]:
             fails.append(f"C l={l}: decide НЕ дал YES на oracle-arm (реальное вмешательство через хук)")
         if d_or[0] <= 0:
@@ -333,7 +356,8 @@ def stage_hookyes(n_docs: int) -> int:
             fails.append(f"C l={l}: distance-matched null ЛУЧШЕ base ({nm:.5f} < {bm:.5f}) — null не нуль")
 
     any_yes = any(p["decide_yes"] for p in per.values())
-    art = {"stage": "hookyes", "script_sha": SB5.script_sha(), "n_docs": n_docs, "n_pos": int(n_pos), "per_layer": per,
+    art = {"stage": "hookyes", "script_sha": SB5.script_sha(), "n_docs": n_docs, "n_pos": int(n_pos),
+           "per_layer": per, "ci_width_ratio_max": ci_ratio_max,
            "ANY_LAYER_YES": any_yes, "fails": fails,
            "verdict": "HOOKYES_MACHINE_CAN_SAY_YES" if any_yes and not fails
            else "HOOKYES_MACHINE_CANNOT_SAY_YES", "t_s": round(time.time() - t0, 1)}

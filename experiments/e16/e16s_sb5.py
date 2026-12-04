@@ -42,7 +42,7 @@ DEV = torch.device(os.environ.get("SB5_DEV", "cpu"))
 if DEV.type == "cuda":
     if os.environ.get("SB5_ALLOW_CUDA") != "1":
         raise RuntimeError("SB5_DEV=cuda требует SB5_ALLOW_CUDA=1 (fp64-метрика на T4 = смена чисел/памяти)")
-REV = "r2"
+REV = "r3"
 TRACKIO_RUN = f"exp113_e16s_sb5_restore_{REV}"
 A_TRIO = [3, 11, 23]        # входы full-attention блоков (TZ §0), GDN-контроль [4,12,20]
 GDN_TRIO = [4, 12, 20]
@@ -52,7 +52,11 @@ D = 1024
 SEED = 0
 N_SELF = 4000               # синт. позиций в self_check
 CK_EVERY = 5                # checkpoint/resume: писать чекпоинт каждые N доков
-BUDGET_ANALYZE = 5400.0     # TZ §8; уточняется preflight-замером
+# Kaggle-сессия: id дельты-чекпоинта и мягкий потолок времени сессии (сек). Сессия обязана
+# закончить СВОИМ выходом до хард-тайма Kaggle, иначе чекпоинт теряется вместе с убитым ядром.
+SESSION_ID = os.environ.get("SB5_SESSION", "local")
+SESSION_BUDGET = float(os.environ.get("SB5_SESSION_BUDGET", "0")) or None
+BUDGET_ANALYZE = 21600.0    # TZ §8a (r2): пересчитан ДО данных; r1-значение 5400 было замером на битом механизме
 ARM = ["base", "chord", "oracle", "null_rand", "null_wrong"]
 torch.manual_seed(SEED)
 
@@ -190,7 +194,8 @@ def _model_dir() -> Path:
 def ckpt_status() -> int:
     """Для обёртки Kaggle: что уже сделано (между сессиями), без загрузки модели."""
     import glob
-    files = sorted(glob.glob(str(CKPT_DIR / f"sb5_ckpt_{REV}_*.json")))
+    files = sorted(f for f in glob.glob(str(CKPT_DIR / f"sb5_ckpt_{REV}_*.json"))
+                   if "_s" not in Path(f).name.split(f"_{REV}_")[1])
     if not files:
         print("SB5_STATUS none")
         return 0
@@ -226,28 +231,75 @@ def scope_hash(n_eval_docs: int, n_pos_cap: int) -> tuple[str, dict]:
 
 
 def ckpt_load(scope: str) -> dict | None:
+    """Шапка чекпоинта + все дельта-файлы сессий (sb5_ckpt_<rev>_<scope>_s*.json), с merge.
+    Каждый файл проверяется по scope_hash: подмешать числа с другим script_sha/стором нельзя."""
     p = ckpt_path(scope)
     if not p.is_file():
         return None
     d = json.loads(p.read_text(encoding="utf-8"))
     if d.get("scope_hash") != scope:
         raise RuntimeError(f"чекпоинт {p.name}: scope_hash != текущего скоупа — resume запрещён")
+    import glob as _g
+    for f in sorted(_g.glob(str(CKPT_DIR / f"sb5_ckpt_{REV}_{scope}_s*.json"))):
+        e = json.loads(Path(f).read_text(encoding="utf-8"))
+        if e.get("scope_hash") != scope:
+            raise RuntimeError(f"дельта {Path(f).name}: scope_hash != текущего скоупа")
+        have = set(d["done"])
+        for di in e["done"]:
+            if di in have:
+                raise RuntimeError(f"дельта {Path(f).name}: док {di} уже в чекпоинте (дубль-сессия?)")
+        for a in ARM:                                       # kl пересчитывается из kl_pos — не склейиваем
+            for l in A_TRIO:
+                s, t = d["acc"][a][str(l)], e["acc"][a][str(l)]
+                s["agree"] += t["agree"]; s["nll"] += t["nll"]; s["n"] += t["n"]
+                s["kl_pos"] = list(s["kl_pos"]) + list(t["kl_pos"])
+                s["doc_pos"] = list(s.get("doc_pos") or []) + list(t.get("doc_pos") or [])
+                s["kl"] = sum(s["kl_pos"])
+        d["done"] = sorted(set(d["done"]) | set(e["done"]))
+        d["t_per_doc"] = list(d.get("t_per_doc") or []) + list(e.get("t_per_doc") or [])
+        d["n_done"] = len(d["done"])
     log(f"resume: чекпоинт {len(d.get('done', []))} доков готово "
         f"(позиций {max((d['acc']['base'][k]['n'] for k in d['acc']['base']), default=0)})")
     return d
 
 
-def ckpt_save(scope: str, sc: dict, acc: dict, done: list[int], t_per_doc: list[float]) -> None:
+def ckpt_save(scope: str, sc: dict, acc: dict, done: list[int], t_per_doc: list[float],
+              session_new: set[int] | None = None) -> None:
     kl = {a: {l: acc[a][l]["kl_pos"] for l in A_TRIO} for a in ARM}
+    dp = {a: {l: acc[a][l]["doc_pos"] for l in A_TRIO} for a in ARM}
     agg = {a: {l: {"agree": acc[a][l]["agree"], "nll": acc[a][l]["nll"], "n": acc[a][l]["n"]}
                for l in A_TRIO} for a in ARM}
-    body = {"scope_hash": scope, "scope": sc, "done": sorted(done), "acc": {a: {l: {**agg[a][l],
-            "kl_pos": kl[a][l]} for l in A_TRIO} for a in ARM}, "t_per_doc": t_per_doc,
+    body = {"kind": "head", "n_docs_new": len(session_new) if session_new is not None else 0,
+            "scope_hash": scope, "scope": sc, "done": sorted(done), "acc": {a: {l: {**agg[a][l],
+            "kl_pos": kl[a][l], "doc_pos": dp[a][l]} for l in A_TRIO} for a in ARM}, "t_per_doc": t_per_doc,
             "written": time.strftime("%Y-%m-%dT%H:%M:%S"), "n_done": len(done)}
     p = ckpt_path(scope)
     tmp = p.with_suffix(".tmp")
     tmp.write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
     tmp.replace(p)                                  # атомарно: полупичанный чекпоинт = битый прогон
+    if session_new:
+        _ckpt_delta_save(scope, sc, acc, sorted(session_new), t_per_doc)
+    return p
+
+
+def _ckpt_delta_save(scope: str, sc: dict, acc: dict, new_docs: list[int], t_doc: list[float]) -> Path:
+    """Дельта ТЕКУЩЕЙ сессии отдельным файлом — это то, что обёртка забирает из ядра.
+    В лог ядра печатается только дельта (~сотни КБ на сессию), а не накопленный чекпоинт:
+    логи Kaggle обрезаны, пихать в stdout мегабайты = тихая потеря чисел."""
+    if not new_docs:
+        return ckpt_path(scope)
+    body = {"kind": "delta", "scope_hash": scope, "scope": sc, "done": sorted(new_docs),
+            "acc": {a: {str(l): {"agree": acc[a][l]["agree"], "nll": acc[a][l]["nll"],
+                                 "n": acc[a][l]["n"], "kl": acc[a][l]["kl"],
+                                 "kl_pos": acc[a][l]["kl_pos"], "doc_pos": acc[a][l]["doc_pos"]}
+                        for l in A_TRIO} for a in ARM},
+            "t_per_doc": [t_doc[i] for i in new_docs if i < len(t_doc)],
+            "written": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    p = CKPT_DIR / f"sb5_ckpt_{REV}_{scope}_{SESSION_ID}.json"   # SESSION_ID включает префикс s (s1,s2…): не "sb5_..._ss1"
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(p)
+    return p
 
 
 def build_docs(tok, n_docs: int):
@@ -336,6 +388,14 @@ def self_check() -> int:
     if not (rel_W <= rel_Wt + 1e-9):
         ok = False; log("self_check[5] FAIL ridge не транспон-инвариантен?")
     log("self_check[5] ridge-argmin транспон-инвариантен на fit (vacuity подтверждена) — OK")
+
+    # (6) правило вердикта: та же decide() обязана уметь сказать YES на починяемом, NO на null
+    # и NO на ухудшении (sandwich). Без этого SB5_RESTORE_NO неотличим от «прибор всегда NO».
+    if not selftest_decide():
+        ok = False
+        log("self_check[6] FAIL decide(): SYNTH-YES/sandwich-гейты не отработали")
+    else:
+        log("self_check[6] decide(): synth-YES + null-NO + worse-NO (cluster-единицы активны) — OK")
 
     log(f"SELF_CHECK result: {'PASS' if ok else 'FAIL'}")
     print("E16S_SB5_SELFCHECK_DONE" if ok else "E16S_SB5_SELFCHECK_FAIL")
@@ -569,17 +629,49 @@ def boot_ci(x, y, nboot=1000):
     return srt[int(0.025 * nboot)], srt[int(0.975 * nboot)], sum(d) / m
 
 
-def decide(base_kl, chord_kl, null_kl, oracle_kld, base_kld, eps=1e-6):
+def boot_ci_cluster(base_kl, other_kl, doc_pos, nboot=1000):
+    """Кластерный bootstrap ПО ДОКАМ (ресемпл документов с возвращением, оценка — ratio-of-totals,
+    т.е. взвешивание по фактическим длинам; среднее равными весами по докукам было бы со смещением).
+    Закрывает SB5_STAT_REVIEW_R1 FATAL-2: позиционный boot_ci при ICC>0 не учитывает между-доковую
+    дисперсию. Замер на реальных данных: ICC(base)=+0.050 (review: 0.0526), ICC(Δ=base−chord)=+0.021
+    ⇒ DE≈2.2; на симуляции cluster-CI шире позиционного в ~1.2–1.5×. Предел: n_eff → n_docs."""
+    rng = random.Random(SEED)
+    cuts = [0]
+    for c in doc_pos:
+        cuts.append(cuts[-1] + int(c))
+    k = len(cuts) - 1
+    if k < 1 or cuts[-1] == 0:
+        return (0.0, 0.0, 0.0, 0)
+    tot = []
+    for i in range(k):
+        a, b = cuts[i], cuts[i + 1]
+        tot.append((sum(base_kl[a:b]), sum(other_kl[a:b]), b - a))
+    dp = float(cuts[-1])
+    est = (sum(t[0] for t in tot) - sum(t[1] for t in tot)) / dp
+    ds = sorted((sum(p[0] for p in pick) - sum(p[1] for p in pick)) / float(sum(p[2] for p in pick))
+                for pick in ([tot[rng.randrange(k)] for _ in range(k)] for _ in range(nboot)))
+    return ds[int(0.025 * nboot)], ds[int(0.975 * nboot)], est, k
+
+
+def decide(base_kl, chord_kl, null_kl, oracle_kld, base_kld, doc_pos=None, eps=1e-6):
     """ЕДИНСТВЕННОЕ правило вердикта SB5 по слою (общий код analyze и само-проверки YES).
-    YES ⇔ oracle<base И null_rand не бьёт base И oracle ≤ chord+tol (потолок) И CI(D_chord)>0 И CI(D_null)>0."""
+    r3: YES ⇔ oracle<base И null_rand не бьёт base И sandwich TZ §3 (oracle ≤ chord ≤ base)
+    И CI(D_chord)>0 И CI(D_null)>0 И D_null≥0 — ПОЗОВОЙ CI И КЛАСТЕРНЫЙ ПО ДОКАМ (оба),
+    т.к. позиционный CI при ICC>0 — не обобщение на популяцию доков (STAT_REVIEW FATAL-2)."""
     lo1, hi1, mch = boot_ci(base_kl, chord_kl)
     lo2, hi2, mnl = boot_ci(null_kl, chord_kl)
+    clo1, chi1, cmch, nd = boot_ci_cluster(base_kl, chord_kl, doc_pos or [])
+    clo2, chi2, cmnl, _ = boot_ci_cluster(null_kl, chord_kl, doc_pos or [])
     mean = lambda v: sum(v) / len(v) if v else 0.0
-    gates_ok = (oracle_kld < base_kld) and (mean(null_kl) >= base_kld - eps)
+    gates_ok = (oracle_kld < base_kld) and (mean(null_kl) >= base_kld - eps) and (mnl >= 0.0)
     ceil_ok = oracle_kld <= mean(chord_kl) + 1e-9          # КАНОН TZ: oracle — потолок для chord
-    yes = bool(gates_ok and ceil_ok and mch > 0 and lo1 > 0 and mnl > 0 and lo2 > 0)
-    return {"yes": yes, "gates_ok": gates_ok, "ceil_ok": ceil_ok,
-            "ci_chord": [lo1, hi1], "D_chord": mch, "ci_null": [lo2, hi2], "D_null": mnl}
+    sand_ok = bool(oracle_kld <= mean(chord_kl) + 1e-9 and mean(chord_kl) <= base_kld + 1e-9)
+    both_ci = bool(lo1 > 0 and lo2 > 0 and clo1 > 0 and clo2 > 0)      # positional И cluster
+    yes = bool(gates_ok and ceil_ok and sand_ok and mch > 0 and cmch > 0 and both_ci)
+    return {"yes": yes, "gates_ok": gates_ok, "ceil_ok": ceil_ok, "sandwich_ok": sand_ok,
+            "ci_chord": [lo1, hi1], "D_chord": mch, "ci_null": [lo2, hi2], "D_null": mnl,
+            "ci_chord_cluster": [clo1, chi1], "D_chord_cluster": cmch,
+            "ci_null_cluster": [clo2, chi2], "n_docs_cluster": nd}
 
 
 def selftest_decide() -> bool:
@@ -588,12 +680,19 @@ def selftest_decide() -> bool:
     rng = random.Random(0)
     base = [0.5 + 0.3 * rng.random() for _ in range(200)]
     bmean = sum(base) / len(base)
-    chd = [b - 0.05 for b in base]; nul = [b + 0.02 for b in base]        # chord<base<null ⇒ YES по правилам
-    y = decide(base, chd, nul, oracle_kld=bmean - 0.08, base_kld=bmean)  # oracle ниже chord (в потолке)
-    chd2 = [b + 0.02 for b in base]; nul2 = [b - 0.05 for b in base]      # null бьёт chord/base ⇒ NO
-    n = decide(base, chd2, nul2, oracle_kld=bmean, base_kld=bmean)
-    ok = y["yes"] and not n["yes"]
-    log(f"SELFTEST decide: synth-YES={y['yes']}(ci_chord_low={y['ci_chord'][0]:+.4f} ci_null_low={y['ci_null'][0]:+.4f}) synth-NULL-NO={not n['yes']} -> {ok}")
+    dpos = [50, 50, 50, 50]                                     # 4 «дока» — кластерная единица r3
+    chd = [b - 0.05 for b in base]; nul = [b + 0.02 for b in base]    # oracle<chord<base<null ⇒ YES-канон
+    y = decide(base, chd, nul, oracle_kld=bmean - 0.08, base_kld=bmean, doc_pos=dpos)
+    chd2 = [b + 0.02 for b in base]; nul2 = [b - 0.05 for b in base]  # null бьёт chord/base ⇒ NO
+    n = decide(base, chd2, nul2, oracle_kld=bmean, base_kld=bmean, doc_pos=dpos)
+    # sandwich-гейт (TZ §3): chord ВЫШЕ base — не «ремонт», а ухудшение; обязан быть NO
+    chd3 = [b + 0.05 for b in base]                              # хуже base, лучше не становится
+    s = decide(base, chd3, nul, oracle_kld=bmean - 0.08, base_kld=bmean, doc_pos=dpos)
+    ok = bool(y["yes"] and y["sandwich_ok"] and not n["yes"] and not s["yes"]
+              and not s["sandwich_ok"] and y["n_docs_cluster"] == 4)
+    log(f"SELFTEST decide: synth-YES={y['yes']}(pos_low={y['ci_chord'][0]:+.4f} cl_low="
+        f"{y['ci_chord_cluster'][0]:+.4f} ndocs={y['n_docs_cluster']} sandwich={y['sandwich_ok']}) "
+        f"synth-NULL-NO={not n['yes']} synth-WORSE-NO={not s['yes']}(sandwich={s['sandwich_ok']}) -> {ok}")
     return ok
 
 
@@ -628,7 +727,8 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
     LT = cfg.get("text_config", cfg)["layer_types"]
     assert [i for i, t in enumerate(LT) if "full" in t] == [3, 7, 11, 15, 19, 23] and len(LT) == 24
     tr.stage("eval")
-    acc = {a: {l: {"kl": 0.0, "agree": 0.0, "nll": 0.0, "n": 0, "kl_pos": []} for l in A_TRIO} for a in ARM}
+    acc = {a: {l: {"kl": 0.0, "agree": 0.0, "nll": 0.0, "n": 0, "kl_pos": [], "doc_pos": []}
+               for l in A_TRIO} for a in ARM}
     holdout_ok = True; dpos = 0
     # checkpoint/resume: сессия (локальная или Kaggle) может оборваться — готовые доки не пересчитываются;
     # resume по чужому скоупу запрещён (scope_hash = script_sha + стор + скоуп + DEV)
@@ -643,11 +743,13 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
             for l in A_TRIO:
                 s = ck["acc"][a].get(str(l)) or ck["acc"][a].get(l)
                 acc[a][l] = {"kl": sum(s["kl_pos"]), "agree": s["agree"], "nll": s["nll"], "n": s["n"],
-                             "kl_pos": list(s["kl_pos"])}
+                             "kl_pos": list(s["kl_pos"]), "doc_pos": list(s.get("doc_pos") or [])}
         dpos = max(acc["base"][l]["n"] for l in A_TRIO)
         log(f"resume: {len(done)}/{n_eval_docs} доков из чекпоинта (pos={dpos}), t/док медиана "
             f"{sorted(t_doc)[len(t_doc) // 2] if t_doc else 0.0:.1f} s")
     done_set = set(done); n_new_done = 0
+    session_new: set[int] = set()                        # дельта этой сессии (её забирает обёртка)
+    t_deadline = (time.time() + SESSION_BUDGET) if SESSION_BUDGET else None
     docs_all, _, _ = build_docs(tok, n_all)
     base_off = [0]
     for T in lens:
@@ -655,6 +757,12 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
     for di in range(n_eval_docs):
         if di in done_set:
             continue
+        if t_deadline is not None and time.time() > t_deadline:
+            ckpt_save(s_hash, sc, acc, done, t_doc, session_new)
+            log(f"СЕССИОННЫЙ ПОТОЛОК {SESSION_BUDGET:.0f}s на доке {di}: сохранено {len(done)}/"
+                f"{n_eval_docs}, выход (не краш, resume по чекпоинту)")
+            tr.finish({"status": "interrupted"})
+            return 0
         t0_doc = time.time()
         full_n = lens[di] - M.ROWMIN
         if full_n <= 0:
@@ -663,9 +771,14 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
         if npos <= 0:
             break
         ids_use = docs_all[di][:, :npos + M.ROWMIN]
-        k = doc2fold[di]; sl = slice(base_off[di], base_off[di] + npos)
+        # r3 OFF-BY-ONE (замер): стор хранит строки 2..T-1 (sb3a:151), строка j = hidden на позиции
+        # (2+j), предсказывает токен (3+j). Было: tg[0]=token[3] ↔ z[1]=position 3 ⇒ pairing сдвинут
+        # на 1 и теряется ПОСЛЕДНЯЯ позиция дока (−1 строк на док, 452 вместо 460 на 8 докуках).
+        k = doc2fold[di]
+        o0 = max(int(base_off[di]) - 1, 0)                       # первая eval-строка стора этого дока
+        sl = slice(o0, o0 + npos)
         z_F = st["h_F"][24][sl].float() @ E_F_G.T                 # ref полный F [npos,V]
-        tg = docs_all[di][0, M.ROWMIN + 1: M.ROWMIN + npos].long()
+        tg = docs_all[di][0, M.ROWMIN: M.ROWMIN + npos - 1].long()   # row j (pos 2+j) ↔ token 3+j
         z_F, tg = z_F[:tg.shape[0]], tg[: z_F.shape[0]]           # next-token: позиции i ↔ token i+1
         _, z_full = _run_fwd(core, ids_use, n_pos=npos)             # base
         for l in A_TRIO:
@@ -681,9 +794,12 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
                 got, _ = _run_fwd(core, ids_use, map_per_l={l: Wmap}, n_pos=npos)
                 _metric(acc[arm][l], got[l][:tg.shape[0]], z_F, tg)
             got_o, _ = _run_fwd(core, ids_use, n_pos=npos, oracle_per_l={
-                l: st["h_F"][l][base_off[di]: base_off[di] + npos]})   # r2: весь срез, был 1 ряд
+                l: st["h_F"][l][o0: o0 + npos]})                    # r2: весь срез; r3: с o0 (pairing)
             _metric(acc["oracle"][l], got_o[l][:tg.shape[0]], z_F, tg)
         dpos += npos
+        for a in ARM:
+            for l in A_TRIO:
+                acc[a][l]["doc_pos"].append(int(tg.shape[0]))   # кластерная единица bootstrap (r3)
         # fail-closed: карта fold k НЕ должна была видеть eval-док di на обучении
         _td = set(mfolds[k]["test_docs"])
         holdout_ok = holdout_ok and (di in _td) and (di not in mfolds[k]["train_docs"]) and (doc2fold[di] == k)
@@ -695,22 +811,36 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
         if (di + 1) % 5 == 0:
             log(f"doc {di+1}/{n_eval_docs} pos={dpos} rss={S3.rss():.2f}G")
         done.append(di); t_doc.append(time.time() - t0_doc); n_new_done += 1
+        session_new.add(di)
         if (di + 1) % CK_EVERY == 0 or di == n_eval_docs - 1:
-            ckpt_save(s_hash, sc, acc, done, t_doc)
+            ckpt_save(s_hash, sc, acc, done, t_doc, session_new)
             tr.stage(f"ckpt_doc{di+1}_pos{dpos}")
-    ckpt_save(s_hash, sc, acc, done, t_doc)
+    ckpt_save(s_hash, sc, acc, done, t_doc, session_new if len(done) < n_eval_docs else None)
     tr.stage("metrics")
     per = {l: {a: {"KLD": acc[a][l]["kl"] / max(acc[a][l]["n"], 1),
                    "agree@1": acc[a][l]["agree"] / max(acc[a][l]["n"], 1),
                    "PPL": math.exp(min(acc[a][l]["nll"] / max(acc[a][l]["n"], 1), 30)),
                    "n": acc[a][l]["n"]} for a in ARM} for l in A_TRIO}
+    # Самодиагностика выравнивания (r3): метрика = CE по фактическому next-token, база обязана
+    # быть порядков ~1..6 nat. Признак сдвиг строки↔токена — обвал базы к scale «KL той же
+    # позиции Q vs F» (~0.4, см. A5 в sb5_verify) и agree>0.5 при квантовании b=4.
+    bm0 = per[A_TRIO[0]]["base"]["KLD"]; ag0 = per[A_TRIO[0]]["base"]["agree@1"]
+    align_ok = bool(1.0 < bm0 < 8.0)
+    if not align_ok:
+        log(f"ВНИМАНИЕ: base-KLD={bm0:.4f} вне поля 1..8 nat — подозрение на сдвиг строка↔токен "
+            f"(agree={ag0:.3f})")
+    log(f"metric_scale: base-KLD={bm0:.4f} agree={ag0:.3f} align_ok={align_ok} "
+        f"(A5 disk-only KL(P_Q‖P_F)=0.4686 — ДРУГАЯ метрика, не сравнимо)")
 
     labels, yes_layers = {}, 0
     for l in A_TRIO:
         d = decide(acc["base"][l]["kl_pos"], acc["chord"][l]["kl_pos"], acc["null_rand"][l]["kl_pos"],
-                   per[l]["oracle"]["KLD"], per[l]["base"]["KLD"])
+                   per[l]["oracle"]["KLD"], per[l]["base"]["KLD"], doc_pos=acc["base"][l]["doc_pos"])
         labels[l] = {"KLD_base": per[l]["base"]["KLD"], "D_chord": d["D_chord"], "ci_D_chord": d["ci_chord"],
-                     "D_null": d["D_null"], "ci_D_null": d["ci_null"], "ceil_ok": d["ceil_ok"],
+                     "D_chord_cluster": d["D_chord_cluster"], "ci_D_chord_cluster": d["ci_chord_cluster"],
+                     "n_docs_cluster": d["n_docs_cluster"], "sandwich_ok": d["sandwich_ok"],
+                     "D_null": d["D_null"], "ci_D_null": d["ci_null"], "ci_D_null_cluster": d["ci_null_cluster"],
+                     "ceil_ok": d["ceil_ok"],
                      "gates_ok": d["gates_ok"], "SB5_RESTORE": "YES" if d["yes"] else "NO"}
         yes_layers += int(d["yes"])
     verdict = "SB5_RESTORE_YES" if yes_layers >= 2 else "SB5_RESTORE_NO"
@@ -718,6 +848,7 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
                     "tz": "TZ_E16S_SB5.md", "seed": SEED, "model": str(MODEL), "dev": str(DEV),
                     "platform": "kaggle" if EXPORT_DIR is not None else "local",
                     "scope_hash": s_hash, "n_docs_new": n_new_done, "n_docs_resumed": len(done) - n_new_done,
+                    "align_ok": align_ok, "metric": "KL(P_arm(·|pos i) ‖ P_F(·|pos i)) по next-token токену (r3: pairing починен)",
                     "A_TRIO": A_TRIO, "n_eval_docs": n_eval_docs, "n_eval_pos": dpos, "holdout_ok": bool(holdout_ok)},
            "calibration": {"dist_I_folds": dist_I, "lam": lam, "tau_val_preflight": 6.64e-5},
            "per_layer": per, "labels": labels, "verdict": verdict, "status": "ok"}
@@ -761,12 +892,18 @@ def sensitivity(n_docs: int = 8) -> int:
         base_off.append(base_off[-1] + (T - M.ROWMIN))
     docs_all, _, _ = build_docs(tok, n_all)
     base = {l: [] for l in A_TRIO}; chd = {l: [] for l in A_TRIO}; orc = {l: [] for l in A_TRIO}
-    hd = []; n_pos = 0; dI = None
+    hd = []; n_pos = 0; dI = None; sens_docpos = []
+    # r3 (INSTRUMENT_REVIEW_R1 M1): null для dec_head — distance-matched случайная карта, она же
+    # прогоняется через forward (ниже, di==0); тривиальный «base+0.001» сравнивал бы chord с шуткой
+    gq = torch.Generator().manual_seed(SEED + 1)
+    Wnull = PM.distance_matched_null(Wf[A_TRIO[0]], torch.linalg.qr(
+        torch.randn(D, D, dtype=torch.float64, generator=gq))[0])
+    kl_dm = []
     for di in range(n_docs):
         npos = lens[di] - M.ROWMIN
         if npos <= 0:
             continue
-        ids = docs_all[di][:, :npos + M.ROWMIN]; o = base_off[di]
+        ids = docs_all[di][:, :npos + M.ROWMIN]; o = max(int(base_off[di]) - 1, 0)   # r3 pairing: −1 строка
         z_F = st["h_F"][24][o:o + npos].float() @ E_F_G.T
         _, zb = _run_fwd(core, ids)
         hs_q = S3.fwd_hs(mQ_G, ids); zh = hs_q[24][0, M.ROWMIN:o + npos].float() @ E_F_G.T
@@ -781,19 +918,28 @@ def sensitivity(n_docs: int = 8) -> int:
             dI = float((gI[A_TRIO[0]] - zb).norm() / zb.norm())
             dZ = float((gZ[A_TRIO[0]] - zb).norm() / zb.norm())
             log(f"specificity: relΔлогитов(I-map)={dI:.2e} relΔ(0-map)={dZ:.4f}")
+        gn, _ = _run_fwd(core, ids, map_per_l={A_TRIO[0]: Wnull})
+        kl_dm += kl(gn[A_TRIO[0]])[:n]          # для ВСЕХ доков: длина обязана совпадать с base/hd
         for l in A_TRIO:
             gd, _ = _run_fwd(core, ids, map_per_l={l: Wf[l]})
             go, _ = _run_fwd(core, ids, oracle_per_l={l: st["h_F"][l][o:o + npos]})
             base[l] += kl(zb); chd[l] += kl(gd[l]); orc[l] += kl(go[l])
         n_pos += n
+        sens_docpos.append(int(n))
     lo_h, hi_h, m_h = boot_ci(base[A_TRIO[0]], hd)
     lo0, hi0, m0 = boot_ci(base[A_TRIO[0]], base[A_TRIO[0]])
     G_SENS = bool(lo_h > 0)                    # прибор ловит большой реальный ремонт
     G_SPEC = bool(dI < 1e-6 and dZ > 1e-3)     # identity-безопасен + механизм активен
     G_NOISE = bool(abs(m0) < 1e-9)             # нет ложного разброса (детерминизм)
-    # ★ YES-позитив-контроль ЕЮ ЖЕ decide() на РЕАЛЬНОМ forward (head-swap как «chord»-arm)
-    dec_head = decide(base[A_TRIO[0]], hd, [b + 0.001 for b in base[A_TRIO[0]]],
-                      oracle_kld=min(hd), base_kld=sum(base[A_TRIO[0]]) / len(base[A_TRIO[0]]))
+    # ★ YES-позитив-контроль ЕЮ ЖЕ decide() на РЕАЛЬНОМ forward (head-swap как «chord»-arm),
+    # null — реальный forward с distance-matched случайной картой (r3), не константа.
+    dec_head = decide(base[A_TRIO[0]], hd, kl_dm,
+                      oracle_kld=min(orc[A_TRIO[0]]), base_kld=sum(base[A_TRIO[0]]) / len(base[A_TRIO[0]]),
+                      doc_pos=sens_docpos)
+    log(f"dec_head: D_chord={dec_head['D_chord']:+.4f} ci=[{dec_head['ci_chord'][0]:+.4f},"
+        f"{dec_head['ci_chord'][1]:+.4f}] cluster={dec_head['D_chord_cluster']:+.4f} "
+        f"ci_cl=[{dec_head['ci_chord_cluster'][0]:+.4f},{dec_head['ci_chord_cluster'][1]:+.4f}] "
+        f"n_docs={dec_head['n_docs_cluster']} D_null_dm={dec_head['D_null']:+.4f} yes={dec_head['yes']}")
     selftest_ok = selftest_decide()
     per = {}
     min_oracle_ci = None

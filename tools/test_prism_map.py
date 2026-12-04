@@ -4,6 +4,7 @@
 Пойманные классы багов: абсолютное-vs-дельта решение (ill-conditioned), двойная трансформация
 карты в интервенции, oracle-подстановка, off-by-one среза, distance-match null."""
 from __future__ import annotations
+import math
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -100,13 +101,12 @@ def test_distance_matched_null():
 
 def _load_sb5():
     """Модуль машины тянет transformers/fla; при отсутствии — пропуск, а не FAIL."""
-    import types
     if "fla" not in sys.modules:
         sys.modules.setdefault("fla", None)          # fla нет на CPU-машине
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "experiments" / "e16"))
     try:
         import e16s_sb5 as m
-    except Exception as e:                            # нет transformers/веса — тест не про эту машину
+    except Exception:                               # нет transformers/веса — тест не про эту машину
         return None
     return m
 
@@ -161,6 +161,60 @@ def test_hook_guard_rejects_single_position():
     out = h2(None, (z,))[0]
     assert torch.allclose(out[0, 2:], z[0, 2:] * 2), "карта не легла на весь срез"
     assert torch.equal(out[0, :2], z[0, :2]), "карта тронула позиции вне среза"
+
+
+def test_cluster_bootstrap_wider_than_positional():
+    """STAT_REVIEW R1 FATAL-2: позиционный bootstrap не учитывает между-доковую дисперсию.
+    Симуляция с ДОКОВЫМ эффектом и НЕЗАВИСИМЫМ шумом плеча (Δ имеет свою кластерную структуру):
+    cluster-CI обязан быть НЕ УЖЕ позиционного (замер: ×1.2 на симуляции, DE≈2.2 на реальных
+    данных). Вырожденный случай Δ≡const здесь не годится — обе ширины нулевые, отношение
+    бессмысленно (проверено численно: давало ложное «cluster уже в ×6»)."""
+    import random as _r
+    m = _load_sb5()
+    if m is None:
+        print("  skip (нет e16s_sb5)"); return
+    base, chord, dp = [], [], [60] * 8
+    for s in range(8):
+        g = _r.Random(100 + s)
+        ak = g.gauss(0, math.sqrt(0.05))                  # доковый эффект ICC=0.05
+        for i in range(60):
+            base.append(0.5 + ak + g.gauss(0, math.sqrt(0.95)))
+            chord.append(0.5 + g.gauss(0, 1.0) - 0.05)     # независимое плечо
+    lo_p, hi_p, mp = m.boot_ci(base, chord)
+    lo_c, hi_c, mc, nd = m.boot_ci_cluster(base, chord, dp)
+    assert nd == 8, f"cluster: число кластеров != 8 ({nd})"
+    assert abs(mp - mc) < 5e-3, f"точечные оценки разошлись: pos={mp:+.5f} cl={mc:+.5f} (ratio-of-totals?)"
+    w_p, w_c = hi_p - lo_p, hi_c - lo_c
+    assert w_c >= w_p * 0.999, f"cluster-CI УЖЕ позиционного (x{w_c / max(w_p, 1e-12):.2f}) — F2 не закрыт"
+    assert w_c > 0, "cluster-CI нулевой — ресемпл доков не работает"
+
+
+def test_cluster_ci_on_real_checkpoint_not_shrinking():
+    """Класс бага «×0.94»: «кластерная проверка», оказавшаяся УЖЕ позиционной, обязана валиться.
+    На РЕАЛЬНЫХ kl_pos (чекпоинт, base vs chord) cluster-CI не уже позиционного."""
+    import glob
+    import json
+    import os
+    m = _load_sb5()
+    if m is None:
+        print("  skip (нет e16s_sb5)"); return
+    ckdir = os.environ.get("SB5_CKPT", "results/E16s")
+    cks = sorted(glob.glob(ckdir + "/sb5_ckpt_*.json"))
+    if not cks:
+        print("  skip (нет чекпоинта)"); return
+    d = json.loads(Path(cks[-1]).read_text(encoding="utf-8"))
+    l = str(m.A_TRIO[0])
+    b = [float(x) for x in d["acc"]["base"][l]["kl_pos"]]
+    c = [float(x) for x in d["acc"]["chord"][l]["kl_pos"]]
+    dp = [int(x) for x in d["acc"]["base"][l].get("doc_pos") or []]
+    if not dp or sum(dp) != len(b):
+        print(f"  skip (doc_pos нет/не сходится: sum={sum(dp)} n={len(b)})"); return
+    lo_p, hi_p, _ = m.boot_ci(b, c)
+    lo_c, hi_c, _, nd = m.boot_ci_cluster(b, c, dp)
+    assert (hi_c - lo_c) >= (hi_p - lo_p) * 0.999, (
+        f"cluster-CI уже позиционного (x{(hi_c - lo_c) / (hi_p - lo_p):.2f}) —\n"
+        "        ресемплинг не захватывает между-доковую дисперсию (класс бага x0.94)")
+    assert nd == len(dp), "число кластеров != числу доков"
 
 
 def _run():

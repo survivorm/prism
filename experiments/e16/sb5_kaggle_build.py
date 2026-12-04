@@ -41,7 +41,10 @@ def main() -> int:
     ap.add_argument("--dir", default="/tmp/ksb5")
     ap.add_argument("--docs", type=int, default=60, help="доков за сессию (чанк resume)")
     ap.add_argument("--pos-cap", type=int, default=10 ** 9)
-    ap.add_argument("--ckpt", default="", help="локальный чекпоинт для resume (пусто = с нуля)")
+    ap.add_argument("--ckpt-dir", default="", help="аварийный фолбэк: вложить чекпоинты в ядро")
+    ap.add_argument("--ckpt-dataset", default="prism-e16s-sb5-ckpt",
+                    help="датасет с накопленными sb5_ckpt_*.json (монтируется в ядро, обновляется обёрткой)")
+    ap.add_argument("--session", default="s1", help="id сессии (имя дельта-чекпоинта)")
     ap.add_argument("--slug", default="prism-e16s-sb5-restore")
     ap.add_argument("--dataset", default="prism-e16s-sb5", help="Kaggle-dataset с экспортом (MANIFEST.json в корне)")
     ap.add_argument("--threads", type=int, default=2, help="OMP на Kaggle (2 vCPU)")
@@ -57,41 +60,57 @@ def main() -> int:
             print(f"FAIL нет исходника {rel}")
             return 1
         srcs[p.name] = base64.b64encode(p.read_bytes()).decode()
-    ck_b64 = ""
-    if a.ckpt:
-        raw = Path(a.ckpt).read_bytes()
-        ck_b64 = base64.b64encode(gzip.compress(raw, 6)).decode()
-        print(f"чекпоинт {len(raw)/1e6:.1f}МБ → b64 {len(ck_b64)/1e6:.1f}МБ sha={sha16(raw)}")
+    # Перенос состояния МЕЖДУ сессиями: накопленный чекпоинт ездит отдельным датасетом
+    # (--ckpt-dataset), а не вложением в ноутбук: при 25 сессиях вложение дало бы квадратичный
+    # рост ядра (итог ~8МБ × 25 пушей). Вложение (--ckpt-dir) оставлено как аварийный фолбэк.
+    # Дельта ТЕКУЩЕЙ сессии возвращается через stdout-маркер (она маленькая), накопленное — датасетом.
+    ck_files = {}
+    if a.ckpt_dir:
+        for p in sorted(Path(a.ckpt_dir).glob("sb5_ckpt_*.json")):
+            ck_files[p.name] = base64.b64encode(gzip.compress(p.read_bytes(), 6)).decode()
+        print(f"вложено чекпоинтов: {len(ck_files)} "
+              f"({sum(len(v) for v in ck_files.values())/1e6:.1f}МБ b64)")
     src_b64 = base64.b64encode(gzip.compress(json.dumps(srcs).encode(), 9)).decode()
 
+    ck_b64 = base64.b64encode(gzip.compress(json.dumps(ck_files).encode(), 6)).decode()
     cell1 = (
         "import base64, gzip, json, os, sys\n"
         "W='/kaggle/working'; os.makedirs(W+'/e16', exist_ok=True)\n"
         f"src=json.loads(gzip.decompress(base64.b64decode('{src_b64}')))\n"
         "for n,b in src.items(): open(W+'/e16/'+n,'wb').write(base64.b64decode(b))\n"
-        f"ck='{ck_b64}'\n"
-        "if ck: open(W+'/ckpt.json','wb').write(gzip.decompress(base64.b64decode(ck)))\n"
-        f"os.environ['SB5_EXPORT']=[p for p in __import__('glob').glob('/kaggle/input/*/MANIFEST.json')][0].rsplit('/',1)[0]\n"
+        f"cks=json.loads(gzip.decompress(base64.b64decode('{ck_b64}'))) if {bool(ck_files)} else {{}}\n"
+        "for n,b in cks.items(): open(W+'/'+n,'wb').write(gzip.decompress(base64.b64decode(b)))\n"
+        "import glob as _gp\n"
+        # чекпоинты из смонтированного ckpt-датасета: во входном датасете (он с MANIFEST.json)
+        # файлов sb5_ckpt_*.json нет — проверено на экспорте; если появится, исключить по _exp
+        "for _f in _gp.glob('/kaggle/input/**/sb5_ckpt_*.json', recursive=True):\n"
+        "    open(W + '/' + _f.rsplit('/',1)[-1], 'wb').write(open(_f,'rb').read())\n"
+        f"os.environ['SB5_EXPORT']=__import__('glob').glob('/kaggle/input/*/MANIFEST.json')[0].rsplit('/',1)[0]\n"
+        "print('SB5_KERNEL_CKPT_FILES=',len(__import__('glob').glob(W+'/sb5_ckpt_*.json')))\n"
         "os.environ['SB5_CKPT']=W\n"
         "os.environ['SB5_DEV']='cpu'\n"
         f"os.environ['OMP_NUM_THREADS']='{a.threads}'\n"
         f"os.environ['SB5_SCRIPT_SHA']='{hashlib.sha256((ROOT / 'experiments/e16/e16s_sb5.py').read_bytes()).hexdigest()}'\n"
         f"os.environ['SB5_DOCS']='{a.docs}'\n"
         f"os.environ['SB5_POS_CAP']='{a.pos_cap}'\n"
+        f"os.environ['SB5_SESSION']='{a.session}'\n"
         f"os.environ['SB5_SESSION_BUDGET']='{a.session_budget}'\n"
-        "print('SB5_KERNEL_HELPERS_OK files=',len(src),'ckpt=',bool(ck),'export=',os.environ['SB5_EXPORT'])\n"
+        "print('SB5_KERNEL_HELPERS_OK files=',len(src),'cks=',len(cks),'export=',os.environ['SB5_EXPORT'])\n"
     )
     # cell 2 — тонкий ДРАЙВЕР: машина выполняется как файл из cell 1 (иначе script_sha/провенанс
     # считались бы от .ipynb, а не от исходника). Ничего не интерпретирует.
-    driver = f'''import base64 as _b64, glob as _g, os as _o, subprocess as _sp, sys as _s, time as _t
+    driver = f'''import base64 as _b64, glob as _g, json as _j, os as _o, subprocess as _sp, sys as _s, time as _t
 t0 = _t.time()
 W = "/kaggle/working"
 rc = _sp.call([_s.executable, W + "/e16/e16s_sb5.py", "--analyze",
                "--n-docs", _o.environ["SB5_DOCS"], "--n-eval-pos-cap", _o.environ["SB5_POS_CAP"]], cwd=W + "/e16")
 print("SB5_SESSION_RC=" + str(rc) + " t=" + format(_t.time() - t0, ".0f") + "s")
-ck = sorted(_g.glob(W + "/sb5_ckpt_*.json"))
+# харвест = ВСЕ файлы чекпоинтов, ПЕРЕПИСАННЫЕ этой сессией (mtime>t0): дельта обязана быть,
+# иначе сессия с 0 новых доков потеряла бы шапку и обёртка не заметила бы потери работы
+ck = [q for q in _g.glob(W + "/sb5_ckpt_*.json") if _o.path.getmtime(q) >= t0 - 2]
 if ck:
-    print("{MARK_CKPT}_BEGIN " + ck[-1] + " " + _b64.b64encode(open(ck[-1], "rb").read()).decode() + " {MARK_CKPT}_END")
+    blob = {{q.split("/")[-1]: _b64.b64encode(open(q, "rb").read()).decode() for q in ck}}
+    print("{MARK_CKPT}_BEGIN " + _b64.b64encode(_j.dumps(blob).encode()).decode() + " {MARK_CKPT}_END")
 art = sorted(_g.glob(W + "/sb5_restore_*.json"))
 if art:
     print("{MARK_ART}_BEGIN " + art[-1] + " " + _b64.b64encode(open(art[-1], "rb").read()).decode() + "{MARK_ART}_END")
@@ -109,7 +128,7 @@ print("{MARK_DONE}")
     meta = {"id": f"voroninmichael/{a.slug}", "title": "Prism: E16s SB5 restore full (CPU resume)",
             "code_file": "kernel.ipynb", "language": "python", "kernel_type": "notebook",
             "is_private": True, "enable_gpu": False, "enable_internet": False,
-            "dataset_sources": [f"voroninmichael/{a.dataset}"] if a.dataset else [],
+            "dataset_sources": [f"voroninmichael/{x}" for x in [a.dataset, a.ckpt_dataset] if x],
             "kernel_sources": [], "competition_sources": [], "model_sources": []}
     (kdir / "kernel-metadata.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     cjk = sum(1 for ln in machine.decode("utf-8").splitlines() if any(0x3000 <= ord(c) <= 0x9fff for c in ln))
