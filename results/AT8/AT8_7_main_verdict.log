@@ -1,0 +1,4 @@
+# AT8_7_analyze: screen=CALIBRATED verdict=ANSWER_YES n_unit=17
+# power (n=17): perm C1-C5=0.9965 CI15=0.997 CI10=0.6605 joint=0.6605 (при наблюдаемых эффектах 0.2426/0.1618)
+# вердикт: ANSWER_YES
+AT8_7_ANALYZE_DONE

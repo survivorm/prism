@@ -81,6 +81,21 @@ ALPHA = 0.05
 P0 = 0.5
 C7_THRESH = 0.5
 M_MIN = 3
+B_POWER = 2000
+# Провенанс main-скрипта (стор несёт placeholder — cell-order-баг первой сборки,
+# см. machine_subrevision): git 17619fe (04.12 17:11), файл с тех пор не менялся;
+# тот же sha вшит в pushed kernel.ipynb (сборка 04.12 17:23).
+MAIN_SCRIPT_SHA256 = "5a4c5e444151774ba6b8518aa68b35195076fc4b8b91fdebe31aa36c56fc3564"
+MAIN_SCRIPT_COMMIT = "17619fe"
+
+
+def _main_script_sha() -> str:
+    """Fact из git-объекта: sha256 main-скрипта на коммите, из которого собран прогон."""
+    import subprocess
+    out = subprocess.run(["git", "show", f"{MAIN_SCRIPT_COMMIT}:experiments/at8/AT8_7_main.py"],
+                         cwd=ROOT, capture_output=True)
+    assert out.returncode == 0, f"git show {MAIN_SCRIPT_COMMIT} не удался"
+    return hashlib.sha256(out.stdout).hexdigest()
 
 
 def _fc(cond: dict) -> int:
@@ -160,7 +175,54 @@ def analyze(store: dict) -> dict:
             verdict = "ANSWER_NO"
         else:
             verdict = "NOT_RESOLVED (долг: выше одной, но не обеих баз / perm p >= 0.05)"
+        # Мощность (TZ §5: «Мощность публикуется на фактическом n»). Точная
+        # симуляция пре-рег тестов при наблюдаемом эффекте: ресэмплинг task-пар
+        # с повтором (B_POWER, seed=SEED); в каждом — тот же permutation-тест
+        # (B_PERM, seed=SEED+1) и bootstrap CI(C1−C5)/CI(C1−q0) (B_BOOT, seed=SEED);
+        # power = доля ресэмплов, где гейт проходит.
+        rng_p = np.random.default_rng(SEED)
+        n_perm = n_ci15 = n_ci10 = n_joint = 0
+        for _ in range(B_POWER):
+            idx = rng_p.integers(0, m, m)
+            a1, a5, a0 = c1v[idx], c5v[idx], q0v[idx]
+            rng2 = np.random.default_rng(SEED + 1)
+            swaps = rng2.integers(0, 2, size=(B_perm, m))
+            nn = np.mean(np.where(swaps == 1, a5[None, :], a1[None, :])
+                         - np.where(swaps == 1, a1[None, :], a5[None, :]), axis=1)
+            p_p = float(permutation_test(float(np.mean(a1 - a5)), nn, alternative="greater"))
+            rng3 = np.random.default_rng(SEED)
+            idx3 = rng3.integers(0, m, size=(B_BOOT, m))
+            lo15 = float(np.percentile(np.mean(a1[idx3] - a5[idx3], axis=1), 2.5))
+            lo10 = float(np.percentile(np.mean(a1[idx3] - a0[idx3], axis=1), 2.5))
+            if p_p < ALPHA:
+                n_perm += 1
+            if lo15 > 0:
+                n_ci15 += 1
+            if lo10 > 0:
+                n_ci10 += 1
+            if p_p < ALPHA and lo15 > 0 and lo10 > 0:
+                n_joint += 1
+        sd15 = float(np.std(d15, ddof=1))
+        sd10 = float(np.std(d10, ddof=1))
+        power = {
+            "n_unit": m,
+            "method": ("точная симуляция пре-рег тестов TZ §5 при наблюдаемом эффекте: "
+                       f"ресэмплинг task-пар с повтором (B={B_POWER}, seed={SEED}); в каждом — "
+                       f"permutation (B={B_perm}, seed={SEED + 1}) и bootstrap CI (B={B_BOOT}, "
+                       f"seed={SEED}); power = доля прохождения гейта"),
+            "effect_observed_C1_C5": round(obs, 4),
+            "power_perm_C1_C5": round(n_perm / B_POWER, 4),
+            "effect_observed_C1_q0": round(float(np.mean(d10)), 4),
+            "power_ci_C1_C5": round(n_ci15 / B_POWER, 4),
+            "power_ci_C1_q0": round(n_ci10 / B_POWER, 4),
+            "power_joint_ANSWER_YES": round(n_joint / B_POWER, 4),
+            "sd_diff_C1_C5": round(sd15, 4),
+            "sd_diff_C1_q0": round(sd10, 4),
+            "mde80_normal_approx_C1_C5": round((0.8416 + 1.6449) * sd15 / np.sqrt(m), 4),
+            "mde80_normal_approx_C1_q0": round((0.8416 + 1.6449) * sd10 / np.sqrt(m), 4),
+        }
         c1.update({
+            "power": power,
             "verdict": verdict,
             "C1_mean": round(float(np.mean(c1v)), 4),
             "C5_mean": round(float(np.mean(c5v)), 4),
@@ -201,10 +263,24 @@ def main(store_path: str | None = None, out: str | None = None) -> int:
         out = os.path.join(ROOT, "results", "AT8", "AT8_7_main_verdict.json")
     store = json.load(open(store_path))
     assert store.get("kind") == "AT8_7_main", f"не AT8_7_main стор: {store.get('kind')}"
+    main_sha = _main_script_sha()
+    assert main_sha == MAIN_SCRIPT_SHA256, (
+        f"git {MAIN_SCRIPT_COMMIT} sha {main_sha[:16]}… != pinned {MAIN_SCRIPT_SHA256[:16]}…")
     res = analyze(store)
     script_sha = hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest()
     art = {"kind": "AT8_7_verdict", "status": "ok",
-           "machine": "at8_7-analyze-r1", "script_sha256": script_sha,
+           "analyze_machine": "at8_7-analyze-r1a",
+           "machine_subrevision": ("r1a — анализ-дополнение к r1 (не пере-прогон): +power "
+                                    "(TZ §5, пре-рег-обязанность), +pin main-скрипта; "
+                                    "стор не перепускается (store_sha256 то же); "
+                                    "machine = машина данных (стора)"),
+           "script_sha256": script_sha,
+           "main_script_sha256": main_sha,
+           "main_script_sha_provenance": (f"git {MAIN_SCRIPT_COMMIT} (04.12 17:11), файл не "
+                                           "менялся; тот же sha вшит в pushed kernel.ipynb "
+                                           "(сборка 04.12 17:23). script_sha256 в сторе — "
+                                           "placeholder: env ставился в runner-клетке ПОСЛЕ "
+                                           "script-клетки (cell-order-баг, фикс в build_kernel)"),
            "store": os.path.relpath(store_path, ROOT),
            "store_sha256": hashlib.sha256(open(store_path, "rb").read()).hexdigest(),
            "analyzed_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -212,6 +288,12 @@ def main(store_path: str | None = None, out: str | None = None) -> int:
     log = ExpLog()
     log(f"# AT8_7_analyze: screen={res['c1_screen_and_verdict']['screen']} "
         f"verdict={res['c1_screen_and_verdict']['verdict']} n_unit={res['n_unit_analysis']}")
+    pw = res["c1_screen_and_verdict"].get("power")
+    if pw:
+        log(f"# power (n={pw['n_unit']}): perm C1-C5={pw['power_perm_C1_C5']} "
+            f"CI15={pw['power_ci_C1_C5']} CI10={pw['power_ci_C1_q0']} "
+            f"joint={pw['power_joint_ANSWER_YES']} (при наблюдаемых эффектах "
+            f"{pw['effect_observed_C1_C5']}/{pw['effect_observed_C1_q0']})")
     dja(art, out)
     log(f"# вердикт: {res['c1_screen_and_verdict']['verdict']}")
     log("AT8_7_ANALYZE_DONE")

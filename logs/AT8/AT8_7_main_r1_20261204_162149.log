@@ -1,0 +1,86 @@
+# AT8_7_main at8_7-main-r1 bank=64 k=8 k0=8 max_new=192 smoke=0 bank_fp=09d30b0201062e27 script_sha16=kaggle-inline:sh
+# модель Qwen/Qwen3.5-0.8B device=cuda:1 threads=2 loaded 20s
+[base  0] gold=  29 ans=29 correct/correct pos=before_answer q0=0.25 q_var=0.5 n_ok=4/8 usable=False
+[base  1] gold=  31 ans=10 plan_error/plan_error pos=before_answer q0=0.125 q_var=0.875 n_ok=3/8 usable=False
+[base  2] gold=  16 ans=16 correct/correct pos=before_answer q0=0.5 q_var=0.5 n_ok=4/8 usable=False
+[base  3] gold=  12 ans=12 correct/correct pos=end_of_text q0=0.625 q_var=0.375 n_ok=5/8 usable=False
+[base  4] gold=  90 ans=90 correct/correct pos=before_answer q0=0.375 q_var=0.5 n_ok=4/8 usable=False
+[base  5] gold=  15 ans=45 plan_error/plan_error pos=end_of_text q0=0.0 q_var=0.75 n_ok=0/8 usable=False
+[base  6] gold=  48 ans=36 plan_error/plan_error pos=before_answer q0=0.0 q_var=0.125 n_ok=0/8 usable=False
+[base  7] gold=   9 ans=9 correct/correct pos=before_answer q0=0.875 q_var=0.125 n_ok=7/8 usable=False
+[base  8] gold=  21 ans=12 plan_error/plan_error pos=end_of_text q0=0.0 q_var=0.875 n_ok=2/8 usable=False
+[base  9] gold=  31 ans=20 plan_error/arith_slip pos=bad_chain q0=0.25 q_var=0.75 n_ok=4/8 usable=False
+[base 10] gold=  29 ans=29 correct/correct pos=before_answer q0=0.25 q_var=0.375 n_ok=5/8 usable=False
+[base 11] gold=  57 ans=57 correct/correct pos=before_answer q0=0.75 q_var=0.125 n_ok=7/8 usable=False
+[base 12] gold=   9 ans=9 correct/correct pos=before_answer q0=0.25 q_var=0.5 n_ok=4/8 usable=False
+[base 13] gold=  90 ans=110 plan_error/arith_slip pos=bad_chain q0=0.0 q_var=0.625 n_ok=0/8 usable=False
+[base 14] gold=  25 ans=25 correct/correct pos=before_answer q0=0.375 q_var=0.5 n_ok=4/8 usable=False
+[base 15] gold=  26 ans=26 correct/correct pos=before_answer q0=0.625 q_var=0.25 n_ok=6/8 usable=False
+[base 16] gold=  42 ans=42 correct/correct pos=before_answer q0=0.75 q_var=0.125 n_ok=7/8 usable=False
+[base 17] gold=  47 ans=77 plan_error/plan_error pos=before_answer q0=0.0 q_var=0.625 n_ok=0/8 usable=False
+[base 18] gold=   8 ans=8 correct/correct pos=end_of_text q0=0.25 q_var=0.75 n_ok=2/8 usable=False
+[base 19] gold=  42 ans=42 correct/correct pos=before_answer q0=0.5 q_var=0.25 n_ok=6/8 usable=False
+[base 20] gold=  52 ans=52 correct/correct pos=before_answer q0=0.25 q_var=0.75 n_ok=2/8 usable=False
+[base 21] gold=  46 ans=46 correct/correct pos=before_answer q0=0.75 q_var=0.25 n_ok=6/8 usable=False
+[base 22] gold=  80 ans=80 correct/correct pos=before_answer q0=0.625 q_var=0.25 n_ok=6/8 usable=False
+[base 23] gold=  19 ans=19 correct/correct pos=before_answer q0=0.25 q_var=0.625 n_ok=3/8 usable=False
+[base 24] gold=  10 ans=10 correct/correct pos=before_answer q0=0.625 q_var=0.25 n_ok=6/8 usable=False
+[base 25] gold=  21 ans=21 correct/correct pos=end_of_text q0=0.625 q_var=0.25 n_ok=6/8 usable=False
+[base 26] gold=  31 ans=35 plan_error/plan_error pos=before_answer q0=0.0 q_var=0.875 n_ok=3/8 usable=False
+[base 27] gold=  37 ans=37 correct/correct pos=end_of_text q0=0.875 q_var=0.125 n_ok=7/8 usable=False
+[base 28] gold=  24 ans=24 correct/correct pos=end_of_text q0=0.25 q_var=0.625 n_ok=3/8 usable=False
+[base 29] gold=  28 ans=28 correct/correct pos=before_answer q0=0.0 q_var=1.0 n_ok=0/8 usable=False
+[base 30] gold=  21 ans=21 correct/correct pos=before_answer q0=0.625 q_var=0.25 n_ok=6/8 usable=False
+[base 31] gold=  13 ans=13 correct/correct pos=before_answer q0=0.5 q_var=0.125 n_ok=7/8 usable=False
+[base 32] gold=  60 ans=24 plan_error/plan_error pos=before_answer q0=0.125 q_var=0.875 n_ok=2/8 usable=False
+[base 33] gold= 210 ans=None no_answer/no_answer pos=end_of_text q0=0.25 q_var=0.875 n_ok=3/8 usable=False
+[base 34] gold=  38 ans=32 plan_error/plan_error pos=before_answer q0=0.125 q_var=1.0 n_ok=1/8 usable=False
+[base 35] gold=  54 ans=66 plan_error/plan_error pos=before_answer q0=0.0 q_var=1.0 n_ok=1/8 usable=False
+[base 36] gold= 690 ans=690 correct/correct pos=before_answer q0=0.125 q_var=0.875 n_ok=1/8 usable=False
+[base 37] gold= 210 ans=210 correct/correct pos=end_of_text q0=0.625 q_var=0.0 n_ok=8/8 usable=False
+[base 38] gold= 456 ans=456 correct/correct pos=before_answer q0=0.25 q_var=0.5 n_ok=4/8 usable=False
+[base 39] gold= 180 ans=180 correct/correct pos=before_answer q0=0.125 q_var=0.875 n_ok=1/8 usable=False
+[base 40] gold=  15 ans=15 correct/correct pos=before_answer q0=0.625 q_var=0.375 n_ok=5/8 usable=False
+[base 41] gold=  12 ans=12 correct/correct pos=before_answer q0=0.75 q_var=0.125 n_ok=7/8 usable=False
+[base 42] gold= 180 ans=180 correct/correct pos=before_answer q0=0.375 q_var=0.625 n_ok=3/8 usable=False
+[base 43] gold=  39 ans=39 correct/correct pos=before_answer q0=0.125 q_var=0.875 n_ok=1/8 usable=False
+[base 44] gold=  38 ans=38 correct/correct pos=before_answer q0=0.125 q_var=0.75 n_ok=2/8 usable=False
+[base 45] gold=  12 ans=12 correct/correct pos=before_answer q0=0.5 q_var=0.125 n_ok=7/8 usable=False
+[base 46] gold=  56 ans=56 correct/correct pos=before_answer q0=0.5 q_var=0.375 n_ok=5/8 usable=False
+[base 47] gold=  60 ans=10 plan_error/plan_error pos=before_answer q0=0.0 q_var=1.0 n_ok=0/8 usable=False
+[base 48] gold= 216 ans=16 plan_error/plan_error pos=before_answer q0=0.625 q_var=0.875 n_ok=5/8 usable=False
+[base 49] gold=  80 ans=120 plan_error/plan_error pos=before_answer q0=0.125 q_var=1.0 n_ok=2/8 usable=False
+[base 50] gold= 160 ans=160 correct/correct pos=end_of_text q0=0.375 q_var=0.25 n_ok=6/8 usable=False
+[base 51] gold=  18 ans=6 plan_error/plan_error pos=before_answer q0=0.125 q_var=1.0 n_ok=1/8 usable=False
+[base 52] gold= 100 ans=80 plan_error/plan_error pos=before_answer q0=0.25 q_var=0.875 n_ok=2/8 usable=False
+[base 53] gold= 270 ans=None no_answer/no_answer pos=end_of_text q0=0.25 q_var=0.75 n_ok=2/8 usable=False
+[base 54] gold=  13 ans=13 correct/correct pos=before_answer q0=0.375 q_var=0.375 n_ok=5/8 usable=False
+[base 55] gold= 550 ans=None no_answer/no_answer pos=end_of_text q0=0.5 q_var=0.875 n_ok=5/8 usable=False
+[base 56] gold=  64 ans=64 correct/correct pos=before_answer q0=0.375 q_var=0.625 n_ok=3/8 usable=False
+[base 57] gold= 320 ans=None no_answer/no_answer pos=end_of_text q0=0.25 q_var=0.75 n_ok=2/8 usable=False
+[base 58] gold=  58 ans=85 plan_error/arith_slip pos=bad_chain q0=0.25 q_var=1.0 n_ok=2/8 usable=False
+[base 59] gold= 150 ans=100 plan_error/plan_error pos=before_answer q0=0.25 q_var=1.0 n_ok=4/8 usable=False
+[base 60] gold= 560 ans=1000 plan_error/plan_error pos=before_answer q0=0.0 q_var=1.0 n_ok=1/8 usable=False
+[base 61] gold= 100 ans=100 correct/correct pos=before_answer q0=0.25 q_var=0.75 n_ok=2/8 usable=False
+[base 62] gold= 344 ans=344 correct/correct pos=before_answer q0=0.125 q_var=0.875 n_ok=1/8 usable=False
+[base 63] gold= 350 ans=350 correct/correct pos=before_answer q0=0.375 q_var=0.5 n_ok=4/8 usable=False
+# условий: error-с-местом=17 arith(r1.2)=3 → after_site=ON
+[conds  1] site:0.0 site:0.25 site:0.0 site:0.125 site:0.0 site:0.375 site:0.875 task:0.25 task:0.375
+[conds  6] site:0.125 site:0.125 site:0.0 site:0.0 site:0.0 site:n/a site:0.75 task:0.0 task:0.5
+[conds  9] site:0.875 site:0.375 site:0.875 site:0.75 site:0.375 site:1.0 site:0.375 task:0.5 task:0.375 site:0.25
+[conds 13] site:0.75 site:0.75 site:0.0 site:0.0 site:0.0 site:n/a site:0.375 task:0.25 task:0.375 site:0.125
+[conds 17] site:0.5 site:0.75 site:0.0 site:0.0 site:0.0 site:n/a site:0.75 task:0.25 task:0.625
+[conds 26] site:0.125 site:0.125 site:0.0 site:0.0 site:0.0 site:n/a site:0.75 task:0.25 task:0.625
+[conds 32] site:0.5 site:0.625 site:0.375 site:0.125 site:0.25 site:0.25 site:0.75 task:0.125 task:0.625
+[conds 34] site:0.5 site:0.125 site:0.0 site:0.0 site:0.0 site:0.0 site:0.875 task:0.125 task:0.375
+[conds 35] site:0.0 site:0.0 site:0.0 site:0.0 site:0.0 site:n/a site:1.0 task:0.375 task:0.625
+[conds 47] site:0.375 site:0.125 site:0.0 site:0.0 site:0.0 site:n/a site:1.0 task:0.375 task:0.25
+[conds 48] site:0.25 site:0.75 site:0.0 site:0.0 site:0.0 site:0.625 site:1.0 task:1.0 task:0.375
+[conds 49] site:0.0 site:0.375 site:0.0 site:0.0 site:0.0 site:0.625 site:0.75 task:0.375 task:0.5
+[conds 51] site:0.0 site:0.25 site:0.0 site:0.0 site:0.0 site:0.25 site:0.625 task:0.625 task:1.0
+[conds 52] site:0.125 site:0.375 site:0.0 site:0.375 site:0.25 site:0.375 site:0.75 task:0.125 task:0.625
+[conds 58] site:0.25 site:0.5 site:0.125 site:0.0 site:0.0 site:0.25 site:0.625 task:0.125 task:0.375 site:0.0
+[conds 59] site:0.5 site:0.125 site:0.0 site:0.0 site:0.0 site:0.625 site:0.5 task:0.125 task:0.625
+[conds 60] site:0.125 site:0.75 site:0.0 site:0.0 site:0.0 site:n/a site:0.375 task:0.25 task:0.25
+# ИТОГ: error=23/64 site=17 arith=3 after_site=True c6=10 acc_greedy=0.6406
+AT8_7_MAIN_DONE

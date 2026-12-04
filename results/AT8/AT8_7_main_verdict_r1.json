@@ -1,0 +1,51 @@
+{
+ "kind": "AT8_7_verdict",
+ "status": "ok",
+ "machine": "at8_7-main-r1",
+ "script_sha256": "c86364a2b34b9f152d606094357e6580f4e4cdafd5dc89eb6f995263b504a195",
+ "store": "results/AT8/AT8_7_main.json",
+ "store_sha256": "dc01ed4f8dbf827cf6dce969135acb14b0fc208032eb80d71c78128478e42b2a",
+ "analyzed_at": "2026-12-05T00:45:10",
+ "c1_screen_and_verdict": {
+  "screen": "CALIBRATED",
+  "calibrated": true,
+  "m": 17,
+  "n_flip": 17,
+  "frac": 1.0,
+  "binom_p0_05": 7.62939453125e-06,
+  "c7_bs_overall": 0.7132,
+  "c7_bt_overall": 0.5,
+  "verdict": "ANSWER_YES",
+  "C1_mean": 0.2941,
+  "C5_mean": 0.0515,
+  "q0_mean": 0.1324,
+  "diff_C1_minus_C5": {
+   "point": 0.2426,
+   "ci_low": 0.1324,
+   "ci_high": 0.3603
+  },
+  "diff_C1_minus_q0": {
+   "point": 0.1618,
+   "ci_low": 0.0221,
+   "ci_high": 0.3088
+  },
+  "permutation_p": 0.0025,
+  "alpha": 0.05,
+  "B_boot": 2000,
+  "seed": 0,
+  "n_unit": 17
+ },
+ "n_unit_analysis": 17,
+ "n_error_site": 17,
+ "flip_any_diagnostic": {
+  "before_site_C1": 0.7206,
+  "before_site_C2": 0.7353,
+  "before_site_C3": 0.6765,
+  "before_site_C4": 0.5294,
+  "before_site_C5": 0.4118,
+  "before_site_C7": 0.8382
+ },
+ "n_records": 64,
+ "store_status": "ok",
+ "revision": "r1"
+}

@@ -463,6 +463,10 @@ def build_kernel(
         src = strip_local_imports(src, list(extra_local))
     src = strip_main_block(src)
     src = rename_main(src, main_name)
+    # sha исходника ДО модульного кода: script-клетка исполняется раньше runner-клетки,
+    # env из runner'а модуль бы не увидел (cell-order-баг r1, AT8_7)
+    src = (f"import os as _os_prism\n"
+           f"_os_prism.environ['PRISM_EXP_SCRIPT_SHA'] = {exp_sha256!r}\n" + src)
     cells.append(code_cell(src))
 
     # Runner cell — inspect main() signature, pass appropriate kwargs

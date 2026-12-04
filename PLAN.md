@@ -1951,6 +1951,48 @@ docs/paper.md, docs/ref-exp.md не трогать; файлы параллел�
   add и commit. Исправлено: soft-reset + `git commit -- <paths>`. Правило:
   в шаренном working tree — всегда `git commit -- <explicit paths>`, никогда не
   `git add` + `git commit`.
+- [x] **Основной прогон AT8_7 завершён (05.12 00:38 MSK), вердикт ANSWER_YES.**
+  Kaggle T4: QUEUED 17:26→RUNNING ~20:20, COMPLETE 00:38, wall 8988 с (~2.5 ч
+  генераций), ~1900 ген. Стор `results/AT8/AT8_7_main.json` (sha256 dc01ed4f…, 276 KB,
+  log_md5 4b2144dd… == лог), маркер AT8_7_MAIN_DONE. n_error=23/64 (acc_greedy
+  0.6406), error-с-местом = 17 (bad_chain 3 + before_answer 14), arith(r1.2) = 3
+  (after-site ON), C6 testable 10. **Disk-only вердикт** (AT8_7_analyze.py, B=2000,
+  seed 0, `results/AT8/AT8_7_main_verdict.json`, машина at8_7-main-r1):
+  - экран C7: **CALIBRATED** — 17/17 задач с флипом (>=1/8 верных), frac 1.0,
+    binom p(p0=0.5) = 7.6e-06; C7 before-site 0.713 / before-task 0.500 (per-task);
+  - **ANSWER_YES**: C1 0.2941 > C5 0.0515, CI(Δ) [0.1324; 0.3603] > 0; C1 > q0
+    0.1324, CI(Δ) [0.0221; 0.3088] > 0; permutation p = 0.0025 < 0.05 (n_unit=17).
+  - Диагностика (flip_any): C1 0.72 / C2 0.74 / C3-декой 0.68 / C4-мешок 0.53 /
+    C5 0.41 / C7 0.84 — контекст двигает ответ у всех, но в верный — только план
+    (C1 0.294) и full solution (C7); декой C3 и мешок C4 ≈ нейтральному (0.040/0.040).
+  - Оговорка: CI(C1−q0) нижняя граница 0.0221 — узкая; per-task разброс C1 широкий
+    (0.00–0.88): часть задач не переворачивается вовсе.
+  Далее: внешний ревью субагентом (prism-reviewer, qwen3.8-flash-next, промт
+  `PROMPT_AT8_7_MAIN_REVIEW_R1.md`, маркер AT8_7_MAIN_REVIEW_R1_DONE) → по PASS:
+  ref-exp карточка (Status: ANSWER_YES) + коммит (явные пути).
+- [x] **Ревью R1 (05.12): REVISE — 1 major + 3 minor, все закрыты, ответка.
+  Ревью на диске** `docs/dynamic/AT8_7_main_REVIEW_R1.md` (sha b7d5619e, маркер
+  есть); независимый пересчёт стора — все цифры r1 совпали (bootstrap дословно).
+  Закрыто: **M3 (major)** — power при n=17 опубликован в verdict r1a (точная
+  симуляция пре-рег тестов: perm C1−C5 0.9965 / CI15 0.997 / CI10 0.6605 /
+  joint 0.6605; MDE80 0.147/0.184 — ограничитель база q0); **M1** — вторичный
+  гейт `ans ∉ фраза` закрыт документацией избыточности (индукция TZ §0, C7 —
+  копия и есть механизм, стор без per-gen данных → disk-only невозможно,
+  правило 10 — TZ не менять); **M2** — оспорена премисса (C1 по построению не
+  содержит вычисленных значений: with_result=False + operand_word; замер i=52:
+  фраза «multiply 4 and 5. multiply 20 and 6. subtract 20 from the result»,
+  20 — число задачи, не утечка; без i=52 вердикт тот же: CI15 [0.156;0.375],
+  CI10 [0.039;0.328], p=0.0005) + guard-assert в build_phrases (64/64 банка
+  проходят, негативный кейс ловится); **minor-sha** — root-причина: env
+  `PRISM_EXP_SCRIPT_SHA` стоял в runner-клетке ПОСЛЕ script-клетки (cell-order
+  баг), фикс в build_kernel.py (env в начало script-клетки); провенанс: main
+  sha 5a4c5e44… = git 17619fe (файл не менялся) = sha, вшитый в pushed
+  kernel.ipynb — зафиксирован в verdict r1a с assert. **Само-аудит поймал
+  пре-баг r1:** `**res` перезаписывал `machine` артефакта — теперь `machine`
+  (данные) + `analyze_machine` (r1a). Verdict r1 сохранён
+  (`AT8_7_main_verdict_r1.json`), ответка
+  `docs/dynamic/AT8_7_main_REVIEW_R1_answers.md`. Открытый долг: trackio-backfill
+  Kaggle-прогона (миграция v1.11 его не содержит; ~10 мин).
 
 **Границы (не менять):** paper.md до вердикта; стор `AT8_7_feas.json` (r1) и артефакты
 не перепускаются — данные только из них; LoRA-лестница (T8.4, слот AT8_6) не трогается;

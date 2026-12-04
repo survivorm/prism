@@ -394,6 +394,13 @@ def build_phrases(i: int, q: str, expr: str, gold: int,
     # assert'ы TZ §2 (fail-loud до любой генерации)
     assert gold not in nums_in(c1), f"C1 i={i}: gold {gold} в фразе: {c1!r}"
     assert not (nums_in(c1) - tnums), f"C1 i={i}: числа фразы ⊄ числам задачи: {c1!r}"
+    # TZ §2 C1 «промежуточные результаты подопераций ∉ фраза»: реализовано
+    # построением (with_result=False + operand_word «the result»); guard: в фразе
+    # нет промежуточного, НЕ являющегося числом задачи (таковое — утечка; совпадение
+    # с числом задачи — не утечка: модель читает его из условия).
+    _inter = {int(v) for (_, _, _, v) in expr_chain(expr) if float(v).is_integer()}
+    assert not ((_inter - tnums) & nums_in(c1)), \
+        f"C1 i={i}: промежуточный результат (не число задачи) в фразе: {c1!r}"
     assert gold not in nums_in(c2), f"C2 i={i}: gold {gold} в фразе: {c2!r}"
     assert gold not in nums_in(c3), f"C3 i={i}: gold {gold} в фразе: {c3!r}"
     assert gold not in nums_in(c4), f"C4 i={i}: gold {gold} в фразе: {c4!r}"
