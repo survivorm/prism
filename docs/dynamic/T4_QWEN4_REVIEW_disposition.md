@@ -55,11 +55,13 @@
 | v5 | ERROR | **NameError: name 'T' is not defined** — T/D/n/V не были заданы в ячейке (локальный
   py_compile не ловит NameError; модель была загружена и rebuilt до краха) |
 | v6 | **COMPLETE** | Замеры: t_metric64_gpu=17.9ms, t_metric64_cpu2t=462ms, t_d2h=54ms, t_fwd_cpu2t=693ms,
-  vram_peak=3.54GB, t_model_load=4.3s. **НО t_fwd_gpu=0.055/t_z_matmul_gpu=0.0 — async-артефакт**
-  (CUDA-enqueue без sync; само-аудит: 3.3e10 FLOP за <50µs невозможно) |
-| v7 | в очереди | timeit с torch.cuda.synchronize() — точные t_fwd_gpu/t_z_matmul_gpu |
+  vram_peak=3.54GB, t_model_load=4.3s. t_fwd_gpu=0.055/t_z_matmul_gpu=0.0 без sync |
+| v7 | **COMPLETE** | С sync: t_fwd_gpu=**0.058** (≈ v6 — v6 уже был фактом, implicit-sync в конце fwd),
+  t_z_matmul_gpu=**8.4ms** (тут async-артефакт реальный: 0.0→8.4ms), t_metric64_gpu=17.2ms,
+  t_d2h=61ms, t_fwd_cpu2t=703ms. **Мой вердикт r2 «t_fwd — async-артефакт» опровергнут v7**:
+  перепутал 55 ms с <50 µs (ошибка на порядок в единицах). Отчёт §3 исправлен. |
 
-Лог v6: /tmp/t4c6/prism-sb5-t4canary.log (маркер T4CANARY_DONE, JSON с замерами);
+Лог v6: /tmp/t4c6/…; лог v7: /tmp/t4c7/prism-sb5-t4canary.log (маркер T4CANARY_DONE, JSON с замерами);
 в /tmp после перезагрузки (06.12 OOM-инцидент) не сохранится — JSON дублирован в отчёте §3.
 
 ## Инцидент 06.12: OOM-перезагрузка машины
@@ -69,5 +71,6 @@
 модели ИЛИ не запускать. Предложено в AGENTS.md (на решение пользователя).
 
 ## Статус
-Замечания закрыты (REVISE → r2 отчёта). Т4-замеры получены (v6) + точные fwd/matmul (v7 в очереди).
+Замечания закрыты (REVISE → r2 отчёта). Т4-замеры получены: v6 (первичные) + v7 (sync, точные).
+Мой «async-артефакт» для t_fwd опровергнут v7 — исправлено в отчёте §3 (rule 11: причина без замера).
 Дальше — решение по стратегии (a/b/c) в отчёте §5.
