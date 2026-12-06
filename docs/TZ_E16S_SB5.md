@@ -3,7 +3,8 @@
 **Статус:** r5 (07.12): смена платформы — T4 full-GPU (решение оператора, опция (c) по
 `docs/dynamic/T4_SB5_cost_probes.md` §3: canary v6/v7-замеры). Всё пре-рег в §8c ДО сбора r5-данных;
 машина версионируется (rule 10): r1/r3-вердикты остаются в доках, r4-CPU-прогон так и не случился
-(r3-ядро упало за 5 s, фикс в r4-коде, r4-ядро не запускалось). Предыстория: r1-ревью
+(r3-ядро упало за 5 s, фикс в r4-коде, r4-ядро не запускалось). Ревью R5 (07.12): REVISE, 2 MAJOR —
+закрыты до данных (журнал §12). Предыстория: r1-ревью
 (`docs/dynamic/SB5_TZ_REVIEW_R1.md`, `VERDICT: REVISE`) — **опубликовано и остаётся**; ревью-луп
 R1→R4 закрыт (журнал §12).
 
@@ -201,11 +202,19 @@ r1-числа получены на двух дефектах механизма
    (§8b.7), датасет `prism-e16s-sb5` (manifest-сверка побитово, §8b.7), canary-логи /tmp/t4c6,
    /tmp/t4c7 (JSON в отчёте §3, отчёт в git).
 4. **Бюджет (ДО данных)**: t/док = 13×0.058 + 16×0.0084 + 15×0.0172 ≈ **1.1 s** (canary v7) ⇒
-   512 доков ≈ 10–15 мин + load 4.1 s + IO. `BUDGET_ANALYZE` = **3600 s** (потолок; превышение =
-   STOP, не «дотягиваем»). Память: ЗАМЕР, не datasheet — meminfo в первом ячейке ядра + per-doc
-   rss в логе; гейт: MemAvailable ≥ **6 GB** перед каждой загрузкой модели (модель 3.2 GB +
-   store-срезы ≤ 1 GB + torch). VRAM: canary vram_peak 3.54 GB + карты на GPU ≈ 0.2 GB + метрики
-   ≈ 0.5 GB < 14.56 (запас > 2×).
+   512 доков ≈ 10–15 мин + load 4.1 s + IO. `BUDGET_ANALYZE` = **3600 s** (потолок; r4-константа
+   21600 МЕНЯЕТСЯ). **Механизм исполнения (R5 MAJOR-1)**: r4-код печатает t_est только в лог —
+   в r5 в per-док цикле: `elapsed > BUDGET_ANALYZE` ⇒ ckpt_save + маркер `SB5_BUDGET_EXCEEDED`
+   + **RC=2** (STOP: t/док в разы больше замера; «resume-дотягивание» не допускается). Обёртка S5:
+   `SB5_SESSION_BUDGET=3500 s` — backstop Kaggle-хардтайма, чуть НИЖЕ машинного потолка, чтобы
+   сработал сначала машинный чек с правильными семантиками. Память: ЗАМЕР, не datasheet —
+   ПЕРВАЯ ЯЧЕЙКА ядра публикует MemTotal/MemAvailable + baseline RSS после импорта python/torch
+   (footprint torch не оценивается, а меряется; R5); гейт: MemAvailable ≥ **6 GB** перед каждой
+   загрузкой модели (модель 3.2 GB идёт через CPU-RAM до переноса на GPU + store-срезы ≤ 1 GB +
+   baseline из первой ячейки). Нарушение = STOP с числами. VRAM: ПИК — две модели (mQ-квант +
+   mF до `del mF`, код :836-841): 3.2+3.2 ≈ **6.4 GB** транзиентно; steady = mQ 3.2 + E_F_G 1.0 +
+   карты 0.2 + активации/метрики ≈ 0.8 ≈ **5.2 GB**; < 14.56 (запас ≥ 2.1×; canary vram_peak
+   3.54 GB — замер с ОДНОЙ моделью).
 5. **G-parity (новый device-гейт, читается ПЕРВЫМ; нарушение = GPU-машина не доверена = STOP +
    откат на r4-CPU)**: в ядре, на ОДНОМ torch/машине/данных: (a) analyze скоуп `parity8`
    (n_docs=8, все позиции) с `SB5_DEV=cpu`; (b) то же с `SB5_DEV=cuda`. Гейт: для ВСЕХ
@@ -219,8 +228,10 @@ r1-числа получены на двух дефектах механизма
 6. **Стадии ядра (порядок зафиксирован; каждая — свой subprocess, RC + маркер; полный прогон —
    только если все предыдущие зелёные)**:
    - S0: self_check (cpu, синтетика) — `E16S_SB5_SELFCHECK_DONE`;
-   - S1: preflight GPU (n_docs=3): G-type + value-якорь + G1 forward-vs-forward НА GPU
-     (детерминизм GPU-прогона) — `E16S_SB5_PREFLIGHT_OK`;
+   - S1: preflight GPU (n_docs=3): G-type + value-якорь + **G1 forward-vs-forward ГЕЙТОМ:
+     `rel_g1 < 1e-3`** (пре-рег. потолок; ожидание ~0..1e-6 — два идентичных форварда
+     детерминированы; замер публикуется в лог; r4-код: `rel_g1` только в логе, в `ready` не
+     входит — R5 MAJOR-2, в r5 включён) — `E16S_SB5_PREFLIGHT_OK`;
    - S2: analyze parity8 CPU (SB5_DEV=cpu; свой OUT/CKPT) — `E16S_SB5_DONE`;
    - S3: analyze parity8 GPU (SB5_DEV=cuda, SB5_ALLOW_CUDA=1; свой OUT/CKPT) — `E16S_SB5_DONE`;
    - S4: G-parity (τ=5e-3, п.5) — `SB5_PARITY_OK` (иначе STOP, S5 не запускается);
@@ -291,4 +302,9 @@ null_rand_dm/null_wrong числом. next_step при NO: наблюдаема�
   CPU-vs-GPU τ=5e-3, стадии S0–S5, BUDGET_ANALYZE=3600 s, meminfo-гейт 6 GB). Машина:
   `e16s_sb5 r5 / full_gpu_t4`. Rule 10: r1/r3-вердикты (SB5_RESTORE_NO) остаются в доках; r4-CPU
   прогона не было (r3-ядро упало за 5 s на dtype-баге, фикс в r4-коде, r4-ядро не запускалось).
-  Ревью R5 — следующий шаг (цель PASS/READY).
+  Ревью R5 (`SB5_TZ_REVIEW_R5.md`, `VERDICT: REVISE`, 2 MAJOR, 0 FATAL) — закрыты в этом же r5
+  (ДО данных, та же ревизия): MAJOR-1 бюджет 3600 s не исполнялся в коде (log-only) ⇒ код-чек
+  `elapsed > BUDGET_ANALYZE ⇒ SB5_BUDGET_EXCEEDED + RC=2` + backstop `SB5_SESSION_BUDGET=3500`;
+  MAJOR-2 G1 не в гейте preflight ⇒ `rel_g1 < 1e-3` в `ready`. Плюс по READY_TO_RUN: публикация
+  RAM+torch-baseline в первой ячейке, VRAM-пик двух моделей (6.4 GB транзиент). Ревью R5.1 —
+  следующий шаг (цель PASS/READY).
