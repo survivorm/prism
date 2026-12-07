@@ -372,7 +372,10 @@ def add(channel, name, thr, fn, note='', order=None):
     rec = {"channel": channel, "arm": name, "threads": thr, "threads_actual": actual,
            "t_s": round(dt, 2), "n_pos": int(len(kl_l)), "note": note,
            "line_equal_doc": mn_l_ed, "line_pos": pos_mean(kl_l),
-           "rev_equal_doc": mn_r_ed, "rev_pos": pos_mean(kl_r)}
+           "rev_equal_doc": mn_r_ed, "rev_pos": pos_mean(kl_r),
+           # r2.1 (краш r2, AGENTS п.4): измерение причины заявленного inf —
+           # число позиций, где rev-KL = +inf (float64-андерфлоу p_Q = 0.0 в точках, где p_F > 0)
+           "n_pos_rev_inf": int((kl_r == float('inf')).sum())}
     arms.append(rec)
     logline(f"  [{channel}] {name:<26} thr={thr:<3} line_eq_doc={mn_l_ed:.8f} line_pos={pos_mean(kl_l):.8f} "
             f"rev_eq_doc={mn_r_ed:.8f} ({dt:.1f} с)")
@@ -444,7 +447,11 @@ gen_w = torch.Generator().manual_seed(SEED + 7)
 Th_wrong = (torch.eye(d) + torch.randn(d, d, generator=gen_w)).float()
 pos_ctrl = add('fit', 'deliberate_wrong_op', 12,
                lambda: apply_fit(HQ, HF, Th_wrong, E32, order_fwd),
-               'positive control: Θ = I + N(0,1), seed 20261214 — обязан быть БОЛЬШИМ (не входит в полосу)', order=order_fwd)
+               'positive control: Θ = I + N(0,1), seed 20261214 — обязан быть БОЛЬШИМ (не входит в полосу, '
+               'CONTROL_ARMS). Ожидание (объявлено до r2-данных): rev-ориентация для неверного оператора '
+               'даёт +inf (float64-андерфлоу p_Q = 0.0 в точках, где p_F > 0) — заявленный результат, '
+               'публикуется строкой (meta.nonfinite_published_as_strings); гейт использует line-метрику '
+               '(конечна: 19.22 nat); измерение причины: n_pos_rev_inf (r2.1)', order=order_fwd)
 pos_delta = abs(pos_ctrl['line_equal_doc'] - base_f['line_equal_doc'])
 g['positive_control_delta'] = pos_delta
 logline(f"гейт положительный контроль: Δ = {pos_delta:.6f} nat (порог ≥ {POS_CONTROL_THR} — до данных)")
