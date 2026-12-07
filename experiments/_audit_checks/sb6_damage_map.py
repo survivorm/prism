@@ -258,8 +258,10 @@ _pe, _pall = fit_pred(B_ent), fit_pred(B_all)
 _pe_q, _pall_q = fit_pred(B_ent_q), fit_pred(B_all_q)
 
 # ── урон из ВЕКТОРА СОСТОЯНИЯ: h_Q — основной (reference-free, §11), h_F — сравнение ─
-Xq = np.concatenate([np.ones((len(kl), 1)), hQ.numpy().astype(np.float64)], axis=1)
-Xf = np.concatenate([np.ones((len(kl), 1)), hF.numpy().astype(np.float64)], axis=1)
+# r5.1 (краш r5: 30748 vs 3075): hQ/hF — ВЕСЬ стор; kl/ent — stride-10 выборка (POS).
+# Индексируем POS'ом — порядок строк совпадает с порядком kl (kl считался по POS по порядку).
+Xq = np.concatenate([np.ones((len(kl), 1)), hQ[POS].numpy().astype(np.float64)], axis=1)
+Xf = np.concatenate([np.ones((len(kl), 1)), hF[POS].numpy().astype(np.float64)], axis=1)
 
 # λ предобъявлен ДО данных: 1e-2 — доля trace(G)/p, конвенциональная средняя регуляризация
 # при p≈0.38·n; слабее (1e-6) ⇒ переобучение на размерности (поймано смоуком на синтетике:
