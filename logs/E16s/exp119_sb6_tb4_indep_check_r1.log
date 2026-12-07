@@ -1,0 +1,19 @@
+LAUNCHED sb6_tb4_indep wrapper=2673759 log=/tmp/sb6_tb4_indep.log
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp119_sb6_tb4_indep_check_r1
+[trackio] stage load @ 1s
+[ck] sb5_ckpt_r6_1c90466e6b821aab.json sha256=79af9100bedfdfd5 docs=35
+[trackio] stage controls @ 1s
+[K1 zero] est=0.000e+00 width=0.000e+00 ok=True
+[K2 sens] se_doc=0.002257 se_pos=0.001833 ratio=1.231 ok=True
+[trackio] stage recompare @ 2s
+[verdict] PASS  worst CI rel: scipy={'max': 0.0633, 'median': 0.0199} delta={'max': 0.1112, 'median': 0.0456}
+[out] results/E16s/exp119_sb6_tb4_indep_check_r1.json
+* Run finished. Uploading logs to Trackio (please wait...)
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0
