@@ -84,7 +84,7 @@ def node_stats(E_p: torch.Tensor, E: torch.Tensor) -> dict:
     diff = (E_p - E).abs()
     return {"drift": float((diff.norm() / E.norm()).item()),
             "rel_err": float((diff.mean() / E.abs().mean()).item()),
-            "n_levels": int(torch.unique(E_p).size),
+            "n_levels": int(torch.unique(E_p).numel()),
             "frac_nonzero": float((E_p != 0).float().mean().item())}
 
 
