@@ -1,0 +1,16 @@
+[ck] sha16=79af9100bedfdfd5 k=35 pos=2000 lens=18/61.0/61
+[chord] verdicts={'3_11': 'NOT_ESTABLISHED', '3_23': 'NOT_ESTABLISHED', '11_23': 'NOT_ESTABLISHED'}
+[chord] shares_A=[0.291022, 0.224751, 0.484227] argmax={'A': '23', 'B': '23', 'C': '23'} norm_spread=0.0506 norm_stable=False PROXY=[]
+[chord] perm_scale_p=0.000050 perm_freescale_p=0.081346 obs=0.3913 null_mean=0.3651 mu_scaled=[0.698391, 0.799285, 0.962815]
+[parity exp118] published=[0.291, 0.2248, 0.4842] mine=[0.291022, 0.224751, 0.484227] max|Δ|=0.000049
+[m4-ожидание] norm_spread=0.0506 (ревьюер независимо: 0.0506) ⇒ norm_stable=False
+[oracle] verdicts={'3_11': 'COLLINEAR', '3_23': 'COLLINEAR', '11_23': 'COLLINEAR'}
+[oracle] shares_A=[0.196252, 0.303033, 0.500715] argmax={'A': '23', 'B': '23', 'C': '23'} norm_spread=0.0057 norm_stable=True PROXY=['3', '11', '23']
+[oracle] perm_scale_p=0.000050 perm_freescale_p=0.157042 obs=0.3452 null_mean=0.3409 mu_scaled=[0.873458, 0.894296, 0.931776]
+[null_rand] verdicts={'3_11': 'GEOM_OK', '3_23': 'NOT_ESTABLISHED', '11_23': 'NOT_ESTABLISHED'}
+[null_rand] shares_A=[None, None, None] argmax={'A': None, 'B': None, 'C': None} norm_spread=None norm_stable=False PROXY=[]
+[null_rand] perm_scale_p=0.000050 perm_freescale_p=0.265887 obs=0.3708 null_mean=0.3620 mu_scaled=[-0.781336, -0.82664, -0.947461]
+[null_wrong] verdicts={'3_11': 'NOT_ESTABLISHED', '3_23': 'NOT_ESTABLISHED', '11_23': 'NOT_ESTABLISHED'}
+[null_wrong] shares_A=[None, None, None] argmax={'A': None, 'B': None, 'C': None} norm_spread=None norm_stable=False PROXY=[]
+[null_wrong] perm_scale_p=0.000200 perm_freescale_p=0.121944 obs=0.7155 null_mean=0.5658 mu_scaled=[0.040854, 0.302231, -0.86279]
+[smoke] OK: analyse_arm исполняется на реальных данных, паритет и ожидание выдержаны
