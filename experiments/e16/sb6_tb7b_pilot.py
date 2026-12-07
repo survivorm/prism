@@ -5,12 +5,11 @@
 Спека: docs/dynamic/SB6_TB7B_OFFLINE_LADDER.md (r2.2; р2-ревью VERDICT: PASS, N1–N4 — до кода).
 Цель пилота (п.7, ДО полного прогона): (a) пайплайн не NaN; (b) floor_head ИЗМЕРЕН — два
 независимых прохода узла rtn4 (разные числа потоков: 6 по run_one vs 1); (c) цена узла
-измерена; (d) t_pilot записан для STOP-правила.
-STOP-правило (зафиксировано ДО данных, п.7): t_node(512) × 30748/512; если экстраполяция
-GPTQ > 30 мин — переход на 8 узлов: оба метода при b ∈ {4,2} + nulls (randd4, randd2,
-permd) + terth2 (r2.2: «1 метод» делало Q1 неотвечаемым — исправлено до данных). Флаг
-scope_flag вычисляется механически. Линейная экстраполяция ОЦЕНИВАЕТ ВВЕРХ GPTQ-подгонку
-(fit не масштабируется с n — H [D,D]), это консервативно для STOP.
+и цена GPTQ-fit измерены; (d) STOP-решение вычисляется по r2.2-правилу:
+  t_node_full = t_node(512) × 30748/512 (линейно с n); t_fit — разовый на бит (константа,
+  V×D-доминируем, НЕ экстраполируем; полный Х [D,D] проверяется замером, Δ<1 с);
+  total_est = 17×t_node_full + 3×t_fit; REDUCE (8 узлов) если total_est > 4 ч.
+(r2-дефект «линейно ×60 константную fit-стоимость» исправлен в r2.2 ДО данных.)
 
 Гейты пилота (до данных):
   G-a: KL(F‖F) — тождество ≤ 1e-20 (остаток от clamp_min(1e-30) в определении линии,
@@ -50,7 +49,9 @@ N_PILOT = 512
 N_FULL = 30748
 GATE51_TARGET = 0.04557        # факт 3b: exp123 head-only, CI [0.04476, 0.04642]
 SANITY_BAND = 0.05
-STOP_S = 1800.0                # 30 мин, п.7
+STOP_S_FULL = 14400.0          # 4 ч, r2.2: total_est порог для REDUCE
+N_NODES = 17
+N_GPTQ = 3                     # gptq{4,3,2} — три разовых fit-а
 CH = 192                       # позиций в чанке (exp123)
 RUN = "exp124_tb7b_pilot_r1"
 OUT = "results/E16s/exp124_sb6_tb7b_pilot_r1.json"
@@ -181,6 +182,19 @@ def main() -> int:
         E_g4 = _quantize_gptq(E, hF_p, 4, 128, 0.01, "cpu")
         tfit = time.time() - tf0
         print(f"[gptq4] fit t={tfit:.1f} с (512-позиционная калибровка)", flush=True)
+        # Проверка допущения r2.2 (ДАННЫМИ, не утверждением): полный fit на 30 748 позициях
+        # добавляет <1 с — разовая часть V×D-доминируема, Х [D,D] не масштабируется с n.
+        tH0 = time.time()
+        _hF_full = hF.float()                       # [30748, 1024] с mmap
+        _ = _hF_full.T @ _hF_full                   # Х [1024, 1024] полный (только время)
+        tH_full = time.time() - tH0
+        del _hF_full
+        tH0b = time.time()
+        _ = hF_p.T @ hF_p                           # Х на 512 (только время)
+        tH_512 = time.time() - tH0b
+        dH = tH_full - tH_512
+        print(f"[H-scaling] Х(30748)={tH_full:.3f} с, Х(512)={tH_512:.3f} с, Δ={dH:.3f} с "
+              f"(р2.2-допущение: полный fit добавляет <1 с)", flush=True)
         tk.stage("gptq_node")
         tg0 = time.time()
         resG = run_node(hF_p, E_g4, logpf, zF, zF_argmax)
@@ -211,15 +225,17 @@ def main() -> int:
         if d_sanity > SANITY_BAND:
             gate_fail.append(f"SANITY: {d_sanity:.4f} > {SANITY_BAND} (порядок) — чинить до прогона")
 
-        # STOP-экстраполяция (правило ДО данных, п.7)
+        # STOP (r2.2): узел — линейно с n; fit — разовый на бит (константа), не экстраполируем
         tk.stage("stop")
-        extrap_rtn4 = tA * N_FULL / N_PILOT
-        extrap_gptq = (tfit + tg) * N_FULL / N_PILOT
-        scope_flag = "REDUCE: 8 узлов (оба метода b∈{4,2} + nulls + terth2)" if extrap_gptq > STOP_S else "FULL: 17 узлов"
-        print(f"[STOP] t_rtn4(512)={tA:.1f} с → extrap {extrap_rtn4:.0f} с; "
-              f"t_gptq(512, fit+node)={tfit + tg:.1f} с → extrap {extrap_gptq:.0f} с "
-              f"(линейно — верхняя оценка fit-части); правило >{STOP_S:.0f} с ⇒ {scope_flag}",
-              flush=True)
+        t_node_full = tA * N_FULL / N_PILOT         # оценка узла при полном скоупе
+        t_fit = tfit                               # разовая на бит, V×D-доминируема
+        total_est = N_NODES * t_node_full + N_GPTQ * t_fit
+        scope_flag = ("REDUCE: 8 узлов (оба метода b∈{4,2} + nulls + terth2)"
+                      if total_est > STOP_S_FULL else "FULL: 17 узлов")
+        print(f"[STOP] t_node(512)={tA:.1f} с → t_node_full={t_node_full:.0f} с (линейно с n); "
+              f"t_fit={tfit:.1f} с (разовый на бит, НЕ экстраполируем; полный Х Δ={dH:.3f} с); "
+              f"total_est={N_NODES}×{t_node_full:.0f} + {N_GPTQ}×{tfit:.1f} = {total_est:.0f} с; "
+              f"порог {STOP_S_FULL:.0f} с ⇒ {scope_flag}", flush=True)
 
         if gate_fail:
             print(f"[verdict] PILOT_NOT_VERIFIED gate_fail={gate_fail} — артефакт НЕ пишется",
@@ -271,22 +287,30 @@ def main() -> int:
                 "gate51_threshold": 3 * floor_head,
             },
             "stop": {
-                "t_rtn4_512_s": round(tA, 2), "t_gptq_512_s": round(tfit + tg, 2),
-                "extrap_rtn4_s": round(extrap_rtn4, 1), "extrap_gptq_s": round(extrap_gptq, 1),
-                "rule": "extrap > 1800 с ⇒ 8 узлов: оба метода при b∈{4,2} + nulls (randd4, randd2, permd) + terth2 (п.7, ДО данных)",
+                "t_node_512_s": round(tA, 2), "t_fit_512_s": round(tfit, 2),
+                "h_scaling": {"t_H_full_s": round(tH_full, 3), "t_H_512_s": round(tH_512, 3),
+                              "delta_s": round(dH, 3),
+                              "note": "полный Х [D,D] на 30748 поз vs 512; r2.2-допущение «<1 с»"},
+                "t_node_full_s": round(t_node_full, 1),
+                "t_fit_full_s": round(t_fit, 1),
+                "total_est_s": round(total_est, 1),
+                "rule": ("total_est = 17×t_node_full + 3×t_fit > 14400 с ⇒ REDUCE 8 узлов: "
+                        "оба метода при b∈{4,2} + nulls (randd4, randd2, permd) + terth2 (p.7 r2.2, ДО данных)"),
+                "threshold_s": STOP_S_FULL,
                 "scope_flag": scope_flag,
-                "note": "линейная экстраполяция fit-части GPTQ — верхняя оценка (H [D,D] не "
-                        "масштабируется с n); консервативно для STOP",
+                "note": ("т_node_full — линейно с n (оценка узла); t_fit — разовый на бит, "
+                        "V×D-доминируем (не экстраполируем); r2 дефект «×60 константы» исправлен"),
             },
             "nll_channel": "не заявлен: в сторе нет id токенов (п.4 спеки)",
         }
         write_artifact(json_safe(out), OUT, meta=prov)
         print(f"[out] {OUT}  KL(rtn4_A)={resA['kl'].mean():.5f}  "
               f"KL(gptq4)={resG['kl'].mean():.5f}  floor_head={floor_head:.3e}  "
-              f"scope={scope_flag}", flush=True)
+              f"total_est={total_est:.0f} с  scope={scope_flag}", flush=True)
         print("TB7B_PILOT_DONE", flush=True)
         status = "ok"
-        tk.finish(status="ok", extra={"floor_head": floor_head, "scope_flag": scope_flag})
+        tk.finish(status="ok", extra={"floor_head": floor_head, "scope_flag": scope_flag,
+                                      "total_est_s": round(total_est, 1)})
         return 0
     finally:
         if status != "ok":
