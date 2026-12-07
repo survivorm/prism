@@ -1,0 +1,101 @@
+{
+ "meta": {
+  "machine": "exp124_tb7b_pilot",
+  "machine_subrevision": "r1",
+  "script_sha": "477ed8f1293d0656ec8411607292d82d66c731ac52cc3561d7b260b70ea476df",
+  "git_commit": "60a4173b30f6462615c2e5dbe4511f982435c953",
+  "git_dirty_at_launch": false,
+  "store": "/data/e16s_sb2/sb2_store_b4.pt",
+  "store_sha256": "10a492ca61a4065ca9b57375d5c97ba5d2e7be99e9032cf0eeee5b6ec455d80a",
+  "n_pilot": 512,
+  "n_full": 30748,
+  "seed": 20261208,
+  "threads": {
+   "rtn4_A": 6,
+   "rtn4_B": 1,
+   "gptq4": 6
+  },
+  "created_at": "2026-12-08T02:17:42",
+  "wall_s": 299.3,
+  "script": "experiments/e16/sb6_tb7b_pilot.py",
+  "launched_at": "2026-12-08T02:12:43.091666"
+ },
+ "gates": {
+  "g_a_identity": {
+   "max_abs": 0.0,
+   "threshold": 1e-20,
+   "pass": true
+  },
+  "g_equiv": {
+   "max_abs": 0.0,
+   "threshold": 1e-12,
+   "pass": true
+  },
+  "g_nan": {
+   "nan_bits": [],
+   "pass": true
+  },
+  "sanity_order": {
+   "mean_kl_rtn4_A": 0.04308910825876439,
+   "target_gate51": 0.04557,
+   "band": 0.05,
+   "delta": 0.0024808917412356066,
+   "pass": true,
+   "note": "512-префикс — проверка порядка; формальный гейт 5.1 (N1) — на полном прогоне: |KL(rtn4) − 0.04557| ≤ 3×floor_head"
+  }
+ },
+ "nodes": {
+  "rtn4_A": {
+   "drift": 0.12622295320034027,
+   "rel_err": 0.1341877281665802,
+   "n_levels": 3013,
+   "frac_nonzero": 0.8269039392471313,
+   "kl_mean": 0.04308910825876439,
+   "kl_std": 0.03319270508705373,
+   "jsd_mean": 0.010460241496661728,
+   "agree1": 0.841796875,
+   "t_s": 17.7
+  },
+  "rtn4_B": {
+   "kl_mean": 0.04308911304626939,
+   "jsd_mean": 0.01046024228003865,
+   "agree1": 0.841796875,
+   "t_s": 51.48
+  },
+  "gptq4": {
+   "drift": 0.16140152513980865,
+   "rel_err": 0.15961089730262756,
+   "n_levels": 21303955,
+   "frac_nonzero": 0.9999046325683594,
+   "kl_mean": 0.0015303857225025088,
+   "kl_std": 0.001160077981501687,
+   "jsd_mean": 0.00038242390757982874,
+   "agree1": 0.9804687500000002,
+   "t_fit_s": 68.97,
+   "t_node_s": 16.78
+  }
+ },
+ "floor_head": {
+  "value": 1.6032681521560566e-06,
+  "definition": "max|KL(A)−KL(B)| по 512 позициям; A: 6 потоков, B: 1 поток; E_q4 побайто совпадает в обоих проходах (|Δ| = 0.000e+00)",
+  "gate51_threshold": 4.80980445646817e-06
+ },
+ "stop": {
+  "t_node_512_s": 17.7,
+  "t_fit_512_s": 68.97,
+  "h_scaling": {
+   "t_H_full_s": 2.286,
+   "t_H_512_s": 0.014,
+   "delta_s": 2.273,
+   "note": "полный Х [D,D] на 30748 поз vs 512; r2.2-допущение «<1 с»"
+  },
+  "t_node_full_s": 1063.2,
+  "t_fit_full_s": 69.0,
+  "total_est_s": 18281.9,
+  "rule": "total_est = 17×t_node_full + 3×t_fit > 14400 с ⇒ REDUCE 8 узлов: оба метода при b∈{4,2} + nulls (randd4, randd2, permd) + terth2 (p.7 r2.2, ДО данных)",
+  "threshold_s": 14400.0,
+  "scope_flag": "REDUCE: 8 узлов (оба метода b∈{4,2} + nulls + terth2)",
+  "note": "т_node_full — линейно с n (оценка узла); t_fit — разовый на бит, V×D-доминируем (не экстраполируем); r2 дефект «×60 константы» исправлен"
+ },
+ "nll_channel": "не заявлен: в сторе нет id токенов (п.4 спеки)"
+}

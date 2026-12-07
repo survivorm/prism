@@ -1,0 +1,34 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp124_tb7b_pilot_r1
+[trackio] stage load @ 0s
+[load] store OK: n_pos=30748, hF_p (512, 1024), E (248320, 1024)
+[trackio] stage rtn4_prep @ 0s
+[trackio] stage fp_ref @ 2s
+[G-a] max KL(F‖F) = 0.000e+00 (порог 1e-20)
+[G-экв] max|KL_mine − KL_line| = 0.000e+00 (порог 1e-12)
+[trackio] stage rtn4_A @ 11s
+[rtn4_A] t=17.7 с (512 поз) KL mean=0.04309 drift=0.1262 levels=3013
+[trackio] stage rtn4_B @ 76s
+[rtn4_B] t=51.5 с (512 поз) |E_q4_A − E_q4_B| = 0.000e+00
+[floor_head] max|ΔKL(A,B)| = 1.603e-06 nat (гейт 5.1: допуск 3× = 4.810e-06)
+[trackio] stage gptq_fit @ 128s
+[gptq4] fit t=69.0 с (512-позиционная калибровка)
+[H-scaling] Х(30748)=2.286 с, Х(512)=0.014 с, Δ=2.273 с (р2.2-допущение: полный fit добавляет <1 с)
+[trackio] stage gptq_node @ 199s
+[gptq4] node t=16.8 с KL mean=0.00153 drift=0.1614 levels=21303955
+[trackio] stage gates @ 292s
+[G-NaN] OK (нет NaN/inf)
+[SANITY] |mean KL(rtn4_A) − 0.04557| = 0.0025 (полоса 0.05; 512-префикс, не формальный гейт 5.1)
+[trackio] stage stop @ 294s
+[STOP] t_node(512)=17.7 с → t_node_full=1063 с (линейно с n); t_fit=69.0 с (разовый на бит, НЕ экстраполируем; полный Х Δ=2.273 с); total_est=17×1063 + 3×69.0 = 18282 с; порог 14400 с ⇒ REDUCE: 8 узлов (оба метода b∈{4,2} + nulls + terth2)
+[trackio] stage write @ 294s
+[out] results/E16s/exp124_sb6_tb7b_pilot_r1.json  KL(rtn4_A)=0.04309  KL(gptq4)=0.00153  floor_head=1.603e-06  total_est=18282 с  scope=REDUCE: 8 узлов (оба метода b∈{4,2} + nulls + terth2)
+TB7B_PILOT_DONE
+* Run finished. Uploading logs to Trackio (please wait...)
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0
