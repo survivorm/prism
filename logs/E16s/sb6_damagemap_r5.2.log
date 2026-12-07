@@ -1,0 +1,23 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: sb6_damagemap_probe_r5.2
+[01:23:17] store: n=30748 d=1024 V=248320 docs=512 sha(script)=a3e2af25bb0f27cb2ccd41283876b37dc34cbfe85a796cbeb3d2100dc4ad9224
+[01:23:17] выборка: каждый 10-й ⇒ 3075 позиций (10.0 % корпуса)
+[01:25:18] проход готов: 3075 поз (123 с)
+[01:25:19] гейты: KLmin=7.59e-05 uniform_err=1.1e-14 H∈[0.001,8.176] top1match=0.7207
+[01:25:19] концентрация: Gini=0.4900 top10%=0.363 top1%=0.089 | корр(H,kl)=+0.5598
+[01:25:19] null-распределение h_Q (основной): 50 перестановок
+[01:25:27] h_Q (основной): R²_real=-0.7587 q99(null)=-0.8694 excess=+0.1107 rank=50/50 p=0.0196 (7 с) → PASS
+[01:25:27] null-распределение h_F (сравнение): 50 перестановок
+[01:25:34] h_F (сравнение): R²_real=-0.8219 q99(null)=-0.9120 excess=+0.0902 rank=50/50 p=0.0196 (7 с) → PASS
+[01:25:36] воспроизводимость r5.2 vs r4: 117 полей, max|Δ| = 0.00e+00 (допуск по хранению r4; пропущено не-числовых: 0)
+[01:25:36] артефакт /home/survivor/work/prism/results/E16s/sb6_damage_map_r5.2.json  mean KL 0.2591  Gini 0.49
+{"summary": {"mean_kl": 0.2591, "median_kl": 0.17864, "p90_kl": 0.5183, "p99_kl": 1.52545, "mean_reverse_kl": 0.28125, "mean_tv": 0.236483, "mean_hellinger2": 0.061576, "mean_kl_eps": 0.25879, "eps_floor": 1e-08, "worst_position_share": 0.0083, "trimmed_mean_drop_worst_1pct": 0.23829, "bounded_vs_unbounded_ratio": 1.0012, "mean_H": 3.14922, "mean_margin": 1.2823, "top1_match": 0.7207, "gini_kl": 0.49}, "conc": {"top1_share": 0.08930016075616187, "top5_share": 0.24495305297911343, "top10_share": 0.3634436015778172, "top25_share": 0.5926280995604688, "top50_share": 0.8210015126161945}, "corr": {"spearman_H_kl": 0.5598, "spearman_margin_kl": -0.2639, "spearman_pmax_kl": -0.4742, "spearman_H_margin": -0.5069, "autocorr_lag1": -0.172, "autocorr_lag2": -0.1241, "autocorr_lag3": -0.2557}, "pred_Q": {"H_q_only": {"r2_heldout": 0.2235, "mae": 0.13127, "lam": 0.003072975}, "H_q_margin_q_pmax_q": {"r2_heldout": 0.2188, "mae": 0.13136, "lam": 0.001830844}, "hidden_state_hQ_1024": {"r2_heldout": -0.7587, "mae": 0.21039, "lam_rel": 0.01, "n_features": 1025, "lam_sensitivity_not_for_verdict": {"lam_rel_0.001": {"r2_heldout": -0.9568, "mae": 0.2231, "for_verdict": false}, "lam_rel_0.1": {"r2_heldout": -0.1881, "mae": 0.16714, "for_verdict": false}}, "null_distribution": {"n": 50, "seed_schedule": "20261207+k, k=0..49 (TZ §14.5 п.4 буквально; на оба канала одинаково)", "q99": -0.8694, "excess_over_q99": 0.1107, "rank": 50, "p": 0.0196, "null_s": 7.3, "rule": "assert R²_real > q99(null) — ДО публикации (MAJOR 6); критерий «≤0» отозван (не гарантированное свойство null-машины)"}}}, "pred_F": 
+* Run finished. Uploading logs to Trackio (please wait...)
+DAMAGEMAP_DONE
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0
