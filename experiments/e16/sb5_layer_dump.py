@@ -7,8 +7,9 @@
 совпасть со стором на уровне fp16-хранения на ЛЮБОМ устройстве; где именно остаток
 отделяется от этого пола — и есть ответ.
 
-Совпадение с preflight: та же загрузка (dtype=fp32 + .float()), тот же quantize_model_,
-тот же forward (S3.fwd_hs: use_cache=False, attention_mask=ones), те же доки (build_docs).
+Совпадение с preflight: та же загрузка модели, что у машины (X._load_q_model: fp32 на CPU,
+quantize_model_ на CPU, перенос на DEV, пин quant_fp), тот же forward (S3.fwd_hs:
+use_cache=False, attention_mask=ones), те же доки (build_docs).
 Замер device-agnostичен: DEV берётся из SB5_DEV.
 """
 import os, sys
@@ -24,8 +25,9 @@ DEV = X.DEV
 st = X._load_store()
 tok = X.build_tokenizer()
 docs, lens, _ = X.build_docs(tok, 1)
-mQ = X._load_causal()
-q = X.quantize_model_(mQ, M.BITS)
+mQ, q = X._load_q_model("(layer_dump)")   # R6 minor-1: ровно та же конструкция, что у машины:
+# квант на CPU -> .to(DEV) + пин quant_fp; иначе при SB5_DEV=cuda forward падал бы
+# (CPU-веса vs CUDA-вход) и T4-профиль «~4% по слоям» этим скриптом нельзя было бы воспроизвести
 core = mQ.model
 
 hooks = {}

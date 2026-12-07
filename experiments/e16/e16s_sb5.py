@@ -112,12 +112,54 @@ def script_sha() -> str:
 # r5 (замер v8): квантованные веса обязаны быть побитово тем же множеством чисел, из которого
 # собран стор (стор: квант на CPU, e16s_sb2_extract). Отпечаток = sha256 от (имя, байты fp32)
 # по порядку M.quant_targets — детерминирован, device-чувствителен. Пин = значение, снятое
-# локально на CPU (SB5_QUANT_PIN для сверки других окружений).
-QUANT_PIN = os.environ.get("SB5_QUANT_PIN", "1a73ca54dbcf2a5e")
+# локально на CPU (SB5_QUANT_PIN для сверки других окружений). `or`, а не default-аргумент .get:
+# пустой env (`SB5_QUANT_PIN=`) обязан НЕ выключать гейт (ревью R6 MAJOR-1: `.get(k, pin)` при
+# пустом значении даёт "" и assert-ветка молча не исполнялась).
+QUANT_PIN = os.environ.get("SB5_QUANT_PIN") or "1a73ca54dbcf2a5e"
+
+# r6 (ревью R6, minor-2/F-6): цепочка доверия стора замыкается пином на самом манифесте
+# (пер-шард sha сверяются с ним, но раньше он читался без проверки) и бит-пробой стора.
+# rms_store — один скаляр на слой: не ловит ни перестановку строк, ни sign-flip.
+MANIFEST_SHA = (os.environ.get("SB5_MANIFEST_SHA")
+                or "d6d512ab16a68af2712fb93282b38ae6bb031310577147beb2645dfc7e6e51a1")
+STORE_PROBE_SHA = os.environ.get("SB5_STORE_PROBE_SHA") or "0149141e9b9aae95"  # h_Q[3][:200]+h_F[0][:200] fp16
+TAU_PARITY = 5e-3   # TZ §8c.5, пре-рег; после данных НЕ расширяется (гейт ниже это проверяет)
+assert QUANT_PIN and MANIFEST_SHA and STORE_PROBE_SHA, "SB5_FATAL: пустой пин — env обнулил fail-closed гейт"
+
+
+def _store_probe(st, where: str = "") -> None:
+    """Бит-проба стора (R6 F-6): sha256 от реальных байтов слайса, 400 КБ. Побитово один тест
+    на локальном .pt и на Kaggle-шардах (стор собран из .pt, пер-шард sha в манифесте)."""
+    def _h(t):
+        return hashlib.sha256(t.detach().to("cpu").numpy().tobytes()).hexdigest()
+    comb = _h(st["h_Q"][3][:200]) + _h(st["h_F"][0][:200])
+    got = hashlib.sha256(comb.encode()).hexdigest()[:16]
+    assert got == STORE_PROBE_SHA, (f"SB5_FATAL store_probe{where}: sha={got} != пин {STORE_PROBE_SHA} — "
+                                    f"байты стора не те (rms_store такое бы не поймал)")
+    log(f"store_probe{where}: {got} OK (h_Q[3][:200]+h_F[0][:200])")
+
+
+def _require_parity(n_docs: int, where: str = "") -> None:
+    """R6 MAJOR-2: r5-вердикт на GPU — ДРУГАЯ машина (rule 10): forward/логиты/интервенции/
+    fp64-метрики считаются на DEV (побитового совпадения с CPU нет). Полный GPU-вердикт
+    публикуется ТОЛЬКО с пройденным S4-parity. Fail-closed: нет файла / не OK / дельта или
+    расширенный τ = STOP, артефакт вердикта не пишется."""
+    if DEV.type != "cuda" or n_docs <= 8:
+        return
+    p = os.environ.get("SB5_PARITY_ART", "")
+    if not p or not Path(p).exists():
+        raise SystemExit(f"SB5_FATAL parity-гейт: GPU-full-run без артефакта S4 "
+                         f"(SB5_PARITY_ART={p!r}) — вердикт другой машины не публикуется (R6 MAJOR-2)")
+    art = json.loads(Path(p).read_text(encoding="utf-8"))
+    md, tau_art = float(art.get("max_abs_delta", float("inf"))), float(art.get("meta", {}).get("tau_parity", 0.0))
+    ok = art.get("SB5_PARITY") == "OK" and md <= TAU_PARITY and 0 < tau_art <= TAU_PARITY
+    assert ok, (f"SB5_FATAL parity-гейт: {p} SB5_PARITY={art.get('SB5_PARITY')} max_abs_delta={md:.6f} "
+                f"tau_art={tau_art} — GPU-машина не доверена (τ={TAU_PARITY}, пре-рег), S5 не идёт (TZ §8c.8)")
+    log(f"parity-гейт OK{where}: max_abs_delta={md:.6f} ≤ τ={TAU_PARITY} (τ_арт={tau_art}) {Path(p).name}")
 
 
 def quant_fp(m) -> dict:
-    """Детерминированный отпечаток исквантованных весов (порядок M.quant_targets)."""
+    """Детерминированный отпечаток квантованных весов (порядок quant_targets)."""
     hh = hashlib.sha256()
     n = 0
     with torch.no_grad():
@@ -174,7 +216,12 @@ EXP_MAN = None
 def _exp_manifest() -> dict:
     global EXP_MAN
     if EXP_MAN is None:
-        EXP_MAN = json.loads((EXPORT_DIR / "MANIFEST.json").read_text(encoding="utf-8"))
+        raw = (EXPORT_DIR / "MANIFEST.json").read_bytes()
+        got = hashlib.sha256(raw).hexdigest()
+        assert got == MANIFEST_SHA, (f"SB5_FATAL MANIFEST.json sha={got[:16]} != пин {MANIFEST_SHA[:16]}: "
+                                     f"манифест — источник пер-шард sha, а сам не проверен; цепочка "
+                                     f"доверия стора оборвана (R6 minor-2)")
+        EXP_MAN = json.loads(raw.decode("utf-8"))
     return EXP_MAN
 
 
@@ -655,6 +702,7 @@ def preflight(n_docs: int = 3) -> int:
     if list(st["layers"]) != list(range(25)):
         raise SystemExit(f"SB5_FATAL store layers != 0..24: {list(st['layers'])[:5]}…{list(st['layers'])[-2:]}")
     log(f"store keys={list(st.keys())} h_Q={tuple(st['h_Q'].shape)} dtype={st['h_Q'].dtype}")
+    _store_probe(st, "(preflight)")
 
     # LT fail-closed из text_config (TZ R2-M1). r5: на Kaggle — из _model_dir() (config.json
     # в model_small.tar), как в analyze (L875); локально — из MODEL (r4-баг: MODEL не существует на T4)
@@ -954,9 +1002,11 @@ def selftest_decide() -> bool:
 def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
     global mQ_G, E_Q_G, E_F_G
     t_start = time.time(); tr.stage("load")
+    _require_parity(n_eval_docs, "(S5)")     # R6 MAJOR-2: GPU-full-run только с пройденным S4
     st = _load_store()
     lens = st["T_d"]; n_all = len(lens)
     log(f"store docs={n_all} n_pos={sum(T-M.ROWMIN for T in lens)}")
+    _store_probe(st, "(S5)")
     mfolds = M.kfold(M.doc_slices(lens), K_FOLDS)      # r2: ГЛОБАЛЬНЫЕ строки стора (F2: был arange)
     _assert_folds_partition(mfolds, lens)
     doc2fold = M.doc_to_fold(mfolds, n_all)

@@ -198,6 +198,7 @@ if rc == 0:
     full = dict(GPU, SB5_SESSION=_o.environ["SB5_SESSION_FULL"],
                 SB5_SESSION_BUDGET="7200",  # backstop ВЫШЕ машинного 3600 (TZ §8c.4): машинный
                                             # чек срабатывает первым (RC=2); здесь — зависание в доке
+                SB5_PARITY_ART=W + "/sb5_parity_r5.json",  # R6 MAJOR-2: machine-гейт S5 (fail-closed)
                 SB5_OUT=W + "/results/E16s", SB5_CKPT=W)
     rc = _stage("S5_FULL", ["--analyze", "--n-docs", _o.environ["SB5_DOCS_FULL"],
                             "--n-eval-pos-cap", "1000000000"], full)
