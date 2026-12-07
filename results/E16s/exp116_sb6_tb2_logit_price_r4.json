@@ -1,0 +1,52 @@
+{
+ "metrics": {
+  "model": "/data/Qwen/Qwen3.5-0.8B",
+  "vocab_size": 248320,
+  "num_hidden_layers": 24,
+  "store_manifest": "/data/e16s_sb3a/sb3a_layers_manifest.json",
+  "store_manifest_sha256": null,
+  "store_n_docs": 512,
+  "store_n_pos": 30748,
+  "cap": 64,
+  "positions_per_doc": 60.055,
+  "positions_per_doc_source": "n_pos/n_docs из sb3a_layers_manifest.json",
+  "chunk_positions": 2000,
+  "probe_payload_GB": 0.925,
+  "disk_free_GB_before": 70.2,
+  "write_GB_s": 1.69,
+  "write_seconds": 0.55,
+  "read_raw_GB_s": 5.0,
+  "to_float32_s": 0.79,
+  "RSS_delta_MB_f32_block": 2842.1,
+  "RSS_MB_per_1k_positions_f32": 1421.0,
+  "disk_free_GB_after_cleanup": 70.2,
+  "logit_bytes_per_position_MB": 0.474,
+  "logit_MB_per_doc": 28.4,
+  "logit_GB_512_docs_1_slice": 14.2,
+  "logit_GB_512_docs_25_slices": 355.5,
+  "write_min_512_docs_1_slice": 0.14,
+  "logit_GB_4096_docs_1_slice": 113.8,
+  "logit_GB_4096_docs_25_slices": 2844.4,
+  "write_min_4096_docs_1_slice": 1.12,
+  "logit_GB_14645_docs_1_slice": 406.8,
+  "logit_GB_14645_docs_25_slices": 10169.9,
+  "write_min_14645_docs_1_slice": 4.01,
+  "reduced_bytes_per_doc": 2041,
+  "reduced_GB_512_docs_25_slices": 0.0243,
+  "reduced_vs_logits_ratio_per_doc": 6.84601e-05,
+  "reduced_is_N_times_smaller": 14607.1,
+  "free_GB_at_launch": 37.0,
+  "verdict": {
+   "full_logits_on_disk_feasible_512_docs": false,
+   "reduced_form_always_feasible": true,
+   "note": "полные логиты живут только как стриминговый редьюс внутри цикла форварда"
+  }
+ },
+ "meta": {
+  "script": "experiments/e16/sb6_tb2_logit_price.py",
+  "script_sha": "1083862310689691fe3d312c6e8be9ddd9004ab43984af8144449a3bd5b6e3de",
+  "git_commit": "220493dc1c8fed4a46d1fb84c964b2c3d6a36114",
+  "git_dirty_at_launch": true,
+  "launched_at": "2026-12-07T12:16:40.634020"
+ }
+}

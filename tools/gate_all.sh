@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Агрегатор гейтов G1/G2/G6 (итерация 1). Бюджеты ТЗ §3.4 (пересмотрены 2026-11-30 по замеру:
+# Агрегатор гейтов G1/G2/G6 (итерация 1) + G7 provenance (итерация 2, 2026.12.07). Бюджеты ТЗ §3.4 (пересмотрены 2026-11-30 по замеру:
 # канон вырос до 677 файлов / 427.4 МБ, AST-гейт до 97 файлов): G1 <= 60 c, G2 <= 60 c, G6 <= 60 c,
 # вместе <= 180 c. Исходные 30/20/120 стали НЕДОСТИЖИМЫ: гейты зелёные, а агрегатор отдавал rc=1
 # по `timeout`, т.е. «не уложился в бюджет» было неотличимо от «гейт упал». Бюджеты здесь не только печатаются, но и ИСПОЛНЯЮТСЯ (`timeout`): ревью
@@ -14,6 +14,7 @@ PY_BIN="${PY_BIN:-.venv/bin/python}"
 BUDGET_COLLECT="${BUDGET_COLLECT:-60}"
 BUDGET_PATHS="${BUDGET_PATHS:-60}"
 BUDGET_ARTIFACTS="${BUDGET_ARTIFACTS:-60}"
+BUDGET_PROVENANCE="${BUDGET_PROVENANCE:-60}"
 BUDGET_TOTAL="${BUDGET_TOTAL:-180}"
 start=$(date +%s)
 rc=0
@@ -35,6 +36,7 @@ run_gate() {                       # run_gate <имя> <бюджет>
 run_gate collect "$BUDGET_COLLECT"
 run_gate paths "$BUDGET_PATHS"
 run_gate artifacts "$BUDGET_ARTIFACTS"
+run_gate provenance "$BUDGET_PROVENANCE"
 total=$(( $(date +%s) - start ))
 if [ "$total" -gt "$BUDGET_TOTAL" ]; then
   echo "GATE_TIMEOUT gate_all: total=${total}s > ${BUDGET_TOTAL}s (бюджет ТЗ §3.4)"

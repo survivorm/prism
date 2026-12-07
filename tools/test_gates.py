@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gate_artifacts  # noqa: E402
 import gate_collect  # noqa: E402
 import gate_paths  # noqa: E402
+import gate_provenance  # noqa: E402
 from artifact_io import dump_json_atomic  # noqa: E402
 
 
@@ -221,3 +222,112 @@ def test_g1_allowlist_unused_is_reported(tmp_path, monkeypatch, capsys):
     assert gate_collect.main() == 0
     out = capsys.readouterr().out
     assert "ALLOWLIST_UNUSED test_ok.py" in out, out
+
+
+# ---------------------------------------------------------------- G7: провенанс
+# (TZ `docs/TZ_methodology_gates.md`, итерация 2; прецедент — E16s SB5-r5: `meta.script_sha`
+# есть, но ни одна ревизия кода ему не принадлежит, а trackio хранит два sha под одним именем)
+G7_PAST = "2000-01-01T00:00:00"
+
+
+def _g7_repo(tmp_path, sha=None, extra=None, script="experiments/e1/x.py",
+             commit="0" * 40, name="a.json"):
+    """Дерево-фикстура: скрипт + артефакт с метаданными провенанса. Возвращает путь артефакта."""
+    _write(tmp_path / script, "print(1)\n")
+    if sha is None:
+        import hashlib
+        sha = hashlib.sha256((tmp_path / script).read_bytes()).hexdigest()
+    meta = {"script_sha": sha, "script": script, "git_commit": commit}
+    if extra:
+        meta.update(extra)
+    art = tmp_path / "results" / "E9" / name
+    _write(art, __import__("json").dumps({"meta": meta, "value": 1}))
+    return art
+
+
+def test_g7_passes_when_sha_is_the_file_on_disk(tmp_path):
+    art = _g7_repo(tmp_path)
+    fails, checked, exempt = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)
+    assert (fails, checked, exempt) == ([], 1, 0), (fails, checked, exempt)
+    assert art.is_file()
+
+
+def test_g7_fails_when_sha_belongs_to_nothing(tmp_path):
+    """Собственно случай SB5-r5: поле заполнено, но владелицы у него нет."""
+    _g7_repo(tmp_path, sha="f" * 64)
+    fails, checked, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)
+    assert checked == 1
+    assert [c for c, _, _ in fails] == ["P2_SHA_NOT_RECONSTRUCTIBLE"], fails
+
+
+def test_g7_accepts_git_blob_when_disk_file_moved_on(tmp_path, monkeypatch):
+    """Диск уехал вперёд (обычная жизнь) — блоб на записанном коммите всё ещё владелица."""
+    import hashlib
+    _g7_repo(tmp_path, sha="a" * 64)
+    monkeypatch.setattr(gate_provenance, "_git_blob_sha",
+                        lambda repo, commit, rel: "a" * 64)
+    fails, checked, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)
+    assert fails == [] and checked == 1
+
+
+def test_g7_string_None_sha_is_missing_not_valid(tmp_path):
+    """`script_sha: "None"` (AT8_7) — не 64 hex; молча «есть поле» недостаточно."""
+    _g7_repo(tmp_path, sha="None")
+    fails, _, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)
+    assert [c for c, _, _ in fails] == ["P1_SHA_MISSING"], fails
+
+
+def test_g7_sha_without_script_path_is_missing(tmp_path):
+    """`sb5_restore_r5.json`: sha записан, путь к коду — нет. Восстанавливать не от чего."""
+    art = tmp_path / "results" / "E16s" / "sb5_restore_r5.json"
+    _write(art, __import__("json").dumps({"meta": {"script_sha": "b" * 64}}))
+    fails, checked, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)
+    assert [c for c, _, _ in fails] == ["P1_SCRIPT_MISSING"], fails
+
+
+def test_g7_grandfathers_artifacts_older_than_epoch(tmp_path):
+    """Старое не делает историю красной — но экземпт обязан быть посчитан, а не проглочен."""
+    import os
+    art = _g7_repo(tmp_path, sha="c" * 64)
+    os.utime(art, (0, 0))
+    fails, checked, exempt = gate_provenance.check_artifacts(
+        str(tmp_path), "2026-12-07T12:00:00")
+    assert (fails, checked, exempt) == ([], 0, 1), (fails, checked, exempt)
+
+
+def _g7_db(tmp_path, rows):
+    import sqlite3
+    db = tmp_path / ".trackio" / "prism.db"
+    db.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(str(db))
+    con.execute("create table configs (run_name text, config text, created_at text)")
+    con.executemany("insert into configs values (?,?,?)", rows)
+    con.commit()
+    con.close()
+    return db
+
+
+def test_g7_trackio_dup_sha_under_one_run_name(tmp_path):
+    """Ловушка trackio 0.45.1: повторный init с тем же именем → два sha, «какой код давал
+    числа» превращается в вопрос веры."""
+    import hashlib
+    from datetime import datetime
+    script = "experiments/e1/x.py"
+    _write(tmp_path / script, "print(1)\n")
+    good = hashlib.sha256((tmp_path / script).read_bytes()).hexdigest()
+    now = datetime.now().isoformat()
+    cmd = "python3 %s --analyze" % script
+    _g7_db(tmp_path, [
+        ("exp1_x", __import__("json").dumps({"script_sha": good, "_Command": cmd}), now),
+        ("exp1_x", __import__("json").dumps({"script_sha": "d" * 64, "_Command": cmd}), now),
+        ("exp2_y", __import__("json").dumps({"script_sha": None, "_Command": cmd}), now),
+    ])
+    fails, checked = gate_provenance.check_trackio(str(tmp_path), G7_PAST)
+    codes = sorted(c for c, _, _ in fails)
+    assert checked == 3
+    assert "P3_TK_DUP_SHA" in codes and "P3_TK_SHA_MISSING" in codes, fails
+    assert "P3_TK_SHA_NOT_RECONSTRUCTIBLE" in codes, fails
+
+
+def test_g7_trackio_absent_is_not_a_failure(tmp_path):
+    assert gate_provenance.check_trackio(str(tmp_path), G7_PAST) == ([], 0)
