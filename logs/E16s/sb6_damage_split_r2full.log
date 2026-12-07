@@ -1,0 +1,36 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp123_sb6_damage_split_r2
+[trackio] stage load @ 0s
+[store] документов=512 строк=30748 E (248320, 1024) E_Q rel_err=0.1342
+[trackio] stage gates_prep @ 2s
+[G-экв] max|KL_mine − KL_line| = 0.000e+00 (порог 1e-12)
+[trackio] stage cells @ 7s
+[cells] 3840/30748 поз  (167 с)
+[cells] 7680/30748 поз  (382 с)
+[cells] 11520/30748 поз  (552 с)
+[cells] 15360/30748 поз  (715 с)
+[cells] 19200/30748 поз  (873 с)
+[cells] 23040/30748 поз  (1129 с)
+[cells] 26880/30748 поз  (1363 с)
+[cells] 30720/30748 поз  (1582 с)
+[cells] 30748/30748 поз  (1583 с)
+[G-a] max KL(F‖F) = 0.000e+00 (порог 1e-20; остаток из-за clamp_min в определении линии)
+[trackio] stage per_doc @ 1583s
+[trackio] stage g_g_b_vs_r6 @ 1583s
+[G-b] факты {"store_sha_file": "10a492ca61a4065c", "store_sha_manifest": "10a492ca61a4065c", "n_common": 2000, "corr": 0.9999999578777268, "doc_corr_min": 0.9999996293852578, "doc_corr_p05": 0.9999996779049857, "mean_ratio": 0.9999901096909067}
+[G-b] на 2000 общих позициях: corr=+1.00000 (порог 0.999), per-doc min=+1.00000 (порог 0.99), mean ratio=0.999990 (допуск 0.001) ⇒ PASS
+[G-b·диаг] head corr=+1.00000 ratio=0.999990 | tail corr=+0.16172 ratio=0.999377
+[trackio] stage stats @ 1585s
+[trackio] stage reference_free_features @ 1585s
+[feats] r(entropy, difficulty) = +0.3222 CI[+0.242,+0.398] реализуем при пороге 0.7: False
+[feats] r(conf, difficulty) = -0.2398 CI[-0.320,-0.156] реализуем при пороге 0.7: False
+[trackio] stage write @ 1585s
+[out] results/E16s/exp123_sb6_damage_split_r2.json  cells={'hidden': 0.26649, 'head': 0.04557, 'total': 0.3291} ceil_head=0.06261 (19.0% урона) ceil_hid=0.28353 I=0.01704
+* Run finished. Uploading logs to Trackio (please wait...)
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0
