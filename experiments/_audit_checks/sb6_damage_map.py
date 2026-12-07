@@ -531,7 +531,7 @@ if repro["available"]:
         "meta": (f"wall_s — wall-time прогона (среда), не поле данных: r4={r4j['meta'].get('wall_s')}, "
                 f"cur={round(time.time() - T0, 1)} (r4 шёл под большей нагрузкой)"),
         "gates": (f"межпрогоный float-шум (порядок редукций fp32-matmul): r4 uniform_err="
-                  f"{r4j['gates'].get('gate_uniform_max_abs_err'):.2e}, cur={g['gate_uniform_max_abs_err']:.2e}; "
+                  f"{float(r4j['gates'].get('gate_uniform_max_abs_err')):.2e}, cur={g['gate_uniform_max_abs_err']:.2e}; "
                   f"оба ≪ порога 1e-12 — не расхождение данных"),
     }
     repro["n_compared"] = len(out["compared"])
