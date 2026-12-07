@@ -1,0 +1,28 @@
+Error while loading conda entry point: conda-content-trust (OpenSSL 3.0's legacy provider failed to load. This is a fatal error by default, but cryptography supports running without legacy algorithms by setting the environment variable CRYPTOGRAPHY_OPENSSL_NO_LEGACY. If you did not expect this error, you have likely made a mistake with your OpenSSL configuration.)
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp121_sb6_common_factor_r2
+[trackio] stage load @ 1s
+[ck] sb5_ckpt_r6_1c90466e6b821aab.json sha16=79af9100bedfdfd5 docs=35 positions=2000
+[C1] base побитово одинаков по всем ℓ: да
+[trackio] stage known_answer_controls @ 1s
+[ctl] C2_orthogonal_signed: {'max_abs_r': 0.1004, 'pc1_share': 0.3692, 'shares': [None, None, None], 'share_undefined_because_total_le_0': True, 'ok': True}
+[ctl] C2b_orthogonal_positive: {'shares': [0.3326, 0.3325, 0.3349], 'ok': True}
+[ctl] C3_symmetry_permutation: {'symmetric_exact': True, 'multiset_stable_under_perm': True, 'ok': True}
+[ctl] C5_shares_sum1: {'sum': 1.0, 'ok': True}
+[trackio] stage geometry @ 1s
+[chord] A shares=[None, None, None] pc1=0.4818 | B shares=[None, None, None] pc1=0.4467 | сдвиг доли по нормировке max Nonepp
+[oracle] A shares=[None, None, None] pc1=0.9522 | B shares=[None, None, None] pc1=0.9468 | сдвиг доли по нормировке max Nonepp
+[null_rand] A shares=[0.2517, 0.2073, 0.541] pc1=0.462 | B shares=[0.2475, 0.2078, 0.5448] pc1=0.4417 | сдвиг доли по нормировке max 0.42pp
+[null_wrong] A shares=[-0.0458, -0.165, 1.2108] pc1=0.397 | B shares=[-0.0331, -0.1671, 1.2002] pc1=0.3943 | сдвиг доли по нормировке max 1.27pp
+[trackio] stage zero_control @ 10s
+[K1] base-vs-base max|Δ| = 0.0
+[trackio] stage write @ 10s
+[out] results/E16s/exp121_sb6_common_factor_r2.json
+* Run finished. Uploading logs to Trackio (please wait...)
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0
