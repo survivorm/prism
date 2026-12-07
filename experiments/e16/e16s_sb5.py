@@ -8,6 +8,8 @@ per-position (held-out). Отклик = KL(P_R‖P_F) полный словар�
 по объективному отклику + нулям механизма (N1/N2 оператора).
 
 Маркер: E16S_SB5_DONE (analyze), E16S_SB5_SELFCHECK_DONE (self_check), E16S_SB5_PREFLIGHT_* (preflight).
+r5 (TZ §8c): T4 full-GPU — DEV=cuda, fp64-метрики на GPU, G-parity (sb5_parity_check.py),
+BUDGET 3600 s c STOP (RC=2), G1 в гейте preflight.
 Логи: stdout (+ tee в logs/E16s/e16s_sb5_<mode>_r1.log). Тяжёлый прогон — только ./run_one.sh.
 """
 from __future__ import annotations
@@ -16,6 +18,16 @@ from pathlib import Path
 
 sys.modules["fla"] = None
 import torch
+
+# r5 (TZ §8c.1): форс full-fp32 matmul на GPU (T4). На v8 (T4) value-anchor/zrel на ~100×
+# расходятся с CPU при fp32-модели на обеих (M-5 assert зелёный) ⇒ расхождение в precision
+# matmul (reduced-precision: TF32/BF16). Full fp32 на обеих платформах — условие G-parity.
+torch.backends.cuda.matmul.allow_tf32 = False
+torch.backends.cudnn.allow_tf32 = False
+try:
+    torch.set_float32_matmul_precision("high")
+except (AttributeError, TypeError):
+    pass
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -44,17 +56,19 @@ try:                                   # в ядре working записуем, i
     CKPT_DIR.mkdir(parents=True, exist_ok=True)
 except OSError as _e:
     raise SystemExit(f"SB5_FATAL CKPT_DIR={CKPT_DIR} недоступен на запись: {_e}")
-# Точность решения (fp64-KLD) на T4 деградирована в ~32 раза и ест гигабайты на чанк —
-# поэтому дефолт cpu; cuda только явным SB5_ALLOW_CUDA=1 (осознанная смена чисел).
+# Гейт SB5_ALLOW_CUDA — defense-in-depth (r5: TZ §8c — T4 full-GPU это законный случай; canary v7:
+# t_metric64_gpu=17.2 ms, быстрее 2vCPU в 28×). Без env — cuda запрещена, числа не меняются молча.
 DEV = torch.device(os.environ.get("SB5_DEV", "cpu"))
 if DEV.type == "cuda":
     if os.environ.get("SB5_ALLOW_CUDA") != "1":
         raise RuntimeError("SB5_DEV=cuda требует SB5_ALLOW_CUDA=1 (fp64-метрика на T4 = смена чисел/памяти)")
-REV = "r4"   # р4: pairing смещение 0 + гейт pairing_rel, боевой путь применяет Mx.T (transpose,
-# ревью №4 §2), null_minus_identity-артефакт H1, whit-κ без n-множителя (ревью №5 §1.2).
-# r3-артефакт НЕ затирается (правило 10: оба вердикта остаются в доках): r4 — другой скрипт ⇒
-# другой script_sha ⇒ другой scope_hash ⇒ чекпоинты r3/r4 не пересекаются.
-TRACKIO_RUN = f"exp113_e16s_sb5_restore_{REV}"
+# Kaggle-сессия: id дельты-чекпоинта (нужен ДО REV: trackio-run получает суффикс сессии).
+SESSION_ID = os.environ.get("SB5_SESSION", "local")
+REV = "r5"   # r5 (TZ §8c, PASS R5/R5.1): T4 full-GPU — DEV=cuda, fp64-метрики на GPU, G-parity,
+# BUDGET 3600 s с RC=2, G1 в гейте preflight. r4 (machine_sha 47801d2a) — откат-путь
+# (rule 10: вердикты r1/r3 остаются в доках; r4-CPU-прогона не было). Новый script_sha ⇒
+# новый scope_hash (плюс dev в нём) ⇒ чекпоинты r5-cuda не пересекаются с r3/r4.
+TRACKIO_RUN = f"exp113_e16s_sb5_restore_{REV}" + (f"_{SESSION_ID}" if SESSION_ID != "local" else "")
 A_TRIO = [3, 11, 23]        # входы full-attention блоков (TZ §0), GDN-контроль [4,12,20]
 GDN_TRIO = [4, 12, 20]
 K_FOLDS = M.K_BLOCKS if hasattr(M, "K_BLOCKS") else 8
@@ -65,11 +79,11 @@ D = 1024
 SEED = 0
 N_SELF = 4000               # синт. позиций в self_check
 CK_EVERY = 5                # checkpoint/resume: писать чекпоинт каждые N доков
-# Kaggle-сессия: id дельты-чекпоинта и мягкий потолок времени сессии (сек). Сессия обязана
-# закончить СВОИМ выходом до хард-тайма Kaggle, иначе чекпоинт теряется вместе с убитым ядром.
-SESSION_ID = os.environ.get("SB5_SESSION", "local")
+# Kaggle-сессия: мягкий потолок времени сессии (сек). Сессия обязана закончить СВОИМ выходом до
+# хард-тайма Kaggle, иначе чекпоинт теряется вместе с убитым ядром.
 SESSION_BUDGET = float(os.environ.get("SB5_SESSION_BUDGET", "0")) or None
-BUDGET_ANALYZE = 21600.0    # TZ §8a (r2): пересчитан ДО данных; r1-значение 5400 было замером на битом механизме
+BUDGET_ANALYZE = 3600.0    # TZ §8c.4 (r5, переопределяет r4-значение 21600): canary v7 ~1.1 s/док ⇒
+# 512 доков ≈ 10–15 мин; 3600 s — потолок. Превышение = STOP (RC=2), не «дотягиваем» (R5 MAJOR-1).
 ARM = ["base", "chord", "oracle", "null_rand", "null_wrong"]
 torch.manual_seed(SEED)
 
@@ -244,6 +258,11 @@ def export_docs() -> list[torch.Tensor]:
                 if not torch.equal(ref, docs[i][0][:ref.shape[0]]):
                     raise RuntimeError(f"export: токены дока {i} != токенизация пина (дрейф токенизатора)")
         log(f"export-токены: {len(docs)} доков, побитово совпали с пином (выборка 64)")
+    else:
+        # m-16 (R5-ревью): явный лог, что гейт дрейфа токенизатора НЕ исполнялся на ядре
+        # (пин — только локальный). Не «молча мимо» — факт в логе.
+        log(f"export-токены: пин {PIN.name} отсутствует на ядре — гейт дрейфа токенизатора "
+            f"не исполнялся (m-16: явный лог, не молчаливый skip)")
     return docs
 
 
@@ -254,11 +273,24 @@ def _model_dir() -> Path:
     dst.mkdir(parents=True, exist_ok=True)
     b = man["model_bundle"].get("bundle")
     if b:
-        import tarfile
-        with tarfile.open(EXPORT_DIR / b["file"]) as tf:
-            for m in tf.getmembers():
-                if m.isfile() and not (dst / m.name).is_file():
-                    tf.extract(m, path=dst, filter="data")
+        tar_path = EXPORT_DIR / b["file"]
+        # Kaggle сам распаковывает .tar в каталог (model_small.tar -> model_small/): сам .tar
+        # в датасете уже не файл. Локальный export — tar-файл. Оба случая обязаны работать.
+        extracted_dir = EXPORT_DIR / b["file"].replace(".tar", "")
+        if tar_path.is_file():
+            import tarfile
+            with tarfile.open(tar_path) as tf:
+                for m in tf.getmembers():
+                    if m.isfile() and not (dst / m.name).is_file():
+                        tf.extract(m, path=dst, filter="data")
+        elif extracted_dir.is_dir():
+            import shutil
+            for m in sorted(extracted_dir.iterdir()):
+                if m.is_file() and not (dst / m.name).is_file():
+                    shutil.copy2(m, dst / m.name)
+        else:
+            raise SystemExit(f"SB5_FATAL model bundle: нет ни {tar_path}, ни {extracted_dir} — "
+                             f"мелкие файлы модели отсутствуют в export")
     for f, d in man["model_bundle"].items():
         if f == "bundle":
             continue
@@ -306,8 +338,7 @@ def scope_hash(n_eval_docs: int, n_pos_cap: int) -> tuple[str, dict]:
     sc = {"rev": REV, "script_sha": script_sha(), "seed": SEED, "a_trio": A_TRIO,
           "k_folds": K_FOLDS, "n_eval_docs": n_eval_docs, "n_pos_cap": n_pos_cap,
           "bits": M.BITS, "group": M.GROUP, "rowmin": ROWMIN, "cap": CAP, "dev": str(DEV),
-          "store_sha": (man or {}).get("store_src", {}).get("sha256") or sha256_file(STORE3A),
-          "tau": None}
+          "store_sha": (man or {}).get("store_src", {}).get("sha256") or sha256_file(STORE3A)}
     h = hashlib.sha256(json.dumps(sc, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
     return h, sc
 
@@ -346,7 +377,7 @@ def ckpt_load(scope: str) -> dict | None:
 
 
 def ckpt_save(scope: str, sc: dict, acc: dict, done: list[int], t_per_doc: list[float],
-              session_new: set[int] | None = None) -> None:
+              session_new: set[int] | None = None) -> Path:
     kl = {a: {l: acc[a][l]["kl_pos"] for l in A_TRIO} for a in ARM}
     dp = {a: {l: acc[a][l]["doc_pos"] for l in A_TRIO} for a in ARM}
     agg = {a: {l: {"agree": acc[a][l]["agree"], "nll": acc[a][l]["nll"], "n": acc[a][l]["n"]}
@@ -493,10 +524,44 @@ def build_tokenizer():
 
 def _load_causal():
     """fp32 eval-модель на DEV из того источника, который задан (локальный чекпоинт или датасет).
-    Точность НЕ меняется по платформе: fp32 в обоих случаях (см. guard DEV)."""
+    Загружается в dtype=torch.float32 на обеих платформах; численное следствие (device-
+    инвариантность точности) НЕ проверялось (rule 11: не утверждаем причину без замера)."""
+    # r5 (TZ §8c.4): память-гейт ПЕРЕД каждой загрузкой модели (модель 3.2 GB идёт через CPU-RAM
+    # до .to(DEV)); 6 GB — пре-рег. порог. Fail-closed (M-1): недоступный /proc/meminfo = STOP,
+    # а не молчаливый пропуск.
+    _mav = None
+    try:
+        with open("/proc/meminfo") as _f:
+            for _ln in _f:
+                if _ln.startswith("MemAvailable"):
+                    _mav = int(_ln.split()[1]) // 1024  # MB
+                    break
+    except OSError:
+        pass
+    if _mav is None:
+        raise SystemExit("SB5_FATAL память: /proc/meminfo недоступен — гейт 6 GB (TZ §8c.4) "
+                         "нельзя проверить — STOP (fail-closed)")
+    if _mav < 6 * 1024:
+        raise SystemExit(f"SB5_FATAL память: MemAvailable={_mav} MB < 6144 MB перед загрузкой "
+                         f"модели (TZ §8c.4) — STOP")
     from transformers import AutoModelForCausalLM
     src = _model_dir() if EXPORT_DIR is not None else MODEL
-    return AutoModelForCausalLM.from_pretrained(str(src), dtype=torch.float32).eval().to(DEV)
+    m = AutoModelForCausalLM.from_pretrained(str(src), dtype=torch.float32).eval()
+    # BF16-исходник (замер 07.12): чекпоинт Qwen3.5-0.8B — 452 BF16 тензора из 488 (не true-fp32).
+    # На GPU kwarg dtype=torch.float32 может игнорироваться (версионно-зависимое имя параметра) ⇒
+    # модель молча в BF16 ⇒ forward на ~100× отклоняется от CPU-стора (S1_PREFLIGHT v6: value_anchor
+    # 1.94e-3 vs 1.09e-5). Явный .float() на CPU перед .to(DEV) гарантирует fp32-cast-BF16 на обеих
+    # платформах — ровно то, из чего посчитан стор (CPU, dtype=float32). На CPU .float() — no-op.
+    _orig_dt = {str(p.dtype) for p in m.parameters()}
+    m = m.float().to(DEV)
+    _dt = {str(p.dtype) for p in m.parameters()}
+    log(f"_load_causal: исходный dtype={_orig_dt} → после .float()={_dt} (DEV={DEV})")
+    # M-5 (TZ §8c.1): пост-проверка dtype — при игноре kwargs модель молча уедет в нативный dtype
+    # чекпоинта, и G-parity это НЕ поймает (обе стороны равны). Fail-closed.
+    assert _dt == {"torch.float32"}, (
+        f"SB5_FATAL dtype: модель не полностью fp32 после .float(): {_dt} "
+        f"(TZ §8c.1) — вердикт считается не на той точности")
+    return m
 
 
 def _load_store():
@@ -529,13 +594,22 @@ def preflight(n_docs: int = 3) -> int:
     """Загрузка Q + квант + value-anchor + G1 + сборка логитов, на n_docs. Пишет калибры τ.
     НЕ метка. Валидирует: хуки, slice↔блок (value-anchor), tied-head-сборку, G1 (W=I)."""
     log(f"preflight n_docs={n_docs}; store={STORE3A}")
+    # Диагностика precision matmul (v8: value-anchor на T4 на ~100× — причина в precision matmul?).
+    try:
+        _mp = (f"tf32_matmul={torch.backends.cuda.matmul.allow_tf32} "
+               f"tf32_cudnn={torch.backends.cudnn.allow_tf32} "
+               f"fp32_matmul_precision={torch.get_float32_matmul_precision()}")
+    except (AttributeError, TypeError):
+        _mp = "(get_float32_matmul_precision недоступен)"
+    log(f"matmul_precision: {_mp} (DEV={DEV})")
     st = _load_store()
     if list(st["layers"]) != list(range(25)):
         raise SystemExit(f"SB5_FATAL store layers != 0..24: {list(st['layers'])[:5]}…{list(st['layers'])[-2:]}")
     log(f"store keys={list(st.keys())} h_Q={tuple(st['h_Q'].shape)} dtype={st['h_Q'].dtype}")
 
-    # LT fail-closed из text_config (TZ R2-M1)
-    cfg = json.loads((MODEL / "config.json").read_text(encoding="utf-8"))
+    # LT fail-closed из text_config (TZ R2-M1). r5: на Kaggle — из _model_dir() (config.json
+    # в model_small.tar), как в analyze (L875); локально — из MODEL (r4-баг: MODEL не существует на T4)
+    cfg = json.loads(((_model_dir() if EXPORT_DIR is not None else MODEL) / "config.json").read_text(encoding="utf-8"))
     tc = cfg.get("text_config", cfg)
     LT = tc.get("layer_types")
     assert LT is not None and len(LT) == 24, f"G-type fail-closed: layer_types len={None if LT is None else len(LT)}"
@@ -573,7 +647,7 @@ def preflight(n_docs: int = 3) -> int:
     try:
         for ids in docs:
             with torch.no_grad():
-                S3.fwd_hs(mQ, ids)
+                S3.fwd_hs(mQ, ids.to(DEV))
     finally:
         for hh in handles:
             hh.remove()
@@ -583,7 +657,7 @@ def preflight(n_docs: int = 3) -> int:
     for l in A_TRIO + GDN_TRIO:
         cat = torch.cat(va[l], dim=0)                      # [sum(npos), D] fp32
         npos = cat.shape[0]
-        store_l = st["h_Q"][l, :npos].float()              # store позиции те же (docs[:n_docs], ROWMIN)
+        store_l = st["h_Q"][l, :npos].float().to(DEV)      # r5: на DEV (CPU — no-op)
         rms = float((cat - store_l).pow(2).mean().sqrt())
         scale = float(store_l.pow(2).mean().sqrt())
         va_max[l] = rms
@@ -607,7 +681,7 @@ def preflight(n_docs: int = 3) -> int:
                 cap["x"] = (out[0] if isinstance(out, tuple) else out).detach()
             hl = core.layers[-1].register_forward_hook(hook_last)
             with torch.no_grad():
-                S3.fwd_hs(mQ, ids)
+                S3.fwd_hs(mQ, ids.to(DEV))
             hl.remove()
             z = (core.norm(cap["x"])[0, ROWMIN:] @ E_Q.T).float()
             if passno == 0:
@@ -623,18 +697,24 @@ def preflight(n_docs: int = 3) -> int:
     # сборка логитов: logits = hs[24]·Eᵀ БЕЗ доп. core.norm (hs[24] — УЖЕ пост-norm final hidden; preflight
     # sb3a пинит norm(hook[23])==hs[24], sb2_sweep считает z=hF@E_Fᵀ). forward z_base(Q) ≈ store·E_Qᵀ — sanity
     npos0 = lens[0] - ROWMIN
-    z_disk = st["h_Q"][24][:npos0].float() @ E_Q.T
+    z_disk = st["h_Q"][24][:npos0].float().to(DEV) @ E_Q.T
     zb = zA[:npos0]
     zrel = float((zb - z_disk).norm() / z_disk.norm())
     # fp32-эталон: z_F_full = h_F[24]·E_Fᵀ (без norm)
-    z_F = st["h_F"][24][:npos0].float() @ E_F.T
+    z_F = st["h_F"][24][:npos0].float().to(DEV) @ E_F.T
     zqf = float((zA - z_F[:zb.shape[0]]).norm() / z_F.norm()) if z_F.shape[0] >= zb.shape[0] else float("nan")
     log(f"head-сборка: rel‖z_base−h_Q[24]·E_Qᵀ‖={zrel:.3e} (tied-head, hs24=post-norm); "
         f"‖z_base−z_F‖/‖z_F‖={zqf:.3e} (damage-базис)")
 
     log(f"PREFLIGHT_SUMMARY: value_anchor_rms={va_max} g1_rel={rel_g1:.2e} hook_ok={hook_ok} "
         f"head_sanity={zrel:.2e} τ_val_calib={max(va_max.values()):.2e}")
-    ready = hook_ok and zrel < 1e-2 and all(v < neigh / 3 for v in va_max.values())
+    # G1 — ГЕЙТ, не диагностика (TZ §8c.6 S1, R5 MAJOR-2): ожидание по пре-регу — два
+    # идентичных форварда дают rel ~0..1e-6 (факт — в строке rel_g1 ниже); 1e-3 — пре-рег. верх.
+    # В r4 rel_g1 был только в логе.
+    g1_ok = bool(rel_g1 < 1e-3)
+    ready = hook_ok and zrel < 1e-2 and all(v < neigh / 3 for v in va_max.values()) and g1_ok
+    log(f"PREFLIGHT_GATES: hook_ok={hook_ok} zrel<1e-2={zrel < 1e-2} "
+        f"value_anchor={all(v < neigh / 3 for v in va_max.values())} g1<1e-3={g1_ok} (rel_g1={rel_g1:.2e})")
     print("E16S_SB5_PREFLIGHT_OK" if ready else "E16S_SB5_PREFLIGHT_WARN")
     return 0 if ready else 2
 
@@ -655,7 +735,10 @@ def _mk_hook(sl: slice, Mx):  # TZ §1: z_in' = z_in @ Mx на ВСЁМ вход
         # A = I·2 (симметрична, Aᵀ=A) и slice(3,4) (n=1≠D ⇒ вообще ветка подстановки).
         # Семантику slice_transform не меняем (её фиксирует tools/test_prism_map.py и oracle-
         # ветка), транспонируем здесь, на боевом входе.
-        return (PM.slice_transform(z, sl, Mx.T if Mx.dim() == 2 else Mx),) + tuple(inputs[1:])
+        # r5 (TZ §8c): карта на устройстве активации — на CPU no-op; на GPU карты пре-мещаются
+        # один раз в analyze (Wf_dev/nulls_dev) ⇒ здесь тоже no-op (без per-док H2D).
+        Mx_use = (Mx.T if Mx.dim() == 2 else Mx).to(z.device)
+        return (PM.slice_transform(z, sl, Mx_use),) + tuple(inputs[1:])
     return h
 
 
@@ -670,15 +753,19 @@ def _mk_oracle(sl: slice, hF_row):  # TZ §1: oracle = точные h_F[l][по�
         if n <= 1:
             raise RuntimeError(f"oracle: срез {sl} короче 2 позиций (T={z.shape[1]})")
         # dtype: hF_row comes from a fp16 store; .float() is the source precision. NOTE the
-        # asymmetry (замер composition-гейта, 06.12): the map arm is cast to the activation
-        # dtype inside PM.slice_transform (fp32 here) while its coefficients are fitted in
-        # fp64 — both arms therefore share fp32 application. Kept equal on purpose: if one
-        # arm were fp64 and the other fp32, the arm comparison would carry a precision bias.
-        return (PM.slice_transform(z, sl, hF_row.float()),) + tuple(inputs[1:])
+        # Асимметрия dtypes (замер composition-гейта, 06.12): карта приводится к dtype
+        # активаций внутри PM.slice_transform (fp32 здесь), хотя коэффициенты фитаются в
+        # fp64 — оба плеча применяются в fp32. Численное следствие возможной разницы
+        # fp32/fp64 между плечами не замерялось (rule 11) — фиксируем только факт
+        # приведения к одному dtype.
+        # r5 (TZ §8c): hF_row из CPU-стора ⇒ на устройство активации (CPU — no-op).
+        return (PM.slice_transform(z, sl, hF_row.float().to(z.device)),) + tuple(inputs[1:])
     return h
 
 
 def _metric(buf, z_c, z_F, tg):
+    # r5 (TZ §8c): tg (CPU int64) → на устройство логитов (CPU — no-op); gather требует совпадения.
+    tg = tg.to(z_c.device)
     lc = torch.log_softmax(z_c.double(), -1); lf = torch.log_softmax(z_F.double(), -1)
     pc = lc.exp()
     kl = (pc * (lc - lf)).sum(1)                      # KL(P_cand‖P_F) — как Acc.add
@@ -694,6 +781,11 @@ def _run_fwd(core, ids, map_per_l=None, oracle_per_l=None, n_pos=None):
     что идут в метрику (r2: раньше была одна позиция slice(l,l+1) — REVIEW FATAL F1).
     Возврат ({l: logits_full}, base_logits). Каждый (arm,layer) — ОТДЕЛЬНЫЙ forward (атрибуция послойная)."""
     hooks = []; src = {}
+    # m-4 (ревью r5): хуки вешаются на core.layers, а форвард идёт по глобалу mQ_G — при
+    # расхождении объект интервенции ≠ объект форварда ⇒ плечо молча обнуляется. Явный assert.
+    assert core is mQ_G.model, (
+        "SB5_FATAL _run_fwd: core is not mQ_G.model (хуки повиснут не на том объекте, "
+        "эффект плеча обнулится молча)")
     n_pos = int(ids.shape[1] - M.ROWMIN) if n_pos is None else int(n_pos)
     slv = slice(M.ROWMIN, M.ROWMIN + n_pos)
     for l, Mx in (map_per_l or {}).items():
@@ -831,6 +923,11 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
         log(f"fit l={l} (chord/PM) r2_loo={r2:.4f} lam={lam_l:.1e} dist_I(folds)={dist_I[l]}")
     gq = torch.Generator().manual_seed(SEED)
     Qrand = {k: torch.linalg.qr(torch.randn(D, D, generator=gq, dtype=torch.float64))[0] for k in range(K_FOLDS)}
+    # r5 (TZ §8c): карты на DEVICE — один H2D на старт (3×8×2×8.4 MB ≈ 0.4 GB), не per-док
+    # (иначе ~134 MB/док H2D разнесло бы бюджет 1.1 s/док). CPU-путь: .to(cpu) — no-op.
+    Wf_dev = {l: [W.to(DEV) for W in Wf[l]] for l in A_TRIO}
+    nulls_dev = {(l, k): PM.distance_matched_null(Wf[l][k], Qrand[k]).to(DEV)
+                 for l in A_TRIO for k in range(K_FOLDS)}
 
     tok = build_tokenizer()
     mQ_G = _load_causal()
@@ -872,12 +969,23 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
     for di in range(n_eval_docs):
         if di in done_set:
             continue
+        # r5 (TZ §8c.4, R5 MAJOR-1): машинный бюджет — STOP, не resume-дотягивание (r4: только лог).
+        # m-17 (R5-ревью): НАКОПЛЕННЫЙ бюджет — сумма доковых времён по ВСЕМ сессиям
+        # (t_doc аккумулируется в чекпоинте), а не только текущая сессия: исключает
+        # «дотягивание» прогона за BUDGET через resume (MAJOR-1 формально).
+        if time.time() - t_start > BUDGET_ANALYZE or sum(t_doc) > BUDGET_ANALYZE:
+            ckpt_save(s_hash, sc, acc, done, t_doc, session_new)
+            log(f"SB5_BUDGET_EXCEEDED: session={time.time() - t_start:.0f}s, "
+                f"cumulative={sum(t_doc):.0f}s > BUDGET_ANALYZE={BUDGET_ANALYZE:.0f}s на доке {di}: "
+                f"сохранено {len(done)}/{n_eval_docs}, STOP (RC=2)")
+            tr.finish({"status": "budget_exceeded"})
+            return 2
         if t_deadline is not None and time.time() > t_deadline:
             ckpt_save(s_hash, sc, acc, done, t_doc, session_new)
-            log(f"СЕССИОННЫЙ ПОТОЛОК {SESSION_BUDGET:.0f}s на доке {di}: сохранено {len(done)}/"
-                f"{n_eval_docs}, выход (не краш, resume по чекпоинту)")
-            tr.finish({"status": "interrupted"})
-            return 0
+            log(f"SB5_SESSION_BUDGET_HIT: сессионный потолок {SESSION_BUDGET:.0f}s на доке {di}: "
+                f"сохранено {len(done)}/{n_eval_docs}, STOP (RC=3; resume по чекпоинту, НЕ успех)")
+            tr.finish({"status": "session_budget_hit"})
+            return 3
         t0_doc = time.time()
         full_n = lens[di] - M.ROWMIN
         if full_n <= 0:
@@ -898,7 +1006,8 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
         # на тех же позициях = 0.4686).
         o0 = int(base_off[di]) + PAIR_OFF                         # смещение 0, без −1
         # r4 сдвинул tg на +1 вперёд ⇒ для ПОЛНОГО npos не хватает одной последней позиции
-        # (прежний −1 маскировал это). Усечение явное и ОДНО для трёх сторон, иначе F-сторона
+        # (наблюдение 07.12; прежний −1 эту нехватку не показывал — без замера причины).
+        # Усечение явное и ОДНО для трёх сторон, иначе F-сторона
         # и кандидат обрезались бы по-разному (тот же класс ошибки, что и §2).
         n_av = min(npos, int(docs_all[di].shape[1]) - (M.ROWMIN + 1 + PAIR_OFF),
                    int(st["h_F"][24].shape[0]) - o0)
@@ -920,7 +1029,7 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
             globals()["N_DOCS_SKIPPED"] += 1
             continue
         sl = slice(o0, o0 + n_av)
-        z_F = st["h_F"][24][sl].float() @ E_F_G.T                 # ref полный F [n_av,V]
+        z_F = st["h_F"][24][sl].float().to(DEV) @ E_F_G.T       # ref полный F [n_av,V] (r5: на DEV)
         tg = docs_all[di][0, M.ROWMIN + 1 + PAIR_OFF:
                          M.ROWMIN + 1 + PAIR_OFF + n_av].long()   # стор-строка m ↔ токен (3+m)
         assert tg.shape[0] == n_av == z_F.shape[0], (
@@ -937,11 +1046,14 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
         # РЕШАЮЩИЙ ГЕЙТ ПАРИНГА (ревью №3 §2): форвард-строка m обязана совпадать со строкой
         # стора, из которой взят F-референс. Гейт проверяет ОБА кандидата смещения и требует,
         # чтобы победил ровно PAIR_OFF — иначе правка смещения молча разъедется с кодом.
-        ref0 = (st["h_Q"][24][int(base_off[di]): int(base_off[di]) + min(npos, 64)].float()
+        # r5 (смок 07.12): длина рефов = n_av (ОДНА длина на три стороны): r4 брал min(npos,64),
+        # но z_full = n_av = npos−1 (next-token съедает позицию) ⇒ 62 vs 61 = краш (r4-ядро
+        # никогда не исполнялось — баг латентный; пойман локальным смоком).
+        ref0 = (st["h_Q"][24][int(base_off[di]): int(base_off[di]) + n_av].float().to(DEV)
                 @ E_Q_G.T)          # E_Q_G — модульная (E_Q локальна для preflight: NameError)
         rel_here = float((z_full[:ref0.shape[0]] - ref0).norm() / ref0.norm())
         o_m1 = max(int(base_off[di]) - 1, 0)
-        ref_m1 = (st["h_Q"][24][o_m1: o_m1 + min(npos, 64)].float() @ E_Q_G.T)
+        ref_m1 = (st["h_Q"][24][o_m1: o_m1 + n_av].float().to(DEV) @ E_Q_G.T)
         rel_m1 = float((z_full[:ref_m1.shape[0]] - ref_m1).norm() / ref_m1.norm())
         assert rel_here < 1e-2 and rel_here <= rel_m1, (
             f"PAIRING BROKEN doc={di}: rel(PAIR_OFF={PAIR_OFF})={rel_here:.3e} vs "
@@ -960,10 +1072,10 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
         # послойно независимые forward: интервенция НА ОДНОМ слое ℓ (иначе атрибуция невозможна)
         for l in A_TRIO:
             k = doc2fold[di]
-            Wc = Wf[l][k]
+            Wc = Wf_dev[l][k]
             arms = {"chord": Wc,
-                    "null_rand": PM.distance_matched_null(Wc, Qrand[k]),
-                    "null_wrong": Wf[A_TRIO[(A_TRIO.index(l) + 1) % 3]][k]}
+                    "null_rand": nulls_dev[(l, k)],
+                    "null_wrong": Wf_dev[A_TRIO[(A_TRIO.index(l) + 1) % 3]][k]}
             for arm, Wmap in arms.items():
                 got, _ = _run_fwd(core, ids_use, map_per_l={l: Wmap}, n_pos=n_use)
                 _metric(acc[arm][l], got[l][:n_use], z_F, tg)
@@ -996,12 +1108,12 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
                    "PPL": math.exp(min(acc[a][l]["nll"] / max(acc[a][l]["n"], 1), 30)),
                    "n": acc[a][l]["n"]} for a in ARM} for l in A_TRIO}
     # Самодиагностика выравнивания (r3): метрика = CE по фактическому next-token, база обязана
-    # быть порядков ~1..6 nat. Признак сдвиг строки↔токена — обвал базы к scale «KL той же
+    # быть порядка ~1..6 nat (ожидание, не константа). Признак сдвиг строки↔токена — обвал базы к scale «KL той же
     # позиции Q vs F» (~0.4, см. A5 в sb5_verify) и agree>0.5 при квантовании b=4.
     bm0 = per[A_TRIO[0]]["base"]["KLD"]; ag0 = per[A_TRIO[0]]["base"]["agree@1"]
     # ПОЛОСА 1..8 nat была настроена на ВЕЛИЧИНУ, измеренную при неверном pairing (см. §2):
-    # после r4-починки base-KLD обязан УПАСТЬ, поэтому полоса перечерчивается по первому же
-    # r4-прогону и до перечёркивания носит статус «не проверена», а не «гейт провален».
+    # после r4-починки ожидается, что base-KLD изменится (падение); факт — по первому
+    # r4-прогону, и до него полоса носит статус «не проверена», а не «гейт провален».
     align_ok = bool(1.0 < bm0 < 8.0)
     out_pairing = {"pair_off": PAIR_OFF, "pairing_rel": PAIRING_REL}
     if not align_ok:
@@ -1028,15 +1140,29 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
                      "ceil_ok": d["ceil_ok"],
                      "gates_ok": d["gates_ok"], "SB5_RESTORE": "YES" if d["yes"] else "NO"}
         yes_layers += int(d["yes"])
+    # m-7 (ревью r5): holdout_ok — ГЕЙТ, а не только мета-поле. Если карта фолда видела
+    # eval-док на обучении — вердикт невалиден (утечка) ⇒ fail-closed, а не «RC=0 + DONE».
+    if not holdout_ok:
+        log(f"SB5_HOLDOUT_BROKEN: holdout_ok=False (карта фолда видела eval-док на обучении) — "
+            f"вердикт невалиден, STOP (RC=4)")
+        tr.finish({"status": "holdout_broken"})
+        return 4
     verdict = "SB5_RESTORE_YES" if yes_layers >= 2 else "SB5_RESTORE_NO"
-    out = {"meta": {"machine": "e16s_sb5", "revision": REV, "script_sha": script_sha(),
-                    "tz": "TZ_E16S_SB5.md", "seed": SEED, "model": str(MODEL), "dev": str(DEV),
+    out = {"meta": {"machine": "e16s_sb5", "revision": REV,
+                    "machine_subrevision": "full_gpu_t4" if DEV.type == "cuda" else "cpu",
+                    "script_sha": script_sha(),
+                    "tz": "TZ_E16S_SB5.md", "seed": SEED,
+                    "model": (str(EXPORT_DIR) + " (export)" if EXPORT_DIR is not None else str(MODEL)),
+                    "dev": str(DEV),
                     "platform": "kaggle" if EXPORT_DIR is not None else "local",
                     "scope_hash": s_hash, "n_docs_new": n_new_done, "n_docs_resumed": len(done) - n_new_done,
                     "align_ok": align_ok, "n_docs_skipped": int(globals().get("N_DOCS_SKIPPED", 0)),
            "metric": "KL(P_arm(·|pos i) ‖ P_F(·|pos i)) по токену (3+i); r4: pairing = смещение 0 + гейт pairing_rel (r3-«починка» сдвинула F-сторону на −1, правильное починку не нашло — внешнее ревью №3 §2)",
                     "A_TRIO": A_TRIO, "n_eval_docs": n_eval_docs, "n_eval_pos": dpos, "holdout_ok": bool(holdout_ok)},
-           "calibration": {"dist_I_folds": dist_I, "lam": lam, "tau_val_preflight": 6.64e-5},
+           "calibration": {"dist_I_folds": dist_I, "lam": lam,
+                           "tau_val_ref": 6.64e-5,
+                           "tau_val_note": "м-8: справочный τ_val из preflight (value-anchor), НЕ "
+                                            "измерен в этом analyze-прогоне (value-anchor тут не гонится)"},
            "per_layer": per, "labels": labels, "verdict": verdict, "status": "ok"}
     # n_eval_pos = фактическое число сопоставленных позиций (кластерная единица = doc_pos),
     # а не Σ npos: r3 сообщал на «число доков» больше (ревью №3 §2, «мелочь того же класса»).
@@ -1087,7 +1213,7 @@ def sensitivity(n_docs: int = 8) -> int:
         base_off.append(base_off[-1] + (T - M.ROWMIN))
     docs_all, _, _ = build_docs(tok, n_all)
     base = {l: [] for l in A_TRIO}; chd = {l: [] for l in A_TRIO}; orc = {l: [] for l in A_TRIO}
-    hd = []; n_pos = 0; dI = None; sens_docpos = []
+    hd = []; n_pos = 0; dI = None; dZ = None; sens_docpos = []
     # r3 (INSTRUMENT_REVIEW_R1 M1): null для dec_head — distance-matched случайная карта, она же
     # прогоняется через forward (ниже, di==0); тривиальный «base+0.001» сравнивал бы chord с шуткой
     gq = torch.Generator().manual_seed(SEED + 1)
@@ -1103,16 +1229,18 @@ def sensitivity(n_docs: int = 8) -> int:
         # s2: hs_q — ПОЗИЦИОННЫЙ тензор, его надо резать границей в позиционном пространстве.
         # ПРЕЖНИЙ срез [ROWMIN : o + npos] подставлял ГЛОБАЛЬНЫЙ индекс стора как правую
         # границу: при di>0 он обрезался до T, при di=0 давал неверную длину, и всё это
-        # маскировалось n = min(...) (ревью №3 §2, «мелочь того же класса»).
-        hs_q = S3.fwd_hs(mQ_G, ids)
+        # маскировалось n = min(...) (ревью №3 §2, «мелочь того же класса»). r5: ids на DEV.
+        hs_q = S3.fwd_hs(mQ_G, ids.to(DEV))
         zh = hs_q[24][0, M.ROWMIN:M.ROWMIN + npos].float() @ E_F_G.T
-        z_F = st["h_F"][24][o:o + npos].float() @ E_F_G.T
+        z_F = st["h_F"][24][o:o + npos].float().to(DEV) @ E_F_G.T
         _, zb = _run_fwd(core, ids)
         assert hs_q[24].shape[1] >= M.ROWMIN + npos, (
             f"sensitivity: позиционный срез шире форварда (T={hs_q[24].shape[1]}, нужно "
             f"{M.ROWMIN + npos}) — молча усекать нельзя")
         n = min(zb.shape[0], zh.shape[0], z_F.shape[0])
-        assert n >= 0.95 * npos, f"sensitivity: сопоставлено {n} из {npos} позиций (<95 %)"
+        assert n >= npos - 1, (
+            f"sensitivity: сопоставлено {n} из {npos} позиций (структурно n=npos; "
+            f"< npos-1 — офсетный баг, тот же класс, что и analyze r5, m-5)")
         lf = torch.log_softmax(z_F[:n].double(), -1)
         kl = lambda z: (lambda lo: (lo.exp() * (lo - lf)).sum(1).tolist())(torch.log_softmax(z[:n].double(), -1))
         hd += kl(zh)
@@ -1133,6 +1261,9 @@ def sensitivity(n_docs: int = 8) -> int:
         sens_docpos.append(int(n))
     lo_h, hi_h, m_h = boot_ci(base[A_TRIO[0]], hd)
     lo0, hi0, m0 = boot_ci(base[A_TRIO[0]], base[A_TRIO[0]])
+    if dI is None or dZ is None:
+        raise SystemExit("SB5_FATAL sensitivity: нет ни одного дока с npos>0 — "
+                         "specificity (dI/dZ) не измерена (m-6: вместо NameError — явный STOP)")
     G_SPEC = bool(dI < 1e-6 and dZ > 1e-3)     # identity-безопасен + механизм активен
     G_NOISE = bool(abs(m0) < 1e-9)             # нет ложного разброса (детерминизм)
     # ★ YES-позитив-контроль ЕЮ ЖЕ decide() на РЕАЛЬНОМ forward (head-swap как «chord»-arm),
@@ -1164,7 +1295,9 @@ def sensitivity(n_docs: int = 8) -> int:
     G_SENS = bool(min_oracle_ci > 0 and min_oracle_ci_cl > 0)      # positional И cluster, по всем 3 срезам
     hs_ok = bool(dec_head["yes"]) and bool(lo_h > 0)
     instr_ok = G_SENS and G_SPEC and G_NOISE and selftest_ok
-    art = {"meta": {"machine": "e16s_sb5_sensitivity", "revision": REV, "machine_subrevision": "s1",
+    art = {"meta": {"machine": "e16s_sb5_sensitivity", "revision": REV,
+                    "machine_subrevision": "full_gpu_t4" if DEV.type == "cuda" else "cpu",
+                    "dev": str(DEV),
                     "script_sha": script_sha(), "seed": SEED, "n_pos": n_pos, "A_TRIO": A_TRIO,
                     "gate_defs": {"G_SENS": "min CI(D_oracle)>0 по всем срезам, positional И cluster "
                                              "(канал = реальный хук, то же, что меряется в analyze)",
