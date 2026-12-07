@@ -1,0 +1,457 @@
+{
+ "meta": {
+  "script": "experiments/e16/sb6_e2_bmach_r2.py",
+  "script_sha": "c8da78f76c0004b5cce70d335c59e150edb536c40d30e364288c87ffcefa4882",
+  "git_commit": "b0ecb60a685935e294268d4e6208c637e5196c49",
+  "git_dirty_at_launch": true,
+  "script_sha_r1": "e1d730fa1aff3f6de401aaba6d5e6b94ce3edbccc4270b74c466567f9650cd3d",
+  "git_commit_r1": "b0ecb60a685935e294268d4e6208c637e5196c49",
+  "machine": "sb6_e2_bmach",
+  "machine_subrevision": "r2",
+  "revision": "r2",
+  "seed": 20261207,
+  "torch": "2.14.1+cu130",
+  "omp_num_threads_env": 6,
+  "torch_threads_at_end": 12,
+  "launched_at": "2026-12-07T23:26:08",
+  "store": "/data/e16s_sb2/sb2_store_b4.pt",
+  "V": 248320,
+  "d": 1024,
+  "n_pos_scope": 939,
+  "n_docs_scope": 16,
+  "lambda_rel": 0.01,
+  "numeric_model": "logits float32 (матмодель), softmax/редукции float64",
+  "fp16_arm_semantics": "measure: round-trip обеих сторон + E; fit: round-trip Q-стороны и E, референс hf=HF полный fp32",
+  "metric_object": "line = KL(p_Q‖p_F) ≡ field_metrics (e16s_sb1), equal-doc (primary); rev = KL(p_F‖p_Q) — вторично",
+  "duration_s": 443.3,
+  "nonfinite_published_as_strings": [
+   "res.arms[16].rev_equal_doc=inf",
+   "res.arms[16].rev_pos=inf"
+  ]
+ },
+ "gates": {
+  "G_equiv_line_max_abs": 0.0,
+  "uniform_identity_indep_max_abs": 7.105427357601002e-15,
+  "zero_op_max_abs": 1.5987211554602254e-14,
+  "manual_synthetic_max_abs": 4.440892098500626e-16,
+  "index_integrity_max_abs": 0.0,
+  "threads_branch_time_ratio_1v12": 1.854,
+  "positive_control_delta": 19.208157695511165,
+  "baseline_rerun_dev": 0.0
+ },
+ "arms": [
+  {
+   "channel": "measure",
+   "arm": "baseline",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 22.11,
+   "n_pos": 939,
+   "note": "базовая машина",
+   "line_equal_doc": 0.31077387140605583,
+   "line_pos": 0.31113970506584687,
+   "rev_equal_doc": 0.2869003748450047,
+   "rev_pos": 0.28545975509021915
+  },
+  {
+   "channel": "measure",
+   "arm": "baseline_rerun",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 22.57,
+   "n_pos": 939,
+   "note": "повтор baseline (детерминизм)",
+   "line_equal_doc": 0.31077387140605583,
+   "line_pos": 0.31113970506584687,
+   "rev_equal_doc": 0.2869003748450047,
+   "rev_pos": 0.28545975509021915
+  },
+  {
+   "channel": "measure",
+   "arm": "doc_order_rev",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 23.87,
+   "n_pos": 939,
+   "note": "обратный порядок (порядок суммирования)",
+   "line_equal_doc": 0.31077386997147194,
+   "line_pos": 0.3111397042067289,
+   "rev_equal_doc": 0.2869003695657556,
+   "rev_pos": 0.28545975058168366
+  },
+  {
+   "channel": "measure",
+   "arm": "seed_perm_rows",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 23.68,
+   "n_pos": 939,
+   "note": "перестановка строк: порядок суммирования; пары согласованы (слот j = (perm[j], perm[j]))",
+   "line_equal_doc": 0.3107738868414477,
+   "line_pos": 0.3111397222941338,
+   "rev_equal_doc": 0.28690038229735426,
+   "rev_pos": 0.2854597644753326
+  },
+  {
+   "channel": "measure",
+   "arm": "threads_1",
+   "threads": 1,
+   "threads_actual": 1,
+   "t_s": 40.99,
+   "n_pos": 939,
+   "note": "",
+   "line_equal_doc": 0.3107738499934498,
+   "line_pos": 0.3111396793652442,
+   "rev_equal_doc": 0.2869003292883381,
+   "rev_pos": 0.2854597040221764
+  },
+  {
+   "channel": "measure",
+   "arm": "threads_4",
+   "threads": 4,
+   "threads_actual": 4,
+   "t_s": 26.75,
+   "n_pos": 939,
+   "note": "",
+   "line_equal_doc": 0.31077387140605583,
+   "line_pos": 0.31113970506584687,
+   "rev_equal_doc": 0.2869003748450047,
+   "rev_pos": 0.28545975509021915
+  },
+  {
+   "channel": "measure",
+   "arm": "store_fp16_read",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 23.68,
+   "n_pos": 939,
+   "note": "fp16 round-trip: обе стороны + E",
+   "line_equal_doc": 0.31078890983660934,
+   "line_pos": 0.31115574777414384,
+   "rev_equal_doc": 0.28691002917521935,
+   "rev_pos": 0.2854700822519141
+  },
+  {
+   "channel": "fit",
+   "arm": "solve_lam0",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 19.5,
+   "n_pos": 939,
+   "note": "",
+   "line_equal_doc": 0.01663197861205208,
+   "line_pos": 0.016625752259546427,
+   "rev_equal_doc": 0.016661029812517315,
+   "rev_pos": 0.0166526204258855
+  },
+  {
+   "channel": "fit",
+   "arm": "inv_lam0",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 19.83,
+   "n_pos": 939,
+   "note": "",
+   "line_equal_doc": 0.01663197855614071,
+   "line_pos": 0.01662575219712585,
+   "rev_equal_doc": 0.016661029742270766,
+   "rev_pos": 0.016652620348460434
+  },
+  {
+   "channel": "fit",
+   "arm": "pinv_lam0",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 34.07,
+   "n_pos": 939,
+   "note": "",
+   "line_equal_doc": 0.016631978579877953,
+   "line_pos": 0.016625752224331675,
+   "rev_equal_doc": 0.016661029771241703,
+   "rev_pos": 0.01665262038087364
+  },
+  {
+   "channel": "fit",
+   "arm": "solve_lam_x3",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 21.85,
+   "n_pos": 939,
+   "note": "",
+   "line_equal_doc": 0.03867079420961769,
+   "line_pos": 0.0386819167048699,
+   "rev_equal_doc": 0.03873479847742118,
+   "rev_pos": 0.03872799594576167
+  },
+  {
+   "channel": "fit",
+   "arm": "solve_lam_div3",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 22.14,
+   "n_pos": 939,
+   "note": "",
+   "line_equal_doc": 0.007389180179562314,
+   "line_pos": 0.007379648226019838,
+   "rev_equal_doc": 0.007403446730559072,
+   "rev_pos": 0.007394690107082277
+  },
+  {
+   "channel": "fit",
+   "arm": "doc_order_rev",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 27.77,
+   "n_pos": 939,
+   "note": "",
+   "line_equal_doc": 0.016631977302378045,
+   "line_pos": 0.016625751200617017,
+   "rev_equal_doc": 0.01666102804899705,
+   "rev_pos": 0.016652618856924515
+  },
+  {
+   "channel": "fit",
+   "arm": "seed_perm_rows",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 30.02,
+   "n_pos": 939,
+   "note": "re-фит ridge на переставленных строках (Θ инвариантен к перестановке до float-порядка) + оценка в переставленном порядке: float-noise/порядок-проба (note r1 был неверен — внешнее ревью F2)",
+   "line_equal_doc": 0.016632042803778873,
+   "line_pos": 0.01662581810556327,
+   "rev_equal_doc": 0.016661096904249183,
+   "rev_pos": 0.01665268975831224
+  },
+  {
+   "channel": "fit",
+   "arm": "store_fp16_read",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 20.84,
+   "n_pos": 939,
+   "note": "fp16 round-trip: Q-сторона и E (референс hf=HF — полный fp32; семантика задекларирована)",
+   "line_equal_doc": 0.016632426633580992,
+   "line_pos": 0.01662625136557219,
+   "rev_equal_doc": 0.0166615447599367,
+   "rev_pos": 0.016653184985684945
+  },
+  {
+   "channel": "fit",
+   "arm": "threads_1",
+   "threads": 1,
+   "threads_actual": 1,
+   "t_s": 36.96,
+   "n_pos": 939,
+   "note": "",
+   "line_equal_doc": 0.01663197843112118,
+   "line_pos": 0.01662575162272561,
+   "rev_equal_doc": 0.016661028764682662,
+   "rev_pos": 0.016652618862061073
+  },
+  {
+   "channel": "fit",
+   "arm": "deliberate_wrong_op",
+   "threads": 12,
+   "threads_actual": 12,
+   "t_s": 18.74,
+   "n_pos": 939,
+   "note": "positive control: Θ = I + N(0,1), seed 20261214 — обязан быть БОЛЬШИМ (не входит в полосу)",
+   "line_equal_doc": 19.224789674123215,
+   "line_pos": 19.267828599189443,
+   "rev_equal_doc": "inf",
+   "rev_pos": "inf"
+  }
+ ],
+ "B_mach": {
+  "measure": {
+   "B_mach_nat": 1.5038430553504512e-05,
+   "worst_arm": "store_fp16_read",
+   "all_devs_nat": {
+    "baseline_rerun": 0.0,
+    "doc_order_rev": 1.4345838961205004e-09,
+    "seed_perm_rows": 1.543539185355769e-08,
+    "threads_1": 2.1412606021620206e-08,
+    "threads_4": 0.0,
+    "store_fp16_read": 1.5038430553504512e-05
+   },
+   "baseline_line_equal_doc": 0.31077387140605583,
+   "baseline_line_pos": 0.31113970506584687,
+   "baseline_rev_equal_doc": 0.2869003748450047,
+   "baseline_rev_pos": 0.28545975509021915
+  },
+  "fit": {
+   "B_mach_nat": 4.4802152891071367e-07,
+   "worst_arm": "store_fp16_read",
+   "all_devs_nat": {
+    "inv_lam0": 5.591137275384739e-11,
+    "pinv_lam0": 3.217412794520591e-11,
+    "doc_order_rev": 1.3096740358875536e-09,
+    "seed_perm_rows": 6.419172679170138e-08,
+    "store_fp16_read": 4.4802152891071367e-07,
+    "threads_1": 1.8093090220494545e-10
+   },
+   "baseline_line_equal_doc": 0.01663197861205208,
+   "baseline_line_pos": 0.016625752259546427,
+   "baseline_rev_equal_doc": 0.016661029812517315,
+   "baseline_rev_pos": 0.0166526204258855
+  },
+  "max": 1.5038430553504512e-05
+ },
+ "solver_devs_nat": {
+  "inv_vs_solve": 5.591137275384739e-11,
+  "pinv_vs_solve": 3.217412794520591e-11
+ },
+ "lambda_sensitivity_nat": {
+  "solve_lam_x3": 0.02203881559756561,
+  "solve_lam_div3": 0.009242798432489766
+ },
+ "claims_vs_2Bmach": [
+  {
+   "claim": "exp123 cells[hidden]",
+   "value_nat": 0.2664887015454505,
+   "artifact": "exp123_sb6_damage_split_r2.json",
+   "ci95": [
+    0.2587825910585476,
+    0.2743209359853201
+   ],
+   "channel": "measure",
+   "two_B_mach": 3.0076861107009023e-05,
+   "passes_gt_2Bmach": true,
+   "status": "ABOVE_BAND",
+   "covered_by_this_band": true,
+   "coverage_reason": "тот же объект: KL(Q‖F) линии, full-E readout, equal-doc, store-only CPU"
+  },
+  {
+   "claim": "exp123 cells[head]",
+   "value_nat": 0.04557146859202159,
+   "artifact": "exp123_sb6_damage_split_r2.json",
+   "ci95": [
+    0.04475690696674225,
+    0.046416560560962286
+   ],
+   "channel": "measure",
+   "two_B_mach": 3.0076861107009023e-05,
+   "passes_gt_2Bmach": true,
+   "status": "ABOVE_BAND",
+   "covered_by_this_band": false,
+   "coverage_reason": "readout через E_Q=fake_quant(E); baseline и arm'ы — полный E (m3)"
+  },
+  {
+   "claim": "exp123 cells[total]",
+   "value_nat": 0.32909695142405426,
+   "artifact": "exp123_sb6_damage_split_r2.json",
+   "ci95": [
+    0.32111212156588254,
+    0.33724557648695813
+   ],
+   "channel": "measure",
+   "two_B_mach": 3.0076861107009023e-05,
+   "passes_gt_2Bmach": true,
+   "status": "ABOVE_BAND",
+   "covered_by_this_band": false,
+   "coverage_reason": "total = hidden + head (E_Q); E_Q-readout не покрыт (m3)"
+  },
+  {
+   "claim": "exp123 interaction (дивиденд 2-го порядка)",
+   "value_nat": 0.017036781286582217,
+   "artifact": "exp123_sb6_damage_split_r2.json",
+   "ci95": [
+    0.015745826895811447,
+    0.01835936044179472
+   ],
+   "channel": "measure",
+   "two_B_mach": 3.0076861107009023e-05,
+   "passes_gt_2Bmach": true,
+   "status": "ABOVE_BAND",
+   "covered_by_this_band": false,
+   "coverage_reason": "разность двух величин: полоса разности ≠ полоса одной величины (m2)"
+  },
+  {
+   "claim": "exp123 ceiling_hidden",
+   "value_nat": 0.2835254828320327,
+   "artifact": "exp123_sb6_damage_split_r2.json",
+   "ci95": [
+    0.27581875851251025,
+    0.2917994644907142
+   ],
+   "channel": "measure",
+   "two_B_mach": 3.0076861107009023e-05,
+   "passes_gt_2Bmach": true,
+   "status": "ABOVE_BAND",
+   "covered_by_this_band": true,
+   "coverage_reason": "одна величина на том же объекте, что hidden"
+  },
+  {
+   "claim": "exp118 D_chord ℓ=3",
+   "value_nat": 0.026469,
+   "artifact": "exp118_sb6_tb5_layer_attribution_r1.json",
+   "ci95": [
+    0.017517,
+    0.035608
+   ],
+   "channel": "measure",
+   "two_B_mach": 3.0076861107009023e-05,
+   "passes_gt_2Bmach": true,
+   "status": "ABOVE_BAND",
+   "covered_by_this_band": false,
+   "coverage_reason": "in-network машина exp118 (r6-чекпойнт, 35 доков, 2000 поз) + разность двух величин (m2)"
+  },
+  {
+   "claim": "exp118 D_chord ℓ=11",
+   "value_nat": 0.020442,
+   "artifact": "exp118_sb6_tb5_layer_attribution_r1.json",
+   "ci95": [
+    0.01573,
+    0.026015
+   ],
+   "channel": "measure",
+   "two_B_mach": 3.0076861107009023e-05,
+   "passes_gt_2Bmach": true,
+   "status": "ABOVE_BAND",
+   "covered_by_this_band": false,
+   "coverage_reason": "in-network машина exp118 (r6-чекпойнт, 35 доков, 2000 поз) + разность двух величин (m2)"
+  },
+  {
+   "claim": "exp118 D_chord ℓ=23",
+   "value_nat": 0.044042,
+   "artifact": "exp118_sb6_tb5_layer_attribution_r1.json",
+   "ci95": [
+    0.039971,
+    0.048375
+   ],
+   "channel": "measure",
+   "two_B_mach": 3.0076861107009023e-05,
+   "passes_gt_2Bmach": true,
+   "status": "ABOVE_BAND",
+   "covered_by_this_band": false,
+   "coverage_reason": "in-network машина exp118 (r6-чекпойнт, 35 доков, 2000 поз) + разность двух величин (m2)"
+  }
+ ],
+ "tz_cost_check": {
+  "tz_arm_budget_s": 120.0,
+  "n_arms": 17,
+  "tz_total_budget_s": 2040.0,
+  "measured_total_s": 443.3,
+  "t_first_arm_s": 22.1,
+  "stop_rule": "t_first > 2×arm-бюджет ⇒ STOP после первого arm'а (M7)",
+  "verdict": "IN_BAND"
+ },
+ "K13.3_cpu_gpu": {
+  "question": "цена расхождения квантизатора CPU↔GPU в nat",
+  "status": "UNANSWERABLE",
+  "tried": [
+   "эта машина: CPU, torch 2.x, CUDA недоступна в прогоне (device='cpu')",
+   "скоуп 16 доков × arm'ы K13.1/K13.2 исполнимы — исполнены"
+  ],
+  "missing_observation": "тот же скоуп на T4 (fp16/fp32) — две ревизии машины, K14.1",
+  "next_step": "смена аппарата: Kaggle T4 kernel с тем же фиксированным 16-доковым скоупом",
+  "budget": "1 kernel ≤ 30 мин + выгрузка JSON-артефакта"
+ },
+ "rule": "эффект публикуется только при |эффект| > 2·B_mach(линия) (TZ Q13/K13 + §3 rev 07.12); иначе MDE_BOUND. 2× — конвенция TZ (machine floor), НЕ доказательство статистической значимости и НЕ включает статистический шум (CI). Полоса — lower bound по вооружённым классам возмущений, не CI.",
+ "rule_deviations": [
+  "K13.1 (M6, ревизия 07.12, до r2-данных): λ×3/λ÷3 = чувствительность метода (гиперпараметр), не шум машины — публикуются отдельно (lambda_sensitivity_nat), в полосу не входят",
+  "M7: STOP-чек после первого arm'а (t_first > 2×120 с) — дополнение к проверке в конце",
+  "M5: threads-гейт с порогом ratio > 1.2 и assert get_num_threads (до данных)",
+  "M3: положительный контроль deliberate_wrong_op, порог Δ ≥ 1e-3 nat (до данных)"
+ ]
+}

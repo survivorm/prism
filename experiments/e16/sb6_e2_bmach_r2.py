@@ -567,6 +567,32 @@ res = {"meta": {"script": os.path.relpath(SELF, PRIS), "script_sha": SELF_SHA,
            "M7: STOP-чек после первого arm'а (t_first > 2×120 с) — дополнение к проверке в конце",
            "M5: threads-гейт с порогом ratio > 1.2 и assert get_num_threads (до данных)",
            "M3: положительный контроль deliberate_wrong_op, порог Δ ≥ 1e-3 nat (до данных)"]}
+# ── AGENTS п.4: JSON не имеет inf/nan (dump_json_atomic, allow_nan=False). Нефинитные
+# значения публикуются СТРОКОЙ (явно, не молча): inf → "inf", nan → явный краш (nan — баг,
+# не заявленное значение: 0/0 и т.п.).
+_NONFINITE = []
+
+
+def _sanitize(obj, path='res'):
+    if isinstance(obj, dict):
+        return {k: _sanitize(v, f"{path}.{k}") for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_sanitize(v, f"{path}[{i}]") for i, v in enumerate(obj)]
+    if isinstance(obj, (float, np.floating)):
+        v = float(obj)
+        if math.isnan(v):
+            raise AssertionError(f"nan в поле {path} — баг, не заявленное значение")
+        if math.isinf(v):
+            _NONFINITE.append(f"{path}=inf" if v > 0 else f"{path}=-inf")
+            return "inf" if v > 0 else "-inf"
+        return v
+    return obj
+
+
+res = _sanitize(res)
+if _NONFINITE:
+    logline("нефинитные значения в артефакте (заявлены строкой): " + ", ".join(_NONFINITE))
+    res['meta']['nonfinite_published_as_strings'] = _NONFINITE
 dump_json_atomic(res, OUT)
 _tk_finish('ok')
 logline(f"B_mach(линия) measure {bm['measure']['B_mach_nat']:.3e} ({bm['measure']['worst_arm']}) | "
