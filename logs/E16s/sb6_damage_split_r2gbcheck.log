@@ -1,0 +1,23 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp123_sb6_damage_split_r2gbcheck
+[trackio] stage load @ 1s
+[store] документов=512 строк=30748 E (248320, 1024) E_Q rel_err=0.1342
+[trackio] stage gates_prep @ 2s
+[G-экв] max|KL_mine − KL_line| = 0.000e+00 (порог 1e-12)
+[trackio] stage cells @ 7s
+[cells] 2078/30748 поз  (116 с)
+[G-a] max KL(F‖F) = 0.000e+00 (порог 1e-20; остаток из-за clamp_min в определении линии)
+[trackio] stage per_doc @ 116s
+[trackio] stage g_g_b_vs_r6 @ 116s
+[G-b] факты {"store_sha_file": "10a492ca61a4065c", "store_sha_manifest": "10a492ca61a4065c", "n_common": 2000, "corr": 0.9999999578777268, "doc_corr_min": 0.9999996293852578, "doc_corr_p05": 0.9999996779049857, "mean_ratio": 0.9999901096909067}
+[G-b] на 2000 общих позициях: corr=+1.00000 (порог 0.999), per-doc min=+1.00000 (порог 0.99), mean ratio=0.999990 (допуск 0.001) ⇒ PASS
+[G-b·диаг] head corr=+1.00000 ratio=0.999990 | tail corr=+0.16172 ratio=0.999377
+[gb-only] посчитан префикс 2078 строк (доков затронуто 36); статистика и артефакт намеренно пропущены; G-b PASS
+* Run finished. Uploading logs to Trackio (please wait...)
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0
