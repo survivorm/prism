@@ -1,0 +1,42 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp120_sb6_tb6_channel_geometry_r1
+[trackio] stage op_gates @ 2s
+[O1_self] ok=True r(x,x)=1.0 r(x,-x)=-1.0 (ровно ±1)
+[O2_scale_shift] ok=True a=7.0,b=0.0->r=+1.000000000000;a=7.0,b=5.0->r=+1.000000000000;a=-3.0,b=0.0->r=-1.000000000000;a=-3.0,b=5.0->r=-1.000000000000
+[O3_symmetry] ok=True 0.08476876479532953 vs 0.08476876479532953
+[O4_common_perm] ok=True max|Δ|=2.22e-16 (ожидалось 0)
+[O5_single_perm] ok=True max|Δ|=1.031 (ожидалось ≫0)
+[O6_degenerate_nan] ok=True const->nan, zero->nan, shares(zero)->[nan, nan, nan]
+[O7_identical_channels] ok=True share=[0.3333333333333333, 0.3333333333333333, 0.3333333333333333] p=None degenerate=True
+[O8_share_scale] ok=True v=[0.472222, 0.416667, 0.111111] Σ=1.000000000000; 7v совпал; −1·v и смешанные знаки -> NaN (−1:[True], mixed:[True])
+[O9_shape_guard] ok=True {'transposed': 'raised:строк 3 != k=7: транспонирование или у', 'truncated': 'raised:строк 6 != k=7: транспонирование или у', 'ok': 'passed'}
+[O10_random_null] ok=True полоса |r|<=0.346: 382/400; CI накрывает 0: 373/400
+[O11_seed_stability] ok=True seed1=[-0.4843, 0.1453] seed2=[-0.4852, 0.1509] drift=0.0056
+[O12_roundtrip] ok=True max|Δ|=2.22e-16 (порог 1e-12)
+[calibration O10_random_null] ok=True полоса |r|<=0.346: 382/400; CI накрывает 0: 373/400 (не блокирует)
+[calibration O11_seed_stability] ok=True seed1=[-0.4843, 0.1453] seed2=[-0.4852, 0.1509] drift=0.0056 (не блокирует)
+[trackio] stage sim_controls @ 2s
+[K2_positive] ok=True r=0.943 (цель 0.9), R²=0.932 (цель 0.9)
+[K3_null] ok=True geom_ok 198/200; CI∋0 560/600; share_mean=[0.334, 0.3377, 0.3283] ±MC [0.0087, 0.0095, 0.0089] (цель 1/3) on_third=True; KS p=0.6366
+[trackio] stage load @ 4s
+[ck] sha=79af9100bedfdfd5 k=35 pos=2000 длины 18/61.0/61
+[trackio] stage K0 @ 4s
+[K0] ok=True min=7.485e-06 frac0=0.0 degenerate=0
+[K1 zero] ok=True base-vs-base из данных (k=35, max|Δ|=0.0e+00): r и share обязаны NaN
+[trackio] stage ranges @ 4s
+[MDE80] {'3': 0.010454, '11': 0.006772, '23': 0.009429}
+[trackio] stage geometry @ 4s
+[chord] COLLINEAR=['3_11', '3_23', '11_23'] PROXY=нет argmax={'A': '23', 'B': '23', 'C': '23'} norm_stable=False share_ℓ23(A)=0.4842 p=0.0000 p_z=0.0813
+[oracle] COLLINEAR=['3_11', '3_23', '11_23'] PROXY=['3', '11', '23'] argmax={'A': '23', 'B': '23', 'C': '23'} norm_stable=True share_ℓ23(A)=0.5007 p=0.0000 p_z=0.1570
+[null_rand] COLLINEAR=['3_23', '11_23'] PROXY=нет argmax={'A': None, 'B': None, 'C': None} norm_stable=False share_ℓ23(A)=None p=0.0000 p_z=0.2659
+[null_wrong] COLLINEAR=['3_11', '3_23', '11_23'] PROXY=нет argmax={'A': None, 'B': None, 'C': None} norm_stable=False share_ℓ23(A)=None p=0.0002 p_z=0.1219
+[trackio] stage artifact @ 22s
+[verdict] GEOMETRY_DIRTY gate_fail=нет (21.64с)
+* Run finished. Uploading logs to Trackio (please wait...)
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0
