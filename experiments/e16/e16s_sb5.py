@@ -19,13 +19,16 @@ from pathlib import Path
 sys.modules["fla"] = None
 import torch
 
-# r5 (TZ §8c.1): форс full-fp32 matmul на GPU (T4). На v8 (T4) value-anchor/zrel на ~100×
-# расходятся с CPU при fp32-модели на обеих (M-5 assert зелёный) ⇒ расхождение в precision
-# matmul (reduced-precision: TF32/BF16). Full fp32 на обеих платформах — условие G-parity.
-torch.backends.cuda.matmul.allow_tf32 = False
+# r5 (TZ §8c.1): форс full-fp32 matmul на GPU (T4). Замер 07.12: на v8 (T4) value-anchor на
+# ~180× расходится с CPU при fp32-модели на обеих и идентичном сторе (rms_store=5.254e-02 на
+# обеих) ⇒ не dtype и не BLAS. Главная причина — квант на устройстве (фикс _load_q_model);
+# сюда же: "high" в set_float32_matmul_precision РАЗРЕШАЕТ TF32, надо "highest".
 torch.backends.cudnn.allow_tf32 = False
+torch.backends.cuda.matmul.allow_tf32 = False
 try:
-    torch.set_float32_matmul_precision("high")
+    torch.set_float32_matmul_precision("highest")
+    # порядок важен: set_float32_matmul_precision сам выставляет allow_tf32 ⇒ повторный сброс
+    torch.backends.cuda.matmul.allow_tf32 = False
 except (AttributeError, TypeError):
     pass
 
@@ -34,7 +37,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
 import e16s_sb2_sweep as M
-from e16s_sb2_extract import CAP, quantize_model_
+from e16s_sb2_extract import CAP, quantize_model_, quant_targets
 import e16s_sb3a_layers as S3
 import prism_map as PM
 from artifact_io import dump_json_atomic
@@ -104,6 +107,49 @@ def script_sha() -> str:
     машины ⇒ обёртка передаёт SB5_SCRIPT_SHA явным env; локально — sha самого файла."""
     ov = os.environ.get("SB5_SCRIPT_SHA")
     return ov if ov else sha256_file(Path(__file__))
+
+
+# r5 (замер v8): квантованные веса обязаны быть побитово тем же множеством чисел, из которого
+# собран стор (стор: квант на CPU, e16s_sb2_extract). Отпечаток = sha256 от (имя, байты fp32)
+# по порядку M.quant_targets — детерминирован, device-чувствителен. Пин = значение, снятое
+# локально на CPU (SB5_QUANT_PIN для сверки других окружений).
+QUANT_PIN = os.environ.get("SB5_QUANT_PIN", "1a73ca54dbcf2a5e")
+
+
+def quant_fp(m) -> dict:
+    """Детерминированный отпечаток исквантованных весов (порядок M.quant_targets)."""
+    hh = hashlib.sha256()
+    n = 0
+    with torch.no_grad():
+        for name, w in quant_targets(m):
+            hh.update(name.encode("utf-8"))
+            hh.update(w.detach().to("cpu").numpy().tobytes())
+            n += 1
+    return {"sha256": hh.hexdigest()[:16], "n": n}
+
+
+def _load_q_model(tag: str = ""):
+    """Q-модель: fp32-загрузка на CPU → RTN-квант СТРОГО на CPU → перенос на DEV.
+
+    Порядок здесь — часть определения машины. Квант на устройстве — ДРУГАЯ модель: fp32
+    amax/деление/rounding на CUDA дают свои 1-ulp, а шаг кванта b4 велик, так что 1-ulp на
+    границе округления двигает вес на целый шаг. Замер: v8 (T4, квант на GPU) value-anchor
+    rms=1.948e-3 при rms_store=5.254e-02 (3.7% отн., константно по всем слоям) против
+    1.092e-5 (0.02% = пол fp16-хранения стора) на CPU; стор и доки при этом идентичны.
+    Fail-closed: квант не на CPU или отпечаток не из пина = STOP."""
+    m = _load_causal()
+    _dev = {p.device.type for p in m.parameters()}
+    assert _dev == {"cpu"}, (f"SB5_FATAL квант: модель до кванта не на CPU: {_dev} — квант обязан "
+                             f"идти на CPU (как при сборке стора), иначе это другая модель")
+    q = quantize_model_(m, M.BITS)
+    fp = quant_fp(m)
+    if QUANT_PIN:
+        assert fp["sha256"] == QUANT_PIN, (
+            f"SB5_FATAL quant_fp: отпечаток квантованных весов {fp['sha256']} != пин {QUANT_PIN} "
+            f"({tag}) — веса не те, что у стора; вердикт считается не на той модели")
+    log(f"quant_fp{tag}: {fp} pin={QUANT_PIN or '(не задан)'} DEV->{DEV}")
+    return m.to(DEV), q
+
 
 
 # ------------------------------------------------------------ Kaggle-датасет (sb5_export_kaggle.py)
@@ -523,9 +569,12 @@ def build_tokenizer():
 
 
 def _load_causal():
-    """fp32 eval-модель на DEV из того источника, который задан (локальный чекпоинт или датасет).
-    Загружается в dtype=torch.float32 на обеих платформах; численное следствие (device-
-    инвариантность точности) НЕ проверялось (rule 11: не утверждаем причину без замера)."""
+    """fp32 eval-модель на CPU из того источника, который задан (локальный чекпоинт или датасет).
+
+    r5 (замер v8): устройство НЕ применяется здесь — Q-модель обязана быть исквантована
+    на CPU (см. _load_q_model), и только потом перенесена на DEV. Стор h_Q собран квантом,
+    исполненным на CPU (e16s_sb2_extract), поэтому квант на GPU = другая модель.
+    Численное следствие device-precision (fp32-матмулы) не утверждается (rule 11)."""
     # r5 (TZ §8c.4): память-гейт ПЕРЕД каждой загрузкой модели (модель 3.2 GB идёт через CPU-RAM
     # до .to(DEV)); 6 GB — пре-рег. порог. Fail-closed (M-1): недоступный /proc/meminfo = STOP,
     # а не молчаливый пропуск.
@@ -553,9 +602,9 @@ def _load_causal():
     # 1.94e-3 vs 1.09e-5). Явный .float() на CPU перед .to(DEV) гарантирует fp32-cast-BF16 на обеих
     # платформах — ровно то, из чего посчитан стор (CPU, dtype=float32). На CPU .float() — no-op.
     _orig_dt = {str(p.dtype) for p in m.parameters()}
-    m = m.float().to(DEV)
+    m = m.float()
     _dt = {str(p.dtype) for p in m.parameters()}
-    log(f"_load_causal: исходный dtype={_orig_dt} → после .float()={_dt} (DEV={DEV})")
+    log(f"_load_causal: исходный dtype={_orig_dt} → после .float()={_dt} (остался на CPU)")
     # M-5 (TZ §8c.1): пост-проверка dtype — при игноре kwargs модель молча уедет в нативный dtype
     # чекпоинта, и G-parity это НЕ поймает (обе стороны равны). Fail-closed.
     assert _dt == {"torch.float32"}, (
@@ -623,13 +672,12 @@ def preflight(n_docs: int = 3) -> int:
     docs, lens, _ = build_docs(tok, n_docs)
     log(f"доков {len(docs)} lens={lens}")
 
-    mQ = _load_causal()
-    q = quantize_model_(mQ, M.BITS)
+    mQ, q = _load_q_model("preflight")
     core = mQ.model
     E_Q = core.embed_tokens.weight.detach().clone()
     # E_F: fp32 tied (из fp32 модели — но tie ⇒ embed; грузим fp32 embed отдельно, mQ уже квант)
     mF = _load_causal()
-    E_F = mF.model.embed_tokens.weight.detach().clone()
+    E_F = mF.model.embed_tokens.weight.detach().clone().to(DEV)
     del mF
     log(f"E_Q={tuple(E_Q.shape)} E_F={tuple(E_F.shape)} quant={json.dumps(M.san(q), ensure_ascii=False)[:120]}")
 
@@ -930,11 +978,10 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
                  for l in A_TRIO for k in range(K_FOLDS)}
 
     tok = build_tokenizer()
-    mQ_G = _load_causal()
-    quantize_model_(mQ_G, M.BITS)
+    mQ_G, _q_an = _load_q_model("analyze")
     core = mQ_G.model; E_Q_G = core.embed_tokens.weight.detach().float()
     mF = _load_causal()
-    E_F_G = mF.model.embed_tokens.weight.detach().float(); del mF
+    E_F_G = mF.model.embed_tokens.weight.detach().float().to(DEV); del mF
     cfg = json.loads(((_model_dir() if EXPORT_DIR is not None else MODEL) / "config.json").read_text(encoding="utf-8"))
     LT = cfg.get("text_config", cfg)["layer_types"]
     assert [i for i, t in enumerate(LT) if "full" in t] == [3, 7, 11, 15, 19, 23] and len(LT) == 24
@@ -1203,11 +1250,10 @@ def sensitivity(n_docs: int = 8) -> int:
         fg = [PM.fold_grams(st["h_F"][l], st["h_Q"][l], f["test"]) for f in mf]
         Al, lam_l, r2 = PM.chord_fit(fg); Wf[l] = Al[0]; log(f"fit l={l} r2_loo={r2:.4f}")
     tok = build_tokenizer()
-    mQ_G = _load_causal()
-    quantize_model_(mQ_G, M.BITS)
+    mQ_G, _q_sens = _load_q_model("sensitivity")
     core = mQ_G.model; E_Q_G = core.embed_tokens.weight.detach().float()
     mF = _load_causal()
-    E_F_G = mF.model.embed_tokens.weight.detach().float(); del mF
+    E_F_G = mF.model.embed_tokens.weight.detach().float().to(DEV); del mF
     base_off = [0]
     for T in lens:
         base_off.append(base_off[-1] + (T - M.ROWMIN))
