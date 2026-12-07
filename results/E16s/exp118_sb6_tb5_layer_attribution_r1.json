@@ -1,0 +1,156 @@
+{
+ "result": {
+  "inputs": {
+   "scope_hash": "1c90466e6b821aab",
+   "n_docs": 35,
+   "n_pos": 2000,
+   "layers": [
+    "3",
+    "11",
+    "23"
+   ],
+   "nboot": 2000,
+   "seed": 0
+  },
+  "controls": {
+   "self_vs_machine_est_l3": {
+    "mine": 0.02646912,
+    "machine": 0.02646912,
+    "abs_diff": 5.551115123125783e-17,
+    "ok": true
+   },
+   "self_vs_machine_est_l11": {
+    "mine": 0.02044159,
+    "machine": 0.02044159,
+    "abs_diff": 5.551115123125783e-17,
+    "ok": true
+   },
+   "self_vs_machine_est_l23": {
+    "mine": 0.044041509,
+    "machine": 0.044041509,
+    "abs_diff": 0.0,
+    "ok": true
+   },
+   "degenerate_zero": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "ok": true
+   },
+   "k3_vs_k35_l23": {
+    "k3": 0.04386,
+    "k35": 0.044042,
+    "why": "TB4: 3 докуки завышают оценку в 1.5–1.85× — здесь обязана быть та же сторона"
+   }
+  },
+  "layers": {
+   "3": {
+    "D_chord": 0.026469,
+    "ci": [
+     0.017517,
+     0.035608
+    ],
+    "width": 0.018092,
+    "mde80": 0.012923,
+    "zero_inside": false,
+    "share": 0.291,
+    "share_ci": [
+     0.2111,
+     0.3604
+    ],
+    "dominates_rule": false
+   },
+   "11": {
+    "D_chord": 0.020442,
+    "ci": [
+     0.01573,
+     0.026015
+    ],
+    "width": 0.010284,
+    "mde80": 0.007346,
+    "zero_inside": false,
+    "share": 0.2248,
+    "share_ci": [
+     0.1843,
+     0.262
+    ],
+    "dominates_rule": false
+   },
+   "23": {
+    "D_chord": 0.044042,
+    "ci": [
+     0.039971,
+     0.048375
+    ],
+    "width": 0.008404,
+    "mde80": 0.006003,
+    "zero_inside": false,
+    "share": 0.4842,
+    "share_ci": [
+     0.4197,
+     0.5574
+    ],
+    "dominates_rule": true
+   }
+  },
+  "pairs": {
+   "3_minus_11": {
+    "diff": 0.006028,
+    "ci": [
+     -0.002987,
+     0.015068
+    ],
+    "mde80_of_diff": 0.012897,
+    "distinguishable": false,
+    "note": "разность|≥ MDE80 разности и CI без 0 (спека §правило)"
+   },
+   "3_minus_23": {
+    "diff": -0.017572,
+    "ci": [
+     -0.028377,
+     -0.006454
+    ],
+    "mde80_of_diff": 0.015659,
+    "distinguishable": true,
+    "note": "разность|≥ MDE80 разности и CI без 0 (спека §правило)"
+   },
+   "11_minus_23": {
+    "diff": -0.0236,
+    "ci": [
+     -0.029086,
+     -0.017716
+    ],
+    "mde80_of_diff": 0.008122,
+    "distinguishable": true,
+    "note": "разность|≥ MDE80 разности и CI без 0 (спека §правило)"
+   }
+  },
+  "additivity": {
+   "question": "равен ли эффект совместного лечения сумме эффектов поодиночке?",
+   "status": "UNANSWERABLE",
+   "tried": [
+    "r6-чекпойнт 35 доков: плечи base/chord/oracle/null_rand/null_wrong, chord бьёт по срезам {3,11,23} ОДНОВРЕМЕННО"
+   ],
+   "missing_observation": "плечи chord_only_l3 / chord_only_l11 / chord_only_l23 (3 шт.) на том же корпусе ⇒ сравнение D_joint против Σ D_single",
+   "next_step": "r7: 3 новых плеча; цена ~+3 форварда/докуку (~+20% к прогону)",
+   "budget": "один прогон 35–64 доков (≈1.5 машинного бюджета по 3600 с)",
+   "what_this_is_not": "атрибуция выше — НЕ аддитивность: она говорит, где снят ущерб при совместном лечении, а не складываются ли эффекты"
+  }
+ },
+ "meta": {
+  "script": "experiments/e16/sb6_tb5_layer_attribution.py",
+  "script_sha": "eddf0952a2fba402f97710a208c8a45f03d64841fa1287557a77f6d14a4760fd",
+  "git_commit": "6f12b8b3741c94e56acec14f8ad8074c14e34b0a",
+  "git_dirty_at_launch": true,
+  "launched_at": "2026-12-07T13:00:17.200065",
+  "data_machine": {
+   "machine": "e16s_sb5",
+   "revision": "r6",
+   "script": "experiments/e16/e16s_sb5.py",
+   "script_sha": "7ad4d81a45befc7f8f0aef173d01faf4580abf3bdea110fe0f81dbeaea18a18d",
+   "scope_hash": "1c90466e6b821aab",
+   "n_docs_done": 35
+  }
+ }
+}
