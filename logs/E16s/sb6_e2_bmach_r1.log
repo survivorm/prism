@@ -1,0 +1,33 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: sb6_e2_bmach_r1
+[19:44:04] store: n_all=30748 d=1024 V=248320 | скоуп 16 доков ⇒ 939 позиций [0,939) | sha=e1d730fa1aff3f6d commit=ad32aab5c dirty=True
+[19:46:23] гейты: identity 0.00e+00  uniform 3.52e-13
+[19:46:23] канал measure (KL без фитов):
+[19:47:54]   [measure] baseline                   thr=12  mean=0.28545976  (91.7 с)
+[19:49:27]   [measure] doc_order_rev              thr=12  mean=0.28545975  (92.7 с)
+[19:51:01]   [measure] seed_perm_rows             thr=12  mean=0.28545976  (94.0 с)
+[19:56:07]   [measure] threads_1                  thr=1   mean=0.28545970  (306.4 с)
+[19:58:50]   [measure] threads_4                  thr=4   mean=0.28545976  (162.6 с)
+[20:00:04]   [measure] store_fp16_read            thr=12  mean=0.28547008  (73.6 с)
+[20:00:04] канал fit (ridge Θ: h_Q→h_F):
+[20:01:30]   [fit] solve_lam0                 thr=12  mean=0.01665262  (86.2 с)
+[20:02:58]   [fit] inv_lam0                   thr=12  mean=0.01665262  (88.4 с)
+[20:05:59]   [fit] pinv_lam0                  thr=12  mean=0.01665262  (180.5 с)
+[20:07:35]   [fit] solve_lam_x3               thr=12  mean=0.03872800  (96.0 с)
+[20:09:06]   [fit] solve_lam_div3             thr=12  mean=0.00739469  (91.0 с)
+[20:10:39]   [fit] doc_order_rev              thr=12  mean=0.01665262  (93.5 с)
+[20:12:07]   [fit] seed_perm_rows             thr=12  mean=0.01665269  (87.7 с)
+[20:13:50]   [fit] store_fp16_read            thr=12  mean=0.01665318  (103.4 с)
+[20:19:09]   [fit] threads_1                  thr=1   mean=0.01665262  (318.7 с)
+* Run finished. Uploading logs to Trackio (please wait...)
+[20:19:09] B_mach measure 1.033e-05 (store_fp16_read) | fit 5.646e-07 (store_fp16_read) | max 1.033e-05 | 2·B_mach = 2.065e-05
+[20:19:09] претензий 8, проходят порог 2·B_mach: 8 | cost 2115 с (ABOVE_2x = STOP-пересчёт)
+[20:19:09] артефакт /home/survivor/work/prism/results/E16s/sb6_e2_bmach_r1.json
+E2_BMACH_DONE
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0

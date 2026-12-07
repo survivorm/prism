@@ -1,0 +1,329 @@
+{
+ "meta": {
+  "script": "experiments/e16/sb6_e2_bmach.py",
+  "script_sha": "e1d730fa1aff3f6de401aaba6d5e6b94ce3edbccc4270b74c466567f9650cd3d",
+  "git_commit": "ad32aab5c9d2842cfc8aebb4405ad6ecfd769f0a",
+  "git_dirty_at_launch": true,
+  "machine": "sb6_e2_bmach",
+  "machine_subrevision": "r1",
+  "revision": "r1",
+  "seed": 20261207,
+  "torch": "2.13.0+cu130",
+  "omp_num_threads_env": 12,
+  "torch_threads_at_end": 12,
+  "launched_at": "2026-12-07T20:19:09",
+  "store": "/data/e16s_sb2/sb2_store_b4.pt",
+  "V": 248320,
+  "d": 1024,
+  "n_pos_scope": 939,
+  "n_docs_scope": 16,
+  "lambda_rel": 0.01,
+  "numeric_model": "logits float32 (матмодль), log_softmax и редукции float64",
+  "fp16_arm_semantics": "round-trip округление h и E к fp16, арифметика fp32",
+  "duration_s": 2115.4
+ },
+ "gates": {
+  "K13.4_identity_max_abs": 0.0,
+  "K13.4_identity_mean": 0.0,
+  "numeric_uniform_identity_max_abs": 3.517186542012496e-13,
+  "threads_branch_time_ratio_1v12": 3.343
+ },
+ "arms": [
+  {
+   "channel": "measure",
+   "arm": "baseline",
+   "threads": 12,
+   "mean_nat_per_pos": 0.28545975509021915,
+   "t_s": 91.67,
+   "n_pos": 939,
+   "note": "базовая машина"
+  },
+  {
+   "channel": "measure",
+   "arm": "doc_order_rev",
+   "threads": 12,
+   "mean_nat_per_pos": 0.28545975058168366,
+   "t_s": 92.66,
+   "n_pos": 939,
+   "note": "обратный порядок доков"
+  },
+  {
+   "channel": "measure",
+   "arm": "seed_perm_rows",
+   "threads": 12,
+   "mean_nat_per_pos": 0.2854597644753326,
+   "t_s": 94.03,
+   "n_pos": 939,
+   "note": "seed → перестановка строк"
+  },
+  {
+   "channel": "measure",
+   "arm": "threads_1",
+   "threads": 1,
+   "mean_nat_per_pos": 0.2854597040221764,
+   "t_s": 306.41,
+   "n_pos": 939,
+   "note": ""
+  },
+  {
+   "channel": "measure",
+   "arm": "threads_4",
+   "threads": 4,
+   "mean_nat_per_pos": 0.28545975509021915,
+   "t_s": 162.63,
+   "n_pos": 939,
+   "note": ""
+  },
+  {
+   "channel": "measure",
+   "arm": "store_fp16_read",
+   "threads": 12,
+   "mean_nat_per_pos": 0.2854700822519141,
+   "t_s": 73.61,
+   "n_pos": 939,
+   "note": ""
+  },
+  {
+   "channel": "fit",
+   "arm": "solve_lam0",
+   "threads": 12,
+   "mean_nat_per_pos": 0.0166526204258855,
+   "t_s": 86.24,
+   "n_pos": 939,
+   "note": ""
+  },
+  {
+   "channel": "fit",
+   "arm": "inv_lam0",
+   "threads": 12,
+   "mean_nat_per_pos": 0.016652620348460427,
+   "t_s": 88.44,
+   "n_pos": 939,
+   "note": ""
+  },
+  {
+   "channel": "fit",
+   "arm": "pinv_lam0",
+   "threads": 12,
+   "mean_nat_per_pos": 0.016652620380873635,
+   "t_s": 180.53,
+   "n_pos": 939,
+   "note": ""
+  },
+  {
+   "channel": "fit",
+   "arm": "solve_lam_x3",
+   "threads": 12,
+   "mean_nat_per_pos": 0.03872799594576168,
+   "t_s": 95.96,
+   "n_pos": 939,
+   "note": ""
+  },
+  {
+   "channel": "fit",
+   "arm": "solve_lam_div3",
+   "threads": 12,
+   "mean_nat_per_pos": 0.007394690107082262,
+   "t_s": 91.02,
+   "n_pos": 939,
+   "note": ""
+  },
+  {
+   "channel": "fit",
+   "arm": "doc_order_rev",
+   "threads": 12,
+   "mean_nat_per_pos": 0.01665261885692452,
+   "t_s": 93.5,
+   "n_pos": 939,
+   "note": ""
+  },
+  {
+   "channel": "fit",
+   "arm": "seed_perm_rows",
+   "threads": 12,
+   "mean_nat_per_pos": 0.016652689758312238,
+   "t_s": 87.66,
+   "n_pos": 939,
+   "note": "fit и оценка на переставленных строках"
+  },
+  {
+   "channel": "fit",
+   "arm": "store_fp16_read",
+   "threads": 12,
+   "mean_nat_per_pos": 0.01665318498568494,
+   "t_s": 103.43,
+   "n_pos": 939,
+   "note": ""
+  },
+  {
+   "channel": "fit",
+   "arm": "threads_1",
+   "threads": 1,
+   "mean_nat_per_pos": 0.016652618862061073,
+   "t_s": 318.67,
+   "n_pos": 939,
+   "note": ""
+  }
+ ],
+ "B_mach": {
+  "measure": {
+   "B_mach_nat": 1.032716169496739e-05,
+   "worst_arm": "store_fp16_read",
+   "all_devs_nat": {
+    "doc_order_rev": 4.5085354893892315e-09,
+    "seed_perm_rows": 9.385113464155381e-09,
+    "threads_1": 5.106804273902199e-08,
+    "threads_4": 0.0,
+    "store_fp16_read": 1.032716169496739e-05
+   },
+   "baseline_nat": 0.28545975509021915
+  },
+  "fit": {
+   "B_mach_nat": 5.645597994409501e-07,
+   "worst_arm": "store_fp16_read",
+   "all_devs_nat": {
+    "inv_lam0": 7.742507329711046e-11,
+    "pinv_lam0": 4.5011865762445424e-11,
+    "doc_order_rev": 1.568960981968015e-09,
+    "seed_perm_rows": 6.933242673728968e-08,
+    "store_fp16_read": 5.645597994409501e-07,
+    "threads_1": 1.5638244275917312e-09
+   },
+   "baseline_nat": 0.0166526204258855
+  },
+  "max": 1.032716169496739e-05
+ },
+ "solver_devs_nat": {
+  "inv_vs_solve": 7.742507329711046e-11,
+  "pinv_vs_solve": 4.5011865762445424e-11
+ },
+ "lambda_sensitivity_nat": {
+  "solve_lam_x3": 0.022075375519876178,
+  "solve_lam_div3": 0.009257930318803238
+ },
+ "claims_vs_2Bmach": [
+  {
+   "claim": "exp123 cells[hidden]",
+   "value_nat": 0.2664887015454505,
+   "artifact": "exp123_sb6_damage_split_r2.json",
+   "ci95": [
+    0.2587825910585476,
+    0.2743209359853201
+   ],
+   "channel": "measure",
+   "two_B_mach": 2.065432338993478e-05,
+   "passes_gt_2Bmach": true,
+   "status": "OK"
+  },
+  {
+   "claim": "exp123 cells[head]",
+   "value_nat": 0.04557146859202159,
+   "artifact": "exp123_sb6_damage_split_r2.json",
+   "ci95": [
+    0.04475690696674225,
+    0.046416560560962286
+   ],
+   "channel": "measure",
+   "two_B_mach": 2.065432338993478e-05,
+   "passes_gt_2Bmach": true,
+   "status": "OK"
+  },
+  {
+   "claim": "exp123 cells[total]",
+   "value_nat": 0.32909695142405426,
+   "artifact": "exp123_sb6_damage_split_r2.json",
+   "ci95": [
+    0.32111212156588254,
+    0.33724557648695813
+   ],
+   "channel": "measure",
+   "two_B_mach": 2.065432338993478e-05,
+   "passes_gt_2Bmach": true,
+   "status": "OK"
+  },
+  {
+   "claim": "exp123 interaction (дивиденд 2-го порядка)",
+   "value_nat": 0.017036781286582217,
+   "artifact": "exp123_sb6_damage_split_r2.json",
+   "ci95": [
+    0.015745826895811447,
+    0.01835936044179472
+   ],
+   "channel": "measure",
+   "two_B_mach": 2.065432338993478e-05,
+   "passes_gt_2Bmach": true,
+   "status": "OK"
+  },
+  {
+   "claim": "exp123 ceiling_hidden",
+   "value_nat": 0.2835254828320327,
+   "artifact": "exp123_sb6_damage_split_r2.json",
+   "ci95": [
+    0.27581875851251025,
+    0.2917994644907142
+   ],
+   "channel": "measure",
+   "two_B_mach": 2.065432338993478e-05,
+   "passes_gt_2Bmach": true,
+   "status": "OK"
+  },
+  {
+   "claim": "exp118 D_chord ℓ=3",
+   "value_nat": 0.026469,
+   "artifact": "exp118_sb6_tb5_layer_attribution_r1.json",
+   "ci95": [
+    0.017517,
+    0.035608
+   ],
+   "channel": "measure",
+   "two_B_mach": 2.065432338993478e-05,
+   "passes_gt_2Bmach": true,
+   "status": "OK"
+  },
+  {
+   "claim": "exp118 D_chord ℓ=11",
+   "value_nat": 0.020442,
+   "artifact": "exp118_sb6_tb5_layer_attribution_r1.json",
+   "ci95": [
+    0.01573,
+    0.026015
+   ],
+   "channel": "measure",
+   "two_B_mach": 2.065432338993478e-05,
+   "passes_gt_2Bmach": true,
+   "status": "OK"
+  },
+  {
+   "claim": "exp118 D_chord ℓ=23",
+   "value_nat": 0.044042,
+   "artifact": "exp118_sb6_tb5_layer_attribution_r1.json",
+   "ci95": [
+    0.039971,
+    0.048375
+   ],
+   "channel": "measure",
+   "two_B_mach": 2.065432338993478e-05,
+   "passes_gt_2Bmach": true,
+   "status": "OK"
+  }
+ ],
+ "tz_cost_check": {
+  "tz_min_s": 130.0,
+  "tz_max_s": 248.0,
+  "measured_total_s": 2115.4,
+  "t_per_doc_s": 132.22,
+  "verdict": "ABOVE_2x = STOP-пересчёт"
+ },
+ "K13.3_cpu_gpu": {
+  "question": "цена расхождения квантизатора CPU↔GPU в nat",
+  "status": "UNANSWERABLE",
+  "tried": [
+   "эта машина: CPU, torch 2.x, CUDA недоступна в прогоне (device='cpu')",
+   "скоуп 16 доков × arm'ы K13.1/K13.2 исполнимы — исполнены"
+  ],
+  "missing_observation": "тот же скоуп на T4 (fp16/fp32) — две ревизии машины, K14.1",
+  "next_step": "смена аппарата: Kaggle T4 kernel с тем же фиксированным 16-доковым скоупом",
+  "budget": "1 kernel ≤ 30 мин + выгрузка JSON-артефакта"
+ },
+ "rule": "эффект публикуется только при |эффект| > 2·B_mach (TZ Q13/K13); иначе MDE_BOUND"
+}

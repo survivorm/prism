@@ -101,3 +101,8 @@ G7	P2_SHA_NOT_RECONSTRUCTIBLE:results/E16s/sb5_ckpt_r6_281821abf1bac45f_smoke1.j
 G7	trackio:exp113_e16s_sb5_restore_r6	links=2	то же
 G7	trackio:exp113_e16s_sb5_restore_r6_smoke1	links=2	то же
 G7	trackio:exp123_sb6_damage_split_r1	links=1	промежуточная ревизия скрипта, отредактирована ПОСЛЕ прогона и не закоммичена (G7-нарушение зафиксировано в TZ_E16S_SB6 §12.2); опоры на r1 нет, замена — r2gbcheck
+# --- G7: исторические артефакты/trackio до правила G7 (задокументировано, фикс = реран)
+G7	P1_SHA_MISSING:results/E16s/sb6_damage_map_r4.json	links=1	r4 исполнен ДО правила G7 (script_sha16, 16 hex); скрипт закоммичен побайто: experiments/_audit_checks/sb6_damage_map_r4.py (sha16 649b3506af44f643); артефакт не перепускается (AGENTS п.10); фикс = реран r5 — TZ §14.5 п.1, SB6_DISPOSITION_R2 (MINOR 15)
+G7	trackio:sb6_damagemap_probe_r4	links=1	то же: исторический trackio-вход (DB — кэш, source of truth = логи), script_sha 16 hex
+G7	trackio:sb6_damagemap_probe_r1	links=1	r1 упал (float32 uniform-гейт 2.07e-03, /tmp/sb6_damagemap*.log) и перепущен под тем же именем — два исторических trackio-входа с разными sha (DB — кэш, source of truth = логи)
+G7	trackio:sb6_damagemap_probe_r3	links=1	то же: исторический trackio-вход (DB — кэш, source of truth = логи), script_sha 16 hex (прогон до r4, до правила G7)
