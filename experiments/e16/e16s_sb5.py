@@ -41,6 +41,7 @@ from e16s_sb2_extract import CAP, quantize_model_, quant_targets
 import e16s_sb3a_layers as S3
 import prism_map as PM
 from artifact_io import dump_json_atomic
+from sb6_track import provenance as _provenance   # G7: отпечаток обязан быть восстанавливаемым
 
 MODEL = Path(os.environ.get("SB5_MODEL", "/data/Qwen/Qwen3.5-0.8B"))
 PIN = Path(os.environ.get("SB5_PIN", str(ROOT / "data/calib_pins/wiki__Qwen_Qwen3.5_0.8B__n512__min1__max256__plain.json")))
@@ -67,7 +68,12 @@ if DEV.type == "cuda":
         raise RuntimeError("SB5_DEV=cuda требует SB5_ALLOW_CUDA=1 (fp64-метрика на T4 = смена чисел/памяти)")
 # Kaggle-сессия: id дельты-чекпоинта (нужен ДО REV: trackio-run получает суффикс сессии).
 SESSION_ID = os.environ.get("SB5_SESSION", "local")
-REV = "r5"   # r5 (TZ §8c, PASS R5/R5.1): T4 full-GPU — DEV=cuda, fp64-метрики на GPU, G-parity,
+REV = "r6"   # r6 (07.12): СТАТИСТИКА r5 БЕЗ ИЗМЕНЕНИЙ — добавлены только поля провенанса
+# (script / git_commit / git_dirty_at_launch) по гейту G7, и это новый script_sha ⇒ новый
+# scope_hash ⇒ чекпойнты r6 не пересекаются с r5 (правило 10: вердикты r5 остаются в доках,
+# пересчёт — disk-only, машина версионируется). Цель r6 — сбор per-doc/per-position значений
+# (kl_pos, doc_pos в ckpt) для TB4: полосы cluster-CI как функции n_docs.
+# r5 (TZ §8c, PASS R5/R5.1): T4 full-GPU — DEV=cuda, fp64-метрики на GPU, G-parity,
 # BUDGET 3600 s с RC=2, G1 в гейте preflight. r4 (machine_sha 47801d2a) — откат-путь
 # (rule 10: вердикты r1/r3 остаются в доках; r4-CPU-прогона не было). Новый script_sha ⇒
 # новый scope_hash (плюс dev в нём) ⇒ чекпоинты r5-cuda не пересекаются с r3/r4.
@@ -476,7 +482,11 @@ def ckpt_save(scope: str, sc: dict, acc: dict, done: list[int], t_per_doc: list[
     agg = {a: {l: {"agree": acc[a][l]["agree"], "nll": acc[a][l]["nll"], "n": acc[a][l]["n"]}
                for l in A_TRIO} for a in ARM}
     body = {"kind": "head", "n_docs_new": len(session_new) if session_new is not None else 0,
-            "scope_hash": scope, "scope": sc, "done": sorted(done), "acc": {a: {l: {**agg[a][l],
+            "scope_hash": scope, "scope": sc,
+            # G7: провенанс кладётся ОТДЕЛЬНО от scope, иначе git_commit попал бы в scope_hash и
+            # каждый коммит делал бы чекпойнт «чужим» (resume сломался бы на первом же коммите).
+            "provenance": prov_fields(),
+            "done": sorted(done), "acc": {a: {l: {**agg[a][l],
             "kl_pos": kl[a][l], "doc_pos": dp[a][l]} for l in A_TRIO} for a in ARM}, "t_per_doc": t_per_doc,
             "written": time.strftime("%Y-%m-%dT%H:%M:%S"), "n_done": len(done)}
     p = ckpt_path(scope)
@@ -494,7 +504,8 @@ def _ckpt_delta_save(scope: str, sc: dict, acc: dict, new_docs: list[int], t_doc
     логи Kaggle обрезаны, пихать в stdout мегабайты = тихая потеря чисел."""
     if not new_docs:
         return ckpt_path(scope)
-    body = {"kind": "delta", "scope_hash": scope, "scope": sc, "done": sorted(new_docs),
+    body = {"kind": "delta", "scope_hash": scope, "scope": sc, "provenance": prov_fields(),
+            "done": sorted(new_docs),
             "acc": {a: {str(l): {"agree": acc[a][l]["agree"], "nll": acc[a][l]["nll"],
                                  "n": acc[a][l]["n"], "kl": acc[a][l]["kl"],
                                  "kl_pos": acc[a][l]["kl_pos"], "doc_pos": acc[a][l]["doc_pos"]}
@@ -932,6 +943,17 @@ def boot_ci(x, y, nboot=1000):
     return srt[int(0.025 * nboot)], srt[int(0.975 * nboot)], sum(d) / m
 
 
+def prov_fields():
+    """Поля провенанса для meta. Git обязателен локально; на Kaggle-кернеле его нет — тогда
+    пишем причину вместо того, чтобы уронить часовой прогон на последней миле."""
+    try:
+        return _provenance(str(Path(__file__).resolve()))
+    except Exception as exc:
+        return {"script": Path(__file__).name, "script_sha": script_sha(),
+                "git_commit": None,
+                "provenance_note": "git недоступен (%s) — sha сверять по логу сборки" % str(exc)[:80]}
+
+
 def boot_ci_cluster(base_kl, other_kl, doc_pos, nboot=1000):
     """Кластерный bootstrap ПО ДОКАМ (ресемпл документов с возвращением, оценка — ratio-of-totals,
     т.е. взвешивание по фактическим длинам; среднее равными весами по докукам было бы со смещением).
@@ -1248,6 +1270,7 @@ def analyze(tr, n_eval_docs: int, n_eval_pos_cap: int) -> int:
     out = {"meta": {"machine": "e16s_sb5", "revision": REV,
                     "machine_subrevision": "full_gpu_t4" if DEV.type == "cuda" else "cpu",
                     "script_sha": script_sha(),
+                    **prov_fields(),
                     "tz": "TZ_E16S_SB5.md", "seed": SEED,
                     "model": (str(EXPORT_DIR) + " (export)" if EXPORT_DIR is not None else str(MODEL)),
                     "dev": str(DEV),
@@ -1392,6 +1415,7 @@ def sensitivity(n_docs: int = 8) -> int:
     hs_ok = bool(dec_head["yes"]) and bool(lo_h > 0)
     instr_ok = G_SENS and G_SPEC and G_NOISE and selftest_ok
     art = {"meta": {"machine": "e16s_sb5_sensitivity", "revision": REV,
+                    **prov_fields(),
                     "machine_subrevision": "full_gpu_t4" if DEV.type == "cuda" else "cpu",
                     "dev": str(DEV),
                     "script_sha": script_sha(), "seed": SEED, "n_pos": n_pos, "A_TRIO": A_TRIO,
