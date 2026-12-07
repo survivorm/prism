@@ -100,3 +100,4 @@ G7	P2_SHA_NOT_RECONSTRUCTIBLE:results/E16s/sb5_ckpt_r6_281821abf1bac45f.json	lin
 G7	P2_SHA_NOT_RECONSTRUCTIBLE:results/E16s/sb5_ckpt_r6_281821abf1bac45f_smoke1.json	links=2	то же
 G7	trackio:exp113_e16s_sb5_restore_r6	links=2	то же
 G7	trackio:exp113_e16s_sb5_restore_r6_smoke1	links=2	то же
+G7	trackio:exp123_sb6_damage_split_r1	links=1	промежуточная ревизия скрипта, отредактирована ПОСЛЕ прогона и не закоммичена (G7-нарушение зафиксировано в TZ_E16S_SB6 §12.2); опоры на r1 нет, замена — r2gbcheck
