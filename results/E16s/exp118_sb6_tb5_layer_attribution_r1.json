@@ -140,15 +140,19 @@
  },
  "meta": {
   "script": "experiments/e16/sb6_tb5_layer_attribution.py",
-  "script_sha": "eddf0952a2fba402f97710a208c8a45f03d64841fa1287557a77f6d14a4760fd",
-  "git_commit": "6f12b8b3741c94e56acec14f8ad8074c14e34b0a",
+  "script_sha": "84f297b0e4e05b3a2d1e614c8a0e68d8851acd2709a2acada6981879a9c268cf",
+  "git_commit": "5302c39c901cd72939d06d64a56a61cc6e3d6998",
   "git_dirty_at_launch": true,
-  "launched_at": "2026-12-07T13:00:17.200065",
+  "launched_at": "2026-12-07T13:08:05.437131",
   "data_machine": {
    "machine": "e16s_sb5",
    "revision": "r6",
    "script": "experiments/e16/e16s_sb5.py",
    "script_sha": "7ad4d81a45befc7f8f0aef173d01faf4580abf3bdea110fe0f81dbeaea18a18d",
+   "script_sha_source": "scope_hash чекпойнта (кто РЕАЛЬНО считал данные)",
+   "git_commit_at_data_run": "62224214b4bc5792e0a95fbd125675ebc5321ffa",
+   "sha_of_machine_now": "90bb54402250d50d50a6cec1b18e359e990ae24412c04ca059e53ae5fcb291ed",
+   "machine_changed_since_data": true,
    "scope_hash": "1c90466e6b821aab",
    "n_docs_done": 35
   }

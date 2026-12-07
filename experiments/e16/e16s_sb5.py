@@ -108,11 +108,29 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
+_SCRIPT_SHA_AT_LAUNCH: str | None = None
+
+
 def script_sha() -> str:
-    """Провенанс кода машины. В Kaggle-ядре __file__ = .ipynb (обёртка-драйвер), а не исходник
-    машины ⇒ обёртка передаёт SB5_SCRIPT_SHA явным env; локально — sha самого файла."""
+    """Провенанс кода машины, **запиненный на старте процесса**.
+
+    Прежняя версия хэшировала файл в момент ЗАПИСИ артефакта: правка исходника посреди
+    часового прогона записала бы sha, которому не соответствует ни один исполненный байт —
+    артефакт соврал бы, а G7-P2 честно не нашёл бы такой blob в git. Хэшируем один раз и
+    предупреждаем, если файл с тех пор изменился (правило 7: числа артефакта против кода).
+    Kaggle-ядро: __file__ = .ipynb (обёртка-драйвер), там sha передаётся env SB5_SCRIPT_SHA."""
+    global _SCRIPT_SHA_AT_LAUNCH
     ov = os.environ.get("SB5_SCRIPT_SHA")
-    return ov if ov else sha256_file(Path(__file__))
+    if ov:
+        return ov
+    now = sha256_file(Path(__file__))
+    if _SCRIPT_SHA_AT_LAUNCH is None:
+        _SCRIPT_SHA_AT_LAUNCH = now
+    elif now != _SCRIPT_SHA_AT_LAUNCH:
+        log(f"ВНИМАНИЕ: {Path(__file__).name} изменён после старта прогона "
+            f"(launch={_SCRIPT_SHA_AT_LAUNCH[:16]}, сейчас={now[:16]}): в артефакт пишется "
+            f"launch-sha, он описывает исполненный код")
+    return _SCRIPT_SHA_AT_LAUNCH
 
 
 # r5 (замер v8): квантованные веса обязаны быть побитово тем же множеством чисел, из которого

@@ -247,7 +247,7 @@ def _g7_repo(tmp_path, sha=None, extra=None, script="experiments/e1/x.py",
 
 def test_g7_passes_when_sha_is_the_file_on_disk(tmp_path):
     art = _g7_repo(tmp_path)
-    fails, checked, exempt = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)
+    fails, checked, exempt, _st = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)
     assert (fails, checked, exempt) == ([], 1, 0), (fails, checked, exempt)
     assert art.is_file()
 
@@ -255,7 +255,7 @@ def test_g7_passes_when_sha_is_the_file_on_disk(tmp_path):
 def test_g7_fails_when_sha_belongs_to_nothing(tmp_path):
     """Собственно случай SB5-r5: поле заполнено, но владелицы у него нет."""
     _g7_repo(tmp_path, sha="f" * 64)
-    fails, checked, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)
+    fails, checked, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)[:3]
     assert checked == 1
     assert [c for c, _, _ in fails] == ["P2_SHA_NOT_RECONSTRUCTIBLE"], fails
 
@@ -266,14 +266,14 @@ def test_g7_accepts_git_blob_when_disk_file_moved_on(tmp_path, monkeypatch):
     _g7_repo(tmp_path, sha="a" * 64)
     monkeypatch.setattr(gate_provenance, "_git_blob_sha",
                         lambda repo, commit, rel: "a" * 64)
-    fails, checked, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)
+    fails, checked, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)[:3]
     assert fails == [] and checked == 1
 
 
 def test_g7_string_None_sha_is_missing_not_valid(tmp_path):
     """`script_sha: "None"` (AT8_7) — не 64 hex; молча «есть поле» недостаточно."""
     _g7_repo(tmp_path, sha="None")
-    fails, _, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)
+    fails, _, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)[:3]
     assert [c for c, _, _ in fails] == ["P1_SHA_MISSING"], fails
 
 
@@ -281,7 +281,7 @@ def test_g7_sha_without_script_path_is_missing(tmp_path):
     """`sb5_restore_r5.json`: sha записан, путь к коду — нет. Восстанавливать не от чего."""
     art = tmp_path / "results" / "E16s" / "sb5_restore_r5.json"
     _write(art, __import__("json").dumps({"meta": {"script_sha": "b" * 64}}))
-    fails, checked, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)
+    fails, checked, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)[:3]
     assert [c for c, _, _ in fails] == ["P1_SCRIPT_MISSING"], fails
 
 
@@ -291,7 +291,7 @@ def test_g7_grandfathers_artifacts_older_than_epoch(tmp_path):
     art = _g7_repo(tmp_path, sha="c" * 64)
     os.utime(art, (0, 0))
     fails, checked, exempt = gate_provenance.check_artifacts(
-        str(tmp_path), "2026-12-07T12:00:00")
+        str(tmp_path), "2026-12-07T12:00:00")[:3]
     assert (fails, checked, exempt) == ([], 0, 1), (fails, checked, exempt)
 
 
@@ -322,7 +322,7 @@ def test_g7_trackio_dup_sha_under_one_run_name(tmp_path):
         ("exp1_x", __import__("json").dumps({"script_sha": "d" * 64, "_Command": cmd}), now),
         ("exp2_y", __import__("json").dumps({"script_sha": None, "_Command": cmd}), now),
     ])
-    fails, checked = gate_provenance.check_trackio(str(tmp_path), G7_PAST)
+    fails, checked, _note = gate_provenance.check_trackio(str(tmp_path), G7_PAST)
     codes = sorted(c for c, _, _ in fails)
     assert checked == 3
     assert "P3_TK_DUP_SHA" in codes and "P3_TK_SHA_MISSING" in codes, fails
@@ -330,4 +330,129 @@ def test_g7_trackio_dup_sha_under_one_run_name(tmp_path):
 
 
 def test_g7_trackio_absent_is_not_a_failure(tmp_path):
-    assert gate_provenance.check_trackio(str(tmp_path), G7_PAST) == ([], 0)
+    assert gate_provenance.check_trackio(str(tmp_path), G7_PAST) == ([], 0, "absent")
+
+
+# ───────────────── тесты на замечания внешнего ревью SB6-R3CODE (м9) ─────────────────
+def _g7_write(art, obj):
+    art.parent.mkdir(parents=True, exist_ok=True)
+    art.write_text(__import__("json").dumps(obj), encoding="utf-8")
+
+
+def _g7_disk_sha(tmp_path, script="experiments/e1/x.py"):
+    import hashlib
+    return hashlib.sha256((tmp_path / script).read_bytes()).hexdigest()
+
+
+def test_g7_nested_machine_sha_garbage_is_caught(tmp_path):
+    """F1: sha машины, реально считавшей числа, лежит ВНИЗУ артефакта. Подделка обязана краснеть."""
+    art = _g7_repo(tmp_path)                        # валидный верхний уровень
+    good = _g7_disk_sha(tmp_path)
+    _g7_write(art, {"meta": {"script_sha": good, "script": "experiments/e1/x.py",
+                             "git_commit": "0" * 40,
+                             "data_machine": {"script": "experiments/e1/x.py",
+                                              "script_sha": "f" * 64}},
+                    "result": {"inputs": {"boot_ci_cluster_sha": "e" * 64}}})
+    fails, checked, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)[:3]
+    codes = [c for c, _, _ in fails]
+    assert checked == 1
+    assert "P4_NESTED_SHA_NOT_RECONSTRUCTIBLE" in codes, fails
+    assert "P4_SHA_UNBOUND" not in codes            # unbound — печатается, не валит прогон
+
+
+def test_g7_nested_data_sha_mismatch_is_caught(tmp_path):
+    """Данные тоже обязаны быть опознаны: {path, sha256} с чужим sha = красный гейт."""
+    _g7_repo(tmp_path)
+    data = tmp_path / "assets" / "blob.json"          # вне results/: это данные, не артефакт
+    _g7_write(data, {"x": 1})
+    art = tmp_path / "results" / "E9" / "art.json"
+    _g7_write(art, {"meta": {"script_sha": _g7_disk_sha(tmp_path), "script": "experiments/e1/x.py",
+                             "git_commit": "0" * 40,
+                             "data_checkpoint": {"path": "assets/blob.json",
+                                                 "sha256": "a" * 64}}})
+    fails, _, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)[:3]
+    assert [c for c, _, _ in fails] == ["P4_DATA_SHA_MISMATCH"], fails
+
+
+def test_g7_cut_does_not_depend_on_timezone(tmp_path):
+    """F3: раньше `TZ=UTC` делал гейт зелёным ценой `checked=0`. Теперь вырезка UTC-fixed."""
+    import subprocess
+    import sys
+    assert gate_provenance._to_utc_ts("2026-12-07T12:00:00") == \
+        gate_provenance._to_utc_ts("2026-12-07T12:00:00+00:00")
+    art = _g7_repo(tmp_path)
+    _g7_write(art, {"meta": {"script_sha": "9" * 64, "script": "experiments/e9/x.py",
+                             "git_commit": "1234567"}})
+    outs = []
+    for tz in ("UTC", "Europe/Moscow"):
+        import os
+        env = dict(os.environ, TZ=tz)
+        p = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                   "gate_provenance.py"), str(tmp_path), G7_PAST],
+                           capture_output=True, text=True, env=env)
+        outs.append((p.returncode, p.stdout.strip().splitlines()[-1]))
+    assert outs[0][0] == outs[1][0] == 1, outs
+    assert "checked=1" in outs[0][1] and "checked=1" in outs[1][1], outs
+
+
+def test_g7_bogus_commit_fails_when_git_present(tmp_path):
+    """M3: git_commit достаточно было написать правдоподобно. Теперь он верифицируется."""
+    import hashlib
+    import subprocess
+    (tmp_path / "experiments" / "e9").mkdir(parents=True)
+    (tmp_path / "experiments" / "e9" / "x.py").write_text("print(1)\n", encoding="utf-8")
+    for args in (["init", "-q"], ["-c", "user.email=t@t", "-c", "user.name=t", "add", "-A"],
+                 ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "x"]):
+        subprocess.run(["git", "-C", str(tmp_path)] + args, capture_output=True, check=True)
+    _g7_write(tmp_path / "results" / "E9" / "art.json",
+              {"meta": {"script_sha": hashlib.sha256(
+                  (tmp_path / "experiments" / "e9" / "x.py").read_bytes()).hexdigest(),
+                  "script": "experiments/e9/x.py", "git_commit": "0" * 40}})
+    fails, checked, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)[:3]
+    assert [c for c, _, _ in fails] == ["P2_COMMIT_UNKNOWN"], fails
+
+
+def test_g7_script_outside_repo_is_caught(tmp_path):
+    """M3: `script=/tmp/oneoff.py` проходил как «восстановимый прогон»."""
+    _g7_repo(tmp_path)
+    art = tmp_path / "results" / "E9" / "art.json"
+    _g7_write(art, {"meta": {"script_sha": "a" * 64, "script": "/tmp/oneoff_sb6.py",
+                             "git_commit": "1234567"}})
+    fails, _, _ = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)[:3]
+    assert [c for c, _, _ in fails] == ["P2_SCRIPT_OUTSIDE_REPO"], fails
+
+
+def test_g7_skips_are_counted_not_silent(tmp_path):
+    """M2: пропуски >8 МБ и не-recordов перестали исчезать из итога."""
+    _g7_repo(tmp_path)
+    big = tmp_path / "results" / "E9" / "big.json"
+    big.parent.mkdir(parents=True, exist_ok=True)
+    big.write_text(__import__("json").dumps({"pad": "x" * (9 * 1024 * 1024)}), encoding="utf-8")
+    _g7_write(tmp_path / "results" / "E9" / "list.json", [1, 2, 3])
+    *_, st = gate_provenance.check_artifacts(str(tmp_path), G7_PAST)
+    assert st["big_unchecked"] == 1 and st["nonrecord"] == 1, st
+    assert st["n_json"] >= 3, st
+
+
+def test_g7_trackio_unreadable_db_fails_loud(tmp_path):
+    """m6: битая/переименованная таблица давала ([], 0) и RC=0 — проверка, которая не ломается."""
+    db = tmp_path / ".trackio" / "prism.db"
+    db.parent.mkdir(parents=True, exist_ok=True)
+    db.write_text("это не sqlite", encoding="utf-8")
+    fails, checked, note = gate_provenance.check_trackio(str(tmp_path), G7_PAST)
+    assert [c for c, _, _ in fails] == ["TK_DB_UNREADABLE"], fails
+    assert note == "error" and checked == 0
+
+
+def test_g7_nothing_checked_is_a_failure(tmp_path):
+    """F3-страховка: непустой results/ и ноль проверенных = красный, а не «зелёно, ок»."""
+    import subprocess
+    import sys
+    import os
+    (tmp_path / "results" / "E9").mkdir(parents=True)
+    (tmp_path / "results" / "E9" / "broken.json").write_text("{", encoding="utf-8")
+    p = subprocess.run([sys.executable,
+                        os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                     "gate_provenance.py"), str(tmp_path), G7_PAST],
+                       capture_output=True, text=True)
+    assert p.returncode == 1, p.stdout

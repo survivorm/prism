@@ -90,17 +90,38 @@ def check_reconstructible(meta: dict) -> None:
 
 
 def write_artifact(obj: dict, path: str, meta: dict | None = None) -> str:
-    """Артефакт = dump_json_atomic + проверенный провенанс. Возвращает путь относительно репо."""
+    """Артефакт = dump_json_atomic + проверенный провенанс. Возвращает путь относительно репо.
+
+    Дефект R3CODE/F2: раньше проверялся аргумент `meta`, а писалось `{**meta, **obj["meta"]}` —
+    приоритет был у sha, пришедшего внутри объекта. Скрипт, скопировавший `meta` из старого
+    артефакта (r5 делал ровно это), тихо писал чужой отпечаток при зелёном гейте. Теперь:
+    (1) главенствует проверенный `meta`; (2) проверяется СОБРАННЫЙ словарь; (3) после записи
+    файл перечитывается и проверка прогоняется ещё раз по факту с диска.
+    """
     sys.path.insert(0, os.path.join(REPO, "tools"))
     from artifact_io import dump_json_atomic
-    if meta is not None:
-        check_reconstructible(meta)
-        obj = dict(obj)
-        obj.setdefault("meta", {})
-        obj["meta"] = {**meta, **obj["meta"]}
     abs_path = path if os.path.isabs(path) else os.path.join(REPO, path)
+    if meta is not None:
+        merged = dict((obj.get("meta") or {}) if isinstance(obj.get("meta"), dict) else {})
+        stolen = {k: v for k, v in merged.items()
+                  if k in ("script_sha", "script", "git_commit") and meta.get(k) != v}
+        merged.update(meta)                       # проверенный провенанс главенствует
+        check_reconstructible(merged)
+        if stolen:
+            print("[write_artifact] поля провенанса из obj.meta перезаписаны проверенными: %s"
+                  % ",".join(sorted(stolen)), flush=True)
+        obj = dict(obj)
+        obj["meta"] = merged
     os.makedirs(os.path.dirname(abs_path), exist_ok=True)
     dump_json_atomic(obj, abs_path)
+    if meta is not None:
+        with open(abs_path, encoding="utf-8") as fh:
+            back = json.load(fh)
+        check_reconstructible(back.get("meta") or {})
+        for k in ("script_sha", "script", "git_commit"):
+            if (back.get("meta") or {}).get(k) != meta.get(k):
+                raise RuntimeError("G7/P5: после записи %s=%r, а просили %r" %
+                                   (k, (back.get("meta") or {}).get(k), meta.get(k)))
     return rel(abs_path)
 
 

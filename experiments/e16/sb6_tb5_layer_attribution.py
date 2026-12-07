@@ -16,6 +16,7 @@ import json
 import os
 import random
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -55,26 +56,64 @@ def ci_of(sorted_vals, nboot):
     return float(sorted_vals[int(0.025 * nboot)]), float(sorted_vals[int(0.975 * nboot)])
 
 
+def find_scope(mod, n_docs: int, n_pos_cap: int, explicit: str | None = None) -> str:
+    """Хэш чекпойнта берём ИЗ ИМЕНИ ФАЙЛА, а не пересчётом `scope_hash()` от ТЕКУЩЕГО sha.
+
+    Иначе любое (самое безобидное) изменение машины после прогона делает её собственные данные
+    недоступными ре-анализу, а правило 10 требует пересчитывать вердикты disk-only. Скоуп при
+    этом проверяется по полям самого чекпойнта, а `ckpt_load` дополнительно сверяет scope_hash
+    с содержимым — т.е. строгость не теряется, теряется только привязка к посвежевшему sha.
+    """
+    import glob
+    import json
+    if explicit:
+        return explicit
+    hits = []
+    for p in sorted(glob.glob(str(mod.CKPT_DIR / f"sb5_ckpt_{mod.REV}_*.json"))):
+        name = Path(p).name[len(f"sb5_ckpt_{mod.REV}_"):-len(".json")]
+        if "_" in name:            # дельта сессии — не самостоятельный скоуп
+            continue
+        sc = (json.load(open(p, encoding="utf-8")) or {}).get("scope") or {}
+        if (sc.get("n_eval_docs") == n_docs and sc.get("n_pos_cap") == n_pos_cap
+                and sc.get("dev") == str(mod.DEV) and sc.get("rev") == mod.REV):
+            hits.append((name, sc.get("script_sha")))
+    assert hits, (f"чекпойнта {mod.REV} на n_docs={n_docs}, cap={n_pos_cap}, dev={mod.DEV} нет — "
+                  f"сначала прогон")
+    assert len(hits) == 1, f"неоднозначно ({len(hits)} чекпойнта подходят): {hits} — передай --scope-hash"
+    return hits[0][0]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-docs", type=int, required=True)
     ap.add_argument("--n-pos-cap", type=int, default=2000)
     ap.add_argument("--nboot", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--scope-hash", default=None,
+                    help="явный хэш чекпойнта (по умолчанию ищется по полям скоупа)")
     args = ap.parse_args()
 
     os.environ.setdefault("SB5_DEV", "cpu")
     import e16s_sb5 as SB
 
     prov = provenance(os.path.abspath(__file__))
-    s_hash, sc = SB.scope_hash(args.n_docs, args.n_pos_cap)
+    s_hash = find_scope(SB, args.n_docs, args.n_pos_cap, args.scope_hash)
     ck = SB.ckpt_load(s_hash)
     assert ck, f"чекпойнт r6 (scope {s_hash}) не найден"
     acc, done = ck["acc"], list(ck.get("done") or [])
+    # Провенанс ДАННЫХ берётся из чекпойнта, а не из текущего файла машины: иначе ре-анализ
+    # (который и обязан быть возможен после правок кода) рисовал бы в артефакте sha кода,
+    # который эти числа никогда не считал — то самое враньё, ради которого заведен G7.
+    data_sha = (ck.get("scope") or {}).get("script_sha")
+    assert data_sha, f"в чекпойнте нет scope.script_sha — данные без отпечатка, анализ остановлен"
     prov["data_machine"] = {"machine": "e16s_sb5", "revision": SB.REV,
                             "script": "experiments/e16/e16s_sb5.py",
-                            "script_sha": SB.script_sha(), "scope_hash": s_hash,
-                            "n_docs_done": len(done)}
+                            "script_sha": data_sha,
+                            "script_sha_source": "scope_hash чекпойнта (кто РЕАЛЬНО считал данные)",
+                            "git_commit_at_data_run": (ck.get("provenance") or {}).get("git_commit"),
+                            "sha_of_machine_now": SB.script_sha(),
+                            "machine_changed_since_data": bool(SB.script_sha() != data_sha),
+                            "scope_hash": s_hash, "n_docs_done": len(done)}
     tk = Trackio(RUN_NAME, {"device": "cpu", "revision": REV, "nboot": args.nboot,
                             "n_docs_done": len(done), **prov})
     try:

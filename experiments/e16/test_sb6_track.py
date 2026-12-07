@@ -78,3 +78,38 @@ def test_trackio_disabled_is_inert():
     tk.finish({"ok": True})
     tk.finish({"ok": True})          # повторный finish не должен стрелять
     assert tk.done and tk.tr is None
+
+
+def test_write_artifact_ignores_stale_provenance_from_object(tmp_path):
+    """R3CODE/F2: `{**meta, **obj["meta"]}` позволял объекту принести чужой sha: проверялся
+    аргумент `meta`, а писался `obj.meta` — ровно механика r5. Теперь главенствует проверенный,
+    и артефакт перечитывается с диска."""
+    script = tmp_path / "x.py"
+    script.write_text("print(2)\n", encoding="utf-8")
+    good = {"script_sha": _sha(str(script)), "script": str(script), "git_commit": "e" * 40}
+    out = tmp_path / "results" / "e" / "stale.json"
+    T.write_artifact({"meta": {"script_sha": "a" * 64, "script": str(script),
+                               "git_commit": "f" * 40}, "metrics": {"y": 2}},
+                     str(out), meta=good)
+    d = json.load(open(out, encoding="utf-8"))
+    assert d["meta"]["script_sha"] == good["script_sha"], "в файл лёг непроверенный sha"
+    assert d["meta"]["git_commit"] == good["git_commit"]
+    assert d["metrics"] == {"y": 2}
+
+
+def test_write_artifact_rereads_and_rechecks(tmp_path, monkeypatch):
+    """Если записанный файл отличается от запрошенного — это падение, а не «проверили до»."""
+    script = tmp_path / "x.py"
+    script.write_text("print(3)\n", encoding="utf-8")
+    meta = {"script_sha": _sha(str(script)), "script": str(script), "git_commit": "1" * 40}
+    out = tmp_path / "results" / "e" / "tamper.json"
+    real = T.check_reconstructible
+    calls = {"n": 0}
+
+    def counting(m):
+        calls["n"] += 1
+        return real(m)
+
+    monkeypatch.setattr(T, "check_reconstructible", counting)
+    T.write_artifact({"metrics": {}}, str(out), meta=meta)
+    assert calls["n"] >= 2, "проверка после записи не выполняется (только до — не аргумент)"
