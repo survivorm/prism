@@ -1,0 +1,1515 @@
+{
+ "result": {
+  "inputs": {
+   "scope_hash": "1c90466e6b821aab",
+   "n_docs_done": 35,
+   "ks": [
+    3,
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+   ],
+   "arms": [
+    "base",
+    "chord",
+    "null_rand",
+    "null_wrong",
+    "oracle"
+   ],
+   "layers": [
+    "3",
+    "11",
+    "23"
+   ],
+   "boot_ci_cluster_sha": "7ad4d81a45befc7f8f0aef173d01faf4580abf3bdea110fe0f81dbeaea18a18d",
+   "rule": {
+    "min_k": 8,
+    "factor": 0.5,
+    "targets": {
+     "D_chord": 0.039,
+     "oracle": 0.2
+    }
+   }
+  },
+  "curves": {
+   "3|chord": [
+    {
+     "k": 3,
+     "k_used": 3,
+     "n_pos": 161,
+     "est": 0.039361,
+     "ci": [
+      -0.006311,
+      0.104794
+     ],
+     "zero_inside": true,
+     "width": 0.111104,
+     "se": 0.028343,
+     "mde80": 0.07936,
+     "boot_support": 10,
+     "quantile_representable": false
+    },
+    {
+     "k": 4,
+     "k_used": 4,
+     "n_pos": 222,
+     "est": 0.023039,
+     "ci": [
+      -0.020445,
+      0.081738
+     ],
+     "zero_inside": true,
+     "width": 0.102182,
+     "se": 0.026067,
+     "mde80": 0.072987,
+     "boot_support": 35,
+     "quantile_representable": false
+    },
+    {
+     "k": 8,
+     "k_used": 8,
+     "n_pos": 452,
+     "est": 0.021404,
+     "ci": [
+      -0.002626,
+      0.050379
+     ],
+     "zero_inside": true,
+     "width": 0.053005,
+     "se": 0.013522,
+     "mde80": 0.037861,
+     "boot_support": 6435,
+     "quantile_representable": true
+    },
+    {
+     "k": 12,
+     "k_used": 12,
+     "n_pos": 696,
+     "est": 0.02506,
+     "ci": [
+      0.006639,
+      0.044795
+     ],
+     "zero_inside": false,
+     "width": 0.038156,
+     "se": 0.009734,
+     "mde80": 0.027254,
+     "boot_support": 1352078,
+     "quantile_representable": true
+    },
+    {
+     "k": 16,
+     "k_used": 16,
+     "n_pos": 923,
+     "est": 0.0256,
+     "ci": [
+      0.011706,
+      0.040458
+     ],
+     "zero_inside": false,
+     "width": 0.028752,
+     "se": 0.007335,
+     "mde80": 0.020537,
+     "boot_support": 300540195,
+     "quantile_representable": true
+    },
+    {
+     "k": 24,
+     "k_used": 24,
+     "n_pos": 1411,
+     "est": 0.028632,
+     "ci": [
+      0.016886,
+      0.041196
+     ],
+     "zero_inside": false,
+     "width": 0.02431,
+     "se": 0.006201,
+     "mde80": 0.017364,
+     "boot_support": 16123801841550,
+     "quantile_representable": true
+    },
+    {
+     "k": 32,
+     "k_used": 32,
+     "n_pos": 1899,
+     "est": 0.026642,
+     "ci": [
+      0.017441,
+      0.036632
+     ],
+     "zero_inside": false,
+     "width": 0.019191,
+     "se": 0.004896,
+     "mde80": 0.013708,
+     "boot_support": 916312070471295267,
+     "quantile_representable": true
+    }
+   ],
+   "3|oracle": [
+    {
+     "k": 3,
+     "k_used": 3,
+     "n_pos": 161,
+     "est": 0.21039,
+     "ci": [
+      0.168206,
+      0.271597
+     ],
+     "zero_inside": false,
+     "width": 0.103391,
+     "se": 0.026375,
+     "mde80": 0.073851,
+     "boot_support": 10,
+     "quantile_representable": false
+    },
+    {
+     "k": 4,
+     "k_used": 4,
+     "n_pos": 222,
+     "est": 0.206574,
+     "ci": [
+      0.169733,
+      0.251251
+     ],
+     "zero_inside": false,
+     "width": 0.081517,
+     "se": 0.020795,
+     "mde80": 0.058227,
+     "boot_support": 35,
+     "quantile_representable": false
+    },
+    {
+     "k": 8,
+     "k_used": 8,
+     "n_pos": 452,
+     "est": 0.147354,
+     "ci": [
+      0.101033,
+      0.197626
+     ],
+     "zero_inside": false,
+     "width": 0.096593,
+     "se": 0.024641,
+     "mde80": 0.068995,
+     "boot_support": 6435,
+     "quantile_representable": true
+    },
+    {
+     "k": 12,
+     "k_used": 12,
+     "n_pos": 696,
+     "est": 0.134417,
+     "ci": [
+      0.10165,
+      0.171905
+     ],
+     "zero_inside": false,
+     "width": 0.070255,
+     "se": 0.017922,
+     "mde80": 0.050182,
+     "boot_support": 1352078,
+     "quantile_representable": true
+    },
+    {
+     "k": 16,
+     "k_used": 16,
+     "n_pos": 923,
+     "est": 0.121522,
+     "ci": [
+      0.093823,
+      0.151765
+     ],
+     "zero_inside": false,
+     "width": 0.057942,
+     "se": 0.014781,
+     "mde80": 0.041387,
+     "boot_support": 300540195,
+     "quantile_representable": true
+    },
+    {
+     "k": 24,
+     "k_used": 24,
+     "n_pos": 1411,
+     "est": 0.111106,
+     "ci": [
+      0.088258,
+      0.137451
+     ],
+     "zero_inside": false,
+     "width": 0.049193,
+     "se": 0.012549,
+     "mde80": 0.035138,
+     "boot_support": 16123801841550,
+     "quantile_representable": true
+    },
+    {
+     "k": 32,
+     "k_used": 32,
+     "n_pos": 1899,
+     "est": 0.103871,
+     "ci": [
+      0.086738,
+      0.126375
+     ],
+     "zero_inside": false,
+     "width": 0.039638,
+     "se": 0.010112,
+     "mde80": 0.028313,
+     "boot_support": 916312070471295267,
+     "quantile_representable": true
+    }
+   ],
+   "3|null_rand": [
+    {
+     "k": 3,
+     "k_used": 3,
+     "n_pos": 161,
+     "est": -0.019507,
+     "ci": [
+      -0.034381,
+      -0.010032
+     ],
+     "zero_inside": false,
+     "width": 0.024349,
+     "se": 0.006212,
+     "mde80": 0.017392,
+     "boot_support": 10,
+     "quantile_representable": false
+    },
+    {
+     "k": 4,
+     "k_used": 4,
+     "n_pos": 222,
+     "est": -0.018354,
+     "ci": [
+      -0.029614,
+      -0.010433
+     ],
+     "zero_inside": false,
+     "width": 0.019181,
+     "se": 0.004893,
+     "mde80": 0.013701,
+     "boot_support": 35,
+     "quantile_representable": false
+    },
+    {
+     "k": 8,
+     "k_used": 8,
+     "n_pos": 452,
+     "est": -0.025909,
+     "ci": [
+      -0.039511,
+      -0.014123
+     ],
+     "zero_inside": false,
+     "width": 0.025388,
+     "se": 0.006476,
+     "mde80": 0.018134,
+     "boot_support": 6435,
+     "quantile_representable": true
+    },
+    {
+     "k": 12,
+     "k_used": 12,
+     "n_pos": 696,
+     "est": -0.029415,
+     "ci": [
+      -0.043752,
+      -0.018051
+     ],
+     "zero_inside": false,
+     "width": 0.025701,
+     "se": 0.006556,
+     "mde80": 0.018358,
+     "boot_support": 1352078,
+     "quantile_representable": true
+    },
+    {
+     "k": 16,
+     "k_used": 16,
+     "n_pos": 923,
+     "est": -0.026639,
+     "ci": [
+      -0.03824,
+      -0.01617
+     ],
+     "zero_inside": false,
+     "width": 0.02207,
+     "se": 0.00563,
+     "mde80": 0.015764,
+     "boot_support": 300540195,
+     "quantile_representable": true
+    },
+    {
+     "k": 24,
+     "k_used": 24,
+     "n_pos": 1411,
+     "est": -0.02399,
+     "ci": [
+      -0.032199,
+      -0.016729
+     ],
+     "zero_inside": false,
+     "width": 0.015469,
+     "se": 0.003946,
+     "mde80": 0.01105,
+     "boot_support": 16123801841550,
+     "quantile_representable": true
+    },
+    {
+     "k": 32,
+     "k_used": 32,
+     "n_pos": 1899,
+     "est": -0.021581,
+     "ci": [
+      -0.028187,
+      -0.015721
+     ],
+     "zero_inside": false,
+     "width": 0.012466,
+     "se": 0.00318,
+     "mde80": 0.008905,
+     "boot_support": 916312070471295267,
+     "quantile_representable": true
+    }
+   ],
+   "3|null_wrong": [
+    {
+     "k": 3,
+     "k_used": 3,
+     "n_pos": 161,
+     "est": 0.023114,
+     "ci": [
+      0.013904,
+      0.032793
+     ],
+     "zero_inside": false,
+     "width": 0.018889,
+     "se": 0.004819,
+     "mde80": 0.013492,
+     "boot_support": 10,
+     "quantile_representable": false
+    },
+    {
+     "k": 4,
+     "k_used": 4,
+     "n_pos": 222,
+     "est": -0.002262,
+     "ci": [
+      -0.045743,
+      0.030781
+     ],
+     "zero_inside": true,
+     "width": 0.076523,
+     "se": 0.019521,
+     "mde80": 0.054659,
+     "boot_support": 35,
+     "quantile_representable": false
+    },
+    {
+     "k": 8,
+     "k_used": 8,
+     "n_pos": 452,
+     "est": -0.009233,
+     "ci": [
+      -0.033388,
+      0.011953
+     ],
+     "zero_inside": true,
+     "width": 0.045341,
+     "se": 0.011567,
+     "mde80": 0.032387,
+     "boot_support": 6435,
+     "quantile_representable": true
+    },
+    {
+     "k": 12,
+     "k_used": 12,
+     "n_pos": 696,
+     "est": -0.003026,
+     "ci": [
+      -0.020526,
+      0.011906
+     ],
+     "zero_inside": true,
+     "width": 0.032432,
+     "se": 0.008274,
+     "mde80": 0.023166,
+     "boot_support": 1352078,
+     "quantile_representable": true
+    },
+    {
+     "k": 16,
+     "k_used": 16,
+     "n_pos": 923,
+     "est": -0.000947,
+     "ci": [
+      -0.014545,
+      0.010884
+     ],
+     "zero_inside": true,
+     "width": 0.025429,
+     "se": 0.006487,
+     "mde80": 0.018164,
+     "boot_support": 300540195,
+     "quantile_representable": true
+    },
+    {
+     "k": 24,
+     "k_used": 24,
+     "n_pos": 1411,
+     "est": 0.003573,
+     "ci": [
+      -0.00713,
+      0.013228
+     ],
+     "zero_inside": true,
+     "width": 0.020359,
+     "se": 0.005194,
+     "mde80": 0.014542,
+     "boot_support": 16123801841550,
+     "quantile_representable": true
+    },
+    {
+     "k": 32,
+     "k_used": 32,
+     "n_pos": 1899,
+     "est": 0.000965,
+     "ci": [
+      -0.006263,
+      0.008373
+     ],
+     "zero_inside": true,
+     "width": 0.014635,
+     "se": 0.003734,
+     "mde80": 0.010454,
+     "boot_support": 916312070471295267,
+     "quantile_representable": true
+    }
+   ],
+   "11|chord": [
+    {
+     "k": 3,
+     "k_used": 3,
+     "n_pos": 161,
+     "est": 0.032615,
+     "ci": [
+      0.001311,
+      0.053201
+     ],
+     "zero_inside": false,
+     "width": 0.05189,
+     "se": 0.013237,
+     "mde80": 0.037064,
+     "boot_support": 10,
+     "quantile_representable": false
+    },
+    {
+     "k": 4,
+     "k_used": 4,
+     "n_pos": 222,
+     "est": 0.026021,
+     "ci": [
+      0.004964,
+      0.05171
+     ],
+     "zero_inside": false,
+     "width": 0.046745,
+     "se": 0.011925,
+     "mde80": 0.03339,
+     "boot_support": 35,
+     "quantile_representable": false
+    },
+    {
+     "k": 8,
+     "k_used": 8,
+     "n_pos": 452,
+     "est": 0.022463,
+     "ci": [
+      0.011464,
+      0.036401
+     ],
+     "zero_inside": false,
+     "width": 0.024937,
+     "se": 0.006361,
+     "mde80": 0.017812,
+     "boot_support": 6435,
+     "quantile_representable": true
+    },
+    {
+     "k": 12,
+     "k_used": 12,
+     "n_pos": 696,
+     "est": 0.021926,
+     "ci": [
+      0.012845,
+      0.032288
+     ],
+     "zero_inside": false,
+     "width": 0.019443,
+     "se": 0.00496,
+     "mde80": 0.013888,
+     "boot_support": 1352078,
+     "quantile_representable": true
+    },
+    {
+     "k": 16,
+     "k_used": 16,
+     "n_pos": 923,
+     "est": 0.024009,
+     "ci": [
+      0.016732,
+      0.031329
+     ],
+     "zero_inside": false,
+     "width": 0.014597,
+     "se": 0.003724,
+     "mde80": 0.010427,
+     "boot_support": 300540195,
+     "quantile_representable": true
+    },
+    {
+     "k": 24,
+     "k_used": 24,
+     "n_pos": 1411,
+     "est": 0.021972,
+     "ci": [
+      0.015096,
+      0.028849
+     ],
+     "zero_inside": false,
+     "width": 0.013753,
+     "se": 0.003508,
+     "mde80": 0.009824,
+     "boot_support": 16123801841550,
+     "quantile_representable": true
+    },
+    {
+     "k": 32,
+     "k_used": 32,
+     "n_pos": 1899,
+     "est": 0.020882,
+     "ci": [
+      0.015992,
+      0.026762
+     ],
+     "zero_inside": false,
+     "width": 0.01077,
+     "se": 0.002748,
+     "mde80": 0.007693,
+     "boot_support": 916312070471295267,
+     "quantile_representable": true
+    }
+   ],
+   "11|oracle": [
+    {
+     "k": 3,
+     "k_used": 3,
+     "n_pos": 161,
+     "est": 0.329658,
+     "ci": [
+      0.249611,
+      0.455191
+     ],
+     "zero_inside": false,
+     "width": 0.20558,
+     "se": 0.052444,
+     "mde80": 0.146843,
+     "boot_support": 10,
+     "quantile_representable": false
+    },
+    {
+     "k": 4,
+     "k_used": 4,
+     "n_pos": 222,
+     "est": 0.331037,
+     "ci": [
+      0.253083,
+      0.420639
+     ],
+     "zero_inside": false,
+     "width": 0.167556,
+     "se": 0.042744,
+     "mde80": 0.119683,
+     "boot_support": 35,
+     "quantile_representable": false
+    },
+    {
+     "k": 8,
+     "k_used": 8,
+     "n_pos": 452,
+     "est": 0.225513,
+     "ci": [
+      0.151268,
+      0.31533
+     ],
+     "zero_inside": false,
+     "width": 0.164062,
+     "se": 0.041853,
+     "mde80": 0.117187,
+     "boot_support": 6435,
+     "quantile_representable": true
+    },
+    {
+     "k": 12,
+     "k_used": 12,
+     "n_pos": 696,
+     "est": 0.201504,
+     "ci": [
+      0.14914,
+      0.264452
+     ],
+     "zero_inside": false,
+     "width": 0.115312,
+     "se": 0.029416,
+     "mde80": 0.082365,
+     "boot_support": 1352078,
+     "quantile_representable": true
+    },
+    {
+     "k": 16,
+     "k_used": 16,
+     "n_pos": 923,
+     "est": 0.1857,
+     "ci": [
+      0.145103,
+      0.237285
+     ],
+     "zero_inside": false,
+     "width": 0.092182,
+     "se": 0.023516,
+     "mde80": 0.065844,
+     "boot_support": 300540195,
+     "quantile_representable": true
+    },
+    {
+     "k": 24,
+     "k_used": 24,
+     "n_pos": 1411,
+     "est": 0.174232,
+     "ci": [
+      0.144842,
+      0.21046
+     ],
+     "zero_inside": false,
+     "width": 0.065618,
+     "se": 0.016739,
+     "mde80": 0.04687,
+     "boot_support": 16123801841550,
+     "quantile_representable": true
+    },
+    {
+     "k": 32,
+     "k_used": 32,
+     "n_pos": 1899,
+     "est": 0.159936,
+     "ci": [
+      0.137317,
+      0.191066
+     ],
+     "zero_inside": false,
+     "width": 0.053748,
+     "se": 0.013711,
+     "mde80": 0.038392,
+     "boot_support": 916312070471295267,
+     "quantile_representable": true
+    }
+   ],
+   "11|null_rand": [
+    {
+     "k": 3,
+     "k_used": 3,
+     "n_pos": 161,
+     "est": -0.03892,
+     "ci": [
+      -0.042474,
+      -0.034248
+     ],
+     "zero_inside": false,
+     "width": 0.008226,
+     "se": 0.002098,
+     "mde80": 0.005876,
+     "boot_support": 10,
+     "quantile_representable": false
+    },
+    {
+     "k": 4,
+     "k_used": 4,
+     "n_pos": 222,
+     "est": -0.028916,
+     "ci": [
+      -0.041769,
+      -0.010446
+     ],
+     "zero_inside": false,
+     "width": 0.031323,
+     "se": 0.007991,
+     "mde80": 0.022374,
+     "boot_support": 35,
+     "quantile_representable": false
+    },
+    {
+     "k": 8,
+     "k_used": 8,
+     "n_pos": 452,
+     "est": -0.022661,
+     "ci": [
+      -0.034031,
+      -0.01239
+     ],
+     "zero_inside": false,
+     "width": 0.021642,
+     "se": 0.005521,
+     "mde80": 0.015458,
+     "boot_support": 6435,
+     "quantile_representable": true
+    },
+    {
+     "k": 12,
+     "k_used": 12,
+     "n_pos": 696,
+     "est": -0.022194,
+     "ci": [
+      -0.031281,
+      -0.01425
+     ],
+     "zero_inside": false,
+     "width": 0.017031,
+     "se": 0.004345,
+     "mde80": 0.012165,
+     "boot_support": 1352078,
+     "quantile_representable": true
+    },
+    {
+     "k": 16,
+     "k_used": 16,
+     "n_pos": 923,
+     "est": -0.021923,
+     "ci": [
+      -0.028542,
+      -0.01603
+     ],
+     "zero_inside": false,
+     "width": 0.012511,
+     "se": 0.003192,
+     "mde80": 0.008937,
+     "boot_support": 300540195,
+     "quantile_representable": true
+    },
+    {
+     "k": 24,
+     "k_used": 24,
+     "n_pos": 1411,
+     "est": -0.019002,
+     "ci": [
+      -0.024221,
+      -0.013279
+     ],
+     "zero_inside": false,
+     "width": 0.010941,
+     "se": 0.002791,
+     "mde80": 0.007815,
+     "boot_support": 16123801841550,
+     "quantile_representable": true
+    },
+    {
+     "k": 32,
+     "k_used": 32,
+     "n_pos": 1899,
+     "est": -0.018034,
+     "ci": [
+      -0.022047,
+      -0.014279
+     ],
+     "zero_inside": false,
+     "width": 0.007768,
+     "se": 0.001982,
+     "mde80": 0.005548,
+     "boot_support": 916312070471295267,
+     "quantile_representable": true
+    }
+   ],
+   "11|null_wrong": [
+    {
+     "k": 3,
+     "k_used": 3,
+     "n_pos": 161,
+     "est": 0.004923,
+     "ci": [
+      -0.034251,
+      0.041974
+     ],
+     "zero_inside": true,
+     "width": 0.076225,
+     "se": 0.019445,
+     "mde80": 0.054447,
+     "boot_support": 10,
+     "quantile_representable": false
+    },
+    {
+     "k": 4,
+     "k_used": 4,
+     "n_pos": 222,
+     "est": -0.000373,
+     "ci": [
+      -0.026786,
+      0.028819
+     ],
+     "zero_inside": true,
+     "width": 0.055605,
+     "se": 0.014185,
+     "mde80": 0.039718,
+     "boot_support": 35,
+     "quantile_representable": false
+    },
+    {
+     "k": 8,
+     "k_used": 8,
+     "n_pos": 452,
+     "est": 0.005084,
+     "ci": [
+      -0.010106,
+      0.0213
+     ],
+     "zero_inside": true,
+     "width": 0.031405,
+     "se": 0.008012,
+     "mde80": 0.022432,
+     "boot_support": 6435,
+     "quantile_representable": true
+    },
+    {
+     "k": 12,
+     "k_used": 12,
+     "n_pos": 696,
+     "est": 0.006266,
+     "ci": [
+      -0.004724,
+      0.016853
+     ],
+     "zero_inside": true,
+     "width": 0.021577,
+     "se": 0.005504,
+     "mde80": 0.015412,
+     "boot_support": 1352078,
+     "quantile_representable": true
+    },
+    {
+     "k": 16,
+     "k_used": 16,
+     "n_pos": 923,
+     "est": 0.007197,
+     "ci": [
+      -0.000699,
+      0.014829
+     ],
+     "zero_inside": true,
+     "width": 0.015528,
+     "se": 0.003961,
+     "mde80": 0.011091,
+     "boot_support": 300540195,
+     "quantile_representable": true
+    },
+    {
+     "k": 24,
+     "k_used": 24,
+     "n_pos": 1411,
+     "est": 0.005795,
+     "ci": [
+      0.0001,
+      0.010978
+     ],
+     "zero_inside": false,
+     "width": 0.010878,
+     "se": 0.002775,
+     "mde80": 0.00777,
+     "boot_support": 16123801841550,
+     "quantile_representable": true
+    },
+    {
+     "k": 32,
+     "k_used": 32,
+     "n_pos": 1899,
+     "est": 0.004611,
+     "ci": [
+      -1e-06,
+      0.00948
+     ],
+     "zero_inside": true,
+     "width": 0.009481,
+     "se": 0.002419,
+     "mde80": 0.006772,
+     "boot_support": 916312070471295267,
+     "quantile_representable": true
+    }
+   ],
+   "23|chord": [
+    {
+     "k": 3,
+     "k_used": 3,
+     "n_pos": 161,
+     "est": 0.04386,
+     "ci": [
+      0.027532,
+      0.060028
+     ],
+     "zero_inside": false,
+     "width": 0.032496,
+     "se": 0.00829,
+     "mde80": 0.023211,
+     "boot_support": 10,
+     "quantile_representable": false
+    },
+    {
+     "k": 4,
+     "k_used": 4,
+     "n_pos": 222,
+     "est": 0.042423,
+     "ci": [
+      0.030568,
+      0.063156
+     ],
+     "zero_inside": false,
+     "width": 0.032588,
+     "se": 0.008313,
+     "mde80": 0.023277,
+     "boot_support": 35,
+     "quantile_representable": false
+    },
+    {
+     "k": 8,
+     "k_used": 8,
+     "n_pos": 452,
+     "est": 0.0441,
+     "ci": [
+      0.034699,
+      0.055408
+     ],
+     "zero_inside": false,
+     "width": 0.02071,
+     "se": 0.005283,
+     "mde80": 0.014793,
+     "boot_support": 6435,
+     "quantile_representable": true
+    },
+    {
+     "k": 12,
+     "k_used": 12,
+     "n_pos": 696,
+     "est": 0.044918,
+     "ci": [
+      0.037481,
+      0.053773
+     ],
+     "zero_inside": false,
+     "width": 0.016292,
+     "se": 0.004156,
+     "mde80": 0.011637,
+     "boot_support": 1352078,
+     "quantile_representable": true
+    },
+    {
+     "k": 16,
+     "k_used": 16,
+     "n_pos": 923,
+     "est": 0.046234,
+     "ci": [
+      0.039583,
+      0.05278
+     ],
+     "zero_inside": false,
+     "width": 0.013197,
+     "se": 0.003367,
+     "mde80": 0.009427,
+     "boot_support": 300540195,
+     "quantile_representable": true
+    },
+    {
+     "k": 24,
+     "k_used": 24,
+     "n_pos": 1411,
+     "est": 0.044551,
+     "ci": [
+      0.039216,
+      0.050322
+     ],
+     "zero_inside": false,
+     "width": 0.011106,
+     "se": 0.002833,
+     "mde80": 0.007933,
+     "boot_support": 16123801841550,
+     "quantile_representable": true
+    },
+    {
+     "k": 32,
+     "k_used": 32,
+     "n_pos": 1899,
+     "est": 0.043772,
+     "ci": [
+      0.039416,
+      0.048595
+     ],
+     "zero_inside": false,
+     "width": 0.009179,
+     "se": 0.002342,
+     "mde80": 0.006556,
+     "boot_support": 916312070471295267,
+     "quantile_representable": true
+    }
+   ],
+   "23|oracle": [
+    {
+     "k": 3,
+     "k_used": 3,
+     "n_pos": 161,
+     "est": 0.486397,
+     "ci": [
+      0.38584,
+      0.634524
+     ],
+     "zero_inside": false,
+     "width": 0.248684,
+     "se": 0.06344,
+     "mde80": 0.177631,
+     "boot_support": 10,
+     "quantile_representable": false
+    },
+    {
+     "k": 4,
+     "k_used": 4,
+     "n_pos": 222,
+     "est": 0.478008,
+     "ci": [
+      0.396039,
+      0.58986
+     ],
+     "zero_inside": false,
+     "width": 0.193822,
+     "se": 0.049444,
+     "mde80": 0.138444,
+     "boot_support": 35,
+     "quantile_representable": false
+    },
+    {
+     "k": 8,
+     "k_used": 8,
+     "n_pos": 452,
+     "est": 0.340503,
+     "ci": [
+      0.242476,
+      0.452682
+     ],
+     "zero_inside": false,
+     "width": 0.210206,
+     "se": 0.053624,
+     "mde80": 0.150147,
+     "boot_support": 6435,
+     "quantile_representable": true
+    },
+    {
+     "k": 12,
+     "k_used": 12,
+     "n_pos": 696,
+     "est": 0.315139,
+     "ci": [
+      0.247966,
+      0.396163
+     ],
+     "zero_inside": false,
+     "width": 0.148197,
+     "se": 0.037805,
+     "mde80": 0.105855,
+     "boot_support": 1352078,
+     "quantile_representable": true
+    },
+    {
+     "k": 16,
+     "k_used": 16,
+     "n_pos": 923,
+     "est": 0.296339,
+     "ci": [
+      0.243036,
+      0.359801
+     ],
+     "zero_inside": false,
+     "width": 0.116765,
+     "se": 0.029787,
+     "mde80": 0.083403,
+     "boot_support": 300540195,
+     "quantile_representable": true
+    },
+    {
+     "k": 24,
+     "k_used": 24,
+     "n_pos": 1411,
+     "est": 0.279874,
+     "ci": [
+      0.24127,
+      0.327802
+     ],
+     "zero_inside": false,
+     "width": 0.086532,
+     "se": 0.022075,
+     "mde80": 0.061809,
+     "boot_support": 16123801841550,
+     "quantile_representable": true
+    },
+    {
+     "k": 32,
+     "k_used": 32,
+     "n_pos": 1899,
+     "est": 0.262689,
+     "ci": [
+      0.233357,
+      0.301351
+     ],
+     "zero_inside": false,
+     "width": 0.067994,
+     "se": 0.017345,
+     "mde80": 0.048567,
+     "boot_support": 916312070471295267,
+     "quantile_representable": true
+    }
+   ],
+   "23|null_rand": [
+    {
+     "k": 3,
+     "k_used": 3,
+     "n_pos": 161,
+     "est": -0.074185,
+     "ci": [
+      -0.085024,
+      -0.0632
+     ],
+     "zero_inside": false,
+     "width": 0.021824,
+     "se": 0.005567,
+     "mde80": 0.015589,
+     "boot_support": 10,
+     "quantile_representable": false
+    },
+    {
+     "k": 4,
+     "k_used": 4,
+     "n_pos": 222,
+     "est": -0.070924,
+     "ci": [
+      -0.084518,
+      -0.062757
+     ],
+     "zero_inside": false,
+     "width": 0.021761,
+     "se": 0.005551,
+     "mde80": 0.015543,
+     "boot_support": 35,
+     "quantile_representable": false
+    },
+    {
+     "k": 8,
+     "k_used": 8,
+     "n_pos": 452,
+     "est": -0.059326,
+     "ci": [
+      -0.07131,
+      -0.04765
+     ],
+     "zero_inside": false,
+     "width": 0.02366,
+     "se": 0.006036,
+     "mde80": 0.0169,
+     "boot_support": 6435,
+     "quantile_representable": true
+    },
+    {
+     "k": 12,
+     "k_used": 12,
+     "n_pos": 696,
+     "est": -0.051904,
+     "ci": [
+      -0.0619,
+      -0.041928
+     ],
+     "zero_inside": false,
+     "width": 0.019973,
+     "se": 0.005095,
+     "mde80": 0.014266,
+     "boot_support": 1352078,
+     "quantile_representable": true
+    },
+    {
+     "k": 16,
+     "k_used": 16,
+     "n_pos": 923,
+     "est": -0.050593,
+     "ci": [
+      -0.05878,
+      -0.043042
+     ],
+     "zero_inside": false,
+     "width": 0.015738,
+     "se": 0.004015,
+     "mde80": 0.011241,
+     "boot_support": 300540195,
+     "quantile_representable": true
+    },
+    {
+     "k": 24,
+     "k_used": 24,
+     "n_pos": 1411,
+     "est": -0.046928,
+     "ci": [
+      -0.053631,
+      -0.041206
+     ],
+     "zero_inside": false,
+     "width": 0.012424,
+     "se": 0.003169,
+     "mde80": 0.008875,
+     "boot_support": 16123801841550,
+     "quantile_representable": true
+    },
+    {
+     "k": 32,
+     "k_used": 32,
+     "n_pos": 1899,
+     "est": -0.046846,
+     "ci": [
+      -0.052096,
+      -0.041697
+     ],
+     "zero_inside": false,
+     "width": 0.010399,
+     "se": 0.002653,
+     "mde80": 0.007428,
+     "boot_support": 916312070471295267,
+     "quantile_representable": true
+    }
+   ],
+   "23|null_wrong": [
+    {
+     "k": 3,
+     "k_used": 3,
+     "n_pos": 161,
+     "est": -0.027643,
+     "ci": [
+      -0.061331,
+      0.009753
+     ],
+     "zero_inside": true,
+     "width": 0.071084,
+     "se": 0.018134,
+     "mde80": 0.050774,
+     "boot_support": 10,
+     "quantile_representable": false
+    },
+    {
+     "k": 4,
+     "k_used": 4,
+     "n_pos": 222,
+     "est": -0.02143,
+     "ci": [
+      -0.050455,
+      0.002362
+     ],
+     "zero_inside": true,
+     "width": 0.052816,
+     "se": 0.013474,
+     "mde80": 0.037726,
+     "boot_support": 35,
+     "quantile_representable": false
+    },
+    {
+     "k": 8,
+     "k_used": 8,
+     "n_pos": 452,
+     "est": -0.023133,
+     "ci": [
+      -0.038812,
+      -0.008203
+     ],
+     "zero_inside": false,
+     "width": 0.030609,
+     "se": 0.007808,
+     "mde80": 0.021863,
+     "boot_support": 6435,
+     "quantile_representable": true
+    },
+    {
+     "k": 12,
+     "k_used": 12,
+     "n_pos": 696,
+     "est": -0.025777,
+     "ci": [
+      -0.036739,
+      -0.014578
+     ],
+     "zero_inside": false,
+     "width": 0.022162,
+     "se": 0.005653,
+     "mde80": 0.01583,
+     "boot_support": 1352078,
+     "quantile_representable": true
+    },
+    {
+     "k": 16,
+     "k_used": 16,
+     "n_pos": 923,
+     "est": -0.028955,
+     "ci": [
+      -0.039269,
+      -0.019173
+     ],
+     "zero_inside": false,
+     "width": 0.020096,
+     "se": 0.005127,
+     "mde80": 0.014355,
+     "boot_support": 300540195,
+     "quantile_representable": true
+    },
+    {
+     "k": 24,
+     "k_used": 24,
+     "n_pos": 1411,
+     "est": -0.02891,
+     "ci": [
+      -0.037121,
+      -0.020569
+     ],
+     "zero_inside": false,
+     "width": 0.016553,
+     "se": 0.004223,
+     "mde80": 0.011823,
+     "boot_support": 16123801841550,
+     "quantile_representable": true
+    },
+    {
+     "k": 32,
+     "k_used": 32,
+     "n_pos": 1899,
+     "est": -0.03,
+     "ci": [
+      -0.03656,
+      -0.023359
+     ],
+     "zero_inside": false,
+     "width": 0.013201,
+     "se": 0.003368,
+     "mde80": 0.009429,
+     "boot_support": 916312070471295267,
+     "quantile_representable": true
+    }
+   ]
+  },
+  "decisions": {
+   "3|chord": {
+    "expected_effect_nat": 0.039,
+    "min_k_for_verdict": 24,
+    "possible_at_measured_scope": true,
+    "first_k_with_ci_excluding_zero": 12,
+    "note": "вердикт возможен с k=24"
+   },
+   "3|oracle": {
+    "expected_effect_nat": 0.2,
+    "min_k_for_verdict": 8,
+    "possible_at_measured_scope": true,
+    "first_k_with_ci_excluding_zero": 3,
+    "note": "вердикт возможен с k=8"
+   },
+   "3|null_rand": {
+    "expected_effect_nat": 0.039,
+    "min_k_for_verdict": 8,
+    "possible_at_measured_scope": true,
+    "first_k_with_ci_excluding_zero": 3,
+    "note": "вердикт возможен с k=8"
+   },
+   "3|null_wrong": {
+    "expected_effect_nat": 0.039,
+    "min_k_for_verdict": 16,
+    "possible_at_measured_scope": true,
+    "first_k_with_ci_excluding_zero": 3,
+    "note": "вердикт возможен с k=16"
+   },
+   "11|chord": {
+    "expected_effect_nat": 0.039,
+    "min_k_for_verdict": 8,
+    "possible_at_measured_scope": true,
+    "first_k_with_ci_excluding_zero": 3,
+    "note": "вердикт возможен с k=8"
+   },
+   "11|oracle": {
+    "expected_effect_nat": 0.2,
+    "min_k_for_verdict": 12,
+    "possible_at_measured_scope": true,
+    "first_k_with_ci_excluding_zero": 3,
+    "note": "вердикт возможен с k=12"
+   },
+   "11|null_rand": {
+    "expected_effect_nat": 0.039,
+    "min_k_for_verdict": 8,
+    "possible_at_measured_scope": true,
+    "first_k_with_ci_excluding_zero": 3,
+    "note": "вердикт возможен с k=8"
+   },
+   "11|null_wrong": {
+    "expected_effect_nat": 0.039,
+    "min_k_for_verdict": 12,
+    "possible_at_measured_scope": true,
+    "first_k_with_ci_excluding_zero": 24,
+    "note": "вердикт возможен с k=12"
+   },
+   "23|chord": {
+    "expected_effect_nat": 0.039,
+    "min_k_for_verdict": 8,
+    "possible_at_measured_scope": true,
+    "first_k_with_ci_excluding_zero": 3,
+    "note": "вердикт возможен с k=8"
+   },
+   "23|oracle": {
+    "expected_effect_nat": 0.2,
+    "min_k_for_verdict": 16,
+    "possible_at_measured_scope": true,
+    "first_k_with_ci_excluding_zero": 3,
+    "note": "вердикт возможен с k=16"
+   },
+   "23|null_rand": {
+    "expected_effect_nat": 0.039,
+    "min_k_for_verdict": 8,
+    "possible_at_measured_scope": true,
+    "first_k_with_ci_excluding_zero": 3,
+    "note": "вердикт возможен с k=8"
+   },
+   "23|null_wrong": {
+    "expected_effect_nat": 0.039,
+    "min_k_for_verdict": 12,
+    "possible_at_measured_scope": true,
+    "first_k_with_ci_excluding_zero": 8,
+    "note": "вердикт возможен с k=12"
+   }
+  },
+  "control": {
+   "oracle_first_zero_out": {
+    "3|oracle": 3,
+    "11|oracle": 3,
+    "23|oracle": 3
+   },
+   "ok": true
+  }
+ },
+ "meta": {
+  "script": "experiments/e16/sb6_tb4_ci_band.py",
+  "script_sha": "45299f301c3116c6e528a297b2fdb591518fd30202abdd6443b25a06bd7d8d8a",
+  "git_commit": "62224214b4bc5792e0a95fbd125675ebc5321ffa",
+  "git_dirty_at_launch": false,
+  "launched_at": "2026-12-07T12:57:31.113364",
+  "data_machine": {
+   "machine": "e16s_sb5",
+   "revision": "r6",
+   "script": "experiments/e16/e16s_sb5.py",
+   "script_sha": "7ad4d81a45befc7f8f0aef173d01faf4580abf3bdea110fe0f81dbeaea18a18d"
+  }
+ }
+}

@@ -1,0 +1,29 @@
+[12:57:33] resume: чекпоинт 35 доков готово (позиций 2000)
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp117_sb6_tb4_ci_band_r1
+[trackio] stage load_ckpt @ 1s
+[trackio] stage band_3_chord @ 1s
+[trackio] stage band_3_oracle @ 1s
+[trackio] stage band_3_null_rand @ 1s
+[trackio] stage band_3_null_wrong @ 1s
+[trackio] stage band_11_chord @ 1s
+[trackio] stage band_11_oracle @ 1s
+[trackio] stage band_11_null_rand @ 1s
+[trackio] stage band_11_null_wrong @ 1s
+[trackio] stage band_23_chord @ 1s
+[trackio] stage band_23_oracle @ 1s
+[trackio] stage band_23_null_rand @ 1s
+[trackio] stage band_23_null_wrong @ 1s
+[trackio] stage decide @ 1s
+[trackio] stage artifact @ 1s
+TB4_BAND {"control": {"ok": true, "oracle_first_zero_out": {"11|oracle": 3, "23|oracle": 3, "3|oracle": 3}}, "decisions": {"11|chord": {"expected_effect_nat": 0.039, "first_k_with_ci_excluding_zero": 3, "min_k_for_verdict": 8, "note": "\u0432\u0435\u0440\u0434\u0438\u043a\u0442 \u0432\u043e\u0437\u043c\u043e\u0436\u0435\u043d \u0441 k=8", "possible_at_measured_scope": true}, "11|null_rand": {"expected_effect_nat": 0.039, "first_k_with_ci_excluding_zero": 3, "min_k_for_verdict": 8, "note": "\u0432\u0435\u0440\u0434\u0438\u043a\u0442 \u0432\u043e\u0437\u043c\u043e\u0436\u0435\u043d \u0441 k=8", "possible_at_measured_scope": true}, "11|null_wrong": {"expected_effect_nat": 0.039, "first_k_with_ci_excluding_zero": 24, "min_k_for_verdict": 12, "note": "\u0432\u0435\u0440\u0434\u0438\u043a\u0442 \u0432\u043e\u0437\u043c\u043e\u0436\u0435\u043d \u0441 k=12", "possible_at_measured_scope": true}, "11|oracle": {"expected_effect_nat": 0.2, "first_k_with_ci_excluding_zero": 3, "min_k_for_verdict": 12, "note": "\u0432\u0435\u0440\u0434\u0438\u043a\u0442 \u0432\u043e\u0437\u043c\u043e\u0436\u0435\u043d \u0441 k=12", "possible_at_measured_scope": true}, "23|chord": {"expected_effect_nat": 0.039, "first_k_with_ci_excluding_zero": 3, "min_k_for_verdict": 8, "note": "\u0432\u0435\u0440\u0434\u0438\u043a\u0442 \u0432\u043e\u0437\u043c\u043e\u0436\u0435\u043d \u0441 k=8", "possible_at_measured_scope": true}, "23|null_rand": {"expected_effect_nat": 0.039, "first_k_with_ci_excluding_zero": 3, "min_k_for_verdict": 8, "note": "\u0432\u0435\u0440\u0434\u0438\u043a\u0442 \u0432\u043e\u0437\u043c\u043e\u0436\u0435\u043d \u0441 k=8", "possible_at_measured_scope": true}, "23|null_wrong": {"expected_effect_nat": 0.039, "first_k_with_ci_excluding_zero": 8, "min_k_for_verdict": 12, "note": "\u0432\u0435\u0440\u0434\u0438\u043a\u0442 \u0432\u043e\u0437\u043c\u043e\u0436\u0435\u043d \u0441 k=12", "possible_at_measured_scope": true}, "23|oracle": {"expected_effect_nat": 0.2, "first_k_with_ci_excluding_zero": 3, "min_k_for_verdict": 16, "note": "\u0432\u0435\u0440\u0434\u0438\u043a\u0442 \u0432\u043e\u0437\u043c\u043e\u0436\u0435\u043d \u0441 k=16", "possible_at_measured_scope": true}, "3|chord": {"expected_effect_nat": 0.039, "first_k_with_ci_excluding_zero": 12, "min_k_for_verdict": 24, "note": "\u0432\u0435\u0440\u0434\u0438\u043a\u0442 \u0432\u043e\u0437\u043c\u043e\u0436\u0435\u043d \u0441 k=24", "possible_at_measured_scope": true}, "3|null_rand": {"expected_effect_nat": 0.039, "first_k_with_ci_excluding_zero": 3, "min_k_for_verdict": 8, "note": "\u0432\u0435\u0440\u0434\u0438\u043a\u0442 \u0432\u043e\u0437\u043c\u043e\u0436\u0435\u043d \u0441 k=8", "possible_at_measured_scope": true}, "3|null_wrong": {"expected_effect_nat": 0.039, "first_k_with_ci_excluding_zero": 3, "min_k_for_verdict": 16, "note": "\u0432\u0435\u0440\u0434\u0438\u043a\u0442 \u0432\u043e\u0437\u043c\u043e\u0436\u0435\u043d \u0441 k=16", "possible_at_measured_scope": true}, "3|oracle": {"expected_effect_nat": 0.2, "first_k_with_ci_excluding_zero": 3, "min_k_for_verdict": 8, "note": "\u0432\u0435\u0440\u0434\u0438\u043a\u0442 \u0432\u043e\u0437\u043c\u043e\u0436\u0435\u043d \u0441 k=8", "possible_at_measured_scope": true}}}
+TB4_ARTIFACT results/E16s/exp117_sb6_tb4_ci_band_r1.json
+* Run finished. Uploading logs to Trackio (please wait...)
+TB4_DONE ok=True k_max=32
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0

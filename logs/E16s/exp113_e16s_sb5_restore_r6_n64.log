@@ -1,0 +1,50 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp113_e16s_sb5_restore_r6
+[12:30:52] stage load @ 1s
+[12:30:52] store docs=512 n_pos=30748
+[12:30:52] store_probe(S5): 0149141e9b9aae95 OK (h_Q[3][:200]+h_F[0][:200])
+[12:30:52] folds_partition OK: 8 фолдов, 30748 строк стора, дизъюнктны и полны
+[12:31:03] fit l=3 (chord/PM) r2_loo=0.9352 lam=1.0e-01 dist_I(folds)=[0.159, 0.158, 0.159, 0.159, 0.159, 0.158, 0.159, 0.159]
+[12:31:14] fit l=11 (chord/PM) r2_loo=0.9287 lam=1.0e-01 dist_I(folds)=[0.16, 0.161, 0.161, 0.16, 0.161, 0.16, 0.161, 0.161]
+[12:31:24] fit l=23 (chord/PM) r2_loo=0.9362 lam=1.0e-01 dist_I(folds)=[0.155, 0.155, 0.155, 0.155, 0.155, 0.155, 0.155, 0.155]
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:  33%|███▎      | 106/320 [00:00<00:00, 1026.79it/s]Loading weights:  77%|███████▋  | 245/320 [00:00<00:00, 1237.57it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 1216.58it/s]
+[12:31:30] _load_causal: исходный dtype={'torch.float32'} → после .float()={'torch.float32'} (остался на CPU)
+[12:31:37] quant_fpanalyze: {'sha256': '1a73ca54dbcf2a5e', 'n': 187} pin=1a73ca54dbcf2a5e DEV->cpu
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:00<00:44,  7.14it/s]Loading weights:  58%|█████▊    | 187/320 [00:00<00:00, 935.43it/s]Loading weights:  92%|█████████▏| 295/320 [00:00<00:00, 879.80it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 796.18it/s]
+[12:31:38] _load_causal: исходный dtype={'torch.float32'} → после .float()={'torch.float32'} (остался на CPU)
+[12:31:38] stage eval @ 46s
+[12:32:16] doc0 npos=62 t_est_eval=6146s (BUDGET=3600) rss=7.56G
+[12:32:30] pairing_gate doc=1 (первый с base_off>0): rel@PAIR_OFF=1.793e-04 rel@−1=6.666e-01 (выбран PAIR_OFF=0)
+[12:35:05] doc 5/64 pos=283 rss=7.56G
+[12:35:05] stage ckpt_doc5_pos283 @ 254s
+[12:44:55] stage doc10_pos574 @ 843s
+[12:44:55] doc 10/64 pos=574 rss=7.56G
+[12:44:55] stage ckpt_doc10_pos574 @ 843s
+[12:48:01] doc 15/64 pos=862 rss=7.43G
+[12:48:01] stage ckpt_doc15_pos862 @ 1029s
+[12:50:26] stage doc20_pos1167 @ 1174s
+[12:50:26] doc 20/64 pos=1167 rss=7.57G
+[12:50:26] stage ckpt_doc20_pos1167 @ 1174s
+[12:52:48] doc 25/64 pos=1472 rss=7.57G
+[12:52:48] stage ckpt_doc25_pos1472 @ 1316s
+[12:55:10] stage doc30_pos1777 @ 1459s
+[12:55:10] doc 30/64 pos=1777 rss=7.57G
+[12:55:10] stage ckpt_doc30_pos1777 @ 1459s
+[12:57:01] doc 35/64 pos=2000 rss=7.34G
+[12:57:01] stage ckpt_doc35_pos2000 @ 1569s
+[12:57:01] stage metrics @ 1569s
+[12:57:01] ВНИМАНИЕ: base-KLD=0.3427 вне поля 1..8 nat — подозрение на сдвиг строка↔токен (agree=0.660)
+[12:57:01] metric_scale: base-KLD=0.3427 agree=0.660 align_ok=False (A5 disk-only KL(P_Q‖P_F)=0.4686 — ДРУГАЯ метрика, не сравнимо)
+[12:57:04] verdict=SB5_RESTORE_YES yes_layers=3/3 n_pos=2000 holdout_ok=True t=1572s
+[12:57:04] l=3 KLD base=0.3427 chord=0.3162 oracle=0.2414 null=0.3645 wrong=0.3415 agree base/chord=0.660/0.665 | YES ci_chord=[0.021072311875512287, 0.03264690173908194]
+[12:57:04] l=11 KLD base=0.3427 chord=0.3222 oracle=0.1862 null=0.3607 wrong=0.3385 agree base/chord=0.660/0.665 | YES ci_chord=[0.016365399056771365, 0.024497700245762484]
+[12:57:04] l=23 KLD base=0.3427 chord=0.2986 oracle=0.0842 null=0.3897 wrong=0.3728 agree base/chord=0.660/0.673 | YES ci_chord=[0.04045724725674154, 0.04735958960580615]
+* Run finished. Uploading logs to Trackio (please wait...)
+E16S_SB5_DONE
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0
