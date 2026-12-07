@@ -16,6 +16,12 @@
 
 Провенанс: /data/e16s_sb2/sb2_store_b4.pt (h_F, h_Q, E_F), n_pos из
 results/E16s/exp123_sb6_damage_split_r2.json.
+
+Ревизии: r5.1 — фикс краша (30748 vs 3075: hQ/hF индексировались POS'ом); r5.2 — правки по
+внешнему ревью (SB6_R5_REVIEW.md, VERDICT: REVISE): seed-расписание null по TZ §14.5 буквально
+(20261207+k, k=0..49, на оба канала), eps_floor в repro-сверке (116→117 полей), λ-подпись на
+скалярных каналах, оговорка CI по Q-side скалярному R², провенанс-блок на r5.1, явный
+excluded_sections (meta/gates) в repro. Метрики/KL/стор в обоих ревизиях не менялись.
 """
 import subprocess
 import sys, os, time, math, json, atexit, hashlib
@@ -55,7 +61,7 @@ def _git(*args):
 SELF_SHA = _sha256(SELF)
 GIT_COMMIT = _git('rev-parse', 'HEAD')
 GIT_DIRTY = bool(_git('status', '--porcelain', os.path.relpath(SELF, PRIS)))
-REVISION, STRIDE, DEV = 'r5', 10, 'cpu'
+REVISION, STRIDE, DEV = 'r5.2', 10, 'cpu'
 OUT = PRIS + f'/results/E16s/sb6_damage_map_{REVISION}.json'
 EPS_FLOOR = 1e-8   # пол p_Q для ограниненного KL_ε; объявлен ДО данных
 T0 = time.time()
@@ -167,7 +173,8 @@ assert 0.0 <= ent.min() and ent.max() <= logV + 1e-4, f"энтропия вне 
 # U: тождество KL(p_F‖uniform) = log V − H(p_F) НЕЗАВИСИМЫМ путём (raw exp(z−zmax)/Σexp + log(p)).
 # Логарифмический путь (p·(lf+logV)).sum() vs (logV + p·lf).sum() тавтологичен: разность ≡ logV·(Σp−1)
 # (поймано внешним ревью E2BMACH M2) — raw-путь независим.
-# Гейт 3.3694±0.6 убран (ревью MINOR 10: источник «3.3694» в репо отсутствует, допуск ±18 % — гейт мёртв).
+# r4-гейт «средняя энтропия ≈ константа» убран (ревью MINOR 10: источник константы в репо
+# отсутствует, допуск ±18 % — гейт мёртв; живого кода с ней нет).
 sel = torch.arange(0, len(POS), max(1, len(POS) // 8))[:8]
 dev_u = []
 for i in sel.tolist():
@@ -224,12 +231,12 @@ tr = np.array([dv not in hold for dv in docv]); ev = ~tr
 
 def fit_pred(build):
     Xt, Xe = build(tr), build(ev)
-    lam = 1e-8 * np.trace(Xt.T @ Xt) / Xt.shape[1]
+    lam = 1e-8 * np.trace(Xt.T @ Xt) / Xt.shape[1]   # численный guard (практически OLS); предобъявлен ДО данных
     beta = np.linalg.solve(Xt.T @ Xt + lam * np.eye(Xt.shape[1]), Xt.T @ kl[tr])
     pe = Xe @ beta
     ss = ((kl[ev] - kl[tr].mean()) ** 2).sum()
     return (float(1 - ((kl[ev] - pe) ** 2).sum() / ss), float(np.abs(kl[ev] - pe).mean()),
-            beta, float(kl[tr].mean()))
+            beta, float(kl[tr].mean()), float(lam))
 
 
 def feats(x):
@@ -279,16 +286,21 @@ def ridge_fit(X, lam_rel=1e-2):
     return float(1 - float(((kl[ev] - pe) ** 2).sum()) / ss), float(np.abs(kl[ev] - pe).mean())
 
 
-def null_dist_r2(X, n_null=N_NULL, seed=20261207):
+def null_dist_r2(X, n_null=N_NULL, seed_base=20261207):
     """Null-распределение (MAJOR 6): n_null перестановок строк относительно kl (фиксируемые
     seed'ы), R² на каждую. НЕ один draw с критерием «≤0»: R²_null = 0 ± SE, и «≤0» — не
     гарантированное свойство корректной null-машины. Метрика — превышение R²_real над
-    q99(null); assert — до публикации чисел."""
+    q99(null); assert — до публикации чисел.
+
+    Seed-расписание — буквально TZ §14.5 п.4 (r5.2, ревью A2): перестановка k — seed
+    seed_base + k, k=0..49, ОДНОИНАКОВО на оба канала. (r5.1: одна лента default_rng(20261207) —
+    перестановка k зависела от перестановок 0..k−1; отклонение от TZ не было объявлено как
+    machine_subrevision.)"""
     ytr, yev = kl[tr], kl[ev]
-    rng_n = np.random.default_rng(seed)
     vals = []
     for _k in range(n_null):
-        perm = rng_n.permutation(len(kl))
+        rng_k = np.random.default_rng(seed_base + _k)
+        perm = rng_k.permutation(len(kl))
         Xp = X[perm]
         Xt_n, Xe_n = Xp[tr], Xp[ev]
         G = Xt_n.T @ Xt_n
@@ -322,7 +334,8 @@ def channel_report(X, label):
                 f"шума; вопрос остаётся NOT_RESOLVED (числа в логе)")
     return {"r2_heldout": round(r2, 4), "mae": round(mae, 5), "lam_rel": 1e-2, "n_features": X.shape[1],
             "lam_sensitivity_not_for_verdict": lam_sens,
-            "null_distribution": {"n": N_NULL, "seed": 20261207, "q99": round(q99, 4),
+            "null_distribution": {"n": N_NULL, "seed_schedule": "20261207+k, k=0..49 (TZ §14.5 п.4 буквально; на оба канала одинаково)",
+                                  "q99": round(q99, 4),
                                   "excess_over_q99": round(excess, 4), "rank": rank, "p": p_val,
                                   "null_s": null_s,
                                   "rule": "assert R²_real > q99(null) — ДО публикации (MAJOR 6); "
@@ -336,11 +349,15 @@ pred = {"n_train": int(tr.sum()), "n_eval": int(ev.sum()),
         "eval_docs_note": "последние 51 по порядку стора (детерминированно) — R² условен на это подмножество",
         "scenario": "primary = Q-side (декодер на inference = квантованная модель, reference-free по §11); "
                     "F-side = сценарий FP-parallel/fallback (F-состояние — только при параллельном FP-прогоне)",
-        "Q_side_primary": {"H_q_only": {"r2_heldout": round(_pe_q[0], 4), "mae": round(_pe_q[1], 5)},
-                           "H_q_margin_q_pmax_q": {"r2_heldout": round(_pall_q[0], 4), "mae": round(_pall_q[1], 5)},
+        "Q_side_primary": {"H_q_only": {"r2_heldout": round(_pe_q[0], 4), "mae": round(_pe_q[1], 5),
+                                        "lam": float(f"{_pe_q[4]:.6e}")},
+                           "H_q_margin_q_pmax_q": {"r2_heldout": round(_pall_q[0], 4), "mae": round(_pall_q[1], 5),
+                                                   "lam": float(f"{_pall_q[4]:.6e}")},
                            "hidden_state_hQ_1024": _pred_q},
-        "F_side_fp_parallel": {"H_only": {"r2_heldout": round(_pe[0], 4), "mae": round(_pe[1], 5)},
-                               "H_margin_pmax": {"r2_heldout": round(_pall[0], 4), "mae": round(_pall[1], 5)},
+        "F_side_fp_parallel": {"H_only": {"r2_heldout": round(_pe[0], 4), "mae": round(_pe[1], 5),
+                                          "lam": float(f"{_pe[4]:.6e}")},
+                               "H_margin_pmax": {"r2_heldout": round(_pall[0], 4), "mae": round(_pall[1], 5),
+                                                 "lam": float(f"{_pall[4]:.6e}")},
                                "hidden_state_hF_1024": _pred_f},
         "rule": "fit на train-доках, оценка на held-out доках; R² против среднего train"}
 # r4-совместимость: плоские алиасы полей r4 (для repro-сверки и доков)
@@ -423,7 +440,9 @@ ci_cluster = {"B": B_BOOT, "unit": "document (cluster)", "seed": 20261207,
                                  "НЕ покрывает: машинную ошибку (B_mach — после E2 r2), stride-10-подвыборку "
                                  "внутри документов, генерализацию за пределы 512 доков, неопределённость "
                                  "коэффициентов ridge (beta фиксирован), R² h-каналов (в r6, если число "
-                                 "станет результатом); eval-доки = последние 51 по порядку стора (детерминированно)"}
+                                 "станет результатом), Q-side скалярные R² (primary-канал: H_q_only и "
+                                 "H_q_margin_q_pmax_q — CI только на F-side H_only при фиксированной модели); "
+                                 "eval-доки = последние 51 по порядку стора (детерминированно)"}
 
 # ── воспроизводимость: та же машина, тот же код, другой процесс (сверка с r4) ──────
 # MINOR 11: ВСЕ summary-поля + concentration + correlations + oracle + R² + deciles; допуск —
@@ -483,7 +502,7 @@ res_summary_cur = {"mean_kl": round(float(kl.mean()), 5), "median_kl": round(flo
                    "p90_kl": round(float(np.quantile(kl, 0.9)), 5), "p99_kl": round(float(np.quantile(kl, 0.99)), 5),
                    "mean_reverse_kl": round(float(rkl.mean()), 5),
                    "mean_tv": round(float(tv.mean()), 6), "mean_hellinger2": round(float(hel.mean()), 6),
-                   "mean_kl_eps": round(float(kle.mean()), 5),
+                   "mean_kl_eps": round(float(kle.mean()), 5), "eps_floor": EPS_FLOOR,
                    "worst_position_share": round(float(kl.max() / tot), 4),
                    "trimmed_mean_drop_worst_1pct": round(float(np.sort(kl)[:-max(1, len(kl) // 100)].mean()), 5),
                    "bounded_vs_unbounded_ratio": round(float(kl.mean() / max(kle.mean(), 1e-12)), 4),
@@ -508,6 +527,13 @@ if repro["available"]:
                 "by_entropy_decile", "deciles_kl", "predictability"):
         if sec in r4j:
             _cmp_repro(r4j[sec], cur_full[sec], sec, out)
+    repro["excluded_sections"] = {
+        "meta": (f"wall_s — wall-time прогона (среда), не поле данных: r4={r4j['meta'].get('wall_s')}, "
+                f"cur={round(time.time() - T0, 1)} (r4 шёл под большей нагрузкой)"),
+        "gates": (f"межпрогоный float-шум (порядок редукций fp32-matmul): r4 uniform_err="
+                  f"{r4j['gates'].get('gate_uniform_max_abs_err'):.2e}, cur={g['gate_uniform_max_abs_err']:.2e}; "
+                  f"оба ≪ порога 1e-12 — не расхождение данных"),
+    }
     repro["n_compared"] = len(out["compared"])
     repro["n_skipped_nonnumeric"] = len(out["skipped"])
     repro["max_abs_diff"] = round(max(out["compared"].values()), 8) if out["compared"] else None
@@ -515,11 +541,17 @@ if repro["available"]:
     repro["per_stat_sample"] = dict(list(out["compared"].items())[:10])
     assert out["compared"], "repro: ни одно поле не сверилось — структура r4 изменилась?"
     assert not out["violations"], f"r5 не сходится с r4: {out['violations'][:5]}"
-    logline(f"воспроизводимость r5 vs r4: {repro['n_compared']} полей, max|Δ| = {repro['max_abs_diff']:.2e} "
+    logline(f"воспроизводимость {REVISION} vs r4: {repro['n_compared']} полей, max|Δ| = {repro['max_abs_diff']:.2e} "
             f"(допуск по хранению r4; пропущено не-числовых: {repro['n_skipped_nonnumeric']})")
 
 res = {"meta": {"script": os.path.relpath(SELF, PRIS), "script_sha": SELF_SHA, "git_commit": GIT_COMMIT,
                              "git_dirty_at_launch": GIT_DIRTY, "revision": REVISION,
+                             "provenance": {"r5_1_executed_script_sha": "c8d974af5a9b908ae08a4be9c947afde896885c89278b00e553f07a6dc414c95",
+                                            "r5_1_legitimized_commit": "81c299e7c469d632ac6f652cef4173f94873ce72",
+                                            "r5_1_artifact": "results/E16s/sb6_damage_map_r5.json",
+                                            "r5_2_change": "только правки по внешнему ревью (TZ §14.5 seed-расписание буквально, "
+                                                             "eps_floor в repro, λ-подпись, оговорка CI, провенанс); метрики/KL/стор не менялись; "
+                                                             "стор не перепускается (AGENTS п.10)"},
                 "store": STORE, "stride": STRIDE, "n_positions": int(len(kl)), "n_docs": int(len(uniq)),
                 "logV": round(logV, 5), "wall_s": round(time.time() - T0, 1),
                 "metric": "KL(p_F||p_Q) full-vocab, hidden-quant, fp head (основная; reverse KL(p_Q||p_F) = "
