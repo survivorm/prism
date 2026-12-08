@@ -1,0 +1,69 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp125_tb7b_ladder_r1
+[trackio] stage load @ 0s
+[load] store OK: n_pos=30748 docs=512 E (248320, 1024)
+[gate5.1] floor_head = 1.603e-06 из exp124 → допуск 4.810e-06
+[trackio] stage gate_5_2 @ 0s
+[5.2] без guard bits=1: NaN=True; с guard: AssertionError=True
+[trackio] stage nodes_pass @ 0s
+[rtn4] 3840/30748 поз  (узел 112 с, всего 132 с)
+[rtn4] 7680/30748 поз  (узел 278 с, всего 298 с)
+[rtn4] 11520/30748 поз  (узел 447 с, всего 467 с)
+[rtn4] 15360/30748 поз  (узел 611 с, всего 631 с)
+[rtn4] 19200/30748 поз  (узел 782 с, всего 803 с)
+[rtn4] 23040/30748 поз  (узел 957 с, всего 977 с)
+[rtn4] 26880/30748 поз  (узел 1124 с, всего 1144 с)
+[rtn4] 30720/30748 поз  (узел 1284 с, всего 1305 с)
+[rtn4] 30748/30748 поз  (узел 1286 с, всего 1306 с)
+[rtn4] узел завершён: 1286 с
+[rtn2] 3840/30748 поз  (узел 154 с, всего 1485 с)
+[rtn2] 7680/30748 поз  (узел 266 с, всего 1597 с)
+[rtn2] 11520/30748 поз  (узел 375 с, всего 1706 с)
+[rtn2] 15360/30748 поз  (узел 485 с, всего 1816 с)
+[rtn2] 19200/30748 поз  (узел 594 с, всего 1925 с)
+[rtn2] 23040/30748 поз  (узел 701 с, всего 2032 с)
+[rtn2] 26880/30748 поз  (узел 804 с, всего 2136 с)
+[rtn2] 30720/30748 поз  (узел 914 с, всего 2245 с)
+[rtn2] 30748/30748 поз  (узел 915 с, всего 2246 с)
+[rtn2] узел завершён: 915 с
+[gptq4] 3840/30748 поз  (узел 112 с, всего 2438 с)
+[gptq4] 7680/30748 поз  (узел 218 с, всего 2544 с)
+[gptq4] 11520/30748 поз  (узел 329 с, всего 2655 с)
+[gptq4] 15360/30748 поз  (узел 431 с, всего 2756 с)
+[gptq4] 19200/30748 поз  (узел 538 с, всего 2864 с)
+[gptq4] 23040/30748 поз  (узел 641 с, всего 2967 с)
+[gptq4] 26880/30748 поз  (узел 742 с, всего 3068 с)
+[gptq4] 30720/30748 поз  (узел 841 с, всего 3167 с)
+[gptq4] 30748/30748 поз  (узел 841 с, всего 3167 с)
+[gptq4] узел завершён: 841 с
+[gptq2] 3840/30748 поз  (узел 98 с, всего 3336 с)
+[gptq2] 7680/30748 поз  (узел 200 с, всего 3438 с)
+[gptq2] 11520/30748 поз  (узел 302 с, всего 3540 с)
+[gptq2] 15360/30748 поз  (узел 403 с, всего 3641 с)
+[gptq2] 19200/30748 поз  (узел 510 с, всего 3749 с)
+[gptq2] 23040/30748 поз  (узел 621 с, всего 3859 с)
+[gptq2] 26880/30748 поз  (узел 735 с, всего 3973 с)
+[gptq2] 30720/30748 поз  (узел 844 с, всего 4082 с)
+[gptq2] 30748/30748 поз  (узел 845 с, всего 4083 с)
+[gptq2] узел завершён: 845 с
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/survivor/work/prism/experiments/e16/sb6_tb7b_ladder.py", line 528, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/survivor/work/prism/experiments/e16/sb6_tb7b_ladder.py", line 282, in main
+    E_p = build_node(nm)
+          ^^^^^^^^^^^^^^
+  File "/home/survivor/work/prism/experiments/e16/sb6_tb7b_ladder.py", line 260, in build_node
+    achieved = float((cand - E).norm() / E.norm()).item()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'float' object has no attribute 'item'
+* Run finished. Uploading logs to Trackio (please wait...)
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=1

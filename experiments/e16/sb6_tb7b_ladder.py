@@ -38,7 +38,12 @@ RNG-поток 20261209); ρ_method/отношения — ВНУТРИ пере
   5.5 монотонность D(rtn2) vs D(rtn4) — НЕ гейт, а находка.
   5.6 одинаковая выборка — полный стор, одни чанки для всех узлов (структурно).
 
-Машина: disk-only (стор /data/e16s_sb2/sb2_store_b4.pt), CPU, 8 потоков. Ревизия r1.
+Машина: disk-only (стор /data/e16s_sb2/sb2_store_b4.pt), CPU, 8 потоков. Ревизия r2
+(08.12: два дефекта, найденные само-аудитом ПОСЛЕ RUN_RC=1-краша r1 на узле randd4
+(5/8, 4 узла ~2 ч CPU потеряны — артефакт пишется только в конце): (1) `float(...).item()`
+— .item() на Python float (AttributeError); (2) logit_rms — по позициям (заявленная
+формула), а не среднее по чанку на все позиции чанка. r1-прогон сохранён в trackio
+registry (status=crash) и в логе exp125_tb7b_ladder_r1_crash.log.)
 """
 from __future__ import annotations
 
@@ -69,8 +74,8 @@ NBOOT = 6000
 BOOT_SEED = 20261209
 SEED = 20261208
 PERMD_REF_ROWS = 4096          # самопроверка permd vs rtn4 (16 МБ, сохраняется на первом узле)
-RUN = "exp125_tb7b_ladder_r1"
-OUT = "results/E16s/exp125_sb6_tb7b_ladder_r1.json"
+RUN = "exp125_tb7b_ladder_r2"
+OUT = "results/E16s/exp125_sb6_tb7b_ladder_r2.json"
 NODES = ["rtn4", "rtn2", "gptq4", "gptq2", "randd4", "randd2", "permd", "terth2"]
 LOGIT_RMS_DEF = "logit_rms = mean_pos ||z_E' - z_fp||_2 / sqrt(V) — «цена логитов» (сп. §4, " \
                 "формула зафиксирована в скрипте; наблюдаемое, не гейт)"
@@ -182,7 +187,7 @@ def node_stats(E_p: torch.Tensor, E: torch.Tensor) -> dict:
 def main() -> int:
     t0 = time.time()
     prov = provenance(os.path.abspath(__file__))
-    tk = Trackio(RUN, {"device": "cpu", "model": "disk-only (store)", "revision": "r1",
+    tk = Trackio(RUN, {"device": "cpu", "model": "disk-only (store)", "revision": "r2",
                        "store": STORE, "scope": "REDUCE (pilot exp124, STOP-правило r2.2)",
                        "nodes": NODES, "nboot": NBOOT, "threads": 8,
                        "script_sha": prov["script_sha"], "git_commit": prov["git_commit"],
@@ -257,7 +262,7 @@ def main() -> int:
                 achieved = drift_rtn[b]
                 for _ in range(3):
                     cand = E + delta * float(a)
-                    achieved = float((cand - E).norm() / E.norm()).item()
+                    achieved = ((cand - E).norm() / E.norm()).item()
                     if abs(achieved - drift_rtn[b]) <= 1e-6:
                         break
                     a = a * torch.tensor(drift_rtn[b] / achieved, dtype=torch.float64)
@@ -315,7 +320,10 @@ def main() -> int:
                 z = readout_logits(hC, E_p)
                 kl[nm][sl] = kl_shared(z, logpf)
                 js[nm][sl] = jsd(z, zF)
-                lr[nm][sl] = float(((z - zF).pow(2).mean(1)).sqrt().mean().item())
+                # logit_rms ПО ПОЗИЦИЯМ (заявленная формула: mean_pos ‖z−z_fp‖_2/√V —
+                # r2: раньше было среднее по чанку на все позиции чанка — последняя
+                # 28-позиционная ячейка перевешивалась в 192 раза)
+                lr[nm][sl] = ((z - zF).pow(2).mean(1)).sqrt().cpu().numpy()
                 ag[nm][sl] = (z.argmax(1).cpu().numpy() == aF).mean()
                 del z, zF, logpf, aF
                 done = hi
@@ -427,7 +435,7 @@ def main() -> int:
         tk.stage("write")
         out = {
             "meta": {
-                "machine": "exp125_tb7b_ladder", "machine_subrevision": "r1",
+                "machine": "exp125_tb7b_ladder", "machine_subrevision": "r2",
                 "scope": "REDUCE: 8 узлов (STOP-флаг пилота exp124 по правилу r2.2)",
                 "scope_provenance": {"pilot": "results/E16s/exp124_sb6_tb7b_pilot_r1.json",
                                      "total_est_s": 18282.0, "threshold_s": 14400.0,
