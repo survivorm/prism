@@ -8,6 +8,7 @@
 #   ./tools/kaggle_tb8.sh verify   — sha датасета и локального стора совпали (скачать и сверить)
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+SELF=$(readlink -f "$0")   # NIT круга 4: exec "$0" ломался при относительном вызове
 REF=voroninmichael/prism-exp128-tb8-k
 KDIR=/tmp/ktb8
 OUT=/tmp/ktb8out
@@ -47,7 +48,7 @@ push)
 EOF
   echo "push: kernel_sha=$(sha256sum "$KDIR/kernel.py" | cut -c1-12) commit=${COMMIT:0:8}"
   (cd "$KDIR" && kaggle kernels push -q) || exit 1
-  shift || true; exec "$0" wait
+  shift || true; exec "$SELF" wait
   ;;
 wait)
   # Q2B ревью круга 2: на ЛЮБОМ терминальном статусе сначала забираем output
@@ -92,11 +93,15 @@ wait)
   # NIT круга 3: cp без гейта давал exit 0 + HARVEST_OK при пустом results/E16s/
   cp "$ARTF" results/E16s/ || { echo "HARVEST_COPY_FAILED $ARTF"; exit 1; }
   cp "$OUT"/*.log logs/E16s/sb6_tb8_alloc_r3k.log 2>/dev/null || true
+  # NIT круга 4: успешный харвест вычищает аварийные файлы той же ревизии, оставшиеся
+  # от предыдущего неудачного wait (иначе гейты видят устаревший _partial рядом с полным)
+  rm -f results/E16s/exp128_sb6_tb8_alloc_r3k_partial.json \
+        results/E16s/exp128_sb6_tb8_alloc_r3k_crash.json
   echo "HARVEST_OK $ARTF -> results/E16s/ (лог в logs/E16s/sb6_tb8_alloc_r3k.log)"
   ;;
 verify)
   rm -rf /tmp/ksb2verify && mkdir -p /tmp/ksb2verify
-  kaggle datasets download voroninmichael/prism-e16s-sb2-store -p /tmp/ksb2verify -q || exit 1
+  timeout 900 kaggle datasets download voroninmichael/prism-e16s-sb2-store -p /tmp/ksb2verify -q || exit 1
   cd /tmp/ksb2verify && unzip -o -q *.zip 2>/dev/null || true
   # NIT круга 3: ""/$OLDPWD несовместимы с абсолютным STORE (путь склеивался, b был
   # пустой, а два пустых хэша печатали ложный MATCH); теперь абсолютный путь + assert

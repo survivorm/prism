@@ -58,6 +58,8 @@ def _git(run_cmd: str) -> str:
 # (его пишет tools/kaggle_tb8.sh), при пустом env — коммит текущего дерева.
 GIT_COMMIT_MAIN = GIT_COMMIT_BUILD or _git("git rev-parse HEAD")
 STORE = "/kaggle/input/prism-e16s-sb2-store/sb2_store_b4.pt"
+# исходный домашний путь стора (отсюда залит датасет; sha считался здесь же)
+LOCAL_STORE_ORIGINAL = "/data/e16s_sb2/sb2_store_b4.pt"
 # sha стора — факт из /data/e16s_sb2/sb2_store_b4_manifest.json:store_sha256 (G7/прав.10)
 STORE_SHA256 = "10a492ca61a4065ca9b57375d5c97ba5d2e7be99e9032cf0eeee5b6ec455d80a"
 STORE_BYTES = 1589919356
@@ -105,8 +107,8 @@ def _provenance() -> dict:
     return {"script": SELF_PATH, "script_sha": sha,
             "git_commit": GIT_COMMIT_MAIN,
             "run": RUN, "tz": TZ_REF,
-            "local_script": LOCAL_SCRIPT,
-            "local_script_sha": os.environ.get("TB8_LOCAL_SHA", ""),
+            "local_source": {"script": LOCAL_SCRIPT,
+                             "script_sha": os.environ.get("TB8_LOCAL_SHA", "")},
             "wall_total_s": round(time.time() - T0, 1)}
 
 
@@ -654,10 +656,14 @@ def main() -> int:
                  "marker": "TB8_K_DONE",
                  "script": SELF_PATH, "script_sha": self_sha,
                  "kernel_runtime_path": os.path.abspath(__file__),
-                 "local_script": LOCAL_SCRIPT, "local_script_sha": loc_sha,
+                 "local_source": {"script": LOCAL_SCRIPT, "script_sha": loc_sha},
                  "git_commit": GIT_COMMIT_MAIN, "seed": SEED,
                  "device": torch.cuda.get_device_name(0), "store": STORE,
-                 "store_sha256": store_sha,
+                 # sha стора — ДАННЫЕ, не код: ключ path рядом с *_sha256 уводит ключ в
+                 # data-ветку гейта (gate_provenance :269-278), иначе _walk_provenance
+                 # привязал бы store_sha256 к script этого же узла = ложный P4 (круг 4).
+                 # Путь — домашний оригинал стора (откуда и считался sha в STORE_SHA256).
+                 "store_sha256": store_sha, "path": LOCAL_STORE_ORIGINAL,
                  "strata": {"main": "in_doc%4==0", "c4": "in_doc%8==0",
                             "n_shuffle": N_SHUF},
                  "versions": {"torch": torch.__version__, "cuda": str(torch.version.cuda),

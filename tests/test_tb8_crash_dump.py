@@ -100,6 +100,40 @@ def main() -> int:
         print(f"[E6] сбой записи глотается, оригинал не подменён: {ok_swallow}")
         fails += 0 if ok_swallow else 1
 
+        # E7 (ревью круга 4, класс P4): прогнать НАСТОЯЩИЙ гейт по всем трём формам
+        # дампа. Ловушка, закрытая здесь: sha-подобный ключ в узле со script привязывается
+        # к этому script (local_script_sha/store_sha256 давали ложный P4 до фикса
+        # local_source+path); реплика — из констант порта, не на память
+        names = []
+        try:
+            loc_sha_t = hashlib.sha256((REPO / mod.LOCAL_SCRIPT).read_bytes()).hexdigest()
+            part = {"status": "after_c4", "D": {"pass-0": 0.42},
+                    "meta": mod._provenance()}
+            final = {"meta": {**mod._provenance(),
+                              "local_source": {"script": mod.LOCAL_SCRIPT,
+                                               "script_sha": loc_sha_t},
+                              "store_sha256": mod.STORE_SHA256,
+                              "path": mod.LOCAL_STORE_ORIGINAL},
+                     "claim": {"x": 1}}
+            for nm, obj in (("_test_gatecheck_crash.json", body),
+                            ("_test_gatecheck_partial.json", part),
+                            ("_test_gatecheck_final.json", final)):
+                p = REPO / "results" / "E16s" / nm
+                p.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+                names.append(p)
+            gfails, gchecked, _, gstats = gp.check_artifacts(str(REPO))
+            mine = [f for f in gfails if "_test_gatecheck_" in f[1]]
+            ok_g7 = (gchecked >= 3 and not mine)
+            print(f"[E7] gate_provenance по 3 формам: checked={gchecked} "
+                  f"наших-фейлов={len(mine)} data_sha_checked={gstats['data_sha_checked']} "
+                  f"OK={ok_g7}")
+            for f_ in mine[:4]:
+                print(f"    {f_[0]} {f_[1]}: {f_[2][:90]}")
+            fails += 0 if ok_g7 else 1
+        finally:
+            for p in names:
+                p.unlink(missing_ok=True)
+
     print(f"TB8_CRASH_DUMP fail={fails}")
     print("TB8_CRASH_DUMP_DONE")
     return 1 if fails else 0
