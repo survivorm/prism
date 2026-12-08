@@ -164,6 +164,8 @@ def quant_targets(model) -> list[tuple[str, torch.nn.Parameter]]:
 
 def fake_quant(w: torch.Tensor, bits: int = BITS, group: int = GROUP) -> torch.Tensor:
     assert w.dim() == 2, f"ожидался 2D вес, получено {tuple(w.shape)}"
+    assert bits >= 2, (f"bits={bits} < 2: qmax = 0 ⇒ scale = inf ⇒ 0·inf = NaN "
+                       "(гейт 5.2 спеки TB7b; designed-сценарий проверен exec-ом)")
     out_f, in_f = w.shape
     qmax = float(2 ** (bits - 1) - 1)
     x = w.detach().to(torch.float32)
