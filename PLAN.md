@@ -2082,8 +2082,34 @@ unit=task, B=2000, seed 0). Вторичные: flip_any (ось импульс�
 git_commit), лог `logs/AT8/`, trackio `expAT8_7_nudge_r1`, маркер AT8_7_NUDGE_DONE.
 Скрипт `experiments/at8/AT8_7_nudge.py` (r1), коммит ДО прогона (G7).
 
-- [ ] **Скрипт + self-audit + ruff + смоук 1+1 (nice, CPU)**
-- [ ] **Kaggle-кернел `prism-at8-7-nudge-text-sweep` (параллельно corr) + watcher**
+- [x] **Скрипт + self-audit + ruff + коммит ДО прогона (G7):** `experiments/at8/
+  AT8_7_nudge.py` (r1, машина at8_7-nudge-r1). Self-audit поймал: (1) гейт 2
+  проверял prompt вместо сгенерированной части (ANS_DONE_RE по out[:pc]);
+  (2) гейт 4 ждал «последний» ответ, а parse_answer=ПЕРВЫЙ (с AnswerStop первый
+  = финальный) — known-answer a2==5; (3) мёртвая ветка в S1 (if-False-else);
+  (4) опечатка nudes_texts→nudge_texts; (5) p-value через общий
+  prism/nulls_and_stats.permutation_test (правило 16.11; null'ы — непарная
+  перестановка меток группы, объекту two-sample; generate_null парный — другой
+  объект). Пайпинг стора без модели: гейты 1–2 bad=0 (17 err), 34 correct
+  before_answer, C5-якоря на месте, seed-блоки без пересечений (i≤60, j≤33,
+  блок 100000). Ruff чист, mixed-script/invisible-char сканы чистые.
+  Коммиты: e1f468a (скрипт+PLAN+push_all), 0086fdb (permutation_test + кернел).
+- [ ] **Смоук 1+1 (nice, CPU):** запущен 15:1x (PID 636146), гейты 11d зелёные
+  (phrases_no_nums bad=0, cut_before_answer bad=0, flip_correct_known ok,
+  break_def_scfsymmetric ok), 20 ген (2 задачи × 5 условий × K=2); лог
+  /tmp/at8_7_nudge_smoke1.log (буферизуется, строки в конце).
+- [ ] **Внешний ревью (субагент, до прогона):** промт-файл
+  `docs/dynamic/PROMPT_AT8_7_NUDGE_CODE_REVIEW_R1.md` (ШАГ 0, sha-канона,
+  бюджет, STOP, ≤150 строк прозой), ребёнок prism-reviewer
+  qwen3.8-flash-next:low (c63cad7e, запущен 15:4x). Ответ —
+  `docs/dynamic/AT8_7_nudge_CODE_REVIEW_R1.md`, маркер
+  AT8_7_NUDGE_CODE_REVIEW_R1_DONE. Пуш на Kaggle — ТОЛЬКО после PASS.
+- [ ] **Kaggle-кернел `prism-at8-7-nudge-text-sweep` (параллельно corr) + watcher:**
+  собран (11 клеток, env sha=1bb99260… = файл, runner SMALL/RES/device_S;
+  entry в push_all.py с provisional id — canonical slug по `kaggle kernels list`
+  после первого пуша). Watcher: `setsid nohup bash kaggle_kernel/_watch_slug.sh
+  voroninmichael/prism-at8-7-nudge-text-sweep /data/prism_kernels/at8_7_nudge_out
+  >/dev/null 2>&1 < /dev/null &`
 - [ ] **По завершении: disk-only вердикт по H1–H4 + пересечение N1/SC (после corr)**
 
 **Границы (не менять):** стор main — только чтение; условия corr run не меняются (N1 —
