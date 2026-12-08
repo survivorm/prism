@@ -38,12 +38,18 @@ RNG-поток 20261209); ρ_method/отношения — ВНУТРИ пере
   5.5 монотонность D(rtn2) vs D(rtn4) — НЕ гейт, а находка.
   5.6 одинаковая выборка — полный стор, одни чанки для всех узлов (структурно).
 
-Машина: disk-only (стор /data/e16s_sb2/sb2_store_b4.pt), CPU, 8 потоков. Ревизия r2
-(08.12: два дефекта, найденные само-аудитом ПОСЛЕ RUN_RC=1-краша r1 на узле randd4
-(5/8, 4 узла ~2 ч CPU потеряны — артефакт пишется только в конце): (1) `float(...).item()`
-— .item() на Python float (AttributeError); (2) logit_rms — по позициям (заявленная
-формула), а не среднее по чанку на все позиции чанка. r1-прогон сохранён в trackio
-registry (status=crash) и в логе exp125_tb7b_ladder_r1_crash.log.)
+Машина: disk-only (стор /data/e16s_sb2/sb2_store_b4.pt), CPU, 8 потоков. Ревизия r3
+(08.12: pre-launch-ревью r2 (SB6_TB7B_LADDER_CODE_REVIEW.md) — VERDICT: REVISE, 1 FATAL:
+гейт 5.1 сравнивал PER-POS mean с eq-doc-целевым 0.04557 (exp123: D["head"] =
+per_doc(kl_qe).mean(), sb6_damage_split.py:157/244; имя поля mean_nat_per_pos —
+misnomer; проверено по артефакту: eq=0.0455714727 Δ=1.5e-06 vs per-pos=0.0453689645
+Δ=2.01e-04 = 42× допуск 4.809e-06 — правильный прогон гарантированно gate_fail).
+r3-фиксы (до данных, ни r1 ни r2 не дали артефакта): (1) гейт 5.1 — eq-doc mean;
+(2) гейт 5.4 — NaN/Inf и по E_p (сп. §5 п.4 «по всем E' и метрикам», реализация
+проверяла только метрики); (3) q3: публикуются ОБА paired-CI (gptq2 и terth2),
+выбор пары по point-estimate объявлен post-hoc-ограничением. r1-прогон (RUN_RC=1,
+randd4, 4/8 узла потеряны) — в логе exp125_tb7b_ladder_r1_crash.log и trackio (crash);
+r2 не запускался (ревью до лонча).
 """
 from __future__ import annotations
 
@@ -74,8 +80,8 @@ NBOOT = 6000
 BOOT_SEED = 20261209
 SEED = 20261208
 PERMD_REF_ROWS = 4096          # самопроверка permd vs rtn4 (16 МБ, сохраняется на первом узле)
-RUN = "exp125_tb7b_ladder_r2"
-OUT = "results/E16s/exp125_sb6_tb7b_ladder_r2.json"
+RUN = "exp125_tb7b_ladder_r3"
+OUT = "results/E16s/exp125_sb6_tb7b_ladder_r3.json"
 NODES = ["rtn4", "rtn2", "gptq4", "gptq2", "randd4", "randd2", "permd", "terth2"]
 LOGIT_RMS_DEF = "logit_rms = mean_pos ||z_E' - z_fp||_2 / sqrt(V) — «цена логитов» (сп. §4, " \
                 "формула зафиксирована в скрипте; наблюдаемое, не гейт)"
@@ -184,10 +190,20 @@ def node_stats(E_p: torch.Tensor, E: torch.Tensor) -> dict:
             "frac_nonzero": float((E_p != 0).float().mean().item())}
 
 
+def per_doc_means(x: np.ndarray, starts: np.ndarray, rows: np.ndarray, n_docs: int) -> np.ndarray:
+    """Среднее по документам (eq-doc) из per-pos массива — определение, давшее 0.04557
+    в exp123 (D["head"] = per_doc(kl_qe); sb6_damage_split.py:151-158, 244)."""
+    out = np.empty(n_docs)
+    for d in range(n_docs):
+        s, t = int(starts[d]), int(starts[d] + rows[d])
+        out[d] = x[s:t].mean()
+    return out
+
+
 def main() -> int:
     t0 = time.time()
     prov = provenance(os.path.abspath(__file__))
-    tk = Trackio(RUN, {"device": "cpu", "model": "disk-only (store)", "revision": "r2",
+    tk = Trackio(RUN, {"device": "cpu", "model": "disk-only (store)", "revision": "r3",
                        "store": STORE, "scope": "REDUCE (pilot exp124, STOP-правило r2.2)",
                        "nodes": NODES, "nboot": NBOOT, "threads": 8,
                        "script_sha": prov["script_sha"], "git_commit": prov["git_commit"],
@@ -238,6 +254,7 @@ def main() -> int:
         ag = {nm: np.empty(n_pos) for nm in NODES}
         stats: dict = {}
         t_build: dict = {}
+        ep_nan: dict = {}
         d_id, d_eq = 0.0, float("inf")
         permd_selfcheck = None
         d_perm = float("nan")
@@ -286,6 +303,7 @@ def main() -> int:
         for ni, nm in enumerate(NODES):
             E_p = build_node(nm)
             stats[nm] = node_stats(E_p, E)
+            ep_nan[nm] = bool(torch.isnan(E_p).any().item()) or bool(torch.isinf(E_p).any().item())
             if nm == "rtn4":
                 drift_rtn[4] = stats["rtn4"]["drift"]
                 permd_selfcheck = E_p[:PERMD_REF_ROWS].clone()   # 16 МБ
@@ -342,35 +360,36 @@ def main() -> int:
         if d_eq > 1e-12:
             gate_fail.append(f"G-экв: {d_eq:.3e} > 1e-12 — это другая метрика")
 
-        # ---- гейт 5.1: rtn4 vs exp123 head-only ----
+        # ---- гейт 5.1: rtn4 vs exp123 head-only (EQ-DOC mean, r3-FIX) ----
+        # r3: 0.04557 — EQ-DOC среднее exp123 (D["head"] = per_doc(kl_qe).mean(),
+        # sb6_damage_split.py:157/244; имя поля mean_nat_per_pos — misnomer; проверено
+        # по артефакту: eq=0.0455714727 Δ=1.5e-06 vs per-pos=0.0453689645 Δ=2.01e-04
+        # = 42× допуск 4.809e-06 — пер-pos-сравнение гарантировало бы gate_fail).
         tk.stage("gate_5_1")
-        d_51 = abs(float(kl["rtn4"].mean()) - GATE51_TARGET)
-        print(f"[5.1] mean KL(rtn4) = {kl['rtn4'].mean():.6e}; "
+        pd_rtn4 = per_doc_means(kl["rtn4"], starts, rows, n_docs)
+        d_51 = abs(float(pd_rtn4.mean()) - GATE51_TARGET)
+        print(f"[5.1] eq-doc mean KL(rtn4) = {pd_rtn4.mean():.6e}; "
               f"|Δ vs {GATE51_TARGET}| = {d_51:.3e} (допуск {gate51_tol:.3e})", flush=True)
         if d_51 > gate51_tol:
             gate_fail.append(f"5.1: {d_51:.3e} > {gate51_tol:.3e} — лестница не считается")
 
-        # ---- гейт 5.4: NaN/Inf в метриках ----
+        # ---- гейт 5.4: NaN/Inf в метриках и в E' (r3: сп. §5 п.4 «по всем E' и метрикам») ----
         nan_bits = []
         for nm in NODES:
+            if ep_nan.get(nm, False):
+                nan_bits.append(f"{nm}.E_p")
             for k, arr in (("kl", kl[nm]), ("jsd", js[nm]), ("logit_rms", lr[nm]),
                            ("agree", ag[nm])):
                 if not np.isfinite(arr).all():
                     nan_bits.append(f"{nm}.{k}")
-        print(f"[5.4] {'FAIL ' + str(nan_bits) if nan_bits else 'OK (нет NaN/inf в метриках)'}",
-              flush=True)
+        msg54 = ("FAIL " + str(nan_bits)) if nan_bits else "OK (нет NaN/inf в E' и метриках)"
+        print(f"[5.4] {msg54}", flush=True)
         if nan_bits:
             gate_fail.append("5.4: " + ",".join(nan_bits))
 
         # ---- статистика: per-doc + cluster-bootstrap (сп. §6) ----
         tk.stage("bootstrap")
-        def per_doc(x):
-            out = np.empty(n_docs)
-            for d in range(n_docs):
-                s, t = int(starts[d]), int(starts[d] + rows[d])
-                out[d] = x[s:t].mean()
-            return out
-        pd_kl = {nm: per_doc(kl[nm]) for nm in NODES}
+        pd_kl = {nm: per_doc_means(kl[nm], starts, rows, n_docs) for nm in NODES}
         rng = np.random.default_rng(BOOT_SEED)
         idx = rng.integers(0, n_docs, size=(NBOOT, n_docs))
         boot = {nm: pd_kl[nm][idx].mean(1) for nm in NODES}   # [NBOOT], ОБЩИЕ индексы
@@ -435,7 +454,7 @@ def main() -> int:
         tk.stage("write")
         out = {
             "meta": {
-                "machine": "exp125_tb7b_ladder", "machine_subrevision": "r2",
+                "machine": "exp125_tb7b_ladder", "machine_subrevision": "r3",
                 "scope": "REDUCE: 8 узлов (STOP-флаг пилота exp124 по правилу r2.2)",
                 "scope_provenance": {"pilot": "results/E16s/exp124_sb6_tb7b_pilot_r1.json",
                                      "total_est_s": 18282.0, "threshold_s": 14400.0,
@@ -463,7 +482,10 @@ def main() -> int:
                 "g_a_identity": {"max_abs": d_id, "threshold": 1e-20, "pass": d_id <= 1e-20},
                 "g_equiv": {"max_abs": d_eq, "threshold": 1e-12, "pass": d_eq <= 1e-12},
                 "gate_5_1": {"d": d_51, "tolerance": gate51_tol,
-                             "kl_rtn4_mean": float(kl["rtn4"].mean()),
+                             "kl_rtn4_mean_eq_doc": float(pd_rtn4.mean()),
+                             "kl_rtn4_mean_per_pos": float(kl["rtn4"].mean()),
+                             "target_definition": "eq-doc (exp123 D['head'].mean() = "
+                                                  "per_doc(kl_qe).mean(); r3-FIX: пер-pos Δ=42×допуск)",
                              "floor_head_source": "results/E16s/exp124_sb6_tb7b_pilot_r1.json",
                              "pass": d_51 <= gate51_tol},
                 "gate_5_2": {"nan_without_guard": g52_nan, "guard_raises": g52_guard,
@@ -472,7 +494,11 @@ def main() -> int:
                                         for nm in ("randd4", "randd2")},
                 "gate_5_3_pass": bool(all(abs(stats[nm]["drift"] - drift_rtn[int(nm[-1])]) <= 1e-6
                                           for nm in ("randd4", "randd2"))),
-                "gate_5_4_nan": {"nan_bits": nan_bits, "pass": not nan_bits},
+                "gate_5_4_nan": {"nan_bits": nan_bits, "e_p": ep_nan,
+                                 "pass": not nan_bits,
+                                 "note": "r3: E' проверяется вместе с метриками (сп. §5 п.4); "
+                                         "NaN в E' → gate_fail (консервативно: билдеры NaN-free, "
+                                         "цензурная ветка сп. недостижима)"},
                 "gate_5_5_monotonicity": {"D_rtn4": D4, "D_rtn2": D2, "monotonic": bool(mono),
                                           "note": "находка, не гейт (сп. §5 п.5)"},
                 "gate_5_6_same_sampling": "структурно: одни и те же чанки/позиции (полный стор, "
@@ -502,10 +528,11 @@ def main() -> int:
                 "D_best2": d_best2,
                 "best2_is": "gptq2" if d_g2 <= d_t2 else "terth2",
                 "delta_D": q3_delta,
-                "delta_D_ci": [ci(boot["rtn2"] - boot["gptq2"])[0],
-                               ci(boot["rtn2"] - boot["gptq2"])[1]] if d_g2 <= d_t2 else
-                            [ci(boot["rtn2"] - boot["terth2"])[0],
-                             ci(boot["rtn2"] - boot["terth2"])[1]],
+                "delta_D_ci_gptq2": list(ci(boot["rtn2"] - boot["gptq2"])),
+                "delta_D_ci_terth2": list(ci(boot["rtn2"] - boot["terth2"])),
+                "delta_D_ci_selection": "р3: пара выбирается по point-estimate (post-hoc); "
+                                        "публикуются ОБА paired-CI, вердикт — по меньшему из "
+                                        "D_gptq2/D_terth2",
                 "bit_equiv": "UNANSWERABLE (2 точки, как Q1); ΔD публикуется с CI",
             },
             "q4": {
