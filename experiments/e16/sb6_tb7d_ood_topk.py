@@ -188,7 +188,9 @@ def main() -> int:
             write_artifact(json_safe(obj), OUT,
                            meta={"run": RUN, "answer": "NOT_VERIFIED",
                                  "gate_fail": len(gate_fail),
-                                 "script_sha": prov["script_sha"]})
+                                 "script_sha": prov["script_sha"],
+                                 "script": prov["script"],
+                                 "git_commit": prov["git_commit"]})
             status = "NOT_VERIFIED"
             print("[abort] манифест не собран — артефакт с гейтами записан", flush=True)
             return 2
@@ -496,7 +498,8 @@ def main() -> int:
         }
         write_artifact(json_safe(obj), OUT, meta={
             "run": RUN, "answer": answer, "gate_fail": len(gate_fail),
-            "script_sha": prov["script_sha"], "git_commit": prov["git_commit"]})
+            "script_sha": prov["script_sha"], "script": prov["script"],
+            "git_commit": prov["git_commit"]})
         status = "ok" if not gate_fail else "NOT_VERIFIED"
         print(f"[done] answer={answer} gate_fail={len(gate_fail)} "
               f"wall={time.time()-t_start:.0f}s -> {OUT}", flush=True)
@@ -508,7 +511,7 @@ def main() -> int:
         tk.point({"status": status == "ok", "duration_s": round(time.time() - t_start, 1),
                   "finished": 1})
         try:
-            tk.finish(status)
+            tk.finish(status=status)
         except Exception as e:                       # trackio не должен менять код возврата
             print(f"[trackio] finish: {e}", flush=True)
 
