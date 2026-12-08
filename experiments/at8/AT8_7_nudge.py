@@ -117,6 +117,17 @@ except ImportError:  # Kaggle: at8_7_feas инлайнен extra_local — им�
     M = _types.SimpleNamespace(**{k: v for k, v in globals().items()
                                   if not k.startswith("_")})
 
+try:
+    from prism.nulls_and_stats import permutation_test  # noqa: E402  (правило 16.11)
+except ImportError:  # Kaggle: нет пакета prism — копия той же формулы (fail-loud на alt)
+    def permutation_test(observed, null_values, alternative="greater"):  # noqa: D401
+        if alternative not in ("greater", "less"):
+            raise ValueError(f"alternative={alternative!r} not in greater|less")
+        nv = np.asarray(null_values, dtype=np.float64)
+        B = nv.size
+        return float((1 + ((nv >= observed).sum() if alternative == "greater"
+                           else (nv <= observed).sum())) / (B + 1))
+
 MODEL = "/data/Qwen/Qwen3.5-0.8B"
 _STORE_LOCAL = os.path.join(ROOT, "results", "AT8", "AT8_7_main.json")
 _STORE_KAGGLE = "/kaggle/input/prism-at8-7-store/AT8_7_main.json"
@@ -347,6 +358,10 @@ def main(model: str = MODEL, smoke: int | None = None, smoke_k: int | None = Non
         checks = None
         if not smoke:
             def perm_diff(a, b, alt):
+                """Непарная перестановка меток группы (two-sample): объекту теста —
+                сравнение двух независимых выборок по 17 задачам, не парный обмен
+                (prism.permutation.generate_null — парный, другой объект).
+                p-value — общий permutation_test (правило 16.11)."""
                 x = np.asarray(a + b, dtype=np.float64)
                 n_a = len(a)
                 lab = np.concatenate([np.zeros(n_a), np.ones(len(b))])
@@ -355,8 +370,7 @@ def main(model: str = MODEL, smoke: int | None = None, smoke_k: int | None = Non
                 nulls = np.array([x[rng.permutation(lab) == 0].mean()
                                   - x[rng.permutation(lab) == 1].mean()
                                   for _ in range(PERM_B)])
-                p = float((1 + ((nulls >= obs).sum() if alt == "greater"
-                                else (nulls <= obs).sum())) / (PERM_B + 1))
+                p = float(permutation_test(obs, nulls, alt))
                 return obs, p
 
             n0_fc = [r["N0_fc"] for r in err_rows]
