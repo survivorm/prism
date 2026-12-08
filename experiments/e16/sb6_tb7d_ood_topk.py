@@ -9,6 +9,8 @@ kl_shared оттуда же. Правила ответа (§1) и гейты (§
 """
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
 import os
 import sys
@@ -16,6 +18,7 @@ import time
 
 import numpy as np
 import torch
+from scipy.stats import spearmanr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -54,6 +57,10 @@ Q4_TRIPLE = ("rtn4", "randd4", "permd")
 METRICS = ("kl", "top1", "top5", "top20", "argmax", "nll")
 
 
+def _sha_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()[:16]
+
+
 def tok_ids(tok, text: str) -> torch.Tensor:
     """Тот же вызов, что породил стор (e16s_sb2_extract.py:244)."""
     return tok(text, return_tensors="pt", truncation=True,
@@ -61,7 +68,7 @@ def tok_ids(tok, text: str) -> torch.Tensor:
 
 
 def collect_docs(tok, root: str, patterns_first: list[tuple[str, int]],
-                 expected: int, smoke: bool) -> tuple[list, list, list[dict], int]:
+                 expected: int, smoke: bool):
     """Детерминированный отбор (TЗ §2): по каждому корню отдельно, sorted(rglob),
     фильтр >= MIN_TOK токенов, cap на корень; возвращает (ids, метаданные, манифест,
     n_skipped). patterns_first: [(подпуть, cap)]; для docs/ подпуть '' и динамик-исключение.
@@ -101,17 +108,10 @@ def collect_docs(tok, root: str, patterns_first: list[tuple[str, int]],
             meta_out.append({"path": os.path.relpath(p, REPO), "L": L})
             manifest.append({"path": os.path.relpath(p, REPO),
                              "sha_file": sha256_file(p),
-                             "sha_ids": str(np.frombuffer(
-                                 ids.numpy().tobytes(), dtype=np.uint8).__hash__()
-                                 and _sha_bytes(ids.numpy().tobytes())),
+                             "sha_ids": _sha_bytes(ids.numpy().tobytes()),
                              "len": L})
             taken += 1
     return ids_out, meta_out, manifest, len(skipped), skipped
-
-
-def _sha_bytes(b: bytes) -> str:
-    import hashlib
-    return hashlib.sha256(b).hexdigest()[:16]
 
 
 def stack_domain(tok, model, ids_list: list[torch.Tensor]):
@@ -134,7 +134,7 @@ def stack_domain(tok, model, ids_list: list[torch.Tensor]):
 
 
 def main() -> int:
-    ap = argparse_ok = __import__("argparse").ArgumentParser()
+    ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true", help="по 6 доков, узлы rtn4/rtn2")
     args = ap.parse_args()
     smoke = bool(args.smoke)
@@ -173,15 +173,25 @@ def main() -> int:
                         ("experiments", n_tgt)], n_tgt, smoke)
         b_ids, b_meta, b_man, b_skip_n, b_skips = collect_docs(
             tok, os.path.join(REPO, "docs"), [("", n_tgt)], n_tgt, smoke)
-        for nm_got, nm_exp, sk_n, sks, n in (
+        for nm_got, n_got, sk_n, sks, n_exp in (
                 ("OOD-A(code)", len(a_ids), a_skip_n, a_skips, n_tgt),
                 ("OOD-B(docs)", len(b_ids), b_skip_n, b_skips, n_tgt)):
-            print(f"[manifest] {nm_got}: n={n} принято, n_skipped={sk_n}", flush=True)
-            if n != n_exp:
-                gate_fail.append(f"G-manifest {nm_got}: принято {n_exp} != {n}; "
+            print(f"[manifest] {nm_got}: n={n_got} принято, n_skipped={sk_n}", flush=True)
+            if n_got != n_exp:
+                gate_fail.append(f"G-manifest {nm_got}: принято {n_got} != {n_exp}; "
                                  f"первые пропуски {sks[:5]}")
-        if not (1 <= len(a_ids) == n_tgt and 1 <= len(b_ids) == n_tgt):
-            raise RuntimeError("манифест не собран — прогон невозможен")
+        if not (len(a_ids) == n_tgt and len(b_ids) == n_tgt):
+            obj = {"meta": {**prov, "run": RUN, "smoke": smoke, "seed": SEED,
+                            "tz": "docs/TZ_E16S_SB6_TB7D.md (r2)"},
+                   "gates": {"fail": gate_fail, "stage_reached": "manifest"},
+                   "answer": "NOT_VERIFIED"}
+            write_artifact(json_safe(obj), OUT,
+                           meta={"run": RUN, "answer": "NOT_VERIFIED",
+                                 "gate_fail": len(gate_fail),
+                                 "script_sha": prov["script_sha"]})
+            status = "NOT_VERIFIED"
+            print("[abort] манифест не собран — артефакт с гейтами записан", flush=True)
+            return 2
 
         # ---- h и цели NLL по доменам ----
         tk.stage("h_fwd")
@@ -206,6 +216,10 @@ def main() -> int:
             fp_top[sl] = zF.topk(20, dim=1).indices.cpu()
             del zF
         print(f"[fp_topk] {tuple(fp_top.shape)} t={time.time()-t_start:.0f}s", flush=True)
+
+        # ---- in-domain D читаем ДО узлов (ревью кода K4: краш после прохода узлов
+        # не должен съедать и артефакт, и вердикт; импортированные определения) ----
+        print(f"[indom] D прочитан: worst2={sorted(worst2_ind)}", flush=True)
 
         # ---- G-det: gptq4 дважды в одном процессе (TЗ §5, ревью T4) ----
         tk.stage("g_det")
@@ -256,12 +270,9 @@ def main() -> int:
                 E_p = build_permd(E, SEED)
             elif nm == "terth2":
                 E_p = build_terth2(E)
-            elif nm == "fp":
-                E_p = E
             else:
                 raise ValueError(nm)
-            stats = node_stats(E_p, E) if nm != "fp" else \
-                {"drift": 0.0, "rel_err": 0.0, "n_levels": 0, "frac_nonzero": 0.0}
+            stats = node_stats(E_p, E)
             if nm == "rtn4":
                 drift_rtn[4] = stats["drift"]
             if nm == "rtn2":
@@ -281,7 +292,7 @@ def main() -> int:
                 logpf = torch.softmax(zF.double(), dim=-1).clamp_min(1e-30).log()
                 if nm == nodes_use[0] and i0 == 0:
                     g_a_val = float(np.max(np.abs(kl_shared(zF[:64], logpf[:64]))))
-                z = zF if nm == "fp" else readout_logits(hC, E_p)
+                z = readout_logits(hC, E_p)
                 kl[sl] = kl_shared(z, logpf)
                 topv, topi = z.topk(TOPK, dim=1)
                 topi_c, topv_c = topi.cpu(), topv.cpu()
@@ -294,12 +305,14 @@ def main() -> int:
                 tie1[sl] = (topv_c[:, 0] == topv_c[:, 1]).numpy()
                 tie5[sl] = (topv_c[:, 4] == topv_c[:, 5]).numpy()
                 tie20[sl] = (topv_c[:, 19] == topv_c[:, 20]).numpy()
-                good = torch.from_numpy((tgt_all[sl] >= 0))
-                if bool(good.any()):
+                good = tgt_all[sl] >= 0          #_smoke-баг-3: присваивать ТОЛЬКО
+                if bool(good.any()):              # валидные строки, NaN последней — жить
                     ls = torch.log_softmax(z.double(), dim=-1)
-                    tg = torch.from_numpy(np.where(tgt_all[sl] >= 0, tgt_all[sl], 0))
-                    nll[sl] = (-ls.gather(1, tg[:, None]).squeeze(1)
-                               .cpu().numpy().astype(float))
+                    tg = torch.from_numpy(tgt_all[sl][good])
+                    vals = (-ls.gather(1, tg[:, None]).squeeze(1)
+                            .cpu().numpy().astype(float))
+                    hi = min(n_all, i0 + CH)
+                    nll[np.arange(i0, hi)[np.nonzero(good)[0]]] = vals
                 del zF, z, topv, topi, logpf, hC
             nan_mask = tgt_all < 0
             exp_nan = int(nan_mask.sum())
@@ -309,6 +322,7 @@ def main() -> int:
                 gate_fail.append(f"G-nan[{nm}]: NaN в NLL {act_nan} != последних "
                                  f"строк {exp_nan}, или неконечные вне маски")
             if not (np.isfinite(kl).all() and np.isfinite(tp20).all()
+                    and np.isfinite(tp1).all() and np.isfinite(tp5).all()
                     and np.isfinite(ag).all()):
                 gate_fail.append(f"G-nan[{nm}]: неконечные в KL/topk/argmax")
             per_pos[nm] = {"kl": kl, "top1": tp1, "top5": tp5, "top20": tp20,
@@ -318,7 +332,7 @@ def main() -> int:
             print(f"[node] {nm}: build={node_meta[nm]['build_s']}s "
                   f"D_kl(code)={kl[:n_a].mean():.5f} pass={time.time()-tb:.0f}s",
                   flush=True)
-            if nm not in ("gptq4", "fp"):
+            if nm != "gptq4":
                 del E_p
 
         # ---- G-a, G-drift ----
@@ -334,21 +348,25 @@ def main() -> int:
                                      f"{dd:.2e} > 1e-6")
         print(f"[gates] G-a={g_a_val:.2e} G-det={g_det} "
               f"drift4={drift_rtn.get(4)} fail={len(gate_fail)}", flush=True)
+        for g in gate_fail:
+            print(f"[gate-fail] {g}", flush=True)
 
         # ---- агрегаты по доменам + bootstrap CI (общие индексы ресемпла) ----
         tk.stage("stats")
         dom = {"code": (slice(0, n_a), st_a, rw_a, len(a_ids)),
-               "docs": (slice(n_a, n_all), st_b - n_a, rw_b, len(b_ids)),
+               "docs": (slice(n_a, n_all), st_b, rw_b, len(b_ids)),
                "pooled": (slice(0, n_all),
-                          np.concatenate([st_a, np.cumsum(rw_b)[:-1] + n_a]),
+                          np.concatenate([st_a, st_b + n_a]),
                           np.concatenate([rw_a, rw_b]), len(a_ids) + len(b_ids))}
         rng = np.random.default_rng(BOOT_SEED)
         boot_idx = {d: rng.integers(0, dom[d][3], size=(NBOOT, dom[d][3]))
                     for d in dom}
         agg: dict = {}
         pd_kl: dict = {}
+        pd_all: dict = {}
         for d, (slc, starts_d, rows_d, nd) in dom.items():
             agg[d], pd_kl[d] = {}, {}
+            pd_all[d] = {}
             for nm in nodes_use:
                 pdd = {}
                 for met in METRICS:
@@ -362,6 +380,7 @@ def main() -> int:
                         pdm = np.where(cnt > 0, pdm / np.maximum(cnt, 1e-9), np.nan)
                     pdd[met] = pdm
                 pd_kl[d][nm] = pdd["kl"]
+                pd_all[d][nm] = pdd          # K3.4: публикуемые per-doc = те же cnt-массивы
                 ent = {m: float(np.nanmean(pdd[m])) for m in METRICS}
                 bk = pdd["kl"][boot_idx[d]].mean(1)
                 ent["kl_eq_doc"] = float(pdd["kl"].mean())
@@ -376,13 +395,12 @@ def main() -> int:
                 agg[d][nm] = ent
 
         # ---- in-domain D + правила ответа (TЗ §1, пред-регистрировано) ----
-        from scipy.stats import spearmanr
         with open(INDOM_JSON, encoding="utf-8") as f:
             ind = json.load(f)["nodes"]
         D_ind = {nm: float(ind[nm]["kl_eq_doc"]) for nm in nodes_use}
         order_ind = sorted(nodes_use, key=lambda x: -D_ind[x])
         worst2_ind = set(order_ind[:2])
-        if worst2_ind != WORST2_PRED:
+        if set(nodes_use) == set(NODES) and worst2_ind != WORST2_PRED:
             gate_fail.append(f"in-domain worst-2 {sorted(worst2_ind)} != пред-регистрации "
                              f"{sorted(WORST2_PRED)} — правило §1 неприменимо без пометки")
         bands = {d: 2 * B_MACH * max(1.0, (hrms_a if d == "code"
@@ -403,15 +421,18 @@ def main() -> int:
             pair_rt = {"randd2", "terth2"}
             inv_a = (D_ood["randd2"] - D_ood["terth2"]) * \
                     (D_ind["randd2"] - D_ind["terth2"]) < 0 if "terth2" in D_ood else False
-            o4_i = [Q4_TRIPLE.index(x) for x in
-                    sorted(Q4_TRIPLE, key=lambda x: -D_ind[x])]
-            o4_o = [Q4_TRIPLE.index(x) for x in
-                    sorted(Q4_TRIPLE, key=lambda x: -D_ood[x])]
-            inv_b = o4_o == o4_i[::-1]
+            inv_b = False
+            if all(x in D_ood for x in Q4_TRIPLE):
+                o4_i = [Q4_TRIPLE.index(x) for x in
+                        sorted(Q4_TRIPLE, key=lambda x: -D_ind[x])]
+                o4_o = [Q4_TRIPLE.index(x) for x in
+                        sorted(Q4_TRIPLE, key=lambda x: -D_ood[x])]
+                inv_b = o4_o == o4_i[::-1]
             all_in_band = all(abs(D_ood[x] - D_ood[y]) < bands[d]
                               for i, x in enumerate(nodes_use) for y in nodes_use[i + 1:])
             verdict_det[d] = {"spearman_D": rho, "worst2": sorted(worst2_ood),
-                              "worst2_eq_indom": worst2_ood == worst2_ind,
+                              "worst2_eq_indom": worst2_ood == worst2_ind if set(nodes_use) == set(NODES)
+                              else None,
                               "inversions_adjacent": [list(p) for p in inv_adj],
                               "prereg_NO_a_randd2_terth2_cross": bool(inv_a),
                               "prereg_NO_b_q4_full_inversion": bool(inv_b),
@@ -432,9 +453,9 @@ def main() -> int:
             for tag, (a_, b_) in {"b4": ("gptq4", "rtn4"), "b2": ("gptq2", "rtn2")}.items():
                 if a_ not in nodes_use:
                     continue
-                f_ = lambda bb: 1.0 - pd_kl[d][a_][bb].mean() / pd_kl[d][b_][bb].mean()
-                pt = f_(slice(None)) if False else \
-                    1.0 - pd_kl[d][a_].mean() / pd_kl[d][b_].mean()
+                def f_(bb):
+                    return 1.0 - pd_kl[d][a_][bb].mean() / pd_kl[d][b_][bb].mean()
+                pt = 1.0 - pd_kl[d][a_].mean() / pd_kl[d][b_].mean()
                 bs = [f_(boot_idx[d][i]) for i in range(NBOOT)]
                 rho_m[f"{d}/{tag}"] = float(pt)
                 rho_m_ci[f"{d}/{tag}"] = [float(np.percentile(bs, 2.5)),
@@ -468,10 +489,9 @@ def main() -> int:
             "rho_method": rho_m, "rho_method_ci": rho_m_ci,
             "metric_spearman_vs_D": metric_rho,
             "answer": answer,
-            "per_doc": {d: {nm: {m: [float(x) for x in per_doc_means(
-                            np.nan_to_num(per_pos[nm][m][dom[d][0]]),
-                            dom[d][1], dom[d][2], dom[d][3])}
-                            for m in ("kl", "top20", "nll")}
+            "per_doc": {d: {nm: {m: [None if np.isnan(x) else float(x)
+                                     for x in pd_all[d][nm][m]]
+                                 for m in ("kl", "top20", "nll")}
                             for nm in nodes_use} for d in ("code", "docs")},
         }
         write_artifact(json_safe(obj), OUT, meta={

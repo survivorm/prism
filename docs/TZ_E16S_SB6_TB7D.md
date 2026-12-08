@@ -46,7 +46,9 @@ fp (эталон) + rtn4, rtn2, gptq4, gptq2, randd4, randd2, permd, terth2 — 
 randd при SEED ladder, build_permd(E, SEED), build_terth2). Никаких новых методов.
 
 ## 4. Метрики (на каждую OOD-область отдельно и pooled; сравнение с fp на тех же позициях)
-- KL(F‖C) per position (fp64-softmax, kl_shared из ladder) → mean по позициям + doc-bootstrap
+- KL(C‖F) per position (fp64-softmax, kl_shared из ladder; узел — первый аргумент:
+  именно эта асимметрия дала якорь 0.0455715 в exp125; правка по ревью кода K3.1 —
+  текст ТЗ, не код) → mean по позициям + doc-bootstrap
   CI (NBOOT=2000, общий resample-индекс для парных сравнений).
 - top-k agreement: |topk(z_c) ∩ topk(z_fp)| / k по позициям, k ∈ {1, 5, 20} (кандидатный топ vs
   ЭТАЛОННЫЙ топ, не vs id). Связанные значения ties фиксируются torch.topk-детерминизмом.
