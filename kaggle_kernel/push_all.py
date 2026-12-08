@@ -429,6 +429,25 @@ KERNELS = {
                 "(rule: gpu-variants to kaggle); CPU-only preflight already done. Verdict "
                 "recomputed disk-only (AT8_7_analyze.py); the store is the single source.",
     },
+    # --- AT8_7 correction (SC/VR/SCf/VRf; PLAN request 16) ---
+    "at8_7_corr": {
+        "dir": "kernel-at8-7-corr",
+        # Provisional id: Kaggle derives the canonical slug from the title.
+        # After the first successful push, verify `kaggle kernels list` and update.
+        "id": "voroninmichael/prism-at8-7-corr",
+        "title": "Prism: AT8_7 correction (SC/VR)",
+        "exp_file": "experiments/at8/AT8_7_corr.py",
+        "extra_local": ["at8/at8_7_feas"],
+        # 0.8B model via the readout-pull kernel output (qwen35-08b).
+        "sources": ["voroninmichael/prism-readout-pull"],
+        # The AT8_7 main store (disk-only source; sha256 pinned in the artifact).
+        "datasets": ["voroninmichael/prism-at8-7-store"],
+        "note": "AT8_7 correction (PLAN request 16): practical line. SC = in-moment "
+                "self-recheck (no info), VR = retrospective verification, SCf/VRf = the same "
+                "on correct tasks (negative impact / break_rate), per-strata S1-S5. Reads the "
+                "AT8_7 main store from the prism-at8-7-store dataset (disk-only, no regen). "
+                "Machine at8_7-corr-r1. T=0.7, K=8, seeds 300k/400k/600k/700k + 1000*i + s.",
+    },
 }
 
 
