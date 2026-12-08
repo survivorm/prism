@@ -432,9 +432,9 @@ KERNELS = {
     # --- AT8_7 correction (SC/VR/SCf/VRf; PLAN request 16) ---
     "at8_7_corr": {
         "dir": "kernel-at8-7-corr",
-        # Provisional id: Kaggle derives the canonical slug from the title.
-        # After the first successful push, verify `kaggle kernels list` and update.
-        "id": "voroninmichael/prism-at8-7-corr",
+        # Pushed v1 (08.12): Kaggle slugifies the title to -correction-sc-vr.
+        # Canonical id below; re-push with the provisional id 409s.
+        "id": "voroninmichael/prism-at8-7-correction-sc-vr",
         "title": "Prism: AT8_7 correction (SC/VR)",
         "exp_file": "experiments/at8/AT8_7_corr.py",
         "extra_local": ["at8/at8_7_feas"],
