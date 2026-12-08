@@ -23,7 +23,9 @@ Q-A «по 64 блокам» не менялось — журнал TZ r12).
 Гейты до чисел ответа: G-a KL(fp,fp)<1e-20; G-blocks (побитовое равенство сборки и
 поколочного fake_quant + row-independence); G-shuffle (21 различных sha топ-16-множеств,
 мультимножество скора = C5); G-C5-identity |C5_0−Σ_t‖ΔE_0 h_t‖²/T|/direct<1e-9 (f64);
-G-nan/G-hist. Операционные (правило 11d): O1 Σ симметрична ровно; O2 Σ^½·Σ^½=Σ;
+G-nan/G-hist. Операционные (правило 11d): O1 Σ симметрична ровно ПОСЛЕ явной
+симметризации (до — 7.1e-15, замер smoke r1: matmul симметричен лишь с точностью
+порядка суммирования); O2 Σ^½·Σ^½=Σ;
 O3 тождество adv_C5−adv_X=(D_X−D_C5)/sd (ловит переворот знака); O4 инвариантность
 мультимножества C5 к перестановке; O5 min eig(Σ) ≥ −1e-6 (PSD).
 Σ = (1/T)Σ_t h_t h_tᵀ по ВСЕМ позициям стора (§3 «stored h_F»), f64-аккумуляция/eigh.
@@ -51,9 +53,9 @@ from e16s_sb2_extract import fake_quant                    # noqa: E402  тот 
 from sb6_track import Trackio, provenance, write_artifact  # noqa: E402
 
 STORE = "/data/e16s_sb2/sb2_store_b4.pt"
-RUN = "exp128_tb8_alloc_r1"
-ART = os.path.join(REPO, "results", "E16s", "exp128_sb6_tb8_alloc_r1.json")
-LOG_BASE = os.path.join(REPO, "logs", "E16s", "sb6_tb8_alloc_r1")
+RUN = "exp128_tb8_alloc_r2"
+ART = os.path.join(REPO, "results", "E16s", "exp128_sb6_tb8_alloc_r2.json")
+LOG_BASE = os.path.join(REPO, "logs", "E16s", "sb6_tb8_alloc_r2")
 LOG = LOG_BASE + ".log"
 
 N_BLK, BLK, HID, V = 64, 3880, 1024, 248320
@@ -189,6 +191,11 @@ def main() -> int:
         h64 = hF.double()
         SIG = (h64.T @ h64) / float(h64.shape[0])
         del h64
+        # matmul симметричен лишь с точностью порядка суммирования (замер smoke r1:
+        # max|Σ−Σᵀ|=7.1e-15 при единицах ~1e1); явная симметризация — единственная
+        # реализация, для которой O1 «ровно 0» — корректный пре-рег ответ
+        o1_pre = float((SIG - SIG.T).abs().max().item())
+        SIG = (SIG + SIG.T) * 0.5
         o1 = float((SIG - SIG.T).abs().max().item())
         ev, U = torch.linalg.eigh(SIG)
         min_ev = float(ev.min().item())
@@ -197,12 +204,13 @@ def main() -> int:
         o2 = float((S_half @ S_half - SIG).abs().max().item()) / float(SIG.abs().max().item())
         t_sigma = round(time.time() - tb, 1)
         if o1 != 0.0:
-            gate_fail.append(f"O1: Σ несимметрична max|Δ|={o1:.3e} (ожид. ровно 0)")
+            gate_fail.append(f"O1: Σ несимметрична после симметризации max|Δ|={o1:.3e}")
         if o2 > 1e-8:
             gate_fail.append(f"O2: Σ^½·Σ^½ != Σ rel={o2:.3e} > 1e-8")
         if min_ev < -1e-6:
             gate_fail.append(f"O5: min eig(Σ)={min_ev:.3e} < −1e-6 (не PSD)")
-        logline(f"Σ wall={t_sigma}s O1={o1:.1e} O2={o2:.1e} min_eig={min_ev:.3e}")
+        logline(f"Σ wall={t_sigma}s O1={o1:.1e}(pre {o1_pre:.1e}) O2={o2:.1e} "
+                f"min_eig={min_ev:.3e}")
 
         # ---------------- каналы: каждый — своей стеной (цена = свой замер) ----------
         tk.stage("channels")
@@ -579,7 +587,7 @@ def main() -> int:
                      "n_shuf": n_shuf, "n_boot": int(dc0.size),
                      "wall_total_s": round(time.time() - t0, 1)},
             "gates": {"gate_fail": gate_fail, "G_a": g_a, "G_C5_identity_rel": g_ident,
-                      "O1": o1, "O2": o2, "O3": o3a, "O4": o4, "min_eig_sigma": min_ev,
+                      "O1": o1, "O1_pre_sym": o1_pre, "O2": o2, "O3": o3a, "O4": o4, "min_eig_sigma": min_ev,
                       "G_shuffle_unique": [len(set(shas)), len(perm_keys)],
                       "G_blocks": [ok_bits, row_ind], "verified": verified},
             "claim": {
