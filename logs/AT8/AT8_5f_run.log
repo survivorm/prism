@@ -141,3 +141,28 @@
 18:57:30 входы: 5c/5d/5e сторы sha OK (пины)
 18:57:31 R6: verdict PHRASE_GENERALIZES (passes: ph1, ph2, ph3) → /home/survivor/work/prism/results/AT8/AT8_5f_R6_VERDICT.json
 
+21:16:54 входы: 5c/5d/5e сторы sha OK (пины)
+21:16:55 R4: verdict UNKNOWN_POWER (r8=-0.592, r16=0.810) → /home/survivor/work/prism/results/AT8/AT8_5f_R4_VERDICT.json
+21:16:55 входы: 5c/5d/5e сторы sha OK (пины)
+21:16:55 R5: mech ATTRACTOR, profile NO_SEAM_PROFILE (d*=0, Δdoc=+0.1289, Δcont=-1.1951) → /home/survivor/work/prism/results/AT8/AT8_5f_R5_VERDICT.json
+21:16:55 входы: 5c/5d/5e сторы sha OK (пины)
+21:16:56 R6: verdict PHRASE_GENERALIZES (passes: ph1, ph2, ph3) → /home/survivor/work/prism/results/AT8/AT8_5f_R6_VERDICT.json
+
+21:18:26 входы: 5c/5d/5e сторы sha OK (пины)
+21:18:26 R4: verdict UNKNOWN_POWER (r8=-0.592, r16=0.810) → /home/survivor/work/prism/results/AT8/AT8_5f_R4_VERDICT.json
+
+21:18:27 входы: 5c/5d/5e сторы sha OK (пины)
+21:18:28 R4: verdict UNKNOWN_POWER (r8=-0.592, r16=0.810) → /home/survivor/work/prism/results/AT8/AT8_5f_R4_VERDICT.json
+
+21:18:29 входы: 5c/5d/5e сторы sha OK (пины)
+21:18:29 R5: mech ATTRACTOR, profile NO_SEAM_PROFILE (d*=0, Δdoc=+0.1289, Δcont=-1.1951) → /home/survivor/work/prism/results/AT8/AT8_5f_R5_VERDICT.json
+
+21:18:31 входы: 5c/5d/5e сторы sha OK (пины)
+21:18:31 R5: mech ATTRACTOR, profile NO_SEAM_PROFILE (d*=0, Δdoc=+0.1289, Δcont=-1.1951) → /home/survivor/work/prism/results/AT8/AT8_5f_R5_VERDICT.json
+
+21:18:32 входы: 5c/5d/5e сторы sha OK (пины)
+21:18:33 R6: verdict PHRASE_GENERALIZES (passes: ph1, ph2, ph3) → /home/survivor/work/prism/results/AT8/AT8_5f_R6_VERDICT.json
+
+21:18:35 входы: 5c/5d/5e сторы sha OK (пины)
+21:18:35 R6: verdict PHRASE_GENERALIZES (passes: ph1, ph2, ph3) → /home/survivor/work/prism/results/AT8/AT8_5f_R6_VERDICT.json
+

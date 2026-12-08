@@ -7,9 +7,9 @@
 закрывать её обязан negative control torch-CPU vs SYCL). Для «это одно и то же или нет» нужна
 concordance (Lin 1989), а не association.
 
-Статистики пары каналов (по Δ-против-base на докуку, в z-единицах собственных каналов):
-  rho_s  — Спирмен (scipy, не своя реализация): ранг, потому что Δ по докукам скошены
-           (длины докук 18–61, замер r6; скошенность печатается в артефакте r7 числом);
+Статистики пары каналов (по Δ-против-base на документ, в z-единицах собственных каналов):
+  rho_s  — Спирмен (scipy, не своя реализация): ранг, потому что Δ по документам скошены
+           (длины документов 18–61, замер r6; скошенность печатается в артефакте r7 числом);
   CCC    — 2ρσxσy / (σx²+σy²+(μx−μy)²): штрафует и разброс, и сдвиг;
   BA     — Bland–Altman mean(Δx−Δy) ± 1.96·SD в z-единицах.
 Правило слияния зафиксировано в §9 ДО чисел: дубли ⇔ n≥24 И CCC≥0.90 И |BA mean|<1.0 z.
@@ -96,7 +96,7 @@ def classify(n: int, rho_s: float, ccc_v: float, ba_mean: float) -> tuple[str, s
 
 
 def channel_pair(x: np.ndarray, y: np.ndarray) -> dict:
-    """Пара z-векторов по одним и тем же докукам → все три статистики + класс."""
+    """Пара z-векторов по одним и тем же документам → все три статистики + класс."""
     x = np.asarray(x, dtype=float)
     y = np.asarray(y, dtype=float)
     m = np.isfinite(x) & np.isfinite(y)
@@ -114,14 +114,14 @@ def channel_pair(x: np.ndarray, y: np.ndarray) -> dict:
 
 
 def build_matrix(channels: dict[str, dict], out_path: str, meta: dict) -> dict:
-    """channels: {имя: {"z": np.ndarray (по докукам), "est": float, "se": float}}.
+    """channels: {имя: {"z": np.ndarray (по документам), "est": float, "se": float}}.
     Пары — все сочетания; результат годится и как публикуемая матрица, и как вход для
     «сколько Настоящих каналов у вопроса»."""
     names = sorted(channels)
     for nm in names:                       # гейт перед матрицей: кривой канал = кривой вывод
         z = np.asarray(channels[nm]["z"], dtype=float)
         assert z.ndim == 1 and z.size >= 2, f"канал {nm}: z-вектор неприличной формы {z.shape}"
-        assert np.isfinite(z).all(), f"канал {nm}: NaN в z (SE=0 или пропущенная докука)"
+        assert np.isfinite(z).all(), f"канал {nm}: NaN в z (SE=0 или пропущенная документа)"
     pairs = {}
     for a, b in combinations(names, 2):
         pairs[f"{a}||{b}"] = channel_pair(channels[a]["z"], channels[b]["z"])

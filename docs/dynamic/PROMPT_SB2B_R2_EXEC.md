@@ -1,7 +1,7 @@
 # Промпт исполнителю: E16S SB2b r2 — код машины + расширение зонда
 
 Ты исполнитель одного эксперимента в `/home/survivor/work/prism`. Задача: **написать два файла**
-по ТЗ `docs/TZ_E16S_SB2B.md` (r2, sha256 `ce957a8edab12d5eaf255bbfcde22a063c59b50f6920c69594b6df3be3217b51` — сверь сам):
+по ТЗ `docs/TZ_E16S_SB2B.md` (r2, sha256 `5b2d3596e97604b60f27ec1c1247a152a67528b54c1b8a3a3e829e135db40052` — сверь сам):
 
 1. `experiments/e16/e16s_sb2b_relation.py` — **новая машина** (полная сетка), с нуля;
 2. `experiments/e16/e16s_sb2_probe_relation.py` — **расширить** существующий зонд (sha

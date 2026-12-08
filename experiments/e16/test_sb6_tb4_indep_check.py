@@ -62,7 +62,7 @@ def test_doc_sums_rejects_bad_coverage():
 
 
 def test_ratio_of_totals_identity():
-    """ratio-of-totals по докукам == среднее по позициям. Иначе B/C проверяют не тот оценщик."""
+    """ratio-of-totals по документам == среднее по позициям. Иначе B/C проверяют не тот оценщик."""
     b, o, dp = _mk(23, seed=3)
     S, O, L = M.doc_sums(b.tolist(), o.tolist(), dp)
     r = float(M.stat_ratio(S, O, L))

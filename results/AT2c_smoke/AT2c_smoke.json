@@ -1,6 +1,6 @@
 {
- "run": "at2c_t21c_r3",
- "assembled_at": "2026-11-17T04:51:05.086501",
+ "run": "at2c_t21c_r4",
+ "assembled_at": "2026-11-17T08:43:44.643149",
  "config": {
   "layers": [
    6
@@ -34,7 +34,7 @@
   "target": "per-doc centered y_c",
   "basis": "stationary per-layer Jagg",
   "delta_min": 0.01,
-  "script_sha": "0738d031cb73c5760b75be7afa157e42b30579f316ff313298c570ceedfb9de5",
+  "script_sha": "50c64a0ca565d0ca0725f9a7fadc42b31a7630ad1d2e27a9175f1c6179439972",
   "diag_sha": "617f971e12bd25f6e71f5bca258fb05f792d2c0c43d78798c1fa4664a09a2326",
   "model": "Qwen/Qwen3.5-0.8B (tied E, U128 readout)",
   "cache_dir": "/data/prism_kernels/exp27b/results",
@@ -5170,5 +5170,5 @@
   "23|d1|t126|k1|uniform": -0.11990540946310813,
   "23|d1|t127|k1|uniform": -0.27787133843193124
  },
- "wall_sec": 61.6
+ "wall_sec": 66.9
 }

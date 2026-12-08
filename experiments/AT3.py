@@ -17,7 +17,12 @@ r2 (все — disk-only, без пересчёта dip):
 - F7: ±1 margin-shift sensitivity (dip[j] ↔ mg[j] vs mg[j+1]).
 - Мелкое: bin_boundary_frac из эмпирического окна; b_suffix_map → b_non_boundary.
 """
-import atexit, importlib.util, json, os, sys, time
+import atexit
+import importlib.util
+import json
+import os
+import sys
+import time
 from datetime import datetime
 from math import comb
 import numpy as np
@@ -237,14 +242,18 @@ def _p1_block(dips, p1s, docs, noise=None):
     return out
 
 
-def side_block(states, margins, p1s, layer_tag, window, local_margins=None, noise=None):
+def side_block(states, margins, p1s, layer_tag, window, local_margins=None, noise=None,
+               window_perdoc=None, local_noise=None, noise_if_rec=None, res_note=None):
     """Блок стороны+слоя, агрегаты по DOCS_EFF (без вердикта; вердикт — в main
     с threshold_used = max(THRESH_BASE, разброс агрегаций) — F3/F4).
     margin[j] — margin токена, потребляемого переходом state[j]→state[j+1]
     (Vo[j] ↔ margin[j]; scope §2, ТЗ-несмещённое row_t→tok[t]).
     L17: те же margin (финальный readout — L23), другой слой dip; вердиктов нет.
     r3: N1 (min-n с n_docs/docs), N2 (p1: Δ+CI+n+resolvability), N3
-    (local_margins — L17-local readout), N6 (ok-rate/‖Vo‖ по бинам)."""
+    (local_margins — L17-local readout), N6 (ok-rate/‖Vo‖ по бинам).
+    r6: M2 (noise может быть 0 для saved-fp64 маржи + noise_if_rec),
+    M3 (window_perdoc — per-позиция окно bin_boundary_frac),
+    M2 (local_noise — отдельный шум для L17-local readout)."""
     docs = DOCS_EFF
     dips, margs, nvs = {}, {}, {}
     for d in docs:
@@ -271,7 +280,10 @@ def side_block(states, margins, p1s, layer_tag, window, local_margins=None, nois
                 # r5/B5: axis=0 — per-позиция; axis=1 считал «границ с хотя бы одной
                 # близкой позицией» (≤3 на группу), а не число позиций
                 dmin = np.abs(m[v][sel][None, :] - np.array(q)[:, None]).min(axis=0)
-                bnd_num += int((dmin < window).sum())
+                # r6/M3: window может быть per-позиция (длина n → режем на n−1 = len(dip))
+                wsel = (window_perdoc[d][:v.size][v][sel] if window_perdoc is not None
+                        else window)
+                bnd_num += int((dmin < wsel).sum())
     # первичный Δ (min-n=3, по пре-регу)
     deltas = np.array(_deltas_from_bins(per_doc_bin, per_doc_n, 3), dtype=float)
     if not SMOKE and deltas.size < 4:
@@ -423,17 +435,24 @@ def side_block(states, margins, p1s, layer_tag, window, local_margins=None, nois
         p1=_p1_block(dips, p1s, docs, noise=noise) if p1s is not None else None,
         # r5/B4: единый критерий разрешения (TF и L17-local — один и тот же);
         # r5/B3: noise — аналитический fp16 (не p95|mgw−saved| — это систематический
-        # масштаб, не шум)
+        # масштаб, не шум);
+        # r6/M2: gen — saved fp64 маржа → noise = 0 (noise_if_rec — описательно);
+        # r6/M3: TF — per-позиция граница (медиана)
         resolution={
             "margin_iqr": float(q[2] - q[0]),
             "noise": (float(noise) if noise is not None else None),
             "resolvable": (bool(noise < (q[2] - q[0])) if noise is not None else None),
+            **({"noise_if_recomputed": float(noise_if_rec)} if noise_if_rec is not None else {}),
+            **({"note": res_note} if res_note is not None else {}),
         },
         resolution_local=(
             {
                 "margin_iqr": float(q2[2] - q2[0]),
-                "noise": (float(noise) if noise is not None else None),
-                "resolvable": (bool(noise < (q2[2] - q2[0])) if noise is not None else None),
+                "noise": (float(local_noise) if local_noise is not None
+                          else (float(noise) if noise is not None else None)),
+                "resolvable": (bool((local_noise if local_noise is not None else noise)
+                                    < (q2[2] - q2[0]))
+                               if (local_noise is not None or noise is not None) else None),
             } if local is not None else None),
     )
     return out
@@ -550,17 +569,27 @@ def main():
 
     # --- TF: margin/p1 (оба хэда), gate --------------------------------------------
     tstage(tr, time.time() - t0, "tf_margin")
-    tf_mg, tf_mg_nw, tf_p1, tf_gate, tf_gate_nw = {}, {}, {}, {}, {}
+    tf_mg, tf_mg_nw, tf_p1, tf_gate, tf_gate_nw, tf_noise_pos = {}, {}, {}, {}, {}, {}
     for d in DOCS:
         n = tf_states[d].shape[0]
         zw = logits_of(tf_states[d], E, wn, use_w=True)
         zn = logits_of(tf_states[d], E, wn, use_w=False)
         tf_mg[d], tf_p1[d] = top1_top2(zw)
         tf_mg_nw[d] = top1_top2(zn)[0]
+        # r6/M3: per-позиция граница margin-шума (формула ревью): |δmargin| ≤
+        # ‖(E_{k1}−E_{k2})⊙w‖·‖δ(h/rms)‖, ‖δ(h/rms)‖ = 2⁻¹²·‖h‖/rms = 2⁻¹²·√D
+        # (позиционно-константа; per-позиция часть — ‖(E_{k1}−E_{k2})⊙w‖, top-2 из zw)
+        top2 = np.argpartition(zw, -2, axis=1)[:, ::-1]
+        tf_noise_pos[d] = ((2.0 ** -12) * np.sqrt(E.shape[1])
+                           * np.linalg.norm((E[top2[:, 0]] - E[top2[:, 1]]) * wn, axis=1))
         # TЗ-несмещённое row_t→tok[t] в (state, предсказанный токен) индексе:
         # state[j] предсказывает ids[j+1] (проверено: несмещённое vs ids[j] = 0.003 ≈ chance)
         tf_gate[d] = float((zw.argmax(axis=1) == tf_ids[d][1:n + 1]).mean())
         tf_gate_nw[d] = float((zn.argmax(axis=1) == tf_ids[d][1:n + 1]).mean())
+    # r6/M3: сводные per-позиция (медиана в resolution, p95 в margin_windows)
+    tf_noise_pos_cat = np.concatenate([tf_noise_pos[d] for d in DOCS])
+    tf_noise_pos_med = float(np.median(tf_noise_pos_cat))
+    tf_noise_pos_p95 = float(np.quantile(tf_noise_pos_cat, 0.95))
     if not SMOKE:
         bad = [d for d in DOCS if tf_gate[d] < 0.25]
         if bad:
@@ -646,6 +675,7 @@ def main():
     margin_windows = {
         "margin_noise_fp16_gen": noise_gen,
         "margin_noise_fp16_tf": noise_tf,
+        "margin_noise_tf_perpos": {"median": tf_noise_pos_med, "p95": tf_noise_pos_p95},
         "E_med_abs": E_med_abs,
         "convention_spread_tf": conv_spread_tf,
         "h_norm": hnorm,
@@ -654,8 +684,10 @@ def main():
         "margin_diff_diag": margin_diff_diag,
         "caveat": ("r5/B3: |mgw−saved| (med 1.92) — систематический масштаб TPU forward "
                    "vs локальный суррогат (ratio med 1.31, p10/p90 1.23/1.43), НЕ fp16-шум "
-                   "(аналитика ~4e-4). Окна bin_boundary_frac/dp1 — аналитический fp16; "
-                   "оговорка «TF низкорешиционный» снята (IQR 1.097/0.531 ≫ noise)")
+                   "(аналитика ~4e-4); оговорка «TF низкорешиционный» снята "
+                   "(IQR 1.097/0.531 ≫ noise). r6/M2: gen — saved fp64, noise = 0 "
+                   "(окно bin_boundary_frac gen — аналитический fp16, описательно). "
+                   "r6/M3: TF-окно — per-позиция граница (margin_noise_tf_perpos)")
     }
     # r3/N4: headroom гейтов (дискриминатор — S4; S3b — вспомогательный, 0.98)
     gates_headroom = {
@@ -676,10 +708,17 @@ def main():
 
     # --- L23: обе стороны -------------------------------------------------------------
     tstage(tr, time.time() - t0, "dip_l23")
+    # r6/M2/M3: gen — saved fp64 маржа (noise = 0, пре-рег §2.8); TF — per-позиция
+    # граница (медиана в resolution, per-позиция окно в bin_boundary_frac)
     gen_block = side_block(gen_states, gen_mg, gen_p1, "L23", window=noise_gen,
-                           noise=noise_gen)
+                           noise=0.0, noise_if_rec=noise_gen,
+                           res_note=("r6/M2: gen-маржа saved fp64 (TPU) — noise = 0 "
+                                     "(пре-рег §2.8); окно bin_boundary_frac = аналитический "
+                                     "fp16 (описательно: если бы маржа пересчитывалась)"))
     tf_block = side_block(tf_states, tf_mg, tf_p1, "L23", window=noise_tf,
-                          noise=noise_tf)
+                          noise=tf_noise_pos_med, window_perdoc=tf_noise_pos,
+                          res_note=("r6/M3: noise — per-позиция граница "
+                                    "‖(E_{k1}−E_{k2})⊙w‖·2⁻¹²·√D (медиана по позициям)"))
     # F4: порог = max(базовый, разброс агрегаций) — до вердикта, из данных блока
     spread_g = max(abs(a - b) for a, b in zip(gen_block["pooled_median"].values(), gen_block["monotonic"]))
     spread_t = max(abs(a - b) for a, b in zip(tf_block["pooled_median"].values(), tf_block["monotonic"]))
@@ -755,7 +794,10 @@ def main():
         z17 = logits_of(gen_states17[d], E, wn, use_w=True)
         l17_local_mg[d] = top1_top2(z17)[0]
     gen_block17 = side_block(gen_states17, gen_mg, gen_p1, "L17", window=None,
-                             local_margins=l17_local_mg, noise=noise_gen)
+                             local_margins=l17_local_mg, noise=0.0,
+                             local_noise=noise_gen, noise_if_rec=noise_gen,
+                             res_note="r6/M2: gen-маржа saved fp64 — noise = 0; "
+                                      "L17-local readout — пересчёт (аналитический fp16)")
     tf_block17 = side_block(tf_states17, tf_mg, tf_p1, "L17", window=None,
                             noise=noise_tf)
     lm = gen_block17["local_margin"]

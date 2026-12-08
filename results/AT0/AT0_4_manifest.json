@@ -1,16 +1,20 @@
 {
  "manifest": {
-  "claim_sha256": "41de97c209f693533b7ee0e2796715875badacc866e6b23d109fd4675b39041a",
-  "store_sha256": "ab8ec0ed2df2f8c7d25fee648502236e0dc551a5beaa45e77422f8370712f2e5",
-  "date": "2026-11-15T00:11:20",
+  "claim_sha256": "d571a4217f32d67c5b45b7921bbd2c3a8116b7449ee4b01f13eb1deab599ecc9",
+  "store_sha256": "fd162b9a6e5e03b6cb93a45d4b60c141887dbe45b0490891fac5080bad0fdc34",
+  "date": "2026-11-15T10:47:47",
   "aggregation_rebuild": true,
   "aggregation_rebuild_r3": true,
   "aggregation_rebuild_r4": true,
   "aggregation_rebuild_r5": true,
+  "aggregation_rebuild_r6": true,
+  "aggregation_rebuild_r6b": true,
   "retired_stores": [
    "f1cc7265dd40c874.json (deleted in rebuild r3; in git 61483f3)",
-   "4c0a1db2e7984621.json (deleted in rebuild r4 commit)",
-   "e852a4bd88c92649.json (retained on disk; delete at commit)"
+   "4c0a1db2e798462138aba970ec636634b2d96ff6f994e99762d45d3bc09d13d0 (untracked, без git-истории; к r6.1 уже отсутствует с диска)",
+   "e852a4bd88c9264954a294f7a194825c85ab34a95dceb3c1fd0f6402e6e4a877 (untracked, без git-истории; к r6.1 уже отсутствует с диска)",
+   "ab8ec0ed2df2f8c7d25fee648502236e0dc551a5beaa45e77422f8370712f2e5 (tracked в git 71e9bba; git rm в r6.1-коммите)",
+   "205a5965cf963eff965424ee7d1a2a8fcf85728b846b3f47d522703dbab806d9 (untracked; заменён r6.1, удалён с диска)"
   ]
  }
 }

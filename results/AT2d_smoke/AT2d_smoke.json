@@ -1,6 +1,6 @@
 {
  "run": "at2d_smoke",
- "assembled_at": "2026-11-18T12:38:23.569354",
+ "assembled_at": "2026-11-18T14:39:24.607420",
  "config": {
   "revision": "r6",
   "script_sha": "0821019de27cb19ff0428ae8b98f52480a7e0c2c5c8fe28228dcb101fd8e0bc4",
@@ -75,7 +75,7 @@
   },
   "p0r_sha": "beeadc935791e1c010efecbc9d6022db77bd0e0ce7eee5829a20fe48157c4813",
   "at2c_script_sha": "50c64a0ca565d0ca0725f9a7fadc42b31a7630ad1d2e27a9175f1c6179439972",
-  "started_at": "2026-11-18T12:33:59.762594"
+  "started_at": "2026-11-18T14:36:16.871705"
  },
  "gates": {
   "S1_sha": true,
@@ -131,8 +131,8 @@
   },
   "s9_smoke": {
    "md5_pair": [
-    "cb67e30b92cf14ca6966b212ddba8988",
-    "cb67e30b92cf14ca6966b212ddba8988"
+    "9191f150951491f093c02edfd51aa096",
+    "9191f150951491f093c02edfd51aa096"
    ],
    "ok": true
   }
@@ -900,7 +900,7 @@
   "r5.1: DS2-гейт переписан (plumbing: finite+однознак+|dCE_P|>=0.01); pre-study CE off-by-one (self-conditional) — знак-ожидание r5 снято; δ_min=0.020 перепроверен исправленной power (se(weak4-rand4)=0.0051, 3.92*SE=0.0200) — значение не изменено",
   "r6 (ревью r5, docs/AT2d_review.md): dose-формула канонизирована (g = 1 + w, radial первым — F3); G4' = plumbing (строго > 0) + G5 = лестница-контроль первичного режима (F1/F6); базисы f64, ortho f64 (F4); CI 2.5/97.5 → односторонний per-cell α = 0.025, FWER ≈ 2.5% (F2); refuted требует n≥8 (m5); артефакт двухпроходный + manifest, маркер в лог-файл (m6/m7); PFR_REF guard (m8)"
  ],
- "wall_sec": 263.8,
- "finished_at": "2026-11-18T12:42:56.714186",
- "log_md5": "f8798241945a8c41aef5973b2fdc1cfc"
+ "wall_sec": 187.8,
+ "finished_at": "2026-11-18T14:41:49.416190",
+ "log_md5": "1a47cbc831b25922aa39299f276b2790"
 }

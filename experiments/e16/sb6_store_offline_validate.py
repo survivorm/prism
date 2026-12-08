@@ -2,15 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0
 """Валидация офлайн-машины: можно ли считать метрики readout из стора, без модели.
 
-Зачем. r6-чекпойнт даёт 35 докук / 2000 позиций, и из-за этого половина вопросов упирается в
+Зачем. r6-чекпойнт даёт 35 документов / 2000 позиций, и из-за этого половина вопросов упирается в
 мощность (CI для r при k=35 — ±0.3). Стор `sb2_store_b4.pt` содержит h_F и h_Q по ВСЕМ 30 748
-позициям 512 докук и голову E_F. Если пересчёт из стора совпадает с r6 поэлементно, у линии
-появляется измерительный стенд на 512 докук без единого форварда модели — то есть возможность
+позициям 512 документов и голову E_F. Если пересчёт из стора совпадает с r6 поэлементно, у линии
+появляется измерительный стенд на 512 документах без единого форварда модели — то есть возможность
 искать канал восстановления перебором ГИПОТЕЗ, а не перебором прогонов.
 
 r1 упал с max|Δ| = 6.83 (среднее 0.244) — вариант «h_Q @ E_F» не есть r6-base. r2 различает
 механизмы, не угадывая:
-  сдвиг строки shift ∈ {0,1,2}  (стор отрезает 2 токена, r6 — 3; последний ряд докуки не используется)
+  сдвиг строки shift ∈ {0,1,2}  (стор отрезает 2 токена, r6 — 3; последний ряд документы не используется)
   голова base ∈ {E_F («hidden_only»), fake_quant(E_F) («total»)} — e16s_sb2_extract сам assert-ом
      доказал E_Q == fake_quant(E_F), значит E_Q воспроизводим офлайн;
   что публикуется: mean|Δ|, max|Δ| и ПИРСОН r. r близок к 1 при плохом |Δ| ⇒ ряды выровнены, но
@@ -51,21 +51,21 @@ def main() -> int:
     st = torch.load(STORE, map_location="cpu", mmap=True, weights_only=False)
     T_d = np.asarray(st["T_d"], int)
     rows = T_d - 2                       # стор отрезает ROWMIN=2 (манифест)
-    print(f"[A] r6: докук={dpos.size} позиций={kl6.size} | стор: докук={T_d.size} "
+    print(f"[A] r6: документов={dpos.size} позиций={kl6.size} | стор: документов={T_d.size} "
           f"строк={int(rows.sum())} (тождество с манифестом 30748: {int(rows.sum()) == 30748})",
           flush=True)
     ndoc = int(dpos.size)
     kset = sorted({int(T_d[i]) - int(dpos[i]) for i in range(ndoc - 1)})
-    print(f"[A] (raw − r6_len) по не-последним докукам = {kset}", flush=True)
+    print(f"[A] (raw − r6_len) по не-последним документам = {kset}", flush=True)
     if len(kset) != 1:
-        print("[A] РАСХОЖДЕНИЕ: сдвиг непостоянен — докуки не те", flush=True)
+        print("[A] РАСХОЖДЕНИЕ: сдвиг непостоянен — документы не те", flush=True)
         return 2
     k = kset[0]
     tail_ok = int(dpos[-1]) <= int(T_d[ndoc - 1]) - k and int(dpos.sum()) == int(kl6.size)
-    print(f"[A] последняя докука объясняется кэпом ({int(dpos[-1])} ≤ {int(T_d[ndoc-1]-k)}, "
+    print(f"[A] последняя документа объясняется кэпом ({int(dpos[-1])} ≤ {int(T_d[ndoc-1]-k)}, "
           f"Σdoc_pos = кэпу): {tail_ok}", flush=True)
     if not tail_ok:
-        print("[A] РАСХОЖДЕНИЕ: последняя докука не объясняется кэпом — стоп", flush=True)
+        print("[A] РАСХОЖДЕНИЕ: последняя документа не объясняется кэпом — стоп", flush=True)
         return 2
 
     hQ, hF, E = st["h_Q"], st["h_F"], st["E_F"].float()
@@ -128,7 +128,7 @@ def main() -> int:
         rel = d6 / np.maximum(kl6, 1e-12)
         starts_ = np.concatenate([[0], np.cumsum(dpos[:-1])])
         pos_in_doc = np.arange(kl6.size) - np.repeat(starts_, dpos)
-        near_end = pos_in_doc >= np.repeat(dpos, dpos) - 1     # длина докуки на каждую позицию
+        near_end = pos_in_doc >= np.repeat(dpos, dpos) - 1     # длина документы на каждую позицию
         print(f"[D] структура остатка: р-цили |Δ| p50={np.percentile(d6,50):.2e} "
               f"p99={np.percentile(d6,99):.2e}; относит. p50={np.percentile(rel,50):.2e} "
               f"p99={np.percentile(rel,99):.2e}", flush=True)
@@ -137,7 +137,7 @@ def main() -> int:
               f"против остальных={float(d6[~near_end].mean()):.2e}", flush=True)
         del z_c, z_f, outs_c, outs_f
 
-    print("[verdict] что это меняет: 'ДА' ⇒ стенд на 512 докук открыт (в ~15 раз больше док, чем у r6); "
+    print("[verdict] что это меняет: 'ДА' ⇒ стенд на 512 документах открыт (в ~15 раз больше док, чем у r6); "
           "'НЕТ' ⇒ сначала механизм, никаких чисел со стора", flush=True)
     if not ok and best[3] > 0.999:
         print("[verdict] НЕ путать: формальный непроход порога ≠ «стор не тот». Механизм найден: "

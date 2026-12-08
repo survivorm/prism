@@ -89,11 +89,11 @@ def weights_for_shapley_formula(n: int) -> list[float]:
 def boot_contrast_ci(numer: dict[frozenset, np.ndarray], counts: np.ndarray,
                      contrast: dict[frozenset, float], nboot: int = 2000, seed: int = 0,
                      z95: float = 1.96, z80: float = 0.84) -> dict:
-    """CI линейного контраста по состояниям, НА ОДНИХ ресемплах докук.
+    """CI линейного контраста по состояниям, НА ОДНИХ ресемплах документов.
 
-    numer[S][d] = Σ_{позиции докуки d} (kl_base − kl_S), counts[d] = число позиций в докуке.
+    numer[S][d] = Σ_{позиции документы d} (kl_base − kl_S), counts[d] = число позиций в документе.
     v(S) внутри каждого ресемпла = Σ numer / Σ counts — ТОТ ЖЕ ratio-of-totals, что в машине
-    (`boot_ci_cluster`): арифметическое среднее по докукам было бы со смещением (короткая докука
+    (`boot_ci_cluster`): арифметическое среднее по документам было бы со смещением (короткая документа
     весала бы столько же, как двухтысячепозиционная) — тот класс ошибки, за который r4 уже ругали.
 
     contrast = {S: coef} задаёт всё разом: главный эффект, попарное/тройное взаимодействие и любой
@@ -101,10 +101,10 @@ def boot_contrast_ci(numer: dict[frozenset, np.ndarray], counts: np.ndarray,
     """
     counts = np.asarray(counts, dtype=float)
     k = counts.size
-    assert k >= 2, f"докук всего {k} — cluster-CI при таком n не представляет квантиль (TB4)"
+    assert k >= 2, f"документов всего {k} — cluster-CI при таком n не представляет квантиль (TB4)"
     assert counts.sum() > 0 and (counts > 0).all(), f"counts неприличные: {counts!r}"
     for S, arr in numer.items():
-        assert np.asarray(arr).size == k, f"состояние {sorted(S)}: {np.asarray(arr).size} докук != {k}"
+        assert np.asarray(arr).size == k, f"состояние {sorted(S)}: {np.asarray(arr).size} документов != {k}"
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, k, size=(nboot, k))
     den = counts[idx].sum(axis=1)

@@ -1,5 +1,55 @@
 {
  "dirs": {
+  "AT11": [
+   {
+    "bytes": 43146,
+    "file": "AT11/T11_SINGLE_LAYER_NULL.json",
+    "mtime": "2026-11-28",
+    "sha256_16": "d5c5da630d412ddd"
+   },
+   {
+    "bytes": 2938,
+    "file": "AT11/at11_t110.log",
+    "mtime": "2026-11-28",
+    "sha256_16": "395cd6d3baa88153"
+   },
+   {
+    "bytes": 2549,
+    "file": "AT11/at11_t110_smoke.log",
+    "mtime": "2026-11-28",
+    "sha256_16": "27a61268dc98b52c"
+   },
+   {
+    "bytes": 15882,
+    "file": "AT11/T11_SINGLE_LAYER_NULL_smoke.json",
+    "mtime": "2026-11-28",
+    "sha256_16": "3761fee17b7c5930"
+   },
+   {
+    "bytes": 53899,
+    "file": "AT11/T11_THREAD_SPLIT.json",
+    "mtime": "2026-11-29",
+    "sha256_16": "7c3208e782d67ea9"
+   },
+   {
+    "bytes": 5634,
+    "file": "AT11/at11_t111.log",
+    "mtime": "2026-11-29",
+    "sha256_16": "6006f446837a6ac1"
+   },
+   {
+    "bytes": 26433,
+    "file": "AT11/T11_THREAD_SPLIT_smoke.json",
+    "mtime": "2026-11-29",
+    "sha256_16": "7960cb8d603c86a6"
+   },
+   {
+    "bytes": 5426,
+    "file": "AT11/at11_t111_smoke.log",
+    "mtime": "2026-11-29",
+    "sha256_16": "a7c347cdc78325b6"
+   }
+  ],
   "e50v3_out": [
    {
     "bytes": 14868,
@@ -144,7 +194,7 @@
   "sha16": "7df3d96e82e4b0f6",
   "ts": "2026-11-11T18:25"
  },
- "generated": "2026-11-11",
+ "generated": "2026-11-29",
  "note": "манифест закоммиченных артефактов E-50+ (audit4 S2/S4): sha256-16 + размер + дата; тяжёлые типы (*.pt/*.npz) не в git, см. .gitignore; оценщик e64_gpu.py — experiments/kaggle_e64gpu/e64_gpu.py + results/e64/ESTIMATOR_PIN.json",
  "results/e64/ESTIMATOR_PIN.json": {
   "date": "2026-11-11T10:14:38",

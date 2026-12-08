@@ -167,7 +167,7 @@ ck = [q for q in _g.glob(W + "/sb5_ckpt_*.json") if _o.path.getmtime(q) >= t0 - 
 if ck:
     blob = {{q.split("/")[-1]: _b64.b64encode(open(q, "rb").read()).decode() for q in ck}}
     print("{MARK_CKPT}_BEGIN " + _b64.b64encode(_j.dumps(blob).encode()).decode() + " {MARK_CKPT}_END")
-art = sorted(_g.glob(W + "/sb5_restore_*.json"))
+art = sorted(set(_g.glob(W + "/sb5_restore_*.json") + _g.glob(W + "/results/E16s/sb5_*.json")))
 if art:
     print("{MARK_ART}_BEGIN " + art[-1] + " " + _b64.b64encode(open(art[-1], "rb").read()).decode() + "{MARK_ART}_END")
 print("{MARK_DONE}")

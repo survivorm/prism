@@ -51,9 +51,10 @@ PIN = ROOT / "data/calib_pins/wiki__Qwen_Qwen3.5_0.8B__n512__min1__max256__plain
 TZ = ROOT / "docs/TZ_E16S_SB4.md"
 OUT_DIR = ROOT / "results/E16s"
 OUT_NAME = "sb4_mlp.json"
-LOG_REL = "logs/E16s/e16s_sb4_mlp_r1.log"
+LOG_REL = "logs/E16s/e16s_sb4_mlp_r2.log"  # ТЗ r5: r1-лог consumed r4-раном (STOP 04.12)
 MARKER = "E16S_SB4_DONE"
-REV = "r1"
+REV = "r2"  # ТЗ r5: trackio-ран exp112_e16s_sb4_mlp_r2_analyze (r1 занят r4-раном;
+            # trackio 0.45.1 при повторном init с тем же именем — дубль)
 TRACKIO_RUN = f"exp112_e16s_sb4_mlp_{REV}"
 
 SEED = 0
@@ -72,7 +73,8 @@ HID = 32               # ТЗ §3: 1→32→32→1
 T_BUDGET = 5.5 * 3600.0        # ТЗ r4 §4/§7: итоговый бюджет (--analyze-ран)
 T_PREFLIGHT_STOP = 5.0 * 3600.0  # ТЗ r4 §4 G-budget: preflight-потолок
 T_NOISE = 0.03        # ТЗ r3 §4 G-noise (a)/(b): nl_effect_syn > 0.03
-T_NOISE_REAL = 0.03   # ТЗ r3 §4 G-noise-real: nl_effect_injected > 0.03
+T_NOISE_REAL_FRAC = 0.25   # ТЗ r5 §4 G-noise-real: Δnl ≥ 0.25·var_inj_ratio
+T_NOISE_REAL_FLOOR = 0.0005  # ТЗ r5 §4: пол гейта (числовой шум фитов ~1e-9)
 INJECT_COEF = 0.1     # ТЗ r3 §4 G-noise-real: δ = 0.1·rms(r_train)
 SYN_SCALE_B = 4.02    # ТЗ r3 §2/§4(b): per-element rms реального среза (H_Q[24])
 TH_DET = 1e-6          # ТЗ §4 G-determinism: |ΔSSE| < 1e-6·SSE
@@ -244,24 +246,42 @@ def g_stats(g: torch.nn.Sequential, hQ_te: torch.Tensor, res_te: torch.Tensor,
 
 def g_noise_real(A_0: torch.Tensor, hF_tr: torch.Tensor, hQ_tr: torch.Tensor,
                  hF_te: torch.Tensor, hQ_te: torch.Tensor) -> dict:
-    """ТЗ r3 §4 G-noise-real: позитивный контроль в реальном канале (фолд 0).
+    """ТЗ r5 §4 G-noise-real: спаренный позитивный контроль (фолд 0).
 
-    r* = r + δ·tanh(h_Q/σ), δ = 0.1·rms(r_train); фит g на r*_train, оценка
-    r*_test. Проверяет: прибор находит внедрённую нелинейность на реальных
-    данных с реальным масштабом (тот же класс, что L2)."""
+    r5 (фикс дефекта r4): r4-абсолютный порог 0.03 недостижим по построению —
+    внедрённый эффект содержит var_inj_ratio = 0.00286 дисперсии (замер, фолд 0),
+    т.е. порог = 10.5× теоретического максимума: гейт требовал РЕАЛЬНЫЙ эффект
+    ≥2.7% (циркулярность: NO ⇒ контроль «провален» ⇒ invalid ⇒ UNKNOWN_POWER).
+    r5: Δnl = nl_inj − nl_base (nl_base — тот же фит, что L2 wd=0 фолд 0);
+    гейт: Δnl ≥ max(0.25·var_inj_ratio, 0.0005). Калибровка (замеры 04.12,
+    фолд 0, детерминизм): δ=0.1/E60: base=0.000177, inj=0.001413, Δnl=0.001236;
+    δ=0.5/E60: inj=0.0595 (88% доступной дисперсии) — прибор чувствителен к
+    классу; E60/E150: Δnl плоско (0.001236/0.001205) — E не лимитирует.
+    Возврат: base-фит (model/sigma/sse) переиспользуется в L2 (wd=0, фолд 0)."""
     Ak = A_0.float()
     r_tr = hF_tr - hQ_tr @ Ak
+    r_te = hF_te - hQ_te @ Ak
     sigma = fold_sigma(hQ_tr)
     delta = INJECT_COEF * float(r_tr.norm() / math.sqrt(r_tr.numel()))
-    rstar_tr = r_tr + delta * torch.tanh(hQ_tr / sigma)
-    rstar_te = (hF_te - hQ_te @ Ak) + delta * torch.tanh(hQ_te / sigma)
     X1 = (hQ_tr / sigma).reshape(-1, 1)
-    g = fit_g(X1, rstar_tr.reshape(-1, 1), 0.0, EPOCHS)
-    sse = float(((rstar_te - g_predict(g, hQ_te / sigma)) ** 2).sum())
-    sse0 = float((rstar_te ** 2).sum())
-    nl = 1.0 - sse / sse0
-    return {"nl_effect_injected": nl, "sigma": sigma, "delta": delta,
-            "ok": nl > T_NOISE_REAL}
+    # base: тот же фит, что L2 wd=0 фолд 0 (детерминизм → SSE совпадает бит-в-бит)
+    g_base = fit_g(X1, r_tr.reshape(-1, 1), 0.0, EPOCHS)
+    sse_base = float(((r_te - g_predict(g_base, hQ_te / sigma)) ** 2).sum())
+    nl_base = 1.0 - sse_base / float((r_te ** 2).sum())
+    # inj: r* = r + δ·tanh(h_Q/σ)
+    rstar_tr = r_tr + delta * torch.tanh(hQ_tr / sigma)
+    rstar_te = r_te + delta * torch.tanh(hQ_te / sigma)
+    g_inj = fit_g(X1, rstar_tr.reshape(-1, 1), 0.0, EPOCHS)
+    sse_inj = float(((rstar_te - g_predict(g_inj, hQ_te / sigma)) ** 2).sum())
+    nl_inj = 1.0 - sse_inj / float((rstar_te ** 2).sum())
+    var_inj_ratio = float((delta * torch.tanh(hQ_te / sigma)).pow(2).sum()) \
+        / float((rstar_te ** 2).sum())
+    dnl = nl_inj - nl_base
+    thr = max(T_NOISE_REAL_FRAC * var_inj_ratio, T_NOISE_REAL_FLOOR)
+    return {"nl_base": nl_base, "nl_injected": nl_inj, "dnl": dnl,
+            "var_inj_ratio": var_inj_ratio, "gate_thr": thr,
+            "sigma": sigma, "delta": delta, "ok": dnl >= thr,
+            "l2_fold0": (sse_base, g_base, sigma)}
 
 
 # ---------------------------------------------------------------- self-check (ТЗ r3 §10)
@@ -466,9 +486,11 @@ def analyze(tr, started_override: str | None = None) -> int:
     t0 = time.time()
     _ = fit_g(X1_0, r1_0, WDS[0], epochs=1)
     t_1e = time.time() - t0
-    # ТЗ r4 §4: t_est = 60·8·2·t_1e + 120 (L1) + 660 (G-noise-real);
-    # measured t_1e ≈ 15.1 s (R3B exec) → t_est ≈ 4.25 h < потолка 5.0 h
-    t_est = EPOCHS * K_FOLDS * len(WDS) * t_1e + 120.0 + 660.0
+    # ТЗ r5 §4/§7: t_est = 1020·t_1e + 120 (L1): 1020 = 960 (L2: 8×2×60, из них
+    # 60 переиспользованы из G-noise-real base) + 120 (G-noise-real: base + inj);
+    # всё по measured t_1e (консервативно: GNR замерен быстрее L2).
+    # t_1e ≈ 15.25 s (замер 04.12 r4-ран) → t_est ≈ 4.35 h < потолка 5.0 h
+    t_est = EPOCHS * (K_FOLDS * len(WDS) + 1) * t_1e + 120.0
     del X1_0, r1_0, res_tr0, Ak0
     malloc_trim()
     g_budget = {"t_1e_s": round(t_1e, 3), "t_est_s": round(t_est, 1),
@@ -491,13 +513,14 @@ def analyze(tr, started_override: str | None = None) -> int:
         tr.finish({"status": "invalid", "deviations": devs})
         return 2
 
-    # --- G-noise-real (ТЗ r3 §4, MAJOR 2): позитивный контроль в реальном канале
+    # --- G-noise-real (ТЗ r5 §4): парированный позитивный контроль
     tr.stage("G_noise_real")
     log("stage G_noise_real")
     nr = g_noise_real(A_k[0], hF[f0["train"]], hQ[f0["train"]],
                       hF[f0["test"]], hQ[f0["test"]])
-    log(f"G-noise-real: nl_effect_injected = {nr['nl_effect_injected']:.4f} "
-        f"(δ = {nr['delta']:.4f}, σ = {nr['sigma']:.4f}; гейт > {T_NOISE_REAL}) → ok={nr['ok']}")
+    log(f"G-noise-real: Δnl = {nr['dnl']:.6f} (base = {nr['nl_base']:.6f}, "
+        f"inj = {nr['nl_injected']:.6f}; var_inj_ratio = {nr['var_inj_ratio']:.5f}; "
+        f"гейт ≥ {nr['gate_thr']:.6f}) → ok={nr['ok']}")
     if not nr["ok"]:
         # ТЗ r3 §4: «Профал — STOP (инструмент невалиден в реальном канале), не NO».
         devs.append("G-noise-real")
@@ -526,13 +549,21 @@ def analyze(tr, started_override: str | None = None) -> int:
         for k in range(K_FOLDS):
             f = folds[k]
             t0 = time.time()
-            s, gk, sig = l2_fold_sse(A_k[k], hF[f["train"]], hQ[f["train"]],
-                                     hF[f["test"]], hQ[f["test"]], wd,
-                                     return_model=True)
+            # ТЗ r5: wd=0, фолд 0 — переиспользуем base-фит G-noise-real
+            # (тот же фит, детерминизм: SSE совпадает бит-в-бит)
+            if wd == WDS[0] and k == 0 and nr.get("l2_fold0") is not None:
+                s, gk, sig = nr["l2_fold0"]
+                log(f"  L2 wd={wd:g} fold {k}: SSE = {s:.4e} "
+                    f"(reused from G-noise-real base, t_tot = {tr.t() / 3600:.2f} h)")
+            else:
+                s, gk, sig = l2_fold_sse(A_k[k], hF[f["train"]], hQ[f["train"]],
+                                         hF[f["test"]], hQ[f["test"]], wd,
+                                         return_model=True)
+                log(f"  L2 wd={wd:g} fold {k}: SSE = {s:.4e} "
+                    f"(t = {time.time() - t0:.1f} s, t_tot = {tr.t() / 3600:.2f} h, "
+                    f"rss = {rss():.1f} ГБ)")
             acc.append(s)
             models.append((gk, sig))
-            log(f"  L2 wd={wd:g} fold {k}: SSE = {s:.4e} (t = {time.time() - t0:.1f} s, "
-                f"t_tot = {tr.t() / 3600:.2f} h, rss = {rss():.1f} ГБ)")
             if tr.t() > T_BUDGET:
                 log("G-budget: t > T_BUDGET — частичная публикация")
                 devs.append("G-budget")
@@ -620,12 +651,13 @@ def analyze(tr, started_override: str | None = None) -> int:
         "mean_r_by_fold": mean_r,
         "g_stats_by_fold": g_stats_by_fold,
         "power_statement": (
-            "ТЗ r3 §5: эффекты nl_effect ≤ max(2·nl_se, 0.05) дают NO; nl_effect < 0.05 "
+            "ТЗ r5 §5: эффекты nl_effect ≤ max(2·nl_se, 0.05) дают NO; nl_effect < 0.05 "
             "никогда не даёт YES (порог ≥ 0.05 по построению). Детектируемость "
-            "калибрована позитивными контролями: синтетика 0.3·tanh → "
+            "калибрована позитивными контролиами: синтетика 0.3·tanh → "
             f"nl_effect_syn_a = {sc_nl_a if sc_nl_a is not None else 'нет (self-check не проведён)'}; "
-            "внедрённая δ = 0.1·rms(r) на реальном канале → "
-            f"nl_effect_injected = {nr['nl_effect_injected']:.4f} (G-noise-real)"),
+            "парированный G-noise-real (δ = 0.1·rms(r), реальный канал) → "
+            f"Δnl = {nr['dnl']:.6f} ≥ gate {nr['gate_thr']:.6f} "
+            f"(var_inj_ratio = {nr['var_inj_ratio']:.5f})"),
     }
     if devs:
         verdict = None
@@ -645,7 +677,7 @@ def analyze(tr, started_override: str | None = None) -> int:
                  f"max(2·nl_se, 0.05) = {thr:.4f} (локально: {min(v_k):.3f}…{max(v_k):.3f} "
                  f"по фолдам). Граница: nl_effect < 0.05 никогда не даёт YES; прибор "
                  f"проверен позитивными контролями (G-noise a/b, G-noise-real: "
-                 f"{nr['nl_effect_injected']:.4f}). Скоуп: носитель wiki n512, срез 24, "
+                 f"{nr['dnl']:.6f} ≥ {nr['gate_thr']:.6f}). Скоуп: носитель wiki n512, срез 24, "
                  f"класс §3. next_step: SB3b (downstream-метка на слоях {{1, 2, 16}} "
                  f"с линейными картами SB3a); budget: 1 Kaggle-прогон (3 forward'а).")
 
@@ -676,7 +708,7 @@ def _write_crash_stub(started: str, devs: list[str], rc: int) -> None:
         return
     try:
         payload = {
-            "meta": {"experiment": "E16s SB4 (r4) — нелинейный перенос",
+            "meta": {"experiment": "E16s SB4 (r5) — нелинейный перенос",
                      "status": "crash", "verdict": None,
                      "started_at": started, "finished_at": datetime.now().isoformat(),
                      "machine": "e16s_sb4_mlp",
@@ -706,7 +738,7 @@ def _write_artifact(started, devs, gates, preflight, l1, sse0_by_fold, l2,
               "nl_effect_syn_b": scd.get("nl_effect_syn_b")}
     payload = {
         "meta": {
-            "experiment": "E16s SB4 (r4) — нелинейный перенос",
+            "experiment": "E16s SB4 (r5) — нелинейный перенос",
             "status": status, "verdict": verdict,
             "started_at": started, "finished_at": datetime.now().isoformat(),
             "machine": "e16s_sb4_mlp", "machine_subrevision": f"E{EPOCHS}-2x{HID}-wd{WDS}",

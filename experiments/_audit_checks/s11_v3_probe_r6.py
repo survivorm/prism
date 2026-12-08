@@ -17,7 +17,7 @@ POOL_SHA, coef_n, candidates, bucket, pick_jp, fnum, _rank, pearson, clean, sd1,
 Режимы:
   --self-check          батарея на синтетике, БЕЗ модели/торча (парсер, формулы, статусы, closure);
   --reanalyze ART       disk-only реанализ contrasts+verdict только из артефакта (G6-8);
-  --limit-docs N        смоук на первых N докуках (пишется в deviations, meta.status=ok_smoke);
+  --limit-docs N        смоук на первых N документах (пишется в deviations, meta.status=ok_smoke);
   обычный прогон         требует модель (запускает запускающий, не исполнитель ТЗ).
 Маркер прогона: S11_V3_PROBE_R6_DONE (последняя строка лога и stdout).
 """

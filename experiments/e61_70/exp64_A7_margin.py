@@ -33,7 +33,7 @@ def logits_chunk(Ht):
     for a in range(0,V,512):
         Z[:,a:a+512]=Ht@E[a:a+512].T
     return Z
-# --- feasibility: гипотезы на 4 докуках
+# --- feasibility: гипотезы на 4 документах
 docs4=names[::16][:4]
 best=None
 for use_ln in (True,False):

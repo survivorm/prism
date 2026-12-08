@@ -93,6 +93,26 @@ def test_zscale_refuses_zero_se():
         CM.zscale([1.0, 2.0], float("nan"))
 
 
+def test_ccc_matches_independent_algebraic_path():
+    """Два равносильных, но НЕЗАВИСИМО вычисленных пути: 2σxy/den и 1 − MSD/den.
+    Расхождение означает алгебраическую ошибку в одном из них (обычно в знаменателе)."""
+    rng2 = np.random.default_rng(3)
+    for _ in range(200):
+        n = int(rng2.integers(3, 60))
+        x = rng2.normal(scale=float(rng2.uniform(0.1, 5)), size=n)
+        y = float(rng2.uniform(-2, 2)) * x + rng2.normal(scale=float(rng2.uniform(0.05, 3)), size=n)
+        den = x.var() + y.var() + (x.mean() - y.mean()) ** 2
+        other = 1 - ((x - y) ** 2).mean() / den
+        assert CM.ccc(x, y) == pytest.approx(other, abs=1e-12)
+
+
+def test_ccc_normalization_convention_is_pinned_to_lins_1_over_N():
+    """CCC, в отличие от Пирсона, ЧУВСТВУЕТ 1/N против 1/(N−1): для x=[1,2,3], y=[1,3,5]
+    Лин (1/N) даёт 8/13 = 0.615385, Никерсон (1/(N−1)) — 2/3. Тест не даёт молча сменить
+    конвенцию: вместе с ней поедут все пороги 0.90 в §9 (замерено: до 0.022 при n=12)."""
+    assert CM.ccc([1.0, 2.0, 3.0], [1.0, 3.0, 5.0]) == pytest.approx(8 / 13, abs=1e-12)
+
+
 def test_matrix_end_to_end_finds_the_planted_duplicate(tmp_path):
     """Самопроверка машины: a и a+малый шум — дубли, b независим; json обязан писаться (без NaN)."""
     n = 40

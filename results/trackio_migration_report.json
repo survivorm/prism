@@ -16,10 +16,13 @@
   "UNCOVERED .log (не run, не дубль, не исключён): results/AT2d/AT2d_run.log",
   "UNCOVERED .log (не run, не дубль, не исключён): results/AT2d/AT2d_v2_reanalysis.log",
   "UNCOVERED .log (не run, не дубль, не исключён): results/AT2d_smoke/AT2d_smoke_run.log",
+  "UNCOVERED .log (не run, не дубль, не исключён): results/AT2e/at2e_smoke_r6_3.log",
+  "UNCOVERED .log (не run, не дубль, не исключён): results/AT2e_t4_main_r63_pulled/at2e_s1_r6_3.log",
   "UNCOVERED .log (не run, не дубль, не исключён): results/_audit_checks/gate_all_2026-11-20.log",
   "UNCOVERED .log (не run, не дубль, не исключён): results/kaggle_out/_bad_v1/phi-s1/prism-phi-s1.log",
   "UNCOVERED .log (не run, не дубль, не исключён): results/kaggle_out/_bad_v1/phi-s2/prism-phi-s2.log",
   "UNCOVERED .log (не run, не дубль, не исключён): results/kaggle_out/_bad_v1/phi-s4/prism-phi-s4.log",
+  "UNCOVERED .log (не run, не дубль, не исключён): results/kaggle_out/at2e-t4-main/results/AT2e/at2e_s1_r6_3.log",
   "UNCOVERED .log (не run, не дубль, не исключён): results/kaggle_out/chain.log",
   "UNCOVERED .log (не run, не дубль, не исключён): results/kaggle_out/phi-cross-model-v2/prism-phi-cross-model.log",
   "UNCOVERED .log (не run, не дубль, не исключён): results/kaggle_out/phi-cross-model-v3/prism-phi-cross-model.log",
@@ -40,12 +43,12 @@
   "UNCOVERED .log (не run, не дубль, не исключён): results/sycl/g5_determinism_run1.log",
   "UNCOVERED .log (не run, не дубль, не исключён): results/sycl/g5_determinism_run2.log",
   "UNCOVERED .log (не run, не дубль, не исключён): results/sycl/g5_determinism_run3.log",
-  "арифметика 134/150 нарушена: {'find_count': 226, 'registry_runs': 160, 'registry_uniq_log_files': 158, 'md5_dupes': 18, 'excluded': 13, 'sum_check': 189, 'xet_logs': ['kaggle_kernel/kernel-exp17-2nd-canary/out/.hf_cache/xet/logs/xet_20260910T133653232+0000_7.log', 'kaggle_kernel/kernel-exp19-tpu/.hf_cache/xet/logs/xet_20260910T041848936+0000_7.log']}"
+  "арифметика 134/150 нарушена: {'find_count': 229, 'registry_runs': 160, 'registry_uniq_log_files': 158, 'md5_dupes': 18, 'excluded': 13, 'sum_check': 189, 'xet_logs': ['kaggle_kernel/kernel-exp17-2nd-canary/out/.hf_cache/xet/logs/xet_20260910T133653232+0000_7.log', 'kaggle_kernel/kernel-exp19-tpu/.hf_cache/xet/logs/xet_20260910T041848936+0000_7.log']}"
  ],
  "warnings": [],
  "runs": [],
  "registry": {
-  "find_count": 226,
+  "find_count": 229,
   "registry_runs": 160,
   "registry_uniq_log_files": 158,
   "md5_dupes": 18,

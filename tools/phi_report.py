@@ -13,7 +13,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(ROOT, "results", "kaggle_out")
-STAGES = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10"]
+STAGES = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11"]
 TITLES = {
     "s1": "S1 масштаб/dtype/семейство", "s2": "S2 окно внимания и позиция",
     "s3": "S3 субслой/локальность/главные компоненты", "s4": "S4 структура текста и периоды",
@@ -21,6 +21,7 @@ TITLES = {
     "s7": "S7 колено кривой span (мелкая сетка 1..24)",
     "s8": "S8 длина окна: эффект или артефакт оценщика", "s9": "S9 немонотонность PC-абляции",
     "s10": "S10 конус несёт вязкость?",
+    "s11": "S11 «важные» токены против «близких» (равное число видимых)",
 }
 
 
@@ -234,7 +235,8 @@ def sec_s8(d, L):
         win_str = ", ".join(f"{k}:{v['phi']:.3f}" for k, v in wins.items() if v.get("phi") is not None) or "--"
         if len(wv) > 1 and len(pv) > 1:
             import numpy as _np
-            sd = float(_np.std(wv, ddof=1)); rng = max(pv) - min(pv)
+            sd = float(_np.std(wv, ddof=1))
+            rng = max(pv) - min(pv)
             sig = f"{rng:.3f} / {sd:.3f} = {rng / max(sd, 1e-9):.2f} (шум≈2.2)"
             sds = f"{sd:.3f}"
         else:
@@ -299,8 +301,58 @@ def sec_s10(d, L):
     L.append("\nЕсли phi_decone >> падает к полу (~0.02-0.05) -> конус несёт вязкость; если phi_decone ~ phi_base -> вязкость в остатке (не в конусе).\n")
 
 
+def sec_s11(d, L):
+    """S11: плечи отбора по вниманию против окна/случайного при равном k.
+
+    Числа — из артефакта стадии; вердикт — из results/local_probe/s11_analysis.json
+    (машина вердикта tools/phi_s11_analysis.py, написана до данных).
+    """
+    L.append("## S11 — «важные» токены против «близких» при равном числе видимых\n")
+    L.append("Вопрос: вязкость требует БЛИЗКИХ токенов или ИНФОРМАТИВНЫХ (числа, не расстояния)? "
+             "Полный причинный диапазон, видимыми оставлены k токенов: `topk_nosink`/`topk_all`/`topk_mid`/`topk_avg2` — "
+             "по весу внимания (sink = токен 0 включён/исключён), `win` — k ближайших (реплика S7), "
+             "`rand` — k случайных, `shufrows` — top-k по карте ДРУГОЙ строки (null по содержанию). "
+             "`overlap` = доля общих ключей с окном по строкам i≥18; `dist` = медиана |i-j| выбранных ключей.\n")
+    ks = ["1", "2", "4", "8"]
+    arms = ["win", "rand", "shufrows", "topk_all", "topk_nosink", "topk_mid", "topk_avg2"]
+    L.append("| модель | плечо | " + " | ".join(f"k={k}" for k in ks)
+             + " | dist@k4 | overlap с win@k4 | junk@k4 |")
+    L.append("| --- | --- | " + " | ".join("---" for _ in ks) + " | --- | --- | --- |")
+    for name, m in (d.get("models") or {}).items():
+        am = m.get("arms_med") or {}
+        for arm in arms:
+            row = (am.get(arm) or {})
+            L.append(f"| {name} | `{arm}` | " + " | ".join(fnum(row.get(k), 5) for k in ks)
+                     + f" | {fnum((m.get('dist_sel') or {}).get(arm, {}).get('4'), 4)}"
+                     + f" | {fnum((m.get('overlap') or {}).get(arm, {}).get('4'), 4)}"
+                     + f" | {fnum((m.get('junk_share') or {}).get(arm, {}).get('4'), 4)} |")
+        dd = m.get("desc") or {}
+        fp = m.get("fp32") or {}
+        L.append(f"| _{name}_ | _base φ={fnum((m.get('base') or {}).get('phi'), 5)}; "
+                 f"mid={m.get('mid_layer')}; sink_share(all)={fnum(dd.get('sink_share_all'), 4)}; "
+                 f"top1=sink у {fnum(dd.get('top1_sink_frac_all'), 4)} строк; "
+                 f"win1swap φ={fnum(m.get('win1swap_phi'), 5)}; rand2 φ={fnum(m.get('rand2_phi'), 5)}; "
+                 f"fp32-сдвиг контраста={fnum(fp.get('shift_topk_nosink'), 4)}/{fnum(fp.get('shift_topk_all'), 4)}_ "
+                 "| | | | | | | | |")
+    ap = os.path.join(ROOT, "results", "local_probe", "s11_analysis.json")
+    if os.path.exists(ap):
+        a = json.load(open(ap))
+        L.append(f"\n**Вердикт машины** (`tools/phi_s11_analysis.py`, k=4, единица — документ, "
+                 f"гейт = медиана Δ≥{a['rule']['threshold_delta']} и знак {int(a['rule']['sign_req']*8)}/8): "
+                 f"**{a.get('verdict_total')}**\n")
+        for name, r in (a.get("models") or {}).items():
+            c = (r.get("contrasts") or {})
+            ns, al = c.get("topk_nosink") or {}, c.get("topk_all") or {}
+            gl = " ".join(f"{k}={v['ok']}" for k, v in (r.get("gates") or {}).items())
+            L.append(f"- `{name}`: {r.get('verdict')} — Δ(nosink−win)={fnum(ns.get('median_delta'), 6)} "
+                     f"(знак {ns.get('frac_pos', 0):.0%}, t={fnum(ns.get('t'), 5, 2)} описательно), "
+                     f"Δ(all−win)={fnum(al.get('median_delta'), 6)}; гейты: {gl}")
+    else:
+        L.append("\n_Машина вердикта не запускалась: нет `results/local_probe/s11_analysis.json`._\n")
+
+
 SEC = {"s1": sec_s1, "s2": sec_s2, "s3": sec_s3, "s4": sec_s4, "s5": sec_s5, "s6": sec_s6,
-       "s7": sec_s7, "s8": sec_s8, "s9": sec_s9, "s10": sec_s10}
+       "s7": sec_s7, "s8": sec_s8, "s9": sec_s9, "s10": sec_s10, "s11": sec_s11}
 
 
 def main():

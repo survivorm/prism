@@ -107,7 +107,7 @@ def test_requires_empty_coalition_value_zero():
 # ---------------- bootstrap контрастов: совпадение с оценщиком линии ----------------
 
 def _toy():
-    """2 докуки разной длины: ratio-of-totals и среднее по докукам ОБЯЗАНЫ различаться,
+    """2 документы разной длины: ratio-of-totals и среднее по документам ОБЯЗАНЫ различаться,
     иначе тест ничего не проверяет."""
     counts = np.array([1.0, 99.0])
     numer = {frozenset(): np.zeros(2),
@@ -138,9 +138,9 @@ def test_boot_rejects_mismatched_geometry():
     numer, counts = _toy()
     bad = dict(numer)
     bad[frozenset({"11"})] = np.zeros(3)
-    with pytest.raises(AssertionError, match="докук"):
+    with pytest.raises(AssertionError, match="документ"):
         F.boot_contrast_ci(bad, counts, {frozenset({"11"}): 1.0})
     with pytest.raises(AssertionError):
-        F.boot_contrast_ci(numer, np.array([1.0]), {frozenset({"3"}): 1.0})   # одна докука
+        F.boot_contrast_ci(numer, np.array([1.0]), {frozenset({"3"}): 1.0})   # одна документа
     with pytest.raises(AssertionError):
         F.boot_contrast_ci(numer, np.array([0.0, 0.0]), {frozenset({"3"}): 1.0})
