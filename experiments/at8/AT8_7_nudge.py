@@ -383,7 +383,7 @@ def main(model: str = MODEL, smoke: int | None = None, smoke_k: int | None = Non
                 ext = ext_base + "\n" + ph + "\n"
                 br = an = 0
                 for s in range(kk):
-                    ans, via = gen_cond(ext, SEED_BASE[name + "f"] + 1000 * j + s)
+                    ans, via, _c = gen_cond(ext, SEED_BASE[name + "f"] + 1000 * j + s)
                     an += int(ans is not None)
                     br += int(ans is not None and ans != g)
                 row[f"{name}_break"] = round(br / kk, 4)
