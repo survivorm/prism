@@ -50,24 +50,38 @@ EOF
   shift || true; exec "$0" wait
   ;;
 wait)
-  deadline=$(( $(date +%s) + ${TB8_DEADLINE:-14400} ))
+  # Q2B ревью круга 2: на ЛЮБОМ терминальном статусе сначала забираем output
+  # (при красном гейте/крахе порт пишет _partial/_crash — это часовой GPU-труд),
+  # вердикт разбираем уже по скачанному
+  deadline=$(( $(date +%s) + ${TB8_DEADLINE:-32400} ))
+  TERM=""; UNK=0
   while :; do
     S=$(status_of)
     echo "[$(date +%H:%M:%S)] $S"
     case "$S" in
-      *COMPLETE*) break ;;
-      *FAILED*|*CANCEL*) echo "KAGGLE_FAILED"; exit 1 ;;
+      *RUNNING*|*QUEUED*|*STARTING*|*PENDING*) UNK=0 ;;
+      *COMPLETE*) TERM="COMPLETE"; break ;;
+      *FAILED*) TERM="FAILED"; break ;;
+      *CANCEL*) TERM="CANCEL"; break ;;
+      *ERROR*) TERM="ERROR"; break ;;
+      *) UNK=$((UNK + 1)); [ "$UNK" -ge 2 ] && { TERM="OTHER:$S"; break; } ;;
     esac
     [ "$(date +%s)" -ge "$deadline" ] && { echo "WAIT_DEADLINE (сессия может идти — повторить wait)"; exit 3; }
     sleep 120
   done
   rm -rf "$OUT"; mkdir -p "$OUT"
-  kaggle kernels output "$REF" -p "$OUT" || exit 1
-  LOGF=$(ls "$OUT"/*.log 2>/dev/null | head -1)
-  [ -z "$LOGF" ] && LOGF="$OUT/__none__"
-  grep -q "TB8_K_DONE" "$OUT"/*.log "$OUT"/*.json 2>/dev/null || { echo "HARVEST_NO_MARKER"; exit 1; }
+  if ! kaggle kernels output "$REF" -p "$OUT"; then
+    echo "HARVEST_OUTPUT_FAILED term=$TERM"; exit 1
+  fi
+  cp "$OUT"/exp128_sb6_tb8_alloc_r3k_partial.json results/E16s/ 2>/dev/null || true
+  cp "$OUT"/exp128_sb6_tb8_alloc_r3k_crash.json results/E16s/ 2>/dev/null || true
+  grep -q "TB8_K_DONE" "$OUT"/*.log "$OUT"/*.json 2>/dev/null || {
+    echo "HARVEST_NO_MARKER term=$TERM termfiles=$(ls "$OUT" | tr '\n' ' ')"; exit 1; }
   ARTF=$(ls "$OUT"/exp128_sb6_tb8_alloc_r3k.json 2>/dev/null | head -1)
   [ -z "$ARTF" ] && { echo "HARVEST_NO_ARTIFACT"; exit 1; }
+  # красный гейт => порт вернёт rc=2 => сессия FAILED; это НЕ потеря: маркер и артефакт
+  # на месте, NOT_VERIFIED публикуется по TZ §6
+  [ "$TERM" != "COMPLETE" ] && echo "NOTE: term=$TERM, артефакт с маркером — вероятен NOT_VERIFIED"
   # CJK-гейт на забираемое (воркеры/Gate-правило 7)
   grep -qP "[\x{3000}-\x{9fff}\x{3040}-\x{30ff}\x{ac00}-\x{d7af}]" "$ARTF" && { echo "HARVEST_CJK"; exit 1; }
   cp "$ARTF" results/E16s/
