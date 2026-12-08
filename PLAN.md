@@ -2086,6 +2086,16 @@ docs/paper.md, docs/ref-exp.md не трогать; файлы параллел�
 script_sha+git_commit), лог `logs/AT8/`, trackio `expAT8_7_corr_r1`, маркер
 AT8_7_CORR_DONE. Коммит скрипта ДО прогона (G7).
 
+**Статус (08.12):** смоук 1 error+1 correct PASS (1687 с CPU, маркер есть;
+ранний сигнал: VRf break=2/8 на correct i=0 — негативное влияние ретроспективы
+уже видно при n=1). CPU-полный прогон ≈ 15–17 ч → **на Kaggle T4** (правило
+«часы → kaggle»): датасет `voroninmichael/prism-at8-7-store` (стор, sha
+pinned), кернел `voroninmichael/prism-at8-7-correction-sc-vr` v1 (GPU-clean
+`_gen` с `.to(device)`, в отличие от main-кернела с cpu-input+cuda-model),
+статус QUEUED, watcher `_watch_slug.sh` → `/data/prism_kernels/at8_7_corr_out`
+(лог `/tmp/watch_prism-at8-7-correction-sc-vr.log`). После COMPLETE: лог
+прочитать (COMPLETE ≠ успех), диск-only вердикт по S1–S5, ref-exp, коммит.
+
 **Границы (не менять):** стор `AT8_7_main.json` — только чтение; без регенерации;
 LoRA-слот AT8_6 не трогается; без правок verdict/ref-exp (дескриптор/практика).
 
