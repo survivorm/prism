@@ -61,8 +61,8 @@ def strip_prism_imports(code: str) -> str:
             continue
         if s.startswith("from prism.") or s.startswith("import prism"):
             # Мультистрочный импорт: балансом скобок, а не endswith("(") —
-            # хвостовой комментарий (`import (  # noqa: E402`) ломал endswith
-            # и оставлял сиротские строки-продолжения (K1 v3: SyntaxError).
+            # хвостовой комментарий вида «noqa» ломал endswith и оставлял
+            # сиротские строки-продолжения (K1 v3: SyntaxError).
             depth = raw.count("(") - raw.count(")")
             if depth > 0:
                 skip_depth = depth
@@ -109,8 +109,8 @@ def strip_local_imports(code: str, names: list[str]) -> str:
             continue
         if any(s.startswith(p) for p in prefixes):
             # Мультистрочный импорт: балансом скобок, а не endswith("(") —
-            # хвостовой комментарий (`import (  # noqa: E402`) ломал endswith
-            # и оставлял сиротские строки-продолжения (K1 v3: SyntaxError).
+            # хвостовой комментарий вида «noqa» ломал endswith и оставлял
+            # сиротские строки-продолжения (K1 v3: SyntaxError).
             depth = raw.count("(") - raw.count(")")
             if depth > 0:
                 skip_depth = depth
@@ -170,6 +170,34 @@ def assert_no_bare_prism(cells: list[dict]) -> None:
             "Kaggle, no prism package). Make that prism module standalone or "
             "list its dependency: " + "; ".join(bad)
         )
+
+
+def assert_cells_compile(cells: list[dict]) -> None:
+    """Fail the build if any code cell has a Python syntax error.
+
+    (Ревью R1 AT8_7-nudge, Б1/Б2: пустое `try:` (strip_prism_imports выбросил
+    единственный импорт) и поздний `from __future__` (преамбула перед ним)
+    прошли билдер и умерли бы на T4 — Status: Complete без артефакта.
+    compile() по каждой клетке — дешёвый локальный гейт, та же философия,
+    что assert_no_bare_prism.) Пайпинг-клетки (pip install) не Python — skip.
+    """
+    for ci, c in enumerate(cells):
+        if c.get("cell_type") != "code":
+            continue
+        src = "".join(c.get("source") or [])
+        first = next((ln for ln in src.splitlines()
+                      if ln.strip() and not ln.strip().startswith("#")), "")
+        # Пайпинг-клетки — shell-магия IPython (`!pip ...`) или `pip ...`,
+        # не Python — не компилируются по определению
+        if first.startswith("pip ") or first.startswith("!"):
+            continue
+        try:
+            compile(src, f"<kernel cell {ci}>", "exec")
+        except SyntaxError as e:
+            raise ValueError(
+                f"cell {ci} не компилируется ({e.msg}, line {e.lineno}): "
+                f"{e.text!r} — билдер остановлен (ловим локально, не на T4)"
+            ) from e
 
 
 def build_driver_kernel(driver_file: str, bundle_files: list[str], out_dir: str,
@@ -464,9 +492,17 @@ def build_kernel(
     src = strip_main_block(src)
     src = rename_main(src, main_name)
     # sha исходника ДО модульного кода: script-клетка исполняется раньше runner-клетки,
-    # env из runner'а модуль бы не увидел (cell-order-баг r1, AT8_7)
-    src = (f"import os as _os_prism\n"
-           f"_os_prism.environ['PRISM_EXP_SCRIPT_SHA'] = {exp_sha256!r}\n" + src)
+    # env из runner'а модуль бы не увидел (cell-order-баг r1, AT8_7).
+    # (Б2, ревью R1 AT8_7-nudge: преамбула ПЕРЕД исходником ломает `from __future__`
+    #  — она перестает быть первым исполняемым утверждением и клетка не компилируется
+    #  на Kaggle. Если строка `from __future__` есть — вставляем после неё.)
+    sha_pre = (f"import os as _os_prism\n"
+               f"_os_prism.environ['PRISM_EXP_SCRIPT_SHA'] = {exp_sha256!r}\n")
+    m_fut = re.search(r"(?m)^(from __future__ import .+)$", src)
+    if m_fut:
+        src = src[: m_fut.end()] + "\n" + sha_pre + src[m_fut.end():]
+    else:
+        src = sha_pre + src
     cells.append(code_cell(src))
 
     # Runner cell — inspect main() signature, pass appropriate kwargs
@@ -526,6 +562,7 @@ def build_kernel(
     cells.append(code_cell(runner_code))
 
     assert_no_bare_prism(cells)
+    assert_cells_compile(cells)
 
     nb = {
         "cells": cells,

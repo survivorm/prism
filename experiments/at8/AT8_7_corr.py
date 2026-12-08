@@ -17,8 +17,12 @@ error/correct). Здесь — практика: три дешёвых заме�
         (негативное влияние дешёвого механизма; end_of_text — не тестабельны).
 
 Пред-рег чтения (фикс. до чисел, PLAN Запрос 16, S1–S5):
-  SC:  (a) SC flip_correct ≫ C5 (0.035) → внимание (без информации) работает;
+  SC:  (a) SC flip_correct ≫ C5 (0.0515 на этих 17, 7/136) → внимание (без информации)
+        работает;
         (b) SC ≈ C5 → работает только информация (C1/C7), «я ошибся» — не механизм.
+  Тест: парный свап ярлыков по задачам + permutation_test (B=2000, seed 0) +
+  paired_bootstrap CI95 — объект = принятая линия (AT8_7_analyze; ревью R1
+  AT8_7-nudge M2/M3).
   VR:  fix_rate ≥ C1 (0.294) → ретроспектива эффективнее в-момент;
         fix_rate < C1 → в-момент дешевле и лучше.
   S1:  q0=0 error (7): flip_correct≈0 — самокоррекция не создаёт информацию.
@@ -110,6 +114,33 @@ except ImportError:  # Kaggle: at8_7_feas инлайнен extra_local — им�
     import types as _types
     M = _types.SimpleNamespace(**{k: v for k, v in globals().items()
                                   if not k.startswith("_")})
+
+try:
+    # importlib (а не `from prism. import`): билдер строку `from prism.` выбрасывает,
+    # и тело try: оказывалось пустым (ревью R1 AT8_7-nudge, Б1 — клетка не
+    # компилировалась на Kaggle). Локально — ровно общие функции (правило 16.11).
+    _NAS = importlib.import_module("prism.nulls_and_stats")  # noqa: E402
+    permutation_test = _NAS.permutation_test
+    paired_bootstrap = _NAS.paired_bootstrap
+except ImportError:  # Kaggle: нет пакета prism — копии тех же формул (fail-loud на alt)
+    def permutation_test(observed, null_values, alternative="greater"):  # noqa: D401
+        if alternative not in ("greater", "less"):
+            raise ValueError(f"alternative={alternative!r} not in greater|less")
+        nv = np.asarray(null_values, dtype=np.float64)
+        B = nv.size
+        return float((1 + ((nv >= observed).sum() if alternative == "greater"
+                           else (nv <= observed).sum())) / (B + 1))
+
+    def paired_bootstrap(docs, stat_fn, B=1000, seed=0, ci=95.0):  # noqa: D401
+        docs = np.asarray(docs)
+        rng = np.random.default_rng(seed)
+        n = docs.shape[0]
+        vals = np.array([stat_fn(docs[rng.integers(0, n, n)]) for _ in range(B)])
+        a = (100.0 - ci) / 2.0
+        return {"point": float(stat_fn(docs)),
+                "ci_low": float(np.quantile(vals, a / 100.0)),
+                "ci_high": float(np.quantile(vals, 1 - a / 100.0)),
+                "B": B}
 
 MODEL = "/data/Qwen/Qwen3.5-0.8B"
 _STORE_LOCAL = os.path.join(ROOT, "results", "AT8", "AT8_7_main.json")
@@ -360,30 +391,45 @@ def main(model: str = MODEL, smoke: int | None = None,
 
         checks = None
         if not smoke:
-            # агрегаты + перестановочные тесты (B=2000, seed 0)
-            def perm_diff(a, b, alt):
-                x = np.asarray(a + b, dtype=np.float64)
-                n_a = len(a)
-                lab = np.concatenate([np.zeros(n_a), np.ones(len(b))])
-                obs = float(x[lab == 0].mean() - x[lab == 1].mean())
-                rng = np.random.default_rng(SEED)
-                nulls = np.array([x[rng.permutation(lab) == 0].mean()
-                                  - x[rng.permutation(lab) == 1].mean()
-                                  for _ in range(2000)])
-                p = float((1 + ((nulls >= obs).sum() if alt == "greater"
-                                else (nulls <= obs).sum())) / 2001)
-                return obs, p
+            # агрегаты + парные перестановочные тесты (B=2000, seed 0).
+            # Объект = принятая линия (AT8_7_analyze: свап ярлыков по задачам):
+            # ревью R1 AT8_7-nudge, M2/M3 — непарный two-sample с двойным
+            # rng.permutation — другой объект и неверный null (дисперсия вдвое
+            # уже → p занижен); power verdict r1a посчитан под парный гейт.
+            def paired_perm(a, b, alt="greater"):
+                """Парный свап ярлыков условий по задачам; a, b — ТЕ ЖЕ задачи."""
+                a = np.asarray(a, dtype=np.float64)
+                b = np.asarray(b, dtype=np.float64)
+                m = len(a)
+                assert m == len(b) and m > 0, "paired_perm: a/b — те же задачи"
+                obs = float(np.mean(a - b))
+                rng = np.random.default_rng(SEED + 1)
+                nulls = np.array([])
+                for _ in range(2000):
+                    swap = rng.integers(0, 2, size=m)
+                    nulls = np.append(nulls, float(np.mean(
+                        np.where(swap == 1, b, a) - np.where(swap == 1, a, b))))
+                p = float(permutation_test(obs, nulls, alt))
+                ci = paired_bootstrap(a - b, lambda x: float(np.mean(x)),
+                                      B=2000, seed=SEED)
+                return {"mean_diff": round(obs, 4),
+                        "perm_p_greater": round(p, 4),
+                        "ci95": [round(ci["ci_low"], 4), round(ci["ci_high"], 4)]}
 
-            sc_fc = [r["sc_flip_correct"] for r in sc_rows]
-            c5_fc = [r["c5_flip_correct"] for r in sc_rows if r["c5_flip_correct"] is not None]
-            c1_fc = [r["c1_flip_correct"] for r in vr_rows if r["c1_flip_correct"] is not None]
+            # парные извлечения: оба вектора по ОДНИМ и тем же задачам (порядок
+            # err_site), иначе pairing ломается
+            sc_pair = [r for r in sc_rows if r["c5_flip_correct"] is not None]
+            sc_fc = [r["sc_flip_correct"] for r in sc_pair]
+            c5_fc = [r["c5_flip_correct"] for r in sc_pair]
+            vr_pair = [r for r in vr_rows if r["c1_flip_correct"] is not None]
+            vr_fix = [r["vr_fix_rate"] for r in vr_pair]
+            c1_fc = [r["c1_flip_correct"] for r in vr_pair]
             c7_fc = [r["c7_flip_correct"] for r in sc_rows if r["c7_flip_correct"] is not None]
-            vr_fix = [r["vr_fix_rate"] for r in vr_rows]
             vr_break = [r["vr_break"] for r in vrfalse_rows]
             scf_break = [r["sc_break"] for r in vrfalse_rows if r["sc_break"] is not None]
 
-            d_sc, p_sc = perm_diff(sc_fc, c5_fc, "greater")
-            d_vr, p_vr = perm_diff(vr_fix, c1_fc, "greater")
+            sc_res = paired_perm(sc_fc, c5_fc)
+            vr_res = paired_perm(vr_fix, c1_fc)
             # S1/S2: страты error по достижимости (q0)
             e_unreach = [r for r in sc_rows if r["q0"] == 0]
             e_reach = [r for r in sc_rows if r["q0"] > 0]
@@ -395,18 +441,17 @@ def main(model: str = MODEL, smoke: int | None = None,
                 "SC_vs_C5": {
                     "sc_mean": round(float(np.mean(sc_fc)), 4),
                     "c5_mean": round(float(np.mean(c5_fc)), 4),
-                    "mean_diff_sc_minus_c5": round(d_sc, 4),
-                    "perm_p_greater": round(p_sc, 4),
-                    "reading": ("(a) внимание работает" if p_sc < 0.05 and d_sc > 0
-                                else "(b) только информация"),
+                    **sc_res,
+                    "reading": ("(a) внимание работает" if sc_res["perm_p_greater"] < 0.05
+                                and sc_res["mean_diff"] > 0 else "(b) только информация"),
                 },
                 "VR_vs_C1": {
                     "vr_mean": round(float(np.mean(vr_fix)), 4),
                     "c1_mean": round(float(np.mean(c1_fc)), 4),
-                    "mean_diff_vr_minus_c1": round(d_vr, 4),
-                    "perm_p_greater": round(p_vr, 4),
+                    **vr_res,
                     "reading": ("ретроспектива эффективнее в-момент"
-                                if p_vr < 0.05 and d_vr > 0 else "в-момент не хуже"),
+                                if vr_res["perm_p_greater"] < 0.05
+                                and vr_res["mean_diff"] > 0 else "в-момент не хуже"),
                 },
                 "strata_error": {
                     "S1_unreachable_q0_0": {
@@ -461,8 +506,10 @@ def main(model: str = MODEL, smoke: int | None = None,
                 "VRf 700000+1000*j+s; T=0.7 top_p=0.95"),
             "sc_phrase": SC_PHRASE,
             "store": store, "store_sha256": store_sha,
-            "script": os.path.relpath(os.path.abspath(__file__), ROOT)
-                      if os.path.exists(os.path.abspath(__file__)) else "kaggle-inline",
+            # M1 (ревью R1 AT8_7-nudge): __file__ в notebook не определён —
+            # NameError ДО ветки else; _HERE (None на Kaggle) — тот же guard
+            "script": "kaggle-inline" if _HERE is None
+                      else os.path.relpath(os.path.abspath(__file__), ROOT),
             "script_sha": _SCRIPT_SHA, "git_commit": _git_commit(),
             "gates": gates,
             "rows_sc": sc_rows, "rows_vr": vr_rows,

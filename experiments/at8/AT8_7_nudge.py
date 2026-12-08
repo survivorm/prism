@@ -22,19 +22,25 @@ results/AT8/AT8_7_main.json, без регенерации.
 
 Пред-рег (фикс. до чисел, PLAN Запрос 17):
   H1 (локальный): N1 >= N2 (банк арифметический, доминирующий сбой arith_slip).
-  H2 (нет указателя): N0 ~ N4 ~ C5 по flip_correct (C5 = 0.035 с диска);
-      различия только в flip_any.
+  H2 (нет указателя): N0 ~ N4 ~ C5 по flip_correct (C5 = 0.0515 с диска, 7/136 на
+      этих 17 задачах); «различий нет» читается ПО CI (CI95 содержит 0), а не по
+      одностороннему p. Различия, если есть — только в flip_any.
   H3 (структура): направление измерять (priora нет): N3 > N1 ⇒ «не хватило структуры».
   H4 (безопасность): per-condition flip_correct (error) и break_rate (correct)
       публикуются вместе; безопасный порог break <= 10% (S4).
   Репликация: N1 (этот прогон) vs SC (corr run) — канал D, per-task |Δ| <= 2/8.
-  Мощность: n=17 задач/условие; уверенно Δ >= ~0.15 (power 0.66 @0.15, 0.997 @0.26,
-  из power-блока verdict r1a); 0.05–0.15 — маломощно, публиковать как таковое.
+  Тест (объект = принятая линия, AT8_7_analyze): ПАРНЫЙ свап ярлыков условий по
+      задачам + permutation_test (B=2000, seed 0) + paired_bootstrap CI95; мощность
+      из power-блока verdict r1a посчитана именно под него: CI-гейт ≈ 0.66 при
+      Δ 0.16, perm-гейт ≈ 0.997 при Δ 0.24. Мультипликательность: 6 тестов без
+      поправки — публиковать как семейство (один p < 0.05 — не открытие).
 
 Гейты 11d (до чисел, отдельно от основного пути):
   (1) 5 текстов: нет чисел задачи и gold (assert по всем 17 задачам);
+      ВАКУУЕН по построению (во всех текстах нет цифр) — это регрессионный guard
+      на редактирование текстов, а не замер неинформативности (н1, ревью R1);
   (2) cut валиден: 0 <= pos_char < len(gout) и в gout[:pos_char] нет
-      answer-statement (по всем 17);
+      answer-statement (по всем 17 error + 34 correct — весь S4 висит на этом);
   (3) flip_correct known-answer (True/False/False);
   (4) break (correct): (ans is not None) and (ans != gold), readout =
       parse_answer(cont, True) — то же определение, что SCf в corr;
@@ -118,8 +124,14 @@ except ImportError:  # Kaggle: at8_7_feas инлайнен extra_local — им�
                                   if not k.startswith("_")})
 
 try:
-    from prism.nulls_and_stats import permutation_test  # noqa: E402  (правило 16.11)
-except ImportError:  # Kaggle: нет пакета prism — копия той же формулы (fail-loud на alt)
+    # importlib (а не `from prism. import`): билдер билда строку `from prism.`
+    # выбрасывает, и тело try: оказывалось пустым (ревью R1, Б1 — клетка не
+    # компилировалась на Kaggle). Локально — ровно общий permutation_test/
+    # paired_bootstrap (правило 16.11).
+    _NAS = importlib.import_module("prism.nulls_and_stats")  # noqa: E402
+    permutation_test = _NAS.permutation_test
+    paired_bootstrap = _NAS.paired_bootstrap
+except ImportError:  # Kaggle: нет пакета prism — копии тех же формул (fail-loud на alt)
     def permutation_test(observed, null_values, alternative="greater"):  # noqa: D401
         if alternative not in ("greater", "less"):
             raise ValueError(f"alternative={alternative!r} not in greater|less")
@@ -127,6 +139,17 @@ except ImportError:  # Kaggle: нет пакета prism — копия той �
         B = nv.size
         return float((1 + ((nv >= observed).sum() if alternative == "greater"
                            else (nv <= observed).sum())) / (B + 1))
+
+    def paired_bootstrap(docs, stat_fn, B=1000, seed=0, ci=95.0):  # noqa: D401
+        docs = np.asarray(docs)
+        rng = np.random.default_rng(seed)
+        n = docs.shape[0]
+        vals = np.array([stat_fn(docs[rng.integers(0, n, n)]) for _ in range(B)])
+        a = (100.0 - ci) / 2.0
+        return {"point": float(stat_fn(docs)),
+                "ci_low": float(np.quantile(vals, a / 100.0)),
+                "ci_high": float(np.quantile(vals, 1 - a / 100.0)),
+                "B": B}
 
 MODEL = "/data/Qwen/Qwen3.5-0.8B"
 _STORE_LOCAL = os.path.join(ROOT, "results", "AT8", "AT8_7_main.json")
@@ -216,6 +239,9 @@ def main(model: str = MODEL, smoke: int | None = None, smoke_k: int | None = Non
          device: str = "cpu") -> int:
     torch.set_num_threads(max(1, len(os.sched_getaffinity(0))))
     revision = "r1"
+    # --smoke-k без --smoke = тихо K=2 в «результатном» прогоне (н3, ревью R1)
+    assert smoke_k is None or smoke, \
+        "--smoke-k только вместе с --smoke (иначе K=2 в результатном прогоне)"
     kk = K if not (smoke and smoke_k) else smoke_k  # smoke_k — только для смока
     is_kaggle = results_dir is not None and "/kaggle" in results_dir
     base_dir = results_dir if results_dir else os.path.join(ROOT, "results", "AT8")
@@ -266,19 +292,26 @@ def main(model: str = MODEL, smoke: int | None = None, smoke_k: int | None = Non
         M.tstage(tr, t0, "model")
 
         # ── гейты 11d: до чисел, отдельно от основного пути ──
-        # (1) нетинформационность: нет чисел задачи и gold
+        # (1) нетинформационность: нет чисел задачи и gold. ВАКУУЕН по
+        #     построению (в текстах нет цифр) — регрессионный guard на
+        #     редактирование текстов, не замер неинформативности (н1)
         n_bad = 0
         for r in err_site:
             for name, ph in NUDGES.items():
                 if nums_in(ph) & nums_in(r["q"]) or r["gold"] in nums_in(ph):
                     n_bad += 1
                     logline(f"гейт 1 ПРОВАЛ: {name} i={r['i']} ph={ph!r} q={r['q']!r}")
-        gates["phrases_no_nums"] = {"bad": n_bad}
+        gates["phrases_no_nums_guard"] = {
+            "bad": n_bad,
+            "vacuous": all(not nums_in(ph) for ph in NUDGES.values()),
+        }
         assert n_bad == 0, "гейт 1: nudge-текст содержит числа задачи/gold"
         # (2) cut валиден: момент раньше ответа (только в сгенерированной части;
-        #     prompt может содержать «answer» в условии — это не объект проверки)
+        #     prompt может содержать «answer» в условии — это не объект проверки).
+        #     По ВСЕМ 17 error + 34 correct: весь S4 (break_rate) висит на этом
+        #     инварианте (м2, ревью R1)
         n_cut_bad = 0
-        for r in err_site:
+        for r in err_site + corrects:
             pc = r["greedy"]["pos_char"]
             if not (0 <= pc < len(r["greedy"]["out"])) or M.ANS_DONE_RE.search(r["greedy"]["out"][:pc]):
                 n_cut_bad += 1
@@ -304,9 +337,10 @@ def main(model: str = MODEL, smoke: int | None = None, smoke_k: int | None = Non
         logline(f"# гейты 11d: {gates}")
 
         def gen_cond(ext: str, seed: int):
-            """Nudge-продолжение (AnswerStop) → (ans, via)."""
+            """Nudge-продолжение (AnswerStop) → (ans, via, cont)."""
             cont = _gen(tk, mo, ext, MAX_NEW, TEMP, seed, stop_at_answer=True)
-            return M.parse_answer(cont, True)
+            ans, via = M.parse_answer(cont, True)
+            return ans, via, cont
 
         # ── свип на error-задачах (первичный: flip_correct) ──
         t_run = time.time()
@@ -319,13 +353,19 @@ def main(model: str = MODEL, smoke: int | None = None, smoke_k: int | None = Non
                    "c7_fc": r["conds"].get("before_site_C7", {}).get("flip_correct")}
             for name, ph in NUDGES.items():
                 ext = ext_base + "\n" + ph + "\n"
-                fc = fa = 0
+                fc = fa = tail_div = 0
                 for s in range(kk):
-                    ans, via = gen_cond(ext, SEED_BASE[name] + 1000 * i + s)
+                    ans, via, cont = gen_cond(ext, SEED_BASE[name] + 1000 * i + s)
                     fc += int(flip_correct(ans, g, via))
                     fa += int(ans is not None and ans != gans)
+                    # (м1, ревью R1) readout-счётчик: генерации, где parse_answer
+                    # с trust_tail=False расхожусь с True (ответ обрезан в хвосте)
+                    ans_f, _ = M.parse_answer(cont, False)
+                    if ans_f != ans:
+                        tail_div += 1
                 row[f"{name}_fc"] = round(fc / kk, 4)
                 row[f"{name}_fa"] = round(fa / kk, 4)
+                row[f"{name}_tail_div"] = tail_div
             err_rows.append(row)
             logline(f"[{i:2d}] q0={r['q0']:.2f} "
                     + " ".join(f"{n}={row[n + '_fc']}" for n in NUDGES)
@@ -357,39 +397,51 @@ def main(model: str = MODEL, smoke: int | None = None, smoke_k: int | None = Non
 
         checks = None
         if not smoke:
-            def perm_diff(a, b, alt):
-                """Непарная перестановка меток группы (two-sample): объекту теста —
-                сравнение двух независимых выборок по 17 задачам, не парный обмен
-                (prism.permutation.generate_null — парный, другой объект).
-                p-value — общий permutation_test (правило 16.11)."""
-                x = np.asarray(a + b, dtype=np.float64)
-                n_a = len(a)
-                lab = np.concatenate([np.zeros(n_a), np.ones(len(b))])
-                obs = float(x[lab == 0].mean() - x[lab == 1].mean())
-                rng = np.random.default_rng(SEED)
-                nulls = np.array([x[rng.permutation(lab) == 0].mean()
-                                  - x[rng.permutation(lab) == 1].mean()
-                                  for _ in range(PERM_B)])
+            def paired_perm(a, b, alt="greater"):
+                """ПАРНЫЙ свап ярлыков условий по задачам — объект теста = принятый
+                в линии (AT8_7_analyze.py: swap + permutation_test; power-блок
+                verdict r1a посчитан под него; ревью R1, M3: непарный two-sample
+                — другой объект и неверный null при двойном перемешивании).
+                a, b — [n_tasks], ТЕ ЖЕ задачи (один индекс).
+                Один вектор swap на итерацию (M2: два вызова rng = две независимые
+                подвыборки, дисперсия null вдвое уже → p занижен)."""
+                a = np.asarray(a, dtype=np.float64)
+                b = np.asarray(b, dtype=np.float64)
+                m = len(a)
+                assert m == len(b) and m > 0, "paired_perm: a/b — те же задачи"
+                obs = float(np.mean(a - b))
+                rng = np.random.default_rng(SEED + 1)
+                nulls = np.array([])
+                for _ in range(PERM_B):
+                    swap = rng.integers(0, 2, size=m)
+                    nulls = np.append(nulls, float(np.mean(
+                        np.where(swap == 1, b, a) - np.where(swap == 1, a, b))))
                 p = float(permutation_test(obs, nulls, alt))
-                return obs, p
+                ci = paired_bootstrap(a - b, lambda x: float(np.mean(x)),
+                                      B=PERM_B, seed=SEED)
+                return {"mean_diff": round(obs, 4),
+                        "perm_p_greater": round(p, 4),
+                        "ci95": [round(ci["ci_low"], 4), round(ci["ci_high"], 4)],
+                        "mean": round(float(np.mean(a)), 4)}
 
             n0_fc = [r["N0_fc"] for r in err_rows]
             c5_fc = [r["c5_fc"] for r in err_rows if r["c5_fc"] is not None]
             c1_fc = [r["c1_fc"] for r in err_rows if r["c1_fc"] is not None]
             c7_fc = [r["c7_fc"] for r in err_rows if r["c7_fc"] is not None]
 
-            vs_n0: dict = {}
-            for name in NUDGES:
-                if name == "N0":
-                    continue
-                d, p = perm_diff([r[f"{name}_fc"] for r in err_rows], n0_fc, "greater")
-                vs_n0[f"{name}_minus_N0"] = {
-                    "mean_diff": round(d, 4), "perm_p_greater": round(p, 4),
-                    "mean": round(float(np.mean([r[f"{name}_fc"] for r in err_rows])), 4),
-                }
-            d_c5, p_c5 = perm_diff(n0_fc, c5_fc, "greater")
-            n3_vs_n1 = perm_diff([r["N3_fc"] for r in err_rows],
-                                 [r["N1_fc"] for r in err_rows], "greater")
+            vs_n0 = {name: paired_perm([r[f"{name}_fc"] for r in err_rows], n0_fc)
+                     for name in NUDGES if name != "N0"}
+            n0_vs_c5 = paired_perm(n0_fc, c5_fc)
+            n4_vs_c5 = paired_perm([r["N4_fc"] for r in err_rows], c5_fc)
+            n3_vs_n1 = paired_perm([r["N3_fc"] for r in err_rows],
+                                   [r["N1_fc"] for r in err_rows])
+            # H2 — нулевая гипотеза: читается ПО CI (содержит 0 = различий не видно),
+            # односторонний p>0.05 — не доказательство равенства (м3, ревью R1)
+            h2_pairs = {}
+            for label, res in (("N0_vs_C5", n0_vs_c5), ("N4_vs_C5", n4_vs_c5)):
+                lo, hi = res["ci95"]
+                h2_pairs[label] = {**res,
+                                   "no_evidence_of_difference": bool(lo <= 0 <= hi)}
 
             e_unreach = [r for r in err_rows if r["q0"] == 0]
             e_reach = [r for r in err_rows if r["q0"] > 0]
@@ -397,31 +449,39 @@ def main(model: str = MODEL, smoke: int | None = None, smoke_k: int | None = Non
             checks = {
                 "prereg": "PLAN Запрос 17 (H1–H4, фикс. до чисел)",
                 "n_err": len(err_rows), "n_correct": len(false_rows),
+                "test_object": "paired label-swap per task + permutation_test(B=2000, "
+                              "seed 0, alt=greater) + paired_bootstrap CI95 (принятая "
+                              "линия, AT8_7_analyze; ревью R1, M3)",
+                "multiplicity_note": "6 односторонних тестов без поправки (н2) — "
+                                     "публиковать как семейство: один p<0.05 не читать "
+                                     "как открытие",
                 "vs_N0": vs_n0,
-                "N0_vs_C5_disk": {
-                    "n0_mean": round(float(np.mean(n0_fc)), 4),
-                    "c5_mean": round(float(np.mean(c5_fc)), 4),
-                    "mean_diff_n0_minus_c5": round(d_c5, 4),
-                    "perm_p_greater": round(p_c5, 4),
+                "N0_vs_C5_disk": n0_vs_c5,
+                "H2_no_pointer": {
+                    **h2_pairs,
+                    "reading": ("H2 держится: различий не видно (CI содержит 0)" if
+                                all(v["no_evidence_of_difference"] for v in h2_pairs.values())
+                                else "H2 опровергается: есть пара с CI вне нуля — "
+                                    "различия есть"),
                 },
                 "H1_local_vs_premise": {
-                    "N1_mean": round(float(np.mean([r["N1_fc"] for r in err_rows])), 4),
-                    "N2_mean": round(float(np.mean([r["N2_fc"] for r in err_rows])), 4),
-                    "d_N1_minus_N2": round(
-                        float(np.mean([r["N1_fc"] for r in err_rows])
-                              - np.mean([r["N2_fc"] for r in err_rows])), 4),
-                    "reading": "локальный указатель не хуже преамбулы" if
-                        np.mean([r["N1_fc"] for r in err_rows]) >=
-                        np.mean([r["N2_fc"] for r in err_rows]) else "преамбула лучше локального",
+                    "N1_vs_N2": paired_perm([r["N1_fc"] for r in err_rows],
+                                            [r["N2_fc"] for r in err_rows]),
+                    "reading": ("локальный указатель не хуже преамбулы" if
+                                np.mean([r["N1_fc"] for r in err_rows]) >=
+                                np.mean([r["N2_fc"] for r in err_rows]) else
+                                "преамбула лучше локального"),
                 },
                 "H3_structure": {
-                    "N3_mean": round(float(np.mean([r["N3_fc"] for r in err_rows])), 4),
-                    "N3_minus_N1": round(n3_vs_n1[0], 4),
-                    "perm_p_greater": round(n3_vs_n1[1], 4),
+                    "N3_vs_N1": n3_vs_n1,
                     "reading": "направление (priora нет, PLAN H3)",
                 },
                 "flip_any_momentum": {
                     f"{name}_mean": round(float(np.mean([r[f'{name}_fa'] for r in err_rows])), 4)
+                    for name in NUDGES
+                },
+                "readout_tail_divergence": {
+                    name: int(sum(r[f"{name}_tail_div"] for r in err_rows))
                     for name in NUDGES
                 },
                 "H4_safety": {
@@ -456,10 +516,12 @@ def main(model: str = MODEL, smoke: int | None = None, smoke_k: int | None = Non
                     "C7_flip_correct": round(float(np.mean(c7_fc)), 4),
                 },
                 "replication": "N1 (этот прогон) vs SC (corr run) — disk-only сравнение после corr",
-                "power_note": "n=17 задач/условие; Δ>=0.15 уверенно (power 0.66/0.997), "
-                              "0.05–0.15 маломощно (verdict r1a power-блок)",
+                "power_note": "объект = парный (принятая линия); power из power-блока "
+                              "verdict r1a: CI-гейт ≈ 0.66 при Δ 0.16, perm-гейт ≈ 0.997 "
+                              "при Δ 0.24 (эффекты r1a, не 0.15/0.26 — ревью R1, M3)",
             }
             logline(f"# vs N0: {vs_n0}")
+            logline(f"# H2: {checks['H2_no_pointer']}")
             logline(f"# H1: {checks['H1_local_vs_premise']}")
             logline(f"# H3: {checks['H3_structure']}")
             logline(f"# H4 safety: {checks['H4_safety']}")
@@ -476,8 +538,10 @@ def main(model: str = MODEL, smoke: int | None = None, smoke_k: int | None = Non
                           + "+1000*j+s; T=0.7 top_p=0.95"),
             "nudge_texts": {**NUDGES, "C5": "store: before_site_C5 (не регенерирован)"},
             "store": store, "store_sha256": store_sha,
-            "script": os.path.relpath(os.path.abspath(__file__), ROOT)
-                      if os.path.exists(os.path.abspath(__file__)) else "kaggle-inline",
+            # M1 (ревью R1): __file__ в notebook не определён — NameError ДО ветки
+            # else; _HERE (None на Kaggle) — ровно тот guard, что выше
+            "script": "kaggle-inline" if _HERE is None
+                      else os.path.relpath(os.path.abspath(__file__), ROOT),
             "script_sha": _SCRIPT_SHA, "git_commit": _git_commit(),
             "gates": gates,
             "rows_err": err_rows, "rows_false": false_rows,

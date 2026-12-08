@@ -5,11 +5,11 @@
   "accelerator": "gpu",
   "language": "python",
   "code_file": "kernel.ipynb",
-  "id": "voroninmichael/prism-at8-7-corr",
+  "id": "voroninmichael/prism-at8-7-correction-sc-vr",
   "title": "Prism: AT8_7 correction (SC/VR)",
   "kernel_sources": [
     "voroninmichael/prism-readout-pull",
-    "voroninmichael/prism-at8-7-corr"
+    "voroninmichael/prism-at8-7-correction-sc-vr"
   ],
   "dataset_sources": [
     "voroninmichael/prism-at8-7-store"
