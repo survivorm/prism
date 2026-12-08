@@ -20,8 +20,8 @@
 
 | # | факт | значение | источник |
 |---|------|----------|----------|
-| 1 | модель | Qwen3.5-0.8B, V=248 320, D=1024, fp32 | `/data/Qwen/Qwen3.5-0.8B`; `e16s_sb2_extract.py:34` (MODEL), `:147` (dtype) |
-| 2 | **практическая конфигурация** (указание оператора, 07.12): эмбы (и KV) не квантуют, fp16 ≈ оригинал; модель tied | `tie_word_embeddings: true` + `E_F = embed_tokens.weight` — `e16s_sb2_extract.py:256`; Приложение А TB7b |
+| 1 | модель | Qwen3.5-0.8B, V=248 320, D=1024, fp32 | `/data/Qwen/Qwen3.5-0.8B`; `e16s_sb2_extract.py:34` (MODEL), `:147` (dtype); V/D — формы стора: E_F (248 320, 1024), h_F (30 748, 1024) |
+| 2 | **практическая конфигурация** (указание оператора, 07.12): эмбы (и KV) не квантуют, fp16 ≈ оригинал; модель tied | `tie_word_embeddings: true` (config.json) + `E_F = mF.model.embed_tokens.weight` — `e16s_sb2_extract.py:257`; Приложение А TB7b |
 | 3 | урон в конфигурации С квантом эмбов (b=4) | total 0.32910 = hidden 0.26649 (81 %) + head 0.04557 (13.85 %) + interaction 0.01704 | `results/E16s/exp123_sb6_damage_split_r2.json` |
 | 4 | полный форвард на CPU | ≈ 21 мин / 512 доков / 30 748 позиций (измерено 23:00:52→23:22:03, 6 потоков; preflight t_est=1989 с), RSS 6.6 G | `logs/E16s/e16s_sb3a_layers_r1.log` (строки preflight 23:00:52, store 23:22:03) |
 | 5 | RTN-квантайзер | `fake_quant(w, bits, 128)`; q2 = симметричный тернарник; guard bits≥2 | `e16s_sb2_extract.py:165-178` (guard — коммит d293a95, 08.12) |
