@@ -219,6 +219,11 @@ def main() -> int:
 
         # ---- in-domain D читаем ДО узлов (ревью кода K4: краш после прохода узлов
         # не должен съедать и артефакт, и вердикт; импортированные определения) ----
+        with open(INDOM_JSON, encoding="utf-8") as f:
+            ind = json.load(f)["nodes"]
+        D_ind = {nm: float(ind[nm]["kl_eq_doc"]) for nm in nodes_use}
+        order_ind = sorted(nodes_use, key=lambda x: -D_ind[x])
+        worst2_ind = set(order_ind[:2])
         print(f"[indom] D прочитан: worst2={sorted(worst2_ind)}", flush=True)
 
         # ---- G-det: gptq4 дважды в одном процессе (TЗ §5, ревью T4) ----
@@ -394,12 +399,7 @@ def main() -> int:
                     ent[f"{tmet}_rate"] = float(per_pos[nm][tmet][slc].mean())
                 agg[d][nm] = ent
 
-        # ---- in-domain D + правила ответа (TЗ §1, пред-регистрировано) ----
-        with open(INDOM_JSON, encoding="utf-8") as f:
-            ind = json.load(f)["nodes"]
-        D_ind = {nm: float(ind[nm]["kl_eq_doc"]) for nm in nodes_use}
-        order_ind = sorted(nodes_use, key=lambda x: -D_ind[x])
-        worst2_ind = set(order_ind[:2])
+        # ---- правила ответа по пред-регилу (TЗ §1; D_ind уже прочитан до узлов) ----
         if set(nodes_use) == set(NODES) and worst2_ind != WORST2_PRED:
             gate_fail.append(f"in-domain worst-2 {sorted(worst2_ind)} != пред-регистрации "
                              f"{sorted(WORST2_PRED)} — правило §1 неприменимо без пометки")
