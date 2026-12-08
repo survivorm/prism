@@ -2125,11 +2125,23 @@ git_commit), лог `logs/AT8/`, trackio `expAT8_7_nudge_r1`, маркер AT8_7
     paired_bootstrap (CI ⊇ point). Ревью-файл не переписан (чужой).
 - [ ] **Смоук nudge 1+1 (nice, CPU) на ПОЧИЩЕННОМ скрипте** — повторить после
   фикса (первый смоук 15:1x, PID 636146, был на старом коде — только пайпинг).
+  **Повтор запущен 08.12 15:24-ч, PID 788293, `/tmp/at8_7_nudge_smoke2.log`:**
+  гейты 11d зелёные (`phrases_no_nums_guard vacuous=True` — тексты без чисел
+  задач, пустое пересечение по constructed; `cut_before_answer` 0 bad; flip/
+  break known-answer ok), в середине генерации (коробка LA≈29 из-за
+  параллельного sb6_tb7c, ~2.8 с/токен → смоук ~2–3 ч). Проверить: маркер
+  `AT8_7_NUDGE_SMOKE1_DONE` + `results/AT8/AT8_7_nudge_smoke1.json` (readout-
+  tail divergence должен быть непустым, м1).
 - [ ] **Кернелы пересобрать + перепушить:** corr → v2 (canonical slug
-  `prism-at8-7-correction-sc-vr`, QUEUED — v2 подхватится из очереди; watcher
-  уже жив, тот же slug), nudge → v1 (`prism-at8-7-nudge-text-sweep`, provisional
-  id — canonical по `kaggle kernels list` после первого пуша). Компил-гейт
-  билдера обязан прогнать 11/11 клеток. Watcher nudge:
+  `prism-at8-7-correction-sc-vr`, **QUEUED с 12:03, v2 подтверждён**; watcher
+  жив, тот же slug → `/data/prism_kernels/at8_7_corr_out`), nudge → v1
+  (`prism-at8-7-nudge-text-sweep`, provisional id — canonical по
+  `kaggle kernels list` после первого пуша). Компил-гейт билдера прогнан
+  11/11 + негативный тест (битая клетка падает, `!pip`-magic скипается).
+  **Автопушер** `kaggle_kernel/_push_nudge_when_free.sh` (pid-file,
+  лог `/tmp/push_at8_7_nudge.log`, маркер `PUSH_NUDGE_DONE`): ждёт ухода corr
+  из QUEUED/RUNNING (лимит 2 GPU-слота: v1+v2 corr считались как 2), затем
+  `push_all.py --exp at8_7_nudge`. Watcher nudge:
   `setsid nohup bash kaggle_kernel/_watch_slug.sh
   voroninmichael/prism-at8-7-nudge-text-sweep /data/prism_kernels/at8_7_nudge_out
   >/dev/null 2>&1 < /dev/null &`
