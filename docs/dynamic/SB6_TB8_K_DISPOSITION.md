@@ -104,7 +104,7 @@ float-списки (порядка 0.7 МБ на pass); гейт-путь G-a и
 ## Круг 4 (REVIEW_R4, docs/dynamic/SB6_TB8_K_CODE_REVIEW_R4.md, sha 49b2536a…;
 delivery: subagent_spawn+prompt_file — инлайн-канал subagent{message} 0/4, запись в
 журнал метода; VERDICT: REVISE, Q4=NO-GO по одному классу)
-- P4-класс (принят, исправлен по замеренной ревьюером форме): local_script_sha у у з
+- P4-класс (принят, исправлен по замеренной ревьюером форме): local_script_sha уехал в
   узел local_source со своим script; у store_sha256 рядом key "path"=LOCAL_STORE_ORIGINAL
   (data-ветка гейта :269-278). Замер ревьюера на репликах: 5 P4 до, 0 после.
 - NIT: SELF=$(readlink -f $0) для exec; HARVEST_OK чистит _partial/_crash прошлой
