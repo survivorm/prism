@@ -7,10 +7,14 @@
 остальное (Σ, каналы, квант, bootstrap, анализ) — тот же CPU-код, что в
 experiments/e16/sb6_tb8_alloc.py r2 (git-sha ниже). Device — ось D редундантности
 (CPU ↔ Kaggle): этот прогон есть канал-D прогон полной пре-рег-машины; численное
-отличие от локального CPU — последние ulp z (tile-order cuBLAS), ярлыки/ранги/CI
-устойчивы к нему, согласие вердиктов публикуется обоюдно (R-ПРАВИЛО).
+отличие от локального CPU — последние ulp z (tile-order cuBLAS); устойчивость
+ярлыков к этому НЕ постулируется: число флипов CPU↔GPU argmax и квантили маржи
+top1−top2 замеряются ВНУТРИ прогона (канал c1_argmax_flips) и публикуются; сравнение
+C1map/MERGE между устройствами допускается только по итогам этого замера.
+Согласие вердиктов CPU↔T4 публикуется обоюдно (R-ПРАВИЛО, ось D).
 Порт-авторизация: прямое указание владельца линии 08.12 («скинь эксперимент на kaggle»),
-журнал TZ r13.
+журнал TZ r13. Правки r3k-fix: внешнее ревью кода (docs/dynamic/SB6_TB8_K_CODE_REVIEW.md,
+REVISE) — диспозиция docs/dynamic/SB6_TB8_K_DISPOSITION.md.
 Правила Kaggle: trackio на kernel НЕ пишется (логи = источник чисел; backfill миграцией).
 Провенанс: artifact.meta несёт sha ЭТОГО файла (recoverable: он в git), sha локального
 скрипта-источника и git_commit сборки.
@@ -18,6 +22,7 @@ experiments/e16/sb6_tb8_alloc.py r2 (git-sha ниже). Device — ось D ре
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import os
 import sys
@@ -27,8 +32,12 @@ import numpy as np
 import torch
 
 LOCAL_SCRIPT = "experiments/e16/sb6_tb8_alloc.py"
-GIT_COMMIT_BUILD = os.environ.get("TB8_BUILD_COMMIT", "unknown")
+SELF_PATH = "experiments/e16/sb6_tb8_alloc_k.py"
+GIT_COMMIT_BUILD = os.environ.get("TB8_BUILD_COMMIT", "")
 STORE = "/kaggle/input/prism-e16s-sb2-store/sb2_store_b4.pt"
+# sha стора — факт из /data/e16s_sb2/sb2_store_b4_manifest.json:store_sha256 (G7/прав.10)
+STORE_SHA256 = "10a492ca61a4065ca9b57375d5c97ba5d2e7be99e9032cf0eeee5b6ec455d80a"
+STORE_BYTES = 1589919356
 OUT_DIR = os.environ.get("TB8_OUT", "/kaggle/working")
 ART = os.path.join(OUT_DIR, "exp128_sb6_tb8_alloc_r3k.json")
 RUN = "exp128_tb8_alloc_r3k"
@@ -50,6 +59,16 @@ N_SHUF = 20
 GROUP = 128
 BUDGET_S = 7 * 3600.0
 T0 = time.time()
+PART: dict = {"status": "starting"}   # частичный снапшот против потери прогона при крахе
+
+
+def dump_json(o: dict, path: str) -> None:
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(o, f, ensure_ascii=False, allow_nan=False)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
 
 
 def logline(msg: str) -> None:
@@ -61,6 +80,7 @@ def logline(msg: str) -> None:
 def fake_quant(w: torch.Tensor, bits: int, group: int = GROUP) -> torch.Tensor:
     """Симметричный RTN по группам вдоль входной размерности -> dequantized fp32."""
     assert w.dim() == 2, f"ожидался 2D вес, получено {tuple(w.shape)}"
+    assert bits >= 2, f"bits={bits} designed-сценарий TB7b: нужен гейт, а не тихий делёж"
     out_f, in_f = w.shape
     qmax = float(2 ** (bits - 1) - 1)
     x = w.detach().to(torch.float32)
@@ -123,18 +143,35 @@ def p_rank_mc(delta: float, rk: int, n_null: int, nsim: int = 200_000,
 
 def main() -> int:
     assert torch.cuda.is_available(), "порт определён как T4-путь; GPU обязателен"
+    assert GIT_COMMIT_BUILD and len(GIT_COMMIT_BUILD) >= 8, \
+        "G7 fail-fast: TB8_BUILD_COMMIT обязан прийти из env сборки (пуш только из git)"
+    loc_sha = os.environ.get("TB8_LOCAL_SHA", "")
+    assert len(loc_sha) == 64, \
+        "G7 fail-fast: TB8_LOCAL_SHA (sha локального r2-скрипта) обязан прийти из env сборки"
     dev = torch.device("cuda")
     torch.set_num_threads(os.cpu_count() or 4)
     os.makedirs(OUT_DIR, exist_ok=True)
     self_sha = hashlib.sha256(open(__file__, "rb").read()).hexdigest()
-    loc_sha = os.environ.get("TB8_LOCAL_SHA", "n/a")
     logline(f"start {RUN} kernel_sha={self_sha[:10]} local_sha={loc_sha[:10]} "
             f"build_commit={GIT_COMMIT_BUILD[:8]} dev={torch.cuda.get_device_name(0)}")
 
     gate_fail: list[str] = []
 
-    # ---------------- load ----------------
-    st = torch.load(STORE, map_location="cpu", weights_only=False)
+    # ---------------- load (mmap, как r2) + идентичность стора (факт с assert) ----------------
+    h = hashlib.sha256()
+    with open(STORE, "rb") as f:
+        nb = 0
+        while True:
+            buf = f.read(1 << 26)
+            if not buf:
+                break
+            nb += len(buf)
+            h.update(buf)
+    store_sha = h.hexdigest()
+    assert nb == STORE_BYTES and store_sha == STORE_SHA256, \
+        f"идентичность стора: bytes={nb}/{STORE_BYTES} sha={store_sha[:16]}!={STORE_SHA256[:16]}"
+    logline(f"store sha OK {store_sha[:16]} bytes={nb}")
+    st = torch.load(STORE, map_location="cpu", weights_only=False, mmap=True)
     E = st["E_F"].float()
     hF = st["h_F"]
     T_d = np.asarray(st["T_d"], dtype=np.int64)
@@ -223,31 +260,53 @@ def main() -> int:
     logline(f"C5-ident={g_ident:.2e} стены: c0={wall_c0} de={wall_de} c2={wall_c2} "
             f"c3={wall_c3} c5={wall_c5}")
 
-    # ---------------- C1 usage + G-a (GPU readout, определения те же) ----------------
+    # ---------------- C1 usage + G-a (GPU readout, определения те же)
+    # + замер флипов CPU↔GPU argmax (канал согласия устройств, замеры ревью Q4) ----------------
     tb = time.time()
+    t_flip = 0.0
     usage = np.zeros(N_BLK)
+    flips = 0
+    margins: list = []
     g_a = 0.0
     done = 0
     while done < idx_main.size:
         hi = min(idx_main.size, done + CH)
-        hC = hF_GPU[idx_main[done:hi]].contiguous()
+        hC = hF_GPU[torch.from_numpy(idx_main[done:hi]).to(dev)].contiguous()
         zF = readout_logits_gpu(hC, E_GPU)
         logpf = torch.softmax(zF.double(), dim=-1).clamp_min(1e-30).log()
         if done == 0:
             g_a = float(np.max(np.abs(kl_shared(zF[:64], logpf[:64]))))
-            if g_a != 0.0:
-                gate_fail.append(f"G-a: KL(fp,fp)={g_a:.3e} ≠ 0")
-        for a_ in zF.argmax(1).cpu().numpy():
-            usage[int(a_) // BLK] += 1
-        del zF, logpf
+            if not (g_a < 1e-20):        # TZ:149 G-a KL(fp,fp)<1e-20
+                gate_fail.append(f"G-a: KL(fp,fp)={g_a:.3e} >= 1e-20")
+        arg_gpu = zF.argmax(1)
+        for a_ in arg_gpu.cpu().numpy():
+            blk = int(a_) // BLK
+            assert blk < N_BLK, f"argmax вне стора: {a_}"
+            usage[blk] += 1
+        tv, _ = torch.topk(zF, 2, dim=1)
+        margins.append((tv[:, 0] - tv[:, 1]).cpu().numpy())
+        tf_ = time.time()
+        arg_cpu = (hF[idx_main[done:hi]].float() @ E.T).argmax(1)
+        flips += int((arg_gpu.cpu() != arg_cpu).sum())
+        t_flip += time.time() - tf_
+        del zF, logpf, arg_gpu, arg_cpu
         done = hi
-    wall_c1 = round(time.time() - tb, 1)
+    wall_c1 = round(time.time() - tb - t_flip, 1)
+    marg_arr = np.concatenate(margins)
+    c1_flip = {"n_pos": int(idx_main.size), "n_flips": flips,
+               "flip_rate": flips / float(idx_main.size),
+               "margin_q": {f"q{int(q * 100):02d}": float(np.quantile(marg_arr, q))
+                            for q in (0.01, 0.05, 0.10, 0.50)},
+               "probe_wall_s": round(t_flip, 1),
+               "note": "CPU-argmax того же hC@E.T (fp32, CPU-потоки прогона) vs GPU-argmax; "
+                       "нелинейность C1map/MERGE к устройствам разрешена только при малых flips"}
     c1 = usage * c0
     pt = np.random.default_rng(SEED).permutation(N_BLK)
     o4 = float(np.abs(np.sort(c5) - np.sort(c5[pt])).max())
     if o4 != 0.0:
         gate_fail.append(f"O4 Δ={o4:.1e}")
-    logline(f"G-a={g_a:.3e} C1 wall={wall_c1}s (GPU-readout)")
+    logline(f"G-a={g_a:.3e} C1 wall={wall_c1}s (GPU-readout) "
+            f"flips={flips}/{idx_main.size} margin_q01={c1_flip['margin_q']['q01']:.3f}")
 
     # ---------------- метки (как r2) ----------------
     def top16(score: np.ndarray, tie: np.ndarray | None = None) -> frozenset:
@@ -288,12 +347,15 @@ def main() -> int:
 
     # ---------------- D-проходы (GPU readout) ----------------
     def pass_D(Ep_cpu: torch.Tensor, idx: np.ndarray) -> np.ndarray:
+        assert tuple(Ep_cpu.shape) == tuple(E.shape), \
+            f"Ep shape {tuple(Ep_cpu.shape)} != E {tuple(E.shape)}"
         Ep = Ep_cpu.to(dev)
+        it = torch.from_numpy(idx).to(dev)
         per_pos = np.zeros(idx.size, dtype=np.float64)
         done = 0
         while done < idx.size:
             hi = min(idx.size, done + CH)
-            hC = hF_GPU[idx[done:hi]].contiguous()
+            hC = hF_GPU[it[done:hi]].contiguous()
             zF = readout_logits_gpu(hC, E_GPU)
             logpf = torch.softmax(zF.double(), dim=-1).clamp_min(1e-30).log()
             z = readout_logits_gpu(hC, Ep)
@@ -312,6 +374,7 @@ def main() -> int:
                  for b in range(N_BLK)]
         Ep = torch.cat(parts, dim=0)
         del parts
+        assert tuple(Ep.shape) == tuple(E.shape)
         return Ep
 
     sel_t = labels["C5map"]
@@ -333,6 +396,7 @@ def main() -> int:
         tb_ = time.time()
         D[nm] = pass_D(Ep, idx_main)
         wallp[nm] = round(time.time() - tb_, 1)
+        PART.setdefault("D", {})[nm] = [float(x) for x in D[nm]]
         if not np.all(np.isfinite(D[nm])):
             gate_fail.append(f"G-nan {nm}")
         logline(f"pass {nm} D={float(D[nm].mean()):.6f} wall={wallp[nm]}s")
@@ -343,13 +407,14 @@ def main() -> int:
     pilot = [("S0b0", "S0b0"), ("C5map", "C5map"), ("S0b1", "S0b1")]
     for nm, lb in pilot:
         run_pass(nm, quant_alloc(labels[lb]))
-    logline(f"PILOT {round(time.time()-T0)}s цены {list(wallp.values())}")
+    pilot_s = round(time.time() - T0, 1)
+    logline(f"PILOT {pilot_s}s цены {list(wallp.values())}")
     for nm in shuf_names:
         run_pass(nm, quant_alloc(labels[nm]))
     for nm in ("S0b2", "S0d", "C0map", "C0pmap", "C1map", "C2map", "MERGE"):
         run_pass(nm, quant_alloc(labels[nm]))
 
-    # ---------------- C4 ----------------
+    # ---------------- C4 (гейт бюджета в цикле — ценнейшая часть прогона) ----------------
     tb = time.time()
     d_base = pass_D(quant_alloc(frozenset()), idx_c4)
     dmg = np.zeros(N_BLK)
@@ -358,10 +423,19 @@ def main() -> int:
         dmg[b] = float((d_base - dd).mean())
         if b % 16 == 15:
             logline(f"C4 {b+1}/64 wall={round(time.time()-tb)}s")
+        if time.time() - T0 > BUDGET_S:
+            raise SystemExit(f"TB8_K_BUDGET_EXCEEDED в C4 {b+1}/64 {round(time.time()-T0)}s")
     wall_c4 = round(time.time() - tb, 1)
     labels["C4greedy"] = top16(dmg)
     run_pass("C4greedy", quant_alloc(labels["C4greedy"]))
     logline(f"C4 base={float(d_base.mean()):.6f} wall={wall_c4}s")
+    # веховый частичный снапшот: весь GPU-труд (31 pass + 65×C4) сохранён до дешёвых этапов
+    PART.update({"status": "after_c4", "dmg": [float(x) for x in dmg],
+                 "c4_base": float(d_base.mean()),
+                 "alloc": {k: sorted(int(x) for x in v) for k, v in labels.items()},
+                 "c1_flip": c1_flip,
+                 "wall_total_s": round(time.time() - T0, 1)})
+    dump_json(PART, ART.replace(".json", "_partial.json"))
 
     # ---------------- Q-A ----------------
     channels = {"C0": c0, "C0p": c0p, "C1": c1, "C2": c2, "C3": c3, "C5": c5}
@@ -425,8 +499,8 @@ def main() -> int:
     o3a = abs(d_c0 - (float(D["C0map"].mean()) - dvals[0]) / sd_shuf)
     if o3a > 1e-12:
         gate_fail.append(f"O3 {o3a:.1e}")
-    q_lo = float(np.quantile(dc0, 0.025))
-    qp_lo = float(np.quantile(dc0p, 0.025))
+    q_lo = float(np.quantile(dc0, 0.025)) if dc0.size else float("nan")
+    qp_lo = float(np.quantile(dc0p, 0.025)) if dc0p.size else float("nan")
     g_c0 = bool(d_c0 >= GATE_PT and q_lo > 0.0)
     g_c0p = bool(d_c0p >= GATE_PT and qp_lo > 0.0)
     gates_pass = g_c0 and g_c0p
@@ -458,6 +532,11 @@ def main() -> int:
         assert dD >= -1e-15, f"Q-C ΔD<0 ({dD:.3e})"
         q_c.update({"cheapest_pareto": lab_c, "delta_D": dD, "SE_paired": se_p,
                     "sufficient": bool(dD <= Q_C_MULT * se_p)})
+    q_c["units_note"] = (
+        "cost_s — стены ЭТОГО T4-прогона; граница дешёвого класса CHEAP_S=446 с — CPU-пре-рег "
+        "(TZ §1, '(62 pass × 72 с)/10'), единицы не сравнимы; решение Q-C от этого не зависит: "
+        "самый дешёвый Парето-пункт — нулевая по cost метка (S0a/S0b*/S0d), их порядок "
+        "задаётся константой 0.0, а не измеренной стеной.")
     logline(f"Q-C best={lab_b} cheap={q_c.get('cheapest_pareto')} ΔD={q_c.get('delta_D')}")
 
     keys = ["C0", "C0p", "C1", "C2", "C3", "C5", "dmg"]
@@ -486,14 +565,20 @@ def main() -> int:
                  else "NO_CHEAP_FRONT" if q_c.get("sufficient") is None
                  else "SUFFICIENT" if q_c["sufficient"] else "NOT_SUFFICIENT")
 
-    import json
     obj = {
         "meta": {"exp": "exp128-K", "tz": "docs/TZ_E16S_SB6_TB8.md r11 (правила без изменений)",
                  "machine": "kaggle-t4 (readout/softmax GPU; Σ/каналы/квант/bootstrap CPU — код r2)",
-                 "script": os.path.basename(__file__), "script_sha": self_sha,
+                 "marker": "TB8_K_DONE",
+                 "script": SELF_PATH, "script_sha": self_sha,
+                 "kernel_runtime_path": os.path.abspath(__file__),
                  "local_script": LOCAL_SCRIPT, "local_script_sha": loc_sha,
                  "git_commit_build": GIT_COMMIT_BUILD, "seed": SEED,
                  "device": torch.cuda.get_device_name(0), "store": STORE,
+                 "store_sha256": store_sha,
+                 "strata": {"main": "in_doc%4==0", "c4": "in_doc%8==0",
+                            "n_shuffle": N_SHUF},
+                 "versions": {"torch": torch.__version__, "cuda": str(torch.version.cuda),
+                              "numpy": np.__version__},
                  "n_docs": n_docs, "main_pos": int(idx_main.size),
                  "c4_pos": int(idx_c4.size), "n_boot": int(dc0.size),
                  "wall_total_s": round(time.time() - T0, 1)},
@@ -503,11 +588,28 @@ def main() -> int:
                   "G_shuffle_unique": [len(set(shas)), len(perm_keys)],
                   "G_blocks": [ok_bits, row_ind], "verified": verified},
         "claim": {
-            "machine": "TB8 r11-правила; ранг/гейты/CI — см. docs/TZ_E16S_SB6_TB8.md §1/§9 "
-                       "(перенесены без изменений из кода r2, см. local_script). Device-ось D.",
+            "machine": "TB8 r11-машина на Kaggle T4 (ось D редундантности к CPU-прогону). "
+                       "Исполняемые правила (самообъясняющий claim, прав.10): pool_rule — "
+                       "paired bootstrap по документам, NBOOT=10^4, один пул IDX на все "
+                       "сравнения; гейт C0/C0′ раздельно: точка Δ_X≥1.82·sd_null И нижняя "
+                       "граница двустороннего 95% paired-CI(Δ_X)>0, med/sd внутри ресемпла; "
+                       "Q-B: ранг C5map среди 21 метки (1→ANSWER_YES, 2→WEAK-YES с LR из "
+                       "согласованной модели 3.05:1, 20→WEAK-NEG зеркалом, 21→ANSWER_NEGATIVE, "
+                       "иначе UNANSWERABLE); Q-A: Spearman канал↔C4-ущерб, решающий CI z=2.865 "
+                       "против 0.5; Q-C: только при пройденном гейте C0, ΔD самого дешёвого "
+                       "Парето-пункта от best_D ≤1.645·SE_paired (тот же IDX) ⇒ SUFFICIENT; "
+                       "D — readout z=H@Eᵀ и fp64 softmax-KL на T4, каналы — тот же CPU-код r2.",
+            "tz": "docs/TZ_E16S_SB6_TB8.md §1/§9",
             "qa_verdicts": {k: v["verdict"] for k, v in qa.items()},
             "qb": qb_status, "qc": qc_status,
+            "qc_note": "Q-C описателен без пройденного гейта C0 (DESCRIPTIVE); cost_s в qc — "
+                       "стены T4-прогона, CHEAP_S=446 с — CPU-пре-рег, решение от единиц "
+                       "стены не зависит (см. qc.units_note)",
+            "c1_device_note": "ярлыки C1/MERGE на T4 устойчивы к устройству ровно в той мере, "
+                              f"в какой это замерено: flips={flips}/{idx_main.size}, см. "
+                              "c1_argmax_flips",
             "gates_c0": {"C0": g_c0, "C0p": g_c0p}},
+        "c1_argmax_flips": c1_flip,
         "qa": qa,
         "qb": {"labels": perm_keys, "D": [float(x) for x in dvals], "rank_map": rank_map,
                "p_exact": P_EXACT, "alpha_family": ALPHA_FAM, "med_shuf": med_shuf,
@@ -527,16 +629,14 @@ def main() -> int:
         "alloc": {k: sorted(int(x) for x in v) for k, v in labels.items()},
         "D_mean": {k: float(v.mean()) for k, v in D.items()},
         "D": {k: [float(x) for x in v] for k, v in D.items()},
-        "walls": {"pass_s": wallp, "fp_c1_s": wall_c1, "c0_s": wall_c0, "de_s": wall_de,
+        "walls": {"pass_s": wallp, "pilot_s": pilot_s, "fp_c1_s": wall_c1,
+                  "c0_s": wall_c0, "de_s": wall_de,
                   "c2_s": wall_c2, "c3_s": wall_c3, "c5_s": wall_c5, "sigma_s": t_sigma,
                   "c4_s": wall_c4},
         "sigma_seed_3draw": float(np.std([float(D[f"S0b{j}"].mean())
                                           for j in range(3)], ddof=1)),
     }
-    tmp = ART + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, allow_nan=False)
-    os.replace(tmp, ART)
+    dump_json(obj, ART)
     logline(f"ARTEFACT {ART} verified={verified} QB={qb_status} QC={qc_status} "
             f"wall={obj['meta']['wall_total_s']}s")
     print(f"TB8_K_DONE verified={verified} QB={qb_status} QC={qc_status} "
@@ -545,4 +645,41 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except SystemExit as exc:
+        if exc.code is None or isinstance(exc.code, int):   # штатное завершение
+            raise
+        crash = {"meta": {"exp": "exp128-K", "status": "budget", "run": RUN,
+                          "script": SELF_PATH,
+                          "script_sha": hashlib.sha256(
+                              open(__file__, "rb").read()).hexdigest(),
+                          "git_commit_build": GIT_COMMIT_BUILD,
+                          "local_script_sha": os.environ.get("TB8_LOCAL_SHA", ""),
+                          "wall_total_s": round(time.time() - T0, 1)},
+                 "error": repr(exc)[:400],
+                 "partial_keys": sorted(PART.get("D", {}).keys()),
+                 "partial": {k: v for k, v in PART.items() if k != "D"}}
+        try:
+            dump_json(crash, ART.replace(".json", "_crash.json"))
+        except OSError:
+            pass
+        print(f"TB8_K_INTERRUPTED {exc}", flush=True)
+        raise
+    except BaseException as exc:      # крах — прогон не молчит
+        crash = {"meta": {"exp": "exp128-K", "status": "crash", "run": RUN,
+                          "script": SELF_PATH,
+                          "script_sha": hashlib.sha256(
+                              open(__file__, "rb").read()).hexdigest(),
+                          "git_commit_build": GIT_COMMIT_BUILD,
+                          "local_script_sha": os.environ.get("TB8_LOCAL_SHA", ""),
+                          "wall_total_s": round(time.time() - T0, 1)},
+                 "error": repr(exc)[:400],
+                 "partial_keys": sorted(PART.get("D", {}).keys()),
+                 "partial": {k: v for k, v in PART.items() if k != "D"}}
+        try:
+            dump_json(crash, ART.replace(".json", "_crash.json"))
+        except OSError:
+            pass
+        print(f"TB8_K_INTERRUPTED {exc}", flush=True)
+        raise

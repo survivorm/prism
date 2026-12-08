@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# E16s TB8 → Kaggle T4: сборка kernel из ЗАКОММИЧЕННОГО файла, push, ожидание,
+# харвест артефакта с проверками. Протокол: пуш только с чистым git (sha файла в
+# артефакте обязан восстанавливаться из git — G7).
+#
+#   ./tools/kaggle_tb8.sh push     — собрать+пушнуть (требует: датасет готов, дерево чистое)
+#   ./tools/kaggle_tb8.sh wait     — ждать сессию и забрать артефакт (можно --wait-only позже)
+#   ./tools/kaggle_tb8.sh verify   — sha датасета и локального стора совпали (скачать и сверить)
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
+REF=voroninmichael/prism-exp128-tb8-k
+KDIR=/tmp/ktb8
+OUT=/tmp/ktb8out
+LOCAL=experiments/e16/sb6_tb8_alloc.py
+KERNEL=experiments/e16/sb6_tb8_alloc_k.py
+STORE=/data/e16s_sb2/sb2_store_b4.pt
+status_of() { timeout 120 kaggle kernels status "$REF" 2>&1 | tail -1; }
+
+case "${1:-}" in
+push)
+  # G7: пуш только из чистого дерева по этим файлам (иначе sha в артефакте не восстановим)
+  if ! git diff --quiet HEAD -- "$KERNEL" "$LOCAL" || [ -n "$(git status --porcelain -- "$KERNEL" "$LOCAL")" ]; then
+    echo "PUSH_BLOCKED:working tree differs from HEAD for $KERNEL/$LOCAL — сначала коммит"; exit 1
+  fi
+  mkdir -p "$KDIR"
+  cp "$KERNEL" "$KDIR/kernel.py"
+  sha256sum "$KERNEL" "$LOCAL" | awk '{print $1, $2}' > "$KDIR/BUILD_MANIFEST"
+  LOCAL_SHA=$(sha256sum "$LOCAL" | cut -d' ' -f1)
+  COMMIT=$(git rev-parse HEAD)
+  cat > "$KDIR/kernel-metadata.json" <<EOF
+{
+ "id": "voroninmichael/prism-exp128-tb8-k",
+ "title": "Prism: exp128 TB8 kaggle T4",
+ "code_file": "kernel.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "dataset_sources": ["voroninmichael/prism-e16s-sb2-store"],
+ "competition_sources": [], "kernel_sources": [], "model_sources": [],
+ "envs": [
+  {"id": "TB8_LOCAL_SHA", "key": "TB8_LOCAL_SHA", "value": "$LOCAL_SHA"},
+  {"id": "TB8_BUILD_COMMIT", "key": "TB8_BUILD_COMMIT", "value": "$COMMIT"}
+ ]
+}
+EOF
+  echo "push: kernel_sha=$(sha256sum "$KDIR/kernel.py" | cut -c1-12) commit=${COMMIT:0:8}"
+  (cd "$KDIR" && kaggle kernels push -q) || exit 1
+  shift || true; exec "$0" wait
+  ;;
+wait)
+  deadline=$(( $(date +%s) + ${TB8_DEADLINE:-14400} ))
+  while :; do
+    S=$(status_of)
+    echo "[$(date +%H:%M:%S)] $S"
+    case "$S" in
+      *COMPLETE*) break ;;
+      *FAILED*|*CANCEL*) echo "KAGGLE_FAILED"; exit 1 ;;
+    esac
+    [ "$(date +%s)" -ge "$deadline" ] && { echo "WAIT_DEADLINE (сессия может идти — повторить wait)"; exit 3; }
+    sleep 120
+  done
+  rm -rf "$OUT"; mkdir -p "$OUT"
+  kaggle kernels output "$REF" -p "$OUT" || exit 1
+  LOGF=$(ls "$OUT"/*.log 2>/dev/null | head -1)
+  [ -z "$LOGF" ] && LOGF="$OUT/__none__"
+  grep -q "TB8_K_DONE" "$OUT"/*.log "$OUT"/*.json 2>/dev/null || { echo "HARVEST_NO_MARKER"; exit 1; }
+  ARTF=$(ls "$OUT"/exp128_sb6_tb8_alloc_r3k.json 2>/dev/null | head -1)
+  [ -z "$ARTF" ] && { echo "HARVEST_NO_ARTIFACT"; exit 1; }
+  # CJK-гейт на забираемое (воркеры/Gate-правило 7)
+  grep -qP "[\x{3000}-\x{9fff}\x{3040}-\x{30ff}\x{ac00}-\x{d7af}]" "$ARTF" && { echo "HARVEST_CJK"; exit 1; }
+  cp "$ARTF" results/E16s/
+  cp "$OUT"/*.log logs/E16s/sb6_tb8_alloc_r3k.log 2>/dev/null || true
+  echo "HARVEST_OK $ARTF -> results/E16s/ (лог в logs/E16s/sb6_tb8_alloc_r3k.log)"
+  ;;
+verify)
+  rm -rf /tmp/ksb2verify && mkdir -p /tmp/ksb2verify
+  kaggle datasets download voroninmichael/prism-e16s-sb2-store -p /tmp/ksb2verify -q || exit 1
+  cd /tmp/ksb2verify && unzip -o -q *.zip 2>/dev/null || true
+  a=$(sha256sum sb2_store_b4.pt | cut -d' ' -f1)
+  b=$(sha256sum "$OLDPWD/$STORE" | cut -d' ' -f1)
+  [ "$a" = "$b" ] && echo "STORE_SHA_MATCH $a" || { echo "STORE_SHA_MISMATCH kaggle=$a local=$b"; exit 1; }
+  ;;
+*) echo "использование: $0 push|wait|verify"; exit 1 ;;
+esac
