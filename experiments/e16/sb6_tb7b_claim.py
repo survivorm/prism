@@ -80,7 +80,7 @@ def main() -> int:
             },
         },
     }
-    dump_json_atomic(OUT, claim)
+    dump_json_atomic(claim, OUT)
     print(f"[claim] written {OUT}")
     print(f"[claim] q4 verdict: {verdict_q4}")
     print("TB7B_CLAIM_DONE")
