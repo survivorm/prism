@@ -1,0 +1,548 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.2
+"""exp128-K — TB8 аллокация бит, Kaggle-порт (T4 readout-путь, остальное — CPU-код r2).
+
+Машина и правила — docs/TZ_E16S_SB6_TB8.md (r11) БЕЗ ИЗМЕНЕНИЙ; порт меняет только
+исполнителя тяжёлого прохода: z=H@E^T и softmax-KL считаются на T4 (cuBLAS), всё
+остальное (Σ, каналы, квант, bootstrap, анализ) — тот же CPU-код, что в
+experiments/e16/sb6_tb8_alloc.py r2 (git-sha ниже). Device — ось D редундантности
+(CPU ↔ Kaggle): этот прогон есть канал-D прогон полной пре-рег-машины; численное
+отличие от локального CPU — последние ulp z (tile-order cuBLAS), ярлыки/ранги/CI
+устойчивы к нему, согласие вердиктов публикуется обоюдно (R-ПРАВИЛО).
+Порт-авторизация: прямое указание владельца линии 08.12 («скинь эксперимент на kaggle»),
+журнал TZ r13.
+Правила Kaggle: trackio на kernel НЕ пишется (логи = источник чисел; backfill миграцией).
+Провенанс: artifact.meta несёт sha ЭТОГО файла (recoverable: он в git), sha локального
+скрипта-источника и git_commit сборки.
+"""
+from __future__ import annotations
+
+import hashlib
+import math
+import os
+import sys
+import time
+
+import numpy as np
+import torch
+
+LOCAL_SCRIPT = "experiments/e16/sb6_tb8_alloc.py"
+GIT_COMMIT_BUILD = os.environ.get("TB8_BUILD_COMMIT", "unknown")
+STORE = "/kaggle/input/prism-e16s-sb2-store/sb2_store_b4.pt"
+OUT_DIR = os.environ.get("TB8_OUT", "/kaggle/working")
+ART = os.path.join(OUT_DIR, "exp128_sb6_tb8_alloc_r3k.json")
+RUN = "exp128_tb8_alloc_r3k"
+
+N_BLK, BLK, HID, V = 64, 3880, 1024, 248320
+TOPN = 16
+SEED = 20261208
+NBOOT = 10_000
+CH = 64
+GATE_PT = 1.82
+Z_DEC, Z_DESC = 2.865, 1.959964
+Q_C_MULT = 1.645
+CHEAP_S = 446.0
+P_EXACT = 1.0 / 21.0
+ALPHA_FAM = 4.0 / 21.0
+LR_TABLE = {"1.86": 0.5, "2.81": 0.8, "3.74": 0.95}
+LR_PRE_REG = 3.05
+N_SHUF = 20
+GROUP = 128
+BUDGET_S = 7 * 3600.0
+T0 = time.time()
+
+
+def logline(msg: str) -> None:
+    wall = round(time.time() - T0, 1)
+    print(f"[tk][{wall:8.1f}s] {msg}", flush=True)
+
+
+# ---------------- определения линии: ПОБЫТОВО из e16s_sb1/e16s_sb2 (r2) ----------------
+def fake_quant(w: torch.Tensor, bits: int, group: int = GROUP) -> torch.Tensor:
+    """Симметричный RTN по группам вдоль входной размерности -> dequantized fp32."""
+    assert w.dim() == 2, f"ожидался 2D вес, получено {tuple(w.shape)}"
+    out_f, in_f = w.shape
+    qmax = float(2 ** (bits - 1) - 1)
+    x = w.detach().to(torch.float32)
+    if in_f % group == 0:
+        g = in_f // group
+        xr = x.reshape(out_f, g, group)
+        scale = xr.abs().amax(dim=2, keepdim=True).clamp_min(1e-12) / qmax
+        return ((xr / scale).round().clamp_(-qmax, qmax) * scale).reshape(out_f, in_f)
+    scale = x.abs().amax(dim=1, keepdim=True).clamp_min(1e-12) / qmax
+    return (x / scale).round().clamp_(-qmax, qmax) * scale
+
+
+def readout_logits_gpu(H: torch.Tensor, W: torch.Tensor) -> torch.Tensor:
+    """[N,D] @ [V,D]^T -> [N,V] fp32 чанками (то же, что readout_logits, на DEV)."""
+    outs = [H[i:i + CH] @ W.T for i in range(0, H.shape[0], CH)]
+    return torch.cat(outs, dim=0) if len(outs) > 1 else outs[0]
+
+
+def kl_shared(z_c: torch.Tensor, logpf: torch.Tensor) -> np.ndarray:
+    p = torch.softmax(z_c.double(), dim=-1)
+    m = p > 0
+    kl = (p * (p.log().masked_fill(~m, 0.0) - logpf)).sum(1)
+    return kl.cpu().numpy()
+
+
+def spearman(a: np.ndarray, b: np.ndarray) -> float:
+    ra = np.argsort(np.argsort(a)).astype(float)
+    rb = np.argsort(np.argsort(b)).astype(float)
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def fisher_ci_z(r: float, k: int, zq: float) -> tuple[float, float]:
+    if not np.isfinite(r) or abs(r) >= 1.0 or k <= 3:
+        return (float("nan"), float("nan"))
+    se = 1.0 / math.sqrt(k - 3)
+    zz = math.atanh(r)
+    return (math.tanh(zz - zq * se), math.tanh(zz + zq * se))
+
+
+def p_rank_exact(delta: float, rk: int, n_null: int = 20) -> float:
+    from scipy.integrate import quad
+    from scipy.stats import norm
+
+    def f(x):
+        cdf = float(norm.cdf(x))
+        return float(norm.pdf(x - delta)) * math.comb(n_null, rk - 1) \
+            * cdf ** (n_null - rk + 1) * (1.0 - cdf) ** (rk - 1)
+
+    return float(quad(f, -12.0, 12.0, epsabs=1e-10)[0])
+
+
+def p_rank_mc(delta: float, rk: int, n_null: int, nsim: int = 200_000,
+              seed: int = 771) -> float:
+    rr = np.random.default_rng(seed)
+    alt = rr.normal(delta, 1.0, size=(nsim, 1))
+    nul = rr.normal(0.0, 1.0, size=(nsim, n_null))
+    rk_obs = (nul > alt).sum(1) + 1
+    return float((rk_obs == rk).mean())
+
+
+def main() -> int:
+    assert torch.cuda.is_available(), "порт определён как T4-путь; GPU обязателен"
+    dev = torch.device("cuda")
+    torch.set_num_threads(os.cpu_count() or 4)
+    os.makedirs(OUT_DIR, exist_ok=True)
+    self_sha = hashlib.sha256(open(__file__, "rb").read()).hexdigest()
+    loc_sha = os.environ.get("TB8_LOCAL_SHA", "n/a")
+    logline(f"start {RUN} kernel_sha={self_sha[:10]} local_sha={loc_sha[:10]} "
+            f"build_commit={GIT_COMMIT_BUILD[:8]} dev={torch.cuda.get_device_name(0)}")
+
+    gate_fail: list[str] = []
+
+    # ---------------- load ----------------
+    st = torch.load(STORE, map_location="cpu", weights_only=False)
+    E = st["E_F"].float()
+    hF = st["h_F"]
+    T_d = np.asarray(st["T_d"], dtype=np.int64)
+    assert tuple(E.shape) == (V, HID) and N_BLK * BLK == V
+    rows = T_d - 2
+    n_docs = int(T_d.size)
+    pos_total = int(rows.sum())
+    starts = np.concatenate([[0], np.cumsum(rows[:-1])])
+    doc_of = np.repeat(np.arange(n_docs), rows)
+    in_doc = np.arange(pos_total) - starts[doc_of]
+    idx_main = np.nonzero(in_doc % 4 == 0)[0]
+    idx_c4 = np.nonzero(in_doc % 8 == 0)[0]
+    logline(f"store docs={n_docs} rows={pos_total} main={idx_main.size} c4={idx_c4.size}")
+
+    E_GPU = E.to(dev)
+    hF_GPU = hF.float().to(dev)
+
+    # ---------------- Σ (CPU, как r2) + O1/O2/O5 ----------------
+    tb = time.time()
+    h64 = hF.double()
+    SIG = (h64.T @ h64) / float(h64.shape[0])
+    del h64
+    o1_pre = float((SIG - SIG.T).abs().max().item())
+    SIG = (SIG + SIG.T) * 0.5
+    o1 = float((SIG - SIG.T).abs().max().item())
+    ev, U = torch.linalg.eigh(SIG)
+    min_ev = float(ev.min().item())
+    ev = ev.clamp_min(0.0)
+    S_half = (U * ev.sqrt()) @ U.T
+    o2 = float((S_half @ S_half - SIG).abs().max().item()) / float(SIG.abs().max().item())
+    t_sigma = round(time.time() - tb, 1)
+    if o1 != 0.0:
+        gate_fail.append(f"O1: Σ несимметрична после симметризации {o1:.3e}")
+    if o2 > 1e-8:
+        gate_fail.append(f"O2: Σ^½·Σ^½ != Σ rel={o2:.3e}")
+    if min_ev < -1e-6:
+        gate_fail.append(f"O5: min eig(Σ)={min_ev:.3e} < −1e-6")
+    logline(f"Σ wall={t_sigma}s O1={o1:.1e}(pre {o1_pre:.1e}) O2={o2:.1e} "
+            f"min_eig={min_ev:.3e}")
+
+    # ---------------- каналы (CPU, как r2) ----------------
+    def ch_c0():
+        tb_ = time.time()
+        v = np.array([float(E[b * BLK:(b + 1) * BLK].double().pow(2).sum().sqrt())
+                      for b in range(N_BLK)])
+        return v, round(time.time() - tb_, 1)
+
+    def ch_de():
+        tb_ = time.time()
+        de = fake_quant(E, 4, GROUP) - E
+        return de, round(time.time() - tb_, 1)
+
+    c0, wall_c0 = ch_c0()
+    dE, wall_de = ch_de()
+    tb = time.time()
+    c2 = np.array([float(dE[b * BLK:(b + 1) * BLK].double().pow(2).sum().sqrt())
+                   for b in range(N_BLK)])
+    wall_c2 = round(time.time() - tb, 1)
+    c0p = c2 / c0
+    tb = time.time()
+    c3 = np.empty(N_BLK)
+    for b in range(N_BLK):
+        Db = dE[b * BLK:(b + 1) * BLK].double()
+        w = torch.linalg.eigvalsh(Db.T @ Db).flip(0).clamp_min(0.0)
+        tot = float(w.sum())
+        c3[b] = float(w[:32].sum()) / tot if tot > 0 else 0.0
+    wall_c3 = round(time.time() - tb, 1)
+    tb = time.time()
+    c5 = np.empty(N_BLK)
+    for b in range(N_BLK):
+        M = dE[b * BLK:(b + 1) * BLK].double() @ S_half
+        c5[b] = float((M * M).sum())
+    wall_c5core = round(time.time() - tb, 1)
+    wall_c5 = round(wall_c5core + t_sigma + wall_de, 1)
+    tb = time.time()
+    Db0 = dE[:BLK].double()
+    direct = 0.0
+    h64b = hF.double()
+    for i0 in range(0, h64b.shape[0], 1024):
+        direct += float(((h64b[i0:i0 + 1024] @ Db0.T) ** 2).sum())
+    direct /= float(h64b.shape[0])
+    del h64b
+    g_ident = abs(c5[0] - direct) / direct
+    if g_ident >= 1e-9:
+        gate_fail.append(f"G-C5-identity rel={g_ident:.3e}")
+    logline(f"C5-ident={g_ident:.2e} стены: c0={wall_c0} de={wall_de} c2={wall_c2} "
+            f"c3={wall_c3} c5={wall_c5}")
+
+    # ---------------- C1 usage + G-a (GPU readout, определения те же) ----------------
+    tb = time.time()
+    usage = np.zeros(N_BLK)
+    g_a = 0.0
+    done = 0
+    while done < idx_main.size:
+        hi = min(idx_main.size, done + CH)
+        hC = hF_GPU[idx_main[done:hi]].contiguous()
+        zF = readout_logits_gpu(hC, E_GPU)
+        logpf = torch.softmax(zF.double(), dim=-1).clamp_min(1e-30).log()
+        if done == 0:
+            g_a = float(np.max(np.abs(kl_shared(zF[:64], logpf[:64]))))
+            if g_a != 0.0:
+                gate_fail.append(f"G-a: KL(fp,fp)={g_a:.3e} ≠ 0")
+        for a_ in zF.argmax(1).cpu().numpy():
+            usage[int(a_) // BLK] += 1
+        del zF, logpf
+        done = hi
+    wall_c1 = round(time.time() - tb, 1)
+    c1 = usage * c0
+    pt = np.random.default_rng(SEED).permutation(N_BLK)
+    o4 = float(np.abs(np.sort(c5) - np.sort(c5[pt])).max())
+    if o4 != 0.0:
+        gate_fail.append(f"O4 Δ={o4:.1e}")
+    logline(f"G-a={g_a:.3e} C1 wall={wall_c1}s (GPU-readout)")
+
+    # ---------------- метки (как r2) ----------------
+    def top16(score: np.ndarray, tie: np.ndarray | None = None) -> frozenset:
+        order = sorted(range(N_BLK),
+                       key=lambda b: (-float(score[b]),
+                                      -float(tie[b]) if tie is not None else 0.0, b))
+        return frozenset(order[:TOPN])
+
+    labels: dict[str, frozenset] = {}
+    rng = np.random.default_rng(SEED)
+    shuf_names = []
+    for i in range(N_SHUF):
+        s = c5[rng.permutation(N_BLK)]
+        assert sorted(s.tolist()) == sorted(c5.tolist())
+        nm = f"shuf{i:02d}"
+        labels[nm] = top16(s)
+        shuf_names.append(nm)
+    labels["C5map"] = top16(c5)
+    labels["C0map"] = top16(c0)
+    labels["C0pmap"] = top16(c0p)
+    labels["C1map"] = top16(c1)
+    labels["C2map"] = top16(c2)
+    r5v = np.argsort(np.argsort(-c5)).astype(float) / (N_BLK - 1)
+    r1v = np.argsort(np.argsort(-c1)).astype(float) / (N_BLK - 1)
+    labels["MERGE"] = top16(r5v + r1v, tie=c5)
+    for j in range(3):
+        rr_ = np.random.default_rng(SEED + 500 + j)
+        labels[f"S0b{j}"] = frozenset(int(x) for x in rr_.choice(N_BLK, TOPN, replace=False))
+    rr_ = np.random.default_rng(SEED + 900)
+    mass = (c0 ** 2) / float((c0 ** 2).sum())
+    labels["S0d"] = frozenset(int(x) for x in rr_.choice(N_BLK, TOPN, replace=False, p=mass))
+    perm_keys = ["C5map"] + shuf_names
+    shas = [hashlib.sha256(",".join(str(x) for x in sorted(labels[k])).encode())
+            .hexdigest() for k in perm_keys]
+    if len(set(shas)) != len(perm_keys):
+        gate_fail.append(f"G-shuffle unique={len(set(shas))}/{len(perm_keys)}")
+    logline(f"меток {len(labels)}, perm-множеств различны {len(set(shas))}/{len(perm_keys)}")
+
+    # ---------------- D-проходы (GPU readout) ----------------
+    def pass_D(Ep_cpu: torch.Tensor, idx: np.ndarray) -> np.ndarray:
+        Ep = Ep_cpu.to(dev)
+        per_pos = np.zeros(idx.size, dtype=np.float64)
+        done = 0
+        while done < idx.size:
+            hi = min(idx.size, done + CH)
+            hC = hF_GPU[idx[done:hi]].contiguous()
+            zF = readout_logits_gpu(hC, E_GPU)
+            logpf = torch.softmax(zF.double(), dim=-1).clamp_min(1e-30).log()
+            z = readout_logits_gpu(hC, Ep)
+            per_pos[done:hi] = kl_shared(z, logpf)
+            del zF, logpf, z
+            done = hi
+        del Ep
+        d_ = doc_of[idx]
+        cnt = np.bincount(d_, minlength=n_docs)
+        pres = np.nonzero(cnt)[0]
+        sums = np.bincount(d_, weights=per_pos, minlength=n_docs)
+        return (sums[pres] / cnt[pres]).astype(np.float64)
+
+    def quant_alloc(sel: frozenset) -> torch.Tensor:
+        parts = [fake_quant(E[b * BLK:(b + 1) * BLK], 4 if b in sel else 2, GROUP)
+                 for b in range(N_BLK)]
+        Ep = torch.cat(parts, dim=0)
+        del parts
+        return Ep
+
+    sel_t = labels["C5map"]
+    Ep_t = quant_alloc(sel_t)
+    ok_bits = all(torch.equal(Ep_t[b * BLK:(b + 1) * BLK],
+                              fake_quant(E[b * BLK:(b + 1) * BLK],
+                                         4 if b in sel_t else 2, GROUP))
+                  for b in range(N_BLK))
+    row_ind = torch.equal(fake_quant(E, 4, GROUP)[2 * BLK:3 * BLK],
+                          fake_quant(E[2 * BLK:3 * BLK], 4, GROUP))
+    if not ok_bits or not row_ind:
+        gate_fail.append(f"G-blocks bits={ok_bits} row={row_ind}")
+    del Ep_t
+
+    D: dict[str, np.ndarray] = {}
+    wallp: dict[str, float] = {}
+
+    def run_pass(nm: str, Ep: torch.Tensor) -> None:
+        tb_ = time.time()
+        D[nm] = pass_D(Ep, idx_main)
+        wallp[nm] = round(time.time() - tb_, 1)
+        if not np.all(np.isfinite(D[nm])):
+            gate_fail.append(f"G-nan {nm}")
+        logline(f"pass {nm} D={float(D[nm].mean()):.6f} wall={wallp[nm]}s")
+        if time.time() - T0 > BUDGET_S:
+            raise SystemExit(f"TB8_K_BUDGET_EXCEEDED {round(time.time()-T0)}s")
+
+    run_pass("S0a", fake_quant(E, 3, GROUP))
+    pilot = [("S0b0", "S0b0"), ("C5map", "C5map"), ("S0b1", "S0b1")]
+    for nm, lb in pilot:
+        run_pass(nm, quant_alloc(labels[lb]))
+    logline(f"PILOT {round(time.time()-T0)}s цены {list(wallp.values())}")
+    for nm in shuf_names:
+        run_pass(nm, quant_alloc(labels[nm]))
+    for nm in ("S0b2", "S0d", "C0map", "C0pmap", "C1map", "C2map", "MERGE"):
+        run_pass(nm, quant_alloc(labels[nm]))
+
+    # ---------------- C4 ----------------
+    tb = time.time()
+    d_base = pass_D(quant_alloc(frozenset()), idx_c4)
+    dmg = np.zeros(N_BLK)
+    for b in range(N_BLK):
+        dd = pass_D(quant_alloc(frozenset({b})), idx_c4)
+        dmg[b] = float((d_base - dd).mean())
+        if b % 16 == 15:
+            logline(f"C4 {b+1}/64 wall={round(time.time()-tb)}s")
+    wall_c4 = round(time.time() - tb, 1)
+    labels["C4greedy"] = top16(dmg)
+    run_pass("C4greedy", quant_alloc(labels["C4greedy"]))
+    logline(f"C4 base={float(d_base.mean()):.6f} wall={wall_c4}s")
+
+    # ---------------- Q-A ----------------
+    channels = {"C0": c0, "C0p": c0p, "C1": c1, "C2": c2, "C3": c3, "C5": c5}
+    qa: dict[str, dict] = {}
+    for nm, sc in channels.items():
+        r = spearman(sc, dmg)
+        lcb, ucb = fisher_ci_z(r, N_BLK, Z_DEC)
+        verdict = ("INVERSION" if ucb < -0.5 else "YES" if lcb > 0.5
+                   else "NO" if ucb < 0.5 else "UNANSWERABLE")
+        qa[nm] = {"rho": r, "ci_decisive": [lcb, ucb],
+                  "ci_desc95": list(fisher_ci_z(r, N_BLK, Z_DESC)), "verdict": verdict}
+        logline(f"Q-A {nm} ρ={r:.4f} [{lcb:.3f},{ucb:.3f}] => {verdict}")
+
+    # ---------------- Q-B ----------------
+    dvals = np.array([float(D[nm].mean()) for nm in perm_keys])
+    order_lb = sorted(range(len(perm_keys)), key=lambda i: (dvals[i], perm_keys[i]))
+    rank_map = 1 + order_lb.index(0)
+    med_shuf = float(np.median(dvals[1:]))
+    sd_shuf = float(np.std(dvals[1:], ddof=1))
+    d_obs = (med_shuf - dvals[0]) / sd_shuf
+    n_lbl = len(perm_keys)
+    qb_branch = ("ANSWER_YES" if rank_map == 1 else "ANSWER_NEGATIVE" if rank_map == n_lbl
+                 else "WEAK-YES" if rank_map == 2 else
+                 "WEAK-NEG" if rank_map == n_lbl - 1 else "UNANSWERABLE")
+    lr_pub = None
+    if qb_branch == "WEAK-YES":
+        p_ex = p_rank_exact(d_obs, 2, n_lbl - 1)
+        p_mc = p_rank_mc(d_obs, 2, n_lbl - 1)
+        lr_pub = {"target_rank": 2, "delta_obs": d_obs, "p_alt_exact": p_ex,
+                  "p_alt_mc": p_mc, "p_null": P_EXACT, "LR": p_ex / P_EXACT,
+                  "LR_mc_check": p_mc / P_EXACT, "pre_reg_LR_2p29sigma": LR_PRE_REG}
+    elif qb_branch == "WEAK-NEG":
+        p_ex = p_rank_exact(-d_obs, 2, n_lbl - 1)
+        p_mc = p_rank_mc(-d_obs, 2, n_lbl - 1, seed=772)
+        lr_pub = {"target_rank": n_lbl - 1, "delta_obs": d_obs, "p_alt_exact_mirror": p_ex,
+                  "p_alt_mc_mirror": p_mc, "p_null": P_EXACT, "LR": p_ex / P_EXACT,
+                  "LR_mc_check": p_mc / P_EXACT, "mirror_note": "LR(r=20|−Δ)=LR(r=2|+Δ)"}
+    logline(f"Q-B r={rank_map}/{n_lbl} Δ_obs={d_obs:.2f}σ => {qb_branch}")
+
+    # ---------------- bootstrap/Q-C/геометрия (numpy, идентично r2) ----------------
+    A_shuf = np.stack([np.asarray(D[nm]) for nm in shuf_names])
+    A_c5 = np.asarray(D["C5map"])
+    A_c0 = np.asarray(D["C0map"])
+    A_c0p = np.asarray(D["C0pmap"])
+    rb = np.random.default_rng(SEED)
+    IDX = rb.integers(0, n_docs, size=(NBOOT, n_docs), dtype=np.int32)
+    dc0, dc0p = [], []
+    for row in IDX:
+        S = A_shuf[:, row].mean(1)
+        sd_b = float(np.std(S, ddof=1))
+        if sd_b <= 0:
+            continue
+        med_b = float(np.median(S))
+        dc0.append((med_b - A_c5[row].mean()) / sd_b - (med_b - A_c0[row].mean()) / sd_b)
+        dc0p.append((med_b - A_c5[row].mean()) / sd_b - (med_b - A_c0p[row].mean()) / sd_b)
+    dc0, dc0p = np.array(dc0), np.array(dc0p)
+    adv5 = (med_shuf - dvals[0]) / sd_shuf
+    adv_c0 = (med_shuf - float(D["C0map"].mean())) / sd_shuf
+    adv_c0p = (med_shuf - float(D["C0pmap"].mean())) / sd_shuf
+    d_c0, d_c0p = adv5 - adv_c0, adv5 - adv_c0p
+    o3a = abs(d_c0 - (float(D["C0map"].mean()) - dvals[0]) / sd_shuf)
+    if o3a > 1e-12:
+        gate_fail.append(f"O3 {o3a:.1e}")
+    q_lo = float(np.quantile(dc0, 0.025))
+    qp_lo = float(np.quantile(dc0p, 0.025))
+    g_c0 = bool(d_c0 >= GATE_PT and q_lo > 0.0)
+    g_c0p = bool(d_c0p >= GATE_PT and qp_lo > 0.0)
+    gates_pass = g_c0 and g_c0p
+    logline(f"Gate C0 Δ={d_c0:.3f} lo={q_lo:.3f} => {g_c0} | C0′ Δ={d_c0p:.3f} "
+            f"lo={qp_lo:.3f} => {g_c0p}")
+
+    cost = {"C0map": wall_c0, "C0pmap": round(wall_de + wall_c2, 1), "C1map": wall_c1,
+            "C2map": round(wall_de + wall_c2, 1), "C5map": wall_c5, "C4greedy": wall_c4,
+            "MERGE": round(wall_c5 + wall_c1, 1), "S0a": 0.0, "S0d": 0.0,
+            **{f"S0b{j}": 0.0 for j in range(3)}, **{nm: wall_c5 for nm in shuf_names}}
+    pts = sorted(({"label": nm, "cost_s": float(cost.get(nm, wall_c5)),
+                   "D": float(D[nm].mean())} for nm in D), key=lambda p: (p["cost_s"], p["D"]))
+    front, dmin = [], float("inf")
+    for p in pts:
+        if p["D"] < dmin - 1e-15:
+            front.append(p)
+            dmin = p["D"]
+    lab_b = min(pts, key=lambda p: p["D"])["label"]
+    cheap_front = [p for p in front if p["cost_s"] < CHEAP_S]
+    q_c: dict = {"pareto_front": front, "best_D_label": lab_b,
+                 "best_D": float(D[lab_b].mean()), "cheap_bound_s": CHEAP_S,
+                 "cheapest_pareto": None}
+    if cheap_front:
+        lab_c = min(cheap_front, key=lambda p: p["cost_s"])["label"]
+        dd_vec = np.asarray(D[lab_c]) - np.asarray(D[lab_b])
+        means = np.array([dd_vec[row].mean() for row in IDX])
+        se_p = float(means.std(ddof=1))
+        dD = float(D[lab_c].mean() - D[lab_b].mean())
+        assert dD >= -1e-15, f"Q-C ΔD<0 ({dD:.3e})"
+        q_c.update({"cheapest_pareto": lab_c, "delta_D": dD, "SE_paired": se_p,
+                    "sufficient": bool(dD <= Q_C_MULT * se_p)})
+    logline(f"Q-C best={lab_b} cheap={q_c.get('cheapest_pareto')} ΔD={q_c.get('delta_D')}")
+
+    keys = ["C0", "C0p", "C1", "C2", "C3", "C5", "dmg"]
+    M = {**channels, "dmg": dmg}
+    rk_mat = np.stack([np.argsort(np.argsort(M[k])).astype(float) for k in keys])
+    rho = np.corrcoef(rk_mat)
+    evg = np.linalg.eigvalsh(rho)[::-1]
+    pc1 = float(evg[0] / evg.sum())
+    ci_pairs = {}
+    for i in range(7):
+        for j in range(i + 1, 7):
+            dec = (keys[j] == "dmg" and keys[i] != "dmg")
+            ci_pairs[f"{keys[i]}|{keys[j]}"] = {
+                "rho": float(rho[i, j]),
+                "ci": list(fisher_ci_z(float(rho[i, j]), N_BLK, Z_DEC if dec else Z_DESC)),
+                "decisive": bool(dec)}
+    jm = ("C0map", "C1map", "C2map", "C5map", "C4greedy")
+    jac = [{"pair": f"{jm[i]}|{jm[j]}",
+            "jaccard": float(len(labels[jm[i]] & labels[jm[j]])
+                             / len(labels[jm[i]] | labels[jm[j]]))}
+           for i in range(len(jm)) for j in range(i + 1, len(jm))]
+
+    verified = not gate_fail
+    qb_status = qb_branch if verified else "NOT_VERIFIED"
+    qc_status = ("NOT_VERIFIED" if not verified else "DESCRIPTIVE" if not gates_pass
+                 else "NO_CHEAP_FRONT" if q_c.get("sufficient") is None
+                 else "SUFFICIENT" if q_c["sufficient"] else "NOT_SUFFICIENT")
+
+    import json
+    obj = {
+        "meta": {"exp": "exp128-K", "tz": "docs/TZ_E16S_SB6_TB8.md r11 (правила без изменений)",
+                 "machine": "kaggle-t4 (readout/softmax GPU; Σ/каналы/квант/bootstrap CPU — код r2)",
+                 "script": os.path.basename(__file__), "script_sha": self_sha,
+                 "local_script": LOCAL_SCRIPT, "local_script_sha": loc_sha,
+                 "git_commit_build": GIT_COMMIT_BUILD, "seed": SEED,
+                 "device": torch.cuda.get_device_name(0), "store": STORE,
+                 "n_docs": n_docs, "main_pos": int(idx_main.size),
+                 "c4_pos": int(idx_c4.size), "n_boot": int(dc0.size),
+                 "wall_total_s": round(time.time() - T0, 1)},
+        "gates": {"gate_fail": gate_fail, "G_a": g_a, "G_C5_identity_rel": g_ident,
+                  "O1": o1, "O1_pre_sym": o1_pre, "O2": o2, "O3": o3a, "O4": o4,
+                  "min_eig_sigma": min_ev,
+                  "G_shuffle_unique": [len(set(shas)), len(perm_keys)],
+                  "G_blocks": [ok_bits, row_ind], "verified": verified},
+        "claim": {
+            "machine": "TB8 r11-правила; ранг/гейты/CI — см. docs/TZ_E16S_SB6_TB8.md §1/§9 "
+                       "(перенесены без изменений из кода r2, см. local_script). Device-ось D.",
+            "qa_verdicts": {k: v["verdict"] for k, v in qa.items()},
+            "qb": qb_status, "qc": qc_status,
+            "gates_c0": {"C0": g_c0, "C0p": g_c0p}},
+        "qa": qa,
+        "qb": {"labels": perm_keys, "D": [float(x) for x in dvals], "rank_map": rank_map,
+               "p_exact": P_EXACT, "alpha_family": ALPHA_FAM, "med_shuf": med_shuf,
+               "sd_shuf": sd_shuf, "delta_obs_sigma": d_obs, "power_prereg": LR_TABLE,
+               "lr_publish": lr_pub, "branch": qb_branch},
+        "gate_c0": {"adv": {"C5": adv5, "C0": adv_c0, "C0p": adv_c0p},
+                    "delta": {"C0": d_c0, "C0p": d_c0p},
+                    "ci_lo_95": {"C0": q_lo, "C0p": qp_lo},
+                    "n_boot": int(dc0.size), "pass": {"C0": g_c0, "C0p": g_c0p}},
+        "qc": q_c,
+        "geometry": {"channels": keys, "rho": [[float(x) for x in r_] for r_ in rho],
+                     "ci": ci_pairs, "pc1_share": pc1, "jaccard_top16": jac},
+        "scores": {k: [float(x) for x in v] for k, v in channels.items()},
+        "c1_usage": [float(x) for x in usage],
+        "c4": {"dmg": [float(x) for x in dmg], "base_D": float(d_base.mean()),
+               "wall_s": wall_c4, "n_pass": 65},
+        "alloc": {k: sorted(int(x) for x in v) for k, v in labels.items()},
+        "D_mean": {k: float(v.mean()) for k, v in D.items()},
+        "D": {k: [float(x) for x in v] for k, v in D.items()},
+        "walls": {"pass_s": wallp, "fp_c1_s": wall_c1, "c0_s": wall_c0, "de_s": wall_de,
+                  "c2_s": wall_c2, "c3_s": wall_c3, "c5_s": wall_c5, "sigma_s": t_sigma,
+                  "c4_s": wall_c4},
+        "sigma_seed_3draw": float(np.std([float(D[f"S0b{j}"].mean())
+                                          for j in range(3)], ddof=1)),
+    }
+    tmp = ART + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, allow_nan=False)
+    os.replace(tmp, ART)
+    logline(f"ARTEFACT {ART} verified={verified} QB={qb_status} QC={qc_status} "
+            f"wall={obj['meta']['wall_total_s']}s")
+    print(f"TB8_K_DONE verified={verified} QB={qb_status} QC={qc_status} "
+          f"rank={rank_map} gates_c0={g_c0}/{g_c0p}", flush=True)
+    return 0 if verified else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
