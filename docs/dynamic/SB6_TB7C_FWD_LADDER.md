@@ -31,7 +31,7 @@ UNANSWERABLE; m2 — параметр damp_frac).
 | 4 | полный форвард на CPU | ≈ 21 мин / 512 доков / 30 748 позиций (измерено 23:00:52→23:22:03, 6 потоков; preflight t_est=1989 с); пик RSS = 10.61 G (там же; у sb3a в пике — layer-стор 3.1 G) | `logs/E16s/e16s_sb3a_layers_r1.log` (строки preflight 23:00:52, store 23:22:03, пик rss) |
 | 5 | RTN-квантайзер | `fake_quant(w, bits, 128)`; q2 = симметричный тернарник; guard bits≥2 | `e16s_sb2_extract.py:165-178` (guard — коммит d293a95, 08.12) |
 | 6 | GPTQ-код | `_quantize_gptq(W, X, bits, group, damp_frac, device)` — тот же, что в exp45 | `experiments/e31_40/exp39b_ptq_perturbation.py:355` |
-| 7 | **AWQ-реализации в репозитории нет** (только упоминания в docstring/отчётах) | grep «AWQ» по `experiments/*.py` — 3 вхождения: `exp39b:3` (docstring), `exp39k:3` (docstring), `exp39k:467` (строка отчёта) | 08.12, grep |
+| 7 | **AWQ-реализации в репозитории нет** (только упоминания в docstring/отчётах) | grep «AWQ» по `experiments/**/*.py` (рекурсивно) — 3 вхождения: `exp39b:3` (docstring), `exp39k:3` (docstring), `exp39k:467` (строка отчёта) | 08.12, grep |
 | 8 | baseline линии (equal-doc) | 0.31077387 nat/поз | `results/E16s/sb6_e2_bmach_r2.json` (внешнее ревью PASS, 08.12) |
 | 9 | полоса машины линии | B_mach = 1.5038e-05 nat (2·B = 3.0077e-05) | тот же артефакт |
 | 10 | store-корпус (доки/позиции) | 512 доков, 30 748 позиций, cap=64, rowmin=2 | `/data/e16s_sb2/sb2_store_b4_manifest.json` |
