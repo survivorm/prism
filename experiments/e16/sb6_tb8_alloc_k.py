@@ -2,15 +2,18 @@
 # SPDX-License-Identifier: Apache-2.2
 """exp128-K — TB8 аллокация бит, Kaggle-порт (T4 readout-путь, остальное — CPU-код r2).
 
-Машина и правила — docs/TZ_E16S_SB6_TB8.md (r11) БЕЗ ИЗМЕНЕНИЙ; порт меняет только
+Машина и правила — docs/TZ_E16S_SB6_TB8.md: решающие правила r11 без изменений,
+правило согласия устройств — r15 (labels_equal, пре-регистрировано до данных); порт
+меняет только
 исполнителя тяжёлого прохода: z=H@E^T и softmax-KL считаются на T4 (cuBLAS), всё
 остальное (Σ, каналы, квант, bootstrap, анализ) — тот же CPU-код, что в
 experiments/e16/sb6_tb8_alloc.py r2 (git-sha ниже). Device — ось D редундантности
 (CPU ↔ Kaggle): этот прогон есть канал-D прогон полной пре-рег-машины; численное
 отличие от локального CPU — последние ulp z (tile-order cuBLAS); устойчивость
 ярлыков к этому НЕ постулируется: число флипов CPU↔GPU argmax и квантили маржи
-top1−top2 замеряются ВНУТРИ прогона (канал c1_argmax_flips) и публикуются; сравнение
-C1map/MERGE между устройствами допускается только по итогам этого замера.
+top1−top2 замеряются ВНУТРИ прогона (канал c1_argmax_flips); сравнение C1map/MERGE
+между устройствами — только при labels_equal (точное равенство множеств, пре-рег
+TZ r15; каждое из двух сравнений решается по своему ключу словаря labels_equal).
 Согласие вердиктов CPU↔T4 публикуется обоюдно (R-ПРАВИЛО, ось D).
 Порт-авторизация: прямое указание владельца линии 08.12 («скинь эксперимент на kaggle»),
 журнал TZ r13. Правки r3k-fix: внешнее ревью кода (docs/dynamic/SB6_TB8_K_CODE_REVIEW.md,
@@ -33,7 +36,27 @@ import torch
 
 LOCAL_SCRIPT = "experiments/e16/sb6_tb8_alloc.py"
 SELF_PATH = "experiments/e16/sb6_tb8_alloc_k.py"
+TZ_REF = ("docs/TZ_E16S_SB6_TB8.md: решающие правила r11, согласие устройств r15 "
+          "(labels_equal), порт-авторизация r13")
 GIT_COMMIT_BUILD = os.environ.get("TB8_BUILD_COMMIT", "")
+
+
+def _git(run_cmd: str) -> str:
+    import subprocess
+    try:
+        return subprocess.run(run_cmd, shell=True, capture_output=True, text=True,
+                              timeout=20).stdout.strip()
+    except Exception:      # noqa: BLE001 — на Kaggle git может отсутствовать
+        return ""
+
+
+# КЛЮЧИ ПРОВЕНАНСА — ровно те имена, которые читает tools/gate_provenance.py
+# (SHA_KEYS=("script_sha",...) , COMMIT_KEYS=("git_commit",...) — строки 52–54).
+# Прежние имена git_commit_build/local_script_sha гейтом НЕ читались (ревью круга 3,
+# Q2) ⇒ свежий артефакт получил бы P1_COMMIT_MISSING, а не-успешные дампы —
+# P1_SHA_MISSING. Локальный git на Kaggle недоступен ⇒ commit берётся из env сборки
+# (его пишет tools/kaggle_tb8.sh), при пустом env — коммит текущего дерева.
+GIT_COMMIT_MAIN = GIT_COMMIT_BUILD or _git("git rev-parse HEAD")
 STORE = "/kaggle/input/prism-e16s-sb2-store/sb2_store_b4.pt"
 # sha стора — факт из /data/e16s_sb2/sb2_store_b4_manifest.json:store_sha256 (G7/прав.10)
 STORE_SHA256 = "10a492ca61a4065ca9b57375d5c97ba5d2e7be99e9032cf0eeee5b6ec455d80a"
@@ -71,14 +94,29 @@ def dump_json(o: dict, path: str) -> None:
     os.replace(tmp, path)
 
 
+def _provenance() -> dict:
+    """Мета для ВСЕХ трёх дампов (штатный/_partial/_crash): тройка G7 в канонических
+    именах. script_sha — sha ЭТОГО файла; git_commit — коммит сборки (env) или HEAD."""
+    try:
+        with open(__file__, "rb") as fh:
+            sha = hashlib.sha256(fh.read()).hexdigest()
+    except OSError:
+        sha = ""
+    return {"script": SELF_PATH, "script_sha": sha,
+            "git_commit": GIT_COMMIT_MAIN,
+            "run": RUN, "tz": TZ_REF,
+            "local_script": LOCAL_SCRIPT,
+            "local_script_sha": os.environ.get("TB8_LOCAL_SHA", ""),
+            "wall_total_s": round(time.time() - T0, 1)}
+
+
 def dump_failure(exc: BaseException, status: str) -> None:
     """Бюджет/крах: сохраняем накопленный D (часовой GPU-труд) — Q2A ревью круга 2.
     Любое исключение дампа печатается, но не подменяет оригинал (Q2E)."""
-    crash = {"meta": {"exp": "exp128-K", "status": status, "run": RUN,
-                      "script": SELF_PATH,
-                      "git_commit_build": GIT_COMMIT_BUILD,
-                      "local_script_sha": os.environ.get("TB8_LOCAL_SHA", ""),
-                      "wall_total_s": round(time.time() - T0, 1)},
+    meta = _provenance()
+    meta["exp"] = "exp128-K"
+    meta["status"] = status
+    crash = {"meta": meta,
              "error": repr(exc)[:400],
              "partial_keys": sorted(PART.get("D", {}).keys()),
              "D": PART.get("D", {}),
@@ -169,8 +207,7 @@ def main() -> int:
     dev = torch.device("cuda")
     torch.set_num_threads(os.cpu_count() or 4)
     os.makedirs(OUT_DIR, exist_ok=True)
-    with open(__file__, "rb") as f:
-        self_sha = hashlib.sha256(f.read()).hexdigest()
+    self_sha = _provenance()["script_sha"]
     logline(f"start {RUN} kernel_sha={self_sha[:10]} local_sha={loc_sha[:10]} "
             f"build_commit={GIT_COMMIT_BUILD[:8]} dev={torch.cuda.get_device_name(0)}")
 
@@ -365,8 +402,9 @@ def main() -> int:
                                "MERGE": labels["MERGE"] == labels["MERGE_cpu"]}
     c1_flip["note"] = ("ПРАВИЛО (пре-рег TZ r15, ДО данных): сравнение C1map/MERGE между "
                        "устройствами допустимо только при labels_equal (точное равенство "
-                       "множеств); иначе метки публикуются только внутри устройства, а "
-                       "меж-устройственное сравнение — по C5/C0-каналам")
+                       "множеств; каждое имя решается по своему ключу); иначе метки "
+                       "публикуются только внутри устройства, а меж-устройственное "
+                       "сравнение — по каналам C5/C0/C0p")
     for j in range(3):
         rr_ = np.random.default_rng(SEED + 500 + j)
         labels[f"S0b{j}"] = frozenset(int(x) for x in rr_.choice(N_BLK, TOPN, replace=False))
@@ -469,8 +507,14 @@ def main() -> int:
                  "c4_base": float(d_base.mean()),
                  "alloc": {k: sorted(int(x) for x in v) for k, v in labels.items()},
                  "c1_flip": c1_flip,
-                 "wall_total_s": round(time.time() - T0, 1)})
-    dump_json(PART, ART.replace(".json", "_partial.json"))
+                 "wall_total_s": round(time.time() - T0, 1),
+                 "meta": _provenance()})
+    # NIT ревью круга 3: веха — ПОСЛЕ самого дорогого места; падение дампа из-за NaN
+    # не имеет права убивать прогон с полным трудом — печатаем и живём дальше
+    try:
+        dump_json(PART, ART.replace(".json", "_partial.json"))
+    except Exception as exc_p:      # noqa: BLE001
+        print(f"TB8_PARTIAL_DUMP_FAILED {exc_p!r}", flush=True)
 
     # ---------------- Q-A ----------------
     channels = {"C0": c0, "C0p": c0p, "C1": c1, "C2": c2, "C3": c3, "C5": c5}
@@ -605,13 +649,13 @@ def main() -> int:
                  else "SUFFICIENT" if q_c["sufficient"] else "NOT_SUFFICIENT")
 
     obj = {
-        "meta": {"exp": "exp128-K", "tz": "docs/TZ_E16S_SB6_TB8.md r11 (правила без изменений)",
+        "meta": {"exp": "exp128-K", "tz": TZ_REF,
                  "machine": "kaggle-t4 (readout/softmax GPU; Σ/каналы/квант/bootstrap CPU — код r2)",
                  "marker": "TB8_K_DONE",
                  "script": SELF_PATH, "script_sha": self_sha,
                  "kernel_runtime_path": os.path.abspath(__file__),
                  "local_script": LOCAL_SCRIPT, "local_script_sha": loc_sha,
-                 "git_commit_build": GIT_COMMIT_BUILD, "seed": SEED,
+                 "git_commit": GIT_COMMIT_MAIN, "seed": SEED,
                  "device": torch.cuda.get_device_name(0), "store": STORE,
                  "store_sha256": store_sha,
                  "strata": {"main": "in_doc%4==0", "c4": "in_doc%8==0",

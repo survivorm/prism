@@ -11,8 +11,10 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 import types
@@ -70,6 +72,22 @@ def main() -> int:
         print(f"[E4] meta.status=budget и error записан: {ok_st and ok_err}")
         fails += 0 if (ok_st and ok_err) else 1
 
+        # E5 (ревью круга 3, Q2): ключи провенанса в crash-дампе обязаны читаться
+        # ГЕЙТОМ, имена берём прямо из gate_provenance — тест переживёт смену имён
+        sys.path.insert(0, str(REPO / "tools"))
+        import gate_provenance as gp
+        meta = body.get("meta", {})
+        sha_v = next((meta[k] for k in gp.SHA_KEYS if meta.get(k)), None)
+        com_v = next((meta[k] for k in gp.COMMIT_KEYS if meta.get(k)), None)
+        ok_keys = (bool(sha_v) and re.fullmatch(gp.SHA_RE.pattern, sha_v) is not None
+                   and sha_v == hashlib.sha256(SRC.read_bytes()).hexdigest())
+        print(f"[E5] gate-читаемые ключи: sha={bool(sha_v)} совпадает="
+              f"{ok_keys} commit={bool(com_v)}")
+        fails += 0 if ok_keys else 1
+        if not com_v:
+            print("    WARN: git_commit пуст (нет env и нет git) — не фейл, G7 допускает"
+                  " пустой commit при восстановимом sha")
+
         # дамп не обязан быть атомарным, но не должен глушить оригинал:
         # вызов с битым OUT_DIR печатает маркер и НЕ бросает
         mod.ART = "/nonexistent-dir/x.json"
@@ -79,7 +97,7 @@ def main() -> int:
         except Exception as exc:      # noqa: BLE001
             ok_swallow = False
             print(f"    dump_failure бросил: {exc!r}")
-        print(f"[E5] сбой записи глотается, оригинал не подменён: {ok_swallow}")
+        print(f"[E6] сбой записи глотается, оригинал не подменён: {ok_swallow}")
         fails += 0 if ok_swallow else 1
 
     print(f"TB8_CRASH_DUMP fail={fails}")

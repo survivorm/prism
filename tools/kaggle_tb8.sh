@@ -64,19 +64,24 @@ wait)
       *FAILED*) TERM="FAILED"; break ;;
       *CANCEL*) TERM="CANCEL"; break ;;
       *ERROR*) TERM="ERROR"; break ;;
-      *) UNK=$((UNK + 1)); [ "$UNK" -ge 2 ] && { TERM="OTHER:$S"; break; } ;;
+      # NIT круга 3: 403/429 у status API — поток, а не терминал; порог 2 поднят до 10
+      # (~20 мин непрерывного мусора), иначе 9-часовое ожидание рвалось бы за ~4 мин
+      *) UNK=$((UNK + 1)); [ "$UNK" -ge 10 ] && { TERM="OTHER:$S"; break; } ;;
     esac
     [ "$(date +%s)" -ge "$deadline" ] && { echo "WAIT_DEADLINE (сессия может идти — повторить wait)"; exit 3; }
     sleep 120
   done
   rm -rf "$OUT"; mkdir -p "$OUT"
-  if ! kaggle kernels output "$REF" -p "$OUT"; then
+  if ! timeout 600 kaggle kernels output "$REF" -p "$OUT"; then
     echo "HARVEST_OUTPUT_FAILED term=$TERM"; exit 1
   fi
-  cp "$OUT"/exp128_sb6_tb8_alloc_r3k_partial.json results/E16s/ 2>/dev/null || true
-  cp "$OUT"/exp128_sb6_tb8_alloc_r3k_crash.json results/E16s/ 2>/dev/null || true
-  grep -q "TB8_K_DONE" "$OUT"/*.log "$OUT"/*.json 2>/dev/null || {
-    echo "HARVEST_NO_MARKER term=$TERM termfiles=$(ls "$OUT" | tr '\n' ' ')"; exit 1; }
+  if ! grep -q "TB8_K_DONE" "$OUT"/*.log "$OUT"/*.json 2>/dev/null; then
+    # аварийные артефакты — только когда маркера НЕТ (иначе не тащим серединный _partial
+    # в results/, его потом не вычищает успешный wait — NIT круга 3)
+    cp "$OUT"/exp128_sb6_tb8_alloc_r3k_partial.json results/E16s/ 2>/dev/null || true
+    cp "$OUT"/exp128_sb6_tb8_alloc_r3k_crash.json results/E16s/ 2>/dev/null || true
+    echo "HARVEST_NO_MARKER term=$TERM termfiles=$(ls "$OUT" | tr '\n' ' ')"; exit 1
+  fi
   ARTF=$(ls "$OUT"/exp128_sb6_tb8_alloc_r3k.json 2>/dev/null | head -1)
   [ -z "$ARTF" ] && { echo "HARVEST_NO_ARTIFACT"; exit 1; }
   # красный гейт => порт вернёт rc=2 => сессия FAILED; это НЕ потеря: маркер и артефакт
@@ -84,7 +89,8 @@ wait)
   [ "$TERM" != "COMPLETE" ] && echo "NOTE: term=$TERM, артефакт с маркером — вероятен NOT_VERIFIED"
   # CJK-гейт на забираемое (воркеры/Gate-правило 7)
   grep -qP "[\x{3000}-\x{9fff}\x{3040}-\x{30ff}\x{ac00}-\x{d7af}]" "$ARTF" && { echo "HARVEST_CJK"; exit 1; }
-  cp "$ARTF" results/E16s/
+  # NIT круга 3: cp без гейта давал exit 0 + HARVEST_OK при пустом results/E16s/
+  cp "$ARTF" results/E16s/ || { echo "HARVEST_COPY_FAILED $ARTF"; exit 1; }
   cp "$OUT"/*.log logs/E16s/sb6_tb8_alloc_r3k.log 2>/dev/null || true
   echo "HARVEST_OK $ARTF -> results/E16s/ (лог в logs/E16s/sb6_tb8_alloc_r3k.log)"
   ;;
@@ -92,8 +98,12 @@ verify)
   rm -rf /tmp/ksb2verify && mkdir -p /tmp/ksb2verify
   kaggle datasets download voroninmichael/prism-e16s-sb2-store -p /tmp/ksb2verify -q || exit 1
   cd /tmp/ksb2verify && unzip -o -q *.zip 2>/dev/null || true
-  a=$(sha256sum sb2_store_b4.pt | cut -d' ' -f1)
-  b=$(sha256sum "$OLDPWD/$STORE" | cut -d' ' -f1)
+  # NIT круга 3: ""/$OLDPWD несовместимы с абсолютным STORE (путь склеивался, b был
+  # пустой, а два пустых хэша печатали ложный MATCH); теперь абсолютный путь + assert
+  # непустоты обоих хэшей
+  a=$(sha256sum sb2_store_b4.pt 2>/dev/null | cut -d' ' -f1)
+  b=$(sha256sum "$STORE" 2>/dev/null | cut -d' ' -f1)
+  [ -n "$a" ] && [ -n "$b" ] || { echo "VERIFY_HASH_EMPTY a=${a:0:12} b=${b:0:12}"; exit 1; }
   [ "$a" = "$b" ] && echo "STORE_SHA_MATCH $a" || { echo "STORE_SHA_MISMATCH kaggle=$a local=$b"; exit 1; }
   ;;
 *) echo "использование: $0 push|wait|verify"; exit 1 ;;
