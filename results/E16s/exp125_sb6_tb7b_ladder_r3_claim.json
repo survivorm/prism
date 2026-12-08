@@ -1,0 +1,35 @@
+{
+ "claim": {
+  "experiment": "exp125_tb7b_ladder_r3",
+  "machine": "sb6_tb7b_ladder",
+  "machine_subrevision": "r3.1-claim-disk-only",
+  "base_artifact": "results/E16s/exp125_sb6_tb7b_ladder_r3.json",
+  "base_artifact_sha256": "24dbbdb1c84e108c2c46ed901bae291f715903e627633bbf18fa60edd006aedd",
+  "script_sha": "43b12e67b9b3b8dbe0222d58fd7b7baa51662eb23bb122bfa5842870a23f1f60",
+  "reviews": {
+   "A": {
+    "file": "docs/dynamic/SB6_TB7B_LADDER_RUN_REVIEW_A.md",
+    "sha256": "23c478545250068dd5c0eff122b5087d7a787231987722982b2342d69d2bb0d6",
+    "verdict": "PASS"
+   },
+   "B": {
+    "file": "docs/dynamic/SB6_TB7B_LADDER_RUN_REVIEW_B.md",
+    "sha256": "29b27da898d0fb54d6453b3aea16e94c2e8d40b4a04d7953e73034af070cba2f",
+    "verdict": "REVISE (закрыт этим файлом: q4-verdict + claim)"
+   }
+  },
+  "q4": {
+   "unified_ratio_rtn4_gptq4": 6.139292663850149,
+   "base_cross_pipeline": 9.1,
+   "rule": "ANSWER («определения») если отношение ≤ 2.5; ∈ (2.5, 9.1] — находка (метод не сходит); ≥ 9.1 — публикация + подозрение на ошибку кросс-пайплайнового сравнения (объект exp45: fp-путь, подмножество A, stride 2, другой корпус)",
+   "verdict": "находка: метод не сходит с кросс-пайплайном exp45 (6.1393× против 9.1×); требуется новая спека (TB7c: та же лестница в практической конфигурации)",
+   "verdict_source": "правило спеки SB6_TB7B_OFFLINE_LADDER.md r2.4 §2 Q4, вычислено disk-only из base.q4 без перепрогона"
+  },
+  "replication": {
+   "status": "SINGLE_METHOD",
+   "reason": "Арифметика и гейты внешне подтверждены (ревью A/B), но по Р-5 bootstrap-CI внутри одного измерения — не канал; NLL в этом объекте не заявлен (в сторе нет id-токенов); KL+JSD+agree@1 — один readout-канал; E-контроли (randd/permd) только нулевого типа, позитивного контроля с предзаписанным не-нулём нет.",
+   "budget": "минимальный C-канал: пилот-механизмом (512 позиций) split чёткие/нечёткие документы со сверкой знака ρ_method(b2) — минуты, не 1.7 ч; per-doc массив KL в артефакт — следующая ревизия машины (нулевая добавочная стоимость).",
+   "next_step": "exp125-r4: повторный прогон head-машины с per-doc KL в артефакте + C-сплит (после закрытия TB7c, очередь CPU)"
+  }
+ }
+}
