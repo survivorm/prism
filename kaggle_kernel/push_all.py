@@ -448,6 +448,27 @@ KERNELS = {
                 "AT8_7 main store from the prism-at8-7-store dataset (disk-only, no regen). "
                 "Machine at8_7-corr-r1. T=0.7, K=8, seeds 300k/400k/600k/700k + 1000*i + s.",
     },
+    # --- AT8_7 nudge text sweep (PLAN request 17) ---
+    "at8_7_nudge": {
+        "dir": "kernel-at8-7-nudge",
+        # Provisional id (never pushed): Kaggle slugifies the title; verify with
+        # `kaggle kernels list` after the first push and update here (409 otherwise).
+        "id": "voroninmichael/prism-at8-7-nudge-text-sweep",
+        "title": "Prism: AT8_7 nudge text sweep",
+        "exp_file": "experiments/at8/AT8_7_nudge.py",
+        "extra_local": ["at8/at8_7_feas"],
+        # 0.8B model via the readout-pull kernel output (qwen35-08b).
+        "sources": ["voroninmichael/prism-readout-pull"],
+        # The AT8_7 main store (disk-only source; sha256 pinned in the artifact).
+        "datasets": ["voroninmichael/prism-at8-7-store"],
+        "note": "AT8_7 nudge sweep (PLAN request 17): the TEXT axis of in-moment nudges — "
+                "N0 continue / N1 recheck last step (=SC, replication) / N2 reread problem / "
+                "N3 model of the problem / N4 think step by step; C5 (filler) from the store. "
+                "17 error + 34 correct with a moment, in-moment cut (pos_char), T=0.7, K=8, "
+                "max_new=192, AnswerStop; primary = flip_correct per condition (perm vs N0, "
+                "unit=task); H1-H4 prereg; machine at8_7-nudge-r1; seeds 800k..1.2M (err) / "
+                "1.3M..1.7M (correct) + 1000*i + s.",
+    },
 }
 
 
