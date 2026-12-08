@@ -8,7 +8,7 @@
 дописывай по одному замечанию, ~100 строк потолок, последняя строка TB8_K_CODE_REVIEW2_DONE.
 Verdict: PASS | REVISE | FAIL.
 
-ОБЪЕКТ: experiments/e16/sb6_tb8_alloc_k.py, sha 5d... (сверь sha256sum сам; НЕ 95a5d468 —
+ОБЪЕКТ: experiments/e16/sb6_tb8_alloc_k.py, sha 2bf24a96… (сверь sha256sum сам; НЕ 95a5d468 —
 это круг 1). КОНТЕКСТ: docs/dynamic/SB6_TB8_K_CODE_REVIEW.md (круг 1, REVISE) и
 docs/dynamic/SB6_TB8_K_DISPOSITION.md (что обещано исправить).
 
