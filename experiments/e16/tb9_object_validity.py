@@ -39,10 +39,10 @@ sys.path.insert(0, str(ROOT))
 from tools.artifact_io import dump_json_atomic  # noqa: E402
 
 STORE = "/data/e16s_sb2/sb2_store_b4.pt"
-OUT = str(ROOT / "results" / "E16s" / "tb9_object_validity_r2.json")
-LOG = str(ROOT / "logs" / "E16s" / "tb9_object_validity_r2.log")
-RUN_NAME = "tb9_object_validity_r2"
-REVISION = "r2"
+OUT = str(ROOT / "results" / "E16s" / "tb9_object_validity_r3.json")
+LOG = str(ROOT / "logs" / "E16s" / "tb9_object_validity_r3.log")
+RUN_NAME = "tb9_object_validity_r3"
+REVISION = "r3"
 T0 = time.time()
 SELF_SHA = hashlib.sha256(Path(__file__).resolve().read_bytes()).hexdigest()
 CHUNK = 1024
@@ -241,8 +241,10 @@ def main() -> int:
                  "gate_fails": FAILS,
                  "quantizer": "e16s_sb2_extract.fake_quant(bits=4, group=128) — импорт из "
                               "источника стора, тот же объект, что SB2/SB6/SB8 (E квант. по 4 биту)",
-                 "rev_note": "r1 умер на гейте G2 (мой переписанный fake_quant потерял знак); "
-                             "артефакта r1 нет, числа смоука r1 (A/B≈5.2) аннулированы",
+                 "rev_note": "r1 умер на гейте G2 (мой переписанный fake_quant потерял знак), "
+                             "артефакта r1 нет, смоук r1 (A/B≈5.2) аннулирован; r2 досчитал всё "
+                             "и умер на dump_json_atomic(OUT,res) — перепутан порядок аргументов "
+                             "(сигнатура (obj,path)); трек r2 остался interrupted без final-точки",
                  "units": "KLD nat/позиция по 2609 строкам (усечённый vocab) — те же, что c4.base_D",
                  "dtype_note": "матмулы float32 (стор и есть float32), лог-softmax/KLD float64"},
         "objects": {
@@ -265,7 +267,7 @@ def main() -> int:
             "second_order_proxy_ratio_2x": ratio,
         },
     }
-    dump_json_atomic(OUT, res)
+    dump_json_atomic(res, OUT)
     if RUN is not None:
         try:
             RUN.log({"A_emb_quant": res["objects"]["A_emb_quant"]["mean_kld"],
