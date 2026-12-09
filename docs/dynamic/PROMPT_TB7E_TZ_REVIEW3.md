@@ -6,7 +6,7 @@
 t_fwd, 4082.8 против 4^6) — НЕ перепроверяй их, это пустой бюджет. Проверяй ТОЛЬКО формальную
 корректность правил после правок.
 
-ПРЕДМЕТ: docs/TZ_E16S_SB6_TB7E.md (r3, sha256[:12] см. ниже) + experiments/e16/sb6_tb7e_crossover.py
+ПРЕДМЕТ: docs/TZ_E16S_SB6_TB7E.md (r3, sha256[:12]=9426c5de1bfb) + experiments/e16/sb6_tb7e_crossover.py
 (правила реализованы там) + tests/test_tb7e_gates.py. Бюджет: ≤6 вызовов (grep/sed, не целиком).
     sha256sum docs/TZ_E16S_SB6_TB7E.md
 
