@@ -1,0 +1,68 @@
+# AT8_7-cor at8_7-corr-r1 store_sha16=dc01ed4f8dbf827c script_sha16=2aa086fdc9aabb44 err_site=17 false=41 T=0.7 K=8
+# модель Qwen/Qwen3.5-0.8B device=cuda:1 threads=4
+# гейты 11d: {'sc_phrase_no_nums': {'bad': 0}, 'flip_correct_known': 'ok', 'final_answer_last': 'ok', 'vr_prompt_sanity': 'ok'}
+[ 1] q0=0.12 SC fc=0/8 fa=6/8 VR fix=0/8  (якоря C5c=0.0 C1c=0.0 C7c=0.875)
+[ 6] q0=0.00 SC fc=0/8 fa=1/8 VR fix=0/8  (якоря C5c=0.0 C1c=0.125 C7c=0.75)
+[ 9] q0=0.25 SC fc=2/8 fa=8/8 VR fix=1/8  (якоря C5c=0.375 C1c=0.875 C7c=0.375)
+[13] q0=0.00 SC fc=0/8 fa=1/8 VR fix=0/8  (якоря C5c=0.0 C1c=0.75 C7c=0.375)
+[17] q0=0.00 SC fc=1/8 fa=6/8 VR fix=1/8  (якоря C5c=0.0 C1c=0.5 C7c=0.75)
+[26] q0=0.00 SC fc=0/8 fa=4/8 VR fix=0/8  (якоря C5c=0.0 C1c=0.125 C7c=0.75)
+[32] q0=0.12 SC fc=2/8 fa=5/8 VR fix=2/8  (якоря C5c=0.25 C1c=0.5 C7c=0.75)
+[34] q0=0.12 SC fc=0/8 fa=2/8 VR fix=0/8  (якоря C5c=0.0 C1c=0.5 C7c=0.875)
+[35] q0=0.00 SC fc=0/8 fa=4/8 VR fix=0/8  (якоря C5c=0.0 C1c=0.0 C7c=1.0)
+[47] q0=0.00 SC fc=0/8 fa=2/8 VR fix=0/8  (якоря C5c=0.0 C1c=0.375 C7c=1.0)
+[48] q0=0.62 SC fc=1/8 fa=5/8 VR fix=4/8  (якоря C5c=0.0 C1c=0.25 C7c=1.0)
+[49] q0=0.12 SC fc=0/8 fa=1/8 VR fix=0/8  (якоря C5c=0.0 C1c=0.0 C7c=0.75)
+[51] q0=0.12 SC fc=0/8 fa=7/8 VR fix=0/8  (якоря C5c=0.0 C1c=0.0 C7c=0.625)
+[52] q0=0.25 SC fc=1/8 fa=4/8 VR fix=3/8  (якоря C5c=0.25 C1c=0.125 C7c=0.75)
+[58] q0=0.25 SC fc=0/8 fa=0/8 VR fix=0/8  (якоря C5c=0.0 C1c=0.25 C7c=0.625)
+[59] q0=0.25 SC fc=1/8 fa=1/8 VR fix=2/8  (якоря C5c=0.0 C1c=0.5 C7c=0.5)
+[60] q0=0.00 SC fc=0/8 fa=3/8 VR fix=0/8  (якоря C5c=0.0 C1c=0.125 C7c=0.375)
+[false  0] VRf break=2/8 SCf break=0.125
+[false  2] VRf break=1/8 SCf break=0.0
+[false  3] VRf break=1/8 SCf break=—
+[false  4] VRf break=0/8 SCf break=0.75
+[false  7] VRf break=3/8 SCf break=0.0
+[false 10] VRf break=2/8 SCf break=0.125
+[false 11] VRf break=0/8 SCf break=0.5
+[false 12] VRf break=0/8 SCf break=0.5
+[false 14] VRf break=1/8 SCf break=0.5
+[false 15] VRf break=1/8 SCf break=0.5
+[false 16] VRf break=2/8 SCf break=0.0
+[false 18] VRf break=3/8 SCf break=—
+[false 19] VRf break=4/8 SCf break=0.375
+[false 20] VRf break=3/8 SCf break=0.875
+[false 21] VRf break=4/8 SCf break=0.0
+[false 22] VRf break=3/8 SCf break=0.125
+[false 23] VRf break=2/8 SCf break=0.0
+[false 24] VRf break=1/8 SCf break=0.0
+[false 25] VRf break=4/8 SCf break=—
+[false 27] VRf break=2/8 SCf break=—
+[false 28] VRf break=1/8 SCf break=—
+[false 29] VRf break=1/8 SCf break=0.25
+[false 30] VRf break=1/8 SCf break=0.25
+[false 31] VRf break=1/8 SCf break=0.125
+[false 36] VRf break=5/8 SCf break=0.25
+[false 37] VRf break=4/8 SCf break=—
+[false 38] VRf break=3/8 SCf break=0.125
+[false 39] VRf break=3/8 SCf break=0.25
+[false 40] VRf break=0/8 SCf break=0.0
+[false 41] VRf break=0/8 SCf break=0.125
+[false 42] VRf break=1/8 SCf break=0.0
+[false 43] VRf break=1/8 SCf break=0.5
+[false 44] VRf break=2/8 SCf break=0.0
+[false 45] VRf break=0/8 SCf break=0.0
+[false 46] VRf break=1/8 SCf break=0.375
+[false 50] VRf break=3/8 SCf break=—
+[false 54] VRf break=4/8 SCf break=0.25
+[false 56] VRf break=1/8 SCf break=0.125
+[false 61] VRf break=2/8 SCf break=0.0
+[false 62] VRf break=4/8 SCf break=0.375
+[false 63] VRf break=4/8 SCf break=0.0
+# SC vs C5: {'sc_mean': 0.0588, 'c5_mean': 0.0515, 'mean_diff': 0.0074, 'perm_p_greater': 0.5062, 'ci95': [-0.0221, 0.0368], 'reading': '(b) только информация'}
+# VR vs C1: {'vr_mean': 0.0956, 'c1_mean': 0.2941, 'mean_diff': -0.1985, 'perm_p_greater': 0.997, 'ci95': [-0.3382, -0.0662], 'reading': 'в-момент не хуже'}
+# страты error: {'S1_unreachable_q0_0': {'n': 7, 'sc_flip_correct_gens': 1, 'vr_fix_gens': 1, 'reading': 'ЕСТЬ положительные флипы — записать исключения'}, 'S2_reachable_q0_gt_0': {'n': 10, 'sc_flip_correct_mean': 0.0875, 'vr_fix_mean': 0.15, 'reading': 'механизм работает там, где ответ достижим'}}
+# S4 негативное влияние: {'scf_break_mean_34': 0.2169, 'vrf_break_mean_41': 0.247, 'n_scf_testable': 34, 'reading': 'дороже, чем чинит (>10%)'}
+# якоря с диска: {'C5_flip_correct': 0.0515, 'C1_flip_correct': 0.2941, 'C7_flip_correct': 0.7132}
+# ИТОГ: err_site=17 false=41 wall=7323.0s
+AT8_7_CORR_DONE
