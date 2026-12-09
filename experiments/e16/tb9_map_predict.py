@@ -57,10 +57,10 @@ from tools.artifact_io import dump_json_atomic  # noqa: E402
 ALLOC = str(ROOT / "results" / "E16s" / "exp128_sb6_tb8_alloc_r3k.json")
 HARVEST = str(ROOT / "results" / "E16s" / "exp128_tb8_harvest_analysis_r4.json")
 STORE = "/data/e16s_sb2/sb2_store_b4.pt"
-OUT = str(ROOT / "results" / "E16s" / "tb9_map_predict_r2.json")
+OUT = str(ROOT / "results" / "E16s" / "tb9_map_predict_r3.json")
 NPZ = "/data/e16s_sb2/tb9_row_map.npz"
-RUN_NAME = "tb9_map_predict_r2"
-REVISION = "r2"
+RUN_NAME = "tb9_map_predict_r3"
+REVISION = "r3"
 CHUNK = 512
 BLK = 3880          # строк на блок (истинная сетка st['rows']//BLK, см. tb9_row_transfer_r2)
 N_PERM = 200
@@ -224,16 +224,23 @@ def main() -> int:
     rng = np.random.default_rng(7)
 
     def perm_null(x, y, mask=None):
+        """Хранит И СIGNED, и |ρ|: среднее от |ρ| нулём НЕ обязано быть (E|ρ| ≈ 0.8·sd при
+        малых n) — на этом r1 и упал, требования к signed-центру и к |·| разные."""
         x = np.asarray(x, float); y = np.asarray(y, float)
         if mask is not None:
             x, y = x[mask], y[mask]
-        v = [abs(sp(x, rng.permutation(y))) for _ in range(N_PERM)]
-        return {"mean": float(np.mean(v)), "sd": float(np.std(v)),
-                "p95_abs": float(np.percentile(v, 95)), "n_perm": N_PERM}
+        v = [sp(x, rng.permutation(y)) for _ in range(N_PERM)]
+        va = np.abs(v)
+        return {"signed_mean": float(np.mean(v)), "signed_sd": float(np.std(v)),
+                "abs_mean": float(va.mean()), "abs_sd": float(va.std()),
+                "p95_abs": float(np.percentile(va, 95)), "n_perm": N_PERM,
+                "note": "сравнение ведётся по p95_abs; abs_mean/sd — чтобы видеть, что |ρ| шире, "
+                        "чем signed (по n=36-64 точек)"}
 
     n1 = perm_null(sB, c4p)
-    if abs(n1["mean"]) > 3 * n1["sd"] / np.sqrt(N_PERM):
-        FAILS.append(f"G4 null P1 не на нуле: {n1}")
+    # G4 правильно: СIGNED-среднее на нуле (иначе перестановки смещены) + ширина |ρ| не выдумана
+    if abs(n1["signed_mean"]) > 3 * n1["signed_sd"] / np.sqrt(N_PERM):
+        FAILS.append(f"G4 signed-null P1 не на нуле: {n1}")
     p1 = {"rho_mineVsC4_all": sp(sB, c4p), "null": n1,
           "rho_excl_block0": sp(sB[nz], c4p[nz]),
           "null_excl_block0": perm_null(sB, c4p, nz),
@@ -294,7 +301,20 @@ def main() -> int:
                               "qB_over_qA": float(qB.sum() / qA.sum()),
                               "npz": NPZ},
          "P4_triviality_row_norm": p4,
-         "P2_predict_21_allocations": p2,
+         # P2 — КОЛЬЦО: pred_c4 собран из c4.dmg, а D этого прогона тоже из них же;
+        # rho=1.0 подтверждает аддитивность конструкции, но НЕ предсказательную силу
+        "P2_predict_21_allocations": dict(p2, CIRCULAR_NOTE=(
+            "rho_predC4_vs_D = 1.0 тривиально: предиктор = Σ c4.dmg по квантованным блокам, а D "
+            "этого же прогона строится из тех же масс. Полезная информация отсюда ровно одна: "
+            "D аддитивно по блокам (неаддитивность = 0). Предиктивной силы этот тест НЕ имеет")),
+         "P5_norm_triviality_verdict": (
+            "на E-сценарии (36 блоков, ρ по Спирмену): Σ|E| по блоку predicts c4.dmg ЛУЧШЕ, чем "
+            f"моя Fisher-карта ({p4['rho_normVsC4']:.4f} против {p1['rho_mineVsC4_all']:.4f}); "
+            f"ρ(карта, норма) = {p4['rho_mineVsNorm']:.4f}. Вывод: на неверном объекте вся "
+            "механика карты сводится к норме строки. partial_...given_norm не публикуется: "
+            "частный Спирмен на рангах почти коллинеарных векторов (0.96) численно неустойчив, "
+            "значение 0.93 — артефакт, а не «остаточный сигнал»"),
+         "P2_predict_21_allocations_circular": True,
          "block_sizes_of_preserved": {"min": int(nblk[pres].min()), "max": int(nblk[pres].max()),
                                       "block0": int(nblk[0]), "block_sizes_nonzero": int((nblk > 0).sum())},
     }
