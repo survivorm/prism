@@ -13,9 +13,10 @@
 Гейты (ответ известен ДО данных):
   G1 identity: Δz ≡ 0 ⇒ flips = 0 РОВНО и Σ imp = 0
   G2 KLD-воспроизведение: KLD(A@4) == tb9_object_validity_r3 (|Δ| ≤ 1e-6) — та же аппаратура
-  G3 воспроизводимость чанков: agree@1 512 vs 1024 — допуск 1e-5 (НЕ побайтовый: в r2
-     обнаружено, что flip зависит от порядка fp32-операций, KLD — нет; величина зазора
-     пишется в dtype_fragility, а не проглатывается)
+  G3 воспроизводимость чанков: agree@1 512 vs 1024 — фактический зазор пишется в
+     dtype_fragility.chunk512_vs_1024 (r3: flip_absdiff = 0.0 ровно, kld_absdiff ≤ 6.5e-10).
+     Допуски 1e-5/1e-9 оставлены как сетка, но ОБЪЯСНЕНИЕ падения r2 («хрупкость fp32») взято
+     назад: оно противоречит flip_absdiff = 0.0.
      (r1: IndexError — flip по позициям, blk по строкам; r2: G3 красным при равных числах)
   G4 degenerate-rank (диагностика, ожидание = РОВНО 1.0000): imp = p_top1·Δh-проекция линейна
      по Δh ⇒ ранг по строкам не зависит от объекта ⇒ ρ(impA,impB) ≡ 1. Если гейт НЕ 1.0 —
@@ -42,9 +43,9 @@ from tools.artifact_io import dump_json_atomic  # noqa: E402
 
 STORE = "/data/e16s_sb2/sb2_store_b4.pt"
 R3 = str(ROOT / "results" / "E16s" / "tb9_object_validity_r3.json")
-OUT = str(ROOT / "results" / "E16s" / "tb9_readout_r3.json")
-RUN_NAME = "tb9_readout_r3"
-REVISION = "r3"
+OUT = str(ROOT / "results" / "E16s" / "tb9_readout_r4.json")
+RUN_NAME = "tb9_readout_r4"
+REVISION = "r4"
 MIN_AVAIL_GB = 12.0
 T0 = time.time()
 FAILS: list[str] = []
@@ -220,10 +221,12 @@ def main() -> int:
         },
         "dtype_fragility": {
             "chunk512_vs_1024": chunk_gap,
-            "reading": "flip (дискретная статистика) меняется на единицы позиций из-за порядка "
-                       "fp32-операций, KLD — нет. Причина не установлена заранее; наблюдение: при "
-                       "KLD 0.21 nat/позиция зазор top1−top2 часто меньше fp32-округления, т.е. "
-                       "agree@1 на усечённом vocab неустойчив и как метка, и как подтверждение",
+            "retract": "ОТЗЫВ: в r3 я вписала сюда, что flip чувствителен к порядку fp32-операций "
+                       "(и объяснила этим падение G3 в r2). Этот же артефакт её опроверг: "
+                       "flip_absdiff = 0.0 РОВНО на обоих объектах, т.е. agree@1 по чанкам "
+                       "воспроизводится побайтово. Причина падения r2 — в моей логике сравнения "
+                       "веток чанкования (числа были равны уже в r2: 0.167393 vs 0.167393), "
+                       "она не измерена; объяснение механизмам не является фактом (п.11)",
         },
         "rank1_trap": {
             "spearman_impA_impB": rho_imp,
@@ -239,6 +242,10 @@ def main() -> int:
             "spearman_blockflip_vs_blockfisher_sum": sp(fb_k, fs_k),
             "rho_blocksize_vs_blockfishermean": sp(cnt[present][ok], ff_k),
             "n_blocks_with_ge_50_positions": int(ok.sum()),
+            "n_pos_max_group": int(np_k.max()), "n_pos_min_group": int(np_k.min()),
+            "degenerate_warning": "из 36 блоков топ-1 только 5 имеют ≥50 позиций, один блок "
+                                  "содержит 28203 из 30748 позиций: по-блочный readout-контраст "
+                                  "здесь фактически двухточечный и НЕ годится как подтверждение", 
             "excluded_blocks_nan_groups": int((~ok).sum()),
             "n_pos_per_top1_block_min": int(n_pos_b.min()), "n_pos_per_top1_block_max": int(n_pos_b.max()),
             "blocks_with_zero_positions": int((n_pos_b == 0).sum()),
