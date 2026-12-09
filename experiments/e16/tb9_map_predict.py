@@ -29,6 +29,11 @@ D = 1.90…2.31; все четыре сохраняют блок 0. harvest (r4)
   G3 знак c4.dmg: все ≥ 0; сумма c4.dmg > 0
   G4 null-полоса: перестановочный ρ для P1 центрирован на 0 (|mean| ≤ 3·sd/√n_perm) — иначе
      null-полоса неверна и все ρ неинтерпретируемы
+  G5 карта непустая: Σ qA > 0 и Σ qB > 0
+
+ОБЪЕКТ (исправление после замечания оператора): qA — вклад объекта «квантуем E» — практически
+неинтересен, оставлен только чтобы воспроизвести прежние числа; qB — прод-объект, его и сохраняем.
+«Земли» c4.dmg/qb.D тоже E-сценарные ⇒ валидационная часть (P1/P2/P4) помечена WRONG_OBJECT.
 """
 from __future__ import annotations
 
@@ -52,13 +57,18 @@ from tools.artifact_io import dump_json_atomic  # noqa: E402
 ALLOC = str(ROOT / "results" / "E16s" / "exp128_sb6_tb8_alloc_r3k.json")
 HARVEST = str(ROOT / "results" / "E16s" / "exp128_tb8_harvest_analysis_r4.json")
 STORE = "/data/e16s_sb2/sb2_store_b4.pt"
-OUT = str(ROOT / "results" / "E16s" / "tb9_map_predict_r1.json")
+OUT = str(ROOT / "results" / "E16s" / "tb9_map_predict_r2.json")
 NPZ = "/data/e16s_sb2/tb9_row_map.npz"
-RUN_NAME = "tb9_map_predict_r1"
-REVISION = "r1"
+RUN_NAME = "tb9_map_predict_r2"
+REVISION = "r2"
 CHUNK = 512
 BLK = 3880          # строк на блок (истинная сетка st['rows']//BLK, см. tb9_row_transfer_r2)
 N_PERM = 200
+WRONG_OBJECT_NOTE = (
+    "c4.dmg и qb.D измерены на квантовании СТРОК E (sb6_tb8_alloc.py:363: fake_quant(E[блок], "
+    "4 если в sel иначе 2)); E в проде не квантуется ⇒ P1/P2/P4 — диагностика согласия с "
+    "неверным объектом, НЕ валидация карты для прода. Правильный объект и аллокация по "
+    "размерностям h — tb9_dim_alloc.py. См. docs/THEORY_QUANT_DAMAGE_REFERENCE.md:§14")
 MIN_AVAIL_GB = 12.0
 T0 = time.time()
 FAILS: list[str] = []
@@ -174,6 +184,7 @@ def main() -> int:
             FAILS.append(f"G2 аллокация {l} не 16 уникальных блоков в [0,64): {v}")
     if (c4 < 0).any() or c4.sum() <= 0:
         FAILS.append(f"G3 c4.dmg: min={c4.min()} sum={c4.sum()}")
+    log("ПАМЯТЬ: c4.dmg/qb.D = урон квантования строк E (не прод) — см. WRONG_OBJECT_NOTE")
 
     # ---------- построчная Fisher-карта (одна позиция прохода, сохраняется в npz) ----------
     st = torch.load(STORE, map_location="cpu", weights_only=False)
@@ -201,6 +212,8 @@ def main() -> int:
     np.savez_compressed(NPZ, rows=rows, blk=blk, qA=qA, qB=qB, linA=linA, norm=norm)
     log(f"карта сохранена: {NPZ} qA.sum={qA.sum():.4f} qB.sum={qB.sum():.4f} rss={rss_gb():.2f}")
 
+    if qA.sum() <= 0 or qB.sum() <= 0:
+        FAILS.append(f"G5 пустая карта: ΣqA={qA.sum()} ΣqB={qB.sum()}")
     nblk = np.array([(blk == b).sum() for b in range(64)], float)
     pres = np.where(nblk > 0)[0]
     sA = np.array([qA[blk == b].sum() for b in pres])
@@ -261,8 +274,9 @@ def main() -> int:
         "extreme_allocs": [alloc[l] for l, e in zip(labels, ext) if e],
         "extreme_block0_all": bool(np.all(has0[ext])),
         "n_extreme": int(ext.sum()),
-        "extreme_rank_by_predC4": [int(np.argsort(np.argsort(pred_c4))[np.where(labels == l)[0][0]])
-                                   for l in (l for l, e in zip(labels, ext) if e)],
+        "extreme_rank_by_predC4": [int(np.argsort(np.argsort(pred_c4))[i])
+                                   for i in np.flatnonzero(ext)],
+        "WRONG_OBJECT": WRONG_OBJECT_NOTE,
     }
     out = {
         "meta": {"run": RUN_NAME, "revision": REVISION, "store": STORE, "alloc": ALLOC,
@@ -275,7 +289,10 @@ def main() -> int:
                  "row_map_npz": NPZ, "scatteredness_def": scat_def_note(),
                  "wall_s": round(time.time() - T0, 1), "peak_rss_gb": round(rss_gb(), 3),
                  "avail_before_gb": round(avail_gb(), 1), "gate_fails": FAILS},
-         "P1_rowmap_vs_measured_block_damage": p1,
+         "P1_rowmap_vs_measured_block_damage": dict(p1, WRONG_OBJECT=WRONG_OBJECT_NOTE),
+         "per_row_map_sums": {"sum_qA_E_object": float(qA.sum()), "sum_qB_prod_object": float(qB.sum()),
+                              "qB_over_qA": float(qB.sum() / qA.sum()),
+                              "npz": NPZ},
          "P4_triviality_row_norm": p4,
          "P2_predict_21_allocations": p2,
          "block_sizes_of_preserved": {"min": int(nblk[pres].min()), "max": int(nblk[pres].max()),
