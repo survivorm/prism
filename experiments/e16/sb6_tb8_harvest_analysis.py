@@ -31,7 +31,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 MACHINE = "exp128-K-H_tb8_harvest_analysis"
-REVISION = "r3"  # r1/r2 — доработка до публикации (r2 легла в коммит 07394a6 и заменена)
+REVISION = "r4"  # r1..r3 — доработка до публикации (ни один не был в git как артефакт)
 SEED = 20261209
 NBOOT = 10_000
 NBLOCKS = 64
@@ -385,6 +385,14 @@ def main() -> int:
                        "занижен дублями (C0p/C2/C5/MERGE 2.3061…2.3079)",
         "D_worst_perm": max(Dm[k] for k in perm_lbls),
         "paired": paired_all,
+        "costs_s": {"c4_greedy_oracle": float(d["walls"]["c4_s"]),
+                    "c1_argmax_probe": float(d["c1_argmax_flips"]["probe_wall_s"]),
+                    "c1_readout_flips_only": float(d["walls"]["fp_c1_s"]),
+                    "ratio_oracle_over_c1_probe": float(d["walls"]["c4_s"]) /
+                                                  float(d["c1_argmax_flips"]["probe_wall_s"]),
+                    "note": "соотношение считается по ПОЛНОЙ цене канала C1 (argmax-проба), а не "
+                            "по 0.5 с чтения readout: иначе цена занижалась бы в 663× вместо "
+                            "реальных ~6.5×"},
         "nboot": NBOOT, "pool_rule": "один пул индексов документов и один IDX ресемпла на все "
                                      "сравнения; парные разности по 512 документам",
     }
