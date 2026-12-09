@@ -106,3 +106,5 @@ G7	P1_SHA_MISSING:results/E16s/sb6_damage_map_r4.json	links=1	r4 исполне�
 G7	trackio:sb6_damagemap_probe_r4	links=1	то же: исторический trackio-вход (DB — кэш, source of truth = логи), script_sha 16 hex
 G7	trackio:sb6_damagemap_probe_r1	links=1	r1 упал (float32 uniform-гейт 2.07e-03, /tmp/sb6_damagemap*.log) и перепущен под тем же именем — два исторических trackio-входа с разными sha (DB — кэш, source of truth = логи)
 G7	trackio:sb6_damagemap_probe_r3	links=1	то же: исторический trackio-вход (DB — кэш, source of truth = логи), script_sha 16 hex (прогон до r4, до правила G7)
+G7	P4_NESTED_SHA_NOT_RECONSTRUCTIBLE:results/E16s/exp128_sb6_tb8_alloc_r3k.json	links=1	опубликованный T4-артефакт: meta.kernel_runtime_sha = sha Kaggle-runtime-обёртки (не скрипта), meta.build_stamp.local_sha = булд-метка пуша; байты артефакта не переписываются (rule 10), печатались кодом r3k
+G7	P4_SHA_UNBOUND:results/E16s/exp128_sb6_tb8_alloc_r3k.json	links=1	meta.build_stamp.local_sha — локальный sha пуш-бандла (не скрипт),Published T4-артефакт не переписывается

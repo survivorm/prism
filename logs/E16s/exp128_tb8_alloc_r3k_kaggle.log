@@ -1,0 +1,62 @@
+[tk][     0.4s] start exp128_tb8_alloc_r3k git_sha=985a215c18 runtime_sha=4512d4143f local_sha=67655bd50f build_commit=f7bd3331 store=/kaggle/input/datasets/voroninmichael/prism-e16s-sb2-store/sb2_store_b4.pt cands=1 dev=Tesla T4
+[tk][     9.4s] store sha OK 10a492ca61a4065c bytes=1589919356
+[tk][     9.4s] store docs=512 rows=30748 main=7938 c4=3979
+[tk][    11.0s] Σ wall=1.0s O1=0.0e+00(pre 0.0e+00) O2=1.5e-15 min_eig=6.863e-04
+[tk][    35.7s] C5-ident=1.99e-15 стены: c0=1.7 de=1.8 c2=1.6 c3=11.2 c5=8.3
+[tk][    87.7s] G-a=0.000e+00 C1 wall=0.5s (GPU-readout) flips=0/7938 margin_q01=0.012
+[tk][    87.7s] меток 32, perm-множеств различны 21/21
+[tk][    99.7s] pass S0a D=0.211507 wall=7.4s
+[tk][   108.1s] pass S0b0 D=0.506464 wall=7.3s
+[tk][   116.6s] pass C5map D=2.307050 wall=7.4s
+[tk][   125.2s] pass S0b1 D=2.087509 wall=7.5s
+[tk][   125.2s] PILOT 125.2s цены [7.4, 7.3, 7.4, 7.5]
+[tk][   133.8s] pass shuf00 D=2.124099 wall=7.5s
+[tk][   142.5s] pass shuf01 D=2.154927 wall=7.6s
+[tk][   151.2s] pass shuf02 D=2.029264 wall=7.7s
+[tk][   160.2s] pass shuf03 D=2.089999 wall=7.7s
+[tk][   169.1s] pass shuf04 D=2.241681 wall=7.8s
+[tk][   178.0s] pass shuf05 D=0.434752 wall=7.8s
+[tk][   186.9s] pass shuf06 D=2.144994 wall=7.8s
+[tk][   195.8s] pass shuf07 D=2.153852 wall=7.8s
+[tk][   204.7s] pass shuf08 D=2.036277 wall=7.8s
+[tk][   213.5s] pass shuf09 D=0.353653 wall=7.7s
+[tk][   222.3s] pass shuf10 D=2.146056 wall=7.7s
+[tk][   231.1s] pass shuf11 D=2.104814 wall=7.7s
+[tk][   240.1s] pass shuf12 D=1.961529 wall=7.8s
+[tk][   249.0s] pass shuf13 D=1.933600 wall=7.8s
+[tk][   257.9s] pass shuf14 D=0.497309 wall=7.8s
+[tk][   266.8s] pass shuf15 D=1.901319 wall=7.8s
+[tk][   275.7s] pass shuf16 D=2.180644 wall=7.8s
+[tk][   284.6s] pass shuf17 D=2.194555 wall=7.8s
+[tk][   293.5s] pass shuf18 D=2.234131 wall=7.8s
+[tk][   302.4s] pass shuf19 D=0.364595 wall=7.8s
+[tk][   311.2s] pass S0b2 D=1.992244 wall=7.8s
+[tk][   320.2s] pass S0d D=2.173890 wall=7.8s
+[tk][   329.1s] pass C0map D=0.540746 wall=7.8s
+[tk][   338.0s] pass C0pmap D=2.306171 wall=7.8s
+[tk][   346.9s] pass C1map D=0.095973 wall=7.8s
+[tk][   355.8s] pass C2map D=2.306714 wall=7.8s
+[tk][   364.7s] pass MERGE D=2.307898 wall=7.8s
+[tk][   451.2s] C4 16/64 wall=86s
+[tk][   533.0s] C4 32/64 wall=168s
+[tk][   614.6s] C4 48/64 wall=250s
+[tk][   696.3s] C4 64/64 wall=332s
+[tk][   705.1s] pass C4greedy D=0.095973 wall=7.8s
+[tk][   705.2s] C4 base=2.316974 wall=331.6s
+[tk][   705.2s] Q-A C0 ρ=-0.5527 [-0.757,-0.250] => NO
+[tk][   705.2s] Q-A C0p ρ=-0.2493 [-0.552,0.112] => NO
+[tk][   705.2s] Q-A C1 ρ=0.7740 [0.581,0.885] => YES
+[tk][   705.2s] Q-A C2 ρ=-0.5860 [-0.777,-0.296] => NO
+[tk][   705.2s] Q-A C3 ρ=-0.1896 [-0.507,0.173] => NO
+[tk][   705.2s] Q-A C5 ρ=-0.5850 [-0.777,-0.294] => NO
+[tk][   705.3s] Q-B r=21/21 Δ_obs=-0.30σ => ANSWER_NEGATIVE
+[tk][   706.7s] Gate C0 Δ=-2.524 lo=-2.529 => False | C0′ Δ=-0.001 lo=-0.002 => False
+[tk][   706.8s] Q-C best=C1map cheap=S0a ΔD=0.1155343340667799
+[tk][   706.8s] ARTEFACT /kaggle/working/exp128_sb6_tb8_alloc_r3k.json verified=True QB=ANSWER_NEGATIVE QC=DESCRIPTIVE wall=706.8s
+TB8_K_DONE verified=True QB=ANSWER_NEGATIVE QC=DESCRIPTIVE rank=21 gates_c0=False/False
+[stderr] /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+[stderr]   cells[i][c] = re.sub('\\\\\|', '|', cell)
+[stderr] /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+[stderr]   text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[stderr] [NbConvertApp] Converting notebook __script__.ipynb to html
+[stderr] [NbConvertApp] Writing 492515 bytes to __results__.html
