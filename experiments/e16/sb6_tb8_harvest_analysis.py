@@ -31,7 +31,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 MACHINE = "exp128-K-H_tb8_harvest_analysis"
-REVISION = "r2"  # r1 = локальная дорабочка, не публиковалась и не коммитилась
+REVISION = "r3"  # r1/r2 — доработка до публикации (r2 легла в коммит 07394a6 и заменена)
 SEED = 20261209
 NBOOT = 10_000
 NBLOCKS = 64
@@ -279,6 +279,17 @@ def main() -> int:
     dperm = np.array([docs[k].mean() for k in perm_lbls])
     n_w = int(labels0.sum())
     obs_stat = float(dperm[~labels0].mean() - dperm[labels0].mean())
+    # ТОЧНЫЙ перебор всех C(n, n_w) разбиений (n=20, n_w=4 ⇒ 4845 — влезает в секунды).
+    # MC ниже оставлен только как сверка перебора: на 20 объектах MC бессмысленно неточен
+    import itertools
+    sub_vals = []
+    for cmb in itertools.combinations(range(len(perm_lbls)), n_w):
+        m = np.zeros(len(perm_lbls), dtype=bool)
+        m[list(cmb)] = True
+        sub_vals.append(dperm[~m].mean() - dperm[m].mean())
+    sub_vals = np.asarray(sub_vals)
+    n_ge = int((sub_vals >= obs_stat - 1e-12).sum())
+    is_max = bool(abs(float(sub_vals.max()) - obs_stat) < 1e-9)
     NDRAW = 20_000
     hits, mx = 0, []
     for _ in range(NDRAW):
@@ -298,15 +309,25 @@ def main() -> int:
         "p_free_contains_first_block": float(p_ge1),
         "permutation_test": {
             "stat": "mean(D | без блока 0) − mean(D | с блоком 0)", "observed": obs_stat,
-            "p_one_sided": hits / NDRAW, "n_draws": NDRAW, "seed": SEED,
-            "null_max_stat": float(mx.max()), "null_mean": float(mx.mean()),
+            "exact": {"n_partitions": int(len(sub_vals)), "n_ge_observed": n_ge,
+                      "p_exact": n_ge / len(sub_vals), "max_over_partitions": float(sub_vals.max()),
+                      "observed_is_max": is_max},
+            "mc_check": {"p_one_sided": hits / NDRAW, "n_draws": NDRAW, "seed": SEED,
+                         "null_max_stat": float(mx.max()), "null_mean": float(mx.mean())},
+            "tautology_flag": is_max,
+            "tautology_note": "статистика достигает максимума на НАБЛЮДЁННОМ разбиении: при "
+                              "separation_clean=True экстремальность следует из определения, т.е. "
+                              "p_exact мерит не «удивительность», а лишь непротиворечивость "
+                              "разделения; сила наблюдения = в separation_clean и в аналитическом "
+                              "P(попасть в блок 0)=0.25, а не в p",
         },
         "note": "разделение 4/4 против 16/16 без наложений: D определяется наличием блока 0, "
                 "а не качеством ранжировки остальных 63 блоков",
     }
     logline(f"H2 с_блоком0 n={len(with0)} D={m_with:.4f} | без n={len(out0)} D={m_out:.4f} "
             f"разделение_чисто={sep_clean} P(случайно попасть в блок0)={p_ge1:.3f} "
-            f"перестановочное p={H2['permutation_test']['p_one_sided']:.4f}")
+            f"p_exact={H2['permutation_test']['exact']['p_exact']:.2e} "
+            f"тавтология_статистики={is_max}")
 
     # ===================== H3: карта C1 = индекс блока (не информация о модели) =========
     or8 = set(np.argsort(dmg)[::-1][:8].tolist())
@@ -453,7 +474,8 @@ def main() -> int:
     os.replace(tmp, OUT)
     logline(f"ARTEFACT {os.path.relpath(OUT, ROOT)} sha={sha256_file(OUT)[:16]} wall={wall}s")
     logline(f"{MARKER} verified={art['gates']['verified']} share_max_block={top1:.3f} "
-            f"sep_clean={H2['separation_clean']} p_perm={H2['permutation_test']['p_one_sided']:.4f} "
+            f"sep_clean={H2['separation_clean']} p_exact={H2['permutation_test']['exact']['p_exact']:.2e} "
+            f"tautology={H2['permutation_test']['tautology_flag']} "
             f"rho_C1_index={H3['spearman_C1_vs_blockindex']:.3f} n_checks={st['n_checks']}")
     return 0
 
