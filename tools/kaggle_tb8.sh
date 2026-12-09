@@ -48,9 +48,10 @@ assert "@@" not in s.split("def ")[0], "не все метки заменены"
 open(path, "w", encoding="utf-8").write(s)
 print(f"injected commit={commit[:8]} built={built}")
 PYINJ
-  { sha256sum "$KERNEL" | sed 's| .*|  | git-file sha (до инжекта; восстановим из git)|'
-    sha256sum "$LOCAL"  | sed 's| .*|  | local r2-script sha (он же в артефакте local_source)|'
-    sha256sum "$KDIR/kernel.py" | sed 's| .*|  | PUSHED kernel sha (= артефакт script_sha)|'; } > "$KDIR/BUILD_MANIFEST"
+  awk 'BEGIN{lab[1]="  | git-file sha (до инжекта; восстановим из git)";
+  lab[2]="  | local r2-script sha (= артефакт local_source.script_sha)";
+  lab[3]="  | PUSHED kernel sha (= артефакт script_sha)"}
+       {print $1, lab[NR]}' "$KERNEL" "$LOCAL" "$KDIR/kernel.py" > "$KDIR/BUILD_MANIFEST"
   cat > "$KDIR/kernel-metadata.json" <<EOF
 {
  "id": "voroninmichael/prism-exp128-tb8-kaggle-t4",
