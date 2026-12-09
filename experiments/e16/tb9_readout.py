@@ -39,9 +39,9 @@ from tools.artifact_io import dump_json_atomic  # noqa: E402
 
 STORE = "/data/e16s_sb2/sb2_store_b4.pt"
 R3 = str(ROOT / "results" / "E16s" / "tb9_object_validity_r3.json")
-OUT = str(ROOT / "results" / "E16s" / "tb9_readout_r1.json")
-RUN_NAME = "tb9_readout_r1"
-REVISION = "r1"
+OUT = str(ROOT / "results" / "E16s" / "tb9_readout_r2.json")
+RUN_NAME = "tb9_readout_r2"
+REVISION = "r2"
 MIN_AVAIL_GB = 12.0
 T0 = time.time()
 FAILS: list[str] = []
@@ -129,6 +129,7 @@ def main() -> int:
     posk: dict[str, np.ndarray] = {}
     for name, dz_fn in objs.items():
         flip = np.zeros(n, bool)
+        t1b = np.zeros(n, dtype=np.int64)
         imp = np.zeros(nsel)
         kld = np.zeros(n)
         for chunk in (512, 1024):        # G3: два чанкования одной величины
@@ -141,6 +142,8 @@ def main() -> int:
                 dZ = dz_fn(s, e)
                 d64 = dZ.astype(np.float64)
                 t = Z32.argmax(1)
+                if chunk == 512:
+                    t1b[s:e] = blk[t]        # мост readout↔сетка: блок = блок строки топ-1 токена
                 fl[s:e] = t != (Z32 + dZ).argmax(1)
                 kk[s:e] = (p * (P - lsm(P + d64))).sum(1)
                 if chunk == 512:
@@ -154,7 +157,8 @@ def main() -> int:
                 FAILS.append(f"G3 чанки {name}: flips {flip.mean():.6f} vs {fl.mean():.6f}")
         imps[name] = imp / n
         res[name] = {"flip_share": float(flip.mean()), "kld_mean": float(kld.mean()),
-                     "sum_imp": float(imp.sum()), "flip": flip, "pos_fisher": posk[name]}
+                     "sum_imp": float(imp.sum()), "flip": flip, "pos_fisher": posk[name],
+                     "t1_block": t1b}
         log(f"  {name}: agree@1-flip={flip.mean():.4f} KLD={kld.mean():.5f} "
             f"Σimp={imp.sum():+.4f} rss={rss_gb():.2f}")
 
@@ -171,9 +175,13 @@ def main() -> int:
                      "— значит imp не тот объект, выводы пересматриваются")
 
     # readout-согласие на ОДНОМ объекте B:agree@1 (дискретный) vs Fisher-вклад (непрерывный)
-    fb = np.array([res["B"]["flip"][blk == b].mean() for b in present])
-    ff = np.array([res["B"]["pos_fisher"][blk == b].mean() for b in present])
-    fs = np.array([res["B"]["pos_fisher"][blk == b].sum() for b in present])
+    t1b = res["B"]["t1_block"]
+    n_pos_b = np.array([(t1b == b).sum() for b in present])
+    fb = np.array([res["B"]["flip"][t1b == b].mean() if (t1b == b).any() else np.nan
+                   for b in present])
+    ff = np.array([res["B"]["pos_fisher"][t1b == b].mean() if (t1b == b).any() else np.nan
+                   for b in present])
+    fs = np.array([res["B"]["pos_fisher"][t1b == b].sum() for b in present])
     rng = np.random.default_rng(0)
     null = [abs(sp(fb, rng.permutation(ff))) for _ in range(400)]
 
@@ -213,6 +221,9 @@ def main() -> int:
             "spearman_blockflip_vs_blockfisher_mean": sp(fb, ff),
             "spearman_blockflip_vs_blockfisher_sum": sp(fb, fs),
             "rho_blocksize_vs_blockfishermean": sp(cnt[present], ff),
+            "n_pos_per_top1_block_min": int(n_pos_b.min()), "n_pos_per_top1_block_max": int(n_pos_b.max()),
+            "agg_key": "позиции сгруппированы по БЛОКУ СТРОКИ ТОКЕНА ТОП-1 (иначе flip по "
+                       "30748 позициям и blk по 2609 строкам несопоставимы — на этом r1 и упал)",
             "perm_null95_abs": float(np.percentile(null, 95)),
             "spearman_positionwise": sp(res["B"]["pos_fisher"], res["B"]["flip"].astype(float)),
             "se0_positionwise": 1.0 / np.sqrt(n - 1),
