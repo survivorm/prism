@@ -70,7 +70,37 @@ def _git(run_cmd: str) -> str:
 # P1_SHA_MISSING. Локальный git на Kaggle недоступен ⇒ commit берётся из env сборки
 # (его пишет tools/kaggle_tb8.sh), при пустом env — коммит текущего дерева.
 GIT_COMMIT_MAIN = GIT_COMMIT_BUILD or _git("git rev-parse HEAD")
-STORE = "/kaggle/input/prism-e16s-sb2-store/sb2_store_b4.pt"
+# ЗАМЕР 11:55 (версия 2, wall 0.3 с, crash-дамп на месте): жёсткий путь
+# /kaggle/input/prism-e16s-sb2-store/... дал FileNotFoundError — Kaggle монтирует
+# датасет по дашфицированному ЗАГОЛОВКУ, а не по id, и имя каталога может отличаться.
+# Мера: поиск по glob + обязательная сверка sha (целостность проверяется не именем,
+# а байтами — assert ниже по STORE_SHA256/STORE_BYTES остаётся единственным судьёй).
+STORE_CANDIDATES_GLOBS = ("/kaggle/input/*/sb2_store_b4.pt",
+                          "/kaggle/input/*/*/sb2_store_b4.pt",
+                          "/kaggle/input/prism-e16s-sb2-store/sb2_store_b4.pt")
+
+
+def resolve_store() -> str:
+    import glob
+    seen: list[str] = []
+    for pat in STORE_CANDIDATES_GLOBS:
+        for p in sorted(glob.glob(pat)):
+            if p not in seen:
+                seen.append(p)
+    if not seen:
+        import os as _os
+        listing = {}
+        for root in ("/kaggle/input",):
+            try:
+                listing[root] = sorted(_os.listdir(root))[:20]
+            except Exception as e:
+                listing[root] = f"<{type(e).__name__}: {e}>"
+        raise FileNotFoundError(f"стор не найден по {STORE_CANDIDATES_GLOBS}; listing={listing}")
+    return seen[0]
+
+
+STORE = resolve_store() if os.path.isdir("/kaggle/input") else \
+    "/kaggle/input/prism-e16s-sb2-store/sb2_store_b4.pt"
 # исходный домашний путь стора (отсюда залит датасет; sha считался здесь же)
 LOCAL_STORE_ORIGINAL = "/data/e16s_sb2/sb2_store_b4.pt"
 # sha стора — факт из /data/e16s_sb2/sb2_store_b4_manifest.json:store_sha256 (G7/прав.10)
