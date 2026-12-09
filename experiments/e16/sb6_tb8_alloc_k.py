@@ -42,34 +42,90 @@ TZ_REF = ("docs/TZ_E16S_SB6_TB8.md: решающие правила r11, сог�
 # "envs" из kernel-metadata.json — os.environ("TB8_BUILD_COMMIT") пуст, и G7 fail-fast
 # честно уронил сессию. Мера: провенанс едет ВНУТРИ файла (строка ниже переписывается
 #.tools/kaggle_tb8.sh при сборке), env остаётся запасным каналом.
+# ЕДИНСТВЕННОЕ вхождение каждого маркера во всём файле (проверяется assert'ом обвязки).
+# Правки 12:36: инжект = str.replace по всему тексту, и пока маркеры дублировались в
+# _shas()/PROV_RECIPE, замена съедала их и там — де-инжект становился пустой операцией
+# (git_sha == runtime_sha), т.е. провенанс выглядел заполненным, но был невосстановим.
+# Поэтому канонический список маркеров СОБРАН из частей (литерала нет) — см. _markers().
 K_BUILD_STAMP = {"commit": "@@COMMIT@@", "local_sha": "@@LOCAL_SHA@@",
                  "built_at": "@@BUILT@@"}   # метки заменяет tools/kaggle_tb8.sh
-GIT_COMMIT_BUILD = (K_BUILD_STAMP.get("commit") or "") or os.environ.get("TB8_BUILD_COMMIT", "")
+
+
+def _markers() -> dict[str, str]:
+    """Канонические маркеры инжекта. Собираются как '@@' + ТЕГ + '@@', поэтому слитный
+    литерал в файле НЕ встречается, а str.replace обвязки трогает только K_BUILD_STAMP.
+    Теги заданы СЛОВАМИ, а не из ключей dict: у built_at тег BUILT (замер 12:46:
+    f"@@{k.upper()}@@" давал @@BUILT_AT@@ — де-инжект становился мусорным sha, молча).
+    Теги обязаны совпадать с tools/kaggle_tb8.sh (проверяется тестом
+    tests/test_tb8_crash_dump.py::test_markers_match_wrapper_script)."""
+    tags = {"commit": "COMMIT", "local_sha": "LOCAL_SHA", "built_at": "BUILT"}
+    return {k: "@@" + t + "@@" for k, t in tags.items()}
 
 
 def _stamp_val(key: str) -> str:
+    """Единственный читатель метки сборки. Запасной env оставлен ОДНИМ проходом (ревью
+    порта круга 2, п.4: прежние «мёртвые двойники» :47/:154 перечитывали env, который
+    здесь уже прочитан). При заменённом маркере env не участвует."""
     v = K_BUILD_STAMP.get(key) or ""
+    if v == _markers().get(key, "@@"):      # маркер не заменён (пуш мимо обвязки)
+        v = ""
     if not v:
         v = os.environ.get("TB8_LOCAL_SHA" if key == "local_sha" else "TB8_BUILD_COMMIT", "")
     return v
 
 
-def _git(run_cmd: str) -> str:
-    import subprocess
+# КЛЮЧИ ПРОВЕНАНСА (ревью порта круга 2, MAJOR п.1/п.2). В артефакте ДВА разных sha кода:
+#   meta.script_sha        = sha ГИТОВОГО (неинжектнутого) файла — вот что проверяет G7
+#                            (`git show <git_commit>:<script>` обязан совпасть);
+#   meta.kernel_runtime_sha = sha ЗАЛИТЫХ байтов (= __file__ на Kaggle) — восстанавливается
+#                            из гитового файла обратным заменением трёх меток (см. _shas()).
+# Раньше script_sha = sha залитых байтов ⇒ G7 красный на ПЕРВОМ успешном артефакте,
+# а P2 с `continue` выключал и P4-проверки (store/local sha не проверялись вовсе).
+PROV_RECIPE = ("script_sha = sha git-блоба SELF_PATH на git_commit; kernel_runtime_sha = sha "
+               "залитого файла = того же текста, где три маркера K_BUILD_STAMP заменены на "
+               "значения; обратная замена значений на маркеры восстанавливает script_sha "
+               "(маркеры встречаются в файле РОВНО по одному разу — см. _markers() и assert "
+               "в tools/kaggle_tb8.sh); зеркало — logs/E16s/sb6_tb8_build_manifest_r3.txt")
+
+
+def _shas() -> tuple[str, str]:
+    """(sha залитых байтов, sha гитового файла). Второй получается ОБРАТИМЫМ снятием
+    инжекта — если снять не удалось, возвращаем пустую строку (гейт сам покраснеет)."""
     try:
-        return subprocess.run(run_cmd, shell=True, capture_output=True, text=True,
-                              timeout=20).stdout.strip()
-    except Exception:      # noqa: BLE001 — на Kaggle git может отсутствовать
-        return ""
+        with open(__file__, "rb") as fh:
+            raw = fh.read()
+    except OSError:
+        return "", ""
+    runtime = hashlib.sha256(raw).hexdigest()
+    txt = raw.decode("utf-8")
+    mk = _markers()
+    for key in ("commit", "local_sha", "built_at"):
+        marker = mk[key]
+        val = str(K_BUILD_STAMP.get(key) or "")
+        if val and val != marker:
+            txt = txt.replace(val, marker)
+    git_sha = hashlib.sha256(txt.encode("utf-8")).hexdigest()
+    # само-гейт: после обратного заменения ВСЕ маркеры обязаны вернуться (по одному разу)
+    for marker in mk.values():
+        if txt.count(marker) != 1:
+            return runtime, ""
+    return runtime, git_sha
+
+
+# Коммит сборки: либо передан меткой (инжект tools/kaggle_tb8.sh), либо пусто и main()
+# фейлится по G7. Резервной ветки на `git rev-parse HEAD` БОЛЬШЕ НЕТ (ревью порта круга 2,
+# п.4): локальный/degraded-прогон подписал бы артефакт ТЕКУЩИМ HEAD, и это выглядело бы
+# как коммит сборки; мёртвый дубль GIT_COMMIT_MAIN убран в том же коммите (пункт 9).
+GIT_COMMIT_BUILD = _stamp_val("commit")
 
 
 # КЛЮЧИ ПРОВЕНАНСА — ровно те имена, которые читает tools/gate_provenance.py
 # (SHA_KEYS=("script_sha",...) , COMMIT_KEYS=("git_commit",...) — строки 52–54).
 # Прежние имена git_commit_build/local_script_sha гейтом НЕ читались (ревью круга 3,
 # Q2) ⇒ свежий артефакт получил бы P1_COMMIT_MISSING, а не-успешные дампы —
-# P1_SHA_MISSING. Локальный git на Kaggle недоступен ⇒ commit берётся из env сборки
-# (его пишет tools/kaggle_tb8.sh), при пустом env — коммит текущего дерева.
-GIT_COMMIT_MAIN = GIT_COMMIT_BUILD or _git("git rev-parse HEAD")
+# P1_SHA_MISSING. Локальный git на Kaggle недоступен ⇒ commit берётся ТОЛЬКО из метки
+# сборки; при пустой метке main() фейлится по G7 (резервная ветка на `git rev-parse HEAD`
+# убрана: ревью порта круга 2, п.4 — локальный прогон подписал бы артефакт ТЕКУЩИМ HEAD).
 # ЗАМЕР 11:55 (версия 2, wall 0.3 с, crash-дамп на месте): жёсткий путь
 # /kaggle/input/prism-e16s-sb2-store/... дал FileNotFoundError — Kaggle монтирует
 # датасет по дашфицированному ЗАГОЛОВКУ, а не по id, и имя каталога может отличаться.
@@ -81,12 +137,15 @@ STORE_CANDIDATES_GLOBS = ("/kaggle/input/datasets/*/*/sb2_store_b4.pt",
                           "/kaggle/input/*/sb2_store_b4.pt")
 
 
+_STORE_CANDIDATES: tuple[str, ...] = ()
+
+
 def resolve_store() -> str:
-    """Поиск стора в монтировании Kaggle. ЗАМЕРЫ: v1 — envs из metadata не применяются;
-    v2 — нет пути по id датасета; v3 — /kaggle/input содержит ЕДИНСТВЕННЫЙ каталог
-    `datasets/`, т.е. монтаж выглядит /kaggle/input/datasets/<user>/<slug>/… (выведено из
-    listing в сообщении ошибки, не угадано). Поэтому: glob'ы + страховочный os.walk,
-    а решение о подлинности принимает НЕ путь, а sha/bytes-assert ниже."""
+    """Поиск стора в монтировании Kaggle; ВСЕ кандидаты сохраняются в _STORE_CANDIDATES
+    (ревью порта круга 2, п.3а: «мерили по копии из чужого датасета» обязано отличаться от
+    «мерили по заявленному пути» чем-то, кроме веры в sha). Вызывается ИЗ main под try,
+    чтобы отказ монтирования дал _crash.json с провенансом (п.3б)."""
+    global _STORE_CANDIDATES
     import glob
     seen: list[str] = []
     for pat in STORE_CANDIDATES_GLOBS:
@@ -98,18 +157,19 @@ def resolve_store() -> str:
             dirs[:] = [d for d in dirs if d not in (".ipynb_checkpoints",)]
             if "sb2_store_b4.pt" in files:
                 seen.append(os.path.join(root, "sb2_store_b4.pt"))
+    _STORE_CANDIDATES = tuple(seen)
     if not seen:
-        listing = []
-        for root, dirs, files in os.walk("/kaggle/input"):
-            listing.append((root, sorted(dirs)[:8], sorted(files)[:8]))
-            if len(listing) > 24:
-                break
-        raise FileNotFoundError(f"стор не найден (globs={STORE_CANDIDATES_GLOBS}); tree={listing}")
+        # listing ДВУХ уровней (п.3в: прежний одноуровневый печатал то, что и так известно,
+        # пока glob искал глубже)
+        listing = sorted(set(glob.glob("/kaggle/input/*") + glob.glob("/kaggle/input/*/*")))[:40]
+        raise FileNotFoundError(f"стор не найден (globs={STORE_CANDIDATES_GLOBS}); "
+                                f"listing={listing}")
     return seen[0]
 
 
-STORE = resolve_store() if os.path.isdir("/kaggle/input") else \
-    "/kaggle/input/prism-e16s-sb2-store/sb2_store_b4.pt"
+# ПУСТО на уровне модуля: путь определяется в main (п.3б). Пустая строка не может
+# «молча подменить объект измерения» — любой open() на ней падает в дамп.
+STORE = ""
 # исходный домашний путь стора (отсюда залит датасет; sha считался здесь же)
 LOCAL_STORE_ORIGINAL = "/data/e16s_sb2/sb2_store_b4.pt"
 # sha стора — факт из /data/e16s_sb2/sb2_store_b4_manifest.json:store_sha256 (G7/прав.10)
@@ -150,17 +210,19 @@ def dump_json(o: dict, path: str) -> None:
 
 def _provenance() -> dict:
     """Мета для ВСЕХ трёх дампов (штатный/_partial/_crash): тройка G7 в канонических
-    именах. script_sha — sha ЭТОГО файла; git_commit — коммит сборки (env) или HEAD."""
-    try:
-        with open(__file__, "rb") as fh:
-            sha = hashlib.sha256(fh.read()).hexdigest()
-    except OSError:
-        sha = ""
-    return {"script": SELF_PATH, "script_sha": sha,
-            "git_commit": GIT_COMMIT_MAIN,
+    именах. script_sha — ГИТОВЫЙ файл (то, что проверяет гейт), kernel_runtime_sha —
+    залитые байты (ревью порта круга 2, п.1/п.2)."""
+    runtime, git_sha = _shas()
+    return {"script": SELF_PATH, "script_sha": git_sha,
+            "kernel_runtime_sha": runtime,
+            "git_commit": GIT_COMMIT_BUILD,
+            "build_stamp": {k: str(K_BUILD_STAMP.get(k) or "") for k in
+                            ("commit", "local_sha", "built_at")},
+            "provenance_recipe": PROV_RECIPE,
             "run": RUN, "tz": TZ_REF,
             "local_source": {"script": LOCAL_SCRIPT,
-                             "script_sha": _stamp_val("local_sha") or os.environ.get("TB8_LOCAL_SHA", "")},
+                             "script_sha": _stamp_val("local_sha")},
+            "store_candidates": list(_STORE_CANDIDATES),
             "wall_total_s": round(time.time() - T0, 1)}
 
 
@@ -252,18 +314,23 @@ def p_rank_mc(delta: float, rk: int, n_null: int, nsim: int = 200_000,
 
 
 def main() -> int:
+    global STORE
     assert torch.cuda.is_available(), "порт определён как T4-путь; GPU обязателен"
     assert GIT_COMMIT_BUILD and len(GIT_COMMIT_BUILD) >= 8, \
         "G7 fail-fast: commit сборки не передан (ни K_BUILD_STAMP, ни env)"
     loc_sha = _stamp_val("local_sha")
     assert len(loc_sha) == 64, \
-        "G7 fail-fast: TB8_LOCAL_SHA (sha локального r2-скрипта) обязан прийти из env сборки"
+        "G7 fail-fast: TB8_LOCAL_SHA (sha локального r2-скрипта) обязан прийти из метки сборки"
+    runtime_sha, git_sha = _shas()
+    assert git_sha, "G7 fail-fast: де-инжект не идемпотентен — sha гитового файла не восстановим"
+    STORE = resolve_store()
     dev = torch.device("cuda")
     torch.set_num_threads(os.cpu_count() or 4)
     os.makedirs(OUT_DIR, exist_ok=True)
-    self_sha = _provenance()["script_sha"]
-    logline(f"start {RUN} kernel_sha={self_sha[:10]} local_sha={loc_sha[:10]} "
-            f"build_commit={GIT_COMMIT_BUILD[:8]} dev={torch.cuda.get_device_name(0)}")
+    logline(f"start {RUN} git_sha={git_sha[:10]} runtime_sha={runtime_sha[:10]} "
+            f"local_sha={loc_sha[:10]} build_commit={GIT_COMMIT_BUILD[:8]} "
+            f"store={STORE} cands={len(_STORE_CANDIDATES)} "
+            f"dev={torch.cuda.get_device_name(0)}")
 
     gate_fail: list[str] = []
 
@@ -706,10 +773,9 @@ def main() -> int:
         "meta": {"exp": "exp128-K", "tz": TZ_REF,
                  "machine": "kaggle-t4 (readout/softmax GPU; Σ/каналы/квант/bootstrap CPU — код r2)",
                  "marker": "TB8_K_DONE",
-                 "script": SELF_PATH, "script_sha": self_sha,
+                 **_provenance(),
                  "kernel_runtime_path": os.path.abspath(__file__),
-                 "local_source": {"script": LOCAL_SCRIPT, "script_sha": loc_sha},
-                 "git_commit": GIT_COMMIT_MAIN, "seed": SEED,
+                 "seed": SEED,
                  "device": torch.cuda.get_device_name(0), "store": STORE,
                  # sha стора — ДАННЫЕ, не код: ключ path рядом с *_sha256 уводит ключ в
                  # data-ветку гейта (gate_provenance :269-278), иначе _walk_provenance

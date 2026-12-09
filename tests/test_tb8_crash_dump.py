@@ -17,6 +17,7 @@ import os
 import re
 import sys
 import tempfile
+import subprocess
 import types
 from pathlib import Path
 
@@ -106,7 +107,19 @@ def main() -> int:
         # local_source+path); реплика — из констант порта, не на память
         names = []
         try:
+            # E7 проверяет КОНТРАКТ сборки: git_commit берётся ТОЛЬКО из метки сборки
+            # (GIT_COMMIT_MAIN больше не резервная ветка на `git rev-parse HEAD`, ревью
+            # порта круга 2 п.4) ⇒ локально он пуст и P1_COMMIT_MISSING краснеет ЧЕСТНО.
+            # Чтобы гейт проверял форму при реалистичном Kaggle-состоянии, ставим сюда
+            # валидный коммит (как это делает инжект tools/kaggle_tb8.sh).
+            mod.GIT_COMMIT_BUILD = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True,
+                text=True).stdout.strip()
+            assert len(mod.GIT_COMMIT_BUILD) >= 8, "нет git — E7 нечего проверять"
             loc_sha_t = hashlib.sha256((REPO / mod.LOCAL_SCRIPT).read_bytes()).hexdigest()
+            # crash-форма перечитывается с диска и пересобирается С ТЕМ ЖЕ commit,
+            # что и две другие (метка ставилась выше) — иначе сравниваем разные состояния
+            body["meta"]["git_commit"] = mod.GIT_COMMIT_BUILD
             part = {"status": "after_c4", "D": {"pass-0": 0.42},
                     "meta": mod._provenance()}
             final = {"meta": {**mod._provenance(),
@@ -146,3 +159,76 @@ if __name__ == "__main__":
 def test_tb8_crash_dump() -> None:      # pytest-обёртка (гейт G1: файл без тестов красен)
     assert main() == 0
 
+
+
+# ------------------------------------------------------------------ провенанс сборки (r3k)
+def _load_port_mod():
+    import importlib.util as iu
+    sys.path.insert(0, os.path.join(REPO, "experiments", "e16"))
+    spec = iu.spec_from_file_location(
+        "tb8k", os.path.join(REPO, "experiments", "e16", "sb6_tb8_alloc_k.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)      # импорт не трогает GPU/стор (всё в main)
+    return mod
+
+
+def test_markers_unique_in_git_file():
+    """Ровно одно вхождение каждого маркера: при двух str.replace обвязки съедает
+    маркеры внутри функции де-инжекта — провенанс выглядит заполненным и невосстановим
+    (прецедент 12:36)."""
+    k = _load_port_mod()
+    src = open(os.path.join(REPO, "experiments", "e16", "sb6_tb8_alloc_k.py"),
+               encoding="utf-8").read()
+    for name, mk in k._markers().items():
+        assert src.count(mk) == 1, (name, mk, src.count(mk))
+
+
+def test_markers_match_wrapper_script():
+    """Имена маркеров в коде и в обвязке обязаны совпадать (расхождение = молча
+    невосстановимый sha; прецедент @@BUILT_AT@@, 12:46)."""
+    k = _load_port_mod()
+    wrap = open(os.path.join(REPO, "tools", "kaggle_tb8.sh"), encoding="utf-8").read()
+    for name, mk in k._markers().items():
+        assert wrap.count(mk) >= 2, (name, mk, wrap.count(mk))   # замена + пост-проверка
+
+
+def test_inject_then_deinject_is_identity(tmp_path):
+    """Известный ответ: залитые байты → де-инжект → sha гитового файла ТОЧНО."""
+    import hashlib
+    import shutil
+    k = _load_port_mod()
+    src_path = os.path.join(REPO, "experiments", "e16", "sb6_tb8_alloc_k.py")
+    git_blob = hashlib.sha256(open(src_path, "rb").read()).hexdigest()
+    dst = tmp_path / "script.py"
+    shutil.copy(src_path, dst)
+    commit, lsha, built = "a" * 40, "b" * 64, "2026-01-01T00:00:00Z"
+    txt = dst.read_text(encoding="utf-8")
+    rep = {"commit": commit, "local_sha": lsha, "built_at": built}
+    for mk, val in [(k._markers()[key], rep[key]) for key in k._markers()]:
+        assert txt.count(mk) == 1
+        txt = txt.replace(mk, val)
+    dst.write_text(txt, encoding="utf-8")
+    import importlib.util as iu
+    spec = iu.spec_from_file_location("tb8k_inj", str(dst))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    runtime, git_sha = mod._shas()
+    assert runtime == hashlib.sha256(txt.encode("utf-8")).hexdigest()
+    assert git_sha == git_blob, (git_sha[:12], git_blob[:12])
+    prov = mod._provenance()
+    assert prov["script_sha"] == git_blob and prov["git_commit"] == commit
+    assert prov["build_stamp"] == rep and prov["kernel_runtime_sha"] == runtime
+
+
+def test_uninjected_stamp_is_not_a_commit():
+    """Пуш мимо обвязки: незаменённый маркер НЕ должен притворяться коммитом."""
+    k = _load_port_mod()
+    assert k._stamp_val("commit") == "" or len(k._stamp_val("commit")) >= 8
+    assert k._stamp_val("commit") not in k._markers().values()
+
+
+def test_store_not_resolved_at_import():
+    """Путь стора определяется в main под try (ревью порта круга 2, п.3б): при импорте
+    он пуст, а не «прежний невалидный абсолют»."""
+    k = _load_port_mod()
+    assert k.STORE == "", k.STORE

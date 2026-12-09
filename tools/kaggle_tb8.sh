@@ -28,9 +28,14 @@ push)
   fi
   mkdir -p "$KDIR"
   cp "$KERNEL" "$KDIR/kernel.py"
+  cp "$KERNEL" "$KDIR/kernel_orig.py"   # для reverse-проверки инжекта (удаляется после)
   LOCAL_SHA=$(sha256sum "$LOCAL" | cut -d' ' -f1)
   COMMIT=$(git rev-parse HEAD)
   BUILT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  # ревью порта круга 2, п.4: раньше пустые COMMIT/LOCAL_SHA проходили сборку и падали
+  # через 8 часов на assert порта (потраченный GPU-слот) — фейлим СРАЗУ
+  [ ${#COMMIT} -ge 8 ] || { echo "BUILD_BLOCKED: пустой git commit"; exit 1; }
+  [ ${#LOCAL_SHA} -eq 64 ] || { echo "BUILD_BLOCKED: пустой sha локального скрипта"; exit 1; }
   # ЗАМЕР 11:44: 409 Conflict «title does not resolve to the specified id» — metadata id
   # обязан совпадать с REF (slug из заголовка), иначе Kaggle пытается завести ВТОРУЮ сессию;
   # Kaggle игнорирует "envs" из metadata (сессия умерла за 0.2 с на G7
@@ -42,17 +47,37 @@ import sys
 path, commit, lsha, built = sys.argv[1:5]
 s = open(path, encoding="utf-8").read()
 for k, v in (("@@COMMIT@@", commit), ("@@LOCAL_SHA@@", lsha), ("@@BUILT@@", built)):
-    assert k in s, f"маркер {k} не найден в {path}"
+    n = s.count(k)
+    # ровно одно вхождение: при двух и более str.replace меняет и маркеры внутри
+    # функции де-инжекта, и артефакт получает «заполненный», но невосстановимый
+    # провенанс (замер 12:36)
+    assert n == 1, f"маркер {k} встречается {n} раз (ожидался ровно 1) — не правь его в коде"
     s = s.replace(k, v)
-assert "@@" not in s.split("def ")[0], "не все метки заменены"
+for k in ("@@COMMIT@@", "@@LOCAL_SHA@@", "@@BUILT@@"):
+    assert k not in s, f"маркер {k} остался"
+# реверс-самопроверка: то же самое обратное заменением обязано вернуть исходный текст
+import hashlib
+orig = hashlib.sha256(open(path.replace("/kernel.py", "/kernel_orig.py"), "rb").read()).hexdigest()
+back = s
+for k, v in (("@@COMMIT@@", commit), ("@@LOCAL_SHA@@", lsha), ("@@BUILT@@", built)):
+    back = back.replace(v, k)
+assert hashlib.sha256(back.encode("utf-8")).hexdigest() == orig, \
+    "де-инжект не воспроизводит гитовый файл — не пушить"
 open(path, "w", encoding="utf-8").write(s)
-print(f"injected commit={commit[:8]} built={built}")
+print(f"injected commit={commit[:8]} built={built} reverse-check=OK")
 PYINJ
+  rm -f "$KDIR/kernel_orig.py"
   sha256sum "$KERNEL" "$LOCAL" "$KDIR/kernel.py" | awk 'BEGIN{
     lab[1]="  | git-file sha (до инжекта; восстановим из git)";
     lab[2]="  | local r2-script sha (= артефакт local_source.script_sha)";
     lab[3]="  | PUSHED kernel sha (= артефакт script_sha)"}
     {print $1, lab[NR]}' > "$KDIR/BUILD_MANIFEST"
+  # ревью порта круга 2, MAJOR п.1: манифест «залитый sha ↔ гитовый sha» жил только в /tmp
+  # и умирал вместе с ним — кладём его в logs/ (git), рядом с логом прогона
+  mkdir -p logs/E16s
+  { echo "# BUILD_MANIFEST exp128-K r3  built=$BUILT"
+    echo "# ref=$REF"
+    cat "$KDIR/BUILD_MANIFEST"; } > logs/E16s/sb6_tb8_build_manifest_r3.txt
   cat > "$KDIR/kernel-metadata.json" <<EOF
 {
  "id": "voroninmichael/prism-exp128-tb8-kaggle-t4",
@@ -125,6 +150,40 @@ wait)
   # от предыдущего неудачного wait (иначе гейты видят устаревший _partial рядом с полным)
   rm -f results/E16s/exp128_sb6_tb8_alloc_r3k_partial.json \
         results/E16s/exp128_sb6_tb8_alloc_r3k_crash.json
+  # Независимое подтверждение «залитый код == задеплоенный код» (ревью порта круга 2,
+  # MAJOR п.2): раньше надо было ВЕРИТЬ, что art.script_sha — это то, что реально исполнилось.
+  # Kaggle умеет отдавать исходник ядра (замер 12:50: kernels pull даёт байт-в-байт файл
+  # сборки), поэтому сверяем его sha с артефактом и де-инжектим к гитовому blob.
+  rm -rf /tmp/kpull; mkdir -p /tmp/kpull
+  timeout 300 kaggle kernels pull "$REF" -p /tmp/kpull >/dev/null 2>&1 \
+    || { echo "VERIFY_PULL_FAILED"; exit 1; }
+  .venv/bin/python - results/E16s/$(basename "$ARTF") /tmp/kpull <<'PYV'
+import hashlib, json, sys, glob, os
+art_path, pull_dir = sys.argv[1], sys.argv[2]
+src = glob.glob(os.path.join(pull_dir, "*.py"))
+assert len(src) == 1, src
+pushed = open(src[0], "rb").read()
+art = json.load(open(art_path, encoding="utf-8"))
+meta = art.get("meta", {}) or art.get("result", {}).get("meta", {})
+bs = meta.get("build_stamp") or {}
+rt, gs = meta.get("kernel_runtime_sha", ""), meta.get("script_sha", "")
+sha_pushed = hashlib.sha256(pushed).hexdigest()
+ok_runtime = sha_pushed == rt
+txt = pushed.decode("utf-8")
+for key, tag in (("commit", "COMMIT"), ("local_sha", "LOCAL_SHA"), ("built_at", "BUILT")):
+    val = str(bs.get(key) or "")
+    assert val and val != "@@%s@@" % tag, ("маркер не заменён", key)
+    txt = txt.replace(val, "@@%s@@" % tag)
+back = hashlib.sha256(txt.encode("utf-8")).hexdigest()
+print(f"VERIFY kernel_runtime_sha: pushed={sha_pushed[:12]} art={rt[:12]} MATCH={ok_runtime}")
+print(f"VERIFY де-инжект -> script_sha: {back[:12]} art={gs[:12]} "
+      f"MATCH={back == gs} (с сверкой с git-блобом — отдельной командой)")
+assert ok_runtime and back == gs, "провенанс залитого кода не подтверждён"
+print("VERIFY_SOURCE_OK")
+PYV
+  # вторая нога: тот же sha против гитового blob'а закоммиченной ревизии
+  GITSHA=$(git show "${COMMIT_PUSH:-HEAD}":"$KERNEL" 2>/dev/null | sha256sum | cut -d' ' -f1)
+  echo "NOTE: гитовый blob $KERNEL = ${GITSHA:0:12} (совпадение со script_sha проверяет gate_provenance)"
   echo "HARVEST_OK $ARTF -> results/E16s/ (лог в logs/E16s/sb6_tb8_alloc_r3k.log)"
   ;;
 verify)
