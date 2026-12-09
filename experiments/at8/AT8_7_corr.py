@@ -144,7 +144,14 @@ except ImportError:  # Kaggle: нет пакета prism — копии тех �
 
 MODEL = "/data/Qwen/Qwen3.5-0.8B"
 _STORE_LOCAL = os.path.join(ROOT, "results", "AT8", "AT8_7_main.json")
-_STORE_KAGGLE = "/kaggle/input/prism-at8-7-store/AT8_7_main.json"
+# Kaggle dataset-mount layout varies by Kaggle version (see probe in
+# experiments/e31_40/_e38_cache.py): /kaggle/input/<ds>/ (2026-10-25) vs
+# /kaggle/input/datasets/<user>/<ds>/ (exp32r31 layout; observed on corr v2
+# run 08.12: /kaggle/input = ['datasets', 'notebooks']) — probe both.
+_STORE_KAGGLE_CANDIDATES = (
+    "/kaggle/input/prism-at8-7-store/AT8_7_main.json",
+    "/kaggle/input/datasets/voroninmichael/prism-at8-7-store/AT8_7_main.json",
+)
 MACHINE = "at8_7-corr-r1"
 TEMP = 0.7          # = main
 K = 8              # = main k
@@ -221,14 +228,26 @@ def _gen(tk, mo, text: str, max_new: int, temp: float, seed: int,
 
 
 def _resolve_store(explicit: str | None = None) -> str:
-    """Store path: explicit → env → Kaggle-датасет → локальный (disk-only, только чтение)."""
+    """Store path: explicit → env → Kaggle-датасет (оба layout'а) → локальный (disk-only, только чтение)."""
     if explicit:
         return explicit
     env = os.environ.get("PRISM_CORR_STORE")
     if env:
         return env
-    if os.path.exists(_STORE_KAGGLE):
-        return _STORE_KAGGLE
+    for p in _STORE_KAGGLE_CANDIDATES:
+        if os.path.exists(p):
+            return p
+    # Loud miss (bare FileNotFoundError не показывает, где искали — corr v2):
+    if os.path.isdir("/kaggle/input"):
+        try:
+            listing = " ".join(
+                (e + "/" if os.path.isdir(os.path.join("/kaggle/input", e)) else e)
+                for e in sorted(os.listdir("/kaggle/input")))
+        except OSError:
+            listing = "<listdir failed>"
+        print(f"# STORE MISS: /kaggle/input = [{listing}]; "
+              f"probed {_STORE_KAGGLE_CANDIDATES}; fallback {_STORE_LOCAL}",
+              flush=True)
     return _STORE_LOCAL
 
 
