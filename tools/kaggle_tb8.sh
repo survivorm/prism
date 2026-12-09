@@ -9,7 +9,10 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 SELF=$(readlink -f "$0")   # NIT круга 4: exec "$0" ломался при относительном вызове
-REF=voroninmichael/prism-exp128-tb8-k
+REF=voroninmichael/prism-exp128-tb8-kaggle-t4
+# замер 09:40: id="...-tb8-k" не совпал с dashified-title => Kaggle завёл сессию по slug
+# "...-kaggle-t4" (version 1); повторный push с новым id удвоил бы сессию на том же
+# дереве кода, поэтому REF ретаргетнут на фактический slug (kernel.py не тронут)
 KDIR=/tmp/ktb8
 OUT=/tmp/ktb8out
 LOCAL=experiments/e16/sb6_tb8_alloc.py
@@ -51,7 +54,7 @@ EOF
   # форма как во всех прочих обвязках: timeout + -p + лог
   timeout 300 kaggle kernels push -p "$KDIR" >/tmp/ktb8_push.log 2>&1 || { tail -5 /tmp/ktb8_push.log; exit 1; }
   tail -2 /tmp/ktb8_push.log
-  shift || true; exec "$SELF" wait
+  shift || true; exec bash "$SELF" wait   # bash-форма: файла без +x (замер 09:40 Permission denied)
   ;;
 wait)
   # Q2B ревью круга 2: на ЛЮБОМ терминальном статусе сначала забираем output
