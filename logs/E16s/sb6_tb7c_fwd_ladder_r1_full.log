@@ -1,0 +1,42 @@
+[scope] REDUCE (из пилота: (t_fwd_64+t_fit_64)×(512/64) > 3600 ИЛИ t_fwd_64×(512/64) > 3600 → REDUCE (fp+rtn{4,2}+gptq{4,2}); гейты не пройдены → NOT_VERIFIED)
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp126_tb7c_fwd_ladder_r1
+[trackio] stage docs @ 0s
+[docs] доков 512 позиций 30748 (стор 31772)
+[G-align] OK
+[trackio] stage model @ 3s
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:  34%|███▍      | 110/320 [00:00<00:00, 1069.68it/s]Loading weights:  68%|██████▊   | 217/320 [00:00<00:00, 923.73it/s] Loading weights:  97%|█████████▋| 311/320 [00:00<00:00, 916.68it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 939.57it/s]
+[trackio] stage nodes @ 3s
+[fp] build 0с fit 0с fwd 4405с metrics 419с KL=0.00000 (всего 4827с)
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:00<00:52,  6.11it/s]Loading weights:  48%|████▊     | 153/320 [00:00<00:00, 686.71it/s]Loading weights:  74%|███████▍  | 237/320 [00:00<00:00, 739.99it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 676.30it/s]
+/home/survivor/work/prism/experiments/e16/sb6_tb7c_fwd_ladder.py:457: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:822.)
+  d_emb = float((model.model.embed_tokens.weight - emb_before).abs().max())
+[rtn4] build 2с fit 0с fwd 11125с metrics 555с KL=0.21395 (всего 16651с)
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:  21%|██        | 67/320 [00:00<00:00, 641.78it/s]Loading weights:  44%|████▍     | 142/320 [00:00<00:00, 679.75it/s]Loading weights:  79%|███████▉  | 252/320 [00:00<00:00, 850.10it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 786.86it/s]
+[rtn2] build 15с fit 0с fwd 1024с metrics 208с KL=10.89670 (всего 17929с)
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:00<00:56,  5.63it/s]Loading weights:  53%|█████▎    | 170/320 [00:00<00:00, 756.09it/s]Loading weights:  84%|████████▍ | 270/320 [00:00<00:00, 829.16it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 719.88it/s]
+[gptq4] build 4337с fit 4337с fwd 10587с metrics 159с KL=0.05136 (всего 33083с)
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:00<00:45,  7.00it/s]Loading weights:  88%|████████▊ | 280/320 [00:00<00:00, 1396.33it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 1204.85it/s]
+[gptq2] build 469с fit 469с fwd 640с metrics 179с KL=7.99211 (всего 34439с)
+[trackio] stage gates @ 34440s
+[G-a] max KL(F‖F) = 0.000e+00 (порог 1e-20)
+[G-b] corr = 1.000000 (≥0.999), mean KL(fp-машина, стор) = 3.098e-12 (≤1e-4) → OK
+[G-экв] max|Δ|(rtn4) = 0.000e+00 (порог 1e-12)
+[G-NaN] OK
+[G-tied] OK (data_ptr + побайто-идентичность на каждом узле)
+[trackio] stage stats @ 34442s
+[stats] nodes=['fp', 'rtn4', 'rtn2', 'gptq4', 'gptq2'] wall=34444с
+[trackio] stage answers @ 34445s
+[q] Q1=UNANSWERABLE (указаны узлы: {'b4': 'YES', 'b2': 'NO'}); Q2={'D2_over_rtn8': 'UNANSWERABLE', 'D2_over_rtn4': 50.9666}; Q3=UNANSWERABLE (согласованных битов: 1); Q4=ANSWER_YES
+[out] /home/survivor/work/prism/results/E16s/exp126_tb7c_fwd_ladder_r1.json  D(rtn4)=0.21352 D(rtn2)=10.88253 rho(b4)=0.7589 wall=34444с
+TB7C_LADDER_DONE
+[cleanup] /data/e16s_tb7c/acts_full удалён
+* Run finished. Uploading logs to Trackio (please wait...)
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0
