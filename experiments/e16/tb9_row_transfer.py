@@ -42,9 +42,9 @@ from tools.artifact_io import dump_json_atomic  # noqa: E402
 STORE = "/data/e16s_sb2/sb2_store_b4.pt"
 R3 = str(ROOT / "results" / "E16s" / "tb9_object_validity_r3.json")
 PUB = str(ROOT / "results" / "E16s" / "exp128_sb6_tb8_alloc_r3k.json")
-OUT = str(ROOT / "results" / "E16s" / "tb9_row_transfer_r1.json")
-RUN_NAME = "tb9_row_transfer_r1"
-REVISION = "r1"
+OUT = str(ROOT / "results" / "E16s" / "tb9_row_transfer_r2.json")
+RUN_NAME = "tb9_row_transfer_r2"
+REVISION = "r2"
 CHUNK = 512
 MIN_AVAIL_GB = 12.0
 PEAK_GB = 2.0
@@ -127,7 +127,17 @@ def main() -> int:
     E_sel = st["E_F"][torch.from_numpy(rows)].float().numpy()
     del st
     n, nsel = hF.shape[0], E_sel.shape[0]
-    n_emb = nsel // 64          # блок = 3880 строк E; в выборке по ~41 строке на блок
+    # СЕТКА БЛОКОВ — ПО ИНДЕКСАМ СТРОК, а не «по 41 строки подряд».
+    # В r1 я взяла n_emb = nsel // 64 = 40 и reduceat по позиции: это дало 66 отрезков
+    # вместо 64 и, что важнее, молча смешало блоки РАЗНОГО РАЗМЕРА — в выборке блок 0
+    # занимает 955 строк из 2609 (36.6 %), а представлено лишь 36 блоков из 64.
+    EMB_BLK = 3880                      # 64 × 3880 = 248320 (sb6_tb8_alloc_k.py:182)
+    blk = rows // EMB_BLK
+    assert int(blk.max()) < 64 and int(blk.min()) >= 0, f"блок-индексы вне [0,64): {blk.min()}..{blk.max()}"
+    present = np.unique(blk)
+    cnt = np.array([(blk == b).sum() for b in range(64)])
+    log(f"сетка: блоков представлено {len(present)}/64, строк на блок min={cnt[cnt>0].min()} "
+        f"max={cnt.max()} (блок 0 = {cnt[0]} = {cnt[0]/nsel:.3f} выборки)")
 
     def dq(bits: int) -> np.ndarray:
         return (fake_quant(torch.from_numpy(E_sel), bits, GROUP)
@@ -184,13 +194,15 @@ def main() -> int:
     e4 = np.linalg.norm(d4, axis=1)
 
     def blocksum(v):
-        return np.add.reduceat(v, np.arange(0, nsel, n_emb))
+        """Сумма вклада по СТРОКАМ ДАННОГО БЛОКА (порядок = present, возростает)."""
+        return np.array([v[blk == b].sum() for b in present])
 
     pub = json.load(open(PUB)); c4 = np.array(pub["c4"]["dmg"])
     if len(c4) != 64 or abs(float(c4.sum()) - 2.84545) > 1e-3:
         FAILS.append(f"публичный c4.dmg не тот: len={len(c4)} sum={c4.sum():.5f}")
+    c4_present = c4[present]
     rng = np.random.default_rng(0)
-    null = [abs(sp(c4, rng.permutation(blocksum(qb)))) for _ in range(400)]
+    null = [abs(sp(c4_present, rng.permutation(blocksum(qb)))) for _ in range(400)]
 
     out = {
         "meta": {"run": RUN_NAME, "revision": REVISION, "store": STORE,
@@ -198,13 +210,20 @@ def main() -> int:
                  "script_sha": hashlib.sha256(Path(__file__).resolve().read_bytes()).hexdigest(),
                  "git_commit": subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
                                               capture_output=True, text=True).stdout.strip(),
-                 "n_pos": int(n), "n_rows": int(nsel), "rows_per_block": int(n_emb),
+                 "n_pos": int(n), "n_rows": int(nsel), "rows_per_block": int(cnt[0]),
+                 "blocks_present": int(len(present)),
+                 "block_grid": "blk = rows // 3880 (истинная сетка, 64 блока); в r1 было "
+                               "ошибочное nsel//64=40 строк на блок по позиции",
                  "wall_s": round(time.time() - T0, 1), "peak_rss_gb": round(rss_gb(), 3),
                  "avail_before_gb": round(avail_gb(), 1), "gate_fails": FAILS,
                  "statistic": "построчный вклад = 0.5·E_p[(Δz−E_pΔz)²] (Фишер, ≥0); "
                               "линейный член сохранён только как диагностика linear_term_diag и "
                               "НЕ является вкладом (в r0-смоуке ρ по линейному члену дал −0.012 "
                               "против +0.91 на квадратичном — статистика была ошибкой)",
+                 "rev_note": "r1 падал на blocksum (reduceat по nsel//64 дал 66 отрезков вместо 64); "
+                             "при разборе выяснилось, что сетка была неверна по сути: блок 0 "
+                             "в выборке = 955/2609 строк, а не ~41; KLD r1 досчитаны и "
+                             "совпали с r3 (A@4=0.04827 B=0.21398), артефакта r1 нет",
                  "provenance": {"A_B_KLD": "tb9_object_validity_r3.json:objects",
                                 "c4.dmg": "exp128_sb6_tb8_alloc_r3k.json:c4.dmg"}},
         "kld": {"A_emb4": kld_a4, "A_emb2": kld_a2, "B_prod_hidden": kld_b,
@@ -225,9 +244,19 @@ def main() -> int:
             "spearman_dnorm4_qA4": sp(e4, qa4),
             "spearman_enorm_block_qB": sp(blocksum(nrm), blocksum(qb)),
         },
+        "block_confound": {
+            "share_of_selection_in_block0": float(cnt[0] / nsel),
+            "share_of_top5pct_qA4_in_block0": float((blk[np.argsort(-qa4)[:int(nsel * 0.05)]] == 0).mean()),
+            "share_of_top20pct_qA4_in_block0": float((blk[np.argsort(-qa4)[:int(nsel * 0.20)]] == 0).mean()),
+            "share_of_top20pct_qB_in_block0": float((blk[np.argsort(-qb)[:int(nsel * 0.20)]] == 0).mean()),
+            "spearman_blockcnt_vs_sumqB": sp(cnt[present], blocksum(qb)),
+            "note": "если top-k на 100 % состоит из блока 0, а блок 0 = 37 % выборки, "
+                    "то построчный ρ раздуётся самим размером блока — читать вместе с topk",
+        },
         "vs_published_map": {
-            "spearman_c4_vs_sumqA4": sp(c4, blocksum(qa4)),
-            "spearman_c4_vs_sumqB": sp(c4, blocksum(qb)),
+            "spearman_c4_vs_sumqA4": sp(c4_present, blocksum(qa4)),
+            "spearman_c4_vs_sumqB": sp(c4_present, blocksum(qb)),
+            "n_blocks_used": int(len(present)),
             "perm_null95_abs": float(np.percentile(null, 95)),
             "perm_null_sd": float(np.std(null)),
             "n_perm": len(null),
