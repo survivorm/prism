@@ -47,7 +47,10 @@ push)
 }
 EOF
   echo "push: kernel_sha=$(sha256sum "$KDIR/kernel.py" | cut -c1-12) commit=${COMMIT:0:8}"
-  (cd "$KDIR" && kaggle kernels push -q) || exit 1
+  # -q у kernels push нет в этом CLI (замер 09.36: "unrecognized arguments: -q");
+  # форма как во всех прочих обвязках: timeout + -p + лог
+  timeout 300 kaggle kernels push -p "$KDIR" >/tmp/ktb8_push.log 2>&1 || { tail -5 /tmp/ktb8_push.log; exit 1; }
+  tail -2 /tmp/ktb8_push.log
   shift || true; exec "$SELF" wait
   ;;
 wait)
