@@ -2123,25 +2123,30 @@ git_commit), лог `logs/AT8/`, trackio `expAT8_7_nudge_r1`, маркер AT8_7
   - known-answer'ы: permutation_test (1/2001 / 1.0 / ValueError), paired_perm
     (p≈0.5 @ промежуточном эффекте, 1/2001 @ max, 1.0 @ degenerate a==b),
     paired_bootstrap (CI ⊇ point). Ревью-файл не переписан (чужой).
-- [ ] **Смоук nudge 1+1 (nice, CPU) на ПОЧИЩЕННОМ скрипте** — повторить после
-  фикса (первый смоук 15:1x, PID 636146, был на старом коде — только пайпинг).
-  **Повтор запущен 08.12 15:24-ч, PID 788293, `/tmp/at8_7_nudge_smoke2.log`:**
-  гейты 11d зелёные (`phrases_no_nums_guard vacuous=True` — тексты без чисел
-  задач, пустое пересечение по constructed; `cut_before_answer` 0 bad; flip/
-  break known-answer ok), в середине генерации (коробка LA≈29 из-за
-  параллельного sb6_tb7c, ~2.8 с/токен → смоук ~2–3 ч). Проверить: маркер
-  `AT8_7_NUDGE_SMOKE1_DONE` + `results/AT8/AT8_7_nudge_smoke1.json` (readout-
-  tail divergence должен быть непустым, м1).
-- [ ] **Кернелы пересобрать + перепушить:** corr → v2 (canonical slug
-  `prism-at8-7-correction-sc-vr`, **QUEUED с 12:03, v2 подтверждён**; watcher
-  жив, тот же slug → `/data/prism_kernels/at8_7_corr_out`), nudge → v1
-  (`prism-at8-7-nudge-text-sweep`, provisional id — canonical по
-  `kaggle kernels list` после первого пуша). Компил-гейт билдера прогнан
+- [x] **Смоук nudge 1+1 (nice, CPU) на ПОЧИЩЕННОМ скрипте — PASS (08.12, wall
+  14607 с, коробка загружена).** История: первый повтор (PID 788293,
+  `/tmp/at8_7_nudge_smoke2.log`) умер в correct-ветке: `ans, via = gen_cond(...)`
+  против возвращаемой тройки (ValueError; err-ветка была верной — дефект виден
+  только в correct-фазе). Фикс (коммит ddf1361), второй повтор PASS: маркер
+  `AT8_7_NUDGE_SMOKE1_DONE`, `results/AT8/AT8_7_nudge_smoke1.json status=ok`,
+  гейты 11d зелёные, `[ 1] N1=0.5 N4=0.5` (err), `[false 0] N0br=0.5` (correct).
+  **Корр-кернел v2 (Kaggle) умер за 4.5 мин: `FileNotFoundError
+  /kaggle/working/results/AT8/AT8_7_main.json`** — dataset-mount layout Kaggle
+  сменился: `/kaggle/input = ['datasets', 'notebooks']`, датасет теперь в
+  `/kaggle/input/datasets/voroninmichael/<ds>/` (тот же паттерн, что в
+  `_e38_cache.py`, задокументирован там же). Фикс в обоих скриптах (оба
+  layout'а + loud miss при промахе; локальный resolve проверен, фейк-Kaggle
+  прогон miss/hit OK) — коммит c649d9f. **corr v3 pushed** (QUEUED), nudge-пуш
+  уперся в «Maximum batch GPU session count of 2» (v1/v2 corr считают
+  сессиями) → ретрай-пушер `kaggle_kernel/_push_nudge_retry.sh` каждые 10 мин
+  (лог `/tmp/push_at8_7_nudge.log`, маркер `PUSH_NUDGE_DONE`), потом watcher
+  `_watch_slug.sh` на slug из `kaggle kernels list`.
+- [x] **Кернелы пересобрать + перепушить:** corr v2 → v3 (канонический slug
+  `prism-at8-7-correction-sc-vr`, v3 с фиксом store, 09.12 утра), nudge → v1
+  (`prism-at8-7-nudge-text-sweep`, provisional id в push_all.py — после первого
+  пуша сверить canonical по `kaggle kernels list`). Компил-гейт билдера прогнан
   11/11 + негативный тест (битая клетка падает, `!pip`-magic скипается).
-  **Автопушер** `kaggle_kernel/_push_nudge_when_free.sh` (pid-file,
-  лог `/tmp/push_at8_7_nudge.log`, маркер `PUSH_NUDGE_DONE`): ждёт ухода corr
-  из QUEUED/RUNNING (лимит 2 GPU-слота: v1+v2 corr считались как 2), затем
-  `push_all.py --exp at8_7_nudge`. Watcher nudge:
+  Watcher nudge:
   `setsid nohup bash kaggle_kernel/_watch_slug.sh
   voroninmichael/prism-at8-7-nudge-text-sweep /data/prism_kernels/at8_7_nudge_out
   >/dev/null 2>&1 < /dev/null &`
@@ -2242,15 +2247,12 @@ paired_bootstrap CI95 (AT8_7_analyze.py). Прежняя реализация (�
 script_sha+git_commit), лог `logs/AT8/`, trackio `expAT8_7_corr_r1`, маркер
 AT8_7_CORR_DONE. Коммит скрипта ДО прогона (G7).
 
-**Статус (08.12):** смоук 1 error+1 correct PASS (1687 с CPU, маркер есть;
-ранний сигнал: VRf break=2/8 на correct i=0 — негативное влияние ретроспективы
-уже видно при n=1). CPU-полный прогон ≈ 15–17 ч → **на Kaggle T4** (правило
-«часы → kaggle»): датасет `voroninmichael/prism-at8-7-store` (стор, sha
-pinned), кернел `voroninmichael/prism-at8-7-correction-sc-vr` v1 (GPU-clean
-`_gen` с `.to(device)`, в отличие от main-кернела с cpu-input+cuda-model),
-статус QUEUED, watcher `_watch_slug.sh` → `/data/prism_kernels/at8_7_corr_out`
-(лог `/tmp/watch_prism-at8-7-correction-sc-vr.log`). После COMPLETE: лог
-прочитать (COMPLETE ≠ успех), диск-only вердикт по S1–S5, ref-exp, коммит.
+**Статус (09.12):** v2 (Kaggle) **умёр за 4.5 мин** — dataset-mount layout:
+`/kaggle/input = ['datasets', 'notebooks']`, store ищется по старому пути
+(детали + фикс — в Запросе 17, коммит c649d9f). **v3 pushed 09.12 ~10:40**
+(QUEUED; оба layout'а пробуются, loud miss в лог). Watcher нужен заново:
+старый отработал на v2. После COMPLETE (≠ успех): лог прочитать, disk-only
+вердикт по S1–S5, ref-exp, коммит.
 
 **Границы (не менять):** стор `AT8_7_main.json` — только чтение; без регенерации;
 LoRA-слот AT8_6 не трогается; без правок verdict/ref-exp (дескриптор/практика).
