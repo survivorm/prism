@@ -2150,6 +2150,19 @@ git_commit), лог `logs/AT8/`, trackio `expAT8_7_nudge_r1`, маркер AT8_7
   `setsid nohup bash kaggle_kernel/_watch_slug.sh
   voroninmichael/prism-at8-7-nudge-text-sweep /data/prism_kernels/at8_7_nudge_out
   >/dev/null 2>&1 < /dev/null &`
+- [x] **Kaggle-device-bug (09.12, поймано прогоном, до данных):** nudge v1
+  (`prism-at8-7-nudge-text-sweep` v1, COMPLETE ≠ успех) поднялся со стора
+  (store-fix c649d9f работает: `store_sha16=dc01ed4f8dbf827c` в заголовке), но
+  упал за ~4.5 мин на `RuntimeError: Expected all tensors to be on the same
+  device, but found at least two devices, cuda:1 and cpu!` в
+  `stopping_criteria`: `AnswerStop.__call__` (at8_7_feas.py) возвращал
+  `torch.tensor([...])` на CPU при cuda:1 generate; smoke на CPU невидим
+  (оба тензора на cpu). Corr несёт тот же код → v3 бесполезен. Фикс
+  (коммит ниже): `device=input_ids.device`, CPU-ветка проверена прямым
+  вызовом. **corr v4 pushed** (QUEUED, несёт fix), **nudge v2** — ретрай-пушер
+  (PID в `/tmp/push_at8_7_nudge.pid`, лимит 2 GPU-сессий: займёт слот, когда
+  v3 упадёт на том же месте). **Просить пользователя: Cancel v3** (в очереди
+  с 10:47, бесполезен).
 - [ ] **По завершении: disk-only вердикт по H1–H4 + пересечение N1/SC (после corr)**
 
 **Границы (не менять):** стор main — только чтение; условия corr run не меняются (N1 —

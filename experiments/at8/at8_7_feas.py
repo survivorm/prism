@@ -254,7 +254,10 @@ class AnswerStop(StoppingCriteria):
     def __call__(self, input_ids, scores, **kwargs) -> bool:
         txt = self.tok.decode(input_ids[0][self.pl:], skip_special_tokens=True)
         m = ANS_DONE_RE.search(txt)
-        return torch.tensor([bool(m) and m.end() < len(txt)])
+        # device=input_ids.device: на GPU generate держит input_ids на cuda:N,
+        # CPU-тензор в StoppingCriteriaList даёт "found at least two devices"
+        # (поймано nudge v1 на T4; smoke на CPU невидим).
+        return torch.tensor([bool(m) and m.end() < len(txt)], device=input_ids.device)
 
 
 def prompt_of(q: str, style: str = "raw") -> str:
