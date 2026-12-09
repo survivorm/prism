@@ -31,7 +31,9 @@ push)
   LOCAL_SHA=$(sha256sum "$LOCAL" | cut -d' ' -f1)
   COMMIT=$(git rev-parse HEAD)
   BUILT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-  # ЗАМЕР 11:34: Kaggle игнорирует "envs" из metadata (сессия умерла за 0.2 с на G7
+  # ЗАМЕР 11:44: 409 Conflict «title does not resolve to the specified id» — metadata id
+  # обязан совпадать с REF (slug из заголовка), иначе Kaggle пытается завести ВТОРУЮ сессию;
+  # Kaggle игнорирует "envs" из metadata (сессия умерла за 0.2 с на G7
   # fail-fast, дамп crash.json на месте) => провенанс вшивается ВНУТРЬ файла сборки.
   # sha в артефакте = sha ЗАПУЩЕННОГО файла; sha git-файла отдельно пишется в BUILD_MANIFEST
   # (иначе G7 нечем проверять).
@@ -46,13 +48,13 @@ assert "@@" not in s.split("def ")[0], "не все метки заменены"
 open(path, "w", encoding="utf-8").write(s)
 print(f"injected commit={commit[:8]} built={built}")
 PYINJ
-  { sha256sum "$KERNEL" | sed 's#$#  # git-file (sha до инжекта, восстановим из git)#'
-    sha256sum "$LOCAL"  | sed 's#$#  # local r2-script (sha в артефакте)#'
-    sha256sum "$KDIR/kernel.py" | sed 's#$#  # PUSHED kernel (sha = артефакт script_sha)#'; } > "$KDIR/BUILD_MANIFEST"
+  { sha256sum "$KERNEL" | sed 's| .*|  | git-file sha (до инжекта; восстановим из git)|'
+    sha256sum "$LOCAL"  | sed 's| .*|  | local r2-script sha (он же в артефакте local_source)|'
+    sha256sum "$KDIR/kernel.py" | sed 's| .*|  | PUSHED kernel sha (= артефакт script_sha)|'; } > "$KDIR/BUILD_MANIFEST"
   cat > "$KDIR/kernel-metadata.json" <<EOF
 {
- "id": "voroninmichael/prism-exp128-tb8-k",
- "title": "Prism: exp128 TB8 kaggle T4",
+ "id": "voroninmichael/prism-exp128-tb8-kaggle-t4",
+ "title": "Prism: exp128 Tb8 Kaggle T4",
  "code_file": "kernel.py",
  "language": "python",
  "kernel_type": "script",
