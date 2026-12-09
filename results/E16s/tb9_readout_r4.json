@@ -1,0 +1,87 @@
+{
+ "meta": {
+  "run": "tb9_readout_r4",
+  "revision": "r4",
+  "store": "/data/e16s_sb2/sb2_store_b4.pt",
+  "script": "/home/survivor/work/prism/experiments/e16/tb9_readout.py",
+  "script_sha": "e5fa52fc0c405108f7de78a00ca1434b57aab0ac67a02e4bafa23a4be4252451",
+  "git_commit": "abc00f24b72b4f8d75d98015f314b00af12f5413",
+  "n_pos": 30748,
+  "n_rows": 2609,
+  "blocks_present": 36,
+  "wall_s": 49.7,
+  "peak_rss_gb": 0.841,
+  "avail_before_gb": 41.5,
+  "gate_fails": [],
+  "objects": {
+   "A": "E→E_q 4 бит, h точная (объект всей линии TB8)",
+   "B": "h_Q из полностью квантового форварда, E целая (прод)",
+   "0": "Δz≡0 (identity-контроль)"
+  },
+  "vocab_note": "усечённый vocab = 2609 строк-якорей (как во всей линии), agree@1 = argmax по этим строкам, НЕ по полным 248320"
+ },
+ "per_object": {
+  "A": {
+   "flip_share": 0.16739300117080785,
+   "kld_mean": 0.04826559252156588,
+   "sum_imp": -2789411.8374681068
+  },
+  "B": {
+   "flip_share": 0.25783790815662805,
+   "kld_mean": 0.21398051191235912,
+   "sum_imp": -22938569.691449936
+  },
+  "0": {
+   "flip_share": 0.0,
+   "kld_mean": -8.803591176919262e-19,
+   "sum_imp": 0.0
+  }
+ },
+ "ratios_B_over_A": {
+  "kld": 4.433396561261504,
+  "flip_share": 1.540314746454245,
+  "sum_imp_abs": 8.223443158637634,
+  "note": "величина «во сколько раз прод больше» зависит от readout — это и есть результат; порядок (B > A) во всех readout одинаков"
+ },
+ "dtype_fragility": {
+  "chunk512_vs_1024": {
+   "A": {
+    "flip_absdiff": 0.0,
+    "kld_absdiff": 4.665596381459025e-11
+   },
+   "B": {
+    "flip_absdiff": 0.0,
+    "kld_absdiff": 6.477016700756622e-10
+   },
+   "0": {
+    "flip_absdiff": 0.0,
+    "kld_absdiff": 4.800702178452945e-19
+   }
+  },
+  "retract": "ОТЗЫВ: в r3 я вписала сюда, что flip чувствителен к порядку fp32-операций (и объяснила этим падение G3 в r2). Этот же артефакт её опроверг: flip_absdiff = 0.0 РОВНО на обоих объектах, т.е. agree@1 по чанкам воспроизводится побайтово. Причина падения r2 — в моей логике сравнения веток чанкования (числа были равны уже в r2: 0.167393 vs 0.167393), она не измерена; объяснение механизмам не является фактом (п.11)"
+ },
+ "rank1_trap": {
+  "spearman_impA_impB": 1.0,
+  "expected": 1.0,
+  "why": "imp_строки = Σ_pos p_top1·Δz_top1 = Σ_pos p_top1·(Δh·E[строка]) линейна по Δh, поэтому РАНГИ по строкам не зависят от объекта (A и B отличаются множителем по позициям) ⇒ ρ≡1. Это НЕ перенос и НЕ подтверждение: статистика вырождена",
+  "within_block_median": 1.0
+ },
+ "readout_agreement_on_B": {
+  "spearman_blockflip_vs_blockfisher_mean": 0.6,
+  "spearman_blockflip_vs_blockfisher_sum": -0.6,
+  "rho_blocksize_vs_blockfishermean": -0.9999999999999999,
+  "n_blocks_with_ge_50_positions": 5,
+  "n_pos_max_group": 28203,
+  "n_pos_min_group": 99,
+  "degenerate_warning": "из 36 блоков топ-1 только 5 имеют ≥50 позиций, один блок содержит 28203 из 30748 позиций: по-блочный readout-контраст здесь фактически двухточечный и НЕ годится как подтверждение",
+  "excluded_blocks_nan_groups": 31,
+  "n_pos_per_top1_block_min": 0,
+  "n_pos_per_top1_block_max": 28203,
+  "blocks_with_zero_positions": 13,
+  "agg_key": "позиции сгруппированы по БЛОКУ СТРОКИ ТОКЕНА ТОП-1 (иначе flip по 30748 позициям и blk по 2609 строкам несопоставимы — на этом r1 и упал)",
+  "perm_null95_abs": 0.8999999999999998,
+  "spearman_positionwise": 0.3144490054465764,
+  "se0_positionwise": 0.00570293768398966,
+  "n_blocks": 36
+ }
+}
