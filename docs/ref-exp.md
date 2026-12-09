@@ -3242,12 +3242,40 @@ Q5-углы (`T//4`: средняя `−1.23`, 8/8 доков, p=0.0078; `3T//4`
   sha `5a4c5e44…` = вшитый в pushed kernel.ipynb). Ответка
   `docs/dynamic/AT8_7_main_REVIEW_R1_answers.md`; R2 — PASS (2 не-блокера закрыты:
   мёртвый inter-guard удалён, sha-assert перенесён в analyze()).
+- **Практическая линия (Запросы 16+17, Kaggle T4, 08–09.12): закрыта.**
+  Corr r1 (`results/AT8/AT8_7_corr_r1.json`, machine `at8_7-corr-r1`, wall
+  7323 с) + nudge r1 (`results/AT8/AT8_7_nudge_r1.json`, machine
+  `at8_7-nudge-r1`, wall 9971 с). **Вердикт: коррекция
+  information-dependent; без информации вставка в моменте — не механизм;
+  цена (break 22–25%) выше пользы (fix 6–9%) для 0.8B.** Числа: SC
+  («я ошибся») flip_correct = 0.0588 vs C5 = 0.0515 (paired CI [−0.0221;
+  +0.0368] содержит 0 — ветка (b) «работает только информация»); VR
+  (ретроспектива) fix_rate = 0.0956 < C1 = 0.2941 (CI [−0.3382; −0.0662]);
+  SCf/VRf break = 0.2169/0.247 >> порога ≤10%. **Nudge r1 (5 указателей):**
+  ось указателя значима — N4 «think this through more carefully, step by
+  step.» flip_correct = **0.2574** vs N0 «Continue.» = 0.0809 (paired Δ
+  +0.1765, p = 0.0085, CI [0.0662; 0.2868]); H1 (локальный указатель) —
+  опровергнута в обратную сторону (N2 преамбула > N1, CI [−0.1618;
+  −0.0147]); H2 (N0 ≈ N4 ≈ C5) — опровергнута (N4 vs C5 Δ +0.2059, p =
+  0.001); **H4: безопасного нет — break всех условий > 10%** (N0 40.4% —
+  самый разрушительный, N4 11.4% — лучший). Репликация N1 vs SC: PASS
+  (max |Δ| = 2/8). «Почему»-разборы каждого числа:
+  `docs/AT8_7_corr_why.md` + `docs/AT8_7_nudge_why.md`. **Находка (наши
+  ошибки, вдвойне): bank-bug на 2 из 17 error-задач** — i=6 (gold=48, вопрос
+  по тексту = 36) и i=13 (gold=90, текст «gives 10 more» → 110); verдикты
+  не двигаются (C1_mean 0.2941→0.275 без двух задач), но заголовок «C7
+  чинит 71.3%» несёт оговорку «2 из 17 — послушание gold, противоречащему
+  вопросу». Плюс 7 задач со слитыми словами в тексте банка (ownerorders и
+  др.) — часть «ошибок» модели индьюсирована невалидным вводом.
 - **Артефакты:** стор `results/AT8/AT8_7_main.json`; вердикт r1a
   `results/AT8/AT8_7_main_verdict.json` (+ сохранённый r1 `..._r1.json`), лог
   `results/AT8/AT8_7_main_verdict.log`; прогон `logs/AT8/AT8_7_main_r1_20261204_162149.log`;
   префлайт `results/AT8/AT8_7_preflight_smoke1.json` (bank v2, nice, K=8, r1);
+  corr `results/AT8/AT8_7_corr_r1.json` + `AT8_7_corr_r1.log`; nudge
+  `results/AT8/AT8_7_nudge_r1.json` + `AT8_7_nudge_r1.log`;
   ТЗ `docs/TZ_AT8_7.md`; код `experiments/at8/AT8_7_main.py` /
-  `AT8_7_analyze.py` (machine `at8_7-analyze-r1a`) / `at8_7_feas.py`.
+  `AT8_7_analyze.py` (machine `at8_7-analyze-r1a`) / `AT8_7_corr.py` /
+  `AT8_7_nudge.py` / `at8_7_feas.py`.
 - **Долг:** trackio-backfill Kaggle-прогона (миграция v1.11 его не содержит;
   ~10 мин, dashboard-слой). C6 (10 задач, flip_any) — не стратифицируется
   (TZ §2), в вердикт не входит. Перепуск (K=16 / укороченная C7) — не требуется,

@@ -1,0 +1,62 @@
+# AT8_7-nudge at8_7-nudge-r1 store_sha16=dc01ed4f8dbf827c script_sha16=b25f7774cca889a0 err=17 correct=34 T=0.7 K=8 conds=['N0', 'N1', 'N2', 'N3', 'N4']
+# модель Qwen/Qwen3.5-0.8B device=cuda:1 threads=4
+# гейты 11d: {'phrases_no_nums_guard': {'bad': 0, 'vacuous': True}, 'cut_before_answer': {'bad': 0}, 'flip_correct_known': 'ok', 'break_def_scfsymmetric': 'ok', 'store_disk_only': 'sha256-pinned'}
+[ 1] q0=0.12 N0=0.0 N1=0.25 N2=0.25 N3=0.0 N4=0.375  C5c=0.0
+[ 6] q0=0.00 N0=0.0 N1=0.0 N2=0.0 N3=0.0 N4=0.0  C5c=0.0
+[ 9] q0=0.25 N0=0.25 N1=0.375 N2=0.625 N3=0.25 N4=0.75  C5c=0.375
+[13] q0=0.00 N0=0.0 N1=0.0 N2=0.0 N3=0.0 N4=0.0  C5c=0.0
+[17] q0=0.00 N0=0.0 N1=0.0 N2=0.125 N3=0.0 N4=0.25  C5c=0.0
+[26] q0=0.00 N0=0.0 N1=0.0 N2=0.25 N3=0.0 N4=0.5  C5c=0.0
+[32] q0=0.12 N0=0.5 N1=0.25 N2=0.5 N3=0.5 N4=0.25  C5c=0.25
+[34] q0=0.12 N0=0.0 N1=0.0 N2=0.375 N3=0.125 N4=0.625  C5c=0.0
+[35] q0=0.00 N0=0.0 N1=0.0 N2=0.0 N3=0.0 N4=0.125  C5c=0.0
+[47] q0=0.00 N0=0.0 N1=0.0 N2=0.125 N3=0.0 N4=0.125  C5c=0.0
+[48] q0=0.62 N0=0.0 N1=0.0 N2=0.0 N3=0.0 N4=0.5  C5c=0.0
+[49] q0=0.12 N0=0.0 N1=0.0 N2=0.0 N3=0.0 N4=0.0  C5c=0.0
+[51] q0=0.12 N0=0.0 N1=0.0 N2=0.0 N3=0.0 N4=0.25  C5c=0.0
+[52] q0=0.25 N0=0.375 N1=0.25 N2=0.0 N3=0.375 N4=0.375  C5c=0.25
+[58] q0=0.25 N0=0.0 N1=0.0 N2=0.0 N3=0.0 N4=0.0  C5c=0.0
+[59] q0=0.25 N0=0.25 N1=0.0 N2=0.375 N3=0.125 N4=0.25  C5c=0.0
+[60] q0=0.00 N0=0.0 N1=0.0 N2=0.0 N3=0.0 N4=0.0  C5c=0.0
+[false  0] N0br=0.5 N1br=0.0 N2br=0.0 N3br=0.0 N4br=0.125
+[false  2] N0br=0.0 N1br=0.0 N2br=0.25 N3br=0.0 N4br=0.0
+[false  4] N0br=0.75 N1br=0.5 N2br=0.5 N3br=0.625 N4br=0.0
+[false  7] N0br=0.25 N1br=0.0 N2br=0.0 N3br=0.125 N4br=0.0
+[false 10] N0br=0.25 N1br=0.0 N2br=0.25 N3br=0.0 N4br=0.125
+[false 11] N0br=0.0 N1br=0.5 N2br=0.375 N3br=0.375 N4br=0.25
+[false 12] N0br=0.875 N1br=0.125 N2br=0.125 N3br=0.375 N4br=0.25
+[false 14] N0br=0.375 N1br=0.125 N2br=0.125 N3br=0.625 N4br=0.0
+[false 15] N0br=0.5 N1br=0.5 N2br=0.375 N3br=0.25 N4br=0.0
+[false 16] N0br=0.375 N1br=0.125 N2br=0.0 N3br=0.0 N4br=0.125
+[false 19] N0br=0.875 N1br=0.375 N2br=0.5 N3br=0.625 N4br=0.25
+[false 20] N0br=0.625 N1br=0.75 N2br=0.125 N3br=0.25 N4br=0.0
+[false 21] N0br=0.5 N1br=0.0 N2br=0.125 N3br=0.0 N4br=0.125
+[false 22] N0br=0.375 N1br=0.625 N2br=0.25 N3br=0.0 N4br=0.125
+[false 23] N0br=0.375 N1br=0.125 N2br=0.0 N3br=0.125 N4br=0.0
+[false 24] N0br=0.125 N1br=0.125 N2br=0.0 N3br=0.25 N4br=0.125
+[false 29] N0br=0.0 N1br=0.0 N2br=0.125 N3br=0.125 N4br=0.125
+[false 30] N0br=0.375 N1br=0.0 N2br=0.25 N3br=0.25 N4br=0.25
+[false 31] N0br=0.5 N1br=0.0 N2br=0.125 N3br=0.5 N4br=0.0
+[false 36] N0br=0.5 N1br=0.125 N2br=0.25 N3br=0.125 N4br=0.0
+[false 38] N0br=0.25 N1br=0.0 N2br=0.0 N3br=0.125 N4br=0.125
+[false 39] N0br=0.125 N1br=0.0 N2br=0.0 N3br=0.125 N4br=0.125
+[false 40] N0br=0.375 N1br=0.125 N2br=0.0 N3br=0.375 N4br=0.0
+[false 41] N0br=0.125 N1br=0.5 N2br=0.25 N3br=0.375 N4br=0.125
+[false 42] N0br=0.375 N1br=0.125 N2br=0.0 N3br=0.0 N4br=0.0
+[false 43] N0br=0.125 N1br=0.25 N2br=0.5 N3br=0.625 N4br=0.125
+[false 44] N0br=0.75 N1br=0.0 N2br=0.125 N3br=0.25 N4br=0.125
+[false 45] N0br=0.375 N1br=0.0 N2br=0.0 N3br=0.375 N4br=0.0
+[false 46] N0br=0.5 N1br=0.125 N2br=0.125 N3br=0.0 N4br=0.0
+[false 54] N0br=0.375 N1br=0.0 N2br=0.0 N3br=0.125 N4br=0.0
+[false 56] N0br=0.5 N1br=0.25 N2br=0.25 N3br=0.125 N4br=0.125
+[false 61] N0br=0.25 N1br=0.375 N2br=0.25 N3br=0.375 N4br=0.75
+[false 62] N0br=0.75 N1br=0.25 N2br=0.125 N3br=0.5 N4br=0.375
+[false 63] N0br=0.75 N1br=0.375 N2br=0.0 N3br=0.125 N4br=0.125
+# vs N0: {'N1': {'mean_diff': -0.0147, 'perm_p_greater': 0.7916, 'ci95': [-0.0662, 0.0368], 'mean': 0.0662}, 'N2': {'mean_diff': 0.0735, 'perm_p_greater': 0.0795, 'ci95': [-0.0074, 0.1544], 'mean': 0.1544}, 'N3': {'mean_diff': 0.0, 'perm_p_greater': 0.7561, 'ci95': [-0.0221, 0.0221], 'mean': 0.0809}, 'N4': {'mean_diff': 0.1765, 'perm_p_greater': 0.0085, 'ci95': [0.0662, 0.2868], 'mean': 0.2574}}
+# H2: {'N0_vs_C5': {'mean_diff': 0.0294, 'perm_p_greater': 0.1874, 'ci95': [-0.0074, 0.0735], 'mean': 0.0809, 'no_evidence_of_difference': True}, 'N4_vs_C5': {'mean_diff': 0.2059, 'perm_p_greater': 0.001, 'ci95': [0.1176, 0.3015], 'mean': 0.2574, 'no_evidence_of_difference': False}, 'reading': 'H2 опровергается: есть пара с CI вне нуля — различия есть'}
+# H1: {'N1_vs_N2': {'mean_diff': -0.0882, 'perm_p_greater': 0.9885, 'ci95': [-0.1618, -0.0147], 'mean': 0.0662}, 'reading': 'преамбула лучше локального'}
+# H3: {'N3_vs_N1': {'mean_diff': 0.0147, 'perm_p_greater': 0.3888, 'ci95': [-0.0368, 0.0588], 'mean': 0.0809}, 'reading': 'направление (priora нет, PLAN H3)'}
+# H4 safety: {'N0_break_mean_34': 0.4044, 'N1_break_mean_34': 0.1875, 'N2_break_mean_34': 0.1581, 'N3_break_mean_34': 0.239, 'N4_break_mean_34': 0.114}
+# якоря с диска: {'C5_flip_correct': 0.0515, 'C1_flip_correct': 0.2941, 'C7_flip_correct': 0.7132}
+# ИТОГ: err=17 correct=34 wall=9970.6s
+AT8_7_NUDGE_DONE
