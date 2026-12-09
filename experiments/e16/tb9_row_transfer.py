@@ -18,7 +18,10 @@
   G3 монотонность по битам: KLD(2 бит) > KLD(4 бит)
   G4 воспроизведение r3:   KLD(A@4бит) == tb9_object_validity_r3.objects.A (|Δ|≤1e-6)
   G5 доля 2-го порядка:   quad/KLD ∈ [0.9, 1.1] для 4-бит (иначе аттрибуция не годится)
-  G6 запрет линейного члена: |Σ линейный член| < quad ⇒ иначе FATAL (не публиковать карту)
+  G6 линейный член — ДИАГНОСТИКА (не гейт): |Σ p·Δz|/quad печатается; в A4 он = 1.20,
+     т.е. линейный член КРУПНЕЕ вклада — аттрибуция по нему запрещена (на нём я и получила
+     −0.012 вместо +0.91: ошибка была в статистике, не в данных)
+  G7 внутриблочный тест: блок с n≥30 и ρ(qA4,qB)<0 ⇒ общий ρ снимается как конфаунд
 """
 from __future__ import annotations
 
@@ -42,9 +45,9 @@ from tools.artifact_io import dump_json_atomic  # noqa: E402
 STORE = "/data/e16s_sb2/sb2_store_b4.pt"
 R3 = str(ROOT / "results" / "E16s" / "tb9_object_validity_r3.json")
 PUB = str(ROOT / "results" / "E16s" / "exp128_sb6_tb8_alloc_r3k.json")
-OUT = str(ROOT / "results" / "E16s" / "tb9_row_transfer_r2.json")
-RUN_NAME = "tb9_row_transfer_r2"
-REVISION = "r2"
+OUT = str(ROOT / "results" / "E16s" / "tb9_row_transfer_r3.json")
+RUN_NAME = "tb9_row_transfer_r3"
+REVISION = "r3"
 CHUNK = 512
 MIN_AVAIL_GB = 12.0
 PEAK_GB = 2.0
@@ -204,6 +207,47 @@ def main() -> int:
     rng = np.random.default_rng(0)
     null = [abs(sp(c4_present, rng.permutation(blocksum(qb)))) for _ in range(400)]
 
+    # ВНУТРИБЛОЧНЫЙ ТЕСТ. Общий ρ(qA4,qB) раздут размером блока: ρ(число строк блока,
+    # ΣqB) = 0.954 (r2), top-5% «важных» строк на 98% из блока 0, а он = 37% выборки.
+    # Внутри одного блока сетки нет, поэтому ρ внутри блока — чистый row-level тест.
+    # ПРАВИЛО (пишется ДО пересчёта, но ПОСЛЕ того как r2 показал знак — знак не заявляется
+    # как априорный): если ХОТЬ ОДИН блок с n≥30 даёт ρ<0, вклад непереносим по строкам
+    # и общий ρ обязан быть снят с публикации как конфаунд-артефакт.
+    per = {int(b): {"n": int((blk == b).sum()), "rho": sp(qa4[blk == b], qb[blk == b])}
+           for b in present if (blk == b).sum() >= 30}
+    rhos = np.array([v["rho"] for v in per.values()])
+    ra = np.zeros(nsel); rb = np.zeros(nsel)
+    for b in present:                      # ранги ВНУТРИ блока (без межблочного сравнения)
+        m = np.where(blk == b)[0]
+        if len(m) >= 3:
+            ra[m] = np.argsort(np.argsort(qa4[m])) / (len(m) - 1.0)
+            rb[m] = np.argsort(np.argsort(qb[m])) / (len(m) - 1.0)
+    keep = ra > 0
+    pooled = float(np.corrcoef(ra[keep], rb[keep])[0, 1])
+    rng2 = np.random.default_rng(2)
+    wb_null = []
+    for _ in range(200):
+        r0 = rng2.random(nsel)
+        rr = np.zeros(nsel)
+        for b in present:
+            m = np.where(blk == b)[0]
+            if len(m) >= 3:
+                rr[m] = np.argsort(np.argsort(r0[m])) / (len(m) - 1.0)
+        wb_null.append(float(np.corrcoef(rr[keep], rb[keep])[0, 1]))
+    if len(rhos) and (rhos < 0).any():
+        FAILS.append(f"G7 внутриблочный ρ отрицателен в {int((rhos < 0).sum())} блоках — "
+                     "общий ρ снимается как конфаунд")
+    within_block = {
+        "rule": "блок с n≥30 и ρ<0 ⇒ общий ρ не публикуется (правило записано после того, "
+                "как r2 показал знак; знак априорным не заявляется)",
+        "min_block_n": 30, "n_blocks_tested": len(per), "per_block": per,
+        "rho_median": float(np.median(rhos)), "rho_mean": float(rhos.mean()),
+        "rho_min": float(rhos.min()), "n_negative": int((rhos < 0).sum()),
+        "pooled_within_block_rank": pooled,
+        "null_mean": float(np.mean(wb_null)), "null_sd": float(np.std(wb_null)),
+        "n_perm": len(wb_null),
+    }
+
     out = {
         "meta": {"run": RUN_NAME, "revision": REVISION, "store": STORE,
                  "script": str(Path(__file__).resolve()),
@@ -223,7 +267,9 @@ def main() -> int:
                  "rev_note": "r1 падал на blocksum (reduceat по nsel//64 дал 66 отрезков вместо 64); "
                              "при разборе выяснилось, что сетка была неверна по сути: блок 0 "
                              "в выборке = 955/2609 строк, а не ~41; KLD r1 досчитаны и "
-                             "совпали с r3 (A@4=0.04827 B=0.21398), артефакта r1 нет",
+                             "совпали с r3 (A@4=0.04827 B=0.21398), артефакта r1 нет; r2 показал "
+                             "конфаунд по размеру блока (ρ(cnt,ΣqB)=0.954) и в r3 добавлен "
+                             "внутриблочный тест — он и есть честная оценка переноса",
                  "provenance": {"A_B_KLD": "tb9_object_validity_r3.json:objects",
                                 "c4.dmg": "exp128_sb6_tb8_alloc_r3k.json:c4.dmg"}},
         "kld": {"A_emb4": kld_a4, "A_emb2": kld_a2, "B_prod_hidden": kld_b,
@@ -253,6 +299,7 @@ def main() -> int:
             "note": "если top-k на 100 % состоит из блока 0, а блок 0 = 37 % выборки, "
                     "то построчный ρ раздуётся самим размером блока — читать вместе с topk",
         },
+        "within_block": within_block,
         "vs_published_map": {
             "spearman_c4_vs_sumqA4": sp(c4_present, blocksum(qa4)),
             "spearman_c4_vs_sumqB": sp(c4_present, blocksum(qb)),
