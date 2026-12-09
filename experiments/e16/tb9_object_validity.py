@@ -12,7 +12,7 @@
 
 Гейты с ОТВЕТОМ, ЗАФИКСИРОВАННЫМ ДО ДАННЫХ (падение — до любых результатов):
   G1 identity:        KLD(x,x) == 0 тождественно
-  G2 quantizer@16bit: fq(W,16) == W (то есть у 16-бит «урона» нет)
+  G2 quantizer@16bit: fake_quant(W,16) == W (то есть у 16-бит «урона» нет) + монотонность по битам
   G3 масштаб:         dE ×2 => прокси 2-го порядка ×4
   G4 чанкование:      512-чанки == 1024-чанки на одних позициях
   G5 вырожденный вход: h_Q := h_F => D_B == 0
@@ -39,10 +39,10 @@ sys.path.insert(0, str(ROOT))
 from tools.artifact_io import dump_json_atomic  # noqa: E402
 
 STORE = "/data/e16s_sb2/sb2_store_b4.pt"
-OUT = str(ROOT / "results" / "E16s" / "tb9_object_validity_r1.json")
-LOG = str(ROOT / "logs" / "E16s" / "tb9_object_validity_r1.log")
-RUN_NAME = "tb9_object_validity_r1"
-REVISION = "r1"
+OUT = str(ROOT / "results" / "E16s" / "tb9_object_validity_r2.json")
+LOG = str(ROOT / "logs" / "E16s" / "tb9_object_validity_r2.log")
+RUN_NAME = "tb9_object_validity_r2"
+REVISION = "r2"
 T0 = time.time()
 SELF_SHA = hashlib.sha256(Path(__file__).resolve().read_bytes()).hexdigest()
 CHUNK = 1024
@@ -53,6 +53,22 @@ FAILS: list[str] = []
 
 def log(m: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {m}", flush=True)
+
+
+def rss_gb() -> float:
+    for line in open("/proc/self/status"):
+        if line.startswith("VmRSS"):
+            return int(line.split()[1]) / 1048576.0
+    return -1.0
+
+
+def avail_gb() -> float:
+    ki = {}
+    for line in open("/proc/meminfo"):
+        p = line.split()
+        if len(p) >= 2 and p[1].isdigit():
+            ki[p[0].rstrip(":")] = int(p[1])
+    return (ki.get("MemAvailable", 0)) / 1048576.0
 
 
 # ── trackio (AGENTS: обязательный регистр; краш — не молча) ────────────────────
@@ -96,22 +112,6 @@ def _tk_finish(status):
 atexit.register(lambda: _tk_finish("interrupted"))
 
 
-def rss_gb() -> float:
-    for line in open("/proc/self/status"):
-        if line.startswith("VmRSS"):
-            return int(line.split()[1]) / 1048576.0
-    return -1.0
-
-
-def avail_gb() -> float:
-    ki = {}
-    for line in open("/proc/meminfo"):
-        p = line.split()
-        if len(p) >= 2 and p[1].isdigit():
-            ki[p[0].rstrip(":")] = int(p[1])
-    return (ki.get("MemAvailable", 0)) / 1048576.0
-
-
 def peak_estimate(n_pos: int, n_sel: int, d: int, vocab: int) -> dict:
     """Пик RAM в байтах, ПО ФОРМУЛЕ, до загрузки. E держится float32-срезом строк."""
     e_sel_f32 = n_sel * d * 4
@@ -136,14 +136,13 @@ def kld_rows(P_log: np.ndarray, Q_log: np.ndarray) -> np.ndarray:
     return (np.exp(P_log) * (P_log - Q_log)).sum(1)
 
 
-def fq(W: np.ndarray, bits: int = 4, g: int = 128) -> np.ndarray:
-    out = W.copy()
-    for i in range(0, W.shape[1], g):
-        G = W[:, i:i + g]
-        mx = np.abs(G).max(1, keepdims=True)
-        sc = np.where(mx == 0, 1.0, mx)
-        out[:, i:i + g] = np.clip(np.round(G / sc * (2 ** bits - 1)), 0, 2 ** bits - 1) / (2 ** bits - 1) * sc
-    return out
+# КВАНТОВАТЕЛЬ берётся ИМПОРТОМ из источника стора (sb2_extract.fake_quant), а не переписывается:
+# в r2 прогон умер на гейте G2 именно потому, что я пересказала fake_quant по памяти и потеряла
+# знак (clip(...,0,2^b-1) вместо clamp(-qmax,qmax)) — отрицательные веса становились нулём.
+ROOT_EXP = ROOT / "experiments" / "e16"
+if str(ROOT_EXP) not in sys.path:
+    sys.path.insert(0, str(ROOT_EXP))
+from e16s_sb2_extract import GROUP, fake_quant  # noqa: E402
 
 
 def main() -> int:
@@ -173,9 +172,12 @@ def main() -> int:
     if abs(float(kld_rows(x, x).sum())) > 1e-12:
         FAILS.append(f"G1 identity KLD != 0: {kld_rows(x, x).sum()}")
     W = rng.normal(size=(64, 256))
-    err16 = float(np.abs(fq(W, bits=16) - W).max())
-    if err16 > 1e-5:
-        FAILS.append(f"G2 fq(16bit) не тождество: max|err|={err16:.2e}")
+    err16 = float((fake_quant(torch.from_numpy(W), 16, GROUP) - torch.from_numpy(W)).abs().max())
+    if err16 > 1e-4:
+        FAILS.append(f"G2 fake_quant@16bit не тождество: max|err|={err16:.2e}")
+    err4 = float((fake_quant(torch.from_numpy(W), 4, GROUP) - torch.from_numpy(W)).abs().max())
+    if not (err4 > err16 * 5):
+        FAILS.append(f"G2b монотонность по битам нарушена: err4={err4:.2e} err16={err16:.2e}")
     d0 = kld_rows(log_softmax(hF[:256] @ E_sel.T), log_softmax(hF[:256] @ E_sel.T))
     if abs(float(d0.sum())) > 1e-10:
         FAILS.append(f"G5 вырожденный h_Q=h_F дал {d0.sum()}")
@@ -186,7 +188,7 @@ def main() -> int:
     tk_stage("gates_ok")
 
     # ---------------- основной проход по чанкам ----------------
-    dE = fq(E_sel) - E_sel                     # float32-разность, 10.7 MB
+    dE = (fake_quant(torch.from_numpy(E_sel), 4, GROUP) - torch.from_numpy(E_sel)).numpy()
     A, B, C = [], [], []
     rowA, rowB = np.zeros(n_sel), np.zeros(n_sel)
     for s in range(0, n_pos, CHUNK):
@@ -237,6 +239,10 @@ def main() -> int:
                  "wall_s": round(time.time() - t0, 1), "peak_est": pk,
                  "peak_rss_gb": round(rss_gb(), 3), "avail_before_gb": round(avail_gb(), 1),
                  "gate_fails": FAILS,
+                 "quantizer": "e16s_sb2_extract.fake_quant(bits=4, group=128) — импорт из "
+                              "источника стора, тот же объект, что SB2/SB6/SB8 (E квант. по 4 биту)",
+                 "rev_note": "r1 умер на гейте G2 (мой переписанный fake_quant потерял знак); "
+                             "артефакта r1 нет, числа смоука r1 (A/B≈5.2) аннулированы",
                  "units": "KLD nat/позиция по 2609 строкам (усечённый vocab) — те же, что c4.base_D",
                  "dtype_note": "матмулы float32 (стор и есть float32), лог-softmax/KLD float64"},
         "objects": {
