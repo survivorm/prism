@@ -38,7 +38,20 @@ LOCAL_SCRIPT = "experiments/e16/sb6_tb8_alloc.py"
 SELF_PATH = "experiments/e16/sb6_tb8_alloc_k.py"
 TZ_REF = ("docs/TZ_E16S_SB6_TB8.md: решающие правила r11, согласие устройств r15 "
           "(labels_equal), порт-авторизация r13")
-GIT_COMMIT_BUILD = os.environ.get("TB8_BUILD_COMMIT", "")
+# ЗАМЕР 11:34 (сессия ...-tb8-kaggle-t4, ERROR за 0.2 с): Kaggle НЕ применяет секцию
+# "envs" из kernel-metadata.json — os.environ("TB8_BUILD_COMMIT") пуст, и G7 fail-fast
+# честно уронил сессию. Мера: провенанс едет ВНУТРИ файла (строка ниже переписывается
+#.tools/kaggle_tb8.sh при сборке), env остаётся запасным каналом.
+K_BUILD_STAMP = {"commit": "@@COMMIT@@", "local_sha": "@@LOCAL_SHA@@",
+                 "built_at": "@@BUILT@@"}   # метки заменяет tools/kaggle_tb8.sh
+GIT_COMMIT_BUILD = (K_BUILD_STAMP.get("commit") or "") or os.environ.get("TB8_BUILD_COMMIT", "")
+
+
+def _stamp_val(key: str) -> str:
+    v = K_BUILD_STAMP.get(key) or ""
+    if not v:
+        v = os.environ.get("TB8_LOCAL_SHA" if key == "local_sha" else "TB8_BUILD_COMMIT", "")
+    return v
 
 
 def _git(run_cmd: str) -> str:
@@ -108,7 +121,7 @@ def _provenance() -> dict:
             "git_commit": GIT_COMMIT_MAIN,
             "run": RUN, "tz": TZ_REF,
             "local_source": {"script": LOCAL_SCRIPT,
-                             "script_sha": os.environ.get("TB8_LOCAL_SHA", "")},
+                             "script_sha": _stamp_val("local_sha") or os.environ.get("TB8_LOCAL_SHA", "")},
             "wall_total_s": round(time.time() - T0, 1)}
 
 
@@ -202,8 +215,8 @@ def p_rank_mc(delta: float, rk: int, n_null: int, nsim: int = 200_000,
 def main() -> int:
     assert torch.cuda.is_available(), "порт определён как T4-путь; GPU обязателен"
     assert GIT_COMMIT_BUILD and len(GIT_COMMIT_BUILD) >= 8, \
-        "G7 fail-fast: TB8_BUILD_COMMIT обязан прийти из env сборки (пуш только из git)"
-    loc_sha = os.environ.get("TB8_LOCAL_SHA", "")
+        "G7 fail-fast: commit сборки не передан (ни K_BUILD_STAMP, ни env)"
+    loc_sha = _stamp_val("local_sha")
     assert len(loc_sha) == 64, \
         "G7 fail-fast: TB8_LOCAL_SHA (sha локального r2-скрипта) обязан прийти из env сборки"
     dev = torch.device("cuda")

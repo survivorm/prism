@@ -28,9 +28,27 @@ push)
   fi
   mkdir -p "$KDIR"
   cp "$KERNEL" "$KDIR/kernel.py"
-  sha256sum "$KERNEL" "$LOCAL" | awk '{print $1, $2}' > "$KDIR/BUILD_MANIFEST"
   LOCAL_SHA=$(sha256sum "$LOCAL" | cut -d' ' -f1)
   COMMIT=$(git rev-parse HEAD)
+  BUILT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  # ЗАМЕР 11:34: Kaggle игнорирует "envs" из metadata (сессия умерла за 0.2 с на G7
+  # fail-fast, дамп crash.json на месте) => провенанс вшивается ВНУТРЬ файла сборки.
+  # sha в артефакте = sha ЗАПУЩЕННОГО файла; sha git-файла отдельно пишется в BUILD_MANIFEST
+  # (иначе G7 нечем проверять).
+  python3 - "$KDIR/kernel.py" "$COMMIT" "$LOCAL_SHA" "$BUILT" <<'PYINJ'
+import sys
+path, commit, lsha, built = sys.argv[1:5]
+s = open(path, encoding="utf-8").read()
+for k, v in (("@@COMMIT@@", commit), ("@@LOCAL_SHA@@", lsha), ("@@BUILT@@", built)):
+    assert k in s, f"маркер {k} не найден в {path}"
+    s = s.replace(k, v)
+assert "@@" not in s.split("def ")[0], "не все метки заменены"
+open(path, "w", encoding="utf-8").write(s)
+print(f"injected commit={commit[:8]} built={built}")
+PYINJ
+  { sha256sum "$KERNEL" | sed 's#$#  # git-file (sha до инжекта, восстановим из git)#'
+    sha256sum "$LOCAL"  | sed 's#$#  # local r2-script (sha в артефакте)#'
+    sha256sum "$KDIR/kernel.py" | sed 's#$#  # PUSHED kernel (sha = артефакт script_sha)#'; } > "$KDIR/BUILD_MANIFEST"
   cat > "$KDIR/kernel-metadata.json" <<EOF
 {
  "id": "voroninmichael/prism-exp128-tb8-k",
