@@ -1,0 +1,316 @@
+{
+ "meta": {
+  "machine": "exp126_tb7c_fwd_ladder",
+  "machine_subrevision": "r1",
+  "mode": "full",
+  "scope": "REDUCE",
+  "threads": 8,
+  "n_docs": 512,
+  "n_pos": 30748,
+  "nll_positions_per_doc": "T-3 (последний ряд дока — без целевого токена)",
+  "nll_definition": "NLL = -log p(token_{t+1}) по ПОЛНЫМ логоитам (весь словарь 248 320, чанки 64, fp32-softmax); позиции — stored (T_d-2 на док) (сп. §4, r3)",
+  "agree_definition": "agree@1 — argmax по ПОЛНОМУ словарю (fp-узел vs узел); НЕ по 2609 строкам readout (сп. §4, r3)",
+  "activations": "/data/e16s_tb7c/acts_full (186 по-слойных fp16-файлов; удалены после успешного прогона, оставлены при крахе)",
+  "gptq_fit_note": "fit ∝ n: Гессиан [in,in] на n позициях; t_fit_64 — пилот",
+  "spec": "docs/dynamic/SB6_TB7C_FWD_LADDER.md (r3)",
+  "script_sha": "421a0a910c4f600fcd782e38bdcc16ae5dfb3a0825ae3d98e3ce03dfcc28a503",
+  "git_commit": "7633aab7b2a06eaa96eaa9104d2090cfa1cc51f2",
+  "git_dirty_at_launch": false,
+  "store": "/data/e16s_sb2/sb2_store_b4.pt",
+  "store_sha256": "10a492ca61a4065ca9b57375d5c97ba5d2e7be99e9032cf0eeee5b6ec455d80a",
+  "pin": "/home/survivor/work/prism/data/calib_pins/wiki__Qwen_Qwen3.5_0.8B__n512__min1__max256__plain.json",
+  "seed": 20261208,
+  "nboot": 6000,
+  "boot_seed": 20261210,
+  "created_at": "2026-12-08T20:48:14",
+  "wall_s": 34444.1,
+  "rss_peak_gb": 10.07,
+  "script": "experiments/e16/sb6_tb7c_fwd_ladder.py",
+  "launched_at": "2026-12-08T11:14:09.872845"
+ },
+ "gates": {
+  "g_align": {
+   "pass": true
+  },
+  "g_a_identity": {
+   "max_abs": 0.0,
+   "threshold": 1e-20,
+   "pass": true
+  },
+  "g_b_store": {
+   "corr": 0.9999999999997796,
+   "mean_kl": 3.0980153711717652e-12,
+   "thresholds": {
+    "corr": 0.999,
+    "mean_kl": 0.0001
+   },
+   "note": "r3: 1e-20 недостижимо (fp32-matmul другого прогона); fактический порядок записан здесь",
+   "pass": true
+  },
+  "g_equiv": {
+   "node": "rtn4",
+   "max_abs": 0.0,
+   "threshold": 1e-12,
+   "pass": true
+  },
+  "g_tied": {
+   "per_node": {
+    "rtn4": true,
+    "rtn2": true,
+    "gptq4": true,
+    "gptq2": true
+   },
+   "pass": true
+  },
+  "g_nan": {
+   "nan_bits": [],
+   "pass": true
+  }
+ },
+ "nodes": {
+  "fp": {
+   "kl_pos_mean": 3.0980153711717652e-12,
+   "kl_eq_doc": 3.0857161856976584e-12,
+   "kl_eq_doc_ci": [
+    3.047887351096238e-12,
+    3.1233682798644853e-12
+   ],
+   "nll_mean": 3.650146275203418,
+   "nll_ci": [
+    3.5958545253356453,
+    3.71890309433735
+   ],
+   "agree1": null,
+   "top1_restricted": 1.0,
+   "t_build": 0.0,
+   "t_fit": 0.0,
+   "t_fwd": 4404.709515571594,
+   "t_metrics": 418.60622096061707
+  },
+  "rtn4": {
+   "attn": {
+    "drift": 0.12460029246876281,
+    "rel_err": 0.13434895180709425,
+    "n_levels": 6195,
+    "frac_nonzero": 0.8203852931223234
+   },
+   "mlp": {
+    "drift": 0.12312132018891235,
+    "rel_err": 0.1321719114047741,
+    "n_levels": 5865,
+    "frac_nonzero": 0.8265381805480473
+   },
+   "kl_pos_mean": 0.21395487203721325,
+   "kl_eq_doc": 0.21352266297399908,
+   "kl_eq_doc_ci": [
+    0.20804169559793875,
+    0.2190901802467258
+   ],
+   "nll_mean": 3.9045767904226403,
+   "nll_ci": [
+    3.848705731502375,
+    3.975554378537501
+   ],
+   "agree1": 0.7372512033302979,
+   "top1_restricted": 0.7455119032132171,
+   "t_build": 2.1972243785858154,
+   "t_fit": 0.0,
+   "t_fwd": 11124.568437337875,
+   "t_metrics": 554.7898364067078
+  },
+  "rtn2": {
+   "attn": {
+    "drift": 0.7733967484601714,
+    "rel_err": 0.8208778235742824,
+    "n_levels": 1729,
+    "frac_nonzero": 0.14506922408256326
+   },
+   "mlp": {
+    "drift": 0.7722320831811325,
+    "rel_err": 0.8195568870781821,
+    "n_levels": 1652,
+    "frac_nonzero": 0.14866571577768478
+   },
+   "kl_pos_mean": 10.896697648323254,
+   "kl_eq_doc": 10.882527638408,
+   "kl_eq_doc_ci": [
+    10.815298047778041,
+    10.95047123358238
+   ],
+   "nll_mean": 15.179925880102997,
+   "nll_ci": [
+    15.131790201772544,
+    15.225103002430508
+   ],
+   "agree1": 0.0008130610120983478,
+   "top1_restricted": 0.0017887342266163654,
+   "t_build": 15.08042860031128,
+   "t_fit": 0.0,
+   "t_fwd": 1024.3360602855682,
+   "t_metrics": 208.22966766357422
+  },
+  "gptq4": {
+   "attn": {
+    "drift": 0.13155460085447077,
+    "rel_err": 0.1364923462012942,
+    "n_levels": 20638731,
+    "frac_nonzero": 0.9998510757613402
+   },
+   "mlp": {
+    "drift": 0.12955693814536243,
+    "rel_err": 0.13361742047443145,
+    "n_levels": 23165289,
+    "frac_nonzero": 0.9999353923494854
+   },
+   "kl_pos_mean": 0.051360510110425375,
+   "kl_eq_doc": 0.05149085787401497,
+   "kl_eq_doc_ci": [
+    0.04939538453544224,
+    0.05371115003034163
+   ],
+   "nll_mean": 3.695642829563946,
+   "nll_ci": [
+    3.641493871307328,
+    3.764901586470548
+   ],
+   "agree1": 0.8677962794328087,
+   "top1_restricted": 0.8712761805645896,
+   "t_build": 4336.668161392212,
+   "t_fit": 4336.666823863983,
+   "t_fwd": 10587.269995212555,
+   "t_metrics": 158.91978216171265
+  },
+  "gptq2": {
+   "attn": {
+    "drift": 0.7006991282166041,
+    "rel_err": 0.7291161216792096,
+    "n_levels": 6153969,
+    "frac_nonzero": 0.9998726291758262
+   },
+   "mlp": {
+    "drift": 0.690785292317351,
+    "rel_err": 0.7133230530195107,
+    "n_levels": 7026066,
+    "frac_nonzero": 0.999962329864502
+   },
+   "kl_pos_mean": 7.992114550100402,
+   "kl_eq_doc": 8.007437959355556,
+   "kl_eq_doc_ci": [
+    7.92682127119435,
+    8.08857084829058
+   ],
+   "nll_mean": 11.677912255760194,
+   "nll_ci": [
+    11.633172236683759,
+    11.778056155419929
+   ],
+   "agree1": 0.01876544815922987,
+   "top1_restricted": 0.025530115779888122,
+   "t_build": 469.4325821399689,
+   "t_fit": 469.43144941329956,
+   "t_fwd": 639.8389949798584,
+   "t_metrics": 178.66620588302612
+  }
+ },
+ "q_answers": {
+  "q1": {
+   "rho_method": {
+    "b4": {
+     "point": 0.758850619616499,
+     "ci": [
+      0.7512390358563916,
+      0.765942711625496
+     ]
+    },
+    "b2": {
+     "point": 0.26419318880526543,
+     "ci": [
+      0.25807575168367747,
+      0.2700403716272266
+     ]
+    }
+   },
+   "per_bit": {
+    "b4": "YES",
+    "b2": "NO"
+   },
+   "overall": "UNANSWERABLE (указаны узлы: {'b4': 'YES', 'b2': 'NO'})",
+   "rule": "ANSWER_YES если CI_low(ρ_method(b)) > 0.3 на ВСЕХ доступных b; ANSWER_NO если CI_high < 0.3 на всех; иначе UNANSWERABLE (сп. §2 Q1)"
+  },
+  "q2": {
+   "ratios": {
+    "D2_over_rtn8": {
+     "verdict": "UNANSWERABLE",
+     "reason": "нет узла rtn8 (REDUCE-скоуп)"
+    },
+    "D2_over_rtn4": {
+     "point": 50.9666163152582,
+     "ci": [
+      49.579402484085804,
+      52.34443093431139
+     ]
+    }
+   },
+   "scope": "контрфакт vs практика (сп. §2 Q2): «сколько можно восстановить методом/битами в конфигурации, где readout не квантован»; формулировка «сколько сохранить в q2» ЗАПРЕЩЕНА (Приложение А)"
+  },
+  "q3": {
+   "bits": {
+    "b4": {
+     "drift_attn": {
+      "rtn": 0.12460029246876281,
+      "gptq": 0.13155460085447077
+     },
+     "drift_mlp": {
+      "rtn": 0.12312132018891235,
+      "gptq": 0.12955693814536243
+     },
+     "D_rtn": 0.21352266297399908,
+     "D_gptq": 0.05149085787401497,
+     "kl_ratio_rtn_over_gptq": 4.146807254531177,
+     "sign_pattern": true
+    },
+    "b2": {
+     "drift_attn": {
+      "rtn": 0.7733967484601714,
+      "gptq": 0.7006991282166041
+     },
+     "drift_mlp": {
+      "rtn": 0.7722320831811325,
+      "gptq": 0.690785292317351
+     },
+     "D_rtn": 10.882527638408,
+     "D_gptq": 8.007437959355556,
+     "kl_ratio_rtn_over_gptq": 1.3590523827528764,
+     "sign_pattern": false
+    }
+   },
+   "n_sign_consistent": 1,
+   "verdict": "UNANSWERABLE (согласованных битов: 1)",
+   "rule": "ANSWER, если знак-паттерн (drift_gptq > drift_rtn И D_gptq < D_rtn) согласован на ≥2 битах; иначе UNANSWERABLE (сп. §2 Q3); порядок κ = kl_ratio публикуется на каждом бите"
+  },
+  "q4": {
+   "common_nodes": [
+    "rtn4",
+    "rtn2",
+    "gptq4",
+    "gptq2"
+   ],
+   "rank_tb7c": [
+    "gptq4",
+    "rtn4",
+    "gptq2",
+    "rtn2"
+   ],
+   "rank_tb7b": [
+    "gptq4",
+    "rtn4",
+    "gptq2",
+    "rtn2"
+   ],
+   "match": true,
+   "verdict": "ANSWER_YES",
+   "rule": "ANSWER_YES, если ranking по D(метод,b) совпадает на ≥3 общих узлах; иначе — публикация расхождения (сп. §2 Q4)"
+  }
+ },
+ "nll_channel_note": "NLL — B-канал (оценщик, сп. §8): подтверждение/опровержение line-канала по порядку и знаку; вердикты Q1–Q4 — по line"
+}
