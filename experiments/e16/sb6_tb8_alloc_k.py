@@ -75,12 +75,18 @@ GIT_COMMIT_MAIN = GIT_COMMIT_BUILD or _git("git rev-parse HEAD")
 # датасет по дашфицированному ЗАГОЛОВКУ, а не по id, и имя каталога может отличаться.
 # Мера: поиск по glob + обязательная сверка sha (целостность проверяется не именем,
 # а байтами — assert ниже по STORE_SHA256/STORE_BYTES остаётся единственным судьёй).
-STORE_CANDIDATES_GLOBS = ("/kaggle/input/*/sb2_store_b4.pt",
+STORE_CANDIDATES_GLOBS = ("/kaggle/input/datasets/*/*/sb2_store_b4.pt",
                           "/kaggle/input/*/*/sb2_store_b4.pt",
-                          "/kaggle/input/prism-e16s-sb2-store/sb2_store_b4.pt")
+                          "/kaggle/input/*/*/*/sb2_store_b4.pt",
+                          "/kaggle/input/*/sb2_store_b4.pt")
 
 
 def resolve_store() -> str:
+    """Поиск стора в монтировании Kaggle. ЗАМЕРЫ: v1 — envs из metadata не применяются;
+    v2 — нет пути по id датасета; v3 — /kaggle/input содержит ЕДИНСТВЕННЫЙ каталог
+    `datasets/`, т.е. монтаж выглядит /kaggle/input/datasets/<user>/<slug>/… (выведено из
+    listing в сообщении ошибки, не угадано). Поэтому: glob'ы + страховочный os.walk,
+    а решение о подлинности принимает НЕ путь, а sha/bytes-assert ниже."""
     import glob
     seen: list[str] = []
     for pat in STORE_CANDIDATES_GLOBS:
@@ -88,14 +94,17 @@ def resolve_store() -> str:
             if p not in seen:
                 seen.append(p)
     if not seen:
-        import os as _os
-        listing = {}
-        for root in ("/kaggle/input",):
-            try:
-                listing[root] = sorted(_os.listdir(root))[:20]
-            except Exception as e:
-                listing[root] = f"<{type(e).__name__}: {e}>"
-        raise FileNotFoundError(f"стор не найден по {STORE_CANDIDATES_GLOBS}; listing={listing}")
+        for root, dirs, files in os.walk("/kaggle/input"):
+            dirs[:] = [d for d in dirs if d not in (".ipynb_checkpoints",)]
+            if "sb2_store_b4.pt" in files:
+                seen.append(os.path.join(root, "sb2_store_b4.pt"))
+    if not seen:
+        listing = []
+        for root, dirs, files in os.walk("/kaggle/input"):
+            listing.append((root, sorted(dirs)[:8], sorted(files)[:8]))
+            if len(listing) > 24:
+                break
+        raise FileNotFoundError(f"стор не найден (globs={STORE_CANDIDATES_GLOBS}); tree={listing}")
     return seen[0]
 
 
