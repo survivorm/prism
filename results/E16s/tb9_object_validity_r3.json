@@ -1,0 +1,57 @@
+{
+ "meta": {
+  "run": "tb9_object_validity_r3",
+  "revision": "r3",
+  "store": "/data/e16s_sb2/sb2_store_b4.pt",
+  "script": "/home/survivor/work/prism/experiments/e16/tb9_object_validity.py",
+  "script_sha": "00c2cac33348546b0cc366adcb5684adad22373fbcc7dd15c9aef4ec1840ed32",
+  "git_commit": "bb0c54de920f1b53aae189d968088e95a29d0b2f",
+  "n_pos": 30748,
+  "n_rows": 2609,
+  "hidden": 1024,
+  "wall_s": 22.3,
+  "peak_est": {
+   "E_sel_f32_gb": 0.010686464,
+   "E_sel_f64_gb": 0.021372928,
+   "hF_plus_hQ_f32_gb": 0.251887616,
+   "chunk_logits_f64_gb": 0.021372928,
+   "n_chunk_logits_in_fly": 8,
+   "total_gb": 0.454930432,
+   "forbidden_ops": ".double() на всём E_F (2.0 GB) и чанк (30748,248320) float64 (6.1 GB)"
+  },
+  "peak_rss_gb": 0.819,
+  "avail_before_gb": 41.5,
+  "gate_fails": [],
+  "quantizer": "e16s_sb2_extract.fake_quant(bits=4, group=128) — импорт из источника стора, тот же объект, что SB2/SB6/SB8 (E квант. по 4 биту)",
+  "rev_note": "r1 умер на гейте G2 (мой переписанный fake_quant потерял знак), артефакта r1 нет, смоук r1 (A/B≈5.2) аннулирован; r2 досчитал всё и умер на dump_json_atomic(OUT,res) — перепутан порядок аргументов (сигнатура (obj,path)); трек r2 остался interrupted без final-точки",
+  "units": "KLD nat/позиция по 2609 строкам (усечённый vocab) — те же, что c4.base_D",
+  "dtype_note": "матмулы float32 (стор и есть float32), лог-softmax/KLD float64"
+ },
+ "objects": {
+  "A_emb_quant": {
+   "mean_kld": 0.04826558911677093,
+   "median": 0.040268558933361356
+  },
+  "B_hidden_quant": {
+   "mean_kld": 0.21398050438423163,
+   "median": 0.14468968611727112
+  },
+  "C_both": {
+   "mean_kld": 0.27130771222493505,
+   "median": 0.19551844287580128
+  },
+  "ratio_A_over_B": 0.22556068486549308
+ },
+ "transfer": {
+  "spearman_rowA_vs_rowB": -0.012159961088948339,
+  "top20_overlap_rows": 0.65,
+  "share_block0_A": 0.25236495937283626,
+  "share_block0_B": 0.1675249257432522
+ },
+ "geometry": {
+  "rel_dh": 0.3469310998916626,
+  "median_abs_dz_A": 0.20504207909107208,
+  "median_abs_dz_B": 0.6646978855133057,
+  "second_order_proxy_ratio_2x": 4.0
+ }
+}
