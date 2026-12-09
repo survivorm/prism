@@ -1,0 +1,179 @@
+{
+ "meta": {
+  "run": "tb9_map_predict_r3",
+  "revision": "r3",
+  "store": "/data/e16s_sb2/sb2_store_b4.pt",
+  "alloc": "/home/survivor/work/prism/results/E16s/exp128_sb6_tb8_alloc_r3k.json",
+  "alloc_sha256": "67b1857a04801f2928bb6eca7e6b3d2140d4877a40a59f7f6949a2571e7f9a4a",
+  "harvest": "/home/survivor/work/prism/results/E16s/exp128_tb8_harvest_analysis_r4.json",
+  "script": "/home/survivor/work/prism/experiments/e16/tb9_map_predict.py",
+  "script_sha": "bc7379a7e3c877514a06c5782bac8a0bc741591d68b929dfe6db3a70e870d9d2",
+  "git_commit": "aeb85ea1d277e92bb462ba5ad399c9fee437ef85",
+  "n_pos": 30748,
+  "n_rows": 2609,
+  "block_grid": 3880,
+  "row_map_npz": "/data/e16s_sb2/tb9_row_map.npz",
+  "scatteredness_def": "1 / медиана длин максимальных прогонов подряд идущих СОХРАНЯЕМЫХ блоков; мало у связного набора (C1map [0..15] → 1/16 = 0.0625), много у разбросанного (одиночные блоки → 1.0); зафиксировано до данных",
+  "wall_s": 10.5,
+  "peak_rss_gb": 0.854,
+  "avail_before_gb": 40.9,
+  "gate_fails": []
+ },
+ "P1_rowmap_vs_measured_block_damage": {
+  "rho_mineVsC4_all": 0.9513513513513513,
+  "null": {
+   "signed_mean": 0.026760617760617764,
+   "signed_sd": 0.1713672643775612,
+   "abs_mean": 0.1426885456885457,
+   "abs_sd": 0.09860450746526071,
+   "p95_abs": 0.33055341055341037,
+   "n_perm": 200,
+   "note": "сравнение ведётся по p95_abs; abs_mean/sd — чтобы видеть, что |ρ| шире, чем signed (по n=36-64 точек)"
+  },
+  "rho_excl_block0": 0.9470588235294117,
+  "null_excl_block0": {
+   "signed_mean": 0.009236694677871145,
+   "signed_sd": 0.16969654083767077,
+   "abs_mean": 0.13232072829131653,
+   "abs_sd": 0.10664641281027254,
+   "p95_abs": 0.3133053221288513,
+   "n_perm": 200,
+   "note": "сравнение ведётся по p95_abs; abs_mean/sd — чтобы видеть, что |ρ| шире, чем signed (по n=36-64 точек)"
+  },
+  "n_blocks": 36,
+  "note": "единицы разные (моя Fisher на 30748 позиций, c4.dmg — nat c4-страт), сравнивается только РАНГ по блокам",
+  "WRONG_OBJECT": "c4.dmg и qb.D измерены на квантовании СТРОК E (sb6_tb8_alloc.py:363: fake_quant(E[блок], 4 если в sel иначе 2)); E в проде не квантуется ⇒ P1/P2/P4 — диагностика согласия с неверным объектом, НЕ валидация карты для прода. Правильный объект и аллокация по размерностям h — tb9_dim_alloc.py. См. docs/THEORY_QUANT_DAMAGE_REFERENCE.md:§14"
+ },
+ "per_row_map_sums": {
+  "sum_qA_E_object": 1448.1252707583844,
+  "sum_qB_prod_object": 6352.920144172668,
+  "qB_over_qA": 4.386996258166007,
+  "npz": "/data/e16s_sb2/tb9_row_map.npz"
+ },
+ "P4_triviality_row_norm": {
+  "rho_normVsC4": 0.976833976833977,
+  "rho_normVsC4_excl0": 0.9747899159663865,
+  "rho_mineVsNorm": 0.9575289575289575,
+  "rho_mineVsNorm_excl0": 0.9537815126050421,
+  "partial_mineVsC4_given_norm": 0.9306292204815393,
+  "partial_mineVsC4_given_norm_excl0": 0.9138767391664374
+ },
+ "P2_predict_21_allocations": {
+  "rho_predC4_vs_D": 1.0,
+  "null": {
+   "signed_mean": 0.02368831168831169,
+   "signed_sd": 0.22251317717351995,
+   "abs_mean": 0.18249350649350649,
+   "abs_sd": 0.1294966030990828,
+   "p95_abs": 0.4352597402597402,
+   "n_perm": 200,
+   "note": "сравнение ведётся по p95_abs; abs_mean/sd — чтобы видеть, что |ρ| шире, чем signed (по n=36-64 точек)"
+  },
+  "rho_predMine_vs_D": 0.9870129870129869,
+  "rho_predC4_vs_D_excl_extreme": 1.0,
+  "partial_predC4_vs_D_given_block0": 1.0,
+  "partial_predC4_vs_D_given_block0_and_scat": 0.9999999999999998,
+  "rho_scat_vs_D": -0.21688311688311687,
+  "rho_block0_vs_D": -0.5363636363636364,
+  "partial_scat_vs_D_given_block0": -0.09362442352874623,
+  "partial_scat_vs_D_given_block0_and_predC4": 0.25494801286121965,
+  "extreme_labels": [
+   "shuf05",
+   "shuf09",
+   "shuf14",
+   "shuf19"
+  ],
+  "extreme_allocs": [
+   [
+    0,
+    3,
+    7,
+    13,
+    17,
+    18,
+    21,
+    22,
+    24,
+    26,
+    36,
+    44,
+    46,
+    47,
+    52,
+    55
+   ],
+   [
+    0,
+    2,
+    5,
+    6,
+    8,
+    12,
+    15,
+    18,
+    20,
+    24,
+    34,
+    40,
+    46,
+    59,
+    60,
+    63
+   ],
+   [
+    0,
+    8,
+    11,
+    16,
+    19,
+    28,
+    29,
+    36,
+    37,
+    39,
+    43,
+    46,
+    47,
+    52,
+    54,
+    58
+   ],
+   [
+    0,
+    2,
+    4,
+    8,
+    11,
+    12,
+    18,
+    20,
+    23,
+    26,
+    28,
+    29,
+    31,
+    47,
+    57,
+    58
+   ]
+  ],
+  "extreme_block0_all": true,
+  "n_extreme": 4,
+  "extreme_rank_by_predC4": [
+   2,
+   0,
+   3,
+   1
+  ],
+  "WRONG_OBJECT": "c4.dmg и qb.D измерены на квантовании СТРОК E (sb6_tb8_alloc.py:363: fake_quant(E[блок], 4 если в sel иначе 2)); E в проде не квантуется ⇒ P1/P2/P4 — диагностика согласия с неверным объектом, НЕ валидация карты для прода. Правильный объект и аллокация по размерностям h — tb9_dim_alloc.py. См. docs/THEORY_QUANT_DAMAGE_REFERENCE.md:§14",
+  "CIRCULAR_NOTE": "rho_predC4_vs_D = 1.0 тривиально: предиктор = Σ c4.dmg по квантованным блокам, а D этого же прогона строится из тех же масс. Полезная информация отсюда ровно одна: D аддитивно по блокам (неаддитивность = 0). Предиктивной силы этот тест НЕ имеет"
+ },
+ "P5_norm_triviality_verdict": "на E-сценарии (36 блоков, ρ по Спирмену): Σ|E| по блоку predicts c4.dmg ЛУЧШЕ, чем моя Fisher-карта (0.9768 против 0.9514); ρ(карта, норма) = 0.9575. Вывод: на неверном объекте вся механика карты сводится к норме строки. partial_...given_norm не публикуется: частный Спирмен на рангах почти коллинеарных векторов (0.96) численно неустойчив, значение 0.93 — артефакт, а не «остаточный сигнал»",
+ "P2_predict_21_allocations_circular": true,
+ "block_sizes_of_preserved": {
+  "min": 1,
+  "max": 955,
+  "block0": 955,
+  "block_sizes_nonzero": 36
+ }
+}
