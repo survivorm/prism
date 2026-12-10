@@ -19,19 +19,22 @@ break_i(q) = верно на fp ∧ неверно на q.
    SE(AUC)=sqrt(A(1-A)(1/m+1/n)) в артефакт (обязательна).
  R5': пайплайн ЖИВОЙ = ∃фасет: Δacc(b2) <= -0.10 ∧ McNemar p<0.05. Мёртв -> V-F2' пишется
    «UNANSWERABLE: пайплайн» (не «метрика мертва»), next_step=генерация+экстракция, budget=1 прогон.
- V-F3: перестановочный тест ярлыков фасетов (статистика = взвешенная дисперсия break-rate по
-   фасетам, 10k перестановок 20/20/20/20) и ТОТ ЖЕ тест с перестановками ВНУТРИ квартилей длины
-   (контроль смешения длиной, п.11c); расхождение двух = находка. Побочный замер: ρ(длина,PRED_b4)
-   с permutation p.
+ V-F3 (primary, TZ r2 §R3): перестановочный тест ПО D=PRED (статистика = взвешенная дисперсия
+   mean-PRED(prim) по фасетам, 10k перестановок ярлыков); V-F3b (вторичный, «задачная фасетность»):
+   та же статистика на task-outcome break-rate + ТОТ ЖЕ тест с перестановками ВНУТРИ квартилей длины
+   (одна статистика на обеих сторонах — фикс 1.2 код-ревью; контроль смешения длиной, п.11c);
+   расхождение двух = находка. Побочный замер: ρ(длина,PRED_b4) с permutation p.
+   headroom-гейт (TZ §1 r2): h=(acc_fp-chance)/(1-chance)∈[0.10,0.80] по фасетам, вне полосы —
+   исключение из фасетных утверждений С ПУБЛИКАЦИЕЙ. Медианы длин фасетов печатаются ДО данных.
 Контроли: identity PRED(fp,fp)==0 ровно; rndnorm null (см. выше); D-канал: PRED(b4) на fp16-чтении,
 r с fp32 (вариация чтения, не независимый оценщик); wiki-позитив — ссылка на опубликованный rel24
 qp_inj3_transfer_r2 (без пересчёта).
 GATES (п.11d, известные ответы ДО данных, падают до чисел): банк-канон-sha; gold∈alts; bits=2 ->
 ≤9 уникалов на 1×256; bits=16 ~тождество; AUC(сепар.=1, инверт.=0, ties=0.5); McNemar(b=c)->p=1;
 permutation на равных векторах p>0.05; PRED(x,x)=0.
-Провенанс: script/script_sha/git_commit/bank_sha/seed; trackio exp16s_vf_pilot_r1 (rev r1);
+Провенанс: script/script_sha/git_commit/bank_sha/seed; trackio exp16s_vf_pilot_r2 (rev r2, по VF_CODE_REVIEW_r1);
 пик RAM: модель 3.3G + клон весов ~2.6G + буферы, PEAK_GB=7, MEM-gate avail>=10G ДО загрузки."""
-import sys, json, time, os, subprocess, hashlib, math, random
+import sys, json, time, os, subprocess, hashlib, math, random, zlib
 from pathlib import Path
 sys.modules['fla'] = None
 import numpy as np
@@ -129,7 +132,7 @@ if av < MIN_AVAIL:
 tr = None
 try:
     import trackio
-    tr = trackio.init(project='prism', name='exp16s_vf_pilot_r1', group='CPU', config=dict(
+    tr = trackio.init(project='prism', name='exp16s_vf_pilot_r2', group='CPU', config=dict(
         device='cpu', model=MP, revision='r1', script_sha=sha256(SCRIPT), seed=SEED,
         bank_sha=canon, started_at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         log=os.environ.get('RUN_ONE_LOG', ''), machine='vf_facet'))
@@ -167,18 +170,21 @@ try:
 
     pad_id = tok.eos_token_id if tok.eos_token_id is not None else 0
 
-    def prompt_pass(id_lists, want_margin=False):
-        """prompt-only: (mean_t||h(t)||, опц. mean_t(top1-top2)) по валидным позициям.
-        lm_head считается ТОЛЬКО при want_margin (экономия vocab-комьютера)."""
+    def prompt_pass(id_lists, want_margin=False, want_h=False):
+        """prompt-only: (mean_t||h(t)||, опц. mean_t(top1-top2), опц. per-position H) по валидным позициям.
+        lm_head считается ТОЛЬКО при want_margin (экономия vocab-комьютера).
+        want_h=True: возвращает список CPU-fp32 тензоров [L,d] (PRED r3 §R1': норма РАЗНОСТИ)."""
         B = len(id_lists); Lm = max(len(x) for x in id_lists)
         ids = torch.full((B, Lm), pad_id, dtype=torch.long); am = torch.zeros(B, Lm, dtype=torch.long)
         for b, x in enumerate(id_lists):
             ids[b, :len(x)] = torch.tensor(x); am[b, :len(x)] = 1
         with torch.no_grad():
             trunk = m.model(input_ids=ids, attention_mask=am, use_cache=False)
-        hn, mg = [], []
+        hn, mg, H = [], [], []
         for b, x in enumerate(id_lists):
             hv = trunk.last_hidden_state[b, :len(x)]
+            if want_h:
+                H.append(hv.detach().float().cpu())
             hn.append(float(hv.norm(dim=-1).mean()))
             if want_margin:
                 lgrow = m.lm_head(hv.unsqueeze(0))[0]
@@ -186,7 +192,7 @@ try:
                 mg.append(float((top2[:, 0] - top2[:, 1]).mean()))
             else:
                 mg.append(None)   # ВАЖНО: zip(hs,mg) обязан сохранять длину (иначе tihiy срез пакетa)
-        return hn, mg
+        return hn, mg, H
 
     def score_alts(item, card):
         """teacher-forced sum logprob каждого alt; возвращает список скоров по alts."""
@@ -221,7 +227,7 @@ try:
                 if card == 'rndnorm_b4':
                     wq = fake_quant(orig[n], CARD_BITS[PRIMARY0], 128)
                     dmg = float((wq - orig[n]).norm())
-                    g = torch.Generator().manual_seed(SEED + (hash(n) % 100000))
+                    g = torch.Generator().manual_seed(SEED + (zlib.crc32(n.encode()) % 100000))   # fix 4.1: hash() солится процессом (PYTHONHASHSEED) -> G7
                     d = torch.randn(orig[n].shape, generator=g, dtype=torch.float32)
                     d = d * (dmg / float(d.norm()))
                     p.data.copy_(orig[n] + d); continue
@@ -229,36 +235,49 @@ try:
 
     # ----- ШАГ 0 (R4): 5 предметов × 2 карты — цена, вердиктов нет -----
     probe = items[:5]
-    for it in probe:
+    for it in items:   # ВАЖНО: все 80 (в r1 было только probe — KeyError '_pids' на полных доках)
         it['_pids'] = tok(it['prompt'], add_special_tokens=False)['input_ids']
     t_probe = time.time()
     for c in ('fp', PRIMARY0):
         set_card(c)
         for it in probe:
             prompt_pass([it['_pids']]); score_alts(it, c)
-    c_sec = (time.time() - t_probe) / (5 * 2 * 2)
+    c_sec = (time.time() - t_probe) / (len(probe) * 2 * 2)   # fix: делитель по факту прогонов (в дыме probe=3, не 5)
     print('@@LINE STEP0 | c/forward=%.2fs (seq~45tok) est_full=%.0fmin' %
-          (c_sec, c_sec * 80 * 2 * len(CARDS) / 60), flush=True)
+          (c_sec, c_sec * len(items) * 2 * len(CARDS) / 60), flush=True)
     stage('step0', c_fwd=c_sec)
 
+    # контроль длины ДО данных (TZ §1 r2.1): медианы фасетов + спред
+    F4 = ('KNOW', 'LANG', 'LOGIC', 'MATH')
+    med_f = {f: float(np.median([len(items[i]['_pids']) for i, it in enumerate(items) if it['facet'] == f])) for f in F4}
+    spread_f = max(med_f.values()) - min(med_f.values())
+    print('@@LINE LEN_MEDIANS | ' + ' '.join('%s=%.0f' % (f, med_f[f]) for f in F4) +
+          ' spread=%.0f (prereg <15)' % spread_f, flush=True)
+
     # ----- основной проход по картам -----
+    H_fp, hn_fp = {}, {}   # PRED r3 §R1': per-position h_fp (80×~45×896×4B ≈ 13MB)
     for card in CARDS_USE:
         tc = time.time()
         set_card(card)
-        hn, mg = {}, {}
+        hn, mg, pred_tmp = {}, {}, {}
         for bi in range(0, len(by_len), 16):
             idxs = [by_len[k] for k in range(bi, min(bi + 16, len(by_len)))]
-            hs, ms = prompt_pass([items[i]['_pids'] for i in idxs], want_margin=(card == 'fp'))
-            for i, v, mm in zip(idxs, hs, ms):
+            hs, ms, Hs = prompt_pass([items[i]['_pids'] for i in idxs], want_margin=(card == 'fp'), want_h=True)
+            for i, v, mm, Hv in zip(idxs, hs, ms, Hs):
                 hn[i] = v
                 if card == 'fp':
                     mg[i] = mm
+                    H_fp[i] = Hv
+                    hn_fp[i] = v
+                else:
+                    # PRED (r3 §R1', prereg-формула): mean_t||h_q(t)-h_fp(t)||2 / mean_t||h_fp(t)||2
+                    pred_tmp[i] = float((Hv - H_fp[i]).norm(dim=-1).mean()) / max(hn_fp[i], 1e-12)
         r = {i: dict(hn=hn[i]) for i in range(len(items))}
         for i in range(len(items)):
             sc = score_alts(items[i], card)
             best = int(np.argmax(sc))
             r[i].update(alt_scores=[float(s) for s in sc], correct=int(best == items[i]['gold']),
-                        nll_gold=-float(sc[items[i]['gold']]))
+                        nll_gold=-float(sc[items[i]['gold']]), pred=(pred_tmp[i] if card != 'fp' else 0.0))
         res[card] = r
         if card == 'fp':
             for i in r:
@@ -267,13 +286,7 @@ try:
               (card, np.mean([r[i]['correct'] for i in r]), time.time() - tc, rss_gb()), flush=True)
         stage('card_' + card, acc=float(np.mean([r[i]['correct'] for i in r])))
 
-    # PRED по картам + identity-контроль
-    for card in CARDS_USE:
-        for i in range(len(items)):
-            if card == 'fp':
-                res[card][i]['pred'] = 0.0
-            else:
-                res[card][i]['pred'] = abs(res[card][i]['hn'] - res['fp'][i]['hn']) / max(res['fp'][i]['hn'], 1e-12)
+    # identity-контроль (PRED(fp,fp)=0 по формуле: h_fp-h_fp=0)
     assert all(res['fp'][i]['pred'] == 0.0 for i in range(len(items))), 'identity PRED != 0'
 
     # ----- D-канал: fp16-чтение, КАРТА b4; PRED16 = |h(fp16,b4)-h(fp16,fp)|/h(fp16,fp) -----
@@ -285,7 +298,7 @@ try:
         hn16fp = {}
         for bi in range(0, len(by_len), 16):
             idxs = [by_len[k] for k in range(bi, min(bi + 16, len(by_len)))]
-            hs, _ = prompt_pass([items[i]['_pids'] for i in idxs])
+            hs, _, _ = prompt_pass([items[i]['_pids'] for i in idxs])
             for i, v in zip(idxs, hs):
                 hn16fp[i] = v
         for n, p in quant_targets(m):
@@ -293,7 +306,7 @@ try:
         hn16q = {}
         for bi in range(0, len(by_len), 16):
             idxs = [by_len[k] for k in range(bi, min(bi + 16, len(by_len)))]
-            hs, _ = prompt_pass([items[i]['_pids'] for i in idxs])
+            hs, _, _ = prompt_pass([items[i]['_pids'] for i in idxs])
             for i, v in zip(idxs, hs):
                 hn16q[i] = v
         m.float()
@@ -355,7 +368,7 @@ try:
         V['V-F2p'] = dict(status='UNANSWERABLE: пайплайн', reason='R5-контроль мёртв',
                           break_rates=brate, next_step='генерация+экстракция', budget='1 прогон')
     else:
-        f2 = {'break_rates': brate, 'primary': prim}
+        f2 = {'break_rates': brate}   # fix: 'primary' был в f2 И в dict(..., primary=prim, **f2) -> TypeError
         for card in (PRIMARY0, FALLBACK, 'rndnorm_b4'):
             y = [1 if not res[card][i]['correct'] else 0 for i in fp_ok]
             x = [res[card][i]['pred'] for i in fp_ok]
@@ -388,32 +401,42 @@ try:
             f2['secondary_margin'] = dict(AUC=A2, p_perm=perm_p(draw2, A2),
                                           note='peer-канал оси B, НЕ гейт; расхождение с PRED = находка')
         V['V-F2p'] = dict(status='COMPUTED', primary=prim, **f2)
-    # V-F3: фасетность + контроль длиной
-    def facet_stat(assignment):
+    # ----- V-F3 (primary, TZ r2 §R3): фасетность ПО D=PRED; V-F3b — задачная версия (вторичный) -----
+    def wvar(xs, assignment):
+        """взвешенная дисперсия межфасетных средних; та же статистика на обеих сторонах сравнения."""
         groups = {}
         for i, f in zip(range(len(items)), assignment):
-            groups.setdefault(f, []).append(i)
-        br = {f: np.mean(y[i] for i in g) for f, g in groups.items()}
-        tot = np.mean(list(br.values()))
-        return float(sum(len(g) * (br[f] - tot) ** 2 for f, g in groups.items()))
-    y = [1 if not res[prim][i]['correct'] else 0 for i in range(len(items))]
+            groups.setdefault(f, []).append(xs[i])
+        gm = {f: float(np.mean(v)) for f, v in groups.items()}
+        tot = float(np.mean(list(gm.values())))
+        return float(sum(len(v) * (gm[f] - tot) ** 2 for f, v in groups.items()))
     labs = [it['facet'] for it in items]
-    S_obs = facet_stat(labs)
+    # V-F3 на D=PRED (предметный PRED на prim-карте)
+    Dx = [float(res[prim][i]['pred']) for i in range(len(items))]
+    S_D = wvar(Dx, labs)
+    rngD = random.Random(SEED + 10)
+    def ddraw():
+        lp = labs[:]
+        rngD.shuffle(lp)
+        return wvar(Dx, lp)
+    p_D = perm_p(ddraw, S_D)
+    # V-F3b (вторичный, «задачная фасетность»): task-outcome
+    y = [1 if not res[prim][i]['correct'] else 0 for i in range(len(items))]
+    S_obs = wvar(y, labs)
     rngv = random.Random(SEED + 2)
     def vdraw():
         lp = labs[:]
         rngv.shuffle(lp)
-        return facet_stat(lp)
+        return wvar(y, lp)
     p_v3 = perm_p(vdraw, S_obs)
+    # контроль длиной (fix 1.2: одна статистика на обеих сторонах): observed S_obs vs null
+    # из перестановок фасет-ярлыков ВНУТРИ квартилей длины (состав «длина<->фасет» сохраняется)
     lens_q = np.argsort([len(items[i]['_pids']) for i in range(len(items))])
     quart = {int(i): int(k) // 20 for k, i in enumerate(lens_q)}
-    S_q = float(sum((np.mean([y[i] for i in range(len(items)) if quart[i] == q and labs[i] == f]) -
-                     np.mean([y[i] for i in range(len(items)) if quart[i] == q])) ** 2
-                    for q in range(4) for f in ('KNOW', 'LANG', 'LOGIC', 'MATH')))
-    rngq = random.Random(SEED + 3)
     byq = {}
     for i, q in quart.items():
         byq.setdefault(q, []).append(i)
+    rngq = random.Random(SEED + 3)
     def qdraw():
         lp = labs[:]
         for q, idxs in byq.items():
@@ -421,30 +444,60 @@ try:
             rngq.shuffle(vals)
             for i, v in zip(idxs, vals):
                 lp[i] = v
-        return facet_stat(lp)
-    p_v3q = perm_p(qdraw, S_q)
+        return wvar(y, lp)
+    p_within = perm_p(qdraw, S_obs)
+    # S_q 16 клеток — только диагностика (НЕ источник p); пустая клетка -> None (fix 4.2)
+    s_q = None
+    cellmeans = {}
+    ok = True
+    for q in range(4):
+        for f in F4:
+            vv = [y[i] for i in range(len(items)) if quart[i] == q and labs[i] == f]
+            if not vv:
+                ok = False
+            cellmeans[(q, f)] = float(np.mean(vv)) if vv else None
+    if ok:
+        qmean = {q: float(np.mean([y[i] for i in range(len(items)) if quart[i] == q])) for q in range(4)}
+        s_q = float(sum((cellmeans[(q, f)] - qmean[q]) ** 2 for q in range(4) for f in F4))
     ln = np.array([float(len(items[i]['_pids'])) for i in range(len(items))])
     rho_len = float(np.corrcoef(ln, p32)[0, 1])
     rho_len = rho_len if rho_len == rho_len else None
-    rl = random.Random(SEED + 4)
-    def ldraw():
-        return abs(float(np.corrcoef(ln, [p32[i] for i in rl.sample(range(len(p32)), len(p32))])[0, 1]))
-    p_len = perm_p(ldraw, abs(rho_len))
-    V['V-F3'] = dict(S_facets=S_obs, p_facets=p_v3, S_within_length_quartiles=S_q, p_within=p_v3q,
-                     rho_len_vs_pred=rho_len, p_len=p_len,
-                     pipe_alive_guard=('V-F3 не интерпретируется: R5-пайплайн мёртв' if not pipe_alive
-                                       else 'r5 жив'),
-                     discordance_note='p_facets значим, p_within нет => смешение длиной (п.11c)')
+    if rho_len is not None:   # fix 4.3: abs(None) падает
+        rl = random.Random(SEED + 4)
+        def ldraw():
+            return abs(float(np.corrcoef(ln, [p32[i] for i in rl.sample(range(len(p32)), len(p32))])[0, 1]))
+        p_len = perm_p(ldraw, abs(rho_len))
+    else:
+        p_len = None
+    V['V-F3'] = dict(statistic='взвешенная дисперсия mean-PRED(prim) по фасетам (TZ r2 §R3: V-F3 по D)',
+                     S_D=S_D, p_D=p_D, rho_len_vs_pred=rho_len, p_len=p_len,
+                     pipe_alive_guard=('V-F3 не интерпретируется: R5-пайплайн мёртв' if not pipe_alive else 'r5 жив'))
+    V['V-F3b'] = dict(statistic='взвешенная дисперсия break-rate (task-outcome, вторичный)',
+                      S_facets=S_obs, p_facets=p_v3, p_within_quartile_same_stat=p_within,
+                      S_q_cells_diag=s_q,
+                      discordance_note='p_facets значим, p_within нет => смешение длиной (п.11c)')
+    # headroom-гейт (TZ §1 r2: h=(acc_fp-chance)/(1-chance)∈[0.10,0.80] по фасетам; вне полосы —
+    # фасет исключается ИЗ ФАСЕТНЫХ УТВЕРЖДЕНИЙ С ПУБЛИКАЦИЕЙ, предметные числа не выбрасываются)
+    headroom = {}
+    for f in F4:
+        idxs_f = [i for i, it in enumerate(items) if it['facet'] == f]
+        acc_f = float(np.mean([res['fp'][i]['correct'] for i in idxs_f]))
+        ch_f = float(np.mean([1.0 / len(items[i]['alts']) for i in idxs_f]))
+        h_f = (acc_f - ch_f) / (1.0 - ch_f)
+        headroom[f] = dict(acc_fp=acc_f, chance=ch_f, h=h_f, in_band=bool(0.10 <= h_f <= 0.80))
+    excl = [f for f in F4 if not headroom[f]['in_band']]
+    print('@@LINE HEADROOM | ' + ' '.join('%s h=%.3f%s' % (f, headroom[f]['h'], ' EXCL' if f in excl else '') for f in F4), flush=True)
+    V['V-F3']['excluded_facets_headroom'] = excl
+    V['V-F3b']['excluded_facets_headroom'] = excl
     stage('verdicts')
-    art = dict(protocol='VF pilot r1 (TZ_V_FACET r3/r3.1)', machine='vf_facet', machine_subrevision='r1-pilot',
+    art = dict(protocol='VF pilot r2 (TZ_V_FACET r3/r3.1 + VF_CODE_REVIEW_r1)', machine='vf_facet', machine_subrevision='r2-pilot',
                meta=dict(script=os.path.relpath(SCRIPT, ROOT), script_sha=sha256(SCRIPT),
                          git_commit=subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True,
                                                    text=True).stdout.strip(),
                          seed=SEED, bank_sha=canon, peak_est_gb=PEAK_GB, cards=list(CARDS),
-                         step0_c_fwd=c_sec,
+                         step0_c_fwd=c_sec, len_medians=med_f,
                          wiki_positive='rel24(b4) по wiki см. results/E16s/qp_inj3_transfer_r2.json runs bits4_b*_d* (без пересчёта)'),
-               headroom={f: float(np.mean([res['fp'][i]['correct'] for i, it in enumerate(items) if it['facet'] == f]))
-                         for f in ('KNOW', 'LANG', 'LOGIC', 'MATH')},
+               headroom=headroom,
                D_channel=dict(rho_pred_fp16_vs_fp32=rho16),
                items=[dict(id=it['id'], facet=it['facet'], prompt_len=len(it['_pids']),
                            margin_fp=res['fp'][i]['margin_fp'],
