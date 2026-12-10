@@ -1,0 +1,647 @@
+{
+ "gold_gate": "pass (gold проходит собственную экстракцию)",
+ "items": [
+  {
+   "facet": "MATH",
+   "gold": "42",
+   "gtype": "num",
+   "i": 0,
+   "prompt": "What is 17 + 25? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is 17 + 25?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "29",
+   "gtype": "num",
+   "i": 1,
+   "prompt": "What is 48 - 19? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is 48 - 19?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "56",
+   "gtype": "num",
+   "i": 2,
+   "prompt": "What is 7 * 8? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is 7 * 8?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "54",
+   "gtype": "num",
+   "i": 3,
+   "prompt": "What is 6 * 9? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is 6 * 9?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "32",
+   "gtype": "num",
+   "i": 4,
+   "prompt": "What is half of 64? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is half of 64?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "12",
+   "gtype": "num",
+   "i": 5,
+   "prompt": "What is a quarter of 48? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is a quarter of 48?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "63",
+   "gtype": "num",
+   "i": 6,
+   "prompt": "What is 100 - 37? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is 100 - 37?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "75",
+   "gtype": "num",
+   "i": 7,
+   "prompt": "What is 25 + 25 + 25? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is 25 + 25 + 25?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "20",
+   "gtype": "num",
+   "i": 8,
+   "prompt": "A cat has 4 legs and a dog has 4 legs. How many legs do 3 cats and 2 dogs have together? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "A cat has 4 legs and a dog has 4 legs. How many legs do 3 cats and 2 dogs have together?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "20",
+   "gtype": "num",
+   "i": 9,
+   "prompt": "One pencil costs 4 coins. How much do 5 pencils cost? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "One pencil costs 4 coins. How much do 5 pencils cost?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "12",
+   "gtype": "num",
+   "i": 10,
+   "prompt": "What is 144 divided by 12? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is 144 divided by 12?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "90",
+   "gtype": "num",
+   "i": 11,
+   "prompt": "What is 15 * 6? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is 15 * 6?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "16",
+   "gtype": "num",
+   "i": 12,
+   "prompt": "A bus has 23 passengers. 7 passengers get off. How many passengers are left? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "A bus has 23 passengers. 7 passengers get off. How many passengers are left?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "21",
+   "gtype": "num",
+   "i": 13,
+   "prompt": "One week has 7 days. How many days are there in 3 weeks? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "One week has 7 days. How many days are there in 3 weeks?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "55",
+   "gtype": "num",
+   "i": 14,
+   "prompt": "What is the sum of all integers from 1 to 10? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the sum of all integers from 1 to 10?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "25",
+   "gtype": "num",
+   "i": 15,
+   "prompt": "What is 5 squared (5 to the power of 2)? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is 5 squared (5 to the power of 2)?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "5",
+   "gtype": "num",
+   "i": 16,
+   "prompt": "3 apples cost 15 coins. How much does one apple cost? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "3 apples cost 15 coins. How much does one apple cost?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "9",
+   "gtype": "num",
+   "i": 17,
+   "prompt": "What is 81 divided by 9? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is 81 divided by 9?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "20",
+   "gtype": "num",
+   "i": 18,
+   "prompt": "A rectangle has sides of length 6 and 4. What is its perimeter? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "A rectangle has sides of length 6 and 4. What is its perimeter?"
+  },
+  {
+   "facet": "MATH",
+   "gold": "100",
+   "gtype": "num",
+   "i": 19,
+   "prompt": "What is 99 + 1? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is 99 + 1?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "5",
+   "gtype": "num",
+   "i": 20,
+   "prompt": "What does the Python expression print(len(\"hello\")) output? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What does the Python expression print(len(\"hello\")) output?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "2",
+   "gtype": "num",
+   "i": 21,
+   "prompt": "In Python, what does 5 // 2 evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does 5 // 2 evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "1",
+   "gtype": "num",
+   "i": 22,
+   "prompt": "In Python, what is the value of 7 % 3? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what is the value of 7 % 3?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "8",
+   "gtype": "num",
+   "i": 23,
+   "prompt": "In Python, what does 2 ** 3 evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does 2 ** 3 evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "ababab",
+   "gtype": "str",
+   "i": 24,
+   "prompt": "In Python, what does print(\"ab\" * 3) output? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does print(\"ab\" * 3) output?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "7",
+   "gtype": "num",
+   "i": 25,
+   "prompt": "In Python, what does 1 + 2 * 3 evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does 1 + 2 * 3 evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "3",
+   "gtype": "num",
+   "i": 26,
+   "prompt": "In Python, x = [1, 2, 3]. What does len(x) evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, x = [1, 2, 3]. What does len(x) evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "3",
+   "gtype": "num",
+   "i": 27,
+   "prompt": "In Python, what does 10 // 3 evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does 10 // 3 evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "2",
+   "gtype": "num",
+   "i": 28,
+   "prompt": "In Python, what does min(4, 2, 8) evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does min(4, 2, 8) evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "9",
+   "gtype": "num",
+   "i": 29,
+   "prompt": "In Python, what does max(3, 9, 1) evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does max(3, 9, 1) evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "5",
+   "gtype": "num",
+   "i": 30,
+   "prompt": "In Python, what does -5 + 10 evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does -5 + 10 evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "2",
+   "gtype": "num",
+   "i": 31,
+   "prompt": "In Python, what is the value of 20 % 6? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what is the value of 20 % 6?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "False",
+   "gtype": "str",
+   "i": 32,
+   "prompt": "In Python, what does bool(0) evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does bool(0) evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "2",
+   "gtype": "num",
+   "i": 33,
+   "prompt": "In Python, what does 12 // 5 evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does 12 // 5 evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "ABC",
+   "gtype": "str",
+   "i": 34,
+   "prompt": "In Python, s = \"abc\". What does s.upper() output? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, s = \"abc\". What does s.upper() output?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "16",
+   "gtype": "num",
+   "i": 35,
+   "prompt": "In Python, what does 2 ** 4 evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does 2 ** 4 evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "4",
+   "gtype": "num",
+   "i": 36,
+   "prompt": "In Python, what does len([10, 20, 30, 40]) evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does len([10, 20, 30, 40]) evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "-2",
+   "gtype": "num",
+   "i": 37,
+   "prompt": "In Python, what does 9 - 11 evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does 9 - 11 evaluate to?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "xy",
+   "gtype": "str",
+   "i": 38,
+   "prompt": "In Python, what does print(\"x\" + \"y\") output? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does print(\"x\" + \"y\") output?"
+  },
+  {
+   "facet": "CODE",
+   "gold": "14",
+   "gtype": "num",
+   "i": 39,
+   "prompt": "In Python, what does 100 // 7 evaluate to? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In Python, what does 100 // 7 evaluate to?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "Paris",
+   "gtype": "str",
+   "i": 40,
+   "prompt": "What is the capital of France? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the capital of France?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "7",
+   "gtype": "num",
+   "i": 41,
+   "prompt": "How many continents are there on Earth (most common school answer)? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many continents are there on Earth (most common school answer)?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "1799",
+   "gtype": "num",
+   "i": 42,
+   "prompt": "In what year was the Russian poet Alexander Pushkin born? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "In what year was the Russian poet Alexander Pushkin born?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "Tokyo",
+   "gtype": "str",
+   "i": 43,
+   "prompt": "What is the capital of Japan? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the capital of Japan?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "60",
+   "gtype": "num",
+   "i": 44,
+   "prompt": "How many minutes are in one hour? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many minutes are in one hour?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "366",
+   "gtype": "num",
+   "i": 45,
+   "prompt": "How many days are in a leap year? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many days are in a leap year?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "Leo Tolstoy",
+   "gtype": "str",
+   "i": 46,
+   "prompt": "Who wrote the novel \"War and Peace\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "Who wrote the novel \"War and Peace\"?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "Jupiter",
+   "gtype": "str",
+   "i": 47,
+   "prompt": "What is the largest planet in the Solar System? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the largest planet in the Solar System?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "7",
+   "gtype": "num",
+   "i": 48,
+   "prompt": "How many colors are traditionally named in a rainbow? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many colors are traditionally named in a rainbow?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "Canberra",
+   "gtype": "str",
+   "i": 49,
+   "prompt": "What is the capital of Australia? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the capital of Australia?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "6",
+   "gtype": "num",
+   "i": 50,
+   "prompt": "How many strings does a standard guitar have? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many strings does a standard guitar have?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "H2O",
+   "gtype": "str",
+   "i": 51,
+   "prompt": "What is the chemical formula of water? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the chemical formula of water?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "33",
+   "gtype": "num",
+   "i": 52,
+   "prompt": "How many letters are in the Russian alphabet? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many letters are in the Russian alphabet?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "Leonardo da Vinci",
+   "gtype": "str",
+   "i": 53,
+   "prompt": "Who painted the \"Mona Lisa\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "Who painted the \"Mona Lisa\"?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "2",
+   "gtype": "num",
+   "i": 54,
+   "prompt": "What is the smallest prime number? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the smallest prime number?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "6",
+   "gtype": "num",
+   "i": 55,
+   "prompt": "How many sides does a hexagon have? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many sides does a hexagon have?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "oxygen",
+   "gtype": "str",
+   "i": 56,
+   "prompt": "What gas do humans need to breathe in order to live? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What gas do humans need to breathe in order to live?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "Ottawa",
+   "gtype": "str",
+   "i": 57,
+   "prompt": "What is the capital of Canada? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the capital of Canada?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "24",
+   "gtype": "num",
+   "i": 58,
+   "prompt": "How many hours are in one day? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many hours are in one day?"
+  },
+  {
+   "facet": "KNOW",
+   "gold": "Pacific Ocean",
+   "gtype": "str",
+   "i": 59,
+   "prompt": "What is the largest ocean on Earth by area? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the largest ocean on Earth by area?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "7",
+   "gtype": "num",
+   "i": 60,
+   "prompt": "How many letters are in the English word \"because\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many letters are in the English word \"because\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "cities",
+   "gtype": "str",
+   "i": 61,
+   "prompt": "What is the plural of the English word \"city\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the plural of the English word \"city\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "box",
+   "gtype": "str",
+   "i": 62,
+   "prompt": "What is the singular of the English word \"boxes\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the singular of the English word \"boxes\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "receive",
+   "gtype": "str",
+   "i": 63,
+   "prompt": "Which of these two spellings is correct: \"recieve\" or \"receive\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "Which of these two spellings is correct: \"recieve\" or \"receive\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "separate",
+   "gtype": "str",
+   "i": 64,
+   "prompt": "Which of these two spellings is correct: \"seperate\" or \"separate\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "Which of these two spellings is correct: \"seperate\" or \"separate\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "5",
+   "gtype": "num",
+   "i": 65,
+   "prompt": "How many vowel letters (a, e, i, o, u) are in the word \"beautiful\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many vowel letters (a, e, i, o, u) are in the word \"beautiful\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "went",
+   "gtype": "str",
+   "i": 66,
+   "prompt": "What is the past tense of the English verb \"go\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the past tense of the English verb \"go\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "mice",
+   "gtype": "str",
+   "i": 67,
+   "prompt": "What is the plural of the English word \"mouse\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the plural of the English word \"mouse\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "3",
+   "gtype": "num",
+   "i": 68,
+   "prompt": "How many syllables are in the English word \"banana\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many syllables are in the English word \"banana\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "definitely",
+   "gtype": "str",
+   "i": 69,
+   "prompt": "Which of these two spellings is correct: \"definately\" or \"definitely\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "Which of these two spellings is correct: \"definately\" or \"definitely\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "small",
+   "gtype": "str",
+   "i": 70,
+   "prompt": "What is the opposite (antonym) of the English adjective \"big\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the opposite (antonym) of the English adjective \"big\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "9",
+   "gtype": "num",
+   "i": 71,
+   "prompt": "How many letters are in the English word \"Wednesday\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many letters are in the English word \"Wednesday\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "faster",
+   "gtype": "str",
+   "i": 72,
+   "prompt": "What is the comparative form of the English adjective \"fast\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the comparative form of the English adjective \"fast\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "choose",
+   "gtype": "str",
+   "i": 73,
+   "prompt": "Which of these two spellings is correct: \"choise\" or \"choose\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "Which of these two spellings is correct: \"choise\" or \"choose\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "children",
+   "gtype": "str",
+   "i": 74,
+   "prompt": "What is the plural of the English word \"child\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the plural of the English word \"child\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "ate",
+   "gtype": "str",
+   "i": 75,
+   "prompt": "What is the past tense of the English verb \"eat\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the past tense of the English verb \"eat\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "occurrence",
+   "gtype": "str",
+   "i": 76,
+   "prompt": "Which of these two spellings is correct: \"occurence\" or \"occurrence\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "Which of these two spellings is correct: \"occurence\" or \"occurrence\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "3",
+   "gtype": "num",
+   "i": 77,
+   "prompt": "How many vowel letters (a, e, i, o, u) are in the word \"orange\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "How many vowel letters (a, e, i, o, u) are in the word \"orange\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "best",
+   "gtype": "str",
+   "i": 78,
+   "prompt": "What is the superlative form of the English adjective \"good\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the superlative form of the English adjective \"good\"?"
+  },
+  {
+   "facet": "LANG",
+   "gold": "wrote",
+   "gtype": "str",
+   "i": 79,
+   "prompt": "What is the past tense of the English verb \"write\"? Solve step by step. Put the final answer on the LAST line exactly in the format: Answer: <answer>",
+   "q": "What is the past tense of the English verb \"write\"?"
+  }
+ ],
+ "protocol": "TZ_V_FACET r4",
+ "version": "v2"
+}
