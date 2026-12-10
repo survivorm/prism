@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BIAS-NLL r2 (machine_subrevision='r2-relative-gate', AGENTS п.10).
+"""BIAS-NLL r2 (machine_subrevision='r2-relative-gate.f1', AGENTS п.10).
 Тот же пайплайн, что r1 (bias_nll_holdout_r1.json, вердикт NO опубликован и не отменяется),
 НОВЫЙ вердикт-слой: относителный гейт против null той же нормы, по каждой ДОКЕ:
   gain_agree_i = (ac_i - ag_i) - (au_i - ag_i) = ac_i - au_i
@@ -66,10 +66,10 @@ if av < MIN_AVAIL_GB:
 tr = None
 try:
     import trackio
-    tr = trackio.init(project='prism', name='exp16s_bias_nll_r2', group='CPU', config=dict(
+    tr = trackio.init(project='prism', name='exp16s_bias_nll_r2f', group='CPU', config=dict(
         device='cpu', model=MP, revision='r2', script_sha=sha256(SCRIPT), seed=SEED,
         started_at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-        log=os.environ.get('RUN_ONE_LOG', ''), machine='bias_nll', machine_subrevision='r2-relative-gate'))
+        log=os.environ.get('RUN_ONE_LOG', ''), machine='bias_nll', machine_subrevision='r2-relative-gate.f1'))
 except Exception as e:
     print('trackio off:', e, flush=True)
 
@@ -147,11 +147,11 @@ try:
     print('@@LINE VERDICT r2 | %s (r1=%s)' % (A['verdict_r2'], A['verdict_r1_ref']), flush=True)
     stage('verdict', verdict=A['verdict_r2'])
     gc = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
-    art = dict(protocol='bias_nll r2 relative-gate', machine='bias_nll', machine_subrevision='r2-relative-gate',
+    art = dict(protocol='bias_nll r2 relative-gate', machine='bias_nll', machine_subrevision='r2-relative-gate.f1',
                meta=dict(script=os.path.relpath(SCRIPT), script_sha=sha256(SCRIPT), git_commit=gc,
                          seed=SEED, peak_est_gb=PEAK_GB, started_at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())),
                aggregate=A, rows=rows)
-    dump_json_atomic(OUT, art)
+    dump_json_atomic(art, OUT)  # сигнатура (obj, path); r2-crash 10.12: был обратный порядок
     print('@@LINE WROTE | %s' % OUT, flush=True)
     status = 'ok'
 finally:
