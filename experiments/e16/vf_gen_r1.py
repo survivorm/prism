@@ -135,12 +135,18 @@ assert auc([0.5] * 8, [1] * 4 + [0] * 4) == 0.5, 'G-auc ties'
 assert auc([1, 1, 0, 0], [1, 1, 0, 0]) == 1.0 and auc([0, 0, 1, 1], [1, 1, 0, 0]) == 0.0, 'G-auc sep/inv'
 
 
-def binom_p(k, n):
-    """P(X<=k) двусторонний точный: 2*min(P(X<=k), P(X>=k)), n — число fp-решённых на b2."""
+def binom_tails(k, n):
+    """(P(X<=k), P(X>=k)), X~Bin(n, 0.5). n=0 -> (1.0, 1.0)."""
     if n == 0:
-        return 1.0
+        return 1.0, 1.0
     p_le = sum(math.comb(n, i) * 0.5 ** n for i in range(k + 1))
     p_ge = sum(math.comb(n, i) * 0.5 ** n for i in range(k, n + 1))
+    return p_le, p_ge
+
+
+def binom_p(k, n):
+    """Двусторонний точный: 2*min(P(X<=k), P(X>=k)), n — число fp-решённых на b2."""
+    p_le, p_ge = binom_tails(k, n)
     return min(1.0, 2.0 * min(p_le, p_ge))
 
 
@@ -241,7 +247,7 @@ def pred_score(pids):
 # ================= ШАГ 0: дым 3 предмета × 4 карты (цена + форма генераций) =================
 set_card('fp')
 items_sorted = sorted(items, key=lambda x: (x['facet'], x['i']))
-smoke = [items_sorted[0], items_sorted[20], items_sorted[60]]   # MATH/CODE/KNOW по одному
+smoke = [items_sorted[0], items_sorted[20], items_sorted[60]]   # по первому предмету с каждого из трёх фасетов (алфавит: CODE_0/KNOW_0/MATH_0)
 
 # F8: детерминизм greedy — замером, не утверждением (TZ r4.2 F8)
 t1 = time.time(); txt_d1, _ = gen_item(smoke[0])
@@ -277,7 +283,7 @@ for card in ('fp',) + CARDS:
         print('@@LINE SMOKE | %s item=%d %-4s %.1fs correct=%s fmt_err=%s trunc=%s | %r'
               % (card, it['i'], it['facet'], dt, ok, ferr, trunc, ans[:40]), flush=True)
 sec_item = (time.time() - t_smoke) / (3 * 4)
-est_h = (80 + 3 * 70) * sec_item / 3600.0
+est_h = (80 + 3 * 70) * sec_item / 3600.0   # оценка без PRED/NLL (~10-15% занижение, C2)
 print('@@LINE SMOKE_PRICE | %.1f s/item est_full=%.1fh (при |S_fp|~70)' % (sec_item, est_h), flush=True)
 
 # ================= ФАЗА A: fp на всех 80 =================
@@ -370,9 +376,11 @@ for i in S_fp[:40]:   # 40 предметов — достаточно для с
         continue
     nll_fp.append(gold_nll(it['_pids'], gt, 'fp'))
     nll_b2.append(gold_nll(it['_pids'], gt, 'b2blk128'))
-mean_nll_fp, mean_nll_b2 = float(np.mean(nll_fp)), float(np.mean(nll_b2))
-print('@@LINE NLL | fp=%.3f b2=%.3f d=%.3f (n=%d)' %
-      (mean_nll_fp, mean_nll_b2, mean_nll_b2 - mean_nll_fp, len(nll_fp)), flush=True)
+mean_nll_fp = float(np.mean(nll_fp)) if nll_fp else None   # R1 (VF_GEN_CODE_REVIEW_r1): S_fp=∅ -> NaN ломает dump
+mean_nll_b2 = float(np.mean(nll_b2)) if nll_b2 else None
+print('@@LINE NLL | fp=%s b2=%s n=%d' % (
+    None if mean_nll_fp is None else '%.3f' % mean_nll_fp,
+    None if mean_nll_b2 is None else '%.3f' % mean_nll_b2, len(nll_fp)), flush=True)
 
 # ================= PRED(b2) -> AUC на gen_break(b2) =================
 set_card('fp')
@@ -411,11 +419,13 @@ print('@@LINE V-F2 | n_break=%d AUC=%s SE=%s perm_p=%s (AUC_TH=%.2f)' %
 
 # ================= ВЕРДИКТЫ (правила из docstring, исполняются ниже) =================
 V = {}
+p_b2_le = p_b2_ge = None   # задаются в ветке G_FP=True (артефакт binom_tail)
 if not G_FP:
     V['Q1'] = 'NO_INTERPRETATION: acc_fp < 0.80, банк v2 слишком трудный'
     V['Q2'] = 'NO_INTERPRETATION'
 else:
     p_b2 = binom_p(n_break_b2, len(S_fp))   # H0: b2 бросает монетку на fp-решённых (F5: binomial/sign)
+    p_b2_le, p_b2_ge = binom_tails(n_break_b2, len(S_fp))   # R2 (VF_GEN_CODE_REVIEW_r1): публикация направления хвоста (правило не меняется: двусторонний, TZ F5)
     V['Q1'] = ('YES: n_break(b2)=%d binom/sign p=%.4g' % (n_break_b2, p_b2)) if (n_break_b2 >= FLOOR_BREAK and p_b2 < 0.05) \
         else ('NO: n_break(b2)=%d binom/sign p=%.4g' % (n_break_b2, p_b2))
     if n_break_b2 < FLOOR_BREAK:
@@ -456,6 +466,11 @@ artifact = dict(
     n_break=dict(b4blk128=int(sum(1 for i in card_b4 if not card_b4[i]['correct'])),
                  b2blk128=int(n_break_b2),
                  rndnorm_b2=int(sum(1 for i in card_rn if not card_rn[i]['correct']))),
+    binom_tail=dict(k=int(n_break_b2), n=int(len(S_fp)),
+                    p_le=None if p_b2_le is None else float(p_b2_le),
+                    p_ge=None if p_b2_ge is None else float(p_b2_ge),
+                    tail=None if p_b2_le is None else ('lower' if p_b2_le <= p_b2_ge else 'upper'),
+                    rule='two-sided 2*min(p_le,p_ge)<0.05 (TZ r4.2 F5); lower-tail = break\u2019ов МЕНЬШЕ, чем у монетки'),
     text_agree=dict(b4blk128=text_agree(card_b4), b2blk128=text_agree(card_b2),
                     rndnorm_b2=text_agree(card_rn)),
     nll_channel=dict(fp=mean_nll_fp, b2=mean_nll_b2, n=int(len(nll_fp)),
