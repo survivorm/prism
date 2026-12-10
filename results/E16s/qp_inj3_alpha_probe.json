@@ -1,14 +1,17 @@
 {
  "meta": {
   "kind": "qp_inj3_alpha_probe",
-  "source": "E16s/qp_inj3_transfer_r2.json",
-  "source_script_sha": "d1c43b00335047cf6b23c886448dbf484b4baa01705b11b6234a683f4039641f",
-  "created_utc": "2026-12-10T12:00:17.467609+00:00",
-  "source_data_sha256": "eb407121ee2d5e4782e0b89f0c41865a446d9de04ba14d637f291634b2f501dc",
+  "source": {
+   "path": "results/E16s/qp_inj3_transfer_r2.json",
+   "sha256": "eb407121ee2d5e4782e0b89f0c41865a446d9de04ba14d637f291634b2f501dc",
+   "script": "experiments/e16/e16s_qp_inj3.py",
+   "script_sha": "d1c43b00335047cf6b23c886448dbf484b4baa01705b11b6234a683f4039641f"
+  },
+  "created_utc": "2026-12-10T12:02:12.551030+00:00",
   "note": "disk-only; единая база ln по обе стороны регистраций",
   "script": "experiments/e16/e16s_qp_inj3_alpha_probe.py",
-  "script_sha": "3bbb9cddf1dfada02f8394abf2ecd56a2646f5d2ebb9cd35383143a4ae370d62",
-  "git_commit": "f1a09e374849e5aaa536e313612ee5853c01aa77",
+  "script_sha": "abcc3fb0dd42cacfe793ab0593ef1fdf50866504ce02177e41370d28886dcff3",
+  "git_commit": "513a8ac343836a74b332e768ba96dc88c3b2e525",
   "peak_est_gb": 0.05,
   "peak_rss_gb": 0.021
  },
