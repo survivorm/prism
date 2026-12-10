@@ -1,0 +1,116 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: qp_inj3_transfer_r2
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:  20%|██        | 64/320 [00:00<00:00, 639.23it/s]Loading weights:  75%|███████▌  | 240/320 [00:00<00:00, 1276.55it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 1256.38it/s]
+[   4.1s] модель RSS=7.9G
+[   4.1s] док0 src_idx=14 n_tok=37
+[   4.1s] док1 src_idx=37 n_tok=77
+[   4.1s] док2 src_idx=44 n_tok=42
+[   4.1s] док3 src_idx=3 n_tok=55
+[   4.1s] док4 src_idx=21 n_tok=36
+[   4.1s] док5 src_idx=51 n_tok=34
+[  16.7s] N1 fp32-null: Δ=0 точно; H_ln fp: L1=8.235480e+00
+[  16.7s] diag d0: tie_gap_normed_vs_norm_raw=0.0000 shift_block23_raw_vs_out22=5.2453 norm_raw24=73.1906 norm_slot24=792.4100
+[  16.7s] diag d1: tie_gap_normed_vs_norm_raw=0.0000 shift_block23_raw_vs_out22=6.5905 norm_raw24=114.8694 norm_slot24=1053.2617
+[  16.7s] diag d2: tie_gap_normed_vs_norm_raw=0.0000 shift_block23_raw_vs_out22=4.4812 norm_raw24=78.2807 norm_slot24=839.0717
+[  16.7s] diag d3: tie_gap_normed_vs_norm_raw=0.0000 shift_block23_raw_vs_out22=7.3626 norm_raw24=88.2646 norm_slot24=952.4597
+[  16.7s] diag d4: tie_gap_normed_vs_norm_raw=0.0000 shift_block23_raw_vs_out22=5.4021 norm_raw24=71.0977 norm_slot24=781.5721
+[  16.7s] diag d5: tie_gap_normed_vs_norm_raw=0.0000 shift_block23_raw_vs_out22=3.9645 norm_raw24=69.3177 norm_slot24=752.6745
+[  16.7s] N3 гейт оценщика α: ok (slope=2 точно, порядок-инвариантность)
+[  16.7s] N2 гейт формулы t: ok (t≡1 на синтетике)
+[  18.2s]   bits=3 b=0 d0: rel24=0.366733 rel24raw=0.345608 t_raw=0.5482 agree_fp=0.6486 agree_truth=0.0000 dNLL=-0.7320
+[  20.8s]   bits=3 b=0 d1: rel24=0.344491 rel24raw=0.314988 t_raw=0.4783 agree_fp=0.7273 agree_truth=0.0649 dNLL=-0.6854
+[  22.7s]   bits=3 b=0 d2: rel24=0.345200 rel24raw=0.324711 t_raw=0.5298 agree_fp=0.6190 agree_truth=0.0000 dNLL=-0.6823
+[  24.9s]   bits=3 b=0 d3: rel24=0.332579 rel24raw=0.308273 t_raw=0.4963 agree_fp=0.7091 agree_truth=0.0000 dNLL=-0.8466
+[  26.5s]   bits=3 b=0 d4: rel24=0.304912 rel24raw=0.290765 t_raw=0.5025 agree_fp=0.6944 agree_truth=0.0000 dNLL=-0.4723
+[  28.1s]   bits=3 b=0 d5: rel24=0.196640 rel24raw=0.185356 t_raw=0.3197 agree_fp=0.7941 agree_truth=0.0000 dNLL=-0.5581
+[  28.1s] grid bits=3 b=0 готов, RSS=8.3G
+[  29.8s]   bits=3 b=12 d0: rel24=0.085695 rel24raw=0.078695 t_raw=0.4046 agree_fp=0.8919 agree_truth=0.0000 dNLL=+0.0353
+[  32.6s]   bits=3 b=12 d1: rel24=0.092328 rel24raw=0.081669 t_raw=0.4304 agree_fp=0.9481 agree_truth=0.1169 dNLL=-0.0307
+[  34.3s]   bits=3 b=12 d2: rel24=0.085378 rel24raw=0.081883 t_raw=0.4190 agree_fp=0.9048 agree_truth=0.0000 dNLL=-0.1122
+[  36.5s]   bits=3 b=12 d3: rel24=0.119932 rel24raw=0.110797 t_raw=0.5350 agree_fp=0.8909 agree_truth=0.0000 dNLL=-0.2542
+[  37.9s]   bits=3 b=12 d4: rel24=0.097779 rel24raw=0.094206 t_raw=0.4522 agree_fp=0.8889 agree_truth=0.0000 dNLL=+0.0237
+[  39.3s]   bits=3 b=12 d5: rel24=0.078585 rel24raw=0.073652 t_raw=0.3803 agree_fp=0.9118 agree_truth=0.0000 dNLL=-0.0463
+[  39.3s] grid bits=3 b=12 готов, RSS=8.3G
+[  40.8s]   bits=3 b=23 d0: rel24=0.316557 rel24raw=0.321958 t_raw=1.0171 agree_fp=0.7297 agree_truth=0.0000 dNLL=-0.1894
+[  43.5s]   bits=3 b=23 d1: rel24=0.323586 rel24raw=0.300759 t_raw=0.9295 agree_fp=0.8442 agree_truth=0.1039 dNLL=+0.1805
+[  45.0s]   bits=3 b=23 d2: rel24=0.297362 rel24raw=0.302458 t_raw=1.0171 agree_fp=0.6905 agree_truth=0.0000 dNLL=+0.0010
+[  47.1s]   bits=3 b=23 d3: rel24=0.297328 rel24raw=0.296443 t_raw=0.9970 agree_fp=0.7091 agree_truth=0.0000 dNLL=+0.1589
+[  48.5s]   bits=3 b=23 d4: rel24=0.297245 rel24raw=0.303037 t_raw=1.0195 agree_fp=0.7222 agree_truth=0.0000 dNLL=+0.0594
+[  49.9s]   bits=3 b=23 d5: rel24=0.278604 rel24raw=0.285289 t_raw=1.0240 agree_fp=0.7941 agree_truth=0.0000 dNLL=-0.0139
+[  49.9s] grid bits=3 b=23 готов, RSS=8.3G
+[  51.5s]   bits=4 b=0 d0: rel24=0.138908 rel24raw=0.123347 t_raw=0.5045 agree_fp=0.8649 agree_truth=0.0000 dNLL=-0.0512
+[  53.9s]   bits=4 b=0 d1: rel24=0.131438 rel24raw=0.116395 t_raw=0.4472 agree_fp=0.9481 agree_truth=0.1039 dNLL=-0.1405
+[  55.6s]   bits=4 b=0 d2: rel24=0.158539 rel24raw=0.150890 t_raw=0.5985 agree_fp=0.8333 agree_truth=0.0000 dNLL=-0.1795
+[  57.7s]   bits=4 b=0 d3: rel24=0.175351 rel24raw=0.152832 t_raw=0.6130 agree_fp=0.8909 agree_truth=0.0000 dNLL=-0.1337
+[  59.0s]   bits=4 b=0 d4: rel24=0.180237 rel24raw=0.179378 t_raw=0.7640 agree_fp=0.8056 agree_truth=0.0000 dNLL=-0.0510
+[  60.3s]   bits=4 b=0 d5: rel24=0.063788 rel24raw=0.059440 t_raw=0.2574 agree_fp=0.9706 agree_truth=0.0000 dNLL=-0.1248
+[  60.3s] grid bits=4 b=0 готов, RSS=8.3G
+[  61.8s]   bits=4 b=12 d0: rel24=0.038512 rel24raw=0.036245 t_raw=0.4323 agree_fp=0.9730 agree_truth=0.0000 dNLL=-0.0075
+[  64.5s]   bits=4 b=12 d1: rel24=0.043864 rel24raw=0.038675 t_raw=0.4637 agree_fp=0.9870 agree_truth=0.1169 dNLL=-0.0090
+[  66.2s]   bits=4 b=12 d2: rel24=0.036064 rel24raw=0.034014 t_raw=0.4010 agree_fp=0.9048 agree_truth=0.0000 dNLL=-0.0115
+[  68.4s]   bits=4 b=12 d3: rel24=0.050141 rel24raw=0.045612 t_raw=0.5179 agree_fp=0.9636 agree_truth=0.0000 dNLL=-0.0579
+[  69.8s]   bits=4 b=12 d4: rel24=0.040698 rel24raw=0.038209 t_raw=0.4255 agree_fp=0.9444 agree_truth=0.0000 dNLL=-0.0466
+[  71.1s]   bits=4 b=12 d5: rel24=0.035942 rel24raw=0.033464 t_raw=0.3840 agree_fp=0.9706 agree_truth=0.0000 dNLL=-0.0183
+[  71.1s] grid bits=4 b=12 готов, RSS=8.3G
+[  72.8s]   bits=4 b=23 d0: rel24=0.147708 rel24raw=0.139297 t_raw=0.9431 agree_fp=0.8108 agree_truth=0.0000 dNLL=+0.1773
+[  75.3s]   bits=4 b=23 d1: rel24=0.146122 rel24raw=0.126042 t_raw=0.8626 agree_fp=0.8312 agree_truth=0.1169 dNLL=+0.0239
+[  76.8s]   bits=4 b=23 d2: rel24=0.138168 rel24raw=0.135601 t_raw=0.9814 agree_fp=0.9762 agree_truth=0.0000 dNLL=+0.0390
+[  78.9s]   bits=4 b=23 d3: rel24=0.138029 rel24raw=0.133779 t_raw=0.9692 agree_fp=0.9455 agree_truth=0.0000 dNLL=+0.0541
+[  80.3s]   bits=4 b=23 d4: rel24=0.138109 rel24raw=0.132927 t_raw=0.9625 agree_fp=0.8611 agree_truth=0.0000 dNLL=+0.0406
+[  81.5s]   bits=4 b=23 d5: rel24=0.133433 rel24raw=0.132834 t_raw=0.9955 agree_fp=0.9412 agree_truth=0.0000 dNLL=-0.0747
+[  81.5s] grid bits=4 b=23 готов, RSS=8.3G
+[  82.9s]   bits=5 b=0 d0: rel24=0.054892 rel24raw=0.049697 t_raw=0.4273 agree_fp=1.0000 agree_truth=0.0000 dNLL=+0.0093
+[  85.5s]   bits=5 b=0 d1: rel24=0.066507 rel24raw=0.058683 t_raw=0.4499 agree_fp=0.9610 agree_truth=0.1299 dNLL=-0.0083
+[  87.1s]   bits=5 b=0 d2: rel24=0.059704 rel24raw=0.055988 t_raw=0.4715 agree_fp=0.8810 agree_truth=0.0000 dNLL=-0.0677
+[  89.3s]   bits=5 b=0 d3: rel24=0.074721 rel24raw=0.065442 t_raw=0.5454 agree_fp=0.9455 agree_truth=0.0000 dNLL=-0.0117
+[  90.9s]   bits=5 b=0 d4: rel24=0.054227 rel24raw=0.051294 t_raw=0.4561 agree_fp=0.8889 agree_truth=0.0000 dNLL=+0.0239
+[  93.0s]   bits=5 b=0 d5: rel24=0.034731 rel24raw=0.032032 t_raw=0.2852 agree_fp=1.0000 agree_truth=0.0000 dNLL=+0.0021
+[  93.0s] grid bits=5 b=0 готов, RSS=8.3G
+[  95.3s]   bits=5 b=12 d0: rel24=0.018422 rel24raw=0.017162 t_raw=0.4274 agree_fp=0.9730 agree_truth=0.0000 dNLL=+0.0295
+[  98.0s]   bits=5 b=12 d1: rel24=0.017194 rel24raw=0.015041 t_raw=0.3777 agree_fp=0.9870 agree_truth=0.1169 dNLL=+0.0118
+[  99.8s]   bits=5 b=12 d2: rel24=0.017195 rel24raw=0.016431 t_raw=0.4082 agree_fp=0.9524 agree_truth=0.0000 dNLL=+0.0207
+[ 101.8s]   bits=5 b=12 d3: rel24=0.023750 rel24raw=0.021677 t_raw=0.5165 agree_fp=0.9818 agree_truth=0.0000 dNLL=+0.0176
+[ 103.3s]   bits=5 b=12 d4: rel24=0.019678 rel24raw=0.018511 t_raw=0.4382 agree_fp=0.9167 agree_truth=0.0000 dNLL=+0.0009
+[ 104.7s]   bits=5 b=12 d5: rel24=0.016800 rel24raw=0.015813 t_raw=0.3922 agree_fp=1.0000 agree_truth=0.0000 dNLL=+0.0336
+[ 104.7s] grid bits=5 b=12 готов, RSS=8.3G
+[ 106.5s]   bits=5 b=23 d0: rel24=0.068982 rel24raw=0.065667 t_raw=0.9519 agree_fp=0.9459 agree_truth=0.0000 dNLL=-0.0640
+[ 109.5s]   bits=5 b=23 d1: rel24=0.068219 rel24raw=0.060097 t_raw=0.8810 agree_fp=0.9481 agree_truth=0.1169 dNLL=+0.0143
+[ 111.3s]   bits=5 b=23 d2: rel24=0.066031 rel24raw=0.064591 t_raw=0.9782 agree_fp=0.8571 agree_truth=0.0000 dNLL=-0.0214
+[ 113.8s]   bits=5 b=23 d3: rel24=0.064624 rel24raw=0.061832 t_raw=0.9568 agree_fp=0.9273 agree_truth=0.0000 dNLL=+0.0167
+[ 115.8s]   bits=5 b=23 d4: rel24=0.065439 rel24raw=0.063029 t_raw=0.9632 agree_fp=0.8889 agree_truth=0.0000 dNLL=-0.0150
+[ 117.2s]   bits=5 b=23 d5: rel24=0.063658 rel24raw=0.062513 t_raw=0.9820 agree_fp=0.9412 agree_truth=0.0000 dNLL=+0.0302
+[ 117.2s] grid bits=5 b=23 готов, RSS=8.3G
+[ 118.7s]   bits=6 b=0 d0: rel24=0.030427 rel24raw=0.026520 t_raw=0.4645 agree_fp=0.9730 agree_truth=0.0000 dNLL=-0.0049
+[ 122.0s]   bits=6 b=0 d1: rel24=0.029899 rel24raw=0.025941 t_raw=0.4286 agree_fp=0.9870 agree_truth=0.1169 dNLL=+0.0026
+[ 123.6s]   bits=6 b=0 d2: rel24=0.034624 rel24raw=0.032925 t_raw=0.5651 agree_fp=0.8810 agree_truth=0.0000 dNLL=-0.0228
+[ 126.1s]   bits=6 b=0 d3: rel24=0.040408 rel24raw=0.036813 t_raw=0.6359 agree_fp=0.9818 agree_truth=0.0000 dNLL=+0.0338
+[ 127.3s]   bits=6 b=0 d4: rel24=0.037634 rel24raw=0.035974 t_raw=0.6644 agree_fp=0.9444 agree_truth=0.0000 dNLL=-0.0362
+[ 128.6s]   bits=6 b=0 d5: rel24=0.017690 rel24raw=0.016540 t_raw=0.3066 agree_fp=1.0000 agree_truth=0.0000 dNLL=-0.0289
+[ 128.6s] grid bits=6 b=0 готов, RSS=8.3G
+[ 130.1s]   bits=6 b=12 d0: rel24=0.008427 rel24raw=0.007682 t_raw=0.4097 agree_fp=1.0000 agree_truth=0.0000 dNLL=-0.0147
+[ 132.7s]   bits=6 b=12 d1: rel24=0.009427 rel24raw=0.008294 t_raw=0.4349 agree_fp=0.9740 agree_truth=0.1169 dNLL=-0.0225
+[ 134.3s]   bits=6 b=12 d2: rel24=0.009340 rel24raw=0.008922 t_raw=0.4476 agree_fp=0.9524 agree_truth=0.0000 dNLL=-0.0151
+[ 136.5s]   bits=6 b=12 d3: rel24=0.011296 rel24raw=0.010390 t_raw=0.5084 agree_fp=0.9818 agree_truth=0.0000 dNLL=-0.0135
+[ 138.1s]   bits=6 b=12 d4: rel24=0.009442 rel24raw=0.008911 t_raw=0.4388 agree_fp=0.9722 agree_truth=0.0000 dNLL=-0.0116
+[ 139.3s]   bits=6 b=12 d5: rel24=0.008476 rel24raw=0.007945 t_raw=0.3952 agree_fp=1.0000 agree_truth=0.0000 dNLL=-0.0080
+[ 139.3s] grid bits=6 b=12 готов, RSS=8.3G
+[ 140.7s]   bits=6 b=23 d0: rel24=0.033898 rel24raw=0.032093 t_raw=0.9468 agree_fp=1.0000 agree_truth=0.0000 dNLL=+0.0068
+[ 143.2s]   bits=6 b=23 d1: rel24=0.034212 rel24raw=0.030998 t_raw=0.9061 agree_fp=0.9610 agree_truth=0.1169 dNLL=-0.0017
+[ 144.6s]   bits=6 b=23 d2: rel24=0.032141 rel24raw=0.031398 t_raw=0.9769 agree_fp=0.9524 agree_truth=0.0000 dNLL=+0.0012
+[ 146.8s]   bits=6 b=23 d3: rel24=0.032524 rel24raw=0.031724 t_raw=0.9754 agree_fp=0.9818 agree_truth=0.0000 dNLL=-0.0000
+[ 148.2s]   bits=6 b=23 d4: rel24=0.031617 rel24raw=0.030759 t_raw=0.9728 agree_fp=0.9722 agree_truth=0.0000 dNLL=-0.0258
+[ 149.5s]   bits=6 b=23 d5: rel24=0.031100 rel24raw=0.030265 t_raw=0.9732 agree_fp=1.0000 agree_truth=0.0000 dNLL=+0.0143
+[ 149.5s] grid bits=6 b=23 готов, RSS=8.3G
+Q1: t24raw(4bit) медианы по b: b0=0.5985 b12=0.4323 b23=0.9692 => UNANSWERABLE
+Q2: α_doc d0=1.011 d1=1.000 d2=0.973 d3=0.961 d4=0.973 d5=0.970 | med=0.973 min=0.961 max=1.011 => alpha2_rejected
+канал C (чётн/нечёт t24): max-ratio=1.215 => t_b REPLICATED; B-гейт f32/f64 пройден
+A2 (4bit) agree_fp/agree_truth/dNLL: b0d0=0.8649/0.0000/-0.0512 b0d1=0.9481/0.1039/-0.1405 b0d2=0.8333/0.0000/-0.1795 b0d3=0.8909/0.0000/-0.1337 b0d4=0.8056/0.0000/-0.0510 b0d5=0.9706/0.0000/-0.1248 b12d0=0.9730/0.0000/-0.0075 b12d1=0.9870/0.1169/-0.0090 b12d2=0.9048/0.0000/-0.0115 b12d3=0.9636/0.0000/-0.0579 b12d4=0.9444/0.0000/-0.0466 b12d5=0.9706/0.0000/-0.0183 b23d0=0.8108/0.0000/+0.1773 b23d1=0.8312/0.1169/+0.0239 b23d2=0.9762/0.0000/+0.0390 b23d3=0.9455/0.0000/+0.0541 b23d4=0.8611/0.0000/+0.0406 b23d5=0.9412/0.0000/-0.0747
+[ 149.5s] артефакт /home/survivor/work/prism/results/E16s/qp_inj3_transfer_r2.json sha=eb407121ee2d RSS=8.3G
+* Run finished. Uploading logs to Trackio (please wait...)
+[ 149.5s] DONE INJ3
+* Run finished. Uploading logs to Trackio (please wait...)
