@@ -387,7 +387,7 @@ try:
 
     out = {'meta': {'script': 'experiments/e16/e16s_qp_sep.py', 'script_sha': SCRIPT_SHA,
                     'revision': REVISION, 'git_commit': GIT_COMMIT,
-                    'tz': 'docs/TZ_QP_SEP_CHANNEL.md r2 (плюс O4/O5 ниже)', 'started_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
+                    'tz': 'docs/TZ_QP_SEP_CHANNEL.md r3 (O4-O5 операционализации)', 'started_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
                     'source': {'path': 'results/E16s/qp_inj3_transfer_r2.json',
                                'script': 'experiments/e16/e16s_qp_inj3.py',
                                'script_sha': ref['meta']['script_sha']},
