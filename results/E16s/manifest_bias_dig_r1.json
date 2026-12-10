@@ -1,0 +1,18 @@
+{
+ "bias_nll_holdout_r1.json": {
+  "script": "experiments/e16/e16s_bias_nll_r1.py",
+  "script_sha": "0441c3f8ca4b0e7ff1564c7ff4d820a1c2cafe6e091b106c01085bb76eb1de0e",
+  "git_commit": "29355e0def2d5b9289017e053a0a4a4e01a05c69",
+  "log": "logs/E16s/bias_nll_r1.log",
+  "note": "artifact produced from /tmp copy of identical script; sha of committed copy == run script (diffed)",
+  "artifact_sha": "00c736222b72e7ba578d78f6d86203f9a3d8f429d145a598c0b6140590e7b377"
+ },
+ "dig_holdout_probe_r1.json": {
+  "script": "experiments/e16/e16s_dig_holdout_probe_r1.py",
+  "script_sha": "9b4f8742371b80e4377f4239cd854f6f63f72c54c932b0f394fcbc936941ac37",
+  "git_commit": "29355e0def2d5b9289017e053a0a4a4e01a05c69",
+  "log": "logs/E16s/dig_holdout_probe_r1.log",
+  "note": "same; run precedided commit, sha recorded here + review file",
+  "artifact_sha": "a513b09bbab20fecdeda4a3f1b95d9a13b5dd6d6ed2f489b0cd3eceaf49520ad"
+ }
+}

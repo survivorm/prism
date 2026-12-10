@@ -1,0 +1,12 @@
+GATES_OK t=0
+@@LINE setup | V=248320 ||b||=38.771 ||wb||=430.410 split cal=87 tst=87 t=8
+  doc 0/87 t=15
+  doc 20/87 t=212
+  doc 40/87 t=482
+  doc 60/87 t=633
+  doc 80/87 t=826
+@@LINE AGREE | base=0.5768 d_c=+0.0041 (win=0.55 p=3.3e-01) d_null=-0.0789
+@@LINE NLL   | q=3.9893 fp=3.2409 d_c=-0.0324 nat (win=0.71 p=7.3e-05) d_null=+0.2270
+@@LINE VERDICT | NO
+BIAS_NLL_DONE t=845
+RUN_RC=0

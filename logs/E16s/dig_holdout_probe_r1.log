@@ -1,0 +1,10 @@
+GATES_OK t=1
+@@LINE SPLIT | holdout=174 cal=87 tst=87 (excl [3, 14, 21, 37, 44, 51]); строк cal=33750 tst=45300
+@@LINE C2 | obs: rn=0.2324 rn_null(same-norm random)=-0.2024 cos_doc: med=0.8115 q1=0.7630 q3=0.8446
+@@LINE C2 | rule: rn>=0.05 & med>0.5 -> ALIVE | rn<0.02 -> DEAD | else GRAY
+@@LINE C1 | M_cal=33750>=1024: True; obs fX=0.5740 fD=0.1948 S=1.890 | null fX=0.0618 fD=0.0686 S=0.993
+@@LINE C3 | obs: rho=0.5629 fracD=0.1069 (null 0.0625, x1.71)
+@@LINE C4 | n20 minL=24: rs=0.8446 rn=0.8431 S=0.998 | rule S>=3 alive | S<1 dead
+@@LINE VERDICT | C2 на 174 holdout: CANDIDATE_ALIVE (rn=0.2324 med_cos=0.8115); discovery-кандидат 0.119 ПОДТВЕРЖДЁН
+HOLDOUT_PROBE_DONE t=305
+RUN_RC=0
