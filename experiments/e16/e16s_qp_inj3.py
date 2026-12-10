@@ -7,7 +7,10 @@
 корень ошибки 10.12); (b) α-сетка с ОДНОЙ ручкой bits при grp=128 фикс (гейт N6; inj2 3bit шёл
 с grp=32 — его пары 3/4bit для α невалидны, ОТЗЫВ в TZ r3); (c) трек A2: agree@1/ΔNLL.
 Каналы: A=чётные доки(14,37,44), C=нечётные(3,21,51), B=гейт float32/float64-реплики норм,
-E=гейты N1,N2,N4,N6. Механика срезов/хуков — как inj2 (AUDIT §Корень 2b), не перепроверяется."""
+E=гейты N1,N2,N4,N6. Механика срезов/хуков — как inj2 (AUDIT §Корень 2b), не перепроверяется.
+Диагностика (ревью QP_CODE_REVIEW_R1 П1.1/П1.2): по всем 6 докам считаем и кладём в артефакт
+max|H23−выход(блок23)|, max|H24−norm(H23)|, lower_shift max|H23−выход(блок22)| — воспроизводим
+два интерактивных числа (6.59/38.6), не напечатанных inj2 в лог."""
 import sys, json, time, os, subprocess, hashlib
 from pathlib import Path
 sys.modules['fla'] = None
@@ -137,6 +140,25 @@ try:
     log(f'N1 fp32-null: Δ=0 точно; H_ln fp: L1={float(REFH[0][1].double().norm()):.6e}')
     tk_stage('fp32_baselines')
 
+    # ДИАГ (ревью R1 П1): два невосстановимых числа аудита + lower_shift на всех 6 доках.
+    # Числа не гейт (assert нет) — воспроизводимый замер в артефакт.
+    outs_c = {}
+    h22 = m.model.layers[22].register_forward_hook(lambda mod, i, o: outs_c.__setitem__('22', o[0][0].detach().float()))
+    h23 = m.model.layers[23].register_forward_hook(lambda mod, i, o: outs_c.__setitem__('23', o[0][0].detach().float()))
+    DIAG = {}
+    try:
+        for j in range(ND):
+            fwd_one(IDS[j])  # fp32-базовый повтор с хуками (arm уже fp32)
+            with torch.no_grad():
+                DIAG[f'd{j}'] = {
+                    'h23_vs_block23': float((REFH[j][L - 1] - outs_c['23']).abs().max()),   # аудит 6.59
+                    'h24_vs_norm_h23': float((REFH[j][L] - m.model.norm(REFH[j][L - 1])).abs().max()),  # аудит 38.6
+                    'lower_shift_h23_vs_block22': float((REFH[j][L - 1] - outs_c['22']).abs().max())}
+            log(f"diag d{j}: " + ' '.join(f'{k}={v:.4f}' for k, v in DIAG[f'd{j}'].items()))
+    finally:
+        h22.remove(); h23.remove()
+    tk_stage('diag_done')
+
     import math
     QM = {x: float(2 ** (x - 1) - 1) for x in BITS_GRID}
     def ols_alpha(pts):
@@ -223,7 +245,7 @@ try:
     out = {'meta': {'script': 'experiments/e16/e16s_qp_inj3.py', 'script_sha': SCRIPT_SHA,
                     'git_commit': GIT_COMMIT, 'started_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
                     'tz': 'docs/TZ_QP_INJ3_TRANSFER.md r3', 'peak_rss_gb': round(rss(), 2),
-                    'docs': {str(j): DOC_IDX[j] for j in range(ND)}, 'grp': GRP},
+                    'docs': {str(j): DOC_IDX[j] for j in range(ND)}, 'grp': GRP, 'diag': DIAG},
            'hn_fp': {str(j): hn_fp[j] for j in range(ND)}, 'nll0': NLL0,
            'runs': RES,
            'verdicts': {'q1': q1v, 't24_med': {str(b): tmed[b] for b in BLKS},
