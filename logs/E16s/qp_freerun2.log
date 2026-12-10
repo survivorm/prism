@@ -1,0 +1,26 @@
+гейт ok avail=38.8G
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:00<01:02,  5.14it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 1101.87it/s]
+[   3.2s] модель RSS=8.0G | eos=248046
+
+промпт      рука    N_fp N_arm 1ыйрасх совп  KLср KLпосл10 argflip JSON
+tpl_json   block0   30    30       7  0.43 0.0608   0.0441    0.07 True
+tpl_json   all      30    19       3  0.10 0.6151   0.5986    0.30 True
+[ 129.3s] tpl_json готов RSS=8.0G
+tpl_list   block0   40    40       3  0.07 0.0252   0.0126    0.12 n/a
+tpl_list   all      40    40       2  0.07 0.1946   0.0619    0.15 n/a
+[ 366.6s] tpl_list готов RSS=8.1G
+tpl_extract block0   39    39      39  1.00 0.0062   0.0009    0.00 True
+tpl_extract all      39    25       0  0.00 0.0648   0.0561    0.08 True
+[ 658.2s] tpl_extract готов RSS=8.1G
+tpl_math   block0   14    14      14  1.00 0.0194   0.0036    0.00 n/a
+tpl_math   all      14    14       8  0.93 0.1987   0.1915    0.14 n/a
+[ 731.0s] tpl_math готов RSS=8.0G
+wiki14     block0   40    40       1  0.07 0.0188   0.0119    0.05 n/a
+wiki14     all      40    40       1  0.25 0.1674   0.1018    0.23 n/a
+[1030.8s] wiki14 готов RSS=8.1G
+wiki37     block0   40    40       1  0.07 0.0090   0.0042    0.03 n/a
+wiki37     all      40    40       0  0.07 0.0635   0.0427    0.10 n/a
+[1393.3s] wiki37 готов RSS=8.1G
+[1393.3s] peak_rss=8.1G
+[1393.3s] DONE FREERUN2
+RUN_RC=0

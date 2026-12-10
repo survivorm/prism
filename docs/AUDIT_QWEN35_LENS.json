@@ -1,0 +1,71 @@
+{
+ "audit": "AUDIT_QWEN35_LENS",
+ "root_cause": {
+  "qwen35_norm_semantics": "Qwen3_5RMSNorm: out = rms(x)*(1+weight); weight в чекпоинте = ДЕЛЬТА (инициализатор zeros); gain=1+w: mean=4.309 min=0.223 (qp_fixlens.log); raw min/max/mean (-0.777/5.312/3.309) — печать интерактивной проверки, в лог не попала, max в цитатах не используется",
+  "hs_minus1": "hidden_states[-1] == вход lm_head точно; hs[-1]@W.T == logits точно (гейт max|Δ|=0.00e+00)"
+ },
+ "gate": {
+  "name": "head_identity_before_numbers",
+  "measured_max_abs_diff": 0.0,
+  "source": "logs/E16s/qp_fixlens.log ГЕЙТ ПРОЙДЕН"
+ },
+ "retracted_this_session": [
+  "банды 70-82% видимые (G на голых nw) — заменено точной метрикой W^T W",
+  "k90=779 — заменено k90=807 (точная метрика, qp_fixlens.log)",
+  "lensKL колонки arms3/arms3d (0.1511->0.0355, 0.2459 и пр.) — заменены qp_fixlens klL",
+  "KL по децилям ровный 0.16-0.40 (decomp секция C)",
+  "freerun r1 KL — краш (Tensor vs list) + линза поверх логов, не восстановим",
+  "цитата proj 0.54-0.59 vs предсказание 0.53 — ошибка (L2-L4, без квадрата); истинно proj(L24)=0.136/0.133/0.226, квадратурное предсказание (s0/stot)^2=0.138 (arms3d.log)"
+ ],
+ "survived_lensfree": [
+  "D-карта rel-L2 U-форма",
+  "arms3d rel/cos/proj/FFT/лаг",
+  "kappa^2=0.988",
+  "арифметика вод 0.3496 vs sqrt(Σs^2)=0.3517",
+  "inj вся (lens-free)"
+ ],
+ "fixlens_new": {
+  "bands_exact_metric_vis_range": "0.764-0.794 по 24 значениям (2 руки x 3 дока x 4 слоя), метрика W^T W при gain=1 (для L1/6/12 не точная метрика головки; diag(g)-вариант в r2); qp_fixlens.log",
+  "reading": " Profiles по всем 3 докукам: б0 убывает монотонно везде (0.168->0.048 / 0.232->0.028 / 0.186->0.071); all растёт монотонно только до L12 (0.293/0.542/0.366), на L24 расхождение (0.461/0.174/0.350) — «растёт» ограничено L01-L12; L1 обеих рук идентичен (sanity)",
+  "kl_b0_depth_doc1": [
+   0.1679,
+   0.1152,
+   0.0797,
+   0.0478
+  ],
+  "kl_all_depth_doc1": [
+   0.1679,
+   0.2927,
+   0.3299,
+   0.4614
+  ]
+ },
+ "inj_new": {
+  "hnorm_profile": "norm h (док37) по слоям, e3: 0.0...0.1...1.1 — знаменатель rel к L24 на порядок больше (U-форма = частично арифметика нормировки)",
+  "inj_abs_L24": {
+   "b0": 127.18,
+   "b23": 128.96,
+   "b8": 31.49
+  },
+  "b0_vs_b23_equal_abs": "наблюдаемое: abs(L24) б0=127.18 ~ б23=128.96 при rel 0.143/0.144. СТРОГОЕ разложение e/g этим прогоном не делается (на одном слое rel-знаменатель не зависит от блока); разложение abs(L)/norm_h(L) по всем L — r2",
+  "grid_rank_shift": "СНЯТО ревьюером: зазоры б0/б23 = 0.001 (4bit) и 0.005 (3bit) при 3 знаках — неразрешающие; дозамер без округления, 3 дока, обе сетки — r2",
+  "inj_column_index_note": "колонка inj в логах = состояние ПОСЛЕ блока b (L=b+1); в r2 переименована"
+ },
+ "provenance": {
+  "scripts_sha256_16": {
+   "inj": "07b087ddc9cfdd80",
+   "fixlens": "f7aec473f373b198",
+   "freerun2_r0": "00c7a174b718c5c8"
+  },
+  "logs": [
+   "logs/E16s/qp_inj.log",
+   "logs/E16s/qp_fixlens.log",
+   "logs/E16s/qp_freerun2.log (в процессе)"
+  ]
+ },
+ "review": {
+  "file": "docs/dynamic/QP_AUDIT_REVIEW.md",
+  "verdict": "REVISE",
+  "disposition": "docs/dynamic/QP_AUDIT_DISPOSITION.md"
+ }
+}
