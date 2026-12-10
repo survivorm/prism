@@ -6,7 +6,8 @@ r"""VF GEN r1 — docs/TZ_V_FACET.md (r4 + r4.1 + r4.2). Генеративны�
   Карты: fp / b4blk128 / b2blk128 (ПЕРВИЧНАЯ) / rndnorm_b2 (magnitude-matched контроль, F1).
   Квант: whole-model fake_quant(w, bits, group=128) из e16s_sb2_extract (тот же шаг, что пилот r2).
   rndnorm_b2: гауссов шум, per-matrix Frobenius-норма = ||W_q(b2)-W||_F (F1: та же норма, что b2).
-  Генерация: greedy (do_sample=False), max_new_tokens=128, add_special_tokens=False.
+  Генерация: greedy (do_sample=False), max_new_tokens=512 (TZ r4.3 R1; было 128 — ограничивающий),
+      add_special_tokens=False. Остановка — EOS.
   F2: НЕТ строки, начинающейся "Answer:" (включая обрезание) -> предмет НЕВЕРНЫЙ на карте
       + format_errors публикуется по картам.
   F3: число = regex `-?\d+(?:\.\d+)?`, ПОСЛЕДНЕЕ вхождение в Answer-строке, точное float-равенство.
@@ -24,7 +25,7 @@ AUC(сепар.=1, инверт.=0, ties=0.5). Identity PRED(fp,fp)=0 — стр
   Q1: b2 деградирует на лёгких предметах? — n_break(b2)>=10 (power-floor) + точный binom p.
   Q2: PRED(b2) предсказывает gen_break(b2)? — AUC>=0.70 И permutation p<0.05 (10k, сид в артефакте).
   n_break(b2)<10 -> Q2=UNANSWERABLE(power), next_step=банк 100 предметов, budget=1 прогон.
-Провенанс: script/script_sha/git_commit/bank_sha/seed; trackio exp16s_vf_gen_r4.
+Провенанс: script/script_sha/git_commit/bank_sha/seed; trackio exp16s_vf_gen_r4-r2 (TZ r4.3 R4).
 Пик RAM: модель 3.3G + клон весов ~2.6G + буферы генерации, PEAK_GB=10, MEM-gate avail>=12G ДО загрузки."""
 import sys, json, time, os, subprocess, hashlib, math
 from pathlib import Path
@@ -44,7 +45,7 @@ BANK = ROOT / 'data/vfacet/bank_v2.json'
 BANK_SHA = 'b2c818b073a17826903a4d89a0c97d5684f345fd33df3f49ecd53bd463532f8f'
 OUT = ROOT / 'results/E16s/vf_gen_r1.json'
 SEED = 20261210; PEAK_GB = 10.0; MIN_AVAIL = 12.0
-MAX_NEW = 128; NPERM = 10000
+MAX_NEW = 512; NPERM = 10000   # TZ r4.3 R1: 128 был ограничивающим (замер 189 токенов на «17+25»)
 FLOOR_BREAK = 10; AUC_TH = 0.70; ACC_FP_G = 0.80
 CARDS = ('b4blk128', 'b2blk128', 'rndnorm_b2')   # fp считается первым, отдельно (F1: rndnorm_b2)
 CARD_BITS = {'b4blk128': 4, 'b2blk128': 2}
@@ -162,9 +163,10 @@ if av < MIN_AVAIL:
 tr = None
 try:
     import trackio
-    tr = trackio.init(project='prism', name='exp16s_vf_gen_r4', group='CPU', config=dict(
-        device='cpu', model=MP, revision='r1', script_sha=sha256(SCRIPT), seed=SEED,
-        bank_sha=BANK_SHA[:16], started_at=time.strftime('%Y-%m-%dT%H:%M:%S')))
+    tr = trackio.init(project='prism', name='exp16s_vf_gen_r4-r2', group='CPU', config=dict(
+        device='cpu', model=MP, revision='r2-trackiofix', script_sha=sha256(SCRIPT), seed=SEED,
+        bank_sha=BANK_SHA[:16], started_at=time.strftime('%Y-%m-%dT%H:%M:%S'),
+        note='r4 = ран с крашем tr.log_metrics (без артефакта); r2 = фикс API'))
 except Exception as e:
     print('@@LINE trackio off | %s' % e, flush=True)
 
@@ -259,7 +261,7 @@ if not det_ok:
     print('FATAL F8: greedy НЕ детерминирован в этом окружении — прогон НЕ ВАЛИДЕН (TZ r4.2 F8)', flush=True)
     if tr:
         try:
-            tr.log_metrics({'status': 'F8_fatal', 'step': time.time() - t0}); tr.finish()
+            tr.log({'status': 'F8_fatal', 'step': time.time() - t0}); tr.finish()
         except Exception:
             pass
     dump_json_atomic(dict(meta=dict(script='experiments/e16/vf_gen_r1.py',
@@ -298,13 +300,19 @@ for k, it in enumerate(items):
     if (k + 1) % 10 == 0:
         print('@@LINE fp | %d/80 t=%.0fs' % (k + 1, time.time() - t0), flush=True)
     if tr:
-        tr.log_metrics({'stage_fp_item': k + 1, 'step': time.time() - t0})
+        try:
+            tr.log({'stage_fp_item': k + 1, 'step': time.time() - t0})
+        except Exception as e:
+            print('trackio log off:', e, flush=True)
 acc_fp = sum(fp_res[i]['correct'] for i in fp_res) / len(fp_res)
 ferr_fp = sum(1 for i in fp_res if fp_res[i]['format_error'])
 print('@@LINE CARD fp | acc=%.4f format_errors=%d t=%.0fs rss=%.1fG'
       % (acc_fp, ferr_fp, time.time() - tA, rss_gb()), flush=True)
 if tr:
-    tr.log_metrics({'card': 'fp', 'acc': acc_fp, 'stage': 'fp', 'step': time.time() - t0})
+    try:
+        tr.log({'card': 'fp', 'acc': acc_fp, 'stage': 'fp', 'step': time.time() - t0})
+    except Exception as e:
+        print('trackio log off:', e, flush=True)
 
 G_FP = acc_fp >= ACC_FP_G
 if not G_FP:
@@ -333,8 +341,11 @@ for card in CARDS:
           % (card, acc_c if acc_c is not None else float('nan'), n_break, ferr_c,
              time.time() - tB, rss_gb()), flush=True)
     if tr:
-        tr.log_metrics({'card': card, 'acc': acc_c, 'n_break': n_break, 'format_errors': ferr_c,
-                        'stage': card, 'step': time.time() - t0})
+        try:
+            tr.log({'card': card, 'acc': acc_c, 'n_break': n_break, 'format_errors': ferr_c,
+                    'stage': card, 'step': time.time() - t0})
+        except Exception as e:
+            print('trackio log off:', e, flush=True)
     card_res[card] = res
 
 card_b4 = card_res['b4blk128']; card_b2 = card_res['b2blk128']; card_rn = card_res['rndnorm_b2']
@@ -392,7 +403,10 @@ for i in S_fp:
     mfp = margin_pass(it['_pids'])   # fp-карта (pred_score восстанавливает fp в конце)
     margin_fp.append((i, mfp))
     if tr:
-        tr.log_metrics({'stage_pred_item': i, 'step': time.time() - t0})
+        try:
+            tr.log({'stage_pred_item': i, 'step': time.time() - t0})
+        except Exception as e:
+            print('trackio log off:', e, flush=True)
 print('@@LINE PRED | done %d items t=%.0fs' % (len(pred_b2), time.time() - t0), flush=True)
 
 labels = [0 if card_b2[i]['correct'] else 1 for i in S_fp]
@@ -443,7 +457,7 @@ print('@@LINE VERDICTS | %s' % json.dumps(V, ensure_ascii=False), flush=True)
 artifact = dict(
     meta=dict(script='experiments/e16/vf_gen_r1.py', script_sha=sha256(SCRIPT),
               git_commit=subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True, cwd=str(ROOT)).stdout.strip(),
-              seed=SEED, bank_sha=canon, bank=str(BANK), machine='vf-gen-r4.2',
+              seed=SEED, bank_sha=canon, bank=str(BANK), machine='vf-gen-r4.3',
               cards=['fp'] + list(CARDS), max_new_tokens=MAX_NEW, nperm=NPERM,
               extraction_spec=dict(
                   answer_line='последняя строка генерации, начинающаяся "answer:" (регистр не важен); '
@@ -451,7 +465,12 @@ artifact = dict(
                   num=r'F3 regex `-?\d+(?:\.\d+)?`, ПОСЛЕДНЕЕ вхождение, точное float-равенство с gold',
                   str='F7: lower+trim к обеим сторонам; верно = (ans==gold) ИЛИ (gold в ans)'),
               started_at=time.strftime('%Y-%m-%dT%H:%M:%S'),
-              finished_at=time.strftime('%Y-%m-%dT%H:%M:%S')),
+              finished_at=time.strftime('%Y-%m-%dT%H:%M:%S'),
+              note=('TZ r4.3 R5 (ограничение F8): F8-самопроверка = double-gen ОДНОГО предмета внутри рана (equal=True). ' +
+                    'Межпроцессная неопределённость greedy на CPU НЕ исключена этим тестом (замер 10.12: процесс ' +
+                    'ран-1 достиг Answer: 42 за <=128 токенов на MATH i=0, два свежих процесса - нет, ответ на токене 189; ' +
+                    'logs /tmp/vf_gen_r1.log vs /tmp/vf_det_check.log). На сравнение карт в рамках ОДНОГО рана не влияет ' +
+                    '(все карты в одном процессе).')),
     gates=dict(g_fp=bool(G_FP), acc_fp_gate=ACC_FP_G, bank_sha_ok=True,
                smoke_sec_item=float(sec_item), f8_determinism_ok=True),
     acc=dict(fp=float(acc_fp),
@@ -500,7 +519,7 @@ def finish(status):
     print('VF_GEN_R1_DONE | %s' % OUT, flush=True)
     if tr:
         try:
-            tr.log_metrics({'status': status, 'step': time.time() - t0})
+            tr.log({'status': status, 'step': time.time() - t0})
             tr.finish()
         except Exception:
             pass
