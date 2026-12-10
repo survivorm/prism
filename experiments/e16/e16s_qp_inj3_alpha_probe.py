@@ -50,11 +50,13 @@ def main():
     art = json.load(open(ROOT / 'results' / SRC))
     R = art['runs']
     x = [math.log(2 ** (bb - 1) - 1) for bb in BITS]  # ln qmax, ОДНА база с y
-    out = {'meta': {'kind': 'qp_inj3_alpha_probe', 'source': SRC,
-                    'source_script_sha': art['meta']['script_sha'],  # НЕ в source_*: это sha скрипта inj3, не данных
+    out = {'meta': {'kind': 'qp_inj3_alpha_probe',
+                    'source': {'path': 'results/' + SRC,
+                               'sha256': __import__('hashlib').sha256(
+                                   open(ROOT / 'results' / SRC, 'rb').read()).hexdigest(),
+                               'script': 'experiments/e16/e16s_qp_inj3.py',
+                               'script_sha': art['meta']['script_sha']},
                     'created_utc': datetime.now(timezone.utc).isoformat(),
-                    'source_data_sha256': __import__('hashlib').sha256(
-                        open(ROOT / 'results' / SRC, 'rb').read()).hexdigest(),
                     'note': 'disk-only; единая база ln по обе стороны регистраций',
                     'script': 'experiments/e16/e16s_qp_inj3_alpha_probe.py', 'script_sha': _sha_me,
                     'git_commit': _git_commit(),
