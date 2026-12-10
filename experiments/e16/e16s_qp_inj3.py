@@ -1,16 +1,20 @@
 #!/usr/bin/env python
-"""QP-INJ3-TRANSFER r1 — передаточная функция t_b(L) и показатель α (TZ docs/TZ_QP_INJ3_TRANSFER.md r3).
+"""QP-INJ3-TRANSFER r2 — передаточная функция t_b(L) и показатель α (TZ docs/TZ_QP_INJ3_TRANSFER.md r3/r4).
 Рамка: каскад с усилением G_L=‖h_L‖/‖h_{L−1}‖, аддитивный damage D_b; rel=1/SNR.
 Правила решения ЗАФИКСИрованы в TZ ДО данных (in_gain_band / absorption / UNANSWERABLE;
 α:=−наклон(log rel24 vs log qmax), α_doc по 6 документам, без bootstrap-CI).
 Ключевые отличия от inj2: (a) artifact-дамП полной точностью ( inj2 ‖h‖ печатал с 2 знаков —
 корень ошибки 10.12); (b) α-сетка с ОДНОЙ ручкой bits при grp=128 фикс (гейт N6; inj2 3bit шёл
-с grp=32 — его пары 3/4bit для α невалидны, ОТЗЫВ в TZ r3); (c) трек A2: agree@1/ΔNLL.
+с grp=32 — его пары 3/4bit для α невалидны, ОТЗЫВ в TZ r3); (c) трек A2: agree_fp/agree_truth/ΔNLL.
 Каналы: A=чётные доки(14,37,44), C=нечётные(3,21,51), B=гейт float32/float64-реплики норм,
 E=гейты N1,N2,N4,N6. Механика срезов/хуков — как inj2 (AUDIT §Корень 2b), не перепроверяется.
-Диагностика (ревью QP_CODE_REVIEW_R1 П1.1/П1.2): по всем 6 докам считаем и кладём в артефакт
-max|H23−выход(блок23)|, max|H24−norm(H23)|, lower_shift max|H23−выход(блок22)| — воспроизводим
-два интерактивных числа (6.59/38.6), не напечатанных inj2 в лог."""
+r2 (постмортем r1-краша): (1) t_curve база сдвинута b→b+1 — начало damage ИЗМЕРЕНО
+(blk0→hidden_states[1] d=2.01, blk23→[24]; /tmp/damage_onset.log): в r1 база стояла на входе
+блока b, где damage тождественно 0 → t≡nan, гейт N4 не пустил артефакт (гейт отработал).
+(2) DIAG считается из REFH с измеренной семантикой слотов (hook-величины r1 были подписаны
+неверно); числа аудита 6.59/38.6 остаются НЕ воспроизведёнными (определение не восстановлено).
+(3) A2 = agree_fp (top-1 vs fp32 — семантический канал по заземляющей поправке 10.12),
+agree_truth и ΔNLL по всем 6 документам. Правила вердиктов Q1/Q2 не менялись."""
 import sys, json, time, os, subprocess, hashlib
 from pathlib import Path
 sys.modules['fla'] = None
@@ -29,8 +33,8 @@ def log(*a): print(f'[{time.time()-t0:6.1f}s]', *a, flush=True)
 def rss(): return int(open(f'/proc/{os.getpid()}/statm').read().split()[1])*4/1048576
 
 dev = Path('/data/Qwen/Qwen3.5-0.8B')
-RUN_NAME = 'qp_inj3_transfer_r1'
-REVISION = 'r1'
+RUN_NAME = 'qp_inj3_transfer_r2'
+REVISION = 'r2'
 GRP = 128                      # ЕДИНСТВЕННОЕ значение grp во всех точках (TZ N6)
 BITS_GRID = (3, 4, 5, 6)
 BLKS = (0, 12, 23)
@@ -140,23 +144,20 @@ try:
     log(f'N1 fp32-null: Δ=0 точно; H_ln fp: L1={float(REFH[0][1].double().norm()):.6e}')
     tk_stage('fp32_baselines')
 
-    # ДИАГ (ревью R1 П1): два невосстановимых числа аудита + lower_shift на всех 6 доках.
-    # Числа не гейт (assert нет) — воспроизводимый замер в артефакт.
-    outs_c = {}
-    h22 = m.model.layers[22].register_forward_hook(lambda mod, i, o: outs_c.__setitem__('22', o[0][0].detach().float()))
-    h23 = m.model.layers[23].register_forward_hook(lambda mod, i, o: outs_c.__setitem__('23', o[0][0].detach().float()))
+    # ДИАГ: семантика слотов ИЗМЕРЕНА в постмортеме r1 (10.12, /tmp/hs_semantics.log,
+    # /tmp/damage_onset.log): hidden_states[k] = выход блока k−1; слот[24] = post-norm (tie,
+    # ‖·‖≈792 против 73 у pre-norm); damage блока b первым nonzero идёт на индексе b+1.
+    # Hook-замеры r1 (o[0] слоя ≠ hidden_states у этой linear-attn модели) сняты как неверно
+    # подписанные. Числа аудита 6.59/38.6 НЕ воспроизведены: определение слотов не восстановлено.
     DIAG = {}
-    try:
+    with torch.no_grad():
         for j in range(ND):
-            fwd_one(IDS[j])  # fp32-базовый повтор с хуками (arm уже fp32)
-            with torch.no_grad():
-                DIAG[f'd{j}'] = {
-                    'h23_vs_block23': float((REFH[j][L - 1] - outs_c['23']).abs().max()),   # аудит 6.59
-                    'h24_vs_norm_h23': float((REFH[j][L] - m.model.norm(REFH[j][L - 1])).abs().max()),  # аудит 38.6
-                    'lower_shift_h23_vs_block22': float((REFH[j][L - 1] - outs_c['22']).abs().max())}
+            normed = m.model.norm(REFH[j][RAWS].unsqueeze(0))[0].float()
+            DIAG[f'd{j}'] = {
+                'tie_gap_normed_vs_norm_raw': float((REFH[j][L] - normed).abs().max()),
+                'shift_block23_raw_vs_out22': float((REFH[j][RAWS] - REFH[j][L - 1]).abs().max()),
+                'norm_raw24': float(REFH[j][RAWS].norm()), 'norm_slot24': float(REFH[j][L].norm())}
             log(f"diag d{j}: " + ' '.join(f'{k}={v:.4f}' for k, v in DIAG[f'd{j}'].items()))
-    finally:
-        h22.remove(); h23.remove()
     tk_stage('diag_done')
 
     import math
@@ -177,6 +178,8 @@ try:
 
     # N2: формула t на синтетике (D_syn = eps*h) обязана давать t==1
     def t_curve(absD, hn_fp, b0):
+        # база b0 = ПЕРВЫЙ повреждённый слой (вызывается с b+1; замер: damage блока b первым
+        # nonzero идёт на hidden_states[b+1]); в r1 база = b (вход блока, damage≡0) → t≡nan (краш N4).
         return [absD[l] * hn_fp[b0] / (absD[b0] * hn_fp[l]) if absD[b0] > 0 else float('nan') for l in range(b0, RAWS + 1)]
     hn = [10.0 ** (0.1 * l) for l in range(RAWS + 1)]
     eps, b0 = 0.01, 12
@@ -193,11 +196,17 @@ try:
             for j in range(ND):
                 hs, lg = fwd_one(IDS[j], SEL[b], bits)
                 a, r = ladders(hs, REFH[j])
+                assert a[b + 1] > 0.0, f'arm не сработал: absD[b+1]={a[b+1]!r} (bits={bits} b={b} d={j})'
                 q1 = float((lg.argmax(-1).cpu() == IDS[j][0]).float().mean())
+                afp = float((lg.argmax(-1).cpu() == REFL[j].argmax(-1)).float().mean())
+                dn = nll(lg, IDS[j]) - NLL0[j]
                 key = f'bits{bits}_b{b}_d{j}'
+                tt = t_curve(a, [float(h.double().norm()) for h in REFH[j]], b + 1)
                 RES[key] = {'abs': a, 'rel': r, 'rel24': r[L], 'rel_raw24': r[RAWS],
-                            't': t_curve(a, [float(h.double().norm()) for h in REFH[j]], b),
-                            'agree1': q1, 'dNLL': nll(lg, IDS[j]) - NLL0[j], 'grp': GRP, 'bits': bits}
+                            't': tt, 'agree_truth': q1, 'agree_fp': afp,
+                            'dNLL': dn, 'grp': GRP, 'bits': bits}
+                log(f'  bits={bits} b={b} d{j}: rel24={r[L]:.6f} rel24raw={r[RAWS]:.6f} '
+                    f"t_raw={tt[-1]:.4f} agree_fp={afp:.4f} agree_truth={q1:.4f} dNLL={dn:+.4f}")
                 del hs, lg
             log(f'grid bits={bits} b={b} готов, RSS={rss():.1f}G')
             med = sorted(RES[f'bits{bits}_b{b}_d{j}']['rel24'] for j in range(3))
@@ -236,13 +245,16 @@ try:
     print('Q2: α_doc ' + ' '.join(f'd{j}={alpha_doc[j]:.3f}' for j in range(ND)) +
           f' | med={av[ND//2]:.3f} min={av[0]:.3f} max={av[-1]:.3f} => {alpha_verdict}', flush=True)
     print(f'канал C (чётн/нечёт t24): max-ratio={ratioC:.3f} => t_b {repl}; B-гейт f32/f64 пройден', flush=True)
-    print('A2 agree@1/ΔNLL (4bit): ' + ' '.join(
-        f'b{b}d{j}={RES[f"bits4_b{b}_d{j}"]["agree1"]:.4f}/{RES[f"bits4_b{b}_d{j}"]["dNLL"]:+.4f}'
-        for b in BLKS for j in range(2)), flush=True)
+    print('A2 (4bit) agree_fp/agree_truth/dNLL: ' + ' '.join(
+        f'b{b}d{j}={RES[f"bits4_b{b}_d{j}"]["agree_fp"]:.4f}/{RES[f"bits4_b{b}_d{j}"]["agree_truth"]:.4f}'
+        f'/{RES[f"bits4_b{b}_d{j}"]["dNLL"]:+.4f}' for b in BLKS for j in range(ND)), flush=True)
 
     flat = [x for v in RES.values() for x in (v['abs'] + v['rel'] + v['t'])]
     assert all(x == x and abs(x) != float('inf') for x in flat), 'N4: NaN/Inf в артефакте'
     out = {'meta': {'script': 'experiments/e16/e16s_qp_inj3.py', 'script_sha': SCRIPT_SHA,
+                    'revision': REVISION,
+                    'r1_crash': 't_curve база=hidden_states[b] (вход блока, damage≡0) → t≡nan; '
+                                'N4 не пустил артефакт. Начало damage измерено: b+1.',
                     'git_commit': GIT_COMMIT, 'started_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
                     'tz': 'docs/TZ_QP_INJ3_TRANSFER.md r3', 'peak_rss_gb': round(rss(), 2),
                     'docs': {str(j): DOC_IDX[j] for j in range(ND)}, 'grp': GRP, 'diag': DIAG},
@@ -254,7 +266,7 @@ try:
                         'alpha_med': av[ND // 2], 'alpha_min': av[0], 'alpha_max': av[-1],
                         'alpha': alpha_verdict, 'channelC_ratio_t24': ratioC,
                         't_status': repl}}
-    p = Path('/home/survivor/work/prism/results/E16s/qp_inj3_transfer_r1.json')
+    p = Path('/home/survivor/work/prism/results/E16s/qp_inj3_transfer_r2.json')
     artifact_io.dump_json_atomic(out, p)
     log(f'артефакт {p} sha={hashlib.sha256(p.read_bytes()).hexdigest()[:12]} RSS={rss():.1f}G')
     tk_stage('artifact_written')
