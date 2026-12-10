@@ -40,6 +40,8 @@ def log(*a): print(f'[{time.time()-t0:6.1f}s]', *a, flush=True)
 def rss(): return int(open(f'/proc/{os.getpid()}/statm').read().split()[1])*4/1048576
 
 dev = Path = __import__('pathlib').Path
+MODEL = '/data/Qwen/Qwen3.5-0.8B'   # B1 (код-ревью QP_SEP_CODE_REVIEW, sha 339621f7): dev — конструктор
+# путей, from_pretrained(str(dev)) получал "<class 'pathlib.Path'>" — модель не грузилась. Путь — как inj3:35.
 RUN_NAME = 'qp_sep_r1'
 REVISION = 'r1'
 GRP, BITS = 128, 4
@@ -139,8 +141,8 @@ def gate_N1_identity():
 # ---------------- машина ----------------
 try:
     from transformers import AutoTokenizer, AutoModelForCausalLM
-    tok = AutoTokenizer.from_pretrained(str(dev))
-    m = AutoModelForCausalLM.from_pretrained(str(dev), dtype=torch.float32).eval()
+    tok = AutoTokenizer.from_pretrained(MODEL)
+    m = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32).eval()
     eptr = m.model.embed_tokens.weight.data_ptr()
     orig = {n: p.data.clone() for n, p in quant_targets(m)}
     RAWS = 25
@@ -181,6 +183,17 @@ try:
     # X/D по рукам; рука = (b, bits=4); срез s=b+1
     SEL = {b: (lambda n, b=b: n.startswith(f'model.layers.{b}.')) for b in BLKS}
     SEL['g'] = lambda n: True   # глобальный квант всех блоков — ТОЛЬКО для публикуемого spectral-канала
+    # гейт идентичности машины (r3-правка код-ревью: ПЕРЕМЕЩЁН до 18 рук — разъехавшаяся машина
+    # стоит не ≤4 мин, а нуля минут; и rel в fp64-нормах, как inj3 ladders: a64/hn, иначе
+    # fp32-нормы дают rel_dev≈1e-6 и гейт 1e-9 падает на ВЕРНОЙ машине — замер ревьюера)
+    hs_q24 = fwd_one(IDS[14], SEL[0])
+    X24, D24 = REF[14][24], hs_q24[24] - REF[14][24]
+    del hs_q24
+    rel_mine = float(D24.double().norm()) / float(X24.double().norm())
+    rel_ref = ref['runs']['bits4_b0_d0']['rel24']   # d0 == idx14 (DOC_IDX inj3); ref — из gate_N1_identity выше
+    rel_dev = abs(rel_mine - rel_ref) / rel_ref
+    log(f'гейт идентичности rel24 b0 (fp64-нормы): mine={rel_mine:.9f} ref={rel_ref:.9f} rel_dev={rel_dev:.2e}')
+    assert rel_dev < 1e-9, f'машинный гейт: rel_dev={rel_dev:.2e} — машина разъехалась с inj3'
     XD = {}   # (b, idx) -> (X, D) на срезе s=b+1
     for b in BLKS:
         for i in ALL:
@@ -191,16 +204,6 @@ try:
             XD[(b, i)] = (REF[i][s].clone(), D)
             del hs
         log(f'рука b={b} готова, RSS={rss():.1f}G')
-    # гейт идентичности машины: rel24(b=0,bits=4,idx14) на СЛОТЕ 24 (post-norm), как rel24 в inj3
-    # (рание self-аудита 11.12: первая версия считала rel на срезе s=b+1=1 — это НЕ rel24 эталона)
-    hs_q24 = fwd_one(IDS[14], SEL[0])
-    X24, D24 = REF[14][24], hs_q24[24] - REF[14][24]
-    del hs_q24
-    rel_mine = float(D24.norm()) / float(X24.norm())
-    rel_ref = ref['runs']['bits4_b0_d0']['rel24']   # d0 == idx14 (DOC_IDX inj3)
-    rel_dev = abs(rel_mine - rel_ref) / rel_ref
-    log(f'гейт идентичности rel24 b0: mine={rel_mine:.9f} ref={rel_ref:.9f} rel_dev={rel_dev:.2e}')
-    assert rel_dev < 1e-9, f'машинный гейт: rel_dev={rel_dev:.2e} — машина разъехалась с inj3'
 
     # spectral-канал (ось глубины), TZ r2 DISCLOSURE: возвращается как ПУБЛИКУЕМОЕ число, не
     # вердиктный. Рука global-4bit (плотный D по L, как в зонде), траектория = среднее по позициям.
@@ -226,8 +229,8 @@ try:
                 kept = torch.fft.irfft(Fk, n=24, dim=0)
                 outp[nm] = 1 - float(kept.square().sum() / V.double().square().sum())
             rn, rs = outp['D'], outp['X']
-            per.append({'idx': i, 'rn': rn, 'rs': rs, 'S': rn / rs if rs > 0 else float('inf')})
-        return {'per_doc': per, 'separated': False, 'S_min': min(p['S'] for p in per),
+            per.append({'idx': i, 'rn': rn, 'rs': rs, 'S': (rn / rs if rs > 0 else None)})  # код-ревью косметика: None вместо inf (published-only не имеет гейтовать артефакт)
+        return {'per_doc': per, 'separated': False, 'S_min': min((p['S'] for p in per if p['S'] is not None), default=None),
                 'note': 'published-only (TZ r2 DISCLOSURE); вердикт по каналам 1–3'}
     tk_stage('arms_done')
 
@@ -341,7 +344,7 @@ try:
         for b in BLKS:
             lr, s10 = lowrank_arm(b, calib_ids, test_ids)
             ev[b] = {'lowrank': lr, 'bias': bias_arm(b, calib_ids, test_ids),
-                     'wiener': wiener_arm(b, calib_ids, test_ids), 'sv10_over_sv1': s10}
+                     'wiener': wiener_arm(b, calib_ids, test_ids), 'sv10_raw': s10}   # метка r3 (код-ревью): сырой S_[9], не отношение
             bestk = max(lr, key=lambda k: lr[k]['S_min'])
             log(f'b{b}: lowrank best k={bestk} S_min={lr[bestk]["S_min"]:.2f} sep={lr[bestk]["separated"]} | '
                 f'bias S_min={ev[b]["bias"]["S_min"]:.2f} sep={ev[b]["bias"]["separated"]} rn='
@@ -386,13 +389,13 @@ try:
         return o
 
     out = {'meta': {'script': 'experiments/e16/e16s_qp_sep.py', 'script_sha': SCRIPT_SHA,
-                    'revision': REVISION, 'git_commit': GIT_COMMIT,
+                    'revision': REVISION, 'git_commit': GIT_COMMIT, 'revision_note': 'r1=первая ревизия скрипта (прогон не делался); TZ — r3; метки не путать',
                     'tz': 'docs/TZ_QP_SEP_CHANNEL.md r3 (O4-O5 операционализации)', 'started_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
                     'source': {'path': 'results/E16s/qp_inj3_transfer_r2.json',
                                'script': 'experiments/e16/e16s_qp_inj3.py',
                                'script_sha': ref['meta']['script_sha']},
                     'bits': BITS, 'grp': GRP, 'calib': list(CALIB), 'test': list(TEST),
-                    'ks': list(KS), 'null_seed': NULL_SEED,
+                    'ks': list(KS), 'null_seed': NULL_SEED, '_seed_note': 'канал 1: NULL_SEED+k по k (TZ r3 D2, детерминировано)',
                     'operationalizations': {'O1': 'removed=||(I−F)v||²/||v||²; канал1 F=P_k',
                                             'O2': 'bias: rn=1−E||D−b||²/E||D||², rs=||b||²/E||X||²; null ‖u‖=‖b‖',
                                             'O3': 'сплиты явными списками (ярлык чёт/нечёт TZ неточен: 21 нечётн)',
