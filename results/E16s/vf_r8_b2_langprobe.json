@@ -1,0 +1,71 @@
+{
+ "meta": {
+  "script": "experiments/e16/vf_r8_b2_langprobe.py",
+  "script_sha": "cd15e10de2f830ae3071466999592f6711c56c075d18d624207aecc0b5ea0d00",
+  "source_artifact": "results/E16s/vf_gen_r8_bank7.json",
+  "source_sha256": "531482a3a9d3e67e9c9625a86954e42b78d48887d673c4563d18d0e47a150b6a",
+  "channel": "axis A readout-space, 3rd readout (script-distribution); disk-only по published-данным",
+  "note": "Test-separator TZ r8.7 для механизма «b2=structural collapse (потеря русского языка)». НЕ новый прогон (п.14). Много-канально по readout (answer-correctness + hidden-L2 + script), но ОДНА машина/ОДИН ран.",
+  "duration_s": 0.01
+ },
+ "per_card": {
+  "fp": {
+   "n_items": 51,
+   "total_alpha_chars": 6550,
+   "counts": {
+    "digit": 223,
+    "cyr": 6327
+   },
+   "frac": {
+    "digit": 3.404580152671756,
+    "cyr": 96.59541984732824
+   }
+  },
+  "b4blk128": {
+   "n_items": 51,
+   "total_alpha_chars": 6741,
+   "counts": {
+    "digit": 199,
+    "cyr": 6542
+   },
+   "frac": {
+    "digit": 2.9520842604954756,
+    "cyr": 97.04791573950452
+   }
+  },
+  "b2blk128": {
+   "n_items": 51,
+   "total_alpha_chars": 9352,
+   "counts": {
+    "lat": 6918,
+    "cjk": 1693,
+    "arb": 194,
+    "other_alpha": 219,
+    "cyr": 327,
+    "digit": 1
+   },
+   "frac": {
+    "lat": 73.97348160821215,
+    "cjk": 18.103079555175363,
+    "arb": 2.0744225834046195,
+    "other_alpha": 2.341745081266039,
+    "cyr": 3.496578272027374,
+    "digit": 0.0106928999144568
+   }
+  }
+ },
+ "contrast": {
+  "cyr_fp_pct": 96.59541984732824,
+  "cyr_b4_pct": 97.04791573950452,
+  "cyr_b2_pct": 3.496578272027374,
+  "lat_b2_pct": 73.97348160821215,
+  "cjk_b2_pct": 18.103079555175363,
+  "rule": "separator_confirmed = (cyr_fp>90) AND (cyr_b2 < 0.5*cyr_fp) — порог ДО данных",
+  "separator_confirmed": true
+ },
+ "status": {
+  "readout_channels": 3,
+  "machine_runs": 1,
+  "label": "MULTI_READOUT_SINGLE_MACHINE (readout-space REPLICATED(3+); axis D/C не покрыты)"
+ }
+}
