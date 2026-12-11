@@ -1,0 +1,16 @@
+[    0.0] AT0_8 v_tanp start (revision=r2, smoke=False, python=/opt/miniconda3/bin/python)
+[    4.1] loaded 96 docs (gen 64 + own 16 + corpus 16)
+[   64.3] built objects + ACF for 96 docs
+[   64.3] pools: arm A = 30, arm B = 51
+[   64.8] G3 OK: max|diff| v_tangent vs store = 0.000e+00
+[   64.9] G1 OK: est_median = 0.001938505259912 (anchor bit-eq), CI = [0.0006869265851350281, 0.003384692508133957]
+[   64.9] G2 OK: du_unit p-map bit-identical (30 detected)
+[   64.9] G5 OK: T0.3 sha16 = 8fe61affb13b443f
+[   64.9] G5b OK: field.py sha16 = bcc607c561f95e3e
+[   64.9] per-doc estimands: 25 detected / 81
+[   65.4] G6 OK: band_acf == acf_moments (3 docs x 1 seed), max|diff| = 0.000e+00
+[  922.2] dir-matched surrogates: 81 docs x B=199 done
+[ 1312.1] pair-block null (arm B): E = -0.002227763 (anchor -0.002227763), p_perm = 0.005000 (anchor 0.005000)
+[ 1312.1] arm A: det 25/30 (fdr 0.0000, p=0.0000); line_ratio med 221.83409206869075
+[ 1312.1] arm B: det 0/51 (fdr 0.0000, p=1.0000); line_ratio med None
+[ 1312.1] VERDICT: a_LOOP_CHANNEL — arm A: детект-рейт значимо выше dir-matched null И median line_ratio_A >= 5; arm B: детект-рейт не значим

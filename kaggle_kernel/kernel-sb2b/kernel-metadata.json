@@ -1,0 +1,15 @@
+{
+  "id": "voroninmichael/prism-e16s-sb2b-r3-relation",
+  "title": "Prism: e16s-sb2b-r3-relation",
+  "code_file": "sb2b_runner.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "voroninmichael/prism-e16s-sb2b-r3-inputs",
+    "voroninmichael/prism-e16s-sb2b-r3-code",
+    "voroninmichael/qwen35-08b-weights"
+  ]
+}

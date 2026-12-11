@@ -115,3 +115,6 @@ tmp/
 results/tmp_salvage/
 sycl_prism/build-xpu/
 results/E16s/model_rebuilt/
+.nreki/
+development/log_extract/
+results/AT2/AT2.json

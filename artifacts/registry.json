@@ -56,11 +56,11 @@
    "size": 233614298
   },
   "results/AT2/AT2.json": {
-   "exp": "",
-   "hf_path": "AT2/AT2.json",
-   "hf_revision": "abd031a74d8ee21e25edb9a12fe3f2c3089a444c",
+   "exp": "AT2",
+   "hf_path": null,
+   "hf_revision": null,
    "local_path": "results/AT2/AT2.json",
-   "note": "выгружено на HF 2026-11-20 (регенерируемые кэши не выгружались)",
+   "note": "git-cleanup 12.12: 12MB; HF push = #60",
    "sha256_16": "ee3a78ec0480f0a5",
    "size": 12358335
   },
