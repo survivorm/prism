@@ -401,7 +401,9 @@ def main():
     def judge_verdict(q, gold, full_text):
         msgs = [{'role': 'system', 'content': JUDGE_SYSTEM},
                 {'role': 'user', 'content': JUDGE_USER_T.format(q=q, gold=gold, text=full_text)}]
-        inp = jt.apply_chat_template(msgs, add_generation_prompt=True, return_tensors='pt').to(DEV)
+        inp = jt.apply_chat_template(msgs, add_generation_prompt=True, return_tensors='pt')
+        inp = inp['input_ids'].to(DEV)   # фикс Kaggle-v3: generate(BatchEncoding) в tf с Kaggle даёт
+        # AttributeError на inputs_tensor.shape — передаём явный tensor (в обеих tf одинаково)
         with torch.no_grad():
             out = jm.generate(inp, max_new_tokens=JUDGE_MAX_NEW, do_sample=False,
                               pad_token_id=jt.eos_token_id)
