@@ -67,7 +67,9 @@ BATTERY_SHA = '7ce6e63f4b888cbec341c9c2f305d7783a1c4c3f087e5bedb02b9f654c92d4b2'
 JUDGE_MODEL_ID = 'Qwen/Qwen3-4B-Instruct-2507'
 JUDGE_MAX_NEW = 16
 PEAK_VRAM_GB = 13.2                # judge fp16 8.05 + gen fp32 3.22 + ctx ~0.5 + активации ~1.4
-MIN_VRAM_GB = 15.0                 # гейт: total VRAM не меньше пика+~2G
+# r6-fix3 (замер лог Kaggle 14.12: vram_total=14.6 на T4 — фикс. 15.0 съедал карту):
+# гейт от оценки, не от размера карты: headroom = 1.0G над peak_est (CUDA ctx ~0.5 + аллокатор)
+MIN_VRAM_GB = PEAK_VRAM_GB + 1.0
 
 # шаблон судьи D10 (заморожен в диспозиции; малейшая правка = новая ревизия машины)
 JUDGE_SYSTEM = (

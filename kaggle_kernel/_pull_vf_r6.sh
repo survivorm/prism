@@ -5,7 +5,7 @@ set -eu
 cd "$(dirname "$0")/.."
 OUT=/tmp/vf_r6_out
 rm -rf "$OUT"; mkdir -p "$OUT"
-kaggle kernels output voroninmichael/prism-vf-r6-t4 -p "$OUT" >/dev/null
+kaggle kernels output voroninmichael/prism-vf-r6-t4-judge-bank-v3 -p "$OUT" >/dev/null
 find "$OUT" -name 'vf_gen_r6_t4.json*' -o -name '*.json' | head
 if [[ -f "$OUT/results/E16s/vf_gen_r6_smoke.json" ]]; then
   cp "$OUT/results/E16s/vf_gen_r6_smoke.json" results/E16s/vf_gen_r6_smoke.json
