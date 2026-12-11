@@ -2012,6 +2012,62 @@ docs/paper.md, docs/ref-exp.md не трогать; файлы параллел�
 не перепускаются — данные только из них; LoRA-лестница (T8.4, слот AT8_6) не трогается;
 один прогон за раз через `./run_one.sh`.
 
+## Запрос 18 (10.12): AT8_7-xmodel — кросс-модельная калибровка линии на локальных малых моделях
+
+**Запрос (фиксация):** пользователь: «попробуй на разных моделях, из тех что есть локально, малых. Только калибровать
+надо, уровень задач, посмотри LFM3 локальной» → `/data/LiquidAI/LFM3-1.7B/`.
+Линия AT8_7 (логика-аттрактор, канон = Qwen3.5-0.8B, числа main/nudge/corr на Kaggle) проверяется
+на других носителях.
+
+**Модели (фикс. до чисел):**
+1. **LFM3-1.7B** (`/data/LiquidAI/LFM3-1.7B`, 1.7B, bf16, кастомная архитектура conv+sliding/full-attention).
+   **Поверхность промпта = chat-template модели по умолчанию** (enable_thinking по дефолту true —
+   естественный режим модели; не переопределяем). Баг загрузки: transformers 5.15.1 ремапит
+   `layer_types` "conv"→"linear_attention" (configuration_utils.py:534), а modeling_lfm3 ждёт
+   "conv" ⇒ фикс = восстановить `layer_types` из config.json и передать config в loader (fail-loud assert).
+   Политика модели = `m.generate()` (собственная), ручные argmax-маршруты НЕ используются.
+2. **Qwen3-0.6B** (`/data/Qwen/Qwen3-0.6B`, 0.6B, стандартная архитектура).
+   **Поверхность = raw `Q + "\nAnswer:"` — ТО ЖЕ, что канон Qwen3.5-0.8B** (сравнимость с линией).
+
+**Банк:** тот же `BANK_40` из AT8_7_main (bank_fp в артефакт; asserts на ловушки — копия из main).
+
+**Машина stage 1 (калибровка, = PASS 1 main, статистика та же):** на каждую задачу —
+greedy (do_sample=False) + K0=8 сэмплов T=0.7 top_p=0.95, max_new=192, AnswerStop (M),
+сиды ТО ЖЕ правило main: `6000+100*i+s` (greedy seed=0). Метрики: q0 (strict-доля), q_var,
+n_same_pos, usable — формулы main.
+
+**Вердикт калибровки (pre-reg, до данных):**
+- `partial_tasks` = задачи, где greedy НЕ ok и 0 < q0 < 1 → уровень ЗАКАЛИБРОВАН, если ≥3;
+- `always_wrong` (greedy fail + q0=0) = «слишком трудно для модели»;
+- `always_right` (greedy ok + q0=1.0) = «слишком легко»;
+- `no_answer_rate` = доля генераций с via="none" → протокольный маркер (у LFM3 thinking-режим
+  может съедать бюджет 192 токенов без answer-statement — это калибровочная НАХОДКА, а не шум).
+- Если `calibrated_level=False` → уровень не калибруется на этом банке, фиксация в доке;
+  stage 2 (условия на error-задачах) НЕ запускается.
+
+**Скрипт:** `experiments/at8/AT8_7_xmodel_calib.py` (MACHINE `at8_7-xmodel-calib-r1`), один запуск =
+обе модели последовательно (LFM3 → Qwen3-0.6B), чекпоинт после каждой задачи, `--resume`,
+trackio `expAT8_7_xmodel_calib_r1` (этапы load_*/calib_*/verdict), лог `logs/AT8/AT8_7_xmodel_calib_r1_<ts>.log`,
+маркер `XMODEL_CALIB_DONE`.
+
+DONE:
+- [x] Инвентарь локальных малых моделей; LFM3 = цель (задача пользователя)
+- [x] Механизм AT8_7 прочитан (AT8_7_main PASS 1 + at8_7_feas: gen_one/AnswerStop/parse_answer/classify)
+- [x] LFM3 грузится (layer_types-фикс), `m.generate()` работает, route-чек A≈model.logits (5e-6)
+- [x] PLAN-секция (эта)
+
+DOING:
+- [ ] Скрипт AT8_7_xmodel_calib.py + само-аудит (чек-лист) + смоук 2 задачи на модель
+
+NEXT:
+- [ ] Запуск через ./run_one.sh (nice, одна задача на сессию; LFM3 ~ч, Qwen3-0.6B ~30 мин)
+- [ ] Вердикт калибровки → doc-блок в ref-exp (AT8_7-карточка) + почему/числа из артефакта
+- [ ] Stage 2 (условия C1-C7 на error-задачах LFM3) — ТОЛЬКО если calibrated_level=True и машина свободна
+
+**Границы (не менять):** опубликованные артефакты AT8_7 (main/nudge/corr r1) не трогать и не пересчитывать;
+канон Qwen3.5-0.8B не переиспользовать в этом прогоне (он уже измерен); один эксперимент за раз;
+LFM3 layer_types-фикс — только в нашем скрипте загрузки, файлы модели не редактировать.
+
 ## Запрос 17 (08.12): AT8_7-nudge — ось текста nudge: «нейтральный нейтральному рознь»
 
 **Запрос (фиксация):** пользователь: нейтральный толчок — не одна величина. «Подумай ещё»,
@@ -2528,3 +2584,59 @@ T3.6 → T3.2 → T2.4 → T2.3 → T1b → T1a.
   параметр box_task в box/run_box.py (_goal_ → goal). Все файлы парсятся,
   ruff = 0, полный тест-сьют 362 passed / 10 skipped.
 - Status: DONE.
+
+## Запрос 18 — кросс-модельная проверка линии AT8_7 на локальных моделях (07.12, «не забывай, она тоже template-based»)
+- Запрос (фиксация): LFM3-1.7B (LFM3-1.7B) — проверить на ней линию AT8_7
+  (вставка чинит ошибку в рассуждении). LFM3 не влезает на Kaggle-T4 (2.8G)
+  → локальный CPU-прогон, nice. Контрольная модель — Qwen3-0.6B (стандартная
+  архитектура, не LFM3-семейство). Сначала калибровка уровня задачи
+  (q0/greedy-ok/no-answer по банку AT8_7, 40 задач), затем — если калибровка
+  проходит — условия (N0/N1-SC/N4) на ошибках, по протоколу AT8_7 (PASS 1:
+  greedy + K0 сэмплов; seed-правило 6000+100*i+s).
+- Машина: at8_7-xmodel-calib-r1 (калибровочная стадия).
+  - LFM3 surface: чат-шаблон модели (chat_template.jinja) с `enable_thinking=False`
+    (режим прямого ответа — протокол линии AT8_7 прямоответный; thinking-ON
+    опасен AnswerStop'ом внутри think-блока — фиксируем OFF).
+  - Qwen3-0.6B surface: raw `q + "\nAnswer:"` — тот же протокол, что канон
+    (Qwen3.5-0.8B, AT8_7_main).
+  - Fix загрузки LFM3 (квест модели, не её изменение): `config.layer_types`
+    подменить значениями с config.json с диска (conv/full/sliding) + assert
+    fail-loud: `"conv" in layer_types and "linear_attention" not in layer_types`.
+  - Протокол: max_new=192, T=0.7/top_p=0.95 при сэмплах, greedy при проверке;
+    AnswerStop по `the answer is` (ANS_DONE_RE из at8_7_feas); classify/
+    classify_chain/is_usable — из at8_7_feas (общая машина, дубли не писать).
+- Калибровочный вердикт (фиксация ДО прогона):
+  - `calibrated` — ≥3 задач, где greedy FAIL и 0 < q0 < 1 (ошибка есть, но не
+    систематически неверно) → стадия 2 (условия) допустима.
+  - `too_easy` — 0 задач с greedy FAIL → банк ниже уровня модели; условия не
+    ставить, фиксировать «уровень не калибруется (слишком легко)».
+  - `mostly_too_hard` — задачи с greedy FAIL есть, но ни одной с 0<q0<1
+    (все q0=0) → фиксировать «слишком трудно / систематически неверно».
+  - иначе `weak_calibration` — условия НЕ ставить, фиксировать.
+  - no_answer_rate (доля генераций без answer-заявления среди greedy+K0) —
+    в артефакт, >0.5 = протокол-мismatch, тоже фиксируется.
+- DONE:
+  - [x] Диагностика LFM3: KeyError 'linear_attention' = config remap 'conv'→
+    'linear_attention' при загрузке (наблюдение 09.11, E-75-аудит); fix =
+    layer_types с диска + fail-loud assert (см. выше).
+  - [x] Банк AT8_7: at8_7_bank_v1.json (40 задач, bank_fp 653a7a467f03),
+    gold_expr/gold/prompt_raw в at8_7_feas.load_bank() — переиспользовать.
+  - [x] LFM3 gen-механика: m.generate + AnswerStop работает локально
+    (замерено сегодня: генерация ~2 tok/s с KV-cache на нагруженной машине).
+- DOING:
+  - [ ] Скрипт experiments/at8/AT8_7_xmodel.py (калибровочная стадия, обе
+    модели, checkpoint/resume, trackio, artifact results/AT8/AT8_7_xmodel_calib_r1.json).
+- NEXT:
+  - [ ] Смоук каждой модели (2-3 задачи) → полный прогон run_one.sh nice.
+  - [ ] Disk-only аудит артефакта (номера vs код).
+  - [ ] Если calibrated на какой-то модели → стадии 2 (условия) — отдельная
+    ревизия машины (at8_7-xmodel-conds-r1), писать после калибровки.
+  - [ ] Карточка в ref-exp.md + why-разбор.
+- Границы (не менять):
+  - Числа канонической линии (Qwen3.5-0.8B: N4 0.2574, N0 0.0809, break/fix)
+    НЕ пересчитывать и НЕ смешивать с новыми; новые модели — новая машина.
+  - LFM3/Qwen3-0.6B — только /data/LiquidAI/LFM3-1.7B и /data/Qwen/Qwen3-0.6B
+    локально; Kaggle не трогать (квота GPU исчерпана, см. выше).
+  - Один эксперимент за раз; nice -n 19 (user: «в nice, чтобы не мешало ничему»);
+    память гейт run_one.sh.
+  - Файлы параллельной сессии не коммитить (explicit paths в git).
