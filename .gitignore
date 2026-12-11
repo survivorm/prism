@@ -100,3 +100,17 @@ results/AT8/AT8_2_R2_store.json
 results/AT8/AT8_2_R2_series.npz
 results/AT8/AT8_3_LOCALIZATION_store.json
 results/AT8/AT8_2b_store.json
+
+# --- 12.12 git-cleanup (#33/#60): крупняк и временное, в git не входят ---
+# content-addressed stores AT0 (per-exp данные; >10M, путь в артефакт-реестр)
+results/AT0/store/
+# крупные артефакты AT2b/AT2c (>10MB) — HF prism-artifacts, реестр artifacts/registry.json
+results/AT2b/AT2b.json
+results/AT2c/AT2c.json
+# архивы-дубликаты (то же содержимое в git/на HF)
+sycl_prism.zip
+prism-b2-pool.zip
+# временные директории
+tmp/
+results/tmp_salvage/
+sycl_prism/build-xpu/
