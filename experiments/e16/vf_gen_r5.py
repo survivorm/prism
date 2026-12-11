@@ -46,7 +46,7 @@ from e16s_sb2_extract import quant_targets, fake_quant
 
 MP = '/data/Qwen/Qwen3.5-0.8B'
 BANK = ROOT / 'data/vfacet/bank_v3.json'
-BANK_SHA = '06416b6f48243bc5e9f647b20d700860f103dc20173455b3fdf07ad5dfd59226'
+BANK_SHA = '72748428b0b78ad1722dcb4ac03c29dd116be32695a201eaafdcd32d4ef722d2'
 OUT = ROOT / 'results/E16s/vf_gen_r5.json'
 SEED = 20261210; PEAK_GB = 10.0; MIN_AVAIL = 12.0
 MAX_NEW = 256; NPERM = 10000          # TZ r5 R5 (в r4.3 было 512)
