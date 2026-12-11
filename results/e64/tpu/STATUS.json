@@ -1,0 +1,1 @@
+{"P0": {"dip": 0.5527889662662866, "p_same": 0.9270833333333334, "gate_abs": false, "gate_same": false, "sha_prompt": true, "sha_gen": true, "step_ms": 744.1552892907873}, "P1": "ok", "P2": "ok", "P2c": "ok", "P2b": "no LFM3_TEXT.json", "P3": "ok", "MODEL_RESTORED": true, "P4_T1.2": "ok", "P4_T1.5": "ok", "P4_T2.0": "ok", "P5": "ok"}
