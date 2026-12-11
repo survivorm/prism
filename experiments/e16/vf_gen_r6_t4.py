@@ -59,8 +59,8 @@ FLOOR_SFP = 20                     # r5 R6
 CARDS = ('b4blk128', 'b2blk128', 'rndnorm_b2')
 CARD_BITS = {'b4blk128': 4, 'b2blk128': 2}
 GROUP = 128                        # e16s_sb2_extract
-ANCHOR = 'ответ'
-NUM_RE = r'-?\d+(?:[.,]\d+)?'      # r5 (F3-спека в meta публикуется как в r5)
+ANCHOR = 'ответ:'                    # r5 дословно (P1-1 фикса ревью r6: с двоеточием)
+NUM_RE = r'-?\d+(?:\.\d+)?'          # r5 F3 дословно (P1-2: запятой НЕТ)
 CANON_BANK_SHA = '72748428b0b78ad1722dcb4ac03c29dd116be32695a201eaafdcd32d4ef722d2'  # r5 canon
 BANK_V31_CANON_SHA = 'f0c3b2964b2c700da7b66a107192502f1b41608ed24f5210cdb161e98d950d3c'  # r7 (TZ ADDENDUM r7)
 BATTERY_SHA = '7ce6e63f4b888cbec341c9c2f305d7783a1c4c3f087e5bedb02b9f654c92d4b2'  # v2 (ревью2 P2-new1)
@@ -159,6 +159,13 @@ def looped(text):
         if sum(1 for l in ams if l == last) >= 4:
             return True
     return False
+
+
+def eff_correct(rec, judge_on):
+    """P1-3 (ревью VF_R6_CODE_REVIEW_r1): effective-correct = raw_correct ИЛИ judged-CORRECT.
+    Единая точка для всех агрегаций (карты/labels/acc/n_break) — при judge_on raw-correct
+    карта не может считаться break из-за отсутствия поля judged_correct."""
+    return bool(rec['raw_correct'] or (judge_on and rec.get('judged_correct', False)))
 
 
 def auc(scores, labels):
@@ -294,6 +301,12 @@ ART = {'kind': 'vf_gen_r6_t4', 'machine': 'vf-gen-r6-t4',
                          'Д3: fla нативен, hidden-каналы не cross-machine. Формула монотонна вверх (СВОЙСТВО).')}}
 
 
+ART['meta']['machine_subrevision'] = ('r6-fix1: post VF_R6_CODE_REVIEW_r1 — ANCHOR/NUM_RE'
+                                      ' обратно дословно r5; eff_correct для всех агрегаций'
+                                      ' (P1-3); F8-fatal как r5 (P2-3); резидентная VRAM-'
+                                      ' смета объявлена в TZ (P2-5)')
+
+
 def dump(note):
     ART['meta']['updated_at'] = now_iso()
     ART['meta']['note_run'] = note
@@ -310,8 +323,13 @@ def dump(note):
 def main():
     global CANON_BANK_SHA
     if A.rev == 'r7':
-        if not A.bank_canon_sha:
-            A.bank_canon_sha = BANK_V31_CANON_SHA
+        if A.bank_canon_sha not in ('', BANK_V31_CANON_SHA):
+            print('@@LINE FATAL | r7 принимает только пустой --bank-canon-sha или frozen '
+                  'BANK_V31_CANON_SHA (иначе гейт = self-consistency с argv, P1 ревью r7 r1)', flush=True)
+            sys.exit(2)
+        A.bank_canon_sha = BANK_V31_CANON_SHA
+        if A.out == 'results/E16s/vf_gen_r6_t4.json':
+            A.out = 'results/E16s/vf_gen_r7_t4.json'   # защита артефакта r6 от перезаписи
         ART['machine'] = 'vf-gen-r7-t4'
         ART['meta']['rev'] = 'r7 (банк v3.1, TZ ADDENDUM r7)'
     elif A.bank_canon_sha and A.bank_canon_sha != CANON_BANK_SHA:
@@ -332,7 +350,8 @@ def main():
     raw = open(A.bank).read()
     _bank = json.loads(raw)
     canon = hashlib.sha256(json.dumps(_bank, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-    assert canon == CANON_BANK_SHA, f'G1 банк canon-sha {canon[:16]} != r5 {CANON_BANK_SHA[:16]}'
+    assert canon == CANON_BANK_SHA, (f'G1 банк canon-sha {canon[:16]} != frozen '
+                                     f'{CANON_BANK_SHA[:16]} (rev={A.rev})')
     file_sha = hashlib.sha256(raw.encode()).hexdigest()
     braw = open(A.battery, 'rb').read()
     battery = json.loads(braw.decode())
@@ -477,6 +496,11 @@ def main():
     d2, _ = gen_item(items[0])
     f8 = d1 == d2
     print('@@LINE F8_DETERMINISM | item=%d equal=%s (%.1fs)' % (items[0]['i'], f8, time.time() - t), flush=True)
+    if not f8:
+        ART['f8_determinism_ok'] = False
+        dump('F8 fatal')
+        print('@@LINE FATAL F8: greedy НЕ детерминирован — прогон НЕ ВАЛИДЕН (r5 F8 дословно)', flush=True)
+        sys.exit(3)
 
     set_card('fp')
     fp_res = {}
@@ -568,12 +592,12 @@ def main():
         card_res[card] = res
         ART['gens_cards'] = {**card_res}
         dump(f'{card} done')
-        key = 'judged_correct' if G_JUDGE else 'raw_correct'
-        n_res_c = sum(1 for r in res.values() if r.get('judged_states_gold') and not r['raw_correct'])
-        acc_c = (sum(1 for r in res.values() if r['raw_correct']) + n_res_c) / len(res) if res else None
-        nb = sum(1 for r in res.values() if not r.get(key))
-        print('@@LINE CARD %s | acc_judged=%s (raw=%d rescued=%d) n_break=%d fmt=%d loops=%d t=%.0fs' %
-              (card, acc_c, sum(1 for r in res.values() if r['raw_correct']), n_res_c, nb,
+        n_res_c = sum(1 for r in res.values() if r.get('judged_correct') and not r['raw_correct'])
+        n_raw_c = sum(1 for r in res.values() if r['raw_correct'])
+        acc_c = sum(1 for r in res.values() if eff_correct(r, G_JUDGE)) / len(res) if res else None
+        nb = sum(1 for r in res.values() if not eff_correct(r, G_JUDGE))
+        print('@@LINE CARD %s | acc_eff=%s (raw=%d rescued=%d) n_break=%d fmt=%d loops=%d t=%.0fs' %
+              (card, acc_c, n_raw_c, n_res_c, nb,
                sum(1 for r in res.values() if r['format_error']),
                sum(1 for r in res.values() if r['loop']), time.time() - tB), flush=True)
 
@@ -603,8 +627,7 @@ def main():
         it = next(x for x in items if x['i'] == i)
         pred_b2.append((i, pred_score(it['_pids'])))
         margin_fp.append((i, margin_pass(it['_pids'])))
-    key = 'judged_correct' if G_JUDGE else 'raw_correct'
-    labels = [0 if card_res['b2blk128'][i].get(key) else 1 for i in S_fp]
+    labels = [0 if eff_correct(card_res['b2blk128'][i], G_JUDGE) else 1 for i in S_fp]
     scores = [p for _, p in pred_b2]
     n_break_b2 = sum(labels)
     Aq = auc(scores, labels)
@@ -649,8 +672,8 @@ def main():
         else:
             V['Q2'] = ('YES: AUC=%.4f SE=%.4f p=%.4g' % (Aq, se_auc, perm_p)) if (Aq >= AUC_TH and perm_p < 0.05) \
                 else ('NO: AUC=%.4f SE=%.4f p=%.4g' % (Aq, se_auc, perm_p))
-        acc_b2 = sum(1 for r in card_res['b2blk128'].values() if r.get(key)) / len(S_fp)
-        acc_rn = sum(1 for r in card_res['rndnorm_b2'].values() if r.get(key)) / len(S_fp)
+        acc_b2 = sum(1 for r in card_res['b2blk128'].values() if eff_correct(r, G_JUDGE)) / len(S_fp)
+        acc_rn = sum(1 for r in card_res['rndnorm_b2'].values() if eff_correct(r, G_JUDGE)) / len(S_fp)
         V['F1'] = ('YES: b2=%.4f < rndnorm=%.4f (diff=%.4f) — структура важнее нормы' % (acc_b2, acc_rn, acc_b2 - acc_rn)) \
             if acc_b2 < acc_rn else ('NO: b2=%.4f >= rndnorm=%.4f' % (acc_b2, acc_rn))
     V['axis_D'] = dict(acc_fp_raw_cpu_r5=0.4675, acc_fp_raw_t4=round(acc_fp_raw, 4),
@@ -661,7 +684,7 @@ def main():
 
     accs = {}
     for c in ('b4blk128', 'b2blk128', 'rndnorm_b2'):
-        accs[c] = (sum(1 for r in card_res[c].values() if r.get(key)) / len(S_fp)) if S_fp else None
+        accs[c] = (sum(1 for r in card_res[c].values() if eff_correct(r, G_JUDGE)) / len(S_fp)) if S_fp else None
     ART['acc'] = dict(fp_raw=acc_fp_raw, fp_judged=acc_fp_jud, **accs)
     ART['binom_tail'] = dict(k=int(n_break_b2), n=int(len(S_fp)),
                              p_le=None if p_le is None else float(p_le),
