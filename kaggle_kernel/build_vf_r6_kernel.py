@@ -122,7 +122,7 @@ nb_write(cells, os.path.join(KD, 'kernel.ipynb'))
 meta = {
     'kernel_type': 'notebook', 'is_gpu_enabled': True, 'machine_shape': 'NvidiaTeslaT4',
     'accelerator': 'gpu', 'enable_internet': True, 'language': 'python',
-    'code_file': 'kernel.ipynb', 'id': 'voroninmichael/prism-vf-r6-t4',
+    'code_file': 'kernel.ipynb', 'id': 'voroninmichael/prism-vf-r6-t4-judge-bank-v3',  # id==slug тайтла (v2 фиксилось вручную, теперь в билдере)
     'title': 'Prism: VF r6 T4 + judge (bank v3)',
     'kernel_sources': ['voroninmichael/prism-readout-pull'],
     'env': [{'key': 'HF_TOKEN', 'value': '', 'is_private': True},
