@@ -36,7 +36,7 @@ START_TS = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--bank', default='data/vfacet/bank_v3.json')
-ap.add_argument('--battery', default='data/vfacet/judge_battery_v1.json')
+ap.add_argument('--battery', default='data/vfacet/judge_battery_v2.json')
 ap.add_argument('--out', default='results/E16s/vf_gen_r6_t4.json')
 ap.add_argument('--model', default='/data/Qwen/Qwen3.5-0.8B')
 ap.add_argument('--judge-dir', default='')
@@ -58,7 +58,7 @@ GROUP = 128                        # e16s_sb2_extract
 ANCHOR = 'ответ'
 NUM_RE = r'-?\d+(?:[.,]\d+)?'      # r5 (F3-спека в meta публикуется как в r5)
 CANON_BANK_SHA = '72748428b0b78ad1722dcb4ac03c29dd116be32695a201eaafdcd32d4ef722d2'  # r5 canon
-BATTERY_SHA = '34c8db90116e0155e1a0da257c0638382cccb5908d4cfd1ccb6d4e7426a764e5'
+BATTERY_SHA = '7ce6e63f4b888cbec341c9c2f305d7783a1c4c3f087e5bedb02b9f654c92d4b2'  # v2 (ревью2 P2-new1)
 JUDGE_MODEL_ID = 'Qwen/Qwen3-4B-Instruct-2507'
 JUDGE_MAX_NEW = 16
 PEAK_VRAM_GB = 13.2                # judge fp16 8.05 + gen fp32 3.22 + ctx ~0.5 + активации ~1.4
