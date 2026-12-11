@@ -17,11 +17,13 @@ import argparse, ast, hashlib, json, math, os, re, sys, time, zlib
 
 P = argparse.ArgumentParser()
 P.add_argument('--model', default='/data/Qwen/Qwen3.5-0.8B')
-P.add_argument('--bank', default='data/vfacet/bank_v4_simple.json')
+P.add_argument('--bank', default='data/vfacet/bank_v5_oneshot.json')
 P.add_argument('--out', default='results/E16s/vf_bank4_profile.json')
 P.add_argument('--src', default='experiments/e16/vf_gen_r6_t4.py',
                help='откуда exec-ить scoring-функции (точное соответствие r6-машине)')
-P.add_argument('--max-new', type=int, default=48)
+P.add_argument('--max-new', type=int, default=12)
+P.add_argument('--metric', default='last', choices=['last','first'],
+               help='first = первая линия ответа в континуации (one-shot банки); r6-машинное = last')
 A = P.parse_args()
 
 RUN_NAME = 'exp42_vf_bank4_profile_r1'
@@ -113,6 +115,7 @@ assert set(need) == {ast.parse(p).body[0].name for p in picked}, 'scoring-фун
 NS = {'re': re, 'math': math}
 exec('\n'.join(consts + picked), NS)
 score, looped, extract = NS['score'], NS['looped'], NS['extract']
+fold_x, NUM_RE_X = NS['fold'], NS['NUM_RE']
 print('@@LINE SCORING_EXEC | fns=%s consts=%s' % (sorted(need), [c.split('=')[0].strip() for c in consts]), flush=True)
 
 # ---------- банк ----------
@@ -122,9 +125,12 @@ except Exception as E:
     fatal('банк не читается: %s' % E)
 items = b['items'] if isinstance(b, dict) else b
 # prompt собираем из q по шаблону v3, если поля нет (машина читает it['prompt'])
+EX = (b.get('example') or '') if isinstance(b, dict) else ''
+TMPL = (b.get('template') or 'Вопрос: {q}\nОтвет:') if isinstance(b, dict) else 'Вопрос: {q}\nОтвет:'
 for it in items:
     if 'prompt' not in it:
-        it['prompt'] = it['q'] + '\nОтвет запиши на последней строке строго в формате: Ответ: <ответ>'
+        it['prompt'] = EX + TMPL.format(q=it['q'])
+ART['meta']['prompt_mode'] = ('oneshot' if EX else 'zero') + '|' + TMPL.replace('\n', '\\n')
 assert all(('q' in it and 'gold' in it and 'gtype' in it and 'prompt' in it) for it in items), 'схема банка неполная'
 ART['meta']['bank_kind'] = b.get('kind') if isinstance(b, dict) else 'list'
 ART['meta']['bank_n'] = len(items)
@@ -138,8 +144,16 @@ print('@@LINE LOAD_BEGIN | %s' % A.model, flush=True)
 tk = AutoTokenizer.from_pretrained(A.model)
 m = AutoModelForCausalLM.from_pretrained(A.model, torch_dtype=torch.float32)
 m.eval()
-print('@@LINE LOAD_END | t=%.0fs rss=%.1fG' % (
-    time.time() - _t0, os.getrusage(os.RUSAGE_SELF).ru_maxrss / 1048576.0), flush=True)
+def peak_rss_gb():
+    # Anaconda-python без os.getrusage (проверено) — читаем /proc/self/status VmHWM
+    try:
+        for l in open('/proc/self/status'):
+            if l.startswith('VmHWM'):
+                return int(l.split()[1]) / 1048576.0
+    except Exception:
+        pass
+    return -1.0
+print('@@LINE LOAD_END | t=%.0fs peak_rss=%.1fG' % (time.time() - _t0, peak_rss_gb()), flush=True)
 
 # F8: детерминизм на первом предмете
 it0 = items[0]
@@ -147,10 +161,10 @@ def gen(it):
     ids = tk(it['prompt'], return_tensors='pt')['input_ids']
     with torch.no_grad():
         out = m.generate(ids, max_new_tokens=A.max_new, do_sample=False)
-    return tk.decode(out[0], skip_special_tokens=True), len(out[0]) - len(ids[0])
+    return tk.decode(out[0], skip_special_tokens=True), len(out[0]) - len(ids[0]), tk.decode(out[0][ids.shape[1]:], skip_special_tokens=True)
 
-d1, _n = gen(it0)
-d2, _n = gen(it0)
+d1, _n, _c = gen(it0)
+d2, _n, _c = gen(it0)
 f8 = d1 == d2
 print('@@LINE F8 | equal=%s' % f8, flush=True)
 if not f8:
@@ -162,12 +176,28 @@ ART['f8'] = True
 rows = []
 for k, it in enumerate(items):
     t1 = time.time()
-    txt, n_new = gen(it)
+    txt, n_new, cont = gen(it)
     ok, ferr = score(txt, it['gold'], it['gtype'])
+    # first-anchor (кандидатное правило r7): первая строка континуации, если она не якорь —
+    # ищем первый 'ответ:' в континуации
+    cf = None
+    ls = [l.strip() for l in cont.splitlines() if l.strip()]
+    if ls:
+        if not ls[0].lower().startswith(('ответ', 'answer')):
+            cf = ls[0]
+        else:
+            cf = re.sub(r'^ответ\s*[:.]\s*', '', ls[0], flags=re.I)
+    ok_f = False
+    if cf:
+        if it['gtype'] == 'num':
+            nums = re.findall(NUM_RE_X, cf)
+            ok_f = bool(nums) and nums[-1] == str(it['gold'])
+        else:
+            ok_f = fold_x(cf) == fold_x(it['gold']) or fold_x(it['gold']) in fold_x(cf)
     lp = looped(txt)
     trunc = n_new >= A.max_new
     ans = extract(txt)
-    rows.append({'i': it['i'], 'facet': it.get('facet'), 'gold': it['gold'], 'ok': bool(ok),
+    rows.append({'i': it['i'], 'facet': it.get('facet'), 'gold': it['gold'], 'ok': bool(ok), 'ok_first': bool(ok_f), 'cont': cont[:120],
                  'trunc': bool(trunc), 'loop': bool(lp), 'ferr': bool(ferr), 'ans': ans,
                  'text': txt, 't_s': round(time.time() - t1, 1)})
     if not ok:
@@ -178,6 +208,10 @@ for k, it in enumerate(items):
 n = len(rows)
 nok = sum(1 for r in rows if r['ok'] and not r['trunc'] and not r['loop'])
 acc = nok / n
+nok_f = sum(1 for r in rows if r['ok_first'])
+acc_f = nok_f / n
+ART['acc_first_anchor'] = acc_f
+print('@@LINE FIRST_ANCHOR | acc_first=%.4f (%d/%d) vs last=%.4f — правило r7 выбирается по этим числам' % (acc_f, nok_f, n, acc), flush=True)
 fac = {}
 for r in rows:
     a, b2 = fac.setdefault(r['facet'], [0, 0])
@@ -188,8 +222,14 @@ ART['acc'] = acc
 ART['by_facet'] = {f: '%d/%d' % (v[1], v[0]) for f, v in sorted(fac.items())}
 ART['n_trunc'] = sum(1 for r in rows if r['trunc'])
 ART['n_loop'] = sum(1 for r in rows if r['loop'])
-print('@@LINE PROFILE | acc=%.4f (%d/%d) trunc=%d loop=%d | %s' % (
-    acc, nok, n, ART['n_trunc'], ART['n_loop'], ART['by_facet']), flush=True)
+ART['meta']['peak_rss_gb'] = round(peak_rss_gb(), 2)
+ART['meta']['peak_est_gb'] = PEAK_EST_GB
+if A.metric == 'first':
+    # первичная метрика one-shot-банка: ok_first (trunc/loop не скипаем: при max_new=12 он норма)
+    acc = acc_f; nok = nok_f
+    ART['acc'] = acc
+print('@@LINE PROFILE | metric=%s acc=%.4f (%d/%d) trunc=%d loop=%d | %s' % (
+    A.metric, acc, nok, n, ART['n_trunc'], ART['n_loop'], ART['by_facet']), flush=True)
 print('@@LINE VERDICT_HINT | %s (freeze решается НЕ по порогу автоматически — ручной просмотр MISS)' % (
     'acc>=0.80: кандидат годен как есть' if acc >= 0.80 else
     'acc<0.80: просмотреть MISS и упростить/починить формулировки'), flush=True)
