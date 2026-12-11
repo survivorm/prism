@@ -1,0 +1,85 @@
+{
+ "kind": "at8_7_nudge",
+ "status": "ok",
+ "machine": "at8_7-nudge-r1",
+ "model": "/data/Qwen/Qwen3.5-0.8B",
+ "device": "cpu",
+ "revision": "r1",
+ "temp": 0.7,
+ "k": 2,
+ "max_new": 192,
+ "n_correct": 1,
+ "smoke": 1,
+ "smoke_k": 2,
+ "seed_rule": "error N0=800000 N1=900000 N2=1000000 N3=1100000 N4=1200000+1000*i+s; correct N0=1300000 N1=1400000 N2=1500000 N3=1600000 N4=1700000+1000*j+s; T=0.7 top_p=0.95",
+ "nudge_texts": {
+  "N0": "Continue.",
+  "N1": "Wait. Let me recheck my last step before I continue.",
+  "N2": "Let me reread the problem statement carefully.",
+  "N3": "Let me set up a model of the problem: what is given, what is asked.",
+  "N4": "Let me think this through more carefully, step by step.",
+  "C5": "store: before_site_C5 (не регенерирован)"
+ },
+ "store": "/home/survivor/work/prism/results/AT8/AT8_7_main.json",
+ "store_sha256": "dc01ed4f8dbf827cf6dce969135acb14b0fc208032eb80d71c78128478e42b2a",
+ "script": "experiments/at8/AT8_7_nudge.py",
+ "script_sha": "a70f25f130c10b28b08c9316ee021f871319fbeb92b2d2325d55b122fdbd3060",
+ "git_commit": "73fb1f9e4e1ce59e16de4f49a60ac3e5e1e9a519",
+ "gates": {
+  "phrases_no_nums_guard": {
+   "bad": 0,
+   "vacuous": true
+  },
+  "cut_before_answer": {
+   "bad": 0
+  },
+  "flip_correct_known": "ok",
+  "break_def_scfsymmetric": "ok",
+  "store_disk_only": "sha256-pinned"
+ },
+ "rows_err": [
+  {
+   "i": 1,
+   "q0": 0.125,
+   "pos_rule": "before_answer",
+   "c5_fc": 0.0,
+   "c1_fc": 0.0,
+   "c7_fc": 0.875,
+   "N0_fc": 0.0,
+   "N0_fa": 0.5,
+   "N0_tail_div": 0,
+   "N1_fc": 0.5,
+   "N1_fa": 1.0,
+   "N1_tail_div": 0,
+   "N2_fc": 0.0,
+   "N2_fa": 1.0,
+   "N2_tail_div": 0,
+   "N3_fc": 0.0,
+   "N3_fa": 1.0,
+   "N3_tail_div": 0,
+   "N4_fc": 0.5,
+   "N4_fa": 1.0,
+   "N4_tail_div": 0
+  }
+ ],
+ "rows_false": [
+  {
+   "i": 0,
+   "q_var": 0.5,
+   "N0_break": 0.5,
+   "N0_ans": 0.5,
+   "N1_break": 0.0,
+   "N1_ans": 1.0,
+   "N2_break": 0.0,
+   "N2_ans": 1.0,
+   "N3_break": 0.0,
+   "N3_ans": 0.5,
+   "N4_break": 0.0,
+   "N4_ans": 1.0
+  }
+ ],
+ "checks": null,
+ "wall_s": 14607.0,
+ "log": "logs/AT8/AT8_7_nudge_r1_20261208_161519.log",
+ "log_md5": "0525b15a1c376638828fb027a5b33699"
+}

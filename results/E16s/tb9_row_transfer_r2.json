@@ -1,0 +1,87 @@
+{
+ "meta": {
+  "run": "tb9_row_transfer_r2",
+  "revision": "r2",
+  "store": "/data/e16s_sb2/sb2_store_b4.pt",
+  "script": "/home/survivor/work/prism/experiments/e16/tb9_row_transfer.py",
+  "script_sha": "5a14addba782b565f07334d25e1732e0ac8871e82294e820c7171b18699f24eb",
+  "git_commit": "21d21ce34774837bc19eb4318222cfc958bc9b15",
+  "n_pos": 30748,
+  "n_rows": 2609,
+  "rows_per_block": 955,
+  "blocks_present": 36,
+  "block_grid": "blk = rows // 3880 (истинная сетка, 64 блока); в r1 было ошибочное nsel//64=40 строк на блок по позиции",
+  "wall_s": 49.5,
+  "peak_rss_gb": 0.851,
+  "avail_before_gb": 39.6,
+  "gate_fails": [],
+  "statistic": "построчный вклад = 0.5·E_p[(Δz−E_pΔz)²] (Фишер, ≥0); линейный член сохранён только как диагностика linear_term_diag и НЕ является вкладом (в r0-смоуке ρ по линейному члену дал −0.012 против +0.91 на квадратичном — статистика была ошибкой)",
+  "rev_note": "r1 падал на blocksum (reduceat по nsel//64 дал 66 отрезков вместо 64); при разборе выяснилось, что сетка была неверна по сути: блок 0 в выборке = 955/2609 строк, а не ~41; KLD r1 досчитаны и совпали с r3 (A@4=0.04827 B=0.21398), артефакта r1 нет",
+  "provenance": {
+   "A_B_KLD": "tb9_object_validity_r3.json:objects",
+   "c4.dmg": "exp128_sb6_tb8_alloc_r3k.json:c4.dmg"
+  }
+ },
+ "kld": {
+  "A_emb4": 0.04826559252156588,
+  "A_emb2": 2.6696794571313616,
+  "B_prod_hidden": 0.21398051191235912,
+  "second_order_share": {
+   "A4": 0.9757793382620696,
+   "A2": 1.0954249731015173,
+   "B": 0.965566749240527
+  }
+ },
+ "linear_term_diag": {
+  "A4": 1.1976037524958276,
+  "A2": 1.3651741912860609,
+  "B": 2.470396130608669
+ },
+ "transfer_rowlevel": {
+  "spearman_qA4_qB": 0.9099248595115189,
+  "spearman_qA2_qB": 0.9064711597411865,
+  "spearman_qA4_qA2": 0.9180359085565961,
+  "se0_null": 0.019581511249698935,
+  "partial_on_E_norm": 0.8158502255607964,
+  "topk_transfer": {
+   "5%": {
+    "share_B_by_topA": 0.4101152498846439,
+    "would_be_if_perfect": 0.6763811554117308
+   },
+   "10%": {
+    "share_B_by_topA": 0.5327592783405602,
+    "would_be_if_perfect": 0.7708994229930307
+   },
+   "20%": {
+    "share_B_by_topA": 0.687060772924253,
+    "would_be_if_perfect": 0.8655532347201487
+   },
+   "50%": {
+    "share_B_by_topA": 0.9122766389706616,
+    "would_be_if_perfect": 0.970329332431606
+   }
+  }
+ },
+ "triviality": {
+  "spearman_enorm_qA4": 0.15780261130877374,
+  "spearman_enorm_qB": 0.15973366117064686,
+  "spearman_dnorm4_qA4": 0.007185733133334572,
+  "spearman_enorm_block_qB": 0.9552123552123553
+ },
+ "block_confound": {
+  "share_of_selection_in_block0": 0.36604062859333075,
+  "share_of_top5pct_qA4_in_block0": 0.9846153846153847,
+  "share_of_top20pct_qA4_in_block0": 0.8656429942418427,
+  "share_of_top20pct_qB_in_block0": 0.8809980806142035,
+  "spearman_blockcnt_vs_sumqB": 0.9536679536679538,
+  "note": "если top-k на 100 % состоит из блока 0, а блок 0 = 37 % выборки, то построчный ρ раздуётся самим размером блока — читать вместе с topk"
+ },
+ "vs_published_map": {
+  "spearman_c4_vs_sumqA4": 0.952895752895753,
+  "spearman_c4_vs_sumqB": 0.9513513513513513,
+  "n_blocks_used": 36,
+  "perm_null95_abs": 0.30812097812097794,
+  "perm_null_sd": 0.10021840819172013,
+  "n_perm": 400
+ }
+}

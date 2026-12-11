@@ -114,3 +114,4 @@ prism-b2-pool.zip
 tmp/
 results/tmp_salvage/
 sycl_prism/build-xpu/
+results/E16s/model_rebuilt/

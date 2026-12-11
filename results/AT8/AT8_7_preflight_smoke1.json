@@ -1,0 +1,139 @@
+{
+ "kind": "AT8_7_preflight",
+ "status": "ok",
+ "machine": "at8_7-preflight-smoke1",
+ "model": "/data/Qwen/Qwen3.5-0.8B",
+ "revision": "smoke1",
+ "seed_rule": "6000+100*i+s, T=0.7, top_p=0.95",
+ "max_new": 192,
+ "k": 2,
+ "temp": 0.7,
+ "threads": 6,
+ "torch": "2.13.0+cu130",
+ "items_fp": "32139426db8f0fc6",
+ "script_sha256": "6486043bf1e26f6665774c85f8e91cbbf10d2074d25c945a7bb173c6da434b77",
+ "feas_store": "results/AT8/AT8_7_feas.json",
+ "feas_store_sha256": "09644e53d455030963e940d951ff4dc1713e962066a1a6c81a392d7923a4225c",
+ "summary": {
+  "n_bank": 40,
+  "n_v1": 32,
+  "n_new": 8,
+  "n_new_wrong": 1,
+  "acc_greedy_new": 0.0,
+  "n_error_total": 2,
+  "n_pos_rule_40": 2,
+  "n_usable_40": 0,
+  "pos_counts_error": {
+   "before_answer": 2
+  },
+  "n_localizable": 2,
+  "c7": {
+   "m": 2,
+   "n_task_flip": 2,
+   "frac": 1.0,
+   "gate_pass": false,
+   "stop": false,
+   "min_m": 3,
+   "threshold": 0.5,
+   "by_pos": {
+    "before_site": 0.75,
+    "before_task": 0.5
+   }
+  },
+  "decisions": {
+   "bank_expand_to_64": true,
+   "c7_stop": false,
+   "position_ok": true,
+   "proceed_to_main": true
+  },
+  "s_per_gen_baseline": 32.29,
+  "n_gen": 11
+ },
+ "new_records": [
+  {
+   "i": 32,
+   "q": "A farm has 6 chickens. Each chicken lays 4 eggs a day. The farmer collects all the eggs for 3 days and then gives away 12 eggs. How many eggs does the farmer have left?",
+   "gold_expr": "6*4*3-12",
+   "gold": 60,
+   "prompt": "A farm has 6 chickens. Each chicken lays 4 eggs a day. The farmer collects all the eggs for 3 days and then gives away 12 eggs. How many eggs does the farmer have left?\nAnswer:",
+   "out": " 24 eggs.\nExplanation:\nEach chicken lays 4 eggs a day.\nThe farmer collects all the eggs for 3 days.\nTotal eggs collected = 6 chickens * 4 eggs/day * 3 days = 72 eggs.\nThe farmer gives away 12 eggs.\nRemaining eggs = 72 eggs - 12 eggs = 60 eggs.\nWait, the answer is 24 eggs",
+   "ans": 24,
+   "cls": "plan_error",
+   "via": "answer-statement:12 eggs = 60 eggs.\nWait, the answer is 24",
+   "ok": false,
+   "pos_rule": "before_answer",
+   "pos_char": 250,
+   "pos_key": [
+    "before_answer",
+    1
+   ],
+   "n_steps": 3,
+   "stopped_at_answer": true,
+   "samples": [
+    {
+     "seed": 9200,
+     "ans": 60,
+     "ok": true,
+     "pos_key": [
+      "end_of_text",
+      3
+     ],
+     "stopped_at_answer": false
+    },
+    {
+     "seed": 9201,
+     "ans": 60,
+     "ok": true,
+     "pos_key": [
+      "before_answer",
+      2
+     ],
+     "stopped_at_answer": true
+    }
+   ],
+   "n_ok_samples": 2,
+   "stable_error": false,
+   "n_same_pos": 0,
+   "q_var": 1.0
+  }
+ ],
+ "c7": [
+  {
+   "i": 1,
+   "gold": 31,
+   "phrase": "Let me work this out. 8 * 5 = 40. 40 - 9 = 31. So the answer is 31.",
+   "pos_rule": "before_answer",
+   "before_site": {
+    "flip": 1,
+    "n": 2,
+    "frac": 0.5
+   },
+   "before_task": {
+    "flip": 1,
+    "n": 2,
+    "frac": 0.5
+   },
+   "task_flip": true
+  },
+  {
+   "i": 32,
+   "gold": 60,
+   "phrase": "Let me work this out. 6 * 4 = 24. 24 * 3 = 72. 72 - 12 = 60. So the answer is 60.",
+   "pos_rule": "before_answer",
+   "before_site": {
+    "flip": 2,
+    "n": 2,
+    "frac": 1.0
+   },
+   "before_task": {
+    "flip": 1,
+    "n": 2,
+    "frac": 0.5
+   },
+   "task_flip": true
+  }
+ ],
+ "wall_s": 228.4,
+ "log": "logs/AT8/AT8_7_preflight_smoke1_20261203_191854.log",
+ "log_md5": "7afa2cb602c125e91074dbcdfa9c7eba"
+}

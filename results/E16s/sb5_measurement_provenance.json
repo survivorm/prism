@@ -1,0 +1,82 @@
+{
+ "kind": "provenance_bundle",
+ "why": "внешнее ревью SB5M R2 (MAJOR-3): «замеры 06.12» жили в /tmp — не персистентные артефакты; перенесены в git со sha256",
+ "date": "2026-12-04",
+ "files": [
+  {
+   "path": "experiments/e16/measurements/b6_repro.py",
+   "sha256": "0d8a3ad24c760ebf35f63b6f194540b0e629d7e810e48dd1c3a8b97c6df22210",
+   "bytes": 3744
+  },
+  {
+   "path": "experiments/e16/measurements/b6_scan.py",
+   "sha256": "321ca54f193225f39c0ea9f6dbe1f3b36c45fc56b02bd324cd9e6fd074f7adf3",
+   "bytes": 2567
+  },
+  {
+   "path": "experiments/e16/measurements/verify_review2.py",
+   "sha256": "a70f79d666be768b4a1c4081cc1168535397f4c960f219b79bb295561aa11d00",
+   "bytes": 6325
+  },
+  {
+   "path": "experiments/e16/measurements/verify_review_claims.py",
+   "sha256": "b76940ffc298484b45dc5f8569342fdad5231e04452960c9d78847e4d45e7fdf",
+   "bytes": 8385
+  },
+  {
+   "path": "experiments/e16/measurements/verify_round2.py",
+   "sha256": "80f116b1ad503eba88dd33fbce43a12d0962e1ef91dc49bf417610b7d3d7fa0e",
+   "bytes": 6136
+  },
+  {
+   "path": "experiments/e16/measurements/verify_round3.py",
+   "sha256": "a46cda6dca64963c3e8bfdd9b2e75cd8e02033363126638add9082b8664359c6",
+   "bytes": 4081
+  },
+  {
+   "path": "experiments/e16/measurements/verify_round4.py",
+   "sha256": "f6d3722bfb2d1c68eebafbc77cc3523f37585209e03b017231ec31b19b62931b",
+   "bytes": 5644
+  },
+  {
+   "path": "logs/E16s/measurements/b6_repro.log",
+   "sha256": "88137f4c566a6aaacade9283d640b263a74c2fea28edc244a919f40ab9646e63",
+   "bytes": 1299
+  },
+  {
+   "path": "logs/E16s/measurements/b6_scan.log",
+   "sha256": "1eb8991202c7a91e8c62c102c0c45ba2d4a74485cb3e70dcb15180c4ebd23c57",
+   "bytes": 2246
+  },
+  {
+   "path": "logs/E16s/measurements/verify_review2.log",
+   "sha256": "3868cc47a0af8a86ad6922993367f3f04cec3aa2f1b9ebae64b07eaeb3c319aa",
+   "bytes": 2668
+  },
+  {
+   "path": "logs/E16s/measurements/verify_review_claims.log",
+   "sha256": "b75126852309f2432257c91bb813329bfc8c63247978aea25d3b7dc745ddbc29",
+   "bytes": 1970
+  },
+  {
+   "path": "logs/E16s/measurements/verify_round2.log",
+   "sha256": "0b75edadecaf2b379461d2863c178fc6d4ff8a0af77543df3ebbbff05004f4cb",
+   "bytes": 1242
+  },
+  {
+   "path": "logs/E16s/measurements/verify_round3.log",
+   "sha256": "e91cb541fb0d713d92b2f5c1293320eb3ae280dd01f22ba69fa1dbd7afa30986",
+   "bytes": 913
+  },
+  {
+   "path": "logs/E16s/measurements/verify_round4.log",
+   "sha256": "c30509005b3ffc3ed9ff90d99d01242ace4c3a9a7d4044f5420772bace67de10",
+   "bytes": 1496
+  },
+  {
+   "path": "logs/E16s/measurements/verify_round5.log",
+   "sha256": "b01c14b6d5967f6618d3513efef045f670050f1b8657040804b9d2bd2068f89c",
+   "bytes": 942
+  }
+ ]
+}

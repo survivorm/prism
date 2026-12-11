@@ -1,0 +1,87 @@
+{
+ "meta": {
+  "machine": "e16s_sb5_sensitivity",
+  "revision": "r5",
+  "machine_subrevision": "cpu",
+  "dev": "cpu",
+  "script_sha": "19ff7b56a22845562acea96fb6675c8bb42f0b8f40ea66037c2481f9910c0197",
+  "seed": 0,
+  "n_pos": 226,
+  "A_TRIO": [
+   3,
+   11,
+   23
+  ],
+  "gate_defs": {
+   "G_SENS": "min CI(D_oracle)>0 по всем срезам, positional И cluster (канал = реальный хук, то же, что меряется в analyze)",
+   "positive_control_head_swap": "secondary: выходной путь E_Q→E_F, не гейт (слабость при b=4/n_docs=3 — ожидаема)",
+   "G_SPEC": "relΔlogits(I-map)=0 и relΔ(0-map)>1e-3",
+   "G_NOISE": "base−base == 0 (детерминизм)"
+  }
+ },
+ "positive_control_head_swap": {
+  "D_KLD": 0.08745871835693134,
+  "ci": [
+   0.06652485756478216,
+   0.11022216981584602
+  ],
+  "CI_positive": true,
+  "decide_fires_YES": true,
+  "role": "secondary_readout_path"
+ },
+ "selftest_decide_yes_reachable": true,
+ "specificity": {
+  "rel_dlogits_I": 0.0,
+  "rel_dlogits_zero": 0.8497734069824219,
+  "ok": true
+ },
+ "noise_base_base": {
+  "D": 0.0,
+  "ok": true
+ },
+ "oracle_per_layer": {
+  "3": {
+   "D_oracle": 0.20396827149199756,
+   "ci_oracle": [
+    0.13254620895288452,
+    0.2859198669247838
+   ],
+   "D_oracle_cluster": 0.2039682714919976,
+   "ci_oracle_cluster": [
+    0.16842550021123398,
+    0.2480222734235096
+   ],
+   "n_docs_cluster": 4
+  },
+  "11": {
+   "D_oracle": 0.327017559432443,
+   "ci_oracle": [
+    0.23112236881876128,
+    0.4321201569444976
+   ],
+   "D_oracle_cluster": 0.327017559432443,
+   "ci_oracle_cluster": [
+    0.2491152465601008,
+    0.41502984647380553
+   ],
+   "n_docs_cluster": 4
+  },
+  "23": {
+   "D_oracle": 0.4738200897701649,
+   "ci_oracle": [
+    0.36975639854936887,
+    0.5881194885301553
+   ],
+   "D_oracle_cluster": 0.4738200897701649,
+   "ci_oracle_cluster": [
+    0.39183723584305324,
+    0.5851559557832323
+   ],
+   "n_docs_cluster": 4
+  }
+ },
+ "min_oracle_ci_low": 0.13254620895288452,
+ "min_oracle_ci_low_cluster": 0.16842550021123398,
+ "INSTRUMENT_SENSITIVE": true,
+ "note": "прибор ловит ремонт по ORACLE-каналу (оба CI>0, 3/3 среза) ⇒ его NULL по chord-срезу достоверен НА ЭТОМ SCOPE; разрешение = ширина cluster-CI, не позиционная"
+}

@@ -1,0 +1,40 @@
+{
+ "meta": {
+  "machine": "exp129_sb6_tb7e_crossover",
+  "machine_subrevision": "r2",
+  "scope": "smoke",
+  "nodes": [
+   "fp",
+   "rtn8"
+  ],
+  "n_docs": 32,
+  "n_pos": 1931,
+  "rowmin": 2,
+  "script_sha": "8d2ca4db918f44496c5464d8c6abb2ed5690efe6e1951d5951963469ddf78ed6",
+  "git_commit": "fa38fa773d99a6c2cc8499571c412c55fb4b06eb",
+  "store_sha256": "10a492ca61a4065ca9b57375d5c97ba5d2e7be99e9032cf0eeee5b6ec455d80a",
+  "wall_s": 252.5,
+  "note": "SMOKE: конвейер (стейджи/гейты/per-doc/per-npz/trackio), вердикты не публикуются",
+  "script": "experiments/e16/sb6_tb7e_crossover.py",
+  "git_dirty_at_launch": false,
+  "launched_at": "2026-12-09T11:47:19.323091"
+ },
+ "gates": {
+  "gate_fail": [],
+  "floor_r2": 3.006556207056335e-12,
+  "g_a_identity": 0.0,
+  "g_equiv": 0.0
+ },
+ "nodes": {
+  "fp": {
+   "kl_eq_doc": 2.9933896075724796e-12,
+   "agree1": null,
+   "t_fwd": 53.98944282531738
+  },
+  "rtn8": {
+   "kl_eq_doc": 0.0005719122916211035,
+   "agree1": 0.9844640082858622,
+   "t_fwd": 64.93249464035034
+  }
+ }
+}

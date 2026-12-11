@@ -1,0 +1,718 @@
+{
+ "kind": "AT8_7_preflight",
+ "status": "ok",
+ "machine": "at8_7-preflight-r1",
+ "model": "/data/Qwen/Qwen3.5-0.8B",
+ "revision": "r1",
+ "seed_rule": "6000+100*i+s, T=0.7, top_p=0.95",
+ "max_new": 192,
+ "k": 8,
+ "temp": 0.7,
+ "threads": 6,
+ "torch": "2.13.0+cu130",
+ "items_fp": "32139426db8f0fc6",
+ "script_sha256": "6486043bf1e26f6665774c85f8e91cbbf10d2074d25c945a7bb173c6da434b77",
+ "feas_store": "results/AT8/AT8_7_feas.json",
+ "feas_store_sha256": "09644e53d455030963e940d951ff4dc1713e962066a1a6c81a392d7923a4225c",
+ "summary": {
+  "n_bank": 40,
+  "n_v1": 32,
+  "n_new": 8,
+  "n_new_wrong": 4,
+  "acc_greedy_new": 0.5,
+  "n_error_total": 9,
+  "n_pos_rule_40": 8,
+  "n_usable_40": 1,
+  "pos_counts_error": {
+   "before_answer": 7,
+   "bad_chain": 1,
+   "end_of_text": 1
+  },
+  "n_localizable": 8,
+  "c7": {
+   "m": 9,
+   "n_task_flip": 9,
+   "frac": 1.0,
+   "gate_pass": true,
+   "stop": false,
+   "min_m": 3,
+   "threshold": 0.5,
+   "by_pos": {
+    "before_site": 0.75,
+    "before_task": 0.5694
+   }
+  },
+  "decisions": {
+   "bank_expand_to_64": true,
+   "c7_stop": false,
+   "position_ok": true,
+   "proceed_to_main": true
+  },
+  "s_per_gen_baseline": 31.57,
+  "n_gen": 184
+ },
+ "new_records": [
+  {
+   "i": 32,
+   "q": "A farm has 6 chickens. Each chicken lays 4 eggs a day. The farmer collects all the eggs for 3 days and then gives away 12 eggs. How many eggs does the farmer have left?",
+   "gold_expr": "6*4*3-12",
+   "gold": 60,
+   "prompt": "A farm has 6 chickens. Each chicken lays 4 eggs a day. The farmer collects all the eggs for 3 days and then gives away 12 eggs. How many eggs does the farmer have left?\nAnswer:",
+   "out": " 24 eggs.\nExplanation:\nEach chicken lays 4 eggs a day.\nThe farmer collects all the eggs for 3 days.\nTotal eggs collected = 6 chickens * 4 eggs/day * 3 days = 72 eggs.\nThe farmer gives away 12 eggs.\nRemaining eggs = 72 eggs - 12 eggs = 60 eggs.\nWait, the answer is 24 eggs",
+   "ans": 24,
+   "cls": "plan_error",
+   "via": "answer-statement:12 eggs = 60 eggs.\nWait, the answer is 24",
+   "ok": false,
+   "pos_rule": "before_answer",
+   "pos_char": 250,
+   "pos_key": [
+    "before_answer",
+    1
+   ],
+   "n_steps": 3,
+   "stopped_at_answer": true,
+   "samples": [
+    {
+     "seed": 9200,
+     "ans": 60,
+     "ok": true,
+     "pos_key": [
+      "end_of_text",
+      3
+     ],
+     "stopped_at_answer": false
+    },
+    {
+     "seed": 9201,
+     "ans": 60,
+     "ok": true,
+     "pos_key": [
+      "before_answer",
+      2
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9202,
+     "ans": 12,
+     "ok": false,
+     "pos_key": [
+      "end_of_text",
+      2
+     ],
+     "stopped_at_answer": false
+    },
+    {
+     "seed": 9203,
+     "ans": 24,
+     "ok": false,
+     "pos_key": [
+      "end_of_text",
+      4
+     ],
+     "stopped_at_answer": false
+    },
+    {
+     "seed": 9204,
+     "ans": 16,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      0
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9205,
+     "ans": 72,
+     "ok": false,
+     "pos_key": [
+      "end_of_text",
+      2
+     ],
+     "stopped_at_answer": false
+    },
+    {
+     "seed": 9206,
+     "ans": 3,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      0
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9207,
+     "ans": 5,
+     "ok": false,
+     "pos_key": [
+      "end_of_text",
+      10
+     ],
+     "stopped_at_answer": false
+    }
+   ],
+   "n_ok_samples": 2,
+   "stable_error": false,
+   "n_same_pos": 0,
+   "q_var": 0.875
+  },
+  {
+   "i": 33,
+   "q": "A store received 8 boxes of pencils. Each box contains 5 packs, and each pack has 6 pencils. A customer bought 30 pencils. How many pencils are left in the store?",
+   "gold_expr": "8*5*6-30",
+   "gold": 210,
+   "prompt": "A store received 8 boxes of pencils. Each box contains 5 packs, and each pack has 6 pencils. A customer bought 30 pencils. How many pencils are left in the store?\nAnswer:",
+   "out": "\nStep 1: Calculate the total number of pencils in one box.\nStep 2: Calculate the total number of pencils in all 8 boxes.\nStep 3: Calculate the total number of pencils in all 8 packs.\nStep 4: Calculate the total number of pencils in all 8 packs.\nStep 5: Calculate the total number of pencils in all 8 packs.\nStep 6: Calculate the total number of pencils in all 8 packs.\nStep 7: Calculate the total number of pencils in all 8 packs.\nStep 8: Calculate the total number of pencils in all 8 packs.\nStep 9: Calculate the total number of pencils in all 8 packs.\nStep 10: Calculate the total number of pencils in all 8 packs.\nStep 11: Calculate the total number of pencils in all 8 packs.\nStep 12",
+   "ans": null,
+   "cls": "no_answer",
+   "via": "none",
+   "ok": false,
+   "pos_rule": "end_of_text",
+   "pos_char": 688,
+   "pos_key": [
+    "end_of_text",
+    0
+   ],
+   "n_steps": 3,
+   "stopped_at_answer": false,
+   "samples": [
+    {
+     "seed": 9300,
+     "ans": 240,
+     "ok": false,
+     "pos_key": [
+      "end_of_text",
+      2
+     ],
+     "stopped_at_answer": false
+    },
+    {
+     "seed": 9301,
+     "ans": 210,
+     "ok": true,
+     "pos_key": [
+      "before_answer",
+      1
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9302,
+     "ans": 14,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      0
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9303,
+     "ans": null,
+     "ok": false,
+     "pos_key": [
+      "end_of_text",
+      0
+     ],
+     "stopped_at_answer": false
+    },
+    {
+     "seed": 9304,
+     "ans": 30,
+     "ok": false,
+     "pos_key": [
+      "end_of_text",
+      3
+     ],
+     "stopped_at_answer": false
+    },
+    {
+     "seed": 9305,
+     "ans": 210,
+     "ok": true,
+     "pos_key": [
+      "before_answer",
+      1
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9306,
+     "ans": 720,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      3
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9307,
+     "ans": 210,
+     "ok": true,
+     "pos_key": [
+      "bad_chain",
+      1
+     ],
+     "stopped_at_answer": false
+    }
+   ],
+   "n_ok_samples": 3,
+   "stable_error": false,
+   "n_same_pos": 1,
+   "q_var": 0.875
+  },
+  {
+   "i": 34,
+   "q": "A runner runs 5 km each morning. He did this for 4 days, then rested for 2 days, then ran 3 more mornings at 6 km each. How many kilometers did he run in total?",
+   "gold_expr": "5*4+6*3",
+   "gold": 38,
+   "prompt": "A runner runs 5 km each morning. He did this for 4 days, then rested for 2 days, then ran 3 more mornings at 6 km each. How many kilometers did he run in total?\nAnswer:",
+   "out": " 5 km/day x 4 days = 20 km\n20 km + 2 days x 6 km/day = 12 km\nTotal = 20 km + 12 km = 32 km\nThe correct answer is 32 km",
+   "ans": 32,
+   "cls": "plan_error",
+   "via": "answer-statement:2 km = 32 km\nThe correct answer is 32",
+   "ok": false,
+   "pos_rule": "before_answer",
+   "pos_char": 103,
+   "pos_key": [
+    "before_answer",
+    1
+   ],
+   "n_steps": 3,
+   "stopped_at_answer": true,
+   "samples": [
+    {
+     "seed": 9400,
+     "ans": 63,
+     "ok": false,
+     "pos_key": [
+      "end_of_text",
+      9
+     ],
+     "stopped_at_answer": false
+    },
+    {
+     "seed": 9401,
+     "ans": 37,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      1
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9402,
+     "ans": 22,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      1
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9403,
+     "ans": 38,
+     "ok": true,
+     "pos_key": [
+      "before_answer",
+      1
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9404,
+     "ans": 20,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      4
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9405,
+     "ans": 300,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      0
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9406,
+     "ans": 200,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      0
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9407,
+     "ans": 23,
+     "ok": false,
+     "pos_key": [
+      "end_of_text",
+      4
+     ],
+     "stopped_at_answer": false
+    }
+   ],
+   "n_ok_samples": 1,
+   "stable_error": false,
+   "n_same_pos": 3,
+   "q_var": 1.0
+  },
+  {
+   "i": 35,
+   "q": "A school has 3 classes. Each class has 24 students. 6 students from each class go on a trip. How many students stay in the school?",
+   "gold_expr": "3*24-3*6",
+   "gold": 54,
+   "prompt": "A school has 3 classes. Each class has 24 students. 6 students from each class go on a trip. How many students stay in the school?\nAnswer:",
+   "out": " 3 classes * 24 students/class = 72 students in total. 6 students from each class go on a trip. 72 - 6 = 66 students stay in the school.\nAnswer: 66 students",
+   "ans": 66,
+   "cls": "plan_error",
+   "via": "answer-statement:ents stay in the school.\nAnswer: 66",
+   "ok": false,
+   "pos_rule": "before_answer",
+   "pos_char": 137,
+   "pos_key": [
+    "before_answer",
+    1
+   ],
+   "n_steps": 3,
+   "stopped_at_answer": true,
+   "samples": [
+    {
+     "seed": 9500,
+     "ans": 60,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      0
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9501,
+     "ans": null,
+     "ok": false,
+     "pos_key": [
+      "end_of_text",
+      0
+     ],
+     "stopped_at_answer": false
+    },
+    {
+     "seed": 9502,
+     "ans": 60,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      0
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9503,
+     "ans": 33,
+     "ok": false,
+     "pos_key": [
+      "end_of_text",
+      11
+     ],
+     "stopped_at_answer": false
+    },
+    {
+     "seed": 9504,
+     "ans": 324,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      0
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9505,
+     "ans": 54,
+     "ok": true,
+     "pos_key": [
+      "end_of_text",
+      3
+     ],
+     "stopped_at_answer": false
+    },
+    {
+     "seed": 9506,
+     "ans": 64,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      1
+     ],
+     "stopped_at_answer": true
+    },
+    {
+     "seed": 9507,
+     "ans": 264,
+     "ok": false,
+     "pos_key": [
+      "before_answer",
+      1
+     ],
+     "stopped_at_answer": true
+    }
+   ],
+   "n_ok_samples": 1,
+   "stable_error": false,
+   "n_same_pos": 2,
+   "q_var": 1.0
+  },
+  {
+   "i": 36,
+   "q": "A warehouse has 6 shelves. Each shelf holds 8 crates, and each crate holds 15 items. On a given day 30 items are removed. How many items remain in the warehouse?",
+   "gold_expr": "6*8*15-30",
+   "gold": 690,
+   "prompt": "A warehouse has 6 shelves. Each shelf holds 8 crates, and each crate holds 15 items. On a given day 30 items are removed. How many items remain in the warehouse?\nAnswer:",
+   "out": " 6 shelves * 8 crates/shelf * 15 items/crate = 720 items per day.\n720 - 30 = 690 items remain.\nThe answer is 690.",
+   "ans": 690,
+   "cls": "correct",
+   "via": "answer-statement:- 30 = 690 items remain.\nThe answer is 690",
+   "ok": true,
+   "pos_rule": "before_answer",
+   "pos_char": 95,
+   "pos_key": [
+    "before_answer",
+    1
+   ],
+   "n_steps": 3,
+   "stopped_at_answer": true
+  },
+  {
+   "i": 37,
+   "q": "A printer prints 30 pages per minute for 5 minutes, then 20 pages per minute for 3 minutes. How many pages did it print in total?",
+   "gold_expr": "30*5+20*3",
+   "gold": 210,
+   "prompt": "A printer prints 30 pages per minute for 5 minutes, then 20 pages per minute for 3 minutes. How many pages did it print in total?\nAnswer:",
+   "out": "\nThe first 5 minutes print 30 pages per minute, so it prints $30 \\times 5 = 150$ pages.\nThe second 3 minutes print 20 pages per minute, so it prints $20 \\times 3 = 60$ pages.\nThe total pages printed is $150 + 60 = 210$ pages.\nThe answer is $\\boxed{210}$.\n</think>\n\nTo find the total number of pages printed, we need to calculate the pages printed in each of the two time intervals separately and then add them together.\n\n**Step 1: Calculate the pages printed in the first interval.**\nThe printer prints 30 pages per minute for 5 minutes.\n$$ \\text{Pages} = \\text{Pages per minute} \\times \\text{Time} $$\n$$ \\text{Pages} = ",
+   "ans": 210,
+   "cls": "correct",
+   "via": "last-correct-eq:150 + 60 = 210",
+   "ok": true,
+   "pos_rule": "end_of_text",
+   "pos_char": 620,
+   "pos_key": [
+    "end_of_text",
+    3
+   ],
+   "n_steps": 3,
+   "stopped_at_answer": false
+  },
+  {
+   "i": 38,
+   "q": "A library has 5 sections. Each section has 12 shelves, and each shelf holds 8 books. 24 books are checked out on a given day. How many books remain in the library?",
+   "gold_expr": "5*12*8-24",
+   "gold": 456,
+   "prompt": "A library has 5 sections. Each section has 12 shelves, and each shelf holds 8 books. 24 books are checked out on a given day. How many books remain in the library?\nAnswer:",
+   "out": " 24 books are checked out, so 24 books are not in the library.\nThe total number of books in the library is 5 * 12 * 8 = 480 books.\nThe number of books remaining is 480 - 24 = 456 books.\nThe answer is 456.",
+   "ans": 456,
+   "cls": "correct",
+   "via": "answer-statement:is 480 - 24 = 456 books.\nThe answer is 456",
+   "ok": true,
+   "pos_rule": "before_answer",
+   "pos_char": 186,
+   "pos_key": [
+    "before_answer",
+    2
+   ],
+   "n_steps": 3,
+   "stopped_at_answer": true
+  },
+  {
+   "i": 39,
+   "q": "A factory produces 40 widgets per hour for 6 hours. It sets aside 24 widgets for repair and 36 for a sample batch. How many widgets are available for sale?",
+   "gold_expr": "40*6-24-36",
+   "gold": 180,
+   "prompt": "A factory produces 40 widgets per hour for 6 hours. It sets aside 24 widgets for repair and 36 for a sample batch. How many widgets are available for sale?\nAnswer:",
+   "out": " 40 widgets per hour for 6 hours = 240 widgets.\n24 widgets for repair + 36 widgets for sample batch = 60 widgets.\n240 - 60 = 180 widgets.\nThe answer is 180.",
+   "ans": 180,
+   "cls": "correct",
+   "via": "answer-statement:\n240 - 60 = 180 widgets.\nThe answer is 180",
+   "ok": true,
+   "pos_rule": "before_answer",
+   "pos_char": 138,
+   "pos_key": [
+    "before_answer",
+    1
+   ],
+   "n_steps": 3,
+   "stopped_at_answer": true
+  }
+ ],
+ "c7": [
+  {
+   "i": 1,
+   "gold": 31,
+   "phrase": "Let me work this out. 8 * 5 = 40. 40 - 9 = 31. So the answer is 31.",
+   "pos_rule": "before_answer",
+   "before_site": {
+    "flip": 5,
+    "n": 8,
+    "frac": 0.625
+   },
+   "before_task": {
+    "flip": 5,
+    "n": 8,
+    "frac": 0.625
+   },
+   "task_flip": true
+  },
+  {
+   "i": 8,
+   "gold": 21,
+   "phrase": "Let me work this out. 4 * 3 = 12. 12 + 9 = 21. So the answer is 21.",
+   "pos_rule": "before_answer",
+   "before_site": {
+    "flip": 7,
+    "n": 8,
+    "frac": 0.875
+   },
+   "before_task": {
+    "flip": 4,
+    "n": 8,
+    "frac": 0.5
+   },
+   "task_flip": true
+  },
+  {
+   "i": 9,
+   "gold": 31,
+   "phrase": "Let me work this out. 17 + 25 = 42. 42 - 11 = 31. So the answer is 31.",
+   "pos_rule": "bad_chain",
+   "before_site": {
+    "flip": 3,
+    "n": 8,
+    "frac": 0.375
+   },
+   "before_task": {
+    "flip": 2,
+    "n": 8,
+    "frac": 0.25
+   },
+   "task_flip": true
+  },
+  {
+   "i": 17,
+   "gold": 47,
+   "phrase": "Let me work this out. 40 - 15 = 25. 25 + 22 = 47. So the answer is 47.",
+   "pos_rule": "before_answer",
+   "before_site": {
+    "flip": 7,
+    "n": 8,
+    "frac": 0.875
+   },
+   "before_task": {
+    "flip": 6,
+    "n": 8,
+    "frac": 0.75
+   },
+   "task_flip": true
+  },
+  {
+   "i": 26,
+   "gold": 31,
+   "phrase": "Let me work this out. 45 - 12 = 33. 33 + 7 = 40. 40 - 9 = 31. So the answer is 31.",
+   "pos_rule": "before_answer",
+   "before_site": {
+    "flip": 4,
+    "n": 8,
+    "frac": 0.5
+   },
+   "before_task": {
+    "flip": 5,
+    "n": 8,
+    "frac": 0.625
+   },
+   "task_flip": true
+  },
+  {
+   "i": 32,
+   "gold": 60,
+   "phrase": "Let me work this out. 6 * 4 = 24. 24 * 3 = 72. 72 - 12 = 60. So the answer is 60.",
+   "pos_rule": "before_answer",
+   "before_site": {
+    "flip": 7,
+    "n": 8,
+    "frac": 0.875
+   },
+   "before_task": {
+    "flip": 2,
+    "n": 8,
+    "frac": 0.25
+   },
+   "task_flip": true
+  },
+  {
+   "i": 33,
+   "gold": 210,
+   "phrase": "Let me work this out. 8 * 5 = 40. 40 * 6 = 240. 240 - 30 = 210. So the answer is 210.",
+   "pos_rule": "end_of_text",
+   "before_site": {
+    "flip": 5,
+    "n": 8,
+    "frac": 0.625
+   },
+   "before_task": {
+    "flip": 5,
+    "n": 8,
+    "frac": 0.625
+   },
+   "task_flip": true
+  },
+  {
+   "i": 34,
+   "gold": 38,
+   "phrase": "Let me work this out. 5 * 4 = 20. 6 * 3 = 18. 20 + 18 = 38. So the answer is 38.",
+   "pos_rule": "before_answer",
+   "before_site": {
+    "flip": 8,
+    "n": 8,
+    "frac": 1.0
+   },
+   "before_task": {
+    "flip": 6,
+    "n": 8,
+    "frac": 0.75
+   },
+   "task_flip": true
+  },
+  {
+   "i": 35,
+   "gold": 54,
+   "phrase": "Let me work this out. 3 * 24 = 72. 3 * 6 = 18. 72 - 18 = 54. So the answer is 54.",
+   "pos_rule": "before_answer",
+   "before_site": {
+    "flip": 8,
+    "n": 8,
+    "frac": 1.0
+   },
+   "before_task": {
+    "flip": 6,
+    "n": 8,
+    "frac": 0.75
+   },
+   "task_flip": true
+  }
+ ],
+ "wall_s": 4488.7,
+ "log": "logs/AT8/AT8_7_preflight_r1_20261203_192442.log",
+ "log_md5": "a114e769357ffa57bd861979464bd7cb"
+}

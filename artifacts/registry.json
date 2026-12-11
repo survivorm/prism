@@ -118,6 +118,15 @@
    "sha256_16": "0c9e73099d74d927",
    "size": 75656010
   },
+  "results/E16s/model_rebuilt/tokenizer.json": {
+   "exp": "E16s",
+   "hf_path": null,
+   "hf_revision": null,
+   "local_path": "results/E16s/model_rebuilt/tokenizer.json",
+   "note": "git-cleanup 12.12: 12.8MB tokenizer из собранной модели; HF push = #60",
+   "sha256_16": "5f9e4d4901a92b99",
+   "size": 12807982
+  },
   "results/_audit_checks/store/at0_12_gen_r3/gen_hs.npz": {
    "exp": "AT0_12",
    "hf_path": null,

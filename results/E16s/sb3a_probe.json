@@ -1,0 +1,112 @@
+{
+ "modes": [
+  {
+   "mode": "fla_blocked",
+   "rc": 0,
+   "t_s": 24.1,
+   "result": {
+    "n_hidden_states": 25,
+    "n_layers": 24,
+    "n_hooks": 24,
+    "hs24_vs_norm_last": 0.0,
+    "hs0_vs_embeddings": 0.0,
+    "hs24_vs_last_hidden_state": null
+   },
+   "error_tail": [],
+   "fla_blocked": true,
+   "env": {}
+  },
+  {
+   "mode": "fla_blocked__USE_HUB_KERNELS_NO",
+   "rc": 0,
+   "t_s": 21.3,
+   "result": {
+    "n_hidden_states": 25,
+    "n_layers": 24,
+    "n_hooks": 24,
+    "hs24_vs_norm_last": 0.0,
+    "hs0_vs_embeddings": 0.0,
+    "hs24_vs_last_hidden_state": null
+   },
+   "error_tail": [],
+   "fla_blocked": true,
+   "env": {
+    "USE_HUB_KERNELS": "NO"
+   }
+  },
+  {
+   "mode": "fla_unblocked",
+   "rc": 1,
+   "t_s": 22.2,
+   "result": null,
+   "error_tail": [
+    "Traceback (most recent call last):",
+    "raise RuntimeError(f\"{len(active_drivers)} active drivers ({active_drivers}). There should only be one.\")"
+   ],
+   "fla_blocked": false,
+   "env": {}
+  },
+  {
+   "mode": "fla_unblocked__USE_HUB_KERNELS_NO",
+   "rc": 1,
+   "t_s": 23.1,
+   "result": null,
+   "error_tail": [
+    "Traceback (most recent call last):",
+    "raise RuntimeError(f\"{len(active_drivers)} active drivers ({active_drivers}). There should only be one.\")"
+   ],
+   "fla_blocked": false,
+   "env": {
+    "USE_HUB_KERNELS": "NO"
+   }
+  },
+  {
+   "mode": "fla_unblocked__TRITON_INTERPRET",
+   "rc": 1,
+   "t_s": 20.9,
+   "result": null,
+   "error_tail": [
+    "Traceback (most recent call last):",
+    "raise RuntimeError(f\"{len(active_drivers)} active drivers ({active_drivers}). There should only be one.\")"
+   ],
+   "fla_blocked": false,
+   "env": {
+    "TRITON_INTERPRET": "1"
+   }
+  }
+ ],
+ "meta": {
+  "machine": "e16s_sb3a_probe",
+  "revision": "r1",
+  "marker": "E16S_SB3A_PROBE_DONE",
+  "started_at": "2026-12-03T19:45:52.886025",
+  "finished_at": "2026-12-03T19:47:44.508005",
+  "status": "ok",
+  "t_s": 111.6,
+  "script_sha": "15778417335fd4947002dad81a3a8be522c233f0b6344e1e871825f5a6a4ccbc",
+  "script_sha_start": "15778417335fd4947002dad81a3a8be522c233f0b6344e1e871825f5a6a4ccbc",
+  "threads": 6,
+  "log": "logs/E16s/e16s_sb3a_probe_r2.log",
+  "model_path": "/data/Qwen/Qwen3.5-0.8B",
+  "model_sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+  "transformers": "5.15.1",
+  "notes": {
+   "P1": "без fla-блокировки форвард падает (RuntimeError: 0 active drivers); USE_HUB_KERNELS=NO и TRITON_INTERPRET=1 не помогают — все режимы `fla_unblocked*` обязаны иметь rc!=0 (иначе P1 не пройден)",
+   "P2-P4": "output_hidden_states=True даёт 25 тензоров; hs[0]==эмбеддинги, hs[24]==norm(выход слоя 23) — опора G-h24 в ТЗ SB3a"
+  }
+ },
+ "gates": {
+  "P1_fla_block_required": true,
+  "P2_n_hidden_states_25": true,
+  "P3_hs0_is_embeddings": true,
+  "P4_hs24_is_norm_last": true
+ },
+ "checks": {
+  "P5_hs24_is_last_hidden_state": null
+ },
+ "claim": {
+  "status": "PROBE_ONLY",
+  "next_step": "SB3a (docs/TZ_E16S_SB3A.md)",
+  "budget": "1 прогон probe ~ 2-4 мин, без GPU"
+ }
+}

@@ -1,0 +1,161 @@
+{
+ "meta": {
+  "machine": "exp126_tb7c_fwd_ladder",
+  "machine_subrevision": "r1",
+  "mode": "pilot",
+  "scope": "pilot",
+  "threads": 8,
+  "n_docs": 64,
+  "n_pos": 3863,
+  "nll_positions_per_doc": "T-3 (последний ряд дока — без целевого токена)",
+  "nll_definition": "NLL = -log p(token_{t+1}) по ПОЛНЫМ логоитам (весь словарь 248 320, чанки 64, fp32-softmax); позиции — stored (T_d-2 на док) (сп. §4, r3)",
+  "agree_definition": "agree@1 — argmax по ПОЛНОМУ словарю (fp-узел vs узел); НЕ по 2609 строкам readout (сп. §4, r3)",
+  "activations": "/data/e16s_tb7c/acts_pilot (186 по-слойных fp16-файлов; удалены после успешного прогона, оставлены при крахе)",
+  "gptq_fit_note": "fit ∝ n: Гессиан [in,in] на n позициях; t_fit_64 — пилот",
+  "spec": "docs/dynamic/SB6_TB7C_FWD_LADDER.md (r3)",
+  "script_sha": "421a0a910c4f600fcd782e38bdcc16ae5dfb3a0825ae3d98e3ce03dfcc28a503",
+  "git_commit": "4e46d9767124eb5913bacb724bf868243a8c1e06",
+  "git_dirty_at_launch": true,
+  "store": "/data/e16s_sb2/sb2_store_b4.pt",
+  "store_sha256": "10a492ca61a4065ca9b57375d5c97ba5d2e7be99e9032cf0eeee5b6ec455d80a",
+  "pin": "/home/survivor/work/prism/data/calib_pins/wiki__Qwen_Qwen3.5_0.8B__n512__min1__max256__plain.json",
+  "seed": 20261208,
+  "nboot": 200,
+  "boot_seed": 20261210,
+  "created_at": "2026-12-08T10:50:20",
+  "wall_s": 1333.9,
+  "rss_peak_gb": 8.61,
+  "script": "experiments/e16/sb6_tb7c_fwd_ladder.py",
+  "launched_at": "2026-12-08T10:28:05.991862"
+ },
+ "gates": {
+  "g_align": {
+   "pass": true
+  },
+  "g_a_identity": {
+   "max_abs": 0.0,
+   "threshold": 1e-20,
+   "pass": true
+  },
+  "g_b_store": {
+   "corr": 0.9999999999998002,
+   "mean_kl": 3.064595426766008e-12,
+   "thresholds": {
+    "corr": 0.999,
+    "mean_kl": 0.0001
+   },
+   "note": "r3: 1e-20 недостижимо (fp32-matmul другого прогона); fактический порядок записан здесь",
+   "pass": true
+  },
+  "g_equiv": {
+   "node": "rtn8",
+   "max_abs": 0.0,
+   "threshold": 1e-12,
+   "pass": true
+  },
+  "g_tied": {
+   "per_node": {
+    "rtn8": true,
+    "gptq4": true
+   },
+   "pass": true
+  },
+  "g_nan": {
+   "nan_bits": [],
+   "pass": true
+  }
+ },
+ "nodes": {
+  "fp": {
+   "kl_pos_mean": 3.064595426766008e-12,
+   "kl_eq_doc": 3.0533657083354896e-12,
+   "kl_eq_doc_ci": [
+    2.9478672930604237e-12,
+    3.145117697324568e-12
+   ],
+   "nll_mean": 3.6516183028083797,
+   "nll_ci": [
+    3.4502619461283457,
+    3.877482384372544
+   ],
+   "agree1": null,
+   "top1_restricted": 1.0,
+   "t_build": 0.0,
+   "t_fit": 0.0,
+   "t_fwd": 234.180193901062,
+   "t_metrics": 23.455792665481567
+  },
+  "rtn8": {
+   "attn": {
+    "drift": 0.006873957947002448,
+    "rel_err": 0.007409354670627476,
+    "n_levels": 75616,
+    "frac_nonzero": 0.9898919328080573
+   },
+   "mlp": {
+    "drift": 0.006791859194222151,
+    "rel_err": 0.007288678906253393,
+    "n_levels": 69569,
+    "frac_nonzero": 0.9903242096068368
+   },
+   "kl_pos_mean": 0.0005669088693561949,
+   "kl_eq_doc": 0.0005662661625658702,
+   "kl_eq_doc_ci": [
+    0.0005329733486453923,
+    0.0005985200847698339
+   ],
+   "nll_mean": 3.651776049599558,
+   "nll_ci": [
+    3.451183509625743,
+    3.876801112090743
+   ],
+   "agree1": 0.9862800931918199,
+   "top1_restricted": 0.9831736991975148,
+   "t_build": 1.7468242645263672,
+   "t_fit": 0.0,
+   "t_fwd": 93.66224813461304,
+   "t_metrics": 25.432141542434692
+  },
+  "gptq4": {
+   "attn": {
+    "drift": 0.1453079333347149,
+    "rel_err": 0.14936305060924795,
+    "n_levels": 20635733,
+    "frac_nonzero": 0.9998521812843895
+   },
+   "mlp": {
+    "drift": 0.14880167684206372,
+    "rel_err": 0.15230173605999928,
+    "n_levels": 23160504,
+    "frac_nonzero": 0.9999351804218595
+   },
+   "kl_pos_mean": 0.039951413118003806,
+   "kl_eq_doc": 0.04015469972558866,
+   "kl_eq_doc_ci": [
+    0.036200145302104025,
+    0.0441113301604408
+   ],
+   "nll_mean": 3.69817653445649,
+   "nll_ci": [
+    3.504376233311968,
+    3.9161871886467767
+   ],
+   "agree1": 0.8767797048925705,
+   "top1_restricted": 0.8754853740616102,
+   "t_build": 526.3482642173767,
+   "t_fit": 526.3464970588684,
+   "t_fwd": 174.19151902198792,
+   "t_metrics": 44.16496515274048
+  }
+ },
+ "pilot": {
+  "t_fwd_64_s": 234.180193901062,
+  "t_fit_64_s": 526.3464970588684,
+  "rtn_node_est_s": 1873.441551208496,
+  "gptq_node_est_s": 6084.213527679443,
+  "stop_threshold_s": 3600.0,
+  "scope_flag": "REDUCE",
+  "rule": "(t_fwd_64+t_fit_64)×(512/64) > 3600 ИЛИ t_fwd_64×(512/64) > 3600 → REDUCE (fp+rtn{4,2}+gptq{4,2}); гейты не пройдены → NOT_VERIFIED"
+ },
+ "q_answers": "не применимо (пилот — замер стоимости и гейтов)"
+}

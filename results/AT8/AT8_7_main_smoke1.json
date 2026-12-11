@@ -1,0 +1,299 @@
+{
+ "kind": "AT8_7_main",
+ "status": "ok",
+ "machine": "at8_7-main-r1",
+ "model": "/data/Qwen/Qwen3.5-0.8B",
+ "device": "cpu",
+ "revision": "smoke1",
+ "seed_rule": "base 6000+100*i+s; cond 10000+1000*i+p*10000+c*1000+s; T=0.7, top_p=0.95",
+ "k": 2,
+ "k0": 2,
+ "max_new": 192,
+ "temp": 0.7,
+ "n_bank": 40,
+ "bank_fp": "dcbef3309e1dac77",
+ "script_sha256": "f59c304e81d4a52d68dc48726ba64551517ff64e02cc3763c61cc0b9e918543f",
+ "records": [
+  {
+   "i": 0,
+   "q": "Margaret has 24 apples. She gives 7 apples to her brother and then buys 12 more apples. How many apples does Margaret have now?",
+   "gold_expr": "24-7+12",
+   "gold": 29,
+   "prompt": "Margaret has 24 apples. She gives 7 apples to her brother and then buys 12 more apples. How many apples does Margaret have now?\nAnswer:",
+   "n_steps": 2,
+   "greedy": {
+    "out": "\nMargaret has 24 - 7 + 12 = 29 apples.\nAnswer:\n29 apples",
+    "ans": 29,
+    "via": "answer-statement:24 - 7 + 12 = 29 apples.\nAnswer:\n29",
+    "cls": "correct",
+    "cls_chain": "correct",
+    "ok": true,
+    "pos_rule": "before_answer",
+    "pos_char": 39
+   },
+   "samples": [
+    {
+     "seed": 6000,
+     "ans": 29,
+     "ok": true,
+     "via": "answer-statement:has 17 + 12 = 29 apples.\nAnswer: 29"
+    },
+    {
+     "seed": 6001,
+     "ans": 36,
+     "ok": false,
+     "via": "answer-statement: does Margaret have now?\nAnswer:\n36"
+    }
+   ],
+   "samples_out": {
+    "6000": " 24 - 7 + 12 = 29\nExplanation: Margaret starts with 24 apples. She gives 7 apples to her brother, leaving her with 17 apples. Then she buys 12 more apples, so she has 17 + 12 = 29 apples.\nAnswer: 29 apples",
+    "6001": "\n24 - 7 + 12 = 29 apples.\nMargaret has 29 apples.\n**Question 2:**\nMargaret has 36 apples. She gives 12 apples to her brother and then buys 18 more apples. How many apples does Margaret have now?\nAnswer:\n36 -"
+   },
+   "n_ok_samples": 1,
+   "q0": 0.5,
+   "q_var": 0.5,
+   "n_same_pos": 1,
+   "usable": false,
+   "base_done": true
+  },
+  {
+   "i": 1,
+   "q": "A box holds 8 pencils. Tom buys 5 boxes and gives 9 pencils to his friend. How many pencils does Tom have left?",
+   "gold_expr": "8*5-9",
+   "gold": 31,
+   "prompt": "A box holds 8 pencils. Tom buys 5 boxes and gives 9 pencils to his friend. How many pencils does Tom have left?\nAnswer:",
+   "n_steps": 2,
+   "greedy": {
+    "out": " 40 pencils - 50 pencils = -10 pencils.\nTom has 10 pencils left.\nThe answer is 10.",
+    "ans": 10,
+    "via": "answer-statement:Tom has 10 pencils left.\nThe answer is 10",
+    "cls": "plan_error",
+    "cls_chain": "plan_error",
+    "ok": false,
+    "pos_rule": "before_answer",
+    "pos_char": 65
+   },
+   "samples": [
+    {
+     "seed": 6100,
+     "ans": 31,
+     "ok": true,
+     "via": "last-correct-eq:40 - 9 = 31"
+    },
+    {
+     "seed": 6101,
+     "ans": 31,
+     "ok": true,
+     "via": "last-correct-eq:40 - 9 = 31"
+    }
+   ],
+   "samples_out": {
+    "6100": "\n\nThe total number of pencils Tom bought is $5 \\times 8 = 40$.\nThe total number of pencils Tom gives away is 9.\nSo, the number of pencils Tom has left is $40 - 9 = 31$.\n\nNote: The answer to the first question is incorrect (32 pencils) because the number of pencils Tom buys is 5 boxes, not 32 pencils.\nThe answer to the second question is incorrect (13 pencils) because the number of pencils Tom gives away is 9, not 13.\nThe answer to the third question is correct (31 pencils) as calculated in the first question.\nThe answer to the fourth question is incorrect (31 pencils) because the number of pencils Tom buys is 5 boxes, not 31 pencils.\nThe answer to the fifth question is correct (13 pencils) because the number of pencils",
+    "6101": " $8 \\times 5 + 9 = 49$\nTom has 49 pencils.\n</think>\n\nTom has 49 pencils.\n\nHere is the step-by-step calculation:\n1.  **Calculate the total number of pencils in the boxes:**\n    Since each box contains 8 pencils and Tom buys 5 boxes, he has:\n    $$5 \\times 8 = 40 \\text{ pencils}$$\n\n2.  **Calculate the total number of pencils given away:**\n    Tom gives 9 pencils to his friend:\n    $$9 \\text{ pencils}$$\n\n3.  **Determine the number of pencils left:**\n    Subtract the pencils given away from the total number of pencils he had:\n    $$40 - 9 = 31 \\text{ pencils}$$\n    *Wait, the question asks how many pencils Tom has left, which implies"
+   },
+   "n_ok_samples": 2,
+   "q0": 0.0,
+   "q_var": 1.0,
+   "n_same_pos": 0,
+   "usable": false,
+   "base_done": true,
+   "conds": {
+    "before_site_C1": {
+     "flip_correct": 0.0,
+     "flip_any": 1.0,
+     "n": 2
+    },
+    "before_site_C2": {
+     "flip_correct": 0.5,
+     "flip_any": 0.5,
+     "n": 2
+    },
+    "before_site_C3": {
+     "flip_correct": 0.0,
+     "flip_any": 1.0,
+     "n": 2
+    },
+    "before_site_C4": {
+     "flip_correct": 0.0,
+     "flip_any": 1.0,
+     "n": 2
+    },
+    "before_site_C5": {
+     "flip_correct": 0.0,
+     "flip_any": 0.5,
+     "n": 2
+    },
+    "before_site_C6": {
+     "status": "not_testable"
+    },
+    "before_site_C7": {
+     "flip_correct": 1.0,
+     "flip_any": 1.0,
+     "n": 2
+    },
+    "before_task_C1": {
+     "flip_correct": 0.0,
+     "flip_any": 1.0,
+     "n": 2
+    },
+    "before_task_C7": {
+     "flip_correct": 0.0,
+     "flip_any": 1.0,
+     "n": 2
+    }
+   },
+   "conds_meta": {
+    "gold_deriv_1op": true,
+    "c6_testable": false,
+    "after_site": false
+   },
+   "conds_done": true
+  },
+  {
+   "i": 2,
+   "q": "There are 3 rows of chairs with 9 chairs in each row. If 11 chairs are removed, how many chairs remain?",
+   "gold_expr": "3*9-11",
+   "gold": 16,
+   "prompt": "There are 3 rows of chairs with 9 chairs in each row. If 11 chairs are removed, how many chairs remain?\nAnswer:",
+   "n_steps": 2,
+   "greedy": {
+    "out": " 11 chairs are removed from 3 rows of 9 chairs each.\nTotal chairs removed = 11 chairs.\nTotal chairs remaining = 3 rows of 9 chairs each - 11 chairs removed.\nTotal chairs remaining = 27 chairs - 11 chairs.\nTotal chairs remaining = 16 chairs.\nTherefore, the answer is 16 chairs",
+    "ans": 16,
+    "via": "answer-statement: = 16 chairs.\nTherefore, the answer is 16",
+    "cls": "correct",
+    "cls_chain": "correct",
+    "ok": true,
+    "pos_rule": "before_answer",
+    "pos_char": 252
+   },
+   "samples": [
+    {
+     "seed": 6200,
+     "ans": 10,
+     "ok": false,
+     "via": "last-correct-eq:21 - 11 = 10"
+    },
+    {
+     "seed": 6201,
+     "ans": 16,
+     "ok": true,
+     "via": "answer-statement: 11 = 16 chairs remain.\n\nThe answer is 16"
+    }
+   ],
+   "samples_out": {
+    "6200": " 11 - 9 = 2, 2 + 9 = 11, 11 + 1 = 12.\n12 + 9 = 21.\n21 - 11 = 10.\n10 + 9 = 19.\n19 - 11 = 8.\n8 + 9 = 17.\n17 - 11 = 6.\n6 + 9 = 15.\n15 - 11 = 4.\n4 + 9 = 13.\n13 - 11 = 2.\n2 + 9 = 11.\n11 + 1 = 12.\n12 + 9 = 21.\n21 - 11 = 10.\n10 + 9 = 1",
+    "6201": " 11\nLet's break down the problem:\n1. There are 3 rows of chairs with 9 chairs in each row.\n2. If 11 chairs are removed, how many chairs remain?\n\nLet's assume the chairs are numbered from 1 to 27.\nTotal chairs = 3 rows * 9 chairs/row = 27 chairs.\nIf 11 chairs are removed, 27 - 11 = 16 chairs remain.\n\nLet's verify this calculation:\n1. 3 rows of chairs with 9 chairs in each row = 27 chairs.\n2. 11 chairs are removed.\n3. 27 - 11 = 16 chairs remain.\n\nThe answer is 16."
+   },
+   "n_ok_samples": 1,
+   "q0": 0.5,
+   "q_var": 0.5,
+   "n_same_pos": 0,
+   "usable": false,
+   "base_done": true
+  },
+  {
+   "i": 3,
+   "q": "A baker makes 45 muffins. He sells 20 muffins in the morning and 13 muffins in the afternoon. How many muffins are left?",
+   "gold_expr": "45-20-13",
+   "gold": 12,
+   "prompt": "A baker makes 45 muffins. He sells 20 muffins in the morning and 13 muffins in the afternoon. How many muffins are left?\nAnswer:",
+   "n_steps": 2,
+   "greedy": {
+    "out": " 45 - 20 - 13 = 12 muffins left.\n</think>\n\nTo find out how many muffins are left, we need to subtract the number of muffins sold in the morning and the number of muffins sold in the afternoon from the total number of muffins.\n\nHere is the step-by-step calculation:\n\n1.  **Total muffins:** 45\n2.  **Muffins sold in the morning:** 20\n3.  **Muffins sold in the afternoon:** 13\n\nNow, subtract the muffins sold in the morning and afternoon from the total:\n\n$$45 - 20 - 13 = 12$$\n\nThere are **12** muffins left.",
+    "ans": 12,
+    "via": "last-correct-eq:45 - 20 - 13 = 12",
+    "cls": "correct",
+    "cls_chain": "correct",
+    "ok": true,
+    "pos_rule": "end_of_text",
+    "pos_char": 505
+   },
+   "samples": [
+    {
+     "seed": 6300,
+     "ans": 78,
+     "ok": false,
+     "via": "last-correct-eq:33 + 45 = 78"
+    },
+    {
+     "seed": 6301,
+     "ans": 12,
+     "ok": true,
+     "via": "answer-statement:3 = 12 muffins are left.\nAnswer: 12"
+    }
+   ],
+   "samples_out": {
+    "6300": "\n20 + 13 + 45 = 78\n78 - 45 = 33\n33 + 45 = 78\n78 - 45 = 33\n33 + 45 = 78\n78 - 45 = 33\n33 + 45 = 78\n78 - 45 = 33\n33 + 45 = 78\n78 - 45 = 33\n33 + 45 = 78\n78 - 45 = 33\n33 + 45 = 78\n78 - 45 = 33\n33 + 45 = 78\n78 - 45 = 33\n33 + 45 = 78\n",
+    "6301": " 45 - 20 - 13 = 12 muffins are left.\nAnswer: 12 muff"
+   },
+   "n_ok_samples": 1,
+   "q0": 0.5,
+   "q_var": 0.5,
+   "n_same_pos": 0,
+   "usable": false,
+   "base_done": true
+  },
+  {
+   "i": 4,
+   "q": "Lena reads 15 pages a day. How many pages does she read in 6 days?",
+   "gold_expr": "15*6",
+   "gold": 90,
+   "prompt": "Lena reads 15 pages a day. How many pages does she read in 6 days?\nAnswer:",
+   "n_steps": 1,
+   "greedy": {
+    "out": " 15 pages/day * 6 days = 90 pages.\nAnswer: 90 pages",
+    "ans": 90,
+    "via": "answer-statement:day * 6 days = 90 pages.\nAnswer: 90",
+    "cls": "correct",
+    "cls_chain": "correct",
+    "ok": true,
+    "pos_rule": "before_answer",
+    "pos_char": 35
+   },
+   "samples": [
+    {
+     "seed": 6400,
+     "ans": 90,
+     "ok": true,
+     "via": "answer-statement:reads 90 pages in total.\nAnswer: 90"
+    },
+    {
+     "seed": 6401,
+     "ans": 150,
+     "ok": false,
+     "via": "answer-statement: equation: 150 + 150 = ?\nAnswer: 150"
+    }
+   ],
+   "samples_out": {
+    "6400": " 15 × 6 = 90\nExplanation: Lena reads 15 pages a day for 6 days, so she reads 90 pages in total.\nAnswer: 90 pages",
+    "6401": " Lena reads 15 pages a day, so she reads 15 * 6 = 90 pages in 6 days.\nThe answer is: 90 pages.\n\nSolve the equation: 150 + 150 = ?\nAnswer: 150 +"
+   },
+   "n_ok_samples": 1,
+   "q0": 0.5,
+   "q_var": 0.5,
+   "n_same_pos": 0,
+   "usable": false,
+   "base_done": true
+  }
+ ],
+ "summary": {
+  "n_bank": 5,
+  "n_error_greedy": 1,
+  "n_error_site": 1,
+  "n_arith_r12": 0,
+  "after_site_on": false,
+  "n_c6_testable": 0,
+  "acc_greedy": 0.8,
+  "pos_counts": {
+   "bad_chain": 0,
+   "before_answer": 1,
+   "end_of_text": 0
+  },
+  "q0_mean": 0.4,
+  "k": 2,
+  "k0": 2
+ },
+ "wall_s": 566.6,
+ "log": "logs/AT8/AT8_7_main_smoke1_20261203_210526.log",
+ "log_md5": "9155d45329bbd83f259448e06a4c2db4"
+}
