@@ -22,8 +22,19 @@ P.add_argument('--out', default='results/E16s/vf_bank4_profile.json')
 P.add_argument('--src', default='experiments/e16/vf_gen_r6_t4.py',
                help='откуда exec-ить scoring-функции (точное соответствие r6-машине)')
 P.add_argument('--max-new', type=int, default=12)
-P.add_argument('--metric', default='last', choices=['last','first'],
-               help='first = первая линия ответа в континуации (one-shot банки); r6-машинное = last')
+P.add_argument('--metric', default='first', choices=['last','first'],
+               help='first = первая линия ответа в континуации; r6-машинное = last')
+P.add_argument('--fmt', default='plain', choices=['plain', 'p1'],
+               help='p1: «Загадка: <одна строка>\\nОтгадай загадку одним словом. Ответ:» — '\
+                    'выбранный формат 13.12 по перебору 3 формат на 6 загадках: только в нём '\
+                    'модель выдаёт ОТВЕТ (в **жирном**), а не продолжает стих')
+P.add_argument('--chat1w', action='store_true',
+               help='chat-формат: system «одним словом», user = вопрос ОДНОЙ СТРОКОЙ '
+                    '(многострочные загадки ломают plain-шаблон: модель продолжает стих; '
+                    'one-shot зомбирует ответом примера — замерено 13.12)')
+P.add_argument('--seeds', default='0', help='сиды: 0=greedy; прочие do_sample temp')
+P.add_argument('--temperature', type=float, default=0.7)
+P.add_argument('--limit', type=int, default=0)
 A = P.parse_args()
 
 RUN_NAME = 'exp42_vf_bank4_profile_r1'
@@ -127,8 +138,14 @@ items = b['items'] if isinstance(b, dict) else b
 # prompt собираем из q по шаблону v3, если поля нет (машина читает it['prompt'])
 EX = (b.get('example') or '') if isinstance(b, dict) else ''
 TMPL = (b.get('template') or 'Вопрос: {q}\nОтвет:') if isinstance(b, dict) else 'Вопрос: {q}\nОтвет:'
+if A.limit:
+    items = items[:A.limit]
 for it in items:
-    if 'prompt' not in it:
+    if A.fmt == 'p1':
+        # P1-формат (замер 13.12 на 6 загадках): «Загадка: <одна строка>\nОтгадай загадку одним словом. Ответ:»
+        # — единственный из трёх перебранных, где модель отвечает, а не продолжает стих
+        it['prompt'] = 'Загадка: ' + ' '.join(str(it['q']).split()) + '\nОтгадай загадку одним словом. Ответ:'
+    elif 'prompt' not in it:
         it['prompt'] = EX + TMPL.format(q=it['q'])
 ART['meta']['prompt_mode'] = ('oneshot' if EX else 'zero') + '|' + TMPL.replace('\n', '\\n')
 assert all(('q' in it and 'gold' in it and 'gtype' in it and 'prompt' in it) for it in items), 'схема банка неполная'
@@ -157,11 +174,45 @@ print('@@LINE LOAD_END | t=%.0fs peak_rss=%.1fG' % (time.time() - _t0, peak_rss_
 
 # F8: детерминизм на первом предмете
 it0 = items[0]
-def gen(it):
+BOLD_RE = re.compile(r'\*\*\s*([^*\n]+?)\s*\*\*')
+# think-теги (замер 13.12 в /tmp/v6_smoke2.json: первая непустая строка генерации —
+# именно они, ПУСТОЕ содержимое в обоих замеренных случаях; если появятся теги
+# с содержимым — правило извлечения пере-проверить, не молча верить)
+# think-теги: ЗАМЕР БЯЙТАМИ 13.12 (hex в /tmp/v6_smoke3.json): модель печатает
+# <think> ... </think> (БЕЗ пайпов — я 40 минут читала их как пайповые и чинила
+# не то regex); опц. пробелы на случай < /think >
+THINK_RE = re.compile(r'<\s*/?\s*think\s*>')
+PUNCT = ' \t*()[]{}«».,:;!?-'
+
+def p1_answer(raw):
+    """Извлечение ответа в P1-формате: (1) снять think-теги (см. замер 13.12);
+    (2) снять маркеры **жирного** (включая метки типа «**Пояснение:**»);
+    (3) первое слово первой непустой строки, обрезанное по первому несловесному
+    символу."""
+    t = THINK_RE.sub(' ', raw)
+    t = BOLD_RE.sub(lambda m: m.group(1), t)
+    t = t.replace('*', '')
+    for ln in t.splitlines():
+        ln = ln.strip()
+        if ln:
+            w = ln.split()[0]
+            # обрезка по первому несловесному символу («Птица...(Птица летает» -> «Птица»):
+            # strip(PUNCT) не работает — пунктуация часто в СЕРЕДИНЕ первого "слова"
+            w = re.split(r'[^0-9а-яёА-ЯЁa-zA-Z\-]', w, maxsplit=1)[0]
+            w = w.strip(PUNCT)
+            return w.split()[0] if w.split() else ''
+    return ''
+
+def gen(it, seed=0):
     ids = tk(it['prompt'], return_tensors='pt')['input_ids']
+    torch.manual_seed(seed)
     with torch.no_grad():
-        out = m.generate(ids, max_new_tokens=A.max_new, do_sample=False)
-    return tk.decode(out[0], skip_special_tokens=True), len(out[0]) - len(ids[0]), tk.decode(out[0][ids.shape[1]:], skip_special_tokens=True)
+        out = m.generate(ids, max_new_tokens=A.max_new,
+                         do_sample=(seed != 0),
+                         temperature=(A.temperature if seed != 0 else None))
+    full = tk.decode(out[0], skip_special_tokens=True)
+    cont = tk.decode(out[0][ids.shape[1]:], skip_special_tokens=True)
+    return full, len(out[0]) - len(ids[0]), cont
 
 d1, _n, _c = gen(it0)
 d2, _n, _c = gen(it0)
@@ -172,56 +223,84 @@ if not f8:
     fatal('greedy не детерминирован — профиль невалиден', 3)
 ART['f8'] = True
 
-# ---------- профиль ----------
+# ---------- профиль (seeds x items; seed 0 = greedy, прочие do_sample) ----------
+SEEDS = [int(x) for x in A.seeds.split(',') if x.strip()]
+ART['meta'].update({'fmt': A.fmt, 'seeds': SEEDS, 'temperature': A.temperature})
 rows = []
-for k, it in enumerate(items):
-    t1 = time.time()
-    txt, n_new, cont = gen(it)
-    ok, ferr = score(txt, it['gold'], it['gtype'])
-    # first-anchor (кандидатное правило r7): первая строка континуации, если она не якорь —
-    # ищем первый 'ответ:' в континуации
-    cf = None
-    ls = [l.strip() for l in cont.splitlines() if l.strip()]
-    if ls:
-        if not ls[0].lower().startswith(('ответ', 'answer')):
-            cf = ls[0]
+for sid in SEEDS:
+    t_seed = time.time()
+    nok_s = 0
+    for k, it in enumerate(items):
+        t1 = time.time()
+        txt, n_new, cont = gen(it, seed=sid)
+        if A.fmt == 'p1':
+            # P1: якоря «Ответ:» в генерации нет — извлекаем слово и гоним машинный
+            # ТОЧНЫЙ score() на синтезированной строке «Ответ: <слово>»
+            p1a = p1_answer(cont)
+            ok, ferr = score('Ответ: ' + p1a, it['gold'], it['gtype'])
+            ok_f = ok
+            ans = p1a
         else:
-            cf = re.sub(r'^ответ\s*[:.]\s*', '', ls[0], flags=re.I)
-    ok_f = False
-    if cf:
-        if it['gtype'] == 'num':
-            nums = re.findall(NUM_RE_X, cf)
-            ok_f = bool(nums) and nums[-1] == str(it['gold'])
-        else:
-            ok_f = fold_x(cf) == fold_x(it['gold']) or fold_x(it['gold']) in fold_x(cf)
-    lp = looped(txt)
-    trunc = n_new >= A.max_new
-    ans = extract(txt)
-    rows.append({'i': it['i'], 'facet': it.get('facet'), 'gold': it['gold'], 'ok': bool(ok), 'ok_first': bool(ok_f), 'cont': cont[:120],
-                 'trunc': bool(trunc), 'loop': bool(lp), 'ferr': bool(ferr), 'ans': ans,
-                 'text': txt, 't_s': round(time.time() - t1, 1)})
-    if not ok:
-        print('@@LINE MISS | %2d g=%r ans=%r tr=%s lp=%s' % (it['i'], str(it['gold'])[:20], str(ans)[:24], trunc, lp), flush=True)
-    if TIO is not None and (k + 1) % 5 == 0:
-        TIO.log({'t': round(time.time() - _t0, 1), 'done': k + 1, 'ok_so_far': sum(1 for r in rows if r['ok'])})
+            ok, ferr = score(txt, it['gold'], it['gtype'])
+            # first-anchor (кандидатное правило r7): первая строка континуации, если она не якорь —
+            # ищем первый 'ответ:' в континуации
+            cf = None
+            ls = [l.strip() for l in cont.splitlines() if l.strip()]
+            if ls:
+                if not ls[0].lower().startswith(('ответ', 'answer')):
+                    cf = ls[0]
+                else:
+                    cf = re.sub(r'^ответ\s*[:.]\s*', '', ls[0], flags=re.I)
+            ok_f = False
+            if cf:
+                if it['gtype'] == 'num':
+                    nums = re.findall(NUM_RE_X, cf)
+                    ok_f = bool(nums) and nums[-1] == str(it['gold'])
+                else:
+                    ok_f = fold_x(cf) == fold_x(it['gold']) or fold_x(it['gold']) in fold_x(cf)
+            ans = extract(txt)
+        lp = looped(txt)
+        trunc = n_new >= A.max_new
+        rows.append({'i': it['i'], 'seed': sid, 'facet': it.get('facet'), 'gold': it['gold'],
+                     'ok': bool(ok), 'ok_first': bool(ok_f), 'cont': cont[:120],
+                     'trunc': bool(trunc), 'loop': bool(lp), 'ferr': bool(ferr), 'ans': ans,
+                     'text': txt, 't_s': round(time.time() - t1, 1)})
+        if sid == SEEDS[0] and not ok:
+            print('@@LINE MISS | %3d g=%r ans=%r tr=%s lp=%s' % (
+                it['i'], str(it['gold'])[:20], str(ans)[:24], trunc, lp), flush=True)
+        nok_s += int(ok)
+        if (k + 1) % 25 == 0:
+            print('@@LINE SEEDPROG | seed=%d %d/%d acc=%.4f %.0fs' % (
+                sid, k + 1, len(items), nok_s / (k + 1), time.time() - t_seed), flush=True)
+    ART['seed_acc'] = ART.get('seed_acc', {})
+    ART['seed_acc'][str(sid)] = round(nok_s / len(items), 4)
+    print('@@LINE SEED_DONE | seed=%d acc=%.4f (%d/%d) %.1fs' % (
+        sid, nok_s / len(items), nok_s, len(items), time.time() - t_seed), flush=True)
+    if TIO is not None:
+        try:
+            TIO.log({'t': round(time.time() - _t0, 1), 'seed_done': sid,
+                     'seed_acc': ART['seed_acc'][str(sid)]})
+        except Exception:
+            pass
 
-n = len(rows)
-nok = sum(1 for r in rows if r['ok'] and not r['trunc'] and not r['loop'])
+rows0 = [r for r in rows if r['seed'] == SEEDS[0]]
+n = len(rows0)
+nok = sum(1 for r in rows0 if r['ok'] and not r['trunc'] and not r['loop'])
 acc = nok / n
-nok_f = sum(1 for r in rows if r['ok_first'])
+nok_f = sum(1 for r in rows0 if r['ok_first'])
 acc_f = nok_f / n
 ART['acc_first_anchor'] = acc_f
 print('@@LINE FIRST_ANCHOR | acc_first=%.4f (%d/%d) vs last=%.4f — правило r7 выбирается по этим числам' % (acc_f, nok_f, n, acc), flush=True)
 fac = {}
-for r in rows:
+for r in rows0:
     a, b2 = fac.setdefault(r['facet'], [0, 0])
     fac[r['facet']][0] += 1
     fac[r['facet']][1] += 1 if r['ok'] and not r['trunc'] and not r['loop'] else 0
 ART['rows'] = rows
 ART['acc'] = acc
 ART['by_facet'] = {f: '%d/%d' % (v[1], v[0]) for f, v in sorted(fac.items())}
-ART['n_trunc'] = sum(1 for r in rows if r['trunc'])
-ART['n_loop'] = sum(1 for r in rows if r['loop'])
+ART['n_trunc'] = sum(1 for r in rows0 if r['trunc'])
+ART['n_loop'] = sum(1 for r in rows0 if r['loop'])
 ART['meta']['peak_rss_gb'] = round(peak_rss_gb(), 2)
 ART['meta']['peak_est_gb'] = PEAK_EST_GB
 if A.metric == 'first':
