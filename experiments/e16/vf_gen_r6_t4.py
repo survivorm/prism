@@ -40,6 +40,10 @@ ap.add_argument('--battery', default='data/vfacet/judge_battery_v2.json')
 ap.add_argument('--out', default='results/E16s/vf_gen_r6_t4.json')
 ap.add_argument('--model', default='/data/Qwen/Qwen3.5-0.8B')
 ap.add_argument('--judge-dir', default='')
+ap.add_argument('--rev', default='r6', choices=('r6', 'r7'),
+                help='r6=банк v3 (frozen), r7=банк v3.1 (TZ ADDENDUM r7)')
+ap.add_argument('--bank-canon-sha', default='',
+                help='override канона банка (r7=f0c3b296...); по умолчанию frozen r6')
 ap.add_argument('--smoke', type=int, default=0)
 ap.add_argument('--full', action='store_true')
 A = ap.parse_args()
@@ -58,6 +62,7 @@ GROUP = 128                        # e16s_sb2_extract
 ANCHOR = 'ответ'
 NUM_RE = r'-?\d+(?:[.,]\d+)?'      # r5 (F3-спека в meta публикуется как в r5)
 CANON_BANK_SHA = '72748428b0b78ad1722dcb4ac03c29dd116be32695a201eaafdcd32d4ef722d2'  # r5 canon
+BANK_V31_CANON_SHA = 'f0c3b2964b2c700da7b66a107192502f1b41608ed24f5210cdb161e98d950d3c'  # r7 (TZ ADDENDUM r7)
 BATTERY_SHA = '7ce6e63f4b888cbec341c9c2f305d7783a1c4c3f087e5bedb02b9f654c92d4b2'  # v2 (ревью2 P2-new1)
 JUDGE_MODEL_ID = 'Qwen/Qwen3-4B-Instruct-2507'
 JUDGE_MAX_NEW = 16
@@ -303,6 +308,17 @@ def dump(note):
 
 
 def main():
+    global CANON_BANK_SHA
+    if A.rev == 'r7':
+        if not A.bank_canon_sha:
+            A.bank_canon_sha = BANK_V31_CANON_SHA
+        ART['machine'] = 'vf-gen-r7-t4'
+        ART['meta']['rev'] = 'r7 (банк v3.1, TZ ADDENDUM r7)'
+    elif A.bank_canon_sha and A.bank_canon_sha != CANON_BANK_SHA:
+        print('@@LINE FATAL | r6 + чужой bank-canon-sha — запрещено', flush=True)
+        sys.exit(2)
+    if A.bank_canon_sha:
+        CANON_BANK_SHA = A.bank_canon_sha
     run_static_gates()
     total_vram = torch.cuda.get_device_properties(0).total_memory / 2 ** 30 if torch.cuda.is_available() else 0.0
     print('@@LINE MEM | vram_total=%.1fG peak_est=%.1fG dev=%s' % (total_vram, PEAK_VRAM_GB, 'cuda' if total_vram else 'cpu'), flush=True)
@@ -323,7 +339,8 @@ def main():
     battery_sha = hashlib.sha256(braw).hexdigest()
     assert battery_sha == BATTERY_SHA, f'G2 battery-sha {battery_sha[:16]} != frozen'
     items = _bank['items']
-    assert len(items) == 80, len(items)
+    n_expect = 110 if A.rev == 'r7' else 80
+    assert len(items) == n_expect, len(items)
     ART['meta'].update(bank=A.bank, bank_canon_sha=canon, bank_file_sha=file_sha,
                        battery=A.battery, battery_sha=battery_sha)
     print('@@LINE PROV | bank_canon=r5-совпаден file=%s battery=%s' % (file_sha[:12], battery_sha[:12]), flush=True)
