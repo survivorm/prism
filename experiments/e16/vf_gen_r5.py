@@ -380,8 +380,14 @@ for card in CARDS:
         it = next(x for x in items if x['i'] == i)
         txt, trunc = gen_item(it)
         ok, ferr = score(txt, it['gold'], it['gtype'])
-        res[i] = dict(text=txt, truncated=trunc, correct=bool(ok),
-                      format_error=bool(ferr), loop=looped(txt), ans=extract(txt))
+        lp = looped(txt)
+        # P1 VF_R5_CODE_REVIEW_r1: TZ R3 «на QUANT-картах петля/trunc = НЕВЕРНО» —
+        # score() петли не видит (petля с верным ответом давала correct=True).
+        # raw_correct публикуется для sensitivity-канала (R9).
+        res[i] = dict(text=txt, truncated=trunc,
+                      correct=bool(ok) and not trunc and not lp,
+                      raw_correct=bool(ok),
+                      format_error=bool(ferr), loop=lp, ans=extract(txt))
         if (k + 1) % 10 == 0:
             print('@@LINE %s | %d/%d t=%.0fs' % (card, k + 1, len(S_fp), time.time() - t0), flush=True)
     acc_c = sum(1 for i in res if res[i]['correct']) / len(res) if res else None

@@ -379,3 +379,11 @@ R9. РЕПРОВЕРКА «НЕВЕРНЫХ» (prereg, пост-прогон, с
     разметка, sensitivity-канал, R-правило ось B). Если corrected меняет вердикт Q1/Q2 —
     это находка формата: статус UNANSWERABLE(format), next_step = банк v4 с таблицей alias.
     Ручная разметка — один канал (не LLM-судья), помечается как таковой.
+
+## r5b (2026-12-11, VF_R5_CODE_REVIEW_r1 REVISE: 1 P1)
+R10. P1 принят (premise проверена родителем по актуальному коду 381-384): на QUANT-картах
+     correct := ok AND NOT truncated AND NOT looped (был голый score — петля с верным
+     токеном давала correct=True и не попадала в n_break, т.е. занижала ущерб против R3).
+     raw_correct=bool(ok) публикуется per-item в gens.<card> — sensitivity-канал (R9):
+     число forced-incorrect = |{raw_correct and not correct}|. P2 (substring-щедрость,
+     gold-основа «ламп») — осознанно, R7 с замером; P3 — заметки (структурные, наследие r1).
