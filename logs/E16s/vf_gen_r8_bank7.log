@@ -1,0 +1,58 @@
+LAUNCHED r8bank7 wrapper=2994510 log=/tmp/r8bank7.log
+@@LINE MEM | avail=27.4G gate=10.5G
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp16s_vf_gen_r8_bank7-r1
+@@LINE SCORING_EXEC_R6 | fns=7 consts=['ANCHOR', 'NUM_RE', 'GROUP'] src_sha=5939c8caa23521b6
+@@LINE P1_EXEC | p1_answer from vf_bank4_profile.py src_sha=d8c7c00185d9a7cc
+@@LINE G-P1 | 9/9 known-answer cases pass
+@@LINE GATES_OK | 15 gates (score/loop/fq) + 9 P1 before any numbers t=0s
+@@LINE G-BANK | sha=14777d887e5b64cc n=51 kind=vf_bank_v7_CANDIDATES_ne_frozen
+@@LINE G-SEEDS | sha=8ea8586a4c3c7fb3 нестабильных=18 (==prereg 18)
+@@LINE LOAD_BEGIN | /data/Qwen/Qwen3.5-0.8B
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:00<00:33,  9.41it/s]Loading weights:  85%|████████▌ | 273/320 [00:00<00:00, 1548.16it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 1406.32it/s]
+@@LINE LOAD_END | t=3s peak_rss=5.2G
+@@LINE ORIG_COPY | params=187 peak_rss=8.0G
+@@LINE G-K | K1/K2/K3 pass (maxd=0.0 flip_same=0.0)
+@@LINE F8 | item=1 equal=True (28.7s)
+@@LINE CARD fp | 10/51 117s
+@@LINE CARD fp | 20/51 228s
+@@LINE CARD fp | 30/51 339s
+@@LINE CARD fp | 40/51 449s
+@@LINE CARD fp | 50/51 560s
+@@LINE CARD_DONE fp | correct=51/51 trunc=51 loop=6 572s peak_rss=9.9G
+@@LINE NLL2 fp | 18 предметов done
+@@LINE CARD b4blk128 | 10/51 115s
+@@LINE CARD b4blk128 | 20/51 227s
+@@LINE CARD b4blk128 | 30/51 348s
+@@LINE CARD b4blk128 | 40/51 459s
+@@LINE CARD b4blk128 | 50/51 572s
+@@LINE CARD_DONE b4blk128 | correct=35/51 trunc=51 loop=5 584s peak_rss=10.0G
+@@LINE NLL2 b4blk128 | 18 предметов done
+@@LINE CARD b2blk128 | 10/51 116s
+@@LINE CARD b2blk128 | 20/51 228s
+@@LINE CARD b2blk128 | 30/51 336s
+@@LINE CARD b2blk128 | 40/51 450s
+@@LINE CARD b2blk128 | 50/51 561s
+@@LINE CARD_DONE b2blk128 | correct=0/51 trunc=51 loop=0 573s peak_rss=10.0G
+@@LINE NLL2 b2blk128 | 18 предметов done
+@@LINE HIDMET_BUILD | trajs=207 (51 per-item x 3 карты-источника + 54 fp_seed на 18 нестабильных)
+@@LINE HIDMET_BASE | fp-базовый кэш hidden 207 траекторий (~20MB, без logits — п.13; fp-argmax кэширован в fp-состоянии — P1-5)
+@@LINE HIDMET_CARD b4blk128 | done
+@@LINE HIDMET_CARD b2blk128 | done
+@@LINE HIDMET_GROUPS | stable33/unstable18/break-таблицы + own-traj в артефакт
+@@LINE HIDMET_AUC | b2blk128 -> break: AUC=None p=None (n_pos=51 n_neg=0)
+@@LINE HIDMET_AUC | b2blk128 -> unstable18: AUC=0.399 p=0.2509 (n_pos=18 n_neg=33)
+@@LINE HIDMET_AUC | b4blk128 -> break: AUC=0.6455 p=0.0971 (n_pos=16 n_neg=35)
+@@LINE HIDMET_AUC | b4blk128 -> unstable18: AUC=0.5589 p=0.5009 (n_pos=18 n_neg=33)
+@@LINE VERDICT | S_fp=51 | b4 break=16 p=0.997699 | b2 break=51 p=0.0
+@@LINE AGREE | b4: AGREE=7 QUANT_ONLY=3 (из 10 флипов на 18) | b2: AGREE=0 QUANT_ONLY=18 (из 18 флипов)
+BANK7_R8_DONE | out=results/E16s/vf_gen_r8_bank7.json
+* Run finished. Uploading logs to Trackio (please wait...)
+* Run finished. Uploading logs to Trackio (please wait...)
+RUN_RC=0
