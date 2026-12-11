@@ -492,7 +492,9 @@ F5/Q2. r6 НЕ трогается (замороженный v3 sha 72748428… +
 - Арифметика CODE-золота перепроверена исполнением python (6 3 2 6 7 abab 15 — 12.12).
 
 ### Машина r7 = r6 БЕЗ изменений, кроме банка
-vf_gen_r6_t4.py --rev r7: CANON_BANK_SHA=v31 (f0c3b296…), machine='vf-gen-r7-t4';
+vf_gen_r6_t4.py --rev r7 --bank data/vfacet/bank_v31.json: sha-гейт канона банка
+переключается на v31 (f0c3b296…, frozen-константа BANK_V31_CANON_SHA в скрипте),
+machine='vf-gen-r7-t4'; --rev r6 с чужим sha = FATAL (защита от тихой подмены);
 судья/батарея v2 (7ce6e63f…)/гейты/формулы/сиды — дословно r6. S_fp = raw-correct AND
 not skipped по 110; acc_judged_fp /(110−n_skipped); acc_judged_card /|S_fp|; G-FP-v2 0.80;
 пол |S_fp|=20 не меняется (на 110 ожидаемо выше — это и есть цель расширения).
