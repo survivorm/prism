@@ -2596,12 +2596,25 @@ T3.6 → T3.2 → T2.4 → T2.3 → T1b → T1a.
 - Машина: at8_7-xmodel-calib-r1 (калибровочная стадия).
   - LFM3 surface: чат-шаблон модели (chat_template.jinja) с `enable_thinking=False`
     (режим прямого ответа — протокол линии AT8_7 прямоответный; thinking-ON
-    опасен AnswerStop'ом внутри think-блока — фиксируем OFF).
+    опасен AnswerStop'ом внутри think-блока — фиксируем OFF). User-сообщение
+    = `q + "\nAnswer:"` (та же текстовая приглашательная строка, что в raw-линии).
+    НОРМАЛИЗАЦИЯ ПОВЕРХНОСТИ (фиксация до данных): LFM3 пишет «**Answer:** 15» —
+    markdown-эмфаза ломает общий ANS_DONE_RE/ANS_RE (проверено: два sample'а).
+    Для LFM3 перед общим экстрактором и stop-критерием текст проходит
+    `text.replace("**", "")` — экстрактор (общая машина at8_7_feas) идентичен
+    на обеих сторонах; в артефакт записывается RAW-текст модели, извлечение —
+    на нормализованном.
   - Qwen3-0.6B surface: raw `q + "\nAnswer:"` — тот же протокол, что канон
-    (Qwen3.5-0.8B, AT8_7_main).
-  - Fix загрузки LFM3 (квест модели, не её изменение): `config.layer_types`
-    подменить значениями с config.json с диска (conv/full/sliding) + assert
-    fail-loud: `"conv" in layer_types and "linear_attention" not in layer_types`.
+    (Qwen3.5-0.8B, AT8_7_main). Смоук 07.12: AnswerStop срабатывает, модель
+    пишет «The answer is N» (на тестовой задаче ошиблась — это и есть объект
+    калибровки).
+  - Банк: n_bank=64 (тот же, что канонический прогон AT8_7_main, bank_fp
+    09d30b0201062e27) — гейт fail-loud в скрипте.
+  - Fix загрузки LFM3 (квест модели, не её изменение; верифицирован 09.11, E-75-аудит):
+    Lfm3Config при загрузке ремэпит 'conv'→'linear_attention', а
+    create_masks_by_layer_type модели его не знает → KeyError на forward.
+    Фикс = после загрузки `m.config.layer_types`: 'linear_attention'→'conv' +
+    assert fail-loud: `"conv" in layer_types and "linear_attention" not in layer_types`.
   - Протокол: max_new=192, T=0.7/top_p=0.95 при сэмплах, greedy при проверке;
     AnswerStop по `the answer is` (ANS_DONE_RE из at8_7_feas); classify/
     classify_chain/is_usable — из at8_7_feas (общая машина, дубли не писать).
@@ -2618,11 +2631,12 @@ T3.6 → T3.2 → T2.4 → T2.3 → T1b → T1a.
 - DONE:
   - [x] Диагностика LFM3: KeyError 'linear_attention' = config remap 'conv'→
     'linear_attention' при загрузке (наблюдение 09.11, E-75-аудит); fix =
-    layer_types с диска + fail-loud assert (см. выше).
-  - [x] Банк AT8_7: at8_7_bank_v1.json (40 задач, bank_fp 653a7a467f03),
-    gold_expr/gold/prompt_raw в at8_7_feas.load_bank() — переиспользовать.
-  - [x] LFM3 gen-механика: m.generate + AnswerStop работает локально
-    (замерено сегодня: генерация ~2 tok/s с KV-cache на нагруженной машине).
+    layer_types 'linear_attention'→'conv' + fail-loud assert (см. выше).
+  - [x] Смоук LFM3 локально 07.12: загрузка 6.6 s (fp32, CPU), forward+generate
+    работает после ремэпа; на простой задаче ответ верный (15), но в форме
+    «**Answer:** 15» — markdown ломает общий экстрактор (см. нормализацию выше).
+  - [x] Смоук Qwen3-0.6B локально 07.12: загрузка быстрая, AnswerStop работает,
+    экстрактор «answer-statement» срабатывает.
 - DOING:
   - [ ] Скрипт experiments/at8/AT8_7_xmodel.py (калибровочная стадия, обе
     модели, checkpoint/resume, trackio, artifact results/AT8/AT8_7_xmodel_calib_r1.json).
