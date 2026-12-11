@@ -21,3 +21,7 @@ experiments/e16/vf_gen_r6_t4.py ветка r7 (r7-fix: whitelist bank-canon-sha,
 
 ФОРМА: ПЕРВЫМ вызовом docs/dynamic/VF_R7_TZ_REVIEW2_r1.md ("VERDICT: PENDING"),
 лимит 60 строк, в конце PASS|REVISE + последняя строка VF_R7_TZ_REVIEW2_DONE. stdout<=3 строк.
+
+ПРЕДУПРЕЖДЕНИЕ (15:20): TZ изменён после старта раунда 2 — в нём ADDENDUM r6-fix2
+(факт-чек CODE-золота, на машину не влияет). Актуальные sha объектов:
+TZ=179854990d25e1e0, bank_v31=e95ebea0acdb5937. Сверять по факту запуска, не по памяти раунда 1.

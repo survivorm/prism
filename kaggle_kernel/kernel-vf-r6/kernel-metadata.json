@@ -6,7 +6,7 @@
  "enable_internet": true,
  "language": "python",
  "code_file": "kernel.ipynb",
- "id": "voroninmichael/prism-vf-r6-t4",
+ "id": "voroninmichael/prism-vf-r6-t4-judge-bank-v3",
  "title": "Prism: VF r6 T4 + judge (bank v3)",
  "kernel_sources": [
   "voroninmichael/prism-readout-pull"

@@ -26,7 +26,7 @@ json.dump(m,open(p,"w"),indent=1)
 PYEOF
     out=$(cd "$TMP/kernel-vf-r6" && kaggle kernels push 2>&1)
     echo "i=$i: $(echo "$out" | tail -1)" >> '"$LOG"'
-    if echo "$out" | grep -q "Successfully pushed kernel"; then echo "PUSH_OK i=$i" >> '"$LOG"'; rm -rf "$TMP"; break; fi
+    if echo "$out" | grep -q "successfully pushed\|Successfully pushed"; then echo "PUSH_OK i=$i" >> '"$LOG"'; rm -rf "$TMP"; break; fi
     rm -rf "$TMP"
     sleep 600
   done
