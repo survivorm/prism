@@ -121,3 +121,4 @@ results/AT2/AT2.json
 results/e64/tpu/*.npz
 results/e64/tpu_v8/*.npz
 results/AT2e/*.manifest.json
+.env.hf
