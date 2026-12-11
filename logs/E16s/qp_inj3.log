@@ -1,0 +1,47 @@
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: qp_inj3_transfer_r1
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:00<00:31,  9.99it/s]Loading weights:  99%|█████████▉| 318/320 [00:00<00:00, 1862.40it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 1592.77it/s]
+[   4.3s] модель RSS=7.9G
+[   4.3s] док0 src_idx=14 n_tok=37
+[   4.3s] док1 src_idx=37 n_tok=77
+[   4.3s] док2 src_idx=44 n_tok=42
+[   4.3s] док3 src_idx=3 n_tok=55
+[   4.3s] док4 src_idx=21 n_tok=36
+[   4.3s] док5 src_idx=51 n_tok=34
+[  13.8s] N1 fp32-null: Δ=0 точно; H_ln fp: L1=8.235480e+00
+[  15.0s] diag d0: h23_vs_block23=7.0636 h24_vs_norm_h23=34.1898 lower_shift_h23_vs_block22=2.5166
+[  17.3s] diag d1: h23_vs_block23=6.8262 h24_vs_norm_h23=38.6118 lower_shift_h23_vs_block22=5.4593
+[  18.9s] diag d2: h23_vs_block23=6.0021 h24_vs_norm_h23=32.7095 lower_shift_h23_vs_block22=2.7216
+[  20.3s] diag d3: h23_vs_block23=6.4270 h24_vs_norm_h23=39.8581 lower_shift_h23_vs_block22=5.7686
+[  21.4s] diag d4: h23_vs_block23=6.3166 h24_vs_norm_h23=35.9888 lower_shift_h23_vs_block22=2.7497
+[  22.4s] diag d5: h23_vs_block23=6.0434 h24_vs_norm_h23=26.8357 lower_shift_h23_vs_block22=3.0581
+[  22.4s] N3 гейт оценщика α: ok (slope=2 точно, порядок-инвариантность)
+[  22.4s] N2 гейт формулы t: ok (t≡1 на синтетике)
+[  32.3s] grid bits=3 b=0 готов, RSS=8.3G
+[  41.2s] grid bits=3 b=12 готов, RSS=8.3G
+[  49.3s] grid bits=3 b=23 готов, RSS=8.3G
+[  57.4s] grid bits=4 b=0 готов, RSS=8.3G
+[  65.7s] grid bits=4 b=12 готов, RSS=8.3G
+[  74.0s] grid bits=4 b=23 готов, RSS=8.3G
+[  82.5s] grid bits=5 b=0 готов, RSS=8.3G
+[  91.2s] grid bits=5 b=12 готов, RSS=8.3G
+[ 100.4s] grid bits=5 b=23 готов, RSS=8.3G
+[ 109.0s] grid bits=6 b=0 готов, RSS=8.3G
+[ 118.3s] grid bits=6 b=12 готов, RSS=8.3G
+[ 126.6s] grid bits=6 b=23 готов, RSS=8.3G
+Q1: t24raw(4bit) медианы по b: b0=nan b12=nan b23=nan => UNANSWERABLE
+Q2: α_doc d0=1.011 d1=1.000 d2=0.973 d3=0.961 d4=0.973 d5=0.970 | med=0.973 min=0.961 max=1.011 => alpha2_rejected
+канал C (чётн/нечёт t24): max-ratio=nan => t_b CONCORDANT_PARTIAL; B-гейт f32/f64 пройден
+A2 agree@1/ΔNLL (4bit): b0d0=0.0000/-0.0512 b0d1=0.1039/-0.1405 b12d0=0.0000/-0.0075 b12d1=0.1169/-0.0090 b23d0=0.0000/+0.1773 b23d1=0.1169/+0.0239
+Traceback (most recent call last):
+  File "/home/survivor/work/prism/experiments/e16/e16s_qp_inj3.py", line 244, in <module>
+    assert all(x == x and abs(x) != float('inf') for x in flat), 'N4: NaN/Inf в артефакте'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: N4: NaN/Inf в артефакте
+* Run finished. Uploading logs to Trackio (please wait...)
+* Run finished. Uploading logs to Trackio (please wait...)

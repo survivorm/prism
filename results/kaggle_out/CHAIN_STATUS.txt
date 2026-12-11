@@ -1,0 +1,25 @@
+2026-11-20T21:19:52 s1 BUSY RUNNING
+2026-11-20T21:32:38 s2 OK 2a90458acefd84f0 ok duration=78.7 models=5 errors=0 truncated=False
+2026-11-20T21:38:05 s3 FAIL pull
+2026-11-20T21:41:18 s4 OK 524542200d2310d5 ok duration=92.0 models=0 errors=6 truncated=False
+2026-11-20T22:19:05 s1 OK 85be669902de25b3 ok duration=727.8 models=32 errors=1 truncated=False data_models=1
+2026-11-20T22:22:19 s2 OK 8c8ab15412f139fa ok duration=108.9 models=2 errors=3 truncated=False data_models=1
+2026-11-20T22:27:04 s3 OK 9522a5cbcb338adc ok duration=174.7 models=5 errors=1 truncated=False data_models=1
+2026-11-20T22:31:33 s2 OK 4fc751d17d6f5e8c ok duration=162.1 models=3 errors=2 truncated=False data_models=1
+2026-11-20T22:31:53 s4 OK 5845d6e800594f82 ok duration=225.7 models=6 errors=0 truncated=False data_models=1
+2026-11-20T22:39:49 s5 OK 4ca304d3eea92555 ok duration=342.4 models=9 errors=0 truncated=False data_models=1
+2026-11-20T22:48:17 s2 OK ff81b2050bfd3535 ok duration=134.4 models=4 errors=1 truncated=False data_models=1
+2026-11-20T22:49:12 s6 OK 6bdfbab5eba3e25f ok duration=429.7 models=5 errors=0 truncated=False data_models=1
+2026-11-20T22:49:12 SUMMARY ok=s1 s2 s3 s4 s5 s6 already=нет fail=нет
+2026-11-20T23:21:17 s3 FAIL CANCEL
+2026-11-20T23:27:26 s2 OK f3000b7eb5c2f87f ok duration=252.1 models=5 errors=0 truncated=False data_models=1
+2026-11-20T23:38:07 s1 OK 7037425767a49a46 ok duration=877.1 models=32 errors=1 truncated=False data_models=1
+2026-11-20T23:43:37 s3 OK 66a7f1dfa748d39b ok duration=189.2 models=6 errors=0 truncated=False data_models=1
+2026-11-21T00:02:33 s1 OK c3b3b98b1d2d3c85 ok duration=774.5 models=33 errors=1 truncated=False data_models=1
+2026-11-21T07:15:28 s6 OK 4154d402d5cfa845 ok duration=464.9 models=5 errors=0 truncated=False data_models=1
+2026-11-21T07:18:15 s7 OK 0239d98797d3fff1 ok duration=108.6 models=3 errors=0 truncated=False data_models=1
+2026-11-21T07:44:15 s8 OK 0e98b9db704a5e8c ok duration=56.8 models=3 errors=0 truncated=False data_models=1
+2026-11-21T07:52:38 s9 OK 609fcad831bd073f ok duration=227.2 models=7 errors=0 truncated=False data_models=1
+2026-11-21T08:19:08 s10 OK 1cd3b169b8a8a118 ok duration=88.7 models=5 errors=0 truncated=False data_models=1
+2026-11-21T13:07:45 s11 FAIL timeout
+2026-11-21T14:10:49 s11 ALREADY repulled data_models=1

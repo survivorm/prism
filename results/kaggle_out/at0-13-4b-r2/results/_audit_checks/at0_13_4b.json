@@ -1,0 +1,13 @@
+{
+ "experiment": "at0_13_4b",
+ "machine": "at0_13_4b",
+ "machine_subrevision": "r2",
+ "status": "infra_fail",
+ "marker": "AT0_13_4B_R2_DONE",
+ "error": "RuntimeError: Can't call numpy() on Tensor that requires grad. Use tensor.detach().numpy() instead.",
+ "prereg": {
+  "path": "docs/dynamic/TZ_AT0_12_r3_AT0_13_r2.md",
+  "sha256": "f29acc1ecc98ab3efad53e9cc9d37cc519463e03e6098b7a38c4ffe070a2a74d"
+ },
+ "model_repo": "Qwen/Qwen3.5-4B"
+}

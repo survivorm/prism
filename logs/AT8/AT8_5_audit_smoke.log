@@ -1,0 +1,72 @@
+[PASS] per_doc(const)=const :: vals=[-0.5, -0.5, -0.5]
+[PASS] sign_test 6/6 одного знака :: k=0 n=6 p=0.03125
+[PASS] stat_block при n=1 (sd=None, без NaN) :: {'k': 0, 'n': 1, 'p': 1.0, 'n_docs': 1, 'mean': -1.0, 'sd': None, 'median': -1.0}
+[PASS] stat_block: несовпадение формы нуля → ValueError :: stat_block: форма нуль-вектора (2,) != (3,)
+[PASS] per_doc: окно вне носителя → ValueError :: per_doc: окно [0,9] вне носителя 0..4
+[PASS] theta parity agg=mean :: θ(нуль)=0.024496 == эталон 0.024496; θ(эффект)=0.391125 (не использован)
+[PASS] theta parity agg=median :: θ(нуль)=0.026111 == эталон 0.026111; θ(эффект)=0.383441 (не использован)
+[PASS] theta parity agg=trimmed10 :: θ(нуль)=0.023562 == эталон 0.023562; θ(эффект)=0.386921 (не использован)
+[PASS] theta parity agg=winsor5 :: θ(нуль)=0.023499 == эталон 0.023499; θ(эффект)=0.389330 (не использован)
+[PASS] theta parity agg=mean_abs :: θ(нуль)=0.064618 == эталон 0.064618; θ(эффект)=0.307410 (не использован)
+[PASS] theta parity agg=mean_decay_w :: θ(нуль)=0.042986 == эталон 0.042986; θ(эффект)=0.420919 (не использован)
+[PASS] θ линейно масштабируется нулём (2×) :: θ=0.048992 vs 2·0.024496
+[PASS] θ домена == θ нулевого вектора того же домена :: θ=0.028366
+[PASS] silhouette 2 разделённые группы > 0.5 :: sil=1.0
+[PASS] silhouette 1 группа → None :: 
+[PASS] silhouette кластер из 1 документа → число (не None) :: sil=0.5
+[PASS] cluster_pipeline на идентичных профилях (fcluster, dist=0) :: {'2': None, '3': None, '4': None} best_k=1
+[PASS] cluster_pipeline на двух разнесённых группах → best_k=2, sil>0.5 :: sil={'2': 1.0, '3': 1.0} best_k=2
+[PASS] BC равномерного (n=32) < 0.555 :: BC=0.4736
+[PASS] BC двугорбого > 0.555 :: BC=0.7612
+[PASS] BC константы → None :: 
+[PASS] BC n<4 → None :: 
+[PASS] d*: окно MIN_CONS=3 → d=5 :: d*=5
+[PASS] d*: MIN_CONS=4 (окна нет) → None :: d*=None
+[PASS] d*: окно не выходит за d_com → None :: d*=None
+[PASS] d*: MIN_CONS=3 в хвосте (ровно 3 позиции) → d=8 :: d*=8
+[PASS] rho_safe константа → None :: 
+[PASS] rho_safe монотонная = 1.0 :: 
+[PASS] rho_safe NaN → None :: 
+[PASS] block_B: обе стороны × все границы :: b=['1', '2', '4', '8', '12'] tags=['AT8_5_abs', 'AT8_5b_norm']
+[PASS] block_B: θ шва на нуле того же окна :: θ=0.018047
+[PASS] block_C: 6 свёрток × 3 зоны × 2 дозы :: клеток=36
+[PASS] block_C: mean_abs помечен sign_blind, остальные нет :: 
+[PASS] block_E: E1..E6 присутствуют :: labels={'E2': 'MIXED', 'E3_dT_vs_dS': 'SINGLE_PHENOMENON', 'E4_seam_vs_tail': 'SINGLE_PHENOMENON', 'E5_bimodality': 'SINGLE_PHENOMENON', 'E6_dose_patterns': 'MIXED', 'overall': 'MIXED'}
+[PASS] block_E: E2 публикует константы среза (не магические) :: dose=4 len=16 d_com=20
+[PASS] block_E: E2 длина профиля = E2_LEN и есть null-силуэты :: sil_null={'2': 0.31986546294330925, '3': 0.15533793240621854, '4': 0.2128446344877137}
+[PASS] block_E: E5 публикует нуль-референс (BC/frac/hist на nN той же дозы) :: BC=0.23528430595594152 BC_null=0.21253685770988084 frac=0.0 frac_null=0.16666666666666666
+[PASS] block_E (4 дозы): именованная пара групп neg4~neg0 протестирована :: groups=['neg0', 'neg4'] pairs=['neg0~neg4']
+[PASS] block_F: обе стороны + min_cons из импорта cfg :: min_cons 5b=3 5=4
+[PASS] block_F: d* сверяется с claim и лежит в значениях сида 0 :: values=[4, 4] claim=5 seed0=4
+[PASS] norm_variants: 5 версий нормировки (D) :: variants=['no_norm', 's_32', 's_8', 's_all', 's_rms'] Z2 n-max no_norm p=1 vs s_32 p=1
+[PASS] norm_variants: scale_min/макс опубликованы (не молча делит) :: s_8 scale=1.0..1.5
+[PASS] block_B: ветка b > Z2.hi (дальнее окно пусто) исполнима :: far=None D1=None seam_n=6
+[PASS] group_shape_test: группа < 2 → observed=None + note (не краш) :: пара 3v3 obs=1.833 p=0.32786885245901637; одиночная: группа < 2 документов — сравнение формы невозможно
+[PASS] robustness_label: знак один + все p<α → ROBUST :: 
+[PASS] robustness_label: знак один, один p≥α → CHOICE-DEPENDENT :: 
+[PASS] robustness_label: знак меняется → UNSTABLE :: 
+[PASS] robustness_label: пустые/нулевые значения → INCONCLUSIVE :: 
+[PASS] summarize: метки только из алфавита §3 и покрывают все клетки :: labs=['CHOICE-DEPENDENT'] n=20 counts={'CHOICE-DEPENDENT': 20}
+[PASS] summarize: метка шва совпадает с независимым правилом (знак + α) :: seam=CHOICE-DEPENDENT вердиктов=5 (вердикты — заглушка V_<variant>, B5.compute на синтетике недоступна)
+[PASS] G_units: запись == конфиг прогона (смущена только синтетика) :: pub==run: True полей 10
+[PASS] G_units: ветка «конфиг ≠ импорт» ловит подмену синтетики (8 из 10) :: failed=8 ['AT8_5.DOSES', 'AT8_5.MIN_CONS', 'AT8_5.N_PERM', 'AT8_5.ZONES', 'AT8_5b.DOSES', 'AT8_5b.MIN_CONS', 'AT8_5b.N_PERM', 'AT8_5b.ZONES']
+[PASS] G_units PASS на реальном cfg (импорт == конфиг == запись) :: ok=True failed=[]
+[PASS] G_units FAIL при подмене min_cons/зон в опубликованном :: pub≠run: 2 struct=['$.AT8_5.zones.Z1[1]: 3 != 0', '$.AT8_5b.min_cons: 3 != 999']
+[PASS] deep_diff ловит числовое расхождение :: ['$.b[1]: 2 != 3']
+[PASS] deep_diff: идентично → пусто :: 
+[PASS] G_nan PASS на чистом :: []
+[PASS] G_nan FAIL ловит nan/inf/numpy-типы/tuple/ndarray/не-строку-ключ :: n=7 ['$.x: не-конечный float nan', '$.i: не-JSON тип int64', '$.b: не-JSON тип bool', '$.arr: ndarray вместо list', '$.t: tuple вместо list (tuple)', '$.inf: не-конечный float inf', '$: не-JSON ключ 5 (int)']
+[PASS] main() PASS: RC=0, маркер AT8_5_AUDIT_DONE в логе :: rc=0 wall=9.6s гейты {'G_sha': True, 'G_units': True, 'G_repro': True, 'G_nan': True}
+[PASS] main() PASS: G_repro — вторичная сборка матриц бит-в-бит :: числов 196, расхождений 0
+[PASS] main() PASS: d* аудита == d* опубл. claim во всех 8 клетках (конвенция MIN_CONS) :: match_claim_seed0=[True, True, True, True, True, True, True, True]
+[PASS] main() PASS: артефакт — строгий JSON (ни NaN/Infinity) :: size=219415 B, строк лога=74
+[PASS] main() PASS: версия машины/провенанс записаны :: at8_5_audit-r1/r1, store3 0c9e73099d74…
+[PASS] main() FAIL-ветка: подменённый claim → RC=1, DONE НЕ напечатан, артефакт записан, G_sha FAIL :: rc=1 G_sha=[False, False] маркер_в_логе=False
+[PASS] main() FAIL-ветка: отсутствие claim не роняет прогон (None-безопасно) :: published_verdict_full=None
+[PASS] main() FAIL-ветка G_nan: артефакт НЕ записан, RC=1, DONE нет :: rc=1 файл_создан=False
+[PASS] block_E: E2_PROFILE_LEN > d_com+1 → ValueError :: E2: d_com+1=21 < окна 99
+[PASS] dump_json_atomic(allow_nan=False) прошёл :: /tmp/at8_5_audit_smoke/at8_5_audit_smoke_artifact.json size=67805
+[PASS] строгой JSON-разметкой ни NaN/Infinity :: строгий парсер не нашёл NaN/Infinity
+checks_failed=0 []
+AT8_5_AUDIT_SMOKE_DONE
+RUN_RC=0

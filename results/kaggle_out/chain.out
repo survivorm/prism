@@ -1,0 +1,32 @@
+[22:05:04] --- s1
+[22:05:13] pushed voroninmichael/prism-phi-s1 (версия version 2)
+[22:05:15] state=RUNNING
+[22:19:03] state=COMPLETE
+STAGE_OK s1 sha16=85be669902de25b3 ok duration=727.8 models=32 errors=1 truncated=False data_models=1
+[22:19:05] --- s2
+[22:19:12] pushed voroninmichael/prism-phi-s2 (версия version 2)
+[22:19:13] state=RUNNING
+[22:22:17] state=COMPLETE
+STAGE_OK s2 sha16=8c8ab15412f139fa ok duration=108.9 models=2 errors=3 truncated=False data_models=1
+[22:22:19] --- s3
+[22:22:25] pushed voroninmichael/prism-phi-s3 (версия version 2)
+[22:22:27] state=RUNNING
+[22:27:02] state=COMPLETE
+STAGE_OK s3 sha16=9522a5cbcb338adc ok duration=174.7 models=5 errors=1 truncated=False data_models=1
+[22:27:04] --- s4
+[22:27:11] pushed voroninmichael/prism-phi-s4 (версия version 2)
+[22:27:13] state=RUNNING
+[22:31:50] state=COMPLETE
+STAGE_OK s4 sha16=5845d6e800594f82 ok duration=225.7 models=6 errors=0 truncated=False data_models=1
+[22:31:53] --- s5
+[22:32:03] pushed voroninmichael/prism-phi-s5 (версия version 2)
+[22:32:05] state=RUNNING
+[22:39:46] state=COMPLETE
+STAGE_OK s5 sha16=4ca304d3eea92555 ok duration=342.4 models=9 errors=0 truncated=False data_models=1
+[22:39:49] --- s6
+[22:39:54] pushed voroninmichael/prism-phi-s6 (версия version 1)
+[22:39:56] state=RUNNING
+[22:49:09] state=COMPLETE
+STAGE_OK s6 sha16=6bdfbab5eba3e25f ok duration=429.7 models=5 errors=0 truncated=False data_models=1
+SUMMARY ok=s1 s2 s3 s4 s5 s6 already=нет fail=нет
+отчёт: python tools/phi_report.py

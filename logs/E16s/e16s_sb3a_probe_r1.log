@@ -1,0 +1,7 @@
+probe start 2026-12-03T19:42:27.356729; model=/data/Qwen/Qwen3.5-0.8B; threads=6
+mode fla_blocked: rc=0 t=20.3s result={'n_hidden_states': 25, 'n_layers': 24, 'n_hooks': 24, 'hs24_vs_norm_last': 0.0, 'hs0_vs_embeddings': 0.0, 'hs24_vs_last_hidden_state': None} err=[]
+mode fla_blocked__USE_HUB_KERNELS_NO: rc=0 t=18.1s result={'n_hidden_states': 25, 'n_layers': 24, 'n_hooks': 24, 'hs24_vs_norm_last': 0.0, 'hs0_vs_embeddings': 0.0, 'hs24_vs_last_hidden_state': None} err=[]
+mode fla_unblocked: rc=1 t=21.4s result=None err=['Traceback (most recent call last):', 'raise RuntimeError(f"{len(active_drivers)} active drivers ({active_drivers}). There should only be one.")']
+wrote /home/survivor/work/prism/results/E16s/sb3a_probe.json sha256=ad3705c56d94a6e4767bfa82c3ff4e61c4839650de57d7885934b23d6b9bc425 status=ok
+E16S_SB3A_PROBE_DONE
+RUN_RC=0

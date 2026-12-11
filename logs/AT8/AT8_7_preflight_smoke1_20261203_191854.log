@@ -1,0 +1,11 @@
+# банк v2=40 (v1=32 + new=8) sha16=6486043bf1e26f66 bank_fp=32139426db8f0fc6
+# модель /data/Qwen/Qwen3.5-0.8B threads=6 loaded 2s
+[new 32] gold=  60 ans=24 plan_error pos=before_answer ok_s=2/2 same_pos=0
+[C7  1] bs=1/2 bt=1/2 task_flip=True phrase='Let me work this out. 8 * 5 = 40. 40 - 9 = 31. So the answer is 31.'
+[C7 32] bs=2/2 bt=1/2 task_flip=True phrase='Let me work this out. 6 * 4 = 24. 24 * 3 = 72. 72 - 12 = 60. So the answer is 60.'
+# Q1: new acc_greedy=0.0 wrong=1/1; n_pos_rule_40=2 n_usable_40=0 → expand_to_64=True
+# Q2: C7 m=2 task_flip=2 frac=1.0 bs=0.75 bt=0.5 → gate_pass=False STOP=False
+# Q3: pos_counts={'before_answer': 2} localizable=2/2 → position_ok=True
+# Q4: s/gen=32.29 n_gen=11
+# ИТОГ: proceed_to_main=True (bank=64, c7_stop=False, pos_ok=True)
+AT8_7_PREFLIGHT_DONE

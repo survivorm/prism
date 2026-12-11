@@ -1,0 +1,21 @@
+{
+ "stage": "s4",
+ "started_at": "2026-11-20T18:33:29",
+ "device": "cuda",
+ "budget_s": 5400,
+ "stage_sha256_16": "270554ba5775398d",
+ "torch": "2.11.0+cu130",
+ "models": {},
+ "errors": {
+  "Qwen3-0.6B": "RuntimeError: Expected all tensors to be on the same device, but got index is on cuda:0, different from other tensors on cpu (when checking argument in method wrapper_CUDA__index_select)",
+  "gpt2-124M": "RuntimeError: Expected all tensors to be on the same device, but got index is on cuda:0, different from other tensors on cpu (when checking argument in method wrapper_CUDA__index_select)",
+  "pythia-410m": "RuntimeError: Expected all tensors to be on the same device, but got index is on cuda:0, different from other tensors on cpu (when checking argument in method wrapper_CUDA__index_select)",
+  "opt-125m": "RuntimeError: Expected all tensors to be on the same device, but got index is on cuda:0, different from other tensors on cpu (when checking argument in method wrapper_CUDA__index_select)",
+  "SmolLM2-1.7B": "RuntimeError: Expected all tensors to be on the same device, but got index is on cuda:0, different from other tensors on cpu (when checking argument in method wrapper_CUDA__index_select)",
+  "LFM3-1.7B": "ValueError: The repository LiquidAI/LFM3-1.7B contains custom code which must be executed to correctly load the model. You can inspect the repository content at https://hf.co/LiquidAI/LFM3-1.7B .\n You can inspect the repository content at https://hf.co/LiquidAI/LFM3-1.7B.\nPlease pass the argument `trust_remote_code=True` to allow custom code to be run."
+ },
+ "truncated": false,
+ "ok": true,
+ "duration_s": 92.0,
+ "finished_at": "2026-11-20T18:35:01"
+}

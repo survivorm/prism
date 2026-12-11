@@ -1,0 +1,8 @@
+# AT8_7-ent at8_7-ent-r1 store_sha16=dc01ed4f8dbf827c script_sha16=e27c1b5a270a7325 tasks=2 win=±15
+# модель /data/Qwen/Qwen3.5-0.8B V=248320 threads=4
+# гейты 11d: uniform H=12.42247009 (lnV=…) degenerate ok
+[ 0] ok=True rule=before_answer L=63 t_dec=57 t_peak=56 (d=-1) w_max=3.716 base=0.298 ctr=+3.418 gap_pk=0.097
+[ 1] ok=False rule=before_answer L=64 t_dec=57 t_peak=47 (d=-10) w_max=3.582 base=1.114 ctr=+2.468 gap_pk=0.050
+# alignment: 0/57 (rate=0.0000) numpy_cross=1.43e-06
+# ИТОГ: tasks=2 align_rate=0.0000 wall=4.2s
+AT8_7_ENT_SMOKE2_DONE

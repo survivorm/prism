@@ -1,0 +1,5 @@
+# BUILD_MANIFEST exp128-K r3  built=2026-12-09T09:54:06Z
+# ref=voroninmichael/prism-exp128-tb8-kaggle-t4
+985a215c1890f368a8b212ba7ad295abc43d1a6fc4986d02455be6add8cc42a7   | git-file sha (до инжекта; восстановим из git)
+67655bd50f85cd51fdae352fcf63dcce9ff7062f3cbdc67088bb5a46f2289be9   | local r2-script sha (= артефакт local_source.script_sha)
+4512d4143f55d9089b74ca339485cf546d901357a1c1f9952bf7c5b341a67d33   | PUSHED kernel sha (= артефакт script_sha)

@@ -1,0 +1,49 @@
+.F.F..F.                                                                 [100%]
+=================================== FAILURES ===================================
+_____________________________ test_gate_group[T1] ______________________________
+
+group = 'T1'
+
+    @pytest.mark.parametrize("group", _GROUPS)
+    def test_gate_group(group: str):
+        _gate_run()
+>       assert not _RUN["by_group"].get(group, []), _RUN["by_group"][group]
+E       AssertionError: ['T1a known-answer: тождество восстановлено (A₀=I): |усиление−1|=0.0000 (≤0.02), риск видимой полосы 1.723e-28 (≤1e-4·...liveness whit: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=0.0000e+00', 'T10 liveness pcr: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=2.2237e-11']
+E       assert not ['T1a known-answer: тождество восстановлено (A₀=I): |усиление−1|=0.0000 (≤0.02), риск видимой полосы 1.723e-28 (≤1e-4·...liveness whit: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=0.0000e+00', 'T10 liveness pcr: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=2.2237e-11']
+E        +  where ['T1a known-answer: тождество восстановлено (A₀=I): |усиление−1|=0.0000 (≤0.02), риск видимой полосы 1.723e-28 (≤1e-4·...liveness whit: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=0.0000e+00', 'T10 liveness pcr: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=2.2237e-11'] = <built-in method get of dict object at 0x7f60a77bd640>('T1', [])
+E        +    where <built-in method get of dict object at 0x7f60a77bd640> = {'T0': [], 'T1': ['T1a known-answer: тождество восстановлено (A₀=I): |усиление−1|=0.0000 (≤0.02), риск видимой полосы ...₀=I) ≤ 0.05: 1.3361 (порог 0.05), прежняя 1.3550', 'T3×5: новая устойчивее прежней в ≥5 раз: 1.3361×5 vs 1.3550'], ...}.get
+
+experiments/e16/test_prism_map2.py:339: AssertionError
+_____________________________ test_gate_group[T3] ______________________________
+
+group = 'T3'
+
+    @pytest.mark.parametrize("group", _GROUPS)
+    def test_gate_group(group: str):
+        _gate_run()
+>       assert not _RUN["by_group"].get(group, []), _RUN["by_group"][group]
+E       AssertionError: ['T3 межфолдовая неустойчивость (A₀=I) ≤ 0.05: 1.3361 (порог 0.05), прежняя 1.3550', 'T3×5: новая устойчивее прежней в ≥5 раз: 1.3361×5 vs 1.3550']
+E       assert not ['T3 межфолдовая неустойчивость (A₀=I) ≤ 0.05: 1.3361 (порог 0.05), прежняя 1.3550', 'T3×5: новая устойчивее прежней в ≥5 раз: 1.3361×5 vs 1.3550']
+E        +  where ['T3 межфолдовая неустойчивость (A₀=I) ≤ 0.05: 1.3361 (порог 0.05), прежняя 1.3550', 'T3×5: новая устойчивее прежней в ≥5 раз: 1.3361×5 vs 1.3550'] = <built-in method get of dict object at 0x7f60a77bd640>('T3', [])
+E        +    where <built-in method get of dict object at 0x7f60a77bd640> = {'T0': [], 'T1': ['T1a known-answer: тождество восстановлено (A₀=I): |усиление−1|=0.0000 (≤0.02), риск видимой полосы ...₀=I) ≤ 0.05: 1.3361 (порог 0.05), прежняя 1.3550', 'T3×5: новая устойчивее прежней в ≥5 раз: 1.3361×5 vs 1.3550'], ...}.get
+
+experiments/e16/test_prism_map2.py:339: AssertionError
+_____________________________ test_gate_group[T10] _____________________________
+
+group = 'T10'
+
+    @pytest.mark.parametrize("group", _GROUPS)
+    def test_gate_group(group: str):
+        _gate_run()
+>       assert not _RUN["by_group"].get(group, []), _RUN["by_group"][group]
+E       AssertionError: ['T10 liveness ridge: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=3.8911e-12', 'T10 liveness whit: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=0.0000e+00', 'T10 liveness pcr: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=2.2237e-11']
+E       assert not ['T10 liveness ridge: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=3.8911e-12', 'T10 liveness whit: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=0.0000e+00', 'T10 liveness pcr: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=2.2237e-11']
+E        +  where ['T10 liveness ridge: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=3.8911e-12', 'T10 liveness whit: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=0.0000e+00', 'T10 liveness pcr: ‖Â(p₁)−Â(p₂)‖/‖Â‖ > 1e-6: gap=2.2237e-11'] = <built-in method get of dict object at 0x7f60a77bd640>('T10', [])
+E        +    where <built-in method get of dict object at 0x7f60a77bd640> = {'T0': [], 'T1': ['T1a known-answer: тождество восстановлено (A₀=I): |усиление−1|=0.0000 (≤0.02), риск видимой полосы ...₀=I) ≤ 0.05: 1.3361 (порог 0.05), прежняя 1.3550', 'T3×5: новая устойчивее прежней в ≥5 раз: 1.3361×5 vs 1.3550'], ...}.get
+
+experiments/e16/test_prism_map2.py:339: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/e16/test_prism_map2.py::test_gate_group[T1] - AssertionErr...
+FAILED experiments/e16/test_prism_map2.py::test_gate_group[T3] - AssertionErr...
+FAILED experiments/e16/test_prism_map2.py::test_gate_group[T10] - AssertionEr...
+3 failed, 5 passed in 313.98s (0:05:13)

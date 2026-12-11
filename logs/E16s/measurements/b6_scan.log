@@ -1,0 +1,37 @@
+folds 8
+=== слой 3: заявлено 0.8915
+  λ_rel=0.0001  frob=0.9997 R_G=0.9999 diag=0.9997   lam_abs=0.0090
+  λ_rel=0.001   frob=0.9967 R_G=0.9990 diag=0.9967   lam_abs=0.0901
+  λ_rel=0.01    frob=0.9690 R_G=0.9904 diag=0.9687   lam_abs=0.9014
+  λ_rel=0.1     frob=0.7864 R_G=0.9277 diag=0.7761   lam_abs=9.0143
+  λ_rel=1       frob=0.3690 R_G=0.7371 diag=0.3205   lam_abs=90.1435
+  λ_rel=10      frob=0.0977 R_G=0.5502 diag=0.0602   lam_abs=901.4345
+  λ_rel=100     frob=0.0274 R_G=0.3776 diag=0.0078   lam_abs=9014.3453
+  λ_rel=1000    frob=0.0068 R_G=0.1086 diag=0.0009   lam_abs=90143.4526
+  H5 held-out R_G gain λ=0.01    mean=0.9898
+  H5 held-out R_G gain λ=0.1     mean=0.9244
+  H5 held-out R_G gain λ=1       mean=0.7337
+=== слой 11: заявлено 0.7661
+  λ_rel=0.0001  frob=0.9993 R_G=0.9999 diag=0.9993   lam_abs=0.0145
+  λ_rel=0.001   frob=0.9929 R_G=0.9990 diag=0.9929   lam_abs=0.1449
+  λ_rel=0.01    frob=0.9391 R_G=0.9909 diag=0.9372   lam_abs=1.4490
+  λ_rel=0.1     frob=0.6980 R_G=0.9406 diag=0.6662   lam_abs=14.4898
+  λ_rel=1       frob=0.3272 R_G=0.8004 diag=0.2523   lam_abs=144.8976
+  λ_rel=10      frob=0.0978 R_G=0.6372 diag=0.0498   lam_abs=1448.9762
+  λ_rel=100     frob=0.0297 R_G=0.4636 diag=0.0070   lam_abs=14489.7620
+  λ_rel=1000    frob=0.0084 R_G=0.1536 diag=0.0009   lam_abs=144897.6203
+  H5 held-out R_G gain λ=0.01    mean=0.9902
+  H5 held-out R_G gain λ=0.1     mean=0.9378
+  H5 held-out R_G gain λ=1       mean=0.7978
+=== слой 23: заявлено 0.8008
+  λ_rel=0.0001  frob=0.9994 R_G=0.9999 diag=0.9994   lam_abs=0.3003
+  λ_rel=0.001   frob=0.9945 R_G=0.9990 diag=0.9945   lam_abs=3.0032
+  λ_rel=0.01    frob=0.9501 R_G=0.9907 diag=0.9491   lam_abs=30.0322
+  λ_rel=0.1     frob=0.7144 R_G=0.9379 diag=0.6935   lam_abs=300.3217
+  λ_rel=1       frob=0.3134 R_G=0.8061 diag=0.2520   lam_abs=3003.2166
+  λ_rel=10      frob=0.0896 R_G=0.6739 diag=0.0465   lam_abs=30032.1663
+  λ_rel=100     frob=0.0291 R_G=0.5270 diag=0.0064   lam_abs=300321.6631
+  λ_rel=1000    frob=0.0095 R_G=0.1941 diag=0.0009   lam_abs=3003216.6315
+  H5 held-out R_G gain λ=0.01    mean=0.9896
+  H5 held-out R_G gain λ=0.1     mean=0.9331
+  H5 held-out R_G gain λ=1       mean=0.8019

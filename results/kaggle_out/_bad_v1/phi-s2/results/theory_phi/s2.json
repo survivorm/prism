@@ -1,0 +1,3305 @@
+{
+ "stage": "s2",
+ "started_at": "2026-11-20T18:24:45",
+ "device": "cuda",
+ "budget_s": 5400,
+ "stage_sha256_16": "c56edefe7735bd4d",
+ "torch": "2.11.0+cu130",
+ "models": {
+  "Qwen3-0.6B": {
+   "n_layers": 28,
+   "mid_layer": 14,
+   "span": {
+    "None": {
+     "text": null,
+     "shuf": null
+    },
+    "512": {
+     "text": null,
+     "shuf": null
+    },
+    "256": {
+     "text": null,
+     "shuf": null
+    },
+    "128": {
+     "text": null,
+     "shuf": null
+    },
+    "64": {
+     "text": null,
+     "shuf": null
+    },
+    "32": {
+     "text": null,
+     "shuf": null
+    },
+    "16": {
+     "text": null,
+     "shuf": null
+    },
+    "8": {
+     "text": null,
+     "shuf": null
+    },
+    "4": {
+     "text": null,
+     "shuf": null
+    },
+    "2": {
+     "text": null,
+     "shuf": null
+    },
+    "1": {
+     "text": null,
+     "shuf": null
+    }
+   },
+   "pos": {
+    "arange": null,
+    "zeros": null,
+    "reverse": null,
+    "random": null,
+    "offset1000": null,
+    "_on_shuf": {
+     "arange": null,
+     "zeros": null,
+     "reverse": null,
+     "random": null,
+     "offset1000": null
+    }
+   },
+   "docs": {
+    "prose_river": {
+     "n_tokens": 107,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "code_loop": {
+     "n_tokens": 176,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "list_steps": {
+     "n_tokens": 219,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "chat_pair": {
+     "n_tokens": 120,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "csv_table": {
+     "n_tokens": 320,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "verse": {
+     "n_tokens": 71,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "tech_para": {
+     "n_tokens": 86,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "repeated_block": {
+     "n_tokens": 199,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    }
+   }
+  },
+  "gpt2-124M": {
+   "n_layers": 12,
+   "mid_layer": 6,
+   "span": {
+    "None": {
+     "text": null,
+     "shuf": null
+    },
+    "512": {
+     "text": null,
+     "shuf": null
+    },
+    "256": {
+     "text": null,
+     "shuf": null
+    },
+    "128": {
+     "text": null,
+     "shuf": null
+    },
+    "64": {
+     "text": null,
+     "shuf": null
+    },
+    "32": {
+     "text": null,
+     "shuf": null
+    },
+    "16": {
+     "text": null,
+     "shuf": null
+    },
+    "8": {
+     "text": null,
+     "shuf": null
+    },
+    "4": {
+     "text": null,
+     "shuf": null
+    },
+    "2": {
+     "text": null,
+     "shuf": null
+    },
+    "1": {
+     "text": null,
+     "shuf": null
+    }
+   },
+   "pos": {
+    "arange": null,
+    "zeros": null,
+    "reverse": null,
+    "random": null,
+    "offset1000": null,
+    "_on_shuf": {
+     "arange": null,
+     "zeros": null,
+     "reverse": null,
+     "random": null,
+     "offset1000": null
+    }
+   },
+   "docs": {
+    "prose_river": {
+     "n_tokens": 107,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "code_loop": {
+     "n_tokens": 320,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "list_steps": {
+     "n_tokens": 239,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "chat_pair": {
+     "n_tokens": 126,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "csv_table": {
+     "n_tokens": 297,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "verse": {
+     "n_tokens": 76,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "tech_para": {
+     "n_tokens": 90,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "repeated_block": {
+     "n_tokens": 199,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    }
+   }
+  },
+  "pythia-410m": {
+   "n_layers": 24,
+   "mid_layer": 12,
+   "span": {
+    "None": {
+     "text": null,
+     "shuf": null
+    },
+    "512": {
+     "text": null,
+     "shuf": null
+    },
+    "256": {
+     "text": null,
+     "shuf": null
+    },
+    "128": {
+     "text": null,
+     "shuf": null
+    },
+    "64": {
+     "text": null,
+     "shuf": null
+    },
+    "32": {
+     "text": null,
+     "shuf": null
+    },
+    "16": {
+     "text": null,
+     "shuf": null
+    },
+    "8": {
+     "text": null,
+     "shuf": null
+    },
+    "4": {
+     "text": null,
+     "shuf": null
+    },
+    "2": {
+     "text": null,
+     "shuf": null
+    },
+    "1": {
+     "text": null,
+     "shuf": null
+    }
+   },
+   "pos": {
+    "arange": null,
+    "zeros": null,
+    "reverse": null,
+    "random": null,
+    "offset1000": null,
+    "_on_shuf": {
+     "arange": null,
+     "zeros": null,
+     "reverse": null,
+     "random": null,
+     "offset1000": null
+    }
+   },
+   "docs": {
+    "prose_river": {
+     "n_tokens": 107,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "code_loop": {
+     "n_tokens": 199,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "list_steps": {
+     "n_tokens": 239,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "chat_pair": {
+     "n_tokens": 130,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "csv_table": {
+     "n_tokens": 297,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "verse": {
+     "n_tokens": 76,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "tech_para": {
+     "n_tokens": 90,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "repeated_block": {
+     "n_tokens": 199,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    }
+   }
+  },
+  "opt-125m": {
+   "n_layers": 12,
+   "mid_layer": 6,
+   "span": {
+    "None": {
+     "text": null,
+     "shuf": null
+    },
+    "512": {
+     "text": null,
+     "shuf": null
+    },
+    "256": {
+     "text": null,
+     "shuf": null
+    },
+    "128": {
+     "text": null,
+     "shuf": null
+    },
+    "64": {
+     "text": null,
+     "shuf": null
+    },
+    "32": {
+     "text": null,
+     "shuf": null
+    },
+    "16": {
+     "text": null,
+     "shuf": null
+    },
+    "8": {
+     "text": null,
+     "shuf": null
+    },
+    "4": {
+     "text": null,
+     "shuf": null
+    },
+    "2": {
+     "text": null,
+     "shuf": null
+    },
+    "1": {
+     "text": null,
+     "shuf": null
+    }
+   },
+   "pos": {
+    "arange": null,
+    "zeros": null,
+    "reverse": null,
+    "random": null,
+    "offset1000": null,
+    "_on_shuf": {
+     "arange": null,
+     "zeros": null,
+     "reverse": null,
+     "random": null,
+     "offset1000": null
+    }
+   },
+   "docs": {
+    "prose_river": {
+     "n_tokens": 108,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "code_loop": {
+     "n_tokens": 320,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "list_steps": {
+     "n_tokens": 240,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "chat_pair": {
+     "n_tokens": 127,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "csv_table": {
+     "n_tokens": 298,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "verse": {
+     "n_tokens": 77,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "tech_para": {
+     "n_tokens": 91,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "repeated_block": {
+     "n_tokens": 200,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    }
+   }
+  },
+  "SmolLM2-1.7B": {
+   "n_layers": 24,
+   "mid_layer": 12,
+   "span": {
+    "None": {
+     "text": null,
+     "shuf": null
+    },
+    "512": {
+     "text": null,
+     "shuf": null
+    },
+    "256": {
+     "text": null,
+     "shuf": null
+    },
+    "128": {
+     "text": null,
+     "shuf": null
+    },
+    "64": {
+     "text": null,
+     "shuf": null
+    },
+    "32": {
+     "text": null,
+     "shuf": null
+    },
+    "16": {
+     "text": null,
+     "shuf": null
+    },
+    "8": {
+     "text": null,
+     "shuf": null
+    },
+    "4": {
+     "text": null,
+     "shuf": null
+    },
+    "2": {
+     "text": null,
+     "shuf": null
+    },
+    "1": {
+     "text": null,
+     "shuf": null
+    }
+   },
+   "pos": {
+    "arange": null,
+    "zeros": null,
+    "reverse": null,
+    "random": null,
+    "offset1000": null,
+    "_on_shuf": {
+     "arange": null,
+     "zeros": null,
+     "reverse": null,
+     "random": null,
+     "offset1000": null
+    }
+   },
+   "docs": {
+    "prose_river": {
+     "n_tokens": 107,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "code_loop": {
+     "n_tokens": 182,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "list_steps": {
+     "n_tokens": 242,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "chat_pair": {
+     "n_tokens": 130,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "csv_table": {
+     "n_tokens": 320,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "verse": {
+     "n_tokens": 76,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "tech_para": {
+     "n_tokens": 90,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    },
+    "repeated_block": {
+     "n_tokens": 199,
+     "span": {
+      "text": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      },
+      "shuf": {
+       "None": null,
+       "512": null,
+       "256": null,
+       "128": null,
+       "64": null,
+       "32": null,
+       "16": null,
+       "8": null,
+       "4": null,
+       "2": null,
+       "1": null
+      }
+     },
+     "pos": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     },
+     "err": {
+      "spanNone_text": "RuntimeError",
+      "span512_text": "RuntimeError",
+      "span256_text": "RuntimeError",
+      "span128_text": "RuntimeError",
+      "span64_text": "RuntimeError",
+      "span32_text": "RuntimeError",
+      "span16_text": "RuntimeError",
+      "span8_text": "RuntimeError",
+      "span4_text": "RuntimeError",
+      "span2_text": "RuntimeError",
+      "span1_text": "RuntimeError",
+      "posarange": "RuntimeError",
+      "poszeros": "RuntimeError",
+      "posreverse": "RuntimeError",
+      "posrandom": "RuntimeError",
+      "posoffset1000": "RuntimeError",
+      "spanNone_shuf": "RuntimeError",
+      "span512_shuf": "RuntimeError",
+      "span256_shuf": "RuntimeError",
+      "span128_shuf": "RuntimeError",
+      "span64_shuf": "RuntimeError",
+      "span32_shuf": "RuntimeError",
+      "span16_shuf": "RuntimeError",
+      "span8_shuf": "RuntimeError",
+      "span4_shuf": "RuntimeError",
+      "span2_shuf": "RuntimeError",
+      "span1_shuf": "RuntimeError"
+     },
+     "pos_on_shuf": {
+      "arange": null,
+      "zeros": null,
+      "reverse": null,
+      "random": null,
+      "offset1000": null
+     }
+    }
+   }
+  }
+ },
+ "errors": {},
+ "truncated": false,
+ "ok": true,
+ "duration_s": 78.7,
+ "finished_at": "2026-11-20T18:26:03"
+}

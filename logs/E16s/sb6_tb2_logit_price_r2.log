@@ -1,0 +1,4 @@
+TB2_LOGIT_PRICE {"RSS_MB_per_1k_tokens_f32": 1500.0, "RSS_delta_MB_f32_block": 3000.1, "chunk_tokens": 2000, "disk_free_GB_after_cleanup": 70.2, "disk_free_GB_before": 70.2, "free_GB_at_launch": 37.0, "full_logit_GB_5_layers": {"1082": 1278.5, "128": 151.2, "64": 75.6}, "full_logit_GB_per_layer": {"1082": 255.7, "128": 30.2, "64": 15.1}, "logit_GB_per_doc_at_median_T": 0.2363, "logit_bytes_per_token_MB": 0.5, "median_tokens_per_doc": 484, "probe_payload_GB": 0.977, "read_raw_GB_s": 4.21, "reduced_GB_1082_docs": 0.0166, "reduced_bytes_per_doc": 16456, "reduced_vs_logits_ratio_per_doc": 6.485e-05, "target_dir": "/data/e16s_sb5_kaggle2", "to_float32_s": 0.53, "vocab_pinned": 262144, "write_GB_s": 1.56, "write_seconds": 0.63, "write_time_min_per_layer": {"1082": 2.7, "128": 0.3, "64": 0.2}}
+TB2_DONE ok=True
+TB2_RC=0
+RUN_RC=0

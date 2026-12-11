@@ -1,0 +1,30 @@
+.F.....F                                                                 [100%]
+=================================== FAILURES ===================================
+_____________________________ test_gate_group[T1] ______________________________
+
+group = 'T1'
+
+    @pytest.mark.parametrize("group", _GROUPS)
+    def test_gate_group(group: str):
+>       assert not _gate_run().get(group, []), _gate_run()[group]
+E       AssertionError: ['T1a known-answer: тождество восстановлено (A₀=I): |усиление−1|=0.0000 (≤0.02), риск видимой полосы 1.723e-28 (≤1e-4·R_tot), риск тонкой 9.316e-25 (≤1e-6·R_tot). Полосы разделены: в неидентифицируемой решение = приор по построению']
+E       assert not ['T1a known-answer: тождество восстановлено (A₀=I): |усиление−1|=0.0000 (≤0.02), риск видимой полосы 1.723e-28 (≤1e-4·R_tot), риск тонкой 9.316e-25 (≤1e-6·R_tot). Полосы разделены: в неидентифицируемой решение = приор по построению']
+E        +  where ['T1a known-answer: тождество восстановлено (A₀=I): |усиление−1|=0.0000 (≤0.02), риск видимой полосы 1.723e-28 (≤1e-4·R_tot), риск тонкой 9.316e-25 (≤1e-6·R_tot). Полосы разделены: в неидентифицируемой решение = приор по построению'] = <built-in method get of dict object at 0x7f79f09384c0>('T1', [])
+E        +    where <built-in method get of dict object at 0x7f79f09384c0> = {'T0': [], 'T1': ['T1a known-answer: тождество восстановлено (A₀=I): |усиление−1|=0.0000 (≤0.02), риск видимой полосы ...316e-25 (≤1e-6·R_tot). Полосы разделены: в неидентифицируемой решение = приор по построению'], 'T2': [], 'T3': [], ...}.get
+E        +      where {'T0': [], 'T1': ['T1a known-answer: тождество восстановлено (A₀=I): |усиление−1|=0.0000 (≤0.02), риск видимой полосы ...316e-25 (≤1e-6·R_tot). Полосы разделены: в неидентифицируемой решение = приор по построению'], 'T2': [], 'T3': [], ...} = _gate_run()
+
+experiments/e16/test_prism_map2.py:345: AssertionError
+_____________________ test_gates_no_unattributed_failures ______________________
+
+    def test_gates_no_unattributed_failures():
+        """Ни один FAIL не должен оставаться «без группы» — иначе появился гейт вне реестра."""
+        run = _gate_run()
+>       unattributed = [f for f in run["all"] if not any(f.startswith(g) for g in _GROUPS)]
+                                   ^^^^^^^^^^
+E       KeyError: 'all'
+
+experiments/e16/test_prism_map2.py:351: KeyError
+=========================== short test summary info ============================
+FAILED experiments/e16/test_prism_map2.py::test_gate_group[T1] - AssertionErr...
+FAILED experiments/e16/test_prism_map2.py::test_gates_no_unattributed_failures
+2 failed, 6 passed in 36.11s

@@ -1,0 +1,20 @@
+AT0_5 start 2026-11-14T03:40:19.823210 py=3.13.14 np=2.5.2 smoke=False
+field selfcheck: OK (G1 G2 G3 G6 G7 T-k period-2 iid vpath jclean bounds)
+G1′: field.py sha bcc607c561f95e3e + _selfcheck ok
+G0: gen sha f142f297ec16209d gen_sha_ok 64/64; decode_probe[chat_0]=' theme version.\nThe theme version is the'; decode_probe[math_0]='0 granola bars for each person. Ava want'; decode_probe[code_0]="'s raw materials to TAC's warehouse. TAC"; decode_probe[own_w0]=' 3-hour class on how to make delicious B'
+G0 sources: corpus токенов 0/16 → not_testable (G16, унаследовано)
+degen (T0.1 флаг): 43/96; non-degen пул: 53
+paths: 480 клеток из 480 (skip 0, K_i < 16; S1 телескоп — assert в build_paths)
+real-метрики: 480 клеток
+S0 ok; S2 iid: mean=0.000593 target=-0.002618 ok=True; S3 AR(1): mean=0.4965 ok=True
+S4 period-2: r_even384=0.00e+00 r_odd383=2.61e-03 (=1/N=2.61e-03); S5 circ dev=5.91e-16 (lin wrap 1.58e-01); S8 spread=2.78e-16
+S9 якорь T0.1: 478 клеток, max_dev=0.00e+00, absent_T01=['own_w0|L1', 'own_w4|L1']
+клетки: 480 (часть 1+2)
+Traceback (most recent call last):
+  File "/home/survivor/work/prism/experiments/AT0_5_gencheck.py", line 1024, in <module>
+    main()
+    ~~~~^^
+  File "/home/survivor/work/prism/experiments/AT0_5_gencheck.py", line 896, in main
+    assert g8_ok, f"G8 (negative control) FAILED: {gates['G8_null']}"
+           ^^^^^
+AssertionError: G8 (negative control) FAILED: {'n_cells': 2400, 'n_short_k_lt_33': 125, 'median_ratio_tail_over_sd_null': 4.294547013211812, 'median_sd_null': 0.00010125419817126151, 'median_fdc_null': 1.4736027001156884e-05, 'frac_dcma1_cov': 0.09083333333333334, 'selected_dist_null': {'r16p1': 40, 'r32p4': 125, 'r8p1': 1322, 'r8p2': 764, 'r8p4': 149}, 'require': 'median |tail_excess|/sd_null ≤ 3.0 (D-совместный null: sd_null — из D-мерной симуляции per (doc,L,seed); хвост k>b разорван, DC-базовая безцентрового ACF вычитается) и cov ≥ 0.9; распределение selected — reportable (внутри-блок структура k<b сохраняется)', 'ok': False}

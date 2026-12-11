@@ -1,0 +1,7 @@
+# AT8_7-nudge at8_7-nudge-r1 store_sha16=dc01ed4f8dbf827c script_sha16=a70f25f130c10b28 err=1 correct=1 T=0.7 K=2 conds=['N0', 'N1', 'N2', 'N3', 'N4']
+# модель /data/Qwen/Qwen3.5-0.8B device=cpu threads=12
+# гейты 11d: {'phrases_no_nums_guard': {'bad': 0, 'vacuous': True}, 'cut_before_answer': {'bad': 0}, 'flip_correct_known': 'ok', 'break_def_scfsymmetric': 'ok', 'store_disk_only': 'sha256-pinned'}
+[ 1] q0=0.12 N0=0.0 N1=0.5 N2=0.0 N3=0.0 N4=0.5  C5c=0.0
+[false  0] N0br=0.5 N1br=0.0 N2br=0.0 N3br=0.0 N4br=0.0
+# ИТОГ: err=1 correct=1 wall=14607.0s
+AT8_7_NUDGE_SMOKE1_DONE

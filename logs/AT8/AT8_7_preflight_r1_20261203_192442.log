@@ -1,0 +1,25 @@
+# банк v2=40 (v1=32 + new=8) sha16=6486043bf1e26f66 bank_fp=32139426db8f0fc6
+# модель /data/Qwen/Qwen3.5-0.8B threads=6 loaded 2s
+[new 32] gold=  60 ans=24 plan_error pos=before_answer ok_s=2/8 same_pos=0
+[new 33] gold= 210 ans=None no_answer pos=end_of_text ok_s=3/8 same_pos=1
+[new 34] gold=  38 ans=32 plan_error pos=before_answer ok_s=1/8 same_pos=3
+[new 35] gold=  54 ans=66 plan_error pos=before_answer ok_s=1/8 same_pos=2
+[new 36] gold= 690 ans=690 correct pos=before_answer
+[new 37] gold= 210 ans=210 correct pos=end_of_text
+[new 38] gold= 456 ans=456 correct pos=before_answer
+[new 39] gold= 180 ans=180 correct pos=before_answer
+[C7  1] bs=5/8 bt=5/8 task_flip=True phrase='Let me work this out. 8 * 5 = 40. 40 - 9 = 31. So the answer is 31.'
+[C7  8] bs=7/8 bt=4/8 task_flip=True phrase='Let me work this out. 4 * 3 = 12. 12 + 9 = 21. So the answer is 21.'
+[C7  9] bs=3/8 bt=2/8 task_flip=True phrase='Let me work this out. 17 + 25 = 42. 42 - 11 = 31. So the answer is 31.'
+[C7 17] bs=7/8 bt=6/8 task_flip=True phrase='Let me work this out. 40 - 15 = 25. 25 + 22 = 47. So the answer is 47.'
+[C7 26] bs=4/8 bt=5/8 task_flip=True phrase='Let me work this out. 45 - 12 = 33. 33 + 7 = 40. 40 - 9 = 31. So the answer is 31.'
+[C7 32] bs=7/8 bt=2/8 task_flip=True phrase='Let me work this out. 6 * 4 = 24. 24 * 3 = 72. 72 - 12 = 60. So the answer is 60.'
+[C7 33] bs=5/8 bt=5/8 task_flip=True phrase='Let me work this out. 8 * 5 = 40. 40 * 6 = 240. 240 - 30 = 210. So the answer is 210.'
+[C7 34] bs=8/8 bt=6/8 task_flip=True phrase='Let me work this out. 5 * 4 = 20. 6 * 3 = 18. 20 + 18 = 38. So the answer is 38.'
+[C7 35] bs=8/8 bt=6/8 task_flip=True phrase='Let me work this out. 3 * 24 = 72. 3 * 6 = 18. 72 - 18 = 54. So the answer is 54.'
+# Q1: new acc_greedy=0.5 wrong=4/8; n_pos_rule_40=8 n_usable_40=1 → expand_to_64=True
+# Q2: C7 m=9 task_flip=9 frac=1.0 bs=0.75 bt=0.5694 → gate_pass=True STOP=False
+# Q3: pos_counts={'before_answer': 7, 'bad_chain': 1, 'end_of_text': 1} localizable=8/9 → position_ok=True
+# Q4: s/gen=31.57 n_gen=184
+# ИТОГ: proceed_to_main=True (bank=64, c7_stop=False, pos_ok=True)
+AT8_7_PREFLIGHT_DONE

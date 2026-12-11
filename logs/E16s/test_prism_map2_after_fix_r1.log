@@ -1,0 +1,23 @@
+PASS T0 формулы λ_rel=0.001: ||ΔÂ||=1.73e-13  sse 6614.4718 vs 6614.4718  dof 46.3264 vs 46.3264
+PASS T0 формулы λ_rel=0.1: ||ΔÂ||=4.35e-15  sse 6697.5261 vs 6697.5261  dof 35.1590 vs 35.1590
+PASS T0 формулы λ_rel=1.0: ||ΔÂ||=1.66e-15  sse 6875.4199 vs 6875.4199  dof 18.2850 vs 18.2850
+   спектр: eff.rank=19.51 (на реальном корпусе l=11 было 8.13 при D=1024)
+   T1a новая (A₀=I): GCV λ_rel=1.0e-01 df=159.6 усиление=1.0000 R_thin/R_tot=0.823
+FAIL T1a known-answer: тождество восстановлено (A₀=I): |усиление−1|=0.0000 (≤0.02), доля тонкой полосы 0.8227 (≤0.01)
+   T1b прежняя (A₀=0): GCV λ_rel=1.0e-06 df=930.6 усиление=0.9088 R_thin/R_tot=1.000
+PASS T1b обнаружитель: прежняя машина (A₀=0) ПРОВАЛИВАЕТ тот же тест: |усиление−1|=0.0912, доля тонкой 0.9998 — если бы прошло, гейт ничего не обнаруживает
+PASS T2 null-направление λ=0.0: max|Â−A₀| в g=0 = 0.0e+00 (ожидалось ровно 0), конечно = True
+FAIL T2 null-направление λ=1e-06: max|Â−A₀| в g=0 = 2.6e+06 (ожидалось ровно 0), конечно = True
+FAIL T2 null-направление λ=1.0: max|Â−A₀| в g=0 = 2.6e+00 (ожидалось ровно 0), конечно = True
+   T3 новая (A₀=I): межфолд.неустойч=0.0000
+Traceback (most recent call last):
+  File "/home/survivor/work/prism/experiments/e16/test_prism_map2.py", line 281, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/survivor/work/prism/experiments/e16/test_prism_map2.py", line 202, in main
+    A_b, _ = P2.solve_generalized_ridge(ev_tr, V_tr.T @ btr, P2.prior_mean(I, V_tr),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/survivor/work/prism/tools/prism_map2.py", line 115, in solve_generalized_ridge
+    if lam > 0:
+       ^^^^^^^
+TypeError: '>' not supported between instances of 'NoneType' and 'int'

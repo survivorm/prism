@@ -1,0 +1,35 @@
+[13:38:59] start smoke=True sha=3b5e3ee7dd commit=2670cc93
+[13:38:59] store OK docs=32 rows=1931 main=498 c4=249
+[13:39:07] Σ wall=8.1s O1=7.1e-15 O2=2.0e-15 min_eig=2.189e-04
+[13:49:13] G-C5-identity rel=1.153e-15; стены: c0=6.0s de=4.0s c2=6.3s c3=573.2s c5=27.8s
+[13:49:19] G-a=0.000e+00 usageΣ=498 C1 wall=6.5s
+[13:49:19] меток 15; perm-множеств 6/6 различны
+[13:49:45] pass S0a: D=0.202550 wall=16s
+[13:50:03] pass S0b0: D=0.524399 wall=14s
+[13:50:20] pass C5map: D=2.286376 wall=14s
+[13:50:37] pass S0b1: D=2.045125 wall=14s
+[13:50:38] PILOT 700.0s; цены pass'ов [15.8, 13.6, 14.2, 13.8]
+[13:50:57] pass shuf00: D=2.105461 wall=16s
+[13:51:17] pass shuf01: D=2.137012 wall=15s
+[13:51:34] pass shuf02: D=2.003537 wall=14s
+[13:51:52] pass shuf03: D=2.085998 wall=15s
+[13:52:12] pass shuf04: D=2.218870 wall=16s
+[13:52:30] pass S0b2: D=1.976598 wall=14s
+[13:52:49] pass S0d: D=2.127936 wall=15s
+[13:53:10] pass C0map: D=0.571370 wall=17s
+[13:53:27] pass C0pmap: D=2.284141 wall=14s
+[13:53:47] pass C1map: D=0.122175 wall=16s
+[13:54:10] pass C2map: D=2.285281 wall=18s
+[13:54:33] pass MERGE: D=2.222028 wall=18s
+[14:14:39] C4: base=2.302751 wall=1206.6s pos_damage=2.80474
+[14:15:11] pass C4greedy: D=0.123005 wall=22s
+[14:15:11] Q-A C0: ρ=-0.5529 решающий[-0.757,-0.250] => NO
+[14:15:11] Q-A C0p: ρ=-0.2672 решающий[-0.565,0.093] => NO
+[14:15:11] Q-A C1: ρ=0.5967 решающий[0.311,0.784] => UNANSWERABLE
+[14:15:11] Q-A C2: ρ=-0.5946 решающий[-0.782,-0.308] => NO
+[14:15:11] Q-A C3: ρ=-0.2170 решающий[-0.528,0.145] => NO
+[14:15:11] Q-A C5: ρ=-0.5970 решающий[-0.784,-0.311] => NO
+[14:15:11] Q-B r(map)=6/6 D_map=2.286376 med=2.105461 sd=0.078283 Δ_obs=-2.31σ => ANSWER_NEGATIVE
+[14:15:11] Gate C0 Δ=-21.908 lo=-27.972 => False | C0′ Δ=-0.029 lo=-0.071 => False
+[14:15:11] Q-C front=2 best=C1map cheap=S0a ΔD=0.08037507231904387 SE=0.01356467493471651 suff=False
+[14:15:11] ARTEFACT /tmp/exp128_sb6_tb8_alloc_smoke.json verified=False QB=NOT_VERIFIED QC=NOT_VERIFIED wall=2174s

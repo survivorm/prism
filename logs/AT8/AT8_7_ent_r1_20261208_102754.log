@@ -1,0 +1,74 @@
+# AT8_7-ent at8_7-ent-r1 store_sha16=dc01ed4f8dbf827c script_sha16=e27c1b5a270a7325 tasks=64 win=±15
+# модель /data/Qwen/Qwen3.5-0.8B V=248320 threads=4
+# гейты 11d: uniform H=12.42247009 (lnV=…) degenerate ok
+[ 0] ok=True rule=before_answer L=63 t_dec=57 t_peak=56 (d=-1) w_max=3.716 base=0.298 ctr=+3.418 gap_pk=0.097
+[ 1] ok=False rule=before_answer L=64 t_dec=57 t_peak=47 (d=-10) w_max=3.582 base=1.114 ctr=+2.468 gap_pk=0.050
+[ 2] ok=True rule=before_answer L=112 t_dec=105 t_peak=102 (d=-3) w_max=2.074 base=0.360 ctr=+1.714 gap_pk=0.004
+[ 3] ok=True rule=end_of_text L=200 t_dec=199 t_peak=189 (d=-10) w_max=1.711 base=0.052 ctr=+1.659 gap_pk=0.339
+[ 4] ok=True rule=before_answer L=46 t_dec=40 t_peak=39 (d=-1) w_max=4.117 base=0.492 ctr=+3.625 gap_pk=0.037
+[ 5] ok=False rule=end_of_text L=225 t_dec=224 t_peak=214 (d=-10) w_max=0.519 base=0.010 ctr=+0.509 gap_pk=0.834
+[ 6] ok=False rule=before_answer L=76 t_dec=69 t_peak=59 (d=-10) w_max=3.305 base=0.188 ctr=+3.116 gap_pk=0.175
+[ 7] ok=True rule=before_answer L=117 t_dec=111 t_peak=110 (d=-1) w_max=3.713 base=0.098 ctr=+3.615 gap_pk=0.114
+[ 8] ok=False rule=end_of_text L=227 t_dec=226 t_peak=220 (d=-6) w_max=0.529 base=0.130 ctr=+0.399 gap_pk=0.899
+[ 9] ok=False rule=bad_chain L=68 t_dec=48 t_peak=60 (d=+12) w_max=3.507 base=0.137 ctr=+3.370 gap_pk=0.026
+[10] ok=True rule=before_answer L=104 t_dec=97 t_peak=96 (d=-1) w_max=1.839 base=0.091 ctr=+1.748 gap_pk=0.168
+[11] ok=True rule=before_answer L=42 t_dec=36 t_peak=41 (d=+5) w_max=3.485 base=0.300 ctr=+3.184 gap_pk=0.229
+[12] ok=True rule=before_answer L=73 t_dec=67 t_peak=66 (d=-1) w_max=3.156 base=0.620 ctr=+2.536 gap_pk=0.097
+[13] ok=False rule=bad_chain L=74 t_dec=51 t_peak=65 (d=+14) w_max=3.633 base=0.277 ctr=+3.356 gap_pk=0.056
+[14] ok=True rule=before_answer L=51 t_dec=45 t_peak=44 (d=-1) w_max=4.212 base=0.906 ctr=+3.306 gap_pk=0.064
+[15] ok=True rule=before_answer L=65 t_dec=59 t_peak=58 (d=-1) w_max=3.140 base=0.176 ctr=+2.963 gap_pk=0.017
+[16] ok=True rule=before_answer L=61 t_dec=54 t_peak=53 (d=-1) w_max=4.561 base=0.520 ctr=+4.040 gap_pk=0.010
+[17] ok=False rule=before_answer L=64 t_dec=58 t_peak=57 (d=-1) w_max=3.624 base=0.414 ctr=+3.210 gap_pk=0.022
+[18] ok=True rule=end_of_text L=195 t_dec=194 t_peak=187 (d=-7) w_max=1.002 base=0.039 ctr=+0.963 gap_pk=0.564
+[19] ok=True rule=before_answer L=77 t_dec=70 t_peak=69 (d=-1) w_max=2.991 base=0.280 ctr=+2.711 gap_pk=0.179
+[20] ok=True rule=before_answer L=62 t_dec=56 t_peak=55 (d=-1) w_max=3.714 base=0.826 ctr=+2.888 gap_pk=0.231
+[21] ok=True rule=before_answer L=95 t_dec=88 t_peak=87 (d=-1) w_max=2.213 base=0.187 ctr=+2.026 gap_pk=0.167
+[22] ok=True rule=before_answer L=107 t_dec=100 t_peak=99 (d=-1) w_max=2.216 base=0.067 ctr=+2.149 gap_pk=0.379
+[23] ok=True rule=before_answer L=82 t_dec=76 t_peak=81 (d=+5) w_max=3.466 base=0.227 ctr=+3.240 gap_pk=0.020
+[24] ok=True rule=before_answer L=90 t_dec=83 t_peak=82 (d=-1) w_max=1.823 base=0.088 ctr=+1.735 gap_pk=0.442
+[25] ok=True rule=end_of_text L=233 t_dec=232 t_peak=222 (d=-10) w_max=0.064 base=0.020 ctr=+0.043 gap_pk=0.992
+[26] ok=False rule=before_answer L=69 t_dec=63 t_peak=62 (d=-1) w_max=4.336 base=0.696 ctr=+3.640 gap_pk=0.091
+[27] ok=True rule=end_of_text L=212 t_dec=211 t_peak=202 (d=-9) w_max=1.866 base=0.032 ctr=+1.833 gap_pk=0.300
+[28] ok=True rule=end_of_text L=224 t_dec=223 t_peak=221 (d=-2) w_max=0.028 base=0.041 ctr=-0.013 gap_pk=0.994
+[29] ok=True rule=before_answer L=169 t_dec=162 t_peak=161 (d=-1) w_max=1.760 base=0.124 ctr=+1.636 gap_pk=0.243
+[30] ok=True rule=before_answer L=90 t_dec=83 t_peak=82 (d=-1) w_max=2.257 base=0.046 ctr=+2.211 gap_pk=0.266
+[31] ok=True rule=before_answer L=72 t_dec=66 t_peak=65 (d=-1) w_max=3.533 base=0.560 ctr=+2.973 gap_pk=0.162
+[32] ok=False rule=before_answer L=139 t_dec=132 t_peak=129 (d=-3) w_max=3.507 base=0.196 ctr=+3.311 gap_pk=0.074
+[33] ok=False rule=end_of_text L=236 t_dec=235 t_peak=231 (d=-4) w_max=0.290 base=0.035 ctr=+0.255 gap_pk=0.887
+[34] ok=False rule=before_answer L=105 t_dec=99 t_peak=96 (d=-3) w_max=3.434 base=0.346 ctr=+3.087 gap_pk=0.034
+[35] ok=False rule=before_answer L=88 t_dec=82 t_peak=81 (d=-1) w_max=3.234 base=0.506 ctr=+2.728 gap_pk=0.259
+[36] ok=True rule=before_answer L=95 t_dec=87 t_peak=86 (d=-1) w_max=2.461 base=0.168 ctr=+2.292 gap_pk=0.328
+[37] ok=True rule=end_of_text L=230 t_dec=229 t_peak=218 (d=-11) w_max=1.019 base=0.053 ctr=+0.967 gap_pk=0.349
+[38] ok=True rule=before_answer L=122 t_dec=114 t_peak=113 (d=-1) w_max=1.802 base=0.159 ctr=+1.643 gap_pk=0.371
+[39] ok=True rule=before_answer L=104 t_dec=96 t_peak=95 (d=-1) w_max=2.412 base=0.189 ctr=+2.222 gap_pk=0.033
+[40] ok=True rule=before_answer L=46 t_dec=40 t_peak=39 (d=-1) w_max=3.915 base=0.545 ctr=+3.371 gap_pk=0.181
+[41] ok=True rule=before_answer L=39 t_dec=33 t_peak=32 (d=-1) w_max=3.575 base=0.281 ctr=+3.294 gap_pk=0.048
+[42] ok=True rule=before_answer L=100 t_dec=92 t_peak=91 (d=-1) w_max=3.974 base=0.348 ctr=+3.626 gap_pk=0.066
+[43] ok=True rule=before_answer L=54 t_dec=48 t_peak=47 (d=-1) w_max=4.043 base=0.569 ctr=+3.474 gap_pk=0.035
+[44] ok=True rule=before_answer L=97 t_dec=91 t_peak=90 (d=-1) w_max=3.475 base=0.479 ctr=+2.996 gap_pk=0.092
+[45] ok=True rule=before_answer L=67 t_dec=61 t_peak=60 (d=-1) w_max=4.120 base=0.548 ctr=+3.572 gap_pk=0.117
+[46] ok=True rule=before_answer L=75 t_dec=68 t_peak=67 (d=-1) w_max=2.619 base=0.313 ctr=+2.306 gap_pk=0.045
+[47] ok=False rule=before_answer L=113 t_dec=107 t_peak=109 (d=+2) w_max=0.985 base=0.280 ctr=+0.705 gap_pk=0.660
+[48] ok=False rule=before_answer L=51 t_dec=45 t_peak=50 (d=+5) w_max=3.993 base=0.451 ctr=+3.543 gap_pk=0.013
+[49] ok=False rule=before_answer L=94 t_dec=87 t_peak=86 (d=-1) w_max=3.899 base=0.638 ctr=+3.260 gap_pk=0.104
+[50] ok=True rule=end_of_text L=231 t_dec=230 t_peak=217 (d=-13) w_max=1.714 base=0.029 ctr=+1.685 gap_pk=0.120
+[51] ok=False rule=before_answer L=121 t_dec=115 t_peak=114 (d=-1) w_max=3.571 base=0.960 ctr=+2.611 gap_pk=0.069
+[52] ok=False rule=before_answer L=59 t_dec=53 t_peak=52 (d=-1) w_max=3.716 base=0.736 ctr=+2.980 gap_pk=0.059
+[53] ok=False rule=end_of_text L=231 t_dec=230 t_peak=221 (d=-9) w_max=0.012 base=0.003 ctr=+0.009 gap_pk=0.999
+[54] ok=True rule=before_answer L=113 t_dec=106 t_peak=105 (d=-1) w_max=2.973 base=0.095 ctr=+2.879 gap_pk=0.229
+[55] ok=False rule=end_of_text L=235 t_dec=234 t_peak=219 (d=-15) w_max=0.027 base=0.007 ctr=+0.020 gap_pk=0.996
+[56] ok=True rule=before_answer L=120 t_dec=113 t_peak=112 (d=-1) w_max=3.814 base=0.500 ctr=+3.314 gap_pk=0.037
+[57] ok=False rule=end_of_text L=235 t_dec=234 t_peak=226 (d=-8) w_max=0.245 base=0.018 ctr=+0.227 gap_pk=0.904
+[58] ok=False rule=bad_chain L=97 t_dec=69 t_peak=56 (d=-13) w_max=1.827 base=0.237 ctr=+1.590 gap_pk=0.125
+[59] ok=False rule=before_answer L=128 t_dec=120 t_peak=107 (d=-13) w_max=2.163 base=1.277 ctr=+0.886 gap_pk=0.040
+[60] ok=False rule=before_answer L=59 t_dec=51 t_peak=42 (d=-9) w_max=4.202 base=1.319 ctr=+2.883 gap_pk=0.041
+[61] ok=True rule=before_answer L=117 t_dec=110 t_peak=115 (d=+5) w_max=1.469 base=0.377 ctr=+1.091 gap_pk=0.270
+[62] ok=True rule=before_answer L=98 t_dec=90 t_peak=89 (d=-1) w_max=3.667 base=0.124 ctr=+3.544 gap_pk=0.011
+[63] ok=True rule=before_answer L=111 t_dec=103 t_peak=102 (d=-1) w_max=3.310 base=0.197 ctr=+3.113 gap_pk=0.044
+# alignment: 0/4956 (rate=0.0000) numpy_cross=1.43e-06
+# Позиция: all={'n': 64, 'in_moment': 41, 'before': 17, 'after': 6, 'mean_d': -2.59, 'median_d': -1.0} err={'n': 23, 'in_moment': 9, 'before': 11, 'after': 3, 'mean_d': -3.74, 'median_d': -3.0} cor={'n': 41, 'in_moment': 32, 'before': 6, 'after': 3, 'mean_d': -1.95, 'median_d': -1.0}
+# Высота: err_med=3.433797 cor_med=2.990839 Δ=-0.2288 p=0.7531
+# Контраст: err_med=2.72761 cor_med=2.710846 Δ=-0.3838 p=0.9045
+# Форма (gap в пике): err_med=0.090922 cor_med=0.162298 Δ=0.1154 p=0.9325
+# ИТОГ: tasks=64 align_rate=0.0000 wall=178.5s
+AT8_7_ENT_DONE

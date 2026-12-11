@@ -1,0 +1,20 @@
+FAIL §2.1 R_Frob: аналит=42.274 (bias 29.361 + var 12.913) vs MC=0.026
+PASS §2.2 R★_аналит=36.7621 ≤ min_c R(c)=72.9095 (c*=0.713)
+PASS §2.2 regret A0=0/R★ = 1.1499 ≥ 1
+PASS §2.2 w*(формула) совпадает с реализацией
+FAIL B5 tr(S)=39.9894 == Σw=30.1160 (это на ОДИН столбец карты)
+PASS B5 для суммарного SSE по D столбцам df обязан быть D·Σw=1204.6, а Σw=30.116 — ошибка в 40 раз
+PASS B2 known-answer Δ-версия λ=0: max|Â−I|=0.00e+00 (ровно 0 ⇒ fp-порог)
+PASS B2 known-answer Δ-версия λ=1e-06: max|Â−I|=0.00e+00 (ровно 0 ⇒ fp-порог)
+PASS B2 known-answer Δ-версия λ=0.5: max|Â−I|=0.00e+00 (ровно 0 ⇒ fp-порог)
+PASS B2 known-answer Δ-версия λ=1000: max|Â−I|=0.00e+00 (ровно 0 ⇒ fp-порог)
+PASS B2 R_tot=0 ⇒ R_thin/R_tot = 0/0 (делёж на ноль в отчёте)
+PASS 4.5 band-маска: det=-1.0, λ_min=-0.414 < 0
+FAIL 4.5 G=I: G∘M = M, λ_min=1.000 ⇒ «грамма» не грамма
+/tmp/verify_review_claims.py:91: RuntimeWarning: invalid value encountered in log
+  er = lambda A: float(np.exp(-(lambda p: (p * np.log(p + 1e-300)).sum())(np.linalg.eigvalsh(A) / np.linalg.eigvalsh(A).sum())))
+FAIL 4.5 negative-control: eff.rank nan → nan ↑ при сжатии недиагоналей
+FAIL B4 bad-leverage: сдвиг LS=0.0013, Huber-IRLS=0.0004 ⇒ robust-по-остаткам НЕ спасает (опровергнуто)
+PASS B4 vertical: сдвиг LS=0.6503 vs Huber=0.0027 (Huber лучше ⇒ сценарии разные)
+PASS B1 α≠β: λ'=α²λ, приор 0 ⇒ Â'2.22e-16= (β/α)Â — эквивариантно
+PASS B1 при фиксированном приор I эквивариантность нарушена: невязка=0.0082 > 0 ⇒ T7 с фикс. A0=I обязан FAIL по построению

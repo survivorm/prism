@@ -1,0 +1,73 @@
+=== chain старт 2026-11-20T21:17:04: s1 s2 s3 s4 s5 s6
+[21:17:04] --- s1
+собрано: 797 строк ячейки, sha стадии 561c9cad46c47257
+[21:17:07] pushed voroninmichael/prism-phi-s1 (версия version 1)
+[21:17:09] state=RUNNING
+[21:29:24] state=COMPLETE
+tools/kaggle_stage.sh: line 106: syntax error near unexpected token `open'
+tools/kaggle_stage.sh: line 106: `  "$PRISM_DIR/.venv/bin/python" -c "import ast,sys; ast.parse(open('$STAGEFILE').read()); print('AST ok')"'
+[21:29:24] --- s2
+собрано: 771 строк ячейки, sha стадии c56edefe7735bd4d
+[21:29:30] pushed voroninmichael/prism-phi-s2 (версия version 1)
+[21:29:32] state=RUNNING
+[21:32:36] state=COMPLETE
+STAGE_OK s2 sha16=2a90458acefd84f0 ok duration=78.7 models=5 errors=0 truncated=False
+[21:32:38] --- s3
+собрано: 814 строк ячейки, sha стадии d99864642db4e312
+[21:32:44] pushed voroninmichael/prism-phi-s3 (версия version 1)
+[21:32:45] state=RUNNING
+[21:35:49] state=COMPLETE
+STAGE_FAIL s3 pull
+[21:38:05] --- s4
+собрано: 787 строк ячейки, sha стадии 270554ba5775398d
+[21:38:11] pushed voroninmichael/prism-phi-s4 (версия version 1)
+[21:38:13] state=RUNNING
+[21:41:16] state=COMPLETE
+STAGE_OK s4 sha16=524542200d2310d5 ok duration=92.0 models=0 errors=6 truncated=False
+[21:41:18] --- s5
+собрано: 792 строк ячейки, sha стадии a00217e2b1eb64f1
+[21:41:23] pushed voroninmichael/prism-phi-s5 (версия version 1)
+[21:41:25] state=RUNNING
+=== chain старт 2026-11-20T22:05:04: s1 s2 s3 s4 s5 s6
+[22:05:04] --- s1
+  на Kaggle есть COMPLETE, но артефакт чужой/пустой (sha=561c9cad46c47257 data=0) — будет новый пуш
+собрано: 836 строк ячейки, sha стадии 295f5a9b99578631
+[22:05:13] pushed voroninmichael/prism-phi-s1 (версия version 2)
+[22:05:15] state=RUNNING
+[22:19:03] state=COMPLETE
+STAGE_OK s1 sha16=85be669902de25b3 ok duration=727.8 models=32 errors=1 truncated=False data_models=1
+[22:19:05] --- s2
+  на Kaggle есть COMPLETE, но артефакт чужой/пустой (sha=c56edefe7735bd4d data=5) — будет новый пуш
+собрано: 813 строк ячейки, sha стадии 51d37c06368df84d
+[22:19:12] pushed voroninmichael/prism-phi-s2 (версия version 2)
+[22:19:13] state=RUNNING
+[22:22:17] state=COMPLETE
+STAGE_OK s2 sha16=8c8ab15412f139fa ok duration=108.9 models=2 errors=3 truncated=False data_models=1
+[22:22:19] --- s3
+  на Kaggle есть COMPLETE, но артефакт чужой/пустой (sha=d99864642db4e312 data=0) — будет новый пуш
+собрано: 856 строк ячейки, sha стадии c147ec447df0b2b0
+[22:22:25] pushed voroninmichael/prism-phi-s3 (версия version 2)
+[22:22:27] state=RUNNING
+[22:27:02] state=COMPLETE
+STAGE_OK s3 sha16=9522a5cbcb338adc ok duration=174.7 models=5 errors=1 truncated=False data_models=1
+[22:27:04] --- s4
+  на Kaggle есть COMPLETE, но артефакт чужой/пустой (sha=270554ba5775398d data=0) — будет новый пуш
+собрано: 842 строк ячейки, sha стадии 243cf61142c540f0
+[22:27:11] pushed voroninmichael/prism-phi-s4 (версия version 2)
+[22:27:13] state=RUNNING
+[22:31:50] state=COMPLETE
+STAGE_OK s4 sha16=5845d6e800594f82 ok duration=225.7 models=6 errors=0 truncated=False data_models=1
+[22:31:53] --- s5
+  на Kaggle есть COMPLETE, но артефакт чужой/пустой (sha=a00217e2b1eb64f1 data=9) — будет новый пуш
+собрано: 835 строк ячейки, sha стадии c2a8a5c35ae6bca1
+[22:32:03] pushed voroninmichael/prism-phi-s5 (версия version 2)
+[22:32:05] state=RUNNING
+[22:39:46] state=COMPLETE
+STAGE_OK s5 sha16=4ca304d3eea92555 ok duration=342.4 models=9 errors=0 truncated=False data_models=1
+[22:39:49] --- s6
+собрано: 814 строк ячейки, sha стадии 8ca22d401e438d5a
+[22:39:54] pushed voroninmichael/prism-phi-s6 (версия version 1)
+[22:39:56] state=RUNNING
+[22:49:09] state=COMPLETE
+STAGE_OK s6 sha16=6bdfbab5eba3e25f ok duration=429.7 models=5 errors=0 truncated=False data_models=1
+SUMMARY ok=s1 s2 s3 s4 s5 s6 already=нет fail=нет

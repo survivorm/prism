@@ -1,0 +1,7 @@
+# AT8_7-cor at8_7-corr-r1 store_sha16=dc01ed4f8dbf827c script_sha16=ef3bd1010c3f96fb err_site=1 false=1 T=0.7 K=8
+# модель /data/Qwen/Qwen3.5-0.8B device=cpu threads=4
+# гейты 11d: {'sc_phrase_no_nums': {'bad': 0}, 'flip_correct_known': 'ok', 'final_answer_last': 'ok', 'vr_prompt_sanity': 'ok'}
+[ 1] q0=0.12 SC fc=1/8 fa=5/8 VR fix=0/8  (якоря C5c=0.0 C1c=0.0 C7c=0.875)
+[false  0] VRf break=2/8 SCf break=0.0
+# ИТОГ: err_site=1 false=1 wall=1687.5s
+AT8_7_CORR_SMOKE1_DONE

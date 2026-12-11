@@ -1,0 +1,63 @@
+[{"stream_name":"stdout","time":9.320069625,"data":"[tk][     0.4s] start exp128_tb8_alloc_r3k git_sha=985a215c18 runtime_sha=4512d4143f local_sha=67655bd50f build_commit=f7bd3331 store=/kaggle/input/datasets/voroninmichael/prism-e16s-sb2-store/sb2_store_b4.pt cands=1 dev=Tesla T4\n"}
+,{"stream_name":"stdout","time":18.299509694,"data":"[tk][     9.4s] store sha OK 10a492ca61a4065c bytes=1589919356\n"}
+,{"stream_name":"stdout","time":18.334433553,"data":"[tk][     9.4s] store docs=512 rows=30748 main=7938 c4=3979\n"}
+,{"stream_name":"stdout","time":19.916443019,"data":"[tk][    11.0s] Σ wall=1.0s O1=0.0e+00(pre 0.0e+00) O2=1.5e-15 min_eig=6.863e-04\n"}
+,{"stream_name":"stdout","time":44.68903528,"data":"[tk][    35.7s] C5-ident=1.99e-15 стены: c0=1.7 de=1.8 c2=1.6 c3=11.2 c5=8.3\n"}
+,{"stream_name":"stdout","time":96.606415211,"data":"[tk][    87.7s] G-a=0.000e+00 C1 wall=0.5s (GPU-readout) flips=0/7938 margin_q01=0.012\n"}
+,{"stream_name":"stdout","time":96.61662387,"data":"[tk][    87.7s] меток 32, perm-множеств различны 21/21\n"}
+,{"stream_name":"stdout","time":108.597646016,"data":"[tk][    99.7s] pass S0a D=0.211507 wall=7.4s\n"}
+,{"stream_name":"stdout","time":117.075274006,"data":"[tk][   108.1s] pass S0b0 D=0.506464 wall=7.3s\n"}
+,{"stream_name":"stdout","time":125.560158872,"data":"[tk][   116.6s] pass C5map D=2.307050 wall=7.4s\n"}
+,{"stream_name":"stdout","time":134.128798629,"data":"[tk][   125.2s] pass S0b1 D=2.087509 wall=7.5s\n"}
+,{"stream_name":"stdout","time":134.191451442,"data":"[tk][   125.2s] PILOT 125.2s цены [7.4, 7.3, 7.4, 7.5]\n"}
+,{"stream_name":"stdout","time":142.729097663,"data":"[tk][   133.8s] pass shuf00 D=2.124099 wall=7.5s\n"}
+,{"stream_name":"stdout","time":151.405947935,"data":"[tk][   142.5s] pass shuf01 D=2.154927 wall=7.6s\n"}
+,{"stream_name":"stdout","time":160.164138602,"data":"[tk][   151.2s] pass shuf02 D=2.029264 wall=7.7s\n"}
+,{"stream_name":"stdout","time":169.124038992,"data":"[tk][   160.2s] pass shuf03 D=2.089999 wall=7.7s\n"}
+,{"stream_name":"stdout","time":178.028528918,"data":"[tk][   169.1s] pass shuf04 D=2.241681 wall=7.8s\n"}
+,{"stream_name":"stdout","time":186.91005941,"data":"[tk][   178.0s] pass shuf05 D=0.434752 wall=7.8s\n"}
+,{"stream_name":"stdout","time":195.807627233,"data":"[tk][   186.9s] pass shuf06 D=2.144994 wall=7.8s\n"}
+,{"stream_name":"stdout","time":204.708712371,"data":"[tk][   195.8s] pass shuf07 D=2.153852 wall=7.8s\n"}
+,{"stream_name":"stdout","time":213.608940149,"data":"[tk][   204.7s] pass shuf08 D=2.036277 wall=7.8s\n"}
+,{"stream_name":"stdout","time":222.452266929,"data":"[tk][   213.5s] pass shuf09 D=0.353653 wall=7.7s\n"}
+,{"stream_name":"stdout","time":231.265928318,"data":"[tk][   222.3s] pass shuf10 D=2.146056 wall=7.7s\n"}
+,{"stream_name":"stdout","time":240.060600864,"data":"[tk][   231.1s] pass shuf11 D=2.104814 wall=7.7s\n"}
+,{"stream_name":"stdout","time":249.034437713,"data":"[tk][   240.1s] pass shuf12 D=1.961529 wall=7.8s\n"}
+,{"stream_name":"stdout","time":257.925144083,"data":"[tk][   249.0s] pass shuf13 D=1.933600 wall=7.8s\n"}
+,{"stream_name":"stdout","time":266.848571428,"data":"[tk][   257.9s] pass shuf14 D=0.497309 wall=7.8s\n"}
+,{"stream_name":"stdout","time":275.754398128,"data":"[tk][   266.8s] pass shuf15 D=1.901319 wall=7.8s\n"}
+,{"stream_name":"stdout","time":284.678429536,"data":"[tk][   275.7s] pass shuf16 D=2.180644 wall=7.8s\n"}
+,{"stream_name":"stdout","time":293.554432766,"data":"[tk][   284.6s] pass shuf17 D=2.194555 wall=7.8s\n"}
+,{"stream_name":"stdout","time":302.44798994,"data":"[tk][   293.5s] pass shuf18 D=2.234131 wall=7.8s\n"}
+,{"stream_name":"stdout","time":311.319701321,"data":"[tk][   302.4s] pass shuf19 D=0.364595 wall=7.8s\n"}
+,{"stream_name":"stdout","time":320.196275733,"data":"[tk][   311.2s] pass S0b2 D=1.992244 wall=7.8s\n"}
+,{"stream_name":"stdout","time":329.150687629,"data":"[tk][   320.2s] pass S0d D=2.173890 wall=7.8s\n"}
+,{"stream_name":"stdout","time":338.030890014,"data":"[tk][   329.1s] pass C0map D=0.540746 wall=7.8s\n"}
+,{"stream_name":"stdout","time":346.951760181,"data":"[tk][   338.0s] pass C0pmap D=2.306171 wall=7.8s\n"}
+,{"stream_name":"stdout","time":355.873177764,"data":"[tk][   346.9s] pass C1map D=0.095973 wall=7.8s\n"}
+,{"stream_name":"stdout","time":364.747332788,"data":"[tk][   355.8s] pass C2map D=2.306714 wall=7.8s\n"}
+,{"stream_name":"stdout","time":373.619918924,"data":"[tk][   364.7s] pass MERGE D=2.307898 wall=7.8s\n"}
+,{"stream_name":"stdout","time":460.167850068,"data":"[tk][   451.2s] C4 16/64 wall=86s\n"}
+,{"stream_name":"stdout","time":541.95217888,"data":"[tk][   533.0s] C4 32/64 wall=168s\n"}
+,{"stream_name":"stdout","time":623.555883843,"data":"[tk][   614.6s] C4 48/64 wall=250s\n"}
+,{"stream_name":"stdout","time":705.263459695,"data":"[tk][   696.3s] C4 64/64 wall=332s\n"}
+,{"stream_name":"stdout","time":714.084526474,"data":"[tk][   705.1s] pass C4greedy D=0.095973 wall=7.8s\n"}
+,{"stream_name":"stdout","time":714.154200179,"data":"[tk][   705.2s] C4 base=2.316974 wall=331.6s\n"}
+,{"stream_name":"stdout","time":714.184086315,"data":"[tk][   705.2s] Q-A C0 ρ=-0.5527 [-0.757,-0.250] =\u003e NO\n"}
+,{"stream_name":"stdout","time":714.18427157,"data":"[tk][   705.2s] Q-A C0p ρ=-0.2493 [-0.552,0.112] =\u003e NO\n"}
+,{"stream_name":"stdout","time":714.18453942,"data":"[tk][   705.2s] Q-A C1 ρ=0.7740 [0.581,0.885] =\u003e YES\n"}
+,{"stream_name":"stdout","time":714.184736183,"data":"[tk][   705.2s] Q-A C2 ρ=-0.5860 [-0.777,-0.296] =\u003e NO\n"}
+,{"stream_name":"stdout","time":714.184987486,"data":"[tk][   705.2s] Q-A C3 ρ=-0.1896 [-0.507,0.173] =\u003e NO\n"}
+,{"stream_name":"stdout","time":714.185249379,"data":"[tk][   705.2s] Q-A C5 ρ=-0.5850 [-0.777,-0.294] =\u003e NO\n"}
+,{"stream_name":"stdout","time":714.204612298,"data":"[tk][   705.3s] Q-B r=21/21 Δ_obs=-0.30σ =\u003e ANSWER_NEGATIVE\n"}
+,{"stream_name":"stdout","time":715.626376816,"data":"[tk][   706.7s] Gate C0 Δ=-2.524 lo=-2.529 =\u003e False | C0′ Δ=-0.001 lo=-0.002 =\u003e False\n"}
+,{"stream_name":"stdout","time":715.697952692,"data":"[tk][   706.8s] Q-C best=C1map cheap=S0a ΔD=0.1155343340667799\n"}
+,{"stream_name":"stdout","time":715.737772926,"data":"[tk][   706.8s] ARTEFACT /kaggle/working/exp128_sb6_tb8_alloc_r3k.json verified=True QB=ANSWER_NEGATIVE QC=DESCRIPTIVE wall=706.8s\n"}
+,{"stream_name":"stdout","time":715.737795519,"data":"TB8_K_DONE verified=True QB=ANSWER_NEGATIVE QC=DESCRIPTIVE rank=21 gates_c0=False/False\n"}
+,{"stream_name":"stderr","time":721.261502203,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":721.261524487,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":721.583563448,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":721.583594899,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":722.497356753,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":723.741835551,"data":"[NbConvertApp] Writing 492515 bytes to __results__.html\n"}
+]

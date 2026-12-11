@@ -1,0 +1,6 @@
+# AT8_7_main at8_7-main-r1 bank=40 k=8 k0=8 max_new=192 smoke=1 bank_fp=dcbef3309e1dac77 script_sha16=5a4c5e444151774b
+# модель /data/Qwen/Qwen3.5-0.8B device=cpu threads=10 loaded 1s
+[base  0] gold=  29 ans=29 correct/correct pos=before_answer q0=0.25 q_var=0.5 n_ok=4/8 usable=False
+# условий: error-с-местом=0 arith(r1.2)=0 → after_site=OFF (arith<3)
+# ИТОГ: error=0/1 site=0 arith=0 after_site=False c6=0 acc_greedy=1.0
+AT8_7_MAIN_DONE

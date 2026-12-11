@@ -1,0 +1,11 @@
+# AT8_7_main at8_7-main-r1 bank=40 k=2 k0=2 max_new=192 smoke=5 bank_fp=dcbef3309e1dac77 script_sha16=f59c304e81d4a52d
+# модель /data/Qwen/Qwen3.5-0.8B device=cpu threads=6 loaded 1s
+[base  0] gold=  29 ans=29 correct/correct pos=before_answer q0=0.5 q_var=0.5 n_ok=1/2 usable=False
+[base  1] gold=  31 ans=10 plan_error/plan_error pos=before_answer q0=0.0 q_var=1.0 n_ok=2/2 usable=False
+[base  2] gold=  16 ans=16 correct/correct pos=before_answer q0=0.5 q_var=0.5 n_ok=1/2 usable=False
+[base  3] gold=  12 ans=12 correct/correct pos=end_of_text q0=0.5 q_var=0.5 n_ok=1/2 usable=False
+[base  4] gold=  90 ans=90 correct/correct pos=before_answer q0=0.5 q_var=0.5 n_ok=1/2 usable=False
+# условий: error-с-местом=1 arith(r1.2)=0 → after_site=OFF (arith<3)
+[conds  1] site:0.0 site:0.5 site:0.0 site:0.0 site:0.0 site:n/a site:1.0 task:0.0 task:0.0
+# ИТОГ: error=1/5 site=1 arith=0 after_site=False c6=0 acc_greedy=0.8
+AT8_7_MAIN_DONE
