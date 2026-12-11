@@ -1,0 +1,41 @@
+@@LINE GATES_OK | 20 gates before any numbers t=0s
+@@LINE MEM | avail=34.6G peak_est=10.0G
+* Trackio project initialized: prism
+* Trackio metrics logged to: /home/survivor/work/prism/.trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "prism"[0m
+* or by running in Python: trackio.show(project="prism")
+* psutil detected, enabling automatic CPU/system metrics logging
+* Created new run: exp16s_vf_gen_r5
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   9%|▉         | 28/320 [00:00<00:01, 279.82it/s]Loading weights:  52%|█████▏    | 167/320 [00:00<00:00, 897.44it/s]Loading weights:  80%|████████  | 256/320 [00:00<00:00, 881.09it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 845.78it/s]
+@@LINE model | load=2.3s t=6s
+@@LINE F8_DETERMINISM | double-gen item=40 equal=True (66.7s)
+@@LINE SMOKE | fp item=40 CODE 21.6s correct=False fmt_err=False trunc=False loop=False | '4'
+@@LINE SMOKE | fp item=0 KNOW 32.6s correct=False fmt_err=False trunc=False loop=False | '4'
+@@LINE SMOKE | fp item=20 RIDD 30.1s correct=False fmt_err=False trunc=False loop=False | 'Ветерок'
+@@LINE SMOKE | b4blk128 item=40 CODE 14.4s correct=False fmt_err=False trunc=False loop=False | '1000'
+@@LINE SMOKE | b4blk128 item=0 KNOW 30.5s correct=False fmt_err=False trunc=False loop=False | '5'
+@@LINE SMOKE | b4blk128 item=20 RIDD 21.9s correct=False fmt_err=False trunc=False loop=False | 'Ответ: <ответ>'
+@@LINE SMOKE | b2blk128 item=40 CODE 473.8s correct=False fmt_err=True trunc=True loop=False | ''
+@@LINE SMOKE | b2blk128 item=0 KNOW 200.8s correct=False fmt_err=True trunc=True loop=False | ''
+@@LINE SMOKE | b2blk128 item=20 RIDD 460.8s correct=False fmt_err=True trunc=True loop=False | ''
+@@LINE SMOKE | rndnorm_b2 item=40 CODE 112.6s correct=False fmt_err=True trunc=False loop=False | ''
+@@LINE SMOKE | rndnorm_b2 item=0 KNOW 534.2s correct=False fmt_err=True trunc=True loop=False | ''
+@@LINE SMOKE | rndnorm_b2 item=20 RIDD 797.6s correct=False fmt_err=True trunc=True loop=False | ''
+@@LINE SMOKE_PRICE | 230.4 s/item est_full=13.8h (при |S_fp|~45)
+/home/survivor/.local/lib/python3.12/site-packages/trackio/utils.py:27: UserWarning: Reserved keys renamed: ['step'] → '__{key}'
+  warnings.warn(message, *args, **kwargs)
+@@LINE fp | 10/80 t=3304s
+@@LINE fp | 20/80 t=3756s
+@@LINE fp | 30/80 t=4731s
+@@LINE fp | 40/80 t=5859s
+@@LINE fp | 50/80 t=6292s
+@@LINE fp | 60/80 t=6966s
+@@LINE fp | 70/80 t=7258s
+@@LINE fp | 80/80 t=8516s
+@@LINE CARD fp | acc=0.4675 (n_att=77) skipped=3 format_errors=0 t=5674s rss=7.9G
+@@LINE G-FP FAILED | acc_fp=0.4675 < 0.80 на attempted — банк v3 труден и для знания
+@@LINE S_FP | |S_fp|=36 (пол 20)
+@@LINE b4blk128 | 10/36 t=10242s
+RUN_RC=143
+@@LINE ABORT 12.12 ~13:00 UTC | оператор: перенос на Kaggle (r6), G-FP упал на fp-скрининге — остаток не интерпретируется
