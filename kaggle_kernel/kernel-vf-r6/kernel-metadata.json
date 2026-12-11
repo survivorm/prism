@@ -1,0 +1,26 @@
+{
+ "kernel_type": "notebook",
+ "is_gpu_enabled": true,
+ "machine_shape": "NvidiaTeslaT4",
+ "accelerator": "gpu",
+ "enable_internet": true,
+ "language": "python",
+ "code_file": "kernel.ipynb",
+ "id": "voroninmichael/prism-vf-r6-t4",
+ "title": "Prism: VF r6 T4 + judge (bank v3)",
+ "kernel_sources": [
+  "voroninmichael/prism-readout-pull"
+ ],
+ "env": [
+  {
+   "key": "HF_TOKEN",
+   "value": "",
+   "is_private": true
+  },
+  {
+   "key": "HF_HOME",
+   "value": "/kaggle/working/.hf_cache",
+   "is_private": false
+  }
+ ]
+}
