@@ -228,8 +228,9 @@ G-consistency/G-budget-preflight/G-noise-real) → `status="invalid"`, rc=2;
   `--analyze` → `exp112_e16s_sb4_mlp_r2_analyze`, `--all` → `exp112_e16s_sb4_mlp_r2`.  Стадии analyze: `L1_consistency`, `preflight`, `G_noise_real`, `L2_wd0`,
   `L2_wd1e2`, `G_determinism`, `analyze` (имена — r4, MINOR 2 R3B; self-check —
   стадия `self_check` в своём ране). init trackio до self-check (MINOR 4c R2).
-  Первая точка t=0 с config (`started_at`, `device=cpu`, `revision=r1`,
-  `script_sha`, `seed=0`, `log`, `md5`); финальная `status` + `finished_at`
+  Первая точка t=0 с config (`started_at`, `device=cpu`, `revision=r2`
+  (код несёт REV="r2", сверка с cfg_extra() 12.12 по замечанию 1
+  SB4_R5_CODE_REVIEW_r1.md), `script_sha`, `seed=0`, `log`, `md5`); финальная `status` + `finished_at`
   на ВСЕХ путях (r4, MAJOR 1 R3B: успешный self-check — `status=ok`, rc=0);
   crash → `status=crash` в finally + заглушка-артефакт (MINOR 7).
 
@@ -354,3 +355,30 @@ G-consistency/G-budget-preflight/G-noise-real) → `status="invalid"`, rc=2;
   без изменений. Смысл контроля: чувствительность прибора к малой поэлементной
   функции (tanh-класс) на реальном масштабе; 84 % дисперсии внедрения — линейная
   по u компонента (R²=0.84, замер) — зафиксировано в §4.
+- **r5 → r5 (12.12, допрогоновый само-аудит):** NameError в стадии G-determinism —
+  `l2_fold_sse(..., best_wd)` при отсутствии переменной `best_wd` (1 использование,
+  0 присваиваний; r4-ран STOP'ился на G-noise-real ⇒ ветка не была жива,
+  прогон r5 упал бы с NameError после ~4 ч L2-лупа). Строка 593: `best_wd` →
+  `best_wd_key`. Машина, правила решения, пороги и trackio-имена не менялись.
+  Верификация: ast-скан (до: bare `best_wd` — 1 use / 0 assigns; после: 0/0).
+- **r5 → r5 (12.12, по внешнему код-ревью r1, VERDICT: REVISE, P1=1):**
+  Z-1 — фикс NameError (выше) заменил его на TypeError: `best_wd_key` —
+  строковый ключ словаря ("0"/"0.01"), а `l2_fold_sse(..., wd)` уводит
+  его в `Adam(weight_decay=wd)` → падает в конструкторе
+  (exec-тест: TypeError '<=' float vs str; подтверждено и в ревью, и
+  автором). Строка 593: `l2_fold_sse(..., float(best_wd_key))`. Остальные
+  использования best_wd_key (dict-lookup/лейблы) — не трогать (ревью Q3).
+  Верификация: exec-тест фрагмента (строки 589–596 с monkey-patch
+  l2_fold_sse: тип аргумента wd = float). Пункт 1 ревью (устаревший
+  лог-имя в докстринге, строка 21: r1→r2) — применён (комментарий,
+  машина не меняется); пункт TZ §6 «revision=r1» → «revision=r2» —
+  применён. Пункт 2 (артефактное поле "best_wd" строка vs число) —
+  в следующую ревизию (TZ тип не фиксирует, правка артефактного типа
+  = ревизия машины). Пункт 3 (сомнение: `--all` съедает self-check ≈66 мин
+  из бюджета T_BUDGET) — решено: r5-прогон запускается `--analyze` только
+  (self-check уже PASS-опубликован 04.12: results/E16s/sb4_selfcheck_r1.json;
+  t=0 trackio-рана тогда ставится в начале analyze). Пункт 4 (информация:
+  при r5-краше _write_crash_stub не перезапишет r4-артефакт — на диске
+  останется r4-файл, рекорд краша в логе + trackio status=crash) — принято
+  к сведению, противоречия с TZ §11 нет (r4-вердикт опубликован в
+  git-истории). Правила решения, гейты, константы не менялись.

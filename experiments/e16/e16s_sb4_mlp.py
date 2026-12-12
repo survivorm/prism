@@ -18,7 +18,7 @@
   --all          self-check → analyze.
 
 Возврат: 0 ok / 2 invalid (STOP-гейт) / 3 interrupted (бюджет) / 4 нет стора.
-Логи: logs/E16s/e16s_sb4_mlp_r1.log (канон; run_one пишет в /tmp с RUN_RC).
+Логи: logs/E16s/e16s_sb4_mlp_r2.log (канон; run_one пишет в /tmp с RUN_RC).
 Маркер: E16S_SB4_DONE — последняя строка лога и stdout при rc=0.
 """
 from __future__ import annotations
@@ -590,7 +590,7 @@ def analyze(tr, started_override: str | None = None) -> int:
     log("stage G_determinism")
     best_wd_key = min(l2_by_wd, key=lambda kk: sum(l2_by_wd[kk]))
     sse_rep = l2_fold_sse(A_k[0], hF[f0["train"]], hQ[f0["train"]],
-                          hF[f0["test"]], hQ[f0["test"]], best_wd)
+                          hF[f0["test"]], hQ[f0["test"]], float(best_wd_key))
     det = abs(sse_rep - l2_by_wd[best_wd_key][0]) / l2_by_wd[best_wd_key][0]
     g_det = {"fold": 0, "wd": best_wd_key, "rel_diff": det, "ok": det < TH_DET}
     log(f"G-determinism: |ΔSSE|/SSE = {det:.2e} (порог {TH_DET}) → ok={g_det['ok']}")
