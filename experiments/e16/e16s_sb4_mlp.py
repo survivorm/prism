@@ -29,6 +29,7 @@ import json
 import math
 import os
 import statistics
+import subprocess
 import sys
 import time
 from datetime import datetime
@@ -55,7 +56,10 @@ LOG_REL = "logs/E16s/e16s_sb4_mlp_r2.log"  # ТЗ r5: r1-лог consumed r4-ра
 MARKER = "E16S_SB4_DONE"
 REV = "r2"  # ТЗ r5: trackio-ран exp112_e16s_sb4_mlp_r2_analyze (r1 занят r4-раном;
             # trackio 0.45.1 при повторном init с тем же именем — дубль)
-TRACKIO_RUN = f"exp112_e16s_sb4_mlp_{REV}"
+# exp112 занято run-1 (STOP G-budget-preflight, 12.12); после правки meta-провенанса
+# скрипт меняет sha ⇒ новый run-name (trackio 0.45.1: повторный init с тем же
+# именем = два sha под одним именем)
+TRACKIO_RUN = "exp113_e16s_sb4_mlp_r2"
 
 SEED = 0
 TORCH_THREADS = 12
@@ -725,6 +729,14 @@ def _write_crash_stub(started: str, devs: list[str], rc: int) -> None:
         log(f"crash-stub: не удалось написать ({e})")
 
 
+def git_commit() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT,
+                              capture_output=True, text=True, timeout=10).stdout.strip()
+    except Exception:
+        return None
+
+
 def _write_artifact(started, devs, gates, preflight, l1, sse0_by_fold, l2,
                     verdict, status, diagnostics, metrics=None, claim=None) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -743,6 +755,8 @@ def _write_artifact(started, devs, gates, preflight, l1, sse0_by_fold, l2,
             "started_at": started, "finished_at": datetime.now().isoformat(),
             "machine": "e16s_sb4_mlp", "machine_subrevision": f"E{EPOCHS}-2x{HID}-wd{WDS}",
             "tz_sha256": sha256_file(TZ), "script_sha": sha256_file(Path(__file__)),
+            "script": str(Path(__file__).relative_to(ROOT)),
+            "git_commit": git_commit(), "trackio_run": TRACKIO_RUN,
             "store_sha256": sha256_file(STORE),
             "selfcheck": sc,
             "deviations": devs,
