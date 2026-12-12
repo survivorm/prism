@@ -1,14 +1,14 @@
 {
  "meta": {
-  "experiment": "E16s SB4 (r4) — нелинейный перенос",
+  "experiment": "E16s SB4 (r5) — нелинейный перенос",
   "status": "invalid",
   "verdict": null,
-  "started_at": "2026-12-04T06:45:52.026251",
-  "finished_at": "2026-12-04T06:59:29.281971",
+  "started_at": "2026-12-12T17:42:20.230256",
+  "finished_at": "2026-12-12T17:43:19.888666",
   "machine": "e16s_sb4_mlp",
   "machine_subrevision": "E60-2x32-wd(0.0, 0.01)",
-  "tz_sha256": "009e4dd717435d97b2b2af7666f4f725fa3a094d80a09f9fe222c9a1093e196b",
-  "script_sha": "0e35634dbb7da02b2af7616df84bd558e7c38602d2571bb45c4013aa35ca62a7",
+  "tz_sha256": "8f97404721f2961873662df1d692357f9ca27128bf1578cf97d14f4c123d26e7",
+  "script_sha": "1f2345f80cb5892008774fa7c5eb588edf2937ef57e003f93402f4733ebb55b9",
   "store_sha256": "e0bc8a39aec40cf13d1dee2aac3cefe78ffb638070f163e7c15044683bfca01f",
   "selfcheck": {
    "file": "results/E16s/sb4_selfcheck_r1.json",
@@ -17,7 +17,7 @@
    "nl_effect_syn_b": 0.08942837268894754
   },
   "deviations": [
-   "G-noise-real"
+   "G-budget-preflight"
   ]
  },
  "gates": {
@@ -101,23 +101,17 @@
    "ok": true
   },
   "G-budget": {
-   "t_1e_s": 15.245,
-   "t_est_s": 15415.5,
+   "t_1e_s": 18.445,
+   "t_est_s": 18933.9,
    "stop_at_s": 18000.0,
-   "ok": true
-  },
-  "G-noise-real": {
-   "nl_effect_injected": 0.0014130317579634788,
-   "sigma": 4.013998031616211,
-   "delta": 0.10450819730758668,
    "ok": false
   }
  },
  "preflight": {
-  "t_1e_s": 15.245,
-  "t_est_s": 15415.5,
+  "t_1e_s": 18.445,
+  "t_est_s": 18933.9,
   "stop_at_s": 18000.0,
-  "ok": true
+  "ok": false
  },
  "L0": {
   "sse_by_fold": [
