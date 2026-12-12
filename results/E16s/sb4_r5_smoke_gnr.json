@@ -1,0 +1,47 @@
+{
+ "meta": {
+  "experiment": "E16s SB4 r5 — смок G-noise-real (фолд 0, реальные данные)",
+  "status": "ok",
+  "verdict": null,
+  "note": "смok — фильтр 'машина жива и r5-гейт достижим'; НЕ вердикт SB4",
+  "started_at": "2026-12-12T17:00:28.030599",
+  "finished_at": "2026-12-12T17:23:45.749333",
+  "machine": "e16s_sb4_mlp (импорт, точный фрагмент)",
+  "script": "experiments/e16/sb4_r5_smoke_gnr.py",
+  "script_sha": "f210e3c9c39095d57b89ee0d6c0b8c959140be9d360251bfeb4ae0a67e6b56f9",
+  "git_commit": "16fe18c70d9621930a0132db362aca247bdd0e49",
+  "store_sha256": "e0bc8a39aec40cf13d1dee2aac3cefe78ffb638070f163e7c15044683bfca01f",
+  "tz_sha256": "9f0bbf06f60593749dc2bdd72afea68daa0e1733cef1baef78ced22fd609b9bb",
+  "trackio_run": "exp130_sb4_r5_smoke_gnr_r1",
+  "deviations": []
+ },
+ "memory": {
+  "peak_est_gb": 4.0,
+  "min_avail_gate_gb": 6.0,
+  "peak_rss_gb": 1.2298393249511719
+ },
+ "calibration_TZ": {
+  "nl_base": 0.000177,
+  "nl_inj": 0.001413,
+  "dnl": 0.001236,
+  "source": "замеры 04.12, фолд 0 (TZ_E16S_SB4.md §11 / docstring)"
+ },
+ "results": {
+  "nl_base": 0.0001770973018346833,
+  "nl_injected": 0.0014130317579634788,
+  "dnl": 0.0012359344561287955,
+  "var_inj_ratio": 0.0028609581656859062,
+  "gate_thr": 0.0007152395414214766,
+  "gate_ok": true,
+  "sigma": 4.013998031616211,
+  "delta": 0.10450819730758668,
+  "sse_base_fold0": 5177027.5,
+  "t_gnr_s": 1377.9,
+  "lam_rel": 0.1,
+  "calibration_check": {
+   "nl_base_abs_diff": 9.73018346833146e-08,
+   "nl_inj_abs_diff": 3.175796347881961e-08,
+   "dnl_abs_diff": 6.554387120441367e-08
+  }
+ }
+}
