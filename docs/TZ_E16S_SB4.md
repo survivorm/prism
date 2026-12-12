@@ -422,3 +422,15 @@ G-consistency/G-budget-preflight/G-noise-real) → `status="invalid"`, rc=2;
   0.45.1 с тем же именем = два sha под одним именем (AGENTS.md G7).
   Верификация: exec-тест `M.git_commit() == git rev-parse HEAD` (40 hex),
   `M.TRACKIO_RUN == "exp113_e16s_sb4_mlp_r2"`.
+- **r5 → r5 (12.12, run-2 полный прогон `--analyze`): STOP на G-budget-
+  preflight ДО L2 — внешний шум машины.** preflight-замер под активным
+  Dr. Web-сканом (`/opt/drweb.com/bin/drweb-se.real`, 25 потоков,
+  LA 40+; скан начался ~19:58, причина/расписание не установлены —
+  vendor-демон, cron-записи нет, логи не в /var/log): t_1e = 88.54 s →
+  t_est = 25.12 h >> потолка 5.0 h ⇒ STOP (rc=2). Гейт отказал корректно:
+  ран занял бы ~день под сканом; t_1e под сканом не репрезентативно
+  для оценки обычного времени. Часть артефакта `results/E16s/sb4_mlp.json`
+  — запись run-2 (commit 2984414); meta-провенанс полный
+  (script/git_commit=791ed63/trackio_run=exp113 — фикс run-1
+  верифицирован живым артефактом). Правила решения не менялись;
+  перезапуск — в тихом окне (LA < ~5, drweb-потоки 0).
