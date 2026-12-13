@@ -469,3 +469,17 @@ G-consistency/G-budget-preflight/G-noise-real) → `status="invalid"`, rc=2;
   payload (`TypeError: Object of type Sequential is not JSON
   serializable`) и подтверждает, что `nr_pub` сериализуется (8 числовых
   ключей), а in-memory `nr["l2_fold0"][1] is model`.
+- **r5 → r5 (13.12, run-4 полный прогон `--analyze`): полная публикация,
+  вердикт `SB4_NL_NO`.** preflight t_1e = 12.56 s → t_est = 3.59 h → ok;
+  G-noise-real Δnl = 0.001236 (бит-в-бит run-3); L2 16/16 (SSE = SSE run-3
+  бит-в-бит); G-determinism |ΔSSE|/SSE = 0.00e+00; `nl_effect = 7.1181e-5
+  ± 3.4101e-5 (best wd = 0); порог = 0.0500 → SB4_NL_NO`; RUN_RC=0,
+  маркер E16S_SB4_DONE, 3.29 h (04:41→07:58), пик RSS 4.1 ГБ (trackio
+  `exp114_e16s_sb4_mlp_r2`). Артефакт `results/E16s/sb4_mlp.json`
+  (sha256 `eb819fc0fa52dab7…`, meta-провенанс полный: script/
+  git_commit = 3fc09c9/trackio_run, deviations=[], status=ok) — коммит
+  96e65cd. Self-ревью (disk-only пересчёт): nl_effect/nl_se/v_k/gate_thr/
+  threshold/verdict воспроизведены из SSE артефакта бит-в-бит. Внешнее
+  артефакт-ревью r1 = PASS (P1/P2=0, P3=2 задокументированы: тип
+  best_wd-ключ — следующая ревизия, округление claim-строки —
+  информационно; файл `docs/dynamic/SB4_R5_ART_REVIEW_r1.md`).
