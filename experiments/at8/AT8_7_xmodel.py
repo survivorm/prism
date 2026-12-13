@@ -46,7 +46,20 @@ no_answer_rate (доля генераций с via=="none" среди greedy+K0)
 
 Общая машина at8_7_feas (ANS_DONE_RE/ANS_RE, classify/classify_chain,
 position_key_chain, is_usable, AnswerStop, trackio) — дубли не пишутся.
-Артефакт results/AT8/AT8_7_xmodel_calib_r1.json. Маркер XMODEL_CALIB_DONE.
+Артефакт results/AT8/AT8_7_xmodel_calib_r2.json. Маркер XMODEL_CALIB_DONE.
+
+РЕВИЗИЯ r2 (до полных данных — найдено смоком r1, 07.12): LFM3 завершает
+genерацию EOS-ом СРАЗУ после ответа («**Answer:** 29» + EOS, замер: 83 токена,
+last_tok == eos_token_id) → число ЗАВЕРШЕНО (модель сама закончила), но чтение
+линии trust_tail=gstop трактует «ответ в конце текста» как «число могли
+обррезать по бюджету» → answer-tail-ambiguous → no_answer (6/8 сэмплов
+smoke-task-0). Обрезание числа посреди возможно ТОЛЬКО при исчерпании
+max_new; EOS = текст полный. r2: trust_tail = gstop OR ended_eos (последний
+сгенерированный токен == eos_token_id). Правило применяется идентично обеим
+моделям (Qwen3-0.6B: AnswerStop fires на «The answer is 4.» с точкой —
+чтение почти не меняется). Числа r2 — не переинтерпретация канона
+(at8_7-main-r1), а числа машины r2.
+
 Локально: .venv/bin/python experiments/at8/AT8_7_xmodel.py [--smoke N]
     [--models lfm3_1_7b,qwen3_0_6b] [--resume] [--k0 8] [--max-new 192]
 """
@@ -98,8 +111,8 @@ except ImportError:  # pragma: no cover
 
 from transformers import StoppingCriteria, StoppingCriteriaList  # noqa: E402
 
-MACHINE = "at8_7-xmodel-calib-r1"
-OUT = os.path.join(ROOT, "results", "AT8", "AT8_7_xmodel_calib_r1.json")
+MACHINE = "at8_7-xmodel-calib-r2"
+OUT = os.path.join(ROOT, "results", "AT8", "AT8_7_xmodel_calib_r2.json")
 LOGDIR = os.path.join(ROOT, "logs", "AT8")
 BANK_FP_CANON = "09d30b0201062e27"  # AT8_7_main.json meta.bank_fp (канон)
 
@@ -184,8 +197,10 @@ def prompt_ids(name: str, tk, q: str):
 
 def gen_one(name: str, tk, mo, ids, max_new: int, sample: bool,
             temp: float, seed: int):
-    """(RAW-текст, stopped_at_answer) — семантик M.gen_one, но ids предтокенизованы
-    (поверхность модели) и stop по нормализованному тексту."""
+    """(RAW-текст, gstop, ended_eos) — семантик M.gen_one, но ids предтокенизованы
+    (поверхность модели) и stop по нормализованному тексту. ended_eos —
+    генерация закончилась EOS-токеном (модель сама завершила — хвост текста
+    доверен, r2)."""
     norm = NORMS[name]
     kw = dict(max_new_tokens=max_new, pad_token_id=tk.eos_token_id,
               stopping_criteria=StoppingCriteriaList(
@@ -197,10 +212,13 @@ def gen_one(name: str, tk, mo, ids, max_new: int, sample: bool,
         kw.update(do_sample=False)
     with torch.no_grad():
         out = mo.generate(ids, **kw)
-    raw = tk.decode(out[0][ids.shape[1]:], skip_special_tokens=True)
+    new_ids = out[0][ids.shape[1]:]
+    raw = tk.decode(new_ids, skip_special_tokens=True)
+    ended_eos = bool(len(new_ids) > 0
+                     and int(new_ids[-1]) == tk.eos_token_id)
     ntxt = norm(raw)
     m2 = M.ANS_DONE_RE.search(ntxt)
-    return raw, bool(m2 and m2.end() < len(ntxt))
+    return raw, bool(m2 and m2.end() < len(ntxt)), ended_eos
 
 
 def calib_verdict(records: list[dict]) -> dict:
@@ -264,36 +282,40 @@ def run_model(name: str, bank, golds, k0: int, max_new: int, temp: float,
             continue
         g = golds[i]
         ids, ptxt = prompt_ids(name, tk, q)
-        gout_raw, gstop = gen_one(name, tk, mo, ids, max_new, False, temp, 0)
+        gout_raw, gstop, geos = gen_one(name, tk, mo, ids, max_new, False, temp, 0)
         n_gen += 1
         gout = NORMS[name](gout_raw)
-        gans, gcls, gvia = M.classify(gout, g, gstop)
-        _, gcls_c, _ = M.classify_chain(gout, g, gstop)
+        gtrust = gstop or geos  # r2: EOS-окончание = хвост текста доверен
+        gans, gcls, gvia = M.classify(gout, g, gtrust)
+        _, gcls_c, _ = M.classify_chain(gout, g, gtrust)
         greedy_ok = (gans == g)
         samples, samples_out = [], {}
         for s in range(k0):
             seed = 6000 + 100 * i + s
-            sraw, sstop = gen_one(name, tk, mo, ids, max_new, True, temp, seed)
+            sraw, sstop, seos = gen_one(name, tk, mo, ids, max_new, True, temp, seed)
             n_gen += 1
             sout = NORMS[name](sraw)
-            sans, _, svia = M.classify(sout, g, sstop)
+            strust = sstop or seos
+            sans, _, svia = M.classify(sout, g, strust)
             samples.append({"seed": seed, "ans": sans, "ok": sans == g, "via": svia,
-                            "pos_key": M.position_key_chain(sout, sstop)})
+                            "trust": strust,
+                            "pos_key": M.position_key_chain(sout, strust)})
             samples_out[seed] = sraw
-        gpos_key = M.position_key_chain(gout, gstop)
+        gpos_key = M.position_key_chain(gout, gtrust)
         n_ok = sum(1 for s in samples if s["ok"])
         n_ok_strict = sum(1 for s in samples if MAIN.strict_ok(s["ans"], s["via"], g))
         q0 = round(n_ok_strict / k0, 4)
         q_var = round(sum(1 for s in samples if s["ans"] != gans) / k0, 4)
         n_same_pos = sum(1 for s in samples if s["pos_key"] == gpos_key)
-        pos_rule, pos_char, _ = M.error_position_chain(gout, gstop)
+        pos_rule, pos_char, _ = M.error_position_chain(gout, gtrust)
         usable = M.is_usable(n_ok, n_same_pos, k0)
         rec = {"i": i, "q": q, "gold_expr": e, "gold": g, "prompt": ptxt,
                "n_steps": M.n_steps(e),
                "greedy": {"out": gout_raw, "ans": gans, "via": gvia, "cls": gcls,
                           "cls_chain": gcls_c, "ok": greedy_ok,
+                          "gstop": gstop, "ended_eos": geos, "trust": gtrust,
                           "pos_rule": pos_rule, "pos_char": pos_char},
-               "samples": [{kk: s[kk] for kk in ("seed", "ans", "ok", "via")}
+               "samples": [{kk: s[kk] for kk in ("seed", "ans", "ok", "via", "trust")}
                            for s in samples],
                "samples_out": samples_out,
                "n_ok_samples": n_ok, "q0": q0, "q_var": q_var,
@@ -351,15 +373,15 @@ def main(smoke: int = 0, models_csv: str = "lfm3_1_7b,qwen3_0_6b",
 
     tr = M.init_trackio({
         "device": "cpu", "models": models_csv, "log": log_path,
-        "revision": "r1", "n_bank": 64, "k0": k0, "max_new": max_new,
+        "revision": "r2", "n_bank": 64, "k0": k0, "max_new": max_new,
         "temp": temp, "seed": seed_rule,
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "script_sha": script_sha, "machine": MACHINE, "git_commit": git_commit,
-    }, "expAT8_7_xmodel_calib_r1" + ("_smoke" if smoke else ""))
+    }, "expAT8_7_xmodel_calib_r2" + ("_smoke" if smoke else ""))
 
     store = {
         "kind": "AT8_7_xmodel_calib", "status": "partial",
-        "machine": MACHINE, "revision": "r1", "device": "cpu",
+        "machine": MACHINE, "revision": "r2", "device": "cpu",
         "seed_rule": seed_rule, "k0": k0, "max_new": max_new, "temp": temp,
         "n_bank": 64, "bank_fp": items_fp, "script_sha256": script_sha,
         "script": "experiments/at8/AT8_7_xmodel.py", "git_commit": git_commit,
@@ -378,7 +400,7 @@ def main(smoke: int = 0, models_csv: str = "lfm3_1_7b,qwen3_0_6b",
     if resume and os.path.exists(out):
         prev = json.load(open(out))
         if (prev.get("kind") == "AT8_7_xmodel_calib"
-                and prev.get("revision") == "r1"
+                and prev.get("revision") == "r2"
                 and prev.get("bank_fp") == items_fp
                 and prev.get("script_sha256") == script_sha
                 and prev.get("k0") == k0 and prev.get("max_new") == max_new
