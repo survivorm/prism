@@ -59,7 +59,10 @@ REV = "r2"  # ТЗ r5: trackio-ран exp112_e16s_sb4_mlp_r2_analyze (r1 зан�
 # exp112 занято run-1 (STOP G-budget-preflight, 12.12); после правки meta-провенанса
 # скрипт меняет sha ⇒ новый run-name (trackio 0.45.1: повторный init с тем же
 # именем = два sha под одним именем)
-TRACKIO_RUN = "exp113_e16s_sb4_mlp_r2"
+TRACKIO_RUN = "exp114_e16s_sb4_mlp_r2"  # exp113 занято run-2 (STOP preflight)
+# и run-3 (краш сериализации); после фикса скрипт меняет sha ⇒ новый
+# run-name (trackio 0.45.1: повторный init с тем же именем = два sha под
+# одним именем, AGENTS.md G7)
 
 SEED = 0
 TORCH_THREADS = 12
@@ -525,6 +528,12 @@ def analyze(tr, started_override: str | None = None) -> int:
     log(f"G-noise-real: Δnl = {nr['dnl']:.6f} (base = {nr['nl_base']:.6f}, "
         f"inj = {nr['nl_injected']:.6f}; var_inj_ratio = {nr['var_inj_ratio']:.5f}; "
         f"гейт ≥ {nr['gate_thr']:.6f}) → ok={nr['ok']}")
+    # Публикационная версия G-noise-real: l2_fold0 = (sse, model, sigma) —
+    # base-фит, переиспользуемый L2 (wd=0, fold 0) в памяти. Torch-модель
+    # в артефакте = краш json (run-3, 12.12: 4.5 ч прогона потеряли
+    # артефакт на сериализации). Машина-состояние остаётся в памяти,
+    # артефакт = только числа (П-10, артефакт ≠ состояние машины).
+    nr_pub = {k: v for k, v in nr.items() if k != "l2_fold0"}
     if not nr["ok"]:
         # ТЗ r3 §4: «Профал — STOP (инструмент невалиден в реальном канале), не NO».
         devs.append("G-noise-real")
@@ -533,7 +542,7 @@ def analyze(tr, started_override: str | None = None) -> int:
         _write_artifact(started, devs,
                         gates={"G-pin": g_pin, "G-folds": g_folds,
                               "G-consistency": g_cons, "G-budget": g_budget,
-                              "G-noise-real": nr},
+                              "G-noise-real": nr_pub},
                         preflight=g_budget,
                         l1={"sse_loo_by_fold": sse1, "lam_rel": lam_best,
                             "sse_loo_artifact_by_fold": sse1_art},
@@ -686,7 +695,7 @@ def analyze(tr, started_override: str | None = None) -> int:
                  f"с линейными картами SB3a); budget: 1 Kaggle-прогон (3 forward'а).")
 
     gates = {"G-pin": g_pin, "G-folds": g_folds, "G-consistency": g_cons,
-             "G-budget": g_budget, "G-noise-real": nr, "G-determinism": g_det}
+             "G-budget": g_budget, "G-noise-real": nr_pub, "G-determinism": g_det}
     status = "ok" if not devs else "invalid"
     _write_artifact(started, devs, gates=gates, preflight=g_budget,
                     l1={"sse_loo_by_fold": sse1, "lam_rel": lam_best,
