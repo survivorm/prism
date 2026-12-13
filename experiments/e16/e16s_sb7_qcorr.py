@@ -368,7 +368,7 @@ def extract_q(q: int) -> None:
             assert p.data_ptr() != emb_ptr, f"G1: target {n} = tied-тензор — квант embeds запрещён"
             p.data.copy_(E2.fake_quant(p.data, q, GROUP))
     # G1 (post): embeds-fp + tie-инвариант после кванта
-    d_emb = float((m.model.embed_tokens.weight - emb_before).abs().max())
+    d_emb = float((m.model.embed_tokens.weight.detach() - emb_before).abs().max())
     tie_post = m.model.embed_tokens.weight.data_ptr() == m.lm_head.weight.data_ptr()
     g1 = {"tie_pre": bool(tie_pre), "tie_post": bool(tie_post), "embed_maxdiff": d_emb,
           "n_targets": len(targets), "ok": bool(tie_pre and tie_post and d_emb == 0.0)}
@@ -475,7 +475,21 @@ def phase_B() -> None:
         f"SB3a store shape {(tuple(HF.shape))} != [25,{N_POS_EXPECT},{D}]"
     mark_rss()
     docs = M.doc_slices(T_d)
-    folds = M.kfold(docs, K_BLOCKS)
+    folds_full = M.kfold(docs, K_BLOCKS)   # полный корпус — для G4 (legacy-срез полный)
+    # Эффективные фолды: полный режим = полный корпус; смок = префикс (T_d SB7-стора).
+    # Позиции 0..n_pos_eff в HF (полном сторе) и в smoke-HQ — ОДНИ И ТОТЖЕ (та же
+    # последовательность документов) ⇒ фолды префикса валидны для обоих тензоров.
+    if A.smoke:
+        _hq2 = torch.load(str(Path("/tmp") / "sb7_layers_q2.pt"),
+                          map_location="cpu", weights_only=True)
+        Td_eff = [int(t) for t in _hq2["T_d"]]
+        del _hq2
+    else:
+        Td_eff = T_d
+    folds_eff = M.kfold(M.doc_slices(Td_eff), K_BLOCKS)
+    n_pos_eff = int(sum(t - ROWMIN for t in Td_eff))
+    log(f"Stage B: n_pos_full={n_pos} n_pos_eff={n_pos_eff} "
+        f"(smoke={A.smoke}: профиль по префиксу)")
 
     # --- G6 (doc_sha-часть): doc_sha SB7-сторов == doc_sha SB3a-стора
     g6b = {}
@@ -489,8 +503,13 @@ def phase_B() -> None:
         HQ = HQq["h_Q"]
         Td_q = [int(t) for t in HQq["T_d"]]
         sha_q = [str(x) for x in HQq["doc_sha"]]
-        ok = (Td_q == T_d) and (sha_q[:N_DOCS_EXPECT] == doc_sha_sb3a[:N_DOCS_EXPECT])
-        g6b[f"q{q}"] = {"T_d_match": Td_q == T_d, "doc_sha_match": sha_q[:N_DOCS_EXPECT] == doc_sha_sb3a[:N_DOCS_EXPECT],
+        # SB7-стор обязан быть ПРЕФИКСОМ SB3a-корпуса: полный режим = точное совпадение
+        # (512==512), смок = первые N доков того же порядка (smoke-режим)
+        nq = len(Td_q)
+        ok = (nq <= len(T_d)) and (Td_q == T_d[:nq]) and (sha_q == doc_sha_sb3a[:nq])
+        g6b[f"q{q}"] = {"n_docs_sb7": nq, "n_docs_sb3a": len(T_d),
+                        "T_d_prefix_match": Td_q == T_d[:nq],
+                        "doc_sha_prefix_match": sha_q == doc_sha_sb3a[:nq],
                         "ok": bool(ok)}
         if not ok:
             fatal(f"G6 FAIL (q={q}): T_d/doc_sha SB7-стора != SB3a-стора")
@@ -502,8 +521,9 @@ def phase_B() -> None:
     g2 = {}
     for q in BITS_LIST:
         HQ = ART_B_HQ[q]
-        d0 = float((HQ[0].float() - HF[0].float()).abs().max())
-        g2[f"q{q}"] = {"max_abs": d0, "ok": d0 == 0.0}
+        nq = HQ.shape[1]   # полный режим: 30748; смок: префикс (позиции совпадают)
+        d0 = float((HQ[0].float() - HF[0][:nq].float()).abs().max())
+        g2[f"q{q}"] = {"max_abs": d0, "n_pos": int(nq), "ok": d0 == 0.0}
     ART["gates"]["G2_g_slice0_zero"] = g2
     if not all(g2[f"q{q}"]["ok"] for q in BITS_LIST):
         fatal(f"G2 FAIL: slice 0 != h_F[0] (embeds-fp нарушен; см. gates.G2)")
@@ -515,7 +535,7 @@ def phase_B() -> None:
     layers3a = art3a["layers"]
     g4 = {}
     for l in (0, 1, 6, 11, 16, 23, 24):
-        r = S3A.analyze_layer(HF[l], sb3a["h_Q"][l], folds, n_pos)
+        r = S3A.analyze_layer(HF[l], sb3a["h_Q"][l], folds_full, n_pos)
         pub = layers3a[str(l)]["rescue_disk"]
         rec = r.get("rescue_disk")
         ok = rec is not None and abs(rec - pub) <= 1e-9
@@ -538,7 +558,7 @@ def phase_B() -> None:
         maps_q = {}
         t0 = time.time()
         for l in range(25):
-            r = S3A.analyze_layer(HF[l], HQ[l], folds, n_pos)
+            r = S3A.analyze_layer(HF[l][:n_pos_eff], HQ[l], folds_eff, n_pos_eff)
             analysis.setdefault(str(q), {})[str(l)] = layer_metrics_json(r)
             if not r.get("guard"):
                 maps_q[l] = r["A_pooled"].float()     # [1024,1024] fp32 для Stage C
@@ -580,16 +600,17 @@ def phase_B() -> None:
     # пре-рег отношение (TZ §3 Stage B D2): cross_rescue <= 0.5 × same_rescue
     d2 = {"rule": "cross_rescue_l(q) <= 0.5 × same_rescue_l(q); нарушение = наблюдение, "
                   "не гейт (TZ r2)", "cells": {}}
-    # HQ по q — из ART_B_HQ (ещё в памяти после профиля; smoke/full — один путь)
+    # HQ по q — с диска (ART_B_HQ освобождён после профиля; позиции = префикс SB3a)
     for q in BITS_LIST:
-        HQq = ART_B_HQ[q]
+        store_p = (Path("/tmp") if A.smoke else STORE_DIR) / f"sb7_layers_q{q}.pt"
+        HQq = torch.load(str(store_p), map_location="cpu", weights_only=True)["h_Q"]
         maps_q = {int(k): v for k, v in
                   torch.load(str((Path("/tmp") if A.smoke else STORE_DIR) / f"maps_q{q}.pt"),
                              map_location="cpu", weights_only=True).items()}
         for l in (1, 23):
             l2 = l + 1
             hq2_d = HQq[l2].double()
-            hf2_d = HF[l2].double()
+            hf2_d = HF[l2][:n_pos_eff].double()   # smoke: префикс (позиции совпадают)
             G2m = hq2_d.T @ hq2_d
             B2m = hq2_d.T @ hf2_d
             sst2 = float((hf2_d ** 2).sum())
@@ -610,7 +631,7 @@ def phase_B() -> None:
                                               if (rescue_cross is not None and same is not None) else None)}
             log(f"D2 {key}: cross_rescue={rescue_cross} same_rescue={same} "
                 f"ratio={d2['cells'][key]['ratio']}")
-        ART_B_HQ.pop(q, None)
+        del HQq
     ART["derived"]["D2_wrong_layer"] = d2
 
     # --- D3 (head-input доля, offline только; TZ §3 Stage B D3, §12.3)
@@ -697,8 +718,13 @@ def compute_verdicts(items: list, gens: dict) -> dict:
                  "не два независимых наблюдения."),
         "GEN_HELP": {}}
     for q in BITS_LIST:
-        raw_c = {it["i"]: gens[f"q{q}"][str(it["i"])]["correct"] for it in items}
-        corr_c = {it["i"]: gens[f"q{q}c"][str(it["i"])]["correct"] for it in items}
+        key_raw, key_corr = f"q{q}", f"q{q}c"
+        if key_raw not in gens or key_corr not in gens:
+            vd["GEN_HELP"][f"q{q}"] = {"verdict": "NOT_RUN",
+                                        "note": "smoke: карты не выполнялись в этом режиме"}
+            continue
+        raw_c = {it["i"]: gens[key_raw][str(it["i"])]["correct"] for it in items}
+        corr_c = {it["i"]: gens[key_corr][str(it["i"])]["correct"] for it in items}
         W_items = [it["i"] for it in items if corr_c[it["i"]] and not raw_c[it["i"]]]
         L_items = [it["i"] for it in items if raw_c[it["i"]] and not corr_c[it["i"]]]
         T = len(W_items) + len(L_items)
@@ -716,8 +742,8 @@ def compute_verdicts(items: list, gens: dict) -> dict:
             i = it["i"]
             if raw_c[i] != corr_c[i]:
                 flips[str(i)] = {"gold": it["gold"],
-                                 "raw_ans": gens[f"q{q}"][str(i)]["ans"],
-                                 "corr_ans": gens[f"q{q}c"][str(i)]["ans"],
+                                 "raw_ans": gens[key_raw][str(i)]["ans"],
+                                 "corr_ans": gens[key_corr][str(i)]["ans"],
                                  "direction": "W" if corr_c[i] else "L"}
         vd["GEN_HELP"][f"q{q}"] = {
             "W": len(W_items), "L": len(L_items), "T": T, "p_one_sided": p,
@@ -936,6 +962,9 @@ def phase_C() -> None:
     ART["rows"] = rows
     for q in BITS_LIST:
         v = ART["verdicts"]["GEN_HELP"][f"q{q}"]
+        if v.get("verdict") == "NOT_RUN":
+            log(f"VERDICT q={q}: NOT_RUN (smoke)")
+            continue
         log(f"VERDICT q={q}: {v['verdict']} W={v['W']} L={v['L']} T={v['T']} "
             f"p={v['p_one_sided']} c_raw={v['c_raw']:.4f} c_corr={v['c_corr']:.4f}")
     dump()
