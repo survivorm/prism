@@ -57,7 +57,7 @@ SB3A_ART = ROOT / "results/E16s/sb3a_layers.json"
 STORE_DIR = Path("/data/e16s_sb7")
 TZ_REL = "docs/TZ_E16S_SB7.md"
 OUT = ROOT / "results/E16s/sb7_qcorr.json"
-LOG_REL = "logs/E16s/e16s_sb7_qcorr_r1.log"
+LOG_REL = "logs/E16s/e16s_sb7_qcorr_r2.log"
 
 D = 1024
 K_BLOCKS = 8
@@ -74,14 +74,16 @@ CARDS = ("fp", "q2", "q3", "q4", "q2c", "q3c", "q4c")
 INTERVENE_L = tuple(range(1, 24))               # TZ §3 Stage C: блоки 1..23 (0 и 24 — нет)
 N_TARGETS_EXPECT = 186                          # sb6_tb7c_fwd_ladder.py:123 (sp. f7)
 MACHINE = "e16s_sb7-qcorr"
-MACHINE_SUBREV = ("r1: TZ r3 (PASS 14.12); embeds-fp: 186 по-слойных Linears (tied-тензор "
+MACHINE_SUBREV = ("r2: TZ r3 (PASS 14.12); embeds-fp: 186 по-слойных Linears (tied-тензор "
                   "embed≡lm_head исключён по data_ptr, конвенция TB7c); A_ℓ(q) = id_dense из "
                   "Stage B (A_pooled = I + solve_ridge(G_pooled, B_pooled−G_pooled, λ_best(q,ℓ)), "
                   "fit на полных граммах без LOO — bank_v7 holdout по п.15); pre-hooks на "
                   "блоках ℓ=1..23 (z' = z·A, без транспонирования — конвенция h@A машины SB3a); "
                   "генерация = правила VF r8/r8.5 дословно (greedy, MAX_NEW=64, P1, r6 score, "
-                  "correct:=ok)")
-RUN_NAME = "exp130_e16s_sb7_qcorr-r1"
+                  "correct:=ok); r2: фикс status-bug в main() — phase_C 'interrupted' (budget) "
+                  "ранее перезаписывался 'ok'; re-run только stage C (A-stores + B-maps на "
+                  "диске, sha-verified), карты детерминированы (F8)")
+RUN_NAME = "exp130_e16s_sb7_qcorr-r2"
 MIN_AVAIL_GB = 10.5
 TORCH_THREADS = 6
 BUDGET_TOTAL_S = 14400.0    # TZ §8: жёсткий потолок 4 ч
@@ -990,7 +992,9 @@ def main() -> int:
         phase_B()
     if A.stage in ("all", "C"):
         phase_C()
-    ART["meta"]["status"] = "ok"
+    # p.10: status не перезаписывать, если phase_C пометил ран interrupted (budget)
+    if ART["meta"].get("status") != "interrupted":
+        ART["meta"]["status"] = "ok"
     dump()
     if TIO is not None:
         try:

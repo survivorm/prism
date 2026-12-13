@@ -1,0 +1,191 @@
+[18:56:04] SB7 qcorr start | stage=all smoke=False limit=0 limit_docs=0 threads=6
+[18:56:04] meta: script_sha=bdd85de8378f633b… git=87d0dc22631d06f5e83d6a3471b10dbe6452c506 tz_sha=d673d0b47e297c25… machine=e16s_sb7-qcorr subrev=r1: TZ r3 (PASS 14.12); embeds-fp: 186 по-слойных Linears (t…
+[18:56:05] G8 ok: fake_quant known-answer
+[18:56:06] G7 ok: guard=True sst=5.09e+05 sse_id=-5.82e-11 nan=0
+[18:56:06] stage extract_q2 @ 2.2s
+[18:56:06] MEM | avail=26.5G gate=10.5G peak_est(A)=5.37G
+[18:56:12] load model fp32 (q=2)
+[18:56:21] G1 ok (q=2): tie_pre=True tie_post=True max|Δembed|=0.000e+00 n_targets=186
+[18:56:23] G6 (q=2): T_d[:8]=[64, 64, 42, 64, 64, 64, 50, 64] anchor_ok=True pos_anchor=460 n_pos=30748
+[19:00:03] q2 F 64/512 rss=6.21G t=220s t/doc=3.43s
+[19:03:42] q2 F 128/512 rss=6.39G t=439s t/doc=3.43s
+[19:07:56] q2 F 192/512 rss=6.56G t=694s t/doc=3.61s
+[19:10:56] q2 F 256/512 rss=6.75G t=873s t/doc=3.41s
+[19:14:29] q2 F 320/512 rss=6.93G t=1086s t/doc=3.39s
+[19:17:25] q2 F 384/512 rss=7.11G t=1262s t/doc=3.29s
+[19:20:40] q2 F 448/512 rss=7.29G t=1457s t/doc=3.25s
+[19:23:23] q2 F 512/512 rss=7.48G t=1620s t/doc=3.16s
+[19:23:34] stage A q=2: DONE /data/e16s_sb7/sb7_layers_q2.pt sha=ac268df199b1fbd6… 1574313007B rss=5.15G
+[19:23:34] stage extract_q3 @ 1650.5s
+[19:23:34] MEM | avail=25.4G gate=10.5G peak_est(A)=5.37G
+[19:23:34] load model fp32 (q=3)
+[19:23:40] G1 ok (q=3): tie_pre=True tie_post=True max|Δembed|=0.000e+00 n_targets=186
+[19:23:42] G6 (q=3): T_d[:8]=[64, 64, 42, 64, 64, 64, 50, 64] anchor_ok=True pos_anchor=460 n_pos=30748
+[19:26:50] q3 F 64/512 rss=6.21G t=188s t/doc=2.93s
+[19:29:51] q3 F 128/512 rss=6.40G t=368s t/doc=2.88s
+[19:33:05] q3 F 192/512 rss=6.58G t=563s t/doc=2.93s
+[19:36:11] q3 F 256/512 rss=6.76G t=749s t/doc=2.92s
+[19:39:09] q3 F 320/512 rss=6.94G t=927s t/doc=2.90s
+[19:41:50] q3 F 384/512 rss=7.12G t=1088s t/doc=2.83s
+[19:44:49] q3 F 448/512 rss=7.31G t=1267s t/doc=2.83s
+[19:47:36] q3 F 512/512 rss=7.49G t=1434s t/doc=2.80s
+[19:47:45] stage A q=3: DONE /data/e16s_sb7/sb7_layers_q3.pt sha=8dbc3ad80bd69f8a… 1574313007B rss=5.15G
+[19:47:45] stage extract_q4 @ 3101.5s
+[19:47:45] MEM | avail=26.3G gate=10.5G peak_est(A)=5.37G
+[19:47:45] load model fp32 (q=4)
+[19:47:52] G1 ok (q=4): tie_pre=True tie_post=True max|Δembed|=0.000e+00 n_targets=186
+[19:47:54] G6 (q=4): T_d[:8]=[64, 64, 42, 64, 64, 64, 50, 64] anchor_ok=True pos_anchor=460 n_pos=30748
+[19:51:04] q4 F 64/512 rss=6.22G t=190s t/doc=2.97s
+[19:54:23] q4 F 128/512 rss=6.40G t=389s t/doc=3.04s
+[19:57:46] q4 F 192/512 rss=6.58G t=592s t/doc=3.08s
+[20:21:44] q4 F 256/512 rss=6.76G t=2030s t/doc=7.93s
+[20:27:01] q4 F 320/512 rss=6.95G t=2347s t/doc=7.34s
+[20:30:16] q4 F 384/512 rss=7.13G t=2542s t/doc=6.62s
+[20:33:34] q4 F 448/512 rss=7.31G t=2740s t/doc=6.12s
+[20:36:36] q4 F 512/512 rss=7.49G t=2922s t/doc=5.71s
+[20:36:46] stage A q=4: DONE /data/e16s_sb7/sb7_layers_q4.pt sha=ab1cf9db5f6ad18f… 1574313007B rss=5.15G
+[20:36:47] stage analyze @ 6043.1s
+[20:36:47] MEM | avail=25.0G gate=10.5G peak_est(B)=1.04G
+[20:36:54] load SB3a store /data/e16s_sb3a/sb3a_layers.pt
+[20:36:59] Stage B: n_pos_full=30748 n_pos_eff=30748 (smoke=False: профиль по префиксу)
+[20:37:04] G6 stage-B ok: T_d/doc_sha всех SB7-сторов совпадают с SB3a-стором
+[20:37:05] G2 ok: max|h_0^Q − h_0^F| = 0.000e+00 (все q)
+[20:37:32] G4 l=0: recomputed=0.5368069200129766 published=0.5368069200129766 diff=0.0
+[20:37:58] G4 l=1: recomputed=0.5787179832475131 published=0.5787179832475131 diff=0.0
+[20:38:24] G4 l=6: recomputed=0.21621827856800402 published=0.21621827856800402 diff=0.0
+[20:38:52] G4 l=11: recomputed=0.24421716848869757 published=0.24421716848869757 diff=0.0
+[20:39:19] G4 l=16: recomputed=0.3288536349833331 published=0.3288536349833331 diff=0.0
+[20:39:50] G4 l=23: recomputed=0.3268337063914688 published=0.3268337063914688 diff=0.0
+[20:40:20] G4 l=24: recomputed=0.36959443266023095 published=0.36959443266023095 diff=0.0
+[20:40:20] G4 ok: legacy-срез воспроизводит sb3a_layers.json rescue_disk ≤1e-9 (7 слоёв)
+[20:40:25] q=2 l=0: guard (sst=1.39e+04, sse_id=0.00e+00)
+[20:40:53] q=2 l=1: rel_gap=2.10778 r2_loo=0.64240 rescue_disk=0.83034(±0.00058) rescue0=0.83046 lam=0.01
+[20:41:20] q=2 l=2: rel_gap=3.40449 r2_loo=0.49600 rescue_disk=0.85196(±0.00039) rescue0=0.85208 lam=0.01
+[20:41:46] q=2 l=3: rel_gap=5.68943 r2_loo=0.44436 rescue_disk=0.90234(±0.00021) rescue0=0.90248 lam=0.01
+[20:42:15] q=2 l=4: rel_gap=10.35542 r2_loo=0.39544 rescue_disk=0.94162(±0.00025) rescue0=0.94162 lam=0.001
+[20:42:45] q=2 l=5: rel_gap=12.46753 r2_loo=0.38170 rescue_disk=0.95041(±0.00020) rescue0=0.95041 lam=0.001
+[20:43:09] q=2 l=6: rel_gap=13.75778 r2_loo=0.38392 rescue_disk=0.95522(±0.00016) rescue0=0.95522 lam=0.001
+[20:43:34] q=2 l=7: rel_gap=12.62770 r2_loo=0.38436 rescue_disk=0.95125(±0.00014) rescue0=0.95125 lam=0.001
+[20:44:03] q=2 l=8: rel_gap=16.82928 r2_loo=0.38269 rescue_disk=0.96332(±0.00009) rescue0=0.96332 lam=0.001
+[20:44:28] q=2 l=9: rel_gap=18.89248 r2_loo=0.36664 rescue_disk=0.96648(±0.00009) rescue0=0.96648 lam=0.001
+[20:44:54] q=2 l=10: rel_gap=18.35167 r2_loo=0.37358 rescue_disk=0.96587(±0.00009) rescue0=0.96587 lam=0.001
+[20:45:20] q=2 l=11: rel_gap=16.87193 r2_loo=0.41281 rescue_disk=0.96520(±0.00009) rescue0=0.96520 lam=0.001
+[20:45:47] q=2 l=12: rel_gap=20.77439 r2_loo=0.37670 rescue_disk=0.97000(±0.00008) rescue0=0.97000 lam=0.001
+[20:46:17] q=2 l=13: rel_gap=18.63894 r2_loo=0.38772 rescue_disk=0.96715(±0.00010) rescue0=0.96715 lam=0.001
+[20:46:42] q=2 l=14: rel_gap=15.33610 r2_loo=0.39309 rescue_disk=0.96043(±0.00013) rescue0=0.96043 lam=0.001
+[20:47:07] q=2 l=15: rel_gap=9.98347 r2_loo=0.36153 rescue_disk=0.93605(±0.00020) rescue0=0.93605 lam=0.001
+[20:47:32] q=2 l=16: rel_gap=9.56039 r2_loo=0.32026 rescue_disk=0.92890(±0.00016) rescue0=0.92890 lam=0.001
+[20:47:59] q=2 l=17: rel_gap=7.65148 r2_loo=0.30109 rescue_disk=0.90866(±0.00022) rescue0=0.90866 lam=0.001
+[20:48:28] q=2 l=18: rel_gap=7.02865 r2_loo=0.30668 rescue_disk=0.90136(±0.00025) rescue0=0.90136 lam=0.001
+[20:48:54] q=2 l=19: rel_gap=5.90822 r2_loo=0.37343 rescue_disk=0.89395(±0.00026) rescue0=0.89410 lam=0.01
+[20:49:22] q=2 l=20: rel_gap=6.14568 r2_loo=0.34158 rescue_disk=0.89286(±0.00035) rescue0=0.89302 lam=0.01
+[20:49:50] q=2 l=21: rel_gap=5.13048 r2_loo=0.37609 rescue_disk=0.87839(±0.00045) rescue0=0.87853 lam=0.01
+[20:50:18] q=2 l=22: rel_gap=4.59294 r2_loo=0.38757 rescue_disk=0.86666(±0.00054) rescue0=0.86679 lam=0.01
+[20:50:46] q=2 l=23: rel_gap=4.29276 r2_loo=0.37112 rescue_disk=0.85350(±0.00055) rescue0=0.85362 lam=0.01
+[20:51:14] q=2 l=24: rel_gap=2.14549 r2_loo=0.34112 rescue_disk=0.69290(±0.00143) rescue0=0.69302 lam=0.01
+[20:51:14] q=2: профиль DONE 654s, карты → /data/e16s_sb7/maps_q2.pt (n_layers=24)
+[20:51:19] q=3 l=0: guard (sst=1.39e+04, sse_id=0.00e+00)
+[20:51:48] q=3 l=1: rel_gap=0.35991 r2_loo=0.90519 rescue_disk=0.73658(±0.00090) rescue0=0.73601 lam=0.01
+[20:52:13] q=3 l=2: rel_gap=0.44839 r2_loo=0.79549 rescue_disk=0.54391(±0.00154) rescue0=0.54367 lam=0.01
+[20:52:38] q=3 l=3: rel_gap=0.47283 r2_loo=0.75410 rescue_disk=0.47995(±0.00139) rescue0=0.47208 lam=0.1
+[20:53:07] q=3 l=4: rel_gap=0.60326 r2_loo=0.68225 rescue_disk=0.47328(±0.00167) rescue0=0.47068 lam=0.1
+[20:53:35] q=3 l=5: rel_gap=0.66058 r2_loo=0.64445 rescue_disk=0.46176(±0.00196) rescue0=0.46241 lam=0.1
+[20:54:03] q=3 l=6: rel_gap=0.71016 r2_loo=0.62473 rescue_disk=0.47157(±0.00441) rescue0=0.47158 lam=0.01
+[20:54:32] q=3 l=7: rel_gap=0.71316 r2_loo=0.61202 rescue_disk=0.45597(±0.00306) rescue0=0.45605 lam=0.01
+[20:54:59] q=3 l=8: rel_gap=0.84471 r2_loo=0.60870 rescue_disk=0.53677(±0.00315) rescue0=0.53695 lam=0.01
+[20:55:26] q=3 l=9: rel_gap=0.84673 r2_loo=0.59442 rescue_disk=0.52100(±0.00277) rescue0=0.52126 lam=0.01
+[20:55:51] q=3 l=10: rel_gap=0.83544 r2_loo=0.59110 rescue_disk=0.51055(±0.00208) rescue0=0.51082 lam=0.01
+[20:56:19] q=3 l=11: rel_gap=0.80450 r2_loo=0.62318 rescue_disk=0.53161(±0.00165) rescue0=0.53189 lam=0.01
+[20:56:48] q=3 l=12: rel_gap=0.90518 r2_loo=0.59218 rescue_disk=0.54946(±0.00183) rescue0=0.54979 lam=0.01
+[20:57:18] q=3 l=13: rel_gap=0.84327 r2_loo=0.59805 rescue_disk=0.52334(±0.00172) rescue0=0.52367 lam=0.01
+[20:57:49] q=3 l=14: rel_gap=0.78731 r2_loo=0.60378 rescue_disk=0.49675(±0.00149) rescue0=0.49703 lam=0.01
+[20:58:14] q=3 l=15: rel_gap=0.73767 r2_loo=0.62199 rescue_disk=0.48756(±0.00119) rescue0=0.48781 lam=0.01
+[20:58:40] q=3 l=16: rel_gap=0.79547 r2_loo=0.59542 rescue_disk=0.49140(±0.00122) rescue0=0.49146 lam=0.01
+[20:59:06] q=3 l=17: rel_gap=0.77285 r2_loo=0.57407 rescue_disk=0.44888(±0.00131) rescue0=0.45175 lam=0.1
+[20:59:31] q=3 l=18: rel_gap=0.73872 r2_loo=0.57661 rescue_disk=0.42686(±0.00138) rescue0=0.42923 lam=0.1
+[20:59:54] q=3 l=19: rel_gap=0.64176 r2_loo=0.62535 rescue_disk=0.41621(±0.00141) rescue0=0.41811 lam=0.1
+[21:00:16] q=3 l=20: rel_gap=0.73595 r2_loo=0.59276 rescue_disk=0.44664(±0.00152) rescue0=0.44915 lam=0.1
+[21:00:38] q=3 l=21: rel_gap=0.69251 r2_loo=0.61037 rescue_disk=0.43738(±0.00184) rescue0=0.43986 lam=0.1
+[21:01:00] q=3 l=22: rel_gap=0.68891 r2_loo=0.61387 rescue_disk=0.43950(±0.00204) rescue0=0.44266 lam=0.1
+[21:01:20] q=3 l=23: rel_gap=0.74979 r2_loo=0.60112 rescue_disk=0.46801(±0.00204) rescue0=0.47228 lam=0.1
+[21:01:44] q=3 l=24: rel_gap=0.88684 r2_loo=0.56474 rescue_disk=0.50919(±0.00192) rescue0=0.51319 lam=0.1
+[21:01:44] q=3: профиль DONE 629s, карты → /data/e16s_sb7/maps_q3.pt (n_layers=24)
+[21:01:48] q=4 l=0: guard (sst=1.39e+04, sse_id=0.00e+00)
+[21:02:11] q=4 l=1: rel_gap=0.05948 r2_loo=0.97911 rescue_disk=0.64884(±0.00136) rescue0=0.64292 lam=0.01
+[21:02:34] q=4 l=2: rel_gap=0.08225 r2_loo=0.95236 rescue_disk=0.42076(±0.00199) rescue0=0.24687 lam=0.1
+[21:02:59] q=4 l=3: rel_gap=0.08393 r2_loo=0.94380 rescue_disk=0.33041(±0.00170) rescue0=0.15490 lam=0.1
+[21:03:21] q=4 l=4: rel_gap=0.09943 r2_loo=0.92842 rescue_disk=0.28008(±0.00176) rescue0=0.13292 lam=0.1
+[21:03:42] q=4 l=5: rel_gap=0.09792 r2_loo=0.92606 rescue_disk=0.24489(±0.00177) rescue0=0.09228 lam=0.1
+[21:04:04] q=4 l=6: rel_gap=0.09304 r2_loo=0.92796 rescue_disk=0.22572(±0.00179) rescue0=0.06081 lam=0.1
+[21:04:23] q=4 l=7: rel_gap=0.09052 r2_loo=0.93054 rescue_disk=0.23271(±0.00149) rescue0=0.06384 lam=0.1
+[21:04:44] q=4 l=8: rel_gap=0.09734 r2_loo=0.92771 rescue_disk=0.25733(±0.00163) rescue0=0.10332 lam=0.1
+[21:05:02] q=4 l=9: rel_gap=0.09808 r2_loo=0.92511 rescue_disk=0.23649(±0.00140) rescue0=0.08622 lam=0.1
+[21:05:20] q=4 l=10: rel_gap=0.09870 r2_loo=0.92400 rescue_disk=0.22996(±0.00124) rescue0=0.08490 lam=0.1
+[21:05:41] q=4 l=11: rel_gap=0.08888 r2_loo=0.93356 rescue_disk=0.25250(±0.00121) rescue0=0.08739 lam=0.1
+[21:06:03] q=4 l=12: rel_gap=0.09860 r2_loo=0.92770 rescue_disk=0.26677(±0.00114) rescue0=0.11780 lam=0.1
+[21:06:24] q=4 l=13: rel_gap=0.09240 r2_loo=0.93223 rescue_disk=0.26659(±0.00128) rescue0=0.10093 lam=0.1
+[21:06:45] q=4 l=14: rel_gap=0.08740 r2_loo=0.93644 rescue_disk=0.27270(±0.00124) rescue0=0.09182 lam=0.1
+[21:07:05] q=4 l=15: rel_gap=0.08246 r2_loo=0.94308 rescue_disk=0.30968(±0.00131) rescue0=0.12137 lam=0.1
+[21:07:24] q=4 l=16: rel_gap=0.09067 r2_loo=0.94031 rescue_disk=0.34168(±0.00144) rescue0=0.15750 lam=0.1
+[21:07:50] q=4 l=17: rel_gap=0.08772 r2_loo=0.94031 rescue_disk=0.31951(±0.00156) rescue0=0.11967 lam=0.1
+[21:08:13] q=4 l=18: rel_gap=0.08317 r2_loo=0.94166 rescue_disk=0.29857(±0.00137) rescue0=0.08131 lam=0.1
+[21:08:35] q=4 l=19: rel_gap=0.07076 r2_loo=0.94922 rescue_disk=0.28235(±0.00123) rescue0=0.01606 lam=0.1
+[21:08:57] q=4 l=20: rel_gap=0.08532 r2_loo=0.94291 rescue_disk=0.33084(±0.00133) rescue0=0.10563 lam=0.1
+[21:09:21] q=4 l=21: rel_gap=0.07996 r2_loo=0.94484 rescue_disk=0.31009(±0.00152) rescue0=0.06096 lam=0.1
+[21:09:45] q=4 l=22: rel_gap=0.08095 r2_loo=0.94372 rescue_disk=0.30473(±0.00178) rescue0=0.05826 lam=0.1
+[21:10:09] q=4 l=23: rel_gap=0.09089 r2_loo=0.93975 rescue_disk=0.33712(±0.00194) rescue0=0.11508 lam=0.1
+[21:10:31] q=4 l=24: rel_gap=0.11637 r2_loo=0.92790 rescue_disk=0.38041(±0.00236) rescue0=0.21667 lam=0.1
+[21:10:31] q=4: профиль DONE 527s, карты → /data/e16s_sb7/maps_q4.pt (n_layers=24)
+[21:10:31] D1: нарушений монотонности rel_gap по q: 0/25
+[21:10:36] D2 q2_l1: cross_rescue=0.7553887287442896 same_rescue=0.8303446842943696 ratio=0.9097291077213581
+[21:10:40] D2 q2_l23: cross_rescue=0.539126965097293 same_rescue=0.8535028778264885 ratio=0.6316639101091513
+[21:10:45] D2 q3_l1: cross_rescue=0.30631499820457864 same_rescue=0.736583301623623 ratio=0.41585927556242447
+[21:10:48] D2 q3_l23: cross_rescue=0.2734747869269458 same_rescue=0.4680136514551865 ratio=0.5843307905156945
+[21:10:54] D2 q4_l1: cross_rescue=0.08382606938925552 same_rescue=0.6488362669566208 ratio=0.12919448812940643
+[21:10:58] D2 q4_l23: cross_rescue=0.11412647034436918 same_rescue=0.33711778972799267 ratio=0.338535888113331
+[21:10:58] D3: rescue_disk_24 по q + legacy b4 (cross-machine) — в артефакт
+[21:10:58] stage load @ 8094.4s
+[21:10:58] MEM | avail=24.4G gate=10.5G peak_est(C)=7.10G
+[21:10:58] SCORING_EXEC | r6: fold/answer_line/extract/score/looped + profile: p1_answer (exec из исходников, shas в meta)
+[21:10:58] G-P1 ok: 9/9 known-answer
+[21:10:58] G-ext ok: 14 scoring/loop known-answer
+[21:10:58] G-BANK ok: sha=14777d887e5b64cc… n=51
+[21:10:58] LOAD /data/Qwen/Qwen3.5-0.8B
+[21:11:02] ORIG_COPY | params=186 rss=7.22G
+[21:11:41] F8 ok: item 1 двойная генерация идентична (102 ids)
+[21:11:41] stage gen_fp @ 8137.2s
+[21:15:05] CARD fp | 10/51 204s rss=7.37G
+[21:18:52] CARD fp | 20/51 431s rss=7.38G
+[21:22:18] CARD fp | 30/51 637s rss=7.38G
+[21:25:47] CARD fp | 40/51 846s rss=7.40G
+[21:29:34] CARD fp | 50/51 1072s rss=7.40G
+[21:29:58] CARD_DONE fp | correct=51/51 trunc=51 loop=6 1096s peak_rss=7.41G
+[21:29:58] stage gen_q2 @ 9234.0s
+[21:33:31] CARD q2 | 10/51 211s rss=7.46G
+[21:36:44] CARD q2 | 20/51 405s rss=7.46G
+[21:40:20] CARD q2 | 30/51 620s rss=7.46G
+[21:43:43] CARD q2 | 40/51 823s rss=7.46G
+[21:47:07] CARD q2 | 50/51 1027s rss=7.46G
+[21:47:28] CARD_DONE q2 | correct=0/51 trunc=51 loop=0 1048s peak_rss=7.46G
+[21:47:28] stage gen_q3 @ 10284.1s
+[21:51:11] CARD q3 | 10/51 220s rss=7.46G
+[21:57:27] CARD q3 | 20/51 596s rss=7.46G
+[22:03:19] CARD q3 | 30/51 948s rss=7.46G
+[22:08:59] CARD q3 | 40/51 1288s rss=7.46G
+[22:15:56] CARD q3 | 50/51 1705s rss=7.46G
+[22:16:29] CARD_DONE q3 | correct=0/51 trunc=51 loop=1 1738s peak_rss=7.46G
+[22:16:29] stage gen_q4 @ 12025.4s
+[22:23:10] CARD q4 | 10/51 397s rss=7.46G
+[22:29:01] CARD q4 | 20/51 748s rss=7.46G
+[22:33:59] CARD q4 | 30/51 1046s rss=7.46G
+[22:38:29] CARD q4 | 40/51 1317s rss=7.46G
+[22:42:56] CARD q4 | 50/51 1583s rss=7.46G
+[22:43:25] CARD_DONE q4 | correct=41/51 trunc=51 loop=4 1612s peak_rss=7.46G
+[22:43:25] stage gen_q2c @ 13641.0s
+[22:47:41] CARD q2c | 10/51 252s rss=7.46G
+[22:52:28] CARD q2c | 20/51 539s rss=7.46G
+[22:57:08] CARD q2c | 30/51 819s rss=7.46G
+[23:02:21] CARD q2c | 40/51 1132s rss=7.46G
+[23:07:07] CARD q2c | 50/51 1419s rss=7.46G
+[23:07:35] CARD_DONE q2c | correct=0/51 trunc=51 loop=0 1446s peak_rss=7.46G
+[23:07:35] E16S_SB7_DONE
