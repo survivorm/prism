@@ -1,0 +1,5 @@
+# AT8_7_xmodel_calib at8_7-xmodel-calib-r1 models=['qwen3_0_6b'] bank=64 k0=8 max_new=192 smoke=2 bank_fp=09d30b0201062e27 script_sha16=3d5a2c612d915eec git=0204636
+# resume lfm3_1_7b: 2 записей
+# resume qwen3_0_6b: 2 записей
+[qwen3_0_6b] load 1s threads=10 path=/data/Qwen/Qwen3-0.6B
+[qwen3_0_6b] PASS1 0 gen / 0s | greedy_ok=1.0 q0_mean=0.25 no_answer=0.0 err=0 partial=0 always_wrong=0 => too_easy

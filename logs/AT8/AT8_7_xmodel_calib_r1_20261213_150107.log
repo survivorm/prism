@@ -1,0 +1,5 @@
+# AT8_7_xmodel_calib at8_7-xmodel-calib-r2 models=['qwen3_0_6b'] bank=64 k0=8 max_new=192 smoke=2 bank_fp=09d30b0201062e27 script_sha16=2ca73f81d2f17b6d git=85220b4
+[qwen3_0_6b] load 2s threads=10 path=/data/Qwen/Qwen3-0.6B
+[qwen3_0_6b base  0] gold=  29 ans=29 correct/correct pos=before_answer q0=0.375 q_var=0.0 n_ok=8/8 usable=False
+[qwen3_0_6b base  1] gold=  31 ans=31 correct/correct pos=before_answer q0=0.125 q_var=0.125 n_ok=7/8 usable=False
+[qwen3_0_6b] PASS1 18 gen / 830s | greedy_ok=1.0 q0_mean=0.25 no_answer=0.0 err=0 partial=0 always_wrong=0 => too_easy
