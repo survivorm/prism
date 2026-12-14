@@ -1,0 +1,7 @@
+# AT8_7_xmodel_early_r3 at8_7-xmodel-early-r3 tasks=[22] K=2 max_new=512 smoke=1 calib_store_sha16=2613109b3487d98e script_sha16=42d12b939ff79c41 git=d418ffb
+[lfm3_1_7b] load 2s threads=10
+# гейты 11d: {"phrases_no_nums_guard": {"bad": 0, "vacuous": true}, "early_cut_valid_task22": {"bad": 0, "cuts": {"22": {"anchor": "he reads 20 pages each day:", "cut": 120, "anchor_count": 1, "answer_moment_stage2": 196, "prefix_norm_len": 120, "frac_of_text": 0.5581}}, "r2_store_expectation": {"cut": 120, "anchor_count": 1, "answer_moment_stage2": 196, "frac_of_text": 0.5581}, "r2_store": "/home/survivor/work/prism/results/AT8/AT8_7_xmodel_early_r2.json"}, "flip_correct_known": "ok", "readout_first_statement": "ok", "confirm_verdict_known": "ok", "seed_overlap_zero": {"overlap": 0, "min_r3_seed": 5002200, "max_r3_seed": 5202201}, "store_disk_only": "sha256-pinned"}
+[22/N0] fc=0.0 (n_fc=0/2) ans=1.0 tail_div=0 gold=80
+[22/N1] fc=0.5 (n_fc=1/2) ans=1.0 tail_div=0 gold=80
+[22/N4] fc=0.0 (n_fc=0/2) ans=1.0 tail_div=0 gold=80
+XMODEL_EARLY_R3_DONE status=ok
