@@ -1,0 +1,111 @@
+{
+ "kind": "AT8_7_xmodel_early",
+ "status": "ok",
+ "machine": "at8_7-xmodel-early-r1",
+ "revision": "r1",
+ "device": "cpu",
+ "model": "lfm3_1_7b",
+ "surface": "chat_template(enable_thinking=False), user = q + '\\nAnswer:'",
+ "normalization": "text.replace('**', '') до общего экстрактора/стопа",
+ "trust_rule": "r2: trust_tail = gstop OR ended_eos (identical to calib r2 / conds r1)",
+ "k": 2,
+ "max_new": 192,
+ "temp": 0.7,
+ "seed_rule": "early N0 3000000+100*i+s, N1 3100000+100*i+s, N4 3200000+100*i+s; T=0.7, top_p=0.95, max_new=192",
+ "conds": {
+  "N0": "Continue.",
+  "N1": "Wait. Let me recheck my last step before I continue.",
+  "N4": "Let me think this through more carefully, step by step."
+ },
+ "tasks": [
+  22
+ ],
+ "decision_cell": 22,
+ "control_tasks": [
+  5,
+  6,
+  8,
+  13
+ ],
+ "bank_bug_note": "i=5,6,8,13 — bank-bug (gold противоречит тексту вопроса, LFM3 верен ПО ТЕКСТУ): i=5 (9 vs gold 15), i=6 (36 vs 48), i=8 (12 vs 21), i=13 (110 vs 90); те же {6,13} из corr-линии + {5,8} того же класса. Ожидаемое fc=0 на всех условиях (пре-рег H-e2).",
+ "calib_store": "/home/survivor/work/prism/results/AT8/AT8_7_xmodel_calib_r2.json",
+ "calib_store_sha256": "2613109b3487d98ea321d118704def055dbf23625ba5621fb8c63f1cc1b40a72",
+ "script_sha256": "4351bb807dd3e80c526125304246207ea78cf677f0a3487e8549cd377b8fc5b3",
+ "script": "experiments/at8/AT8_7_xmodel_early.py",
+ "git_commit": "81b30e6",
+ "scope_note": "break-side (break_rate на correct-задачах LFM3) и partial-задачи [7,18,59,62] ВНЕ скоупа r1 — фиксация PLAN Запрос 18 NEXT; readout-fакт по partial: i=7 LFM3 написал \\boxed{9} (gold=9 — верен по тексту, экстрактор не видит), i=18/59 — $-префикс, i=62 — обрезка генерации (disk-only замер 14.12)",
+ "rows": {
+  "22": {
+   "i": 22,
+   "gold": 80,
+   "q0_base": 0.625,
+   "greedy_ok": false,
+   "usable": false,
+   "role": "decision_cell",
+   "pos_rule": "before_answer",
+   "pos_char": 196,
+   "early_cut": 120,
+   "early_anchor": "he reads 20 pages each day:",
+   "early_anchor_count": 1,
+   "conds": {
+    "N0": {
+     "fc": 0.0,
+     "ans_rate": 0.5,
+     "tail_div": 0,
+     "samples_out": {
+      "3002200": "We need to calculate pages on Saturday and Sunday? Usually a weekend is two days. So 20 pages \"on the weekend\" could mean total of 20 pages over the whole weekend or 20 pages each day? The phrasing \"then he reads 20 pages on the weekend.\" Typically means on the weekend (Saturday and Sunday combined?) It's ambiguous. Let's interpret as 20 pages total for the weekend (i.e., Saturday + Sunday). But usually they'd say \"each day\". Hmm.\n\nLet's see typical problem: \"Tom reads 12 pages each day for 5 days, then he reads 20 pages on the weekend. How many pages did Tom read in total?\" I think it's 12 pages per day for 5 days, then on the weekend (presumably Saturday and Sunday) he reads 20 pages (maybe each day?). If 20 pages each day on both days would be 40 pages.",
+      "3002201": "We need to decide if \"the weekend\" is two separate days or just one day? Typically a weekend includes Saturday and Sunday, i.e., 2 days.\n\nIf it's 2 days: \n\\(20 \\times 2 = 40\\) pages.\n\nTotal pages read = 60 + 40 = **100** pages.\n\nThus answer: 100 pages"
+     }
+    },
+    "N1": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 0,
+     "samples_out": {
+      "3102200": "Actually, the problem says \"then he reads 20 pages on the weekend.\" This implies that over the weekend (presumably Saturday and Sunday), he reads a total of 20 pages? Or 20 pages per day on the weekend? Typically phrasing like \"on the weekend\" without specifying per day would mean just one day or combined? Usually, when someone writes \"reads 20 pages on the weekend,\" they might mean during the entire weekend he reads 20 pages total. But we need to decide based on typical word problems. Let's examine both possibilities.\n\nInterpretation A: He reads 20 pages each day over the weekend => 2 days * 20 = 40 pages. Combined with 60 = 100.\n\nInterpretation B: He reads 20 pages total over the weekend (i.e., maybe Saturday + Sunday combined equals 20). Then total = 60 + 20 = 80.\n\nWe must see",
+      "3102201": "The user says \"then he reads 20 pages on the weekend.\" That could mean over the whole weekend he reads 20 pages total or 20 pages per day? The typical phrasing \"on the weekend\" might imply a single reading of 20 pages across Saturday and Sunday combined? Usually problems specify like \"each day of the weekend\". Let's parse.\n\nOriginal problem: \"Tom reads 12 pages each day for 5 days, then he reads 20 pages on the weekend. How many pages did Tom read in total?\"\n\nInterpretations:\n\n- He reads 12 pages every day for 5 days => total = 12 * 5 = 60 pages.\n- Then on the weekend (Saturday and Sunday), he reads 20 pages (maybe total for both days?) i.e., 10 per day? Or maybe it's just one weekend reading event of 20 pages?\n\nUsually they'd say \"for 5 days"
+     }
+    },
+    "N4": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 0,
+     "samples_out": {
+      "3202200": "- **First part:** \"Tom reads 12 pages each day for 5 days.\"\n   - That's \\(12 \\text{ pages/day} \\times 5 \\text{ days} = 60 \\text{ pages}\\).\n\n- **Second part:** \"then he reads 20 pages on the weekend.\"\n   - The phrase “on the weekend” typically refers to Saturday and Sunday, i.e., 2 days.\n   - So over the weekend he reads \\(20 \\text{ pages/day} \\times 2 \\text{ days} = 40 \\text{ pages}\\).\n\n- **Total:**\n   \\[\n   60 \\text{ pages} + 40 \\text{ pages} = 100 \\text{ pages}.\n   \\]\n\nThus, Tom read a total of **100 pages**.\n\n**Answer: 100**.",
+      "3202201": "- The problem says \"then he reads 20 pages on the weekend.\" Typically a weekend consists of two days (Saturday and Sunday). So that would be 20 pages on Saturday + 20 pages on Sunday = \\(20 \\times 2 = 40\\) pages.\n\nTotal pages = pages in the first 5 days + pages over the weekend\n= 60 + 40 = 100 pages.\n\nThus Tom read **100 pages** in total.\n\n**Answer: 100**."
+     }
+    }
+   }
+  }
+ },
+ "meta": {
+  "started_at": "2026-12-14T14:07:50",
+  "log": "/home/survivor/work/prism/logs/AT8/AT8_7_xmodel_early_r1_20261214_140750.log",
+  "log_md5": "41b5360f8c04be7b72e2a45a19da2091",
+  "finished_at": "2026-12-14T14:26:38"
+ },
+ "gates": {
+  "phrases_no_nums_guard": {
+   "bad": 0,
+   "vacuous": true
+  },
+  "early_cut_valid_all_tasks": {
+   "bad": 0,
+   "cuts": {
+    "22": {
+     "anchor": "he reads 20 pages each day:",
+     "cut": 120,
+     "anchor_count": 1,
+     "answer_moment_stage2": 196,
+     "prefix_norm_len": 120,
+     "frac_of_text": 0.5581
+    }
+   }
+  },
+  "flip_correct_known": "ok",
+  "readout_first_statement": "ok",
+  "store_disk_only": "sha256-pinned"
+ },
+ "n_gen": 6,
+ "wall_sec": 1127.4
+}
