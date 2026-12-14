@@ -227,7 +227,7 @@ def main() -> int:
                          "ЛОЖНАЯ метка (status-bug r1, фикс в r2); факт прерывания: "
                          "deviations + duration_s=15091.8 > 14400. Stage A/B-числа целы "
                          "(параноид-ревью r1 П1/П5/П7)")},
-            "stores_sha256": {q: stores_final[q]["sha256_recomputed"] for q in STORES_R1},
+            "stores_sha256": {q: stores_final[q]["sha256"] for q in STORES_R1},
             "maps_sha256_at_merge": {q: maps_final[q]["sha256"] for q in MAPS},
             "merge_tool": {
                 "script": merge_script_rel,
