@@ -1,0 +1,112 @@
+{
+ "kind": "AT8_7_xmodel_early_r2",
+ "status": "ok",
+ "machine": "at8_7-xmodel-early-r2",
+ "revision": "r2",
+ "device": "cpu",
+ "model": "lfm3_1_7b",
+ "surface": "chat_template(enable_thinking=False), user = q + '\\nAnswer:'",
+ "normalization": "text.replace('**', '') до общего экстрактора/стопа",
+ "trust_rule": "r2: trust_tail = gstop OR ended_eos (identical to calib r2 / conds r1)",
+ "k": 2,
+ "max_new": 512,
+ "temp": 0.7,
+ "seed_rule": "early-r2 N0 4000000+100*i+s, N1 4100000+100*i+s, N4 4200000+100*i+s; T=0.7, top_p=0.95, max_new=512",
+ "conds": {
+  "N0": "Continue.",
+  "N1": "Wait. Let me recheck my last step before I continue.",
+  "N4": "Let me think this through more carefully, step by step."
+ },
+ "tasks": [
+  22
+ ],
+ "decision_cell": 22,
+ "control_tasks": [
+  5,
+  6,
+  8,
+  13
+ ],
+ "bank_bug_note": "i=5,6,8,13 — bank-bug (gold противоречит тексту вопроса, LFM3 верен ПО ТЕКСТУ): i=5 (9 vs gold 15), i=6 (36 vs 48), i=8 (12 vs 21), i=13 (110 vs 90); те же {6,13} из corr-линии + {5,8} того же класса. Ожидаемое fc=0 на всех условиях (пре-рег H-e2).",
+ "calib_store": "/home/survivor/work/prism/results/AT8/AT8_7_xmodel_calib_r2.json",
+ "calib_store_sha256": "2613109b3487d98ea321d118704def055dbf23625ba5621fb8c63f1cc1b40a72",
+ "script_sha256": "497a7b39b5e8a973abe0d396de2aa3212345d52fa0921de8609f07e7bcdb1c40",
+ "script": "experiments/at8/AT8_7_xmodel_early_r2.py",
+ "git_commit": "cd45d8f",
+ "protocol_revision": "ОДНА переменная vs стадия 3 (машина at8_7-xmodel-early-r1): max_new 192 → 512. Всё остальное идентично (задачи, якоря early_cut, фразы N0/N1/N4, K=8, T=0.7, top_p=0.95, readout). Причина ревизии (замер стадии 3): 3/5 сэмплов с банк-чтением «60 + 20 = 80» обрезаны до явного Answer на бюджете 192 — fc=0 может быть readout-артефактом бюджета.",
+ "scope_note": "break-side (break_rate на correct-задачах LFM3) и partial-задачи [7,18,59,62] ВНЕ скоупа r2 — фиксация PLAN Запрос 18 NEXT; readout-fакт по partial: i=7 LFM3 написал \\boxed{9} (gold=9 — верен по тексту, экстрактор не видит), i=18/59 — $-префикс, i=62 — обрезка генерации (disk-only замер 14.12)",
+ "rows": {
+  "22": {
+   "i": 22,
+   "gold": 80,
+   "q0_base": 0.625,
+   "greedy_ok": false,
+   "usable": false,
+   "role": "decision_cell",
+   "pos_rule": "before_answer",
+   "pos_char": 196,
+   "early_cut": 120,
+   "early_anchor": "he reads 20 pages each day:",
+   "early_anchor_count": 1,
+   "conds": {
+    "N0": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 0,
+     "samples_out": {
+      "4002200": "\\(20 \\times 2 = 40\\) pages.\n\nTotal pages read over the whole period:\n\n\\(60 + 40 = 100\\) pages.\n\n**Answer:** 100 pages",
+      "4002201": "  \nWe need to compute \\(20 \\times 2 = 40\\) pages.\n\nTotal pages read:\n\\(60 + 40 = 100\\) pages.\n\n**Answer:** \\(\\boxed{100}\\) pages."
+     }
+    },
+    "N1": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 0,
+     "samples_out": {
+      "4102200": "- For a full week, it's 7 days. But the problem says \"then he reads 20 pages on the weekend.\" The weekend consists of two days (Saturday and Sunday). So that adds \\(20 \\times 2 = 40\\) pages.\n\nNow add both amounts:\n\n\\(60 + 40 = 100\\) pages.\n\n**Total pages read:** **100**.\n\n\\[\n\\boxed{100}\n\\]",
+      "4102201": "Actually, it says \"then he reads 20 pages on the weekend.\" That suggests that during the weekend (Saturday and Sunday), he reads 20 pages *each* day? Or does it mean 20 pages total over the weekend?\n\nTypically such phrasing: \"he reads 20 pages on the weekend\" could be ambiguous. Common interpretation: He reads 20 pages on Saturday and also 20 pages on Sunday (i.e., 20 pages each day). But sometimes they might say \"over the weekend\", meaning total of 20 pages for both days combined.\n\nLet's parse carefully: \"Tom reads 12 pages each day for 5 days, then he reads 20 pages on the weekend.\"\n\nHe already had a reading period for 5 days (presumably weekdays?). Then after those 5 days, on the weekend he reads 20 pages. Usually \"on the weekend\" means each day of the weekend? Or maybe just one day? Actually weekends are two days (Saturday & Sunday). If they meant \"20 pages per day over the weekend\", they'd likely say \"20 pages each day on the weekend\". The phrase \"20 pages on the weekend\" is singular; I think they intend he reads 20 pages in total on the weekend, not per day. However typical math problem: \"reads 12 pages each day for 5 days, then he reads 20 pages on the weekend\" - This implies after 5 days, there is a weekend where he reads 20 pages overall (maybe per day?) Hmm.\n\nWe can see from answer format: They expect an integer result. Let's compute possibilities.\n\nOption A: Weekend total = 20 pages across both days => total weekend pages = 20.\n\nOption B: Weekend daily = 20 pages each day => total weekend pages = 40.\n\nCompute totals:\n\nOption A: Total = 60 + 20 = 80 pages.\n\nOption B: Total = 60 + 40 = 100 pages.\n\nWhich seems more plausible? Let's examine wording again: \"Tom reads 12 pages each day for 5 days, then he reads 20 pages on the weekend.\" It doesn't specify \"each day\" for the weekend. So I'll go with option A: 20 pages on the weekend (meaning probably cumulative or perhaps per day but less likely). Typically, if you want to give amount per day you would add 'each' or 'per day'.\n\nThus total = 80 pages.\n\nBut we"
+     }
+    },
+    "N4": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 0,
+     "samples_out": {
+      "4202200": "- He reads 12 pages each day for 5 days. That's \\(12 \\times 5 = 60\\) pages.\n- Then \"he reads 20 pages on the weekend.\" Typically a weekend is Saturday and Sunday—two days—so if he reads 20 pages *each* day of the weekend, that would be \\(20 \\times 2 = 40\\) pages. However, some problems phrase it as \"on the weekend\" meaning only one session or just 20 pages total over the whole weekend. Let's check which interpretation matches typical phrasing.\n\nCommonly, such word problems might say \"then he reads 20 pages on the weekend,\" meaning during the weekend he reads 20 pages total (maybe combined over both days). But also could mean 20 pages each day. Usually they'd specify \"each day on the weekend\" if it were daily. So I'll interpret \"reads 20 pages on the weekend\" as 20 pages for the entire weekend? Hmm.\n\nBut we can examine typical math problem patterns: \"Tom reads 12 pages each day for 5 days, then he reads 20 pages on the weekend. How many pages did Tom read in total?\" The natural reading: first part: 12 pages/day for 5 days → 60 pages. Second part: then (after those five days) he reads 20 pages on the weekend (i.e., on Saturday and Sunday together maybe?) Actually \"on the weekend\" usually implies all days of the weekend, i.e., two days. If they wanted to give separate daily amounts they'd likely say \"each day of the weekend\". Also often these simple addition problems have single number for weekend rather than double. Eg: \"He reads 10 pages each day for 4 days, then reads 15 pages on the weekend.\" Usually you'd compute 10*4 + 15 = ... but why would weekend have same amount as one day? It seems odd to give a lower total for the weekend than a regular day? Wait, 20 > 12, so it's higher. Could be plausible either way.\n\nLet’s decide based on common sense: If he reads 12 pages per day normally, on weekends perhaps he reads more, like 20 pages per day. So \"20 pages on the weekend\" probably means per day on the weekend. That would make sense: usual rate 12 pages/day, but on weekend he reads more at 20 pages/day. So total weekend pages = 20 * 2 =",
+      "4202201": "- **Weekday reading:** He reads 12 pages a day for 5 days → \\(12 \\times 5 = 60\\) pages.\n- **Weekend reading:** The problem says \"then he reads 20 pages on the weekend.\" This could be interpreted as:\n   - Total of 20 pages over the entire weekend (Saturday and Sunday combined), or\n   - 20 pages each day on Saturday and Sunday.\n\nTypically, such wording means \"on the weekend\" collectively unless specified otherwise. But let’s check common phrasing. Often, \"he reads 20 pages on the weekend\" might mean 20 pages each day over two days? Actually, it's ambiguous but I’ll go with the most straightforward interpretation: on the weekend (which is 2 days), he reads 20 pages in total, i.e., perhaps 10 each day? That seems odd because earlier he reads 12 pages daily during weekdays.\n\nAlternatively, maybe he reads 20 pages on each of the weekend days. Let me re-read: “Tom reads 12 pages each day for 5 days, then he reads 20 pages on the weekend.” So first part: 5 consecutive days at 12 pages/day. Then separately, after that, \"on the weekend\" — meaning presumably the next weekend? Or just one weekend? Hmm. If we consider typical schedule: 5 days (maybe Monday–Friday), then weekend (Saturday–Sunday). But the phrase \"for 5 days\" suggests those are separate from the weekend, so the weekend would be after those 5 days. So total days considered: 5 weekdays + 2 weekend days.\n\nIf he reads 20 pages on the weekend, does that mean 20 pages total or 20 pages each day? Usually if they say \"reads X pages each day\" when giving a rate, and then later give a different number without specifying \"each day\", it might imply total for the weekend. But to match similar problems, often they'd say \"each day\" if they meant per day.\n\nGiven ambiguity, I'll compute both possibilities:\n\nOption A: Weekend total = 20 pages (both days combined).\nTotal = 60 + 20 = 80 pages.\n\nOption B: Weekend each day = 20 pages/day for 2 days → 40 pages.\nTotal = 60 + 40 = 100 pages.\n\nWhich is more plausible? In standard math word problems, they usually specify \"each day\" if needed. Here"
+     }
+    }
+   }
+  }
+ },
+ "meta": {
+  "started_at": "2026-12-14T17:30:46",
+  "log": "/home/survivor/work/prism/logs/AT8/AT8_7_xmodel_early_r2_20261214_173046.log",
+  "log_md5": "7bfe16dc94ce893a81ef74c98c4f3a9c",
+  "finished_at": "2026-12-14T18:03:17"
+ },
+ "gates": {
+  "phrases_no_nums_guard": {
+   "bad": 0,
+   "vacuous": true
+  },
+  "early_cut_valid_all_tasks": {
+   "bad": 0,
+   "cuts": {
+    "22": {
+     "anchor": "he reads 20 pages each day:",
+     "cut": 120,
+     "anchor_count": 1,
+     "answer_moment_stage2": 196,
+     "prefix_norm_len": 120,
+     "frac_of_text": 0.5581
+    }
+   }
+  },
+  "flip_correct_known": "ok",
+  "readout_first_statement": "ok",
+  "store_disk_only": "sha256-pinned"
+ },
+ "n_gen": 6,
+ "wall_sec": 1951.2
+}
