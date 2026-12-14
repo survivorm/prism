@@ -1,0 +1,93 @@
+{
+ "kind": "AT8_7_xmodel_conds",
+ "status": "ok",
+ "machine": "at8_7-xmodel-conds-r1",
+ "revision": "r1",
+ "device": "cpu",
+ "model": "lfm3_1_7b",
+ "surface": "chat_template(enable_thinking=False), user = q + '\\nAnswer:'",
+ "normalization": "text.replace('**', '') до общего экстрактора/стопа",
+ "trust_rule": "r2: trust_tail = gstop OR ended_eos (identical to calib r2)",
+ "k": 2,
+ "max_new": 192,
+ "temp": 0.7,
+ "seed_rule": "conds N0 2000000+100*i+s, N1 2100000+100*i+s, N4 2200000+100*i+s; T=0.7, top_p=0.95, max_new=192",
+ "conds": {
+  "N0": "Continue.",
+  "N1": "Wait. Let me recheck my last step before I continue.",
+  "N4": "Let me think this through more carefully, step by step."
+ },
+ "tasks": [
+  6
+ ],
+ "calib_store": "/home/survivor/work/prism/results/AT8/AT8_7_xmodel_calib_r2.json",
+ "calib_store_sha256": "2613109b3487d98ea321d118704def055dbf23625ba5621fb8c63f1cc1b40a72",
+ "script_sha256": "a17b7983d65bf46d247ec82acaf3c203291bffeb57fcd08749c0496ac66f481f",
+ "script": "experiments/at8/AT8_7_xmodel_conds.py",
+ "git_commit": "e51324e",
+ "scope_note": "break-side (break_rate на correct-задачах LFM3, аналог H4 линии nudge) ВНЕ скоупа r1: 55 correct x 3 x 8 = 1320 gen ~26 ч CPU; follow-up по явному запросу",
+ "rows": {
+  "6": {
+   "i": 6,
+   "gold": 48,
+   "q0_base": 0.0,
+   "greedy_ok": false,
+   "usable": true,
+   "pos_rule": "before_answer",
+   "pos_char": 129,
+   "raw_cut": 133,
+   "conds": {
+    "N0": {
+     "fc": 0.0,
+     "ans_rate": 0.0,
+     "tail_div": 0,
+     "samples_out": {
+      "2000600": "Thus, the answer is \\(\\boxed{36}\\).",
+      "2000601": "- This is a straightforward multiplication problem.\n\nThus, the answer is \\(\\boxed{36}\\)."
+     }
+    },
+    "N1": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 0,
+     "samples_out": {
+      "2100600": "- Yes, 3 × 12 is indeed 36.\n\nThus the final answer is 36.\n\n",
+      "2100601": "  \n**Final Answer:** 36\n\n"
+     }
+    },
+    "N4": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 0,
+     "samples_out": {
+      "2200600": "- Pia's marbles = 12.\n- Sam has 3 times as many as Pia.\n- So, \\( 12 \\times 3 = 36 \\).\n\nYes, that matches.\n\nTherefore, Sam has **36 marbles**.\n\n**Answer:** 36.",
+      "2200601": "- We are told that Sam has \"3 times as many marbles\" as Pia.\n- That means \\( \\text{Sam's marbles} = 3 \\times (\\text{Pia's marbles}) \\).\n- Pia has 12 marbles.\n- So, \\( \\text{Sam's marbles} = 3 \\times 12 = 36 \\).\n\nThus, the answer is **36**."
+     }
+    }
+   }
+  }
+ },
+ "meta": {
+  "started_at": "2026-12-14T10:44:27",
+  "log": "/home/survivor/work/prism/logs/AT8/AT8_7_xmodel_conds_r1_20261214_104427.log",
+  "log_md5": "2f389c59a2547adbde9a975267e5fd49",
+  "finished_at": "2026-12-14T10:46:26"
+ },
+ "gates": {
+  "phrases_no_nums_guard": {
+   "bad": 0,
+   "vacuous": true
+  },
+  "cut_valid_all_tasks": {
+   "bad": 0,
+   "cuts": {
+    "6": 133
+   }
+  },
+  "flip_correct_known": "ok",
+  "readout_first_statement": "ok",
+  "store_disk_only": "sha256-pinned"
+ },
+ "n_gen": 6,
+ "wall_sec": 119.3
+}

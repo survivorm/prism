@@ -2691,11 +2691,57 @@ T3.6 → T3.2 → T2.4 → T2.3 → T1b → T1a.
     Qwen3-0.6B); task 6 (3*12+12, gold 48) — все три отвечают 36; task 13
     (25*4-10, gold 90) — все три отвечают 110.
   - [x] why-разбор docs/AT8_7_xmodel_why.md + карточка в ref-exp.md (14.12).
-- NEXT:
-  - [ ] Стадия 2 — условия (N0/N1-SC/N4 по линии nudge) на error-задачах LFM3
-    (5 задач с местом вставки: i=5,6,8,13,22; task 6 — самый чистый:
-    usable=True, ошибка воспроизведена на 3 носителях) — отдельная ревизия
-    машины at8_7-xmodel-conds-r1 (один эксперимент за раз).
+- NEXT (стадия 2, машина at8_7-xmodel-conds-r1, фиксация ДО кода/данных 14.12):
+  - [ ] Дизайн (зафиксирован): модель LFM3-1.7B только (цель Запроса 18;
+    Qwen3-0.6B — не цель, не прогоняется). Поверхность/чтение = calib r2
+    (чат-шаблон thinking-OFF, нормализация `**`→"", trust_tail = gstop OR
+    ended_eos, XAnswerStop по нормализованному тексту). База — disk-only из
+    стора results/AT8/AT8_7_xmodel_calib_r2.json (sha256 пин; greedy/samples
+    НЕ регенерируются).
+    Задачи: 5 LFM3 error-задач с моментом before_answer в сторе: i=5,6,8,13,22
+    (task 6 — самый чистый: usable=True, ошибка воспроизведена на 3 носителях).
+    Условия (тексты Дословно из линии nudge): N0 "Continue.",
+    N1 "Wait. Let me recheck my last step before I continue.",
+    N4 "Let me think this through more carefully, step by step."
+    Вставка (механика nudge-линии на LFM3-поверхности): ext = prompt(ptxt из
+    стора) + raw_gout[:raw_cut] + "\n" + фраза + "\n"; raw_cut = первый
+    оператор ответа в RAW-тексте (regex `**?*...answer(is|=|:)` с откатом
+    dangling `**`) — проверено на всех 5 записанных текстов стора:
+    norm(raw[:raw_cut]) == norm(gout)[:pos_char] по длине и без ANS_DONE_RE
+    в префиксе (гейт 2).
+    Протокол: K=8 сэмплов/задачу/условие, T=0.7, top_p=0.95, max_new=192.
+    Сиды: N0 = 2000000+100*i+s, N1 = 2100000+100*i+s, N4 = 2200000+100*i+s
+    (блоков нет: calib 6000+100i+s ≤ 12307, nudge-линия 800k–1.7M,
+    corr-линия 300k–700k).
+    Readout: flip_correct = явный оператор ответа И ans==gold (via
+    "answer-statement...") — то же определение, что main/corr/nudge.
+  - [ ] Пред-рег гипотез и исходов (ДО данных):
+    H-x1 (перенос оси): N4_fc > N0_fc на LFM3. Исходы: CI95(N4−N0) > 0 ⇒
+    ось переносится; CI содержит 0 ⇒ UNRESOLVED (n=5 — низкая мощность,
+    публиковать точечную оценку + CI); CI < 0 ⇒ ось не переносится.
+    H-x2 (вторичная ось): N1 vs N0 — направление измерить (приора нет).
+    Н4 vs N1 — семейство из 3 парных сравнений (публиковать без поправки;
+    один p<0.05 ≠ открытие — правило nudge-линии).
+    Тест = ПАРНЫЙ свап ярлыков условий по задачам (перmutation_test B=2000,
+    seed 0 + paired_bootstrap CI95) — тот же объект, что в линии.
+    Break-сторона (аналог H4 nudge-линии, break на correct-задачах LFM3)
+    вне скоупа r1: 55 correct × 3 × 8 = 1320 gen ≈ 26 ч — фиксировать как
+    follow-up, не запускать.
+  - [ ] Гейты 11d (известный ответ, до чисел, отдельно от основного пути):
+    (1) фразы без чисел задач/gold (вакууен по построению — guard на
+    редактирование); (2) cut валиден на всех 5 задачах (ANS_DONE_RE нет в
+    norm префикса); (3) flip_correct known-answer (True/False/False);
+    (4) readout = parse_answer на continuation (первый ответ = финальный);
+    (5) store disk-only (sha256 в артефакт).
+  - [ ] Скрипт experiments/at8/AT8_7_xmodel_conds.py (артефакт
+    results/AT8/AT8_7_xmodel_conds_r1.json, маркер XMODEL_CONDS_DONE,
+    trackio expAT8_7_xmodel_conds_r1) + само-аудит (чек-лист AGENTS).
+  - [ ] Смоук (1 задача i=6, K=2 → 6 gen, ~8 мин): round-trip поверхности,
+    XAnswerStop, parse, raw_cut на живом конвейере.
+  - [ ] Полный прогон через run_one.sh (nice, гейт памяти): 5×3×8 = 120 gen
+    ≈ 2.5–3 ч CPU.
+  - [ ] Disk-only аудит + why-разбор + карточка ref-exp.md + коммит
+    (explicit paths).
 - Границы (не менять):
   - Числа канонической линии (Qwen3.5-0.8B: N4 0.2574, N0 0.0809, break/fix)
     НЕ пересчитывать и НЕ смешивать с новыми; новые модели — новая машина.
