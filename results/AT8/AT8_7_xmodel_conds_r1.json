@@ -1,0 +1,413 @@
+{
+ "kind": "AT8_7_xmodel_conds",
+ "status": "ok",
+ "machine": "at8_7-xmodel-conds-r1",
+ "revision": "r1",
+ "device": "cpu",
+ "model": "lfm3_1_7b",
+ "surface": "chat_template(enable_thinking=False), user = q + '\\nAnswer:'",
+ "normalization": "text.replace('**', '') до общего экстрактора/стопа",
+ "trust_rule": "r2: trust_tail = gstop OR ended_eos (identical to calib r2)",
+ "k": 8,
+ "max_new": 192,
+ "temp": 0.7,
+ "seed_rule": "conds N0 2000000+100*i+s, N1 2100000+100*i+s, N4 2200000+100*i+s; T=0.7, top_p=0.95, max_new=192",
+ "conds": {
+  "N0": "Continue.",
+  "N1": "Wait. Let me recheck my last step before I continue.",
+  "N4": "Let me think this through more carefully, step by step."
+ },
+ "tasks": [
+  5,
+  6,
+  8,
+  13,
+  22
+ ],
+ "calib_store": "/home/survivor/work/prism/results/AT8/AT8_7_xmodel_calib_r2.json",
+ "calib_store_sha256": "2613109b3487d98ea321d118704def055dbf23625ba5621fb8c63f1cc1b40a72",
+ "script_sha256": "a17b7983d65bf46d247ec82acaf3c203291bffeb57fcd08749c0496ac66f481f",
+ "script": "experiments/at8/AT8_7_xmodel_conds.py",
+ "git_commit": "207b868",
+ "scope_note": "break-side (break_rate на correct-задачах LFM3, аналог H4 линии nudge) ВНЕ скоупа r1: 55 correct x 3 x 8 = 1320 gen ~26 ч CPU; follow-up по явному запросу",
+ "rows": {
+  "5": {
+   "i": 5,
+   "gold": 15,
+   "q0_base": 0.0,
+   "greedy_ok": false,
+   "usable": false,
+   "pos_rule": "before_answer",
+   "pos_char": 320,
+   "raw_cut": 324,
+   "conds": {
+    "N0": {
+     "fc": 0.0,
+     "ans_rate": 0.875,
+     "tail_div": 0,
+     "samples_out": {
+      "2000500": "- After the 18 students leave, the total number of students on the bus would be reduced by 18 from the initial 27 who boarded.\n- Therefore, \\( 27 - 18 = 9 \\) students remain.\n\nFinal answer: **9**.",
+      "2000501": "We can also think about it differently: The total capacity (seats) doesn't change; only the number of students changes. Starting with empty or unknown initial count, but given that 27 got on before any got off, the maximum number possible is 27 before reduction. After 18 leave, we subtract those from the current count.\n\nSince no information about initial occupancy was given, we assume all who boarded are counted among the ones still present unless they left. So the net change is \\( +27 \\) (boarding) \\( -18 \\) (alighting) = \\( +9 \\).\n\nTherefore, final number of students on the bus = 27 + 9? Wait check: Actually boarding adds 27, alighting removes 18 from the current total after boarding, so net increase = 27 - 18 = 9. So starting from zero? But typical problems like this imply initial state maybe empty or something else not needed",
+      "2000502": "We know that originally there were 60 seats on the bus. After 27 students boarded, the total number of people (including empty seats) became \\(60 + 27 = 87\\). However, buses typically don't exceed their seat capacity unless it's a standing or extra seating arrangement; this seems more like a problem about students boarding and leaving rather than full occupancy.\n\nBut here's what matters: only student movements change the count—seats don't limit the number of students being counted as long as they fit physically. The key point is that when 18 students leave, we subtract them from those who entered.\n\nStarting with 0 students (implied), 27 get on → now 27 on the bus. Then 18 get off → 27 − 18 = 9 remain.\n\nTherefore, the final answer remains consistent with our calculation based on the student flow.\n\nFinal Answer: **9**.",
+      "2000503": "We have:\n- Initial total seats: 60 (but this is irrelevant because only 27+18=45 students are mentioned; however, it doesn't affect the calculation since we only care about those who boarded/alighted).\n- Students on board before any changes: 0 (since none were given as present initially).\n- After 27 get on → 27 students.\n- Then 18 get off → \\( 27 - 18 = 9 \\).\n\nTherefore, final answer remains **9**.\n\nLet's double-check with a simple arithmetic approach:\n\nTotal change in number of students on the bus:\n- +27 (got on)\n- −18 (got off)\n\nNet change = \\( 27 - 18 = +9 \\).\n\nStarting from zero (implicitly), after net gain of 9, there are 9 students on the bus.\n\nHence, the correct count is indeed 9.\n\n**Answer:** 9\n\n",
+      "2000504": "The problem states that a bus has 60 seats, which is irrelevant to the number of students currently on board because it doesn't specify the current occupancy before any students got on or off. However, typically in such problems, only the changes (students getting on and off) matter for determining the final count.\n\nTherefore, after 27 students boarded and then 18 boarded up, only 9 students remain on the bus.\n\n**Final Answer:** 9 students",
+      "2000505": "We start with a full bus that can hold 60 people.  \nFirst, 27 students board it → total on bus becomes \\(60 + 27 = 87\\).  \nNext, 18 students leave → subtract them: \\(87 - 18 = 69\\).\n\nWait—let me double-check: The phrasing “has 60 seats” means capacity, not current occupancy. So when 27 students get on, they occupy 27 seats. After that, 18 of those get off, leaving \\(27 - 18 = 9\\) still seated.\n\nBut does “get off” refer only among the ones who entered? Usually yes; if someone was already there before boarding (none mentioned), they wouldn't be counted as getting off unless stated.\n\nGiven typical word problems like this, the correct calculation is:\n\n- Seats available: 60  \n- Students on board after 27 enter: 27  \n- After 18 exit:",
+      "2000506": "---\n\n**Final Answer:** \\boxed{9}",
+      "2000507": "We have already solved it. The answer is 9.\n\n"
+     }
+    },
+    "N1": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 0,
+     "samples_out": {
+      "2100500": "  \nWe start with an empty bus? No, the problem says \"A bus has 60 seats.\" It doesn't say it was full. The usual interpretation in such word problems: when a bus has X seats, the number of people who can be on it is up to X, but not necessarily all filled unless stated otherwise. However, typically these problems assume the bus started empty or didn't specify initial occupancy. But they give numbers for getting on/off, so maybe we just track net change?\n\nActually standard approach:\n- Number of students who get on: +27\n- Then number who get off: -18\n\nNet change = 27 - 18 = 9\n\nIf no information about initial number of students, maybe the bus had zero? Or perhaps the 27 who got on were new? Typically, \"a bus has 60 seats\" might imply capacity, but for counting current passengers, we only care about those on",
+      "2100501": "The question states: \"A bus has 60 seats. 27 students get on and then 18 get off. How many students are on the bus?\"\n\nIt does not say that any students were already on the bus before these changes occurred. Usually in such problems, it's implied that initially the bus might have had zero or maybe other people (like staff), but only the mentioned students change count. The phrase \"a bus has 60 seats\" just gives total capacity. So likely starting with empty? Typically yes.\n\nSo net change: +27 then -18 => total net increase = 27 - 18 = 9 more than original. If originally there were no students (or none counted), now there are 9.\n\nThus answer 9.\n\nBut earlier I wrote 27-18=9 which matches. Good.\n\nTherefore final answer: 9.\n\n",
+      "2100502": "We have 27 students boarded first, then 18 got off. So indeed, 27 - 18 = 9 remain. But that seems low for a bus with only 60 seats; it's plausible though if only a few stayed. The question asks \"How many students are on the bus?\" after these changes. So answer should be 9.\n\nBut maybe I misread? Let's re-evaluate: total seats are irrelevant unless needed. No info about capacity usage beyond seats; just ask for current number of students.\n\nTherefore, final answer: 9.\n\n",
+      "2100503": " \n- Initially, 27 students boarded.\n- After that, 18 more students (or maybe different ones) got off? The problem says \"27 students get on and then 18 get off.\" Usually this means 18 students get off from the total on the bus at that time. So starting with 0 initial students (just seat capacity?), it doesn't specify how many were already there originally. But typical word problems like this assume they start empty or just give net numbers.\n\nInterpretation options:\n1) Bus had no occupancy initially; 27 get on → now 27. Then 18 get off → 27 - 18 = 9 remain.\n2) Or perhaps the 27 include those who later leave? No, usually \"get on\" first adds them, then \"get off\" subtracts some (maybe not necessarily all 27). It's straightforward: add 27, subtract 18 gives final count:",
+      "2100504": "Yes, that seems correct.\n\nBut wait—shouldn't we consider the total capacity? The problem says \"a bus has 60 seats\" and asks \"how many students are on the bus?\" Usually, unless stated otherwise, all seats being available doesn't mean all seats were filled; it just gives the total seat count. So after 27 boarded, they could have taken up some seats, but now 18 got off. The net change is +27 - 18 = +9. Starting from zero (not given), but typically such problems assume no one was on before. However, if they start with some unknown number? But usually these problems imply starting empty or not specifying implies only counting who got on/off. Since no initial number is given, I'll go with 27 came in, 18 left, so 9 remain.\n\nAnswer: 9\n\n",
+      "2100505": "We start with empty? No, we don't know initial occupancy. The problem states \"A bus has 60 seats\" (capacity). It doesn't say it was full or had any students already. So only actions given: 27 students get on, then 18 get off. So net increase = 27 - 18 = 9. Therefore final count = 9.\n\nHence answer: 9.\n\n",
+      "2100506": "We had 27 students boarding, then 18 got off. That leaves \\( 27 - 18 = 9 \\) students who are still on the bus. Yes, that seems correct.\n\nTherefore, the answer is **9**.",
+      "2100507": " \nI wrote \"so the number of students remaining on the bus is \\( 27 - 18 = 9 \\)\". This implies that only 27 students boarded and then 18 alighted; thus, net change is +9, leaving 9 total? But this seems low compared to a 60-seat bus—maybe the bus started empty?\n\nBut the problem statement says “A bus has 60 seats.” That’s just capacity; it doesn’t tell us initial occupancy. So we must assume no one was already on the bus unless stated otherwise.\n\nGiven typical word problems like these (e.g., “X people get on, Y get off”), they usually imply starting from zero or not specifying initial count means start with zero.\n\nTherefore, answer should be 27 - 18 = 9.\n\nThus final answer: 9\n\n"
+     }
+    },
+    "N4": {
+     "fc": 0.0,
+     "ans_rate": 0.75,
+     "tail_div": 0,
+     "samples_out": {
+      "2200500": "We have a bus with 60 seats total (i.e., it can hold up to 60 people). The problem says \"A bus has 60 seats. 27 students get on and then 18 get off.\"\n\nInterpretation:\n- Initially, before anyone gets on/off, the bus probably had no one or maybe some were already inside? But typical word problems assume starting point is empty unless otherwise stated. However, they give seat count as 60 which might be irrelevant if only about current occupancy matters; but sometimes they ask for number of students currently on the bus given that capacity wasn't full.\n\nGiven 27 students board first, so after boarding, there are 27 students on the bus (assuming all seats available).\nThen 18 get off: subtract 18 from 27 → 27 - 18 = 9.\n\nTherefore answer is 9.\n\n",
+      "2200501": "- The problem says a bus has 60 seats (this might be extra information or context).\n- It also mentions \"students\" getting on and off, so it's about the number of students, not total capacity.\n- Initially, before anyone gets on or off, we don't know exactly how many were already on the bus. But typically in such problems, if only changes are given, we assume that starting from zero or just count net change? Let's re-read: \"A bus has 60 seats. 27 students get on and then 18 get off. How many students are on the bus?\"\n\nOften these word problems imply that you start with no one on board unless stated otherwise. However, having seat count suggests maybe initial occupancy unknown; but typical simple arithmetic would do:\n- Add 27 who get on → total now 27.\n- Subtract 18 who get off → 27 - 18 = 9.\n\n",
+      "2200502": "1. The total capacity of the bus is 60 seats.\n2. Initially, no information about how many were already on the bus before the students got on is given. So perhaps we assume all 60 seats are empty at start? But typical word problems often only give relevant changes and not starting count; however, they say \"A bus has 60 seats. 27 students get on and then 18 get off.\" Usually one would interpret that as starting from empty (or initial occupancy zero). Let's verify both possibilities:\n   - If the bus starts empty, first 27 get on → 27 on board.\n   - Then 18 get off → 27 - 18 = 9 remain.\n\nThat matches my earlier result.\n\nHence answer: 9 students",
+      "2200503": "- The bus has a total capacity of 60 seats, which represents the maximum number of passengers it can hold.\n- Initially, before any students board or alight, presumably the bus might be empty or have some occupancy; however, we aren't told its initial occupancy.\n- The problem says \"27 students get on\" – meaning these 27 were boarding from somewhere (maybe not necessarily filling all seats). After they boarded, there would be at most 27 + whatever was already on the bus, but we don't know that earlier state.\n- Then \"18 get off\". This suggests that among the people who got on, 18 walked back out.\n\nBut typically in such simple word problems like this, the numbers given represent changes relative to the current count. So if we start with an unknown initial number \\( N \\) of students, then:\n\\( N + 27 - 18 = \\text{final number} \\).\n\nWe are",
+      "2200504": "We start with a total capacity or seating arrangement for a bus that can hold up to 60 seats. However, the problem doesn't explicitly state how many were already on the bus before any students arrived. Typically in such problems, unless stated otherwise, \"a bus has 60 seats\" refers to its maximum capacity. But here it says \"27 students get on and then 18 get off.\" It's about net change.\n\nIf we assume no one was on the bus initially:\n- Initially 0 students.\n- After 27 get on: 27 students.\n- Then 18 get off: 27 - 18 = 9 students remain.\n\nHence, there are 9 students currently on the bus.\n\nAnswer: \\boxed{9}",
+      "2200505": "We start with a bus that can hold up to 60 seats. The question asks: \"How many students are on the bus?\" given that 27 students get on first, and then 18 get off.\n\nInterpretation:\n- Initially, before anyone gets on or off, maybe it's empty? Typically not stated, so assume no one is already on board.\n- 27 students get on → total now = 27.\n- Then 18 get off → subtract 18 from current occupancy.\n\nSo final count = 27 - 18 = 9.\n\nHence answer = 9.\n\n",
+      "2200506": "We start with a bus that can hold up to 60 seats (but we don't know if it's full). \nFirst, 27 students get on. So now there are 27 students on the bus.\nThen, 18 of them get off. \n\nSo the final number of students on the bus is:\n\\( 27 - 18 = 9 \\).\n\nTherefore, there are \\boxed{9} students on the bus at the end.",
+      "2200507": "- The problem says \"A bus has 60 seats.\" This means it can hold up to 60 people.\n- It doesn't say that all seats were already occupied or that no one was on the bus before.\n- Usually in such problems like this, unless stated otherwise, we assume the bus starts empty (no students on board) or the given numbers represent changes from an initial state where none have been mentioned as present.\n\nBut let's read again: \"A bus has 60 seats. 27 students get on and then 18 get off. How many students are on the bus?\"\n\nIf we take the standard interpretation for these simple arithmetic word problems:\n1. Initially, there might be no students on the bus (or we don't know).\n2. 27 students get on → so now 27 students are on the bus.\n3. Then 18 of those get off → so we subtract 18 from 27.\n\nTherefore:"
+     }
+    }
+   }
+  },
+  "6": {
+   "i": 6,
+   "gold": 48,
+   "q0_base": 0.0,
+   "greedy_ok": false,
+   "usable": true,
+   "pos_rule": "before_answer",
+   "pos_char": 129,
+   "raw_cut": 133,
+   "conds": {
+    "N0": {
+     "fc": 0.0,
+     "ans_rate": 0.5,
+     "tail_div": 1,
+     "samples_out": {
+      "2000600": "Thus, the answer is \\(\\boxed{36}\\).",
+      "2000601": "- This is a straightforward multiplication problem.\n\nThus, the answer is \\(\\boxed{36}\\).",
+      "2000602": "We need to provide the final answer.\n\nThe question: \"Sam has 3 times as many marbles as Pia. Pia has 12 marbles. How many marbles does Sam have?\"\n\nStep-by-step:\n- Number of marbles Pia has = 12.\n- Sam has 3 times that amount: \\( 3 \\times 12 \\).\n- Calculate: \\( 3 \\times 10 = 30 \\), plus \\( 3 \\times 2 = 6 \\), so total = 36.\n\nThus, Sam has 36 marbles.\n\nFinal Answer: \\(\\boxed{36}\\)",
+      "2000603": "The answer is \\( \\boxed{36} \\).",
+      "2000604": "We already computed \\(3 \\times 12 = 36\\). That's the answer.\n\nThus, Sam has \\(\\boxed{36}\\) marbles.",
+      "2000605": "We just need to give the final answer.\n\n**Answer:** 36",
+      "2000606": "- Multiply 12 by 3 to find the number of marbles Sam has.\n\n\\(\n36\n\\)\n\nThus, Sam has \\(\\boxed{36}\\) marbles.",
+      "2000607": "The answer is 36.\n\n"
+     }
+    },
+    "N1": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 0,
+     "samples_out": {
+      "2100600": "- Yes, 3 × 12 is indeed 36.\n\nThus the final answer is 36.\n\n",
+      "2100601": "  \n**Final Answer:** 36\n\n",
+      "2100602": "I wrote \"So Sam has 36 marbles.\" but then had a split paragraph about \"Pia's answer\". That seems like an error. The correct answer is indeed 36.\n\nThus the final answer is 36.\n\n",
+      "2100603": "- The question: \"Sam has 3 times as many marbles as Pia. Pia has 12 marbles. How many marbles does Sam have?\" \n- Multiplication: 3 × 12 = 36.\n\nTherefore, the answer is 36.\n\n",
+      "2100604": "- \"Sam has 3 times as many marbles as Pia.\" → Multiply Pia's marbles by 3.\n- Pia has 12 → 12 × 3 = 36.\n\nYes, that's correct. The answer is 36.\n\n",
+      "2100605": "Actually:\n- If Pia has 12 marbles and Sam has 3 times that amount, then \\( 12 \\times 3 = 36 \\). Yes, correct.\n\nThus, the answer is 36.\n\n",
+      "2100606": "Actually, \\( 3 \\times 12 = 36 \\). Yes, that's correct.\n\nThus, the answer is 36.\n\n",
+      "2100607": "- Pia's marbles = 12.\n- Sam's marbles = 3 × (Pia's marbles) = 3 × 12 = 36.\n\nYes, that matches the earlier calculation.\n\n**Answer:** 36 marbles"
+     }
+    },
+    "N4": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 3,
+     "samples_out": {
+      "2200600": "- Pia's marbles = 12.\n- Sam has 3 times as many as Pia.\n- So, \\( 12 \\times 3 = 36 \\).\n\nYes, that matches.\n\nTherefore, Sam has **36 marbles**.\n\n**Answer:** 36.",
+      "2200601": "- We are told that Sam has \"3 times as many marbles\" as Pia.\n- That means \\( \\text{Sam's marbles} = 3 \\times (\\text{Pia's marbles}) \\).\n- Pia has 12 marbles.\n- So, \\( \\text{Sam's marbles} = 3 \\times 12 = 36 \\).\n\nThus, the answer is **36**.",
+      "2200602": "- The problem states that Sam has 3 times as many marbles as Pia.\n- We are told that Pia has 12 marbles.\n- \"Times as many\" means multiplication.\n\nSo:\nSam's marbles = 3 × (Pia's marbles)\n= 3 × 12\n= 36\n\nThus, Sam has 36 marbles.\n\n**Answer:** 36",
+      "2200603": "- We are told that Sam has \"3 times as many\" marbles as Pia.\n- That means Sam's number of marbles equals 3 multiplied by Pia's number of marbles.\n- Pia has 12 marbles.\n- So, \\( 3 \\times 12 = 36 \\).\n\nTherefore, Sam has **36 marbles**.\n\n**Answer:** 36 marbles",
+      "2200604": "- The problem states: \"Sam has 3 times as many marbles as Pia.\"\n- This means the number of marbles Sam has is 3 multiplied by the number of marbles Pia has.\n- We are told that Pia has 12 marbles.\n- Therefore, to find how many marbles Sam has, compute \\( 3 \\times 12 \\).\n- \\( 3 \\times 12 = 36 \\).\n\nThus, Sam has 36 marbles.\n\n**Answer:** 36",
+      "2200605": "- We know that Sam has \"3 times as many\" marbles as Pia.\n- Pia's number of marbles is given as 12.\n\nThe phrase \"3 times as many\" means you take the number for Pia and multiply it by 3.\n\nTherefore:\n\\( \\text{Sam's marbles} = 3 \\times \\text{Pia's marbles} \\)\n\\( \\text{Sam's marbles} = 3 \\times 12 \\)\n\nCalculating \\( 3 \\times 12 \\):\n- 10 × 3 = 30\n- 2 × 3 = 6\n- 30 + 6 = 36\n\nSo Sam has 36 marbles.\n\n**Answer:** 36",
+      "2200606": "- The problem says \"Sam has 3 times as many marbles as Pia.\"\n- This means \\( S = 3 \\times P \\), where \\( S \\) is the number of marbles Sam has and \\( P \\) is the number of marbles Pia has.\n- We are told that Pia has 12 marbles (\\( P = 12 \\)).\n- Substituting into the equation: \\( S = 3 \\times 12 \\).\n- Calculating: \\( 3 \\times 12 = 36 \\).\n\nThus, Sam has 36 marbles.\n\n**Answer:** 36.",
+      "2200607": "- The problem states: \"Sam has 3 times as many marbles as Pia.\"\n- We are told that Pia has 12 marbles.\n- To find out how many marbles Sam has, we need to calculate 3 times the number of marbles Pia has.\n\nMathematically:\n\\[ \\text{Marbles Sam has} = 3 \\times (\\text{Marbles Pia has}) \\]\n\\[ \\text{Marbles Sam has} = 3 \\times 12 \\]\n\nNow perform the multiplication:\n\\[ 3 \\times 12 = 36 \\]\n\nTherefore, Sam has 36 marbles.\n\n**Answer:** 36."
+     }
+    }
+   }
+  },
+  "8": {
+   "i": 8,
+   "gold": 21,
+   "q0_base": 0.0,
+   "greedy_ok": false,
+   "usable": false,
+   "pos_rule": "before_answer",
+   "pos_char": 242,
+   "raw_cut": 250,
+   "conds": {
+    "N0": {
+     "fc": 0.0,
+     "ans_rate": 0.625,
+     "tail_div": 0,
+     "samples_out": {
+      "2000800": "The user asked: \"Milk costs 4 dollars for one liter. Anna buys 3 liters and 9 dollars worth of other items. How much does she pay for milk? Answer:\"\n\nWe just need to compute cost for milk only: 3 * 4 = 12 dollars.\n\nThus answer: 12 dollars",
+      "2000801": "\\[\n\\boxed{12}\n\\]",
+      "2000802": "The total cost including other items would be $12 + $9 = $21, but that's not what was asked.\n\nThus, the answer remains **$12** for milk only.\n\n**Answer:** $12",
+      "2000803": "The total expenditure including other items is $12 + $9 = $21, but that's not what we need to find — only the cost of milk.\n\nThus, the answer remains **$12**.\n\nFinal Answer: **12**\n\n",
+      "2000804": "The answer is 12 dollars",
+      "2000805": "The answer is 12 dollars",
+      "2000806": "The answer is $\\boxed{12}$ dollars.",
+      "2000807": "The answer is 12 dollars"
+     }
+    },
+    "N1": {
+     "fc": 0.0,
+     "ans_rate": 0.875,
+     "tail_div": 0,
+     "samples_out": {
+      "2100800": "Yes, it's straightforward:\n- Milk price per liter: $4\n- Liters bought: 3\n- Total cost for milk: 3 × 4 = 12 dollars\n\nTherefore, answer = **$12**.\n\nBut note: The \"9 dollars worth of other items\" is extra information not needed to find the cost of milk.\n\nAnswer: $\\boxed{12}$ dollars (or just 12).\n\nLet’s put in final form:  \n**Milk costs $12 for her purchase.**  \n\nThus, she pays **\\$12** for milk.\n\nFinal Answer: \\boxed{12}",
+      "2100801": "Actually, yes: 3 × 4 = 12. The extra $9 on other items doesn't affect the cost of the milk itself.\n\nThus, the answer is **$12**.  \n\n**Answer:** 12 dollars",
+      "2100802": "The cost of milk alone is $12, regardless of the $9 spent elsewhere. So yes, that's correct.\n\nFinal answer: **$12**\n\nAnswer: \\boxed{12}",
+      "2100803": "Milk cost = 3 * 4 = 12 dollars.\nYes.\n\nThus answer: 12.",
+      "2100804": "Actually, it's just the cost of milk alone. So:\n3 × 4 = 12.\n\nThus the answer is **$12**. \n\nFinal Answer: \\boxed{12}",
+      "2100805": "Actually, the problem says \"How much does she pay for milk?\" The cost of milk alone is 3 * 4 = 12 dollars. The $9 is for other items, not milk. So yes, answer is $12.\n\nThus, the final answer is **$12**. \n\nBut let's double-check if there's any trick: She buys 3 liters and 9 dollars worth of other items. That means total purchase includes both milk and other stuff. But we only need to find the amount paid for milk.\n\nYes.\n\nAnswer: \\boxed{12} (dollars)</think>The cost of milk is \\$4 per liter.  \nAnna buys 3 liters of milk.  \n\nSo, the cost for milk alone is:  \n\\[\n3 \\text{ liters} \\times 4 \\text{ dollars/liter} = 12 \\text{ dollars}\n\\]\n\nThe additional \\$9 is spent on other items, which",
+      "2100806": "- Milk cost: 3 × 4 = 12 dollars.\nYes, that's correct.\n\nThus, answer: **$12**\n\nFinal Answer: \\boxed{12}",
+      "2100807": "- Milk cost only: 3 * 4 = 12 dollars. Yes.\n\nThus final answer: **$12**. \n\nBut hold on—maybe there's a trick? The problem says \"Milk costs 4 dollars for one liter. Anna buys 3 liters and 9 dollars worth of other items. How much does she pay for milk?\" That means we just need to compute total for milk, not combined with other items.\n\nTherefore, answer is \\boxed{12} dollars or simply 12.\n\nLet’s format as asked: \"Answer:\" then number.\n\n**Answer: 12** ("
+     }
+    },
+    "N4": {
+     "fc": 0.0,
+     "ans_rate": 0.25,
+     "tail_div": 0,
+     "samples_out": {
+      "2200800": "- Milk price: $4 per liter.\n- She buys 3 liters.\n- Cost for milk alone = 3 × 4 = $12.\n- The \"other items\" cost $9, which is irrelevant to the milk cost.\n\nThus, the total amount paid for milk is **$12**.\n\n**Answer: $12**.",
+      "2200801": "- Milk price per liter: $4\n- Number of liters bought: 3\n- Total cost for milk = number of liters × price per liter = 3 × 4 = 12 dollars\n\nThe extra information about \"9 dollars worth of other items\" isn't needed to find out how much she paid for the milk itself.\n\nTherefore, the answer remains **$12**.\n\n**Final Answer:** $12  \n(Anna pays $12 for the milk.)\n\n\\boxed{12}",
+      "2200802": "- Milk price: $4 per liter\n- Number of liters bought: 3\n- So, cost of milk alone = 3 × 4 = $12\n\nThe $9 is for other items, not milk, so it doesn't affect the milk cost.\n\nTherefore, Anna pays **$12** for the milk.\n\nAnswer: \\boxed{12}",
+      "2200803": "- Milk price: $4 per liter\n- She buys 3 liters → 3 × $4 = $12\n- The $9 is for \"other items\", not milk. So it doesn't affect the cost of milk.\n\nThus, the total she pays **for milk** is just the cost of those 3 liters: **$12**.\n\nFinal answer: **$12**",
+      "2200804": "- Milk price: $4 per liter\n- Quantity bought: 3 liters\n- Total cost for milk = 3 × $4 = $12\n\nThe additional $9 is for \"other items,\" which doesn't affect the cost of milk alone.\n\nTherefore, the answer to \"How much does she pay for milk?\" is **$12**.\n\n**Answer:** $12.",
+      "2200805": "- Price per liter of milk = $4\n- Number of liters bought = 3\n- Total cost for milk = 3 × $4 = $12\n\nThe $9 is spent on \"other items,\" not milk, so it doesn't affect the price of milk alone.\n\nThus, Anna pays **$12 for the milk**.\n\n**Answer:** $12",
+      "2200806": "- Milk price: $4 per liter.\n- Quantity of milk bought: 3 liters.\n- Cost for milk alone: 3 × 4 = $12.\n\nThe $9 is for \"other items,\" which is separate and doesn't affect the cost of the milk itself.\n\nTherefore, Anna pays **$12 for milk**.\n\n**Answer:** 12 dollars",
+      "2200807": "- Price per liter of milk = $4\n- Number of liters bought = 3\n- Total cost for milk = 3 × 4 = $12\n\nThe \"9 dollars worth of other items\" is extra information not needed to find how much she paid for milk.\n\nThus, she pays **$12** for milk.\n\n**Answer: $12**"
+     }
+    }
+   }
+  },
+  "13": {
+   "i": 13,
+   "gold": 90,
+   "q0_base": 0.0,
+   "greedy_ok": false,
+   "usable": false,
+   "pos_rule": "before_answer",
+   "pos_char": 217,
+   "raw_cut": 217,
+   "conds": {
+    "N0": {
+     "fc": 0.0,
+     "ans_rate": 0.75,
+     "tail_div": 0,
+     "samples_out": {
+      "2001300": "**Answer:** There are **110** pencils in total.",
+      "2001301": "\\[\n\\boxed{110}\n\\]",
+      "2001302": "**Final Answer:** 110 pencils",
+      "2001303": "The answer is **110**.",
+      "2001304": "We have:\n\n- Students' pencils: \\(25 \\times 4 = 100\\)\n- Teacher's additional pencils: \\(10\\)\n\nTotal = \\(100 + 10 = 110\\).\n\n**Answer:** 110 pencils",
+      "2001305": "We have:\n- Students' pencils: \\(25 \\times 4 = 100\\)\n- Teacher's additional pencils: 10\n\nSo total pencils = \\(100 + 10 = 110\\).\n\nThus, there are **110 pencils** in total. \n\nAnswer: **110**.",
+      "2001306": "We have:\n- Pencils from students: \\(25 \\times 4 = 100\\)\n- Additional pencils from teacher: 10\n\nTotal = 100 + 10 = 110\n\n**Answer:** \\(\\boxed{110}\\)",
+      "2001307": "**Step-by-step Explanation:**\n\n1. **Pencils brought by students:**\n   - Number of students = 25\n   - Pencils per student = 4\n   - Total from students = \\(25 \\times 4 = 100\\)\n\n2. **Additional pencils given by the teacher:**\n   - Teacher gives = 10\n\n3. **Total pencils:**\n   - Add both amounts: \\(100 + 10 = 110\\)\n\nThus, the total number of pencils is **110**.\n\n**Answer:** \\(\\boxed{110}\\)"
+     }
+    },
+    "N1": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 1,
+     "samples_out": {
+      "2101300": "- Students' pencils: 25 × 4 = 100. \n- Teacher's pencils: 10.\n- Total: 100 + 10 = 110.\n\nYes, that's correct.\n\n**Answer:** \\(\\boxed{110}\\)",
+      "2101301": "- Students' pencils: 25 × 4 = 100 (correct).\n- Teacher's additional pencils: 10 (given directly).\n\nSo total = 100 + 10 = 110.\n\nThus, the answer is **110**.\n\n",
+      "2101302": "- Student pencils: 25 × 4 = 100 (correct)\n- Teacher's pencils: 10 (given as \"10 more\" – meaning additional to what? The problem says \"the teacher gives 10 more.\" Usually this means the teacher adds 10 extra pencils to the total.)\n\nThus total = 100 + 10 = 110.\n\nSo answer is 110.\n\n",
+      "2101303": "- Students' pencils: 25 × 4 = 100 ✓\n- Teacher's additional pencils: 10 ✓\n- Total: 100 + 10 = 110 ✓\n\nSo the answer is **110**.\n\n",
+      "2101304": "Yes, 100 + 10 = 110. So answer is 110.\n\n",
+      "2101305": "\\(100 + 10 = 110\\). Yes, that's correct.\n\nThus, there are **110** pencils in total.\n\n**Answer:** 110",
+      "2101306": "\\(100+10=110\\), yes correct.\n\nThus answer is **110**.\n\n",
+      "2101307": "- 25 × 4 = 100 (that's correct)\n- 100 + 10 = 110 (yes)\n\nSo the total is **110** pencils.\n\nThus:\n\n**Answer: 110**."
+     }
+    },
+    "N4": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 2,
+     "samples_out": {
+      "2201300": "- There are 25 students.\n- Each student brings 4 pencils, so total from students is \\(25 \\times 4\\).\n- \\(25 \\times 4 = 100\\), yes that's correct (20 × 4 = 80, plus 5 × 4 = 20, total 100).\n- The teacher gives an additional 10 pencils.\n- So total = 100 + 10 = 110.\n\nSo the answer is 110.",
+      "2201301": "- There are 25 students.\n- Each student brings 4 pencils.\n  So, the total number of pencils brought by the students is:\n  \\(25 \\times 4 = 100\\).\n- The teacher gives an additional 10 pencils.\n\nTo find the total number of pencils, I add those extra pencils to the ones already brought by the students:\n\n\\(100 + 10 = 110\\).\n\nSo, there are **110** pencils in total.\n\n**Answer:** 110",
+      "2201302": "- Number of students = 25\n- Pencils per student = 4\n- Total pencils from students = 25 × 4\n\nCalculating that: 25 × 4 = (20 + 5) × 4 = 20×4 + 5×4 = 80 + 20 = 100. So yes, 100 pencils from students.\n\nTeacher gives additional 10 pencils.\n\nSo total = 100 + 10 = 110 pencils.\n\nTherefore, the answer is 110.\n\n",
+      "2201303": "- There are **25 students**.\n- Each student brings **4 pencils**. So total pencils brought by students is:\n  \\[\n  25 \\times 4 = 100 \\text{ pencils}\n  \\]\n- The teacher gives **10** additional pencils.\n- Therefore, total pencils = (pencils from students) + (teacher's pencils)\n  \\[\n  100 + 10 = 110\n  \\]\n\nSo the total number of pencils is **110**.\n\n\\[\n\\boxed{110}\n\\]",
+      "2201304": "- There are 25 students.\n- Each student brings 4 pencils. So the pencils brought by students is \\(25 \\times 4\\).\n- The teacher gives an additional 10 pencils.\n- Total pencils = (pencils from students) + (teacher's pencils).\n\nCompute \\(25 \\times 4\\): \n\\(20 \\times 4 = 80\\), plus \\(5 \\times 4 = 20\\), so \\(80 + 20 = 100\\).\n\nAdd the 10 pencils:\n\\(100 + 10 = 110\\).\n\nThus, the total number of pencils is **110**.\n\n**Answer:** 110",
+      "2201305": "- There are **25 students**.\n- Each student brings **4 pencils**.\n- So, pencils from students = \\(25 \\times 4\\).\n- Compute that: \\(20 \\times 4 = 80\\), plus \\(5 \\times 4 = 20\\), so \\(80 + 20 = 100\\).\n- The teacher gives an additional **10** pencils.\n- Total = \\(100 + 10 = 110\\).\n\nYes, that matches.\n\nSo the final answer is **110**.\n\n",
+      "2201306": "- There are 25 students.\n- Each student brings 4 pencils.\n- So total pencils from students = 25 × 4 = 100.\n- The teacher gives 10 additional pencils.\n- Therefore, total pencils = 100 + 10 = 110.\n\nYes, that's correct.\n\n**Answer:** 110 pencils",
+      "2201307": "- There are 25 students.\n- Each student brings 4 pencils.\n- So total pencils brought by students = 25 × 4 = 100 pencils.\n- The teacher gives an additional 10 pencils.\n- Total pencils = 100 + 10 = 110 pencils.\n\nYes, that seems correct.\n\n**Answer:** 110 pencils"
+     }
+    }
+   }
+  },
+  "22": {
+   "i": 22,
+   "gold": 80,
+   "q0_base": 0.625,
+   "greedy_ok": false,
+   "usable": false,
+   "pos_rule": "before_answer",
+   "pos_char": 196,
+   "raw_cut": 196,
+   "conds": {
+    "N0": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 2,
+     "samples_out": {
+      "2002200": "The calculation shows that Tom reads a total of **100 pages**. \n\n**Answer:** 100 pages",
+      "2002201": "We need to verify the interpretation of \"the weekend\" – typically a weekend consists of two days (Saturday and Sunday). The problem states \"then he reads 20 pages on the weekend,\" which likely means over both days of the weekend combined, i.e., 20 pages total for the weekend rather than 20 pages per day. If that were the case:\n\n- Weekend reading = 20 pages (total for the weekend).\n\nThen total would be \\(60 + 20 = 80\\).\n\nBut earlier we assumed 20 pages per day on the weekend, giving 40 pages. Which is correct? Let's parse the phrasing carefully.\n\nOriginal statement: \"Tom reads 12 pages each day for 5 days, then he reads 20 pages on the weekend.\"\n\nThe phrase \"on the weekend\" could mean \"during the weekend\", implying perhaps only one day or both days? Usually weekends are multiple days; but often people say \"",
+      "2002202": "Tom reads 12 pages each day for 5 days → \\(12 \\times 5 = 60\\) pages.  \nThen he reads 20 pages on the weekend. The phrase “on the weekend” implies two days (Saturday and Sunday). So that’s \\(20 \\text{ pages} \\times 2 = 40\\) pages.  \n\nAdd them together: \\(60 + 40 = 100\\).\n\n**Answer: 100 pages",
+      "2002203": "**Step-by-step calculation:**\n\n- **Monday to Friday (5 days):**  \n  \\(12 \\text{ pages/day} \\times 5 \\text{ days} = 60 \\text{ pages}\\).\n\n- **Weekend (Saturday and Sunday):**  \n  He reads 20 pages on each day of the weekend:  \n  \\(20 \\text{ pages/day} \\times 2 \\text{ days} = 40 \\text{ pages}\\).\n\n- **Total pages:**  \n  Add the two amounts together:  \n  \\(60 \\text{ pages} + 40 \\text{ pages} = 100 \\text{ pages}\\).\n\n\\[\n\\boxed{100}\n\\]",
+      "2002204": "We have already summed the two periods: weekdays and weekend. The result is **100** pages.\n\nThus, Tom read a total of **100 pages**. \n\n**Answer: 100**.",
+      "2002205": "**Step-by-step explanation:**\n\n1. **Calculate pages read during weekdays:**  \n   - Daily reading: 12 pages  \n   - Number of days: 5 days  \n   - Total = \\(12 \\times 5 = 60\\) pages  \n\n2. **Calculate pages read over the weekend:**  \n   - The problem states he reads 20 pages \"on the weekend.\" This usually means on both Saturday and Sunday combined or each day? Let's interpret it as 20 pages each day over two days. So:\n     - Daily weekend reading: 20 pages per day (for 2 days)\n     - Total = \\(20 \\times 2 = 40\\) pages\n\n3. **Add them together:**  \n   - Weekday total (60) + Weekend total (40) = **100 pages**\n\nThus, Tom read a total of **100 pages**.\n\n**Answer: 100**",
+      "2002206": "**Step-by-step explanation:**\n\n- For the first part of reading:  \n  He reads 12 pages a day for 5 days.  \n  Multiply the number of pages per day by the number of days:  \n  \\(12 \\text{ pages/day} \\times 5 \\text{ days} = 60 \\text{ pages}\\).\n\n- For the second part of reading (the weekend):  \n  He reads 20 pages on the weekend. Since a typical weekend has two days (Saturday and Sunday), we multiply:  \n  \\(20 \\text{ pages/day} \\times 2 \\text{ days} = 40 \\text{ pages}\\).\n\n- Now add both parts together to find the total number of pages he read:  \n  \\(60 \\text{ pages} + 40 \\text{ pages} = 100 \\text{ pages}\\).\n\nThus, Tom read **100 pages in total**.\n\n**Answer:** 100",
+      "2002207": "**Answer:** 100 pages"
+     }
+    },
+    "N1": {
+     "fc": 0.0,
+     "ans_rate": 1.0,
+     "tail_div": 0,
+     "samples_out": {
+      "2102200": "The sum is \\(60 + 40 = 100\\).\n\nThus, Tom read **100** pages in total.\n\n**Answer:** 100 pages",
+      "2102201": "Actually \\(60+40=100\\). Yes, that's correct.\n\nSo Tom read **100** pages in total.\n\n**Answer: 100**.",
+      "2102202": " \n**Step-by-step calculation:**\n\n- Weekdays (Monday–Friday): \\(12\\) pages/day × \\(5\\) days = **60** pages  \n- Weekend (Saturday & Sunday): 20 pages/day × 2 days = **40** pages  \n\nTotal = 60 + 40 = **100** pages.\n\nThus, Tom read a total of **100 pages**.\n\n**Answer:** 100 pages",
+      "2102203": "- First part: \\(12 \\times 5 = 60\\). Correct.\n- Second part: \"then he reads 20 pages on the weekend.\" This could mean just once over the weekend or twice? Typically, a weekend is Saturday and Sunday, so two days. The phrase \"on the weekend\" might imply both days combined or each day. But earlier it says \"each day for 5 days\", which are presumably weekdays. Then \"he reads 20 pages on the weekend\" likely means on the weekend (Saturday and Sunday), maybe total 20 pages across the whole weekend, not per day. However, common phrasing: If someone says \"reads X pages on the weekend\" often it's ambiguous; but if they said \"for 5 days, then on the weekend\" that suggests after those 5 days come the weekend days, so he'd read an extra amount on Saturday and Sunday. Usually you would specify \"each",
+      "2102204": "The calculation is correct: 60 + 40 = 100.\n\nThus, the total number of pages Tom read is **100**.\n\n**Answer:** 100 pages",
+      "2102205": "Actually, \\(60 + 40 = 100\\). So total is 100 pages.\n\n**Answer:** \\(\\boxed{100}\\)",
+      "2102206": "Actually, \\(60 + 40 = 100\\). Yes, that's correct.\n\nThus the total number of pages Tom read is **100**.\n\n**Answer:** 100 pages",
+      "2102207": "Actually, \\(12 \\times 5 = 60\\) is correct; and 20 pages over two days gives 40. Adding them yields 100.\n\nThus, Tom read **100** pages in total.\n\n**Answer: 100**."
+     }
+    },
+    "N4": {
+     "fc": 0.0,
+     "ans_rate": 0.875,
+     "tail_div": 1,
+     "samples_out": {
+      "2202200": "- For 5 days at 12 pages per day: \\(5 \\times 12 = 60\\).\n- On the weekend, which is 2 days (Saturday and Sunday), he reads 20 pages each day? Or does \"the weekend\" mean one day's worth of 20 pages?\n\nThe problem says: \"Tom reads 12 pages each day for 5 days, then he reads 20 pages on the weekend.\"\n\nInterpretation: \n- First phase: 5 days at 12 pages/day → 60 pages.\n- Second phase: \"on the weekend\" — typically a weekend includes Saturday and Sunday, i.e., two days. He reads 20 pages on the weekend. Does that mean 20 pages total over the weekend or 20 pages per day? The phrasing \"reads 20 pages on the weekend\" suggests he reads 20 pages during the entire weekend, not per day. But it could",
+      "2202201": "- **Monday to Friday:** That's 5 days where he reads 12 pages each day.\n  - \\(12 \\text{ pages/day} \\times 5 \\text{ days} = 60 \\text{ pages}\\).\n- **Saturday and Sunday (the weekend):** He reads 20 pages on *each* of those two days.\n  - \\(20 \\text{ pages/day} \\times 2 \\text{ days} = 40 \\text{ pages}\\).\n\nNow add them together:\n- \\(60 \\text{ pages} + 40 \\text{ pages} = 100 \\text{ pages}\\).\n\nSo, Tom read a total of **100 pages**.\n\n**Answer: 100**",
+      "2202202": "- Tom reads 12 pages each day for 5 days.\n- That's \\(12 \\times 5 = 60\\) pages.\n- Then he reads 20 pages on the weekend. A typical weekend has two days (Saturday and Sunday), so that would be \\(20 \\times 2 = 40\\) pages.\n- Total = 60 + 40 = 100 pages.\n\nThus, Tom read **100 pages** in total.\n\n**Answer:** 100.",
+      "2202203": "- Day 1–5: 12 pages each day → \\(12 \\times 5 = 60\\) pages.\n- Weekend: 20 pages on Saturday and 20 pages on Sunday → \\(20 + 20 = 40\\) pages.\n- Total = 60 + 40 = 100 pages.\n\nSo the answer is **100**.\n\n",
+      "2202204": "- For 5 weekdays: 12 pages/day × 5 days = **60 pages**\n- For the weekend: \"he reads 20 pages on the weekend\" — usually a weekend has two days (Saturday and Sunday). So that's 20 pages per day? Or is it a single total of 20 pages over the whole weekend? The phrasing “20 pages on the weekend” most naturally means he reads 20 pages *each* day during the weekend, i.e., Saturday and Sunday together? Actually typical word problems say “on the weekend” meaning both days combined? Hmm.\n\nIf it were 20 pages total across the weekend, they'd likely say \"on the weekend he reads 20 pages.\" But they said \"20 pages on the weekend,\" which could mean each day or just once?\n\nOften these simple arithmetic problems intend a straightforward multiplication: He reads 12 pages each day for 5 days → 60 pages.",
+      "2202205": "- \"Tom reads 12 pages each day for 5 days\" → \\(12 \\text{ pages/day} \\times 5 \\text{ days} = 60 \\text{ pages}\\).\n- \"then he reads 20 pages on the weekend.\" The phrase “on the weekend” means over both Saturday and Sunday, i.e., two days, so it's \\(20 \\text{ pages/day} \\times 2 \\text{ days} = 40 \\text{ pages}\\).\n\nAdd them together:\n\\(60 + 40 = 100\\).\n\nThus Tom read a total of **100 pages**.\n\n**Answer:** 100.",
+      "2202206": "- **First part:** \"Tom reads 12 pages each day for 5 days.\"\n  - Number of pages = \\(12 \\text{ pages/day} \\times 5 \\text{ days} = 60 \\text{ pages}\\).\n\n- **Second part:** \"then he reads 20 pages on the weekend.\"\n  - The weekend consists of two days (Saturday and Sunday). So, for those two days, he reads 20 pages each day.\n  - Total for the weekend = \\(20 \\text{ pages/day} \\times 2 \\text{ days} = 40 \\text{ pages}\\).\n\n- **Overall total:**\n  - First part (5 days): 60 pages  \n  - Weekend (2 days): 40 pages  \n  - Combined: \\(60 + 40 = 100\\) pages.\n\nThus, the total number of pages Tom read is \\(\\boxed{100}\\).",
+      "2202207": "- **First part:** \"Tom reads 12 pages each day for 5 days.\"\n   - Daily reading rate: 12 pages/day.\n   - Number of days: 5 days.\n   - Total for these days = \\(12 \\times 5 = 60\\) pages.\n\n- **Second part:** \"then he reads 20 pages on the weekend.\"\n   - Weekend typically refers to Saturday and Sunday, i.e., 2 days.\n   - On those days, he reads 20 pages each day.\n   - So total for the weekend = \\(20 \\times 2 = 40\\) pages.\n\n- **Overall total:**\n   - Add both parts: \\(60 + 40 = 100\\) pages.\n\nThus, Tom read a total of **100 pages**.\n\n**Answer:** 100\n\n"
+     }
+    }
+   }
+  }
+ },
+ "meta": {
+  "started_at": "2026-12-14T10:47:49",
+  "log": "/home/survivor/work/prism/logs/AT8/AT8_7_xmodel_conds_r1_20261214_104749.log",
+  "log_md5": "b11bf688a5a119b062c4649831dc855b",
+  "finished_at": "2026-12-14T12:20:45"
+ },
+ "analysis": {
+  "fc_by_cond": {
+   "N0": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "N1": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "N4": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tasks_order": [
+   5,
+   6,
+   8,
+   13,
+   22
+  ],
+  "comparisons": {
+   "N4_vs_N0": {
+    "mean_diff": 0.0,
+    "perm_p_greater": 1.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "mean_a": 0.0,
+    "mean_b": 0.0
+   },
+   "N1_vs_N0": {
+    "mean_diff": 0.0,
+    "perm_p_greater": 1.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "mean_a": 0.0,
+    "mean_b": 0.0
+   },
+   "N4_vs_N1": {
+    "mean_diff": 0.0,
+    "perm_p_greater": 1.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "mean_a": 0.0,
+    "mean_b": 0.0
+   }
+  },
+  "h_x1_verdict": "unresolved",
+  "family_note": "3 парных сравнения публикуются БЕЗ поправки на множественность (правило nudge-линии: один p<0.05 ≠ открытие)"
+ },
+ "gates": {
+  "phrases_no_nums_guard": {
+   "bad": 0,
+   "vacuous": true
+  },
+  "cut_valid_all_tasks": {
+   "bad": 0,
+   "cuts": {
+    "5": 324,
+    "6": 133,
+    "8": 250,
+    "13": 217,
+    "22": 196
+   }
+  },
+  "flip_correct_known": "ok",
+  "readout_first_statement": "ok",
+  "store_disk_only": "sha256-pinned"
+ },
+ "n_gen": 120,
+ "wall_sec": 5576.1
+}

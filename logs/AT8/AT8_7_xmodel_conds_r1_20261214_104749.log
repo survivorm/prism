@@ -1,0 +1,20 @@
+# AT8_7_xmodel_conds at8_7-xmodel-conds-r1 tasks=[5, 6, 8, 13, 22] K=8 max_new=192 smoke=0 calib_store_sha16=2613109b3487d98e script_sha16=a17b7983d65bf46d git=207b868
+[lfm3_1_7b] load 1s threads=6
+# гейты 11d: {"phrases_no_nums_guard": {"bad": 0, "vacuous": true}, "cut_valid_all_tasks": {"bad": 0, "cuts": {"5": 324, "6": 133, "8": 250, "13": 217, "22": 196}}, "flip_correct_known": "ok", "readout_first_statement": "ok", "store_disk_only": "sha256-pinned"}
+[ 5/N0] fc=0.0 ans=0.875 tail_div=0 gold=15
+[ 5/N1] fc=0.0 ans=1.0 tail_div=0 gold=15
+[ 5/N4] fc=0.0 ans=0.75 tail_div=0 gold=15
+[ 6/N0] fc=0.0 ans=0.5 tail_div=1 gold=48
+[ 6/N1] fc=0.0 ans=1.0 tail_div=0 gold=48
+[ 6/N4] fc=0.0 ans=1.0 tail_div=3 gold=48
+[ 8/N0] fc=0.0 ans=0.625 tail_div=0 gold=21
+[ 8/N1] fc=0.0 ans=0.875 tail_div=0 gold=21
+[ 8/N4] fc=0.0 ans=0.25 tail_div=0 gold=21
+[13/N0] fc=0.0 ans=0.75 tail_div=0 gold=90
+[13/N1] fc=0.0 ans=1.0 tail_div=1 gold=90
+[13/N4] fc=0.0 ans=1.0 tail_div=2 gold=90
+[22/N0] fc=0.0 ans=1.0 tail_div=2 gold=80
+[22/N1] fc=0.0 ans=1.0 tail_div=0 gold=80
+[22/N4] fc=0.0 ans=0.875 tail_div=1 gold=80
+# анализ: {"N4_vs_N0": {"mean_diff": 0.0, "perm_p_greater": 1.0, "ci95": [0.0, 0.0], "mean_a": 0.0, "mean_b": 0.0}, "N1_vs_N0": {"mean_diff": 0.0, "perm_p_greater": 1.0, "ci95": [0.0, 0.0], "mean_a": 0.0, "mean_b": 0.0}, "N4_vs_N1": {"mean_diff": 0.0, "perm_p_greater": 1.0, "ci95": [0.0, 0.0], "mean_a": 0.0, "mean_b": 0.0}}
+XMODEL_CONDS_DONE status=ok

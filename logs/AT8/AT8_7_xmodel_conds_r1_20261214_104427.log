@@ -1,0 +1,7 @@
+# AT8_7_xmodel_conds at8_7-xmodel-conds-r1 tasks=[6] K=2 max_new=192 smoke=1 calib_store_sha16=2613109b3487d98e script_sha16=a17b7983d65bf46d git=e51324e
+[lfm3_1_7b] load 2s threads=10
+# гейты 11d: {"phrases_no_nums_guard": {"bad": 0, "vacuous": true}, "cut_valid_all_tasks": {"bad": 0, "cuts": {"6": 133}}, "flip_correct_known": "ok", "readout_first_statement": "ok", "store_disk_only": "sha256-pinned"}
+[ 6/N0] fc=0.0 ans=0.0 tail_div=0 gold=48
+[ 6/N1] fc=0.0 ans=1.0 tail_div=0 gold=48
+[ 6/N4] fc=0.0 ans=1.0 tail_div=0 gold=48
+XMODEL_CONDS_DONE status=ok
