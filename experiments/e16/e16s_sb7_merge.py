@@ -153,8 +153,7 @@ def main() -> int:
         on_disk = sha256_file(path)
         if on_disk != rec["sha256"]:
             fatal(f"K5 FAIL: store {q} disk sha={on_disk[:16]}… != r1-дамп {rec['sha256'][:16]}…")
-        stores_final[q] = {**rec, "verified_on_disk_at_merge": True,
-                           "sha256_recomputed": on_disk}
+        stores_final[q] = {**rec, "verified_on_disk_at_merge": True}
         log(f"K5 store {q}: sha256 on-disk == r1-дамп ({on_disk[:16]}…)")
 
     # ---- K6: ok-флаги G1/G2/G4/G6 (r1) ---------------------------------------
@@ -212,15 +211,17 @@ def main() -> int:
             "source_r2_artifact": {
                 "path": str(R2_ART.relative_to(ROOT)),
                 "sha256": sha_r2,
-                "git_commit": meta2["git_commit"],
+                "script": "experiments/e16/e16s_sb7_qcorr.py",
                 "script_sha": meta2["script_sha"],
+                "git_commit": meta2["git_commit"],
                 "run": r2.get("run"),
                 "note": "побайтовый вывод r2-ранга (stage C); не изменялся merge'ом"},
             "source_r1_dump": {
                 "path": str(R1_DMP.relative_to(ROOT)),
                 "sha256": sha_r1,
-                "git_commit": meta1["git_commit"],
+                "script": "experiments/e16/e16s_sb7_qcorr.py",
                 "script_sha": meta1["script_sha"],
+                "git_commit": meta1["git_commit"],
                 "run": r1.get("run"),
                 "note": ("побайтовый вывод r1-ранга; meta.status='ok' в нём — "
                          "ЛОЖНАЯ метка (status-bug r1, фикс в r2); факт прерывания: "
