@@ -1,0 +1,55 @@
+{
+ "run": "judge1_r1",
+ "started_at": "2026-12-14T18:11:22.446517+00:00",
+ "n_rows_with_target": 30703,
+ "n_docs": 512,
+ "mu_oracle": 0.5,
+ "lam_grid": [
+  0.001,
+  0.1,
+  1.0,
+  10.0
+ ],
+ "rowmin": 2,
+ "alignment_check": "\u0440\u044f\u0434 k \u0441\u0442\u043e\u0440\u0430 = \u0442\u043e\u043a\u0435\u043d k+ROWMIN; \u043f\u0440\u043e\u0432\u0435\u0440\u0435\u043d\u043e \u043f\u0440\u043e\u0442\u0438\u0432 \u0436\u0438\u0432\u043e\u0439 \u043c\u043e\u0434\u0435\u043b\u0438 (cos=1.0 \u043d\u0430 doc0); T_d = \u043f\u043e\u043b\u043d\u044b\u0435 \u0434\u043b\u0438\u043d\u044b, n_pos = sum(T_i-ROWMIN)",
+ "shift_check": {
+  "top1_next": 0.3525,
+  "top1_same": 0.0088
+ },
+ "ppl_fp": 38.2844,
+ "ppl_q": 50.0836,
+ "top1": {
+  "fp": 0.3525,
+  "q": 0.3191
+ },
+ "damage_nll": {
+  "mean_nat": 0.26836,
+  "t": 44.4
+ },
+ "correction": {
+  "lam": 0.1,
+  "capture_val_docs": 0.348,
+  "params": 1049600
+ },
+ "corrected": {
+  "ppl": 46.7309,
+  "nll_vs_fp_mean_nat": 0.19928,
+  "t_vs_fp": 37.5,
+  "recovered_share_of_damage": 0.2574,
+  "top1": 0.3234
+ },
+ "gate_zero_max_dev": 0.0,
+ "oracle_calibration": {
+  "mu": 0.5,
+  "share_sse_removed": 0.75,
+  "share_nll_removed": 0.7385
+ },
+ "per_doc_proxy_validity": {
+  "pearson_r_sse_vs_nll_damage": 0.5345
+ },
+ "finished_at": "2026-12-14T18:37:39.103495+00:00",
+ "wall_s": 1593.4,
+ "peak_rss_gb": 4.07,
+ "script_sha": "733e5da637948e1e",
+ "script": "/tmp/judge1.py"
+}
