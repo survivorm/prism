@@ -3,9 +3,9 @@
  "machine": "e16s_sb7-qcorr",
  "run": "exp130_e16s_sb7_qcorr-r3-merge",
  "meta": {
-  "script": "/home/survivor/work/prism/experiments/e16/e16s_sb7_qcorr.py",
-  "script_sha": "aa6da6306154a441ff7ce9da3b302715740b3421d08017ba9dd651ac2a559ba6",
-  "git_commit": "919e97bab1d7dfde01b4041cf618db58933e1a2e",
+  "script": "experiments/e16/e16s_sb7_merge.py",
+  "script_sha": "df3bf684059bc4b73ec72f28e15634d6abecc69db2eacdc619bf159781efa435",
+  "git_commit": "da564fe0e8494805e96705c248718312e541b7f4",
   "tz": "docs/TZ_E16S_SB7.md",
   "tz_sha256_at_launch": "d673d0b47e297c25add416e9b3897a28869180d998db714272a4014cbc8f6361",
   "machine_subrevision": "r3-merge: финальный артефакт = disk-only-сборка (p.10) из r2 stage-C артефакта (commit 919e97b: generation/rows/verdicts/G3/G5) + r1 полный ран (commit 87d0dc2, прерван budget на q3c: Stage A stores + Stage B analysis/derived/G1/G2/G4/G6). Stores sha-verified на диске в момент merge (K5). Ремонт по параноид-ревью r2 (SB7_R2_PARANOID_REVIEW_r1.md F1-F4).",
@@ -94,16 +94,18 @@
   "source_r2_artifact": {
    "path": "results/E16s/sb7_qcorr.json",
    "sha256": "7f775d40b6af53c51976c8ae8979eda0023c6d07540c4a14e727ded1b0b81187",
-   "git_commit": "919e97bab1d7dfde01b4041cf618db58933e1a2e",
+   "script": "experiments/e16/e16s_sb7_qcorr.py",
    "script_sha": "aa6da6306154a441ff7ce9da3b302715740b3421d08017ba9dd651ac2a559ba6",
+   "git_commit": "919e97bab1d7dfde01b4041cf618db58933e1a2e",
    "run": "exp130_e16s_sb7_qcorr-r2",
    "note": "побайтовый вывод r2-ранга (stage C); не изменялся merge'ом"
   },
   "source_r1_dump": {
    "path": "results/E16s/sb7_qcorr_r1_partial.json",
    "sha256": "35ac1734a09faad6f8c8b270caee070536477999310d2d3c70c0848ea384a851",
-   "git_commit": "87d0dc22631d06f5e83d6a3471b10dbe6452c506",
+   "script": "experiments/e16/e16s_sb7_qcorr.py",
    "script_sha": "bdd85de8378f633b693db64b570b26e126a3db4114c872522936610998777c11",
+   "git_commit": "87d0dc22631d06f5e83d6a3471b10dbe6452c506",
    "run": "exp130_e16s_sb7_qcorr-r1",
    "note": "побайтовый вывод r1-ранга; meta.status='ok' в нём — ЛОЖНАЯ метка (status-bug r1, фикс в r2); факт прерывания: deviations + duration_s=15091.8 > 14400. Stage A/B-числа целы (параноид-ревью r1 П1/П5/П7)"
   },
@@ -119,10 +121,10 @@
   },
   "merge_tool": {
    "script": "experiments/e16/e16s_sb7_merge.py",
-   "script_sha": "a87bb48a040802d83d382210ff2a99f85fe60f93907f4d867b2faceda97e35e1",
-   "git_commit_head": "64a8dbb46ac3a9d2071cd73b54a35cf003227741",
-   "generated_at": "2026-12-14T03:28:00.371191",
-   "duration_s": 9.9
+   "script_sha": "df3bf684059bc4b73ec72f28e15634d6abecc69db2eacdc619bf159781efa435",
+   "git_commit_head": "da564fe0e8494805e96705c248718312e541b7f4",
+   "generated_at": "2026-12-14T03:50:37.447736",
+   "duration_s": 9.6
   }
  },
  "stores": {
@@ -131,24 +133,21 @@
    "sha256": "ac268df199b1fbd6997623674584f878bca9903a3d18a079202562893abd5291",
    "bytes": 1574313007,
    "n_pos": 30748,
-   "verified_on_disk_at_merge": true,
-   "sha256_recomputed": "ac268df199b1fbd6997623674584f878bca9903a3d18a079202562893abd5291"
+   "verified_on_disk_at_merge": true
   },
   "q3": {
    "path": "/data/e16s_sb7/sb7_layers_q3.pt",
    "sha256": "8dbc3ad80bd69f8a8d20e770342d0ecd3f75686572ba47befc8bfb023c3c2c72",
    "bytes": 1574313007,
    "n_pos": 30748,
-   "verified_on_disk_at_merge": true,
-   "sha256_recomputed": "8dbc3ad80bd69f8a8d20e770342d0ecd3f75686572ba47befc8bfb023c3c2c72"
+   "verified_on_disk_at_merge": true
   },
   "q4": {
    "path": "/data/e16s_sb7/sb7_layers_q4.pt",
    "sha256": "ab1cf9db5f6ad18f2d165724c8e3f39753733654feb1d5ebf3330fbbc285ded1",
    "bytes": 1574313007,
    "n_pos": 30748,
-   "verified_on_disk_at_merge": true,
-   "sha256_recomputed": "ab1cf9db5f6ad18f2d165724c8e3f39753733654feb1d5ebf3330fbbc285ded1"
+   "verified_on_disk_at_merge": true
   }
  },
  "maps": {
