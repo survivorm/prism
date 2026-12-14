@@ -188,6 +188,8 @@ def main() -> int:
     # ---- сборка финального артефакта -----------------------------------------
     meta2 = r2["meta"]
     meta1 = r1["meta"]
+    merge_script_rel = "experiments/e16/e16s_sb7_merge.py"
+    merge_script_sha = sha256_file(str(ROOT / merge_script_rel))
     final = {
         "kind": "sb7_qcorr_final",
         "machine": "e16s_sb7-qcorr",
@@ -195,6 +197,11 @@ def main() -> int:
         "meta": {
             **meta2,
             "status": "ok",
+            # G7-конвенция: script — относительный путь ПРОИЗВОДИТЕЛЯ артефакта
+            # (merge-скрипт), не абсолютный путь ран-скрипта (прецедент SB4).
+            "script": merge_script_rel,
+            "script_sha": merge_script_sha,
+            "git_commit": _git_head(),
             "machine_subrevision": (
                 "r3-merge: финальный артефакт = disk-only-сборка (p.10) из "
                 "r2 stage-C артефакта (commit 919e97b: generation/rows/verdicts/"
@@ -222,8 +229,8 @@ def main() -> int:
             "stores_sha256": {q: stores_final[q]["sha256_recomputed"] for q in STORES_R1},
             "maps_sha256_at_merge": {q: maps_final[q]["sha256"] for q in MAPS},
             "merge_tool": {
-                "script": "experiments/e16/e16s_sb7_merge.py",
-                "script_sha": sha256_file(str(ROOT / "experiments/e16/e16s_sb7_merge.py")),
+                "script": merge_script_rel,
+                "script_sha": merge_script_sha,
                 "git_commit_head": _git_head(),
                 "generated_at": datetime.now().isoformat(),
                 "duration_s": round(time.time() - t0, 1),
