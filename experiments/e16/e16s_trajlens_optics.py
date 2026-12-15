@@ -275,7 +275,9 @@ def main():
             t48 = paired(dif)["t"]
             s4, s8 = Dd["Q4"][:, j].mean(), Dd["Q8"][:, j].mean()
             se4 = Dd["Q4"][:, j].std(ddof=1) / math.sqrt(n_p)
+            stD8 = paired(Dd["Q8"][:, j])
             dose_rows.append({"layer": L, "space": sp, "D_Q4": float(s4), "D_Q8": float(s8),
+                              "t_D_Q8": stD8["t"], "se_D_Q8": stD8["se"],
                               "ratio": float(s4 / s8) if abs(s8) > 1e-12 else None,
                               "ratio_vs_dose": float((s4 / s8) / DOSE_RATIO) if abs(s8) > 1e-12 else None,
                               "t48": float(t48), "se_Q4": float(se4),
@@ -325,17 +327,29 @@ def main():
             cnt = 0
             for k in keys_here:
                 gain = CAL[al][k]
-                tt = paired(gain)["t"]
+                st_g = paired(gain)
+                tt, mg = st_g["t"], st_g["mean"]
                 npos = int((gain > 0).sum())
-                ok = bool(tt > 3.0 and npos >= 0.75 * n_p)
+                # КРИТЕРИЙ ЧУВСТВИТЕЛЬНОСТИ — АБСОЛЮТНЫЙ, а не t: попарный t масштабнно-
+                # инвариантен (замер 15.12: 28/28 метрик проходили «t>3» при α вплоть до 0.01,
+                # потому что при α→0 разброс прироста уменьшается вместе с самим приростом).
+                # Прибор «видит правку размера α» только если средний прирост превосходит
+                # СОБСТВЕННЫЙ фоновый уровень плеча (тот же масштаб, та же единица).
+                fl_k = float(np.mean(F["Q4"][k]))
+                sens = mg / fl_k if fl_k > 1e-30 else float("nan")
+                ok = bool(sens > 1.0 and npos >= 0.75 * n_p)
                 cnt += ok
                 for r in rows:
                     if r["layer"] == L and r["metric"] == k:
-                        r.setdefault("cal", {})[f"a{al}"] = {"t": float(tt), "n_pos": npos,
-                                                             "sanity_ok": ok}
+                        r.setdefault("cal", {})[f"a{al}"] = {"t": float(tt), "mean_gain": float(mg),
+                                                             "floor_Q4": fl_k, "sens_abs": float(sens),
+                                                             "n_pos": npos, "sanity_ok": ok}
             cal_counts[al] += cnt
     # max-T (Westfall–Young) по ВСЕЙ семье слой×метрика на контрасте доз
-    B_BOOT = 4000
+    # B=4000 дало p=1/(B+1) у ВСЕХ 28 метрик (замер: 28/28 на полу) — это нижняя граница
+    # оценщика, а не число. B=40000 стоит секунды (векторизовано внутри maxT_wild) и
+    # опускает пол до 2.5e-05; совпадение с полом по-прежнему честно помечается.
+    B_BOOT = 40000
     Dmat = np.column_stack([DIFF[key] for key in FAM])
     pmax = maxT_wild(Dmat, B_boot=B_BOOT)
     for (L, k), pv in zip(FAM, pmax):
@@ -351,8 +365,9 @@ def main():
            "dose_ratio": DOSE_RATIO, "gates": g, "rows": rows, "dose_rows": dose_rows,
            "sanity_counts": {str(k): v for k, v in cal_counts.items()},
            "sanity_total": cal_total,
-           "note": ("alpha_ok = SANITY-чек «видит ли прибор правку размера α», не критерий выбора "
-                    "прибора; приборы ранжирует dz48/t48 и канал D_dose"),
+           "note": ("alpha_ok = АБСОЛЮТНЫЙ sanity-чек «средний прирост > фонового уровня плеча» "
+                    "(прежний t>3 не годится: t масштабнно-инвариантен). Приборы ранжирует "
+                    "контраст доз dz48/t48; количественную дозу проверяет канал D_dose"),
            # путь относительный от корня — иначе G7 даёт P2_SCRIPT_OUTSIDE_REPO
            "meta": {"script": str(Path(__file__).resolve().relative_to(ROOT)),
                     "script_sha": hashlib.sha256((ROOT / str(Path(__file__).resolve().relative_to(ROOT))).read_bytes()).hexdigest(),
