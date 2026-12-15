@@ -100,6 +100,7 @@ def main() -> int:
 
     gates = {}
     rows = []
+    dose_cells = []
     for L in op3.LAYERS:
         sp_here = op3.SPACES + (("wu64",) if L == op3.LAYERS[-1] else ())
         mu = {a: [op3.means_of(rep[a][L][i], sp_here) for i in range(n_p)] for a in ("FP", "FP2", "Q8", "Q4")}
@@ -112,10 +113,15 @@ def main() -> int:
         def D_dose(arm, ref):
             return np.array([float((mu[arm][i][sp] - mu[ref][i][sp]) @ wax[sp]) for i in range(n_p)])
 
-        D_fp2 = D_dose("FP2", "FP")
-        D_q4 = D_dose("Q4", "FP")
-        D_q8 = D_dose("Q8", "FP")
-        D_fp = D_dose("FP", "FP")   # тождество: обязан быть ТОЧНО нулём
+        def D_dose(arm, ref, sp):
+            # sp явный аргумент: в первой версии sp было СВОБОДНОЙ переменной, бравшей последнее
+            # значение цикла построения wax — т.е. D считался только в последнем пространстве
+            # (rms / wu64), а G1 сравнивал его с опубликованными ПО-ПРОСТРАНСТВА значениями
+            # (яблоко к апельсину; на реальных данных max_rel 0.979 = ровно это расхождение,
+            # а не подмена объекта — поймано на G1-сравнении, до интерпретации).
+            return np.array([float((mu[arm][i][sp] - mu[ref][i][sp]) @ wax[sp]) for i in range(n_p)])
+
+        D_fp = D_dose("FP", "FP", sp_here[0])   # тождество: обязан быть ТОЧНО нулём (любое sp)
 
         # G2 (в первом слое): проекция нуля
         if L == op3.LAYERS[0]:
@@ -123,7 +129,16 @@ def main() -> int:
                                                  "expected": 0.0,
                                                  "pass": bool(np.max(np.abs(D_fp)) == 0.0)}
 
-        st_fp2, st_q4, st_q8 = paired(D_fp2), paired(D_q4), paired(D_q8)
+        for sp in sp_here:
+            D_fp2 = D_dose("FP2", "FP", sp)
+            D_q4 = D_dose("Q4", "FP", sp)
+            D_q8 = D_dose("Q8", "FP", sp)
+            st_fp2, st_q4, st_q8 = paired(D_fp2), paired(D_q4), paired(D_q8)
+            dose_cells.append({"layer": L, "space": sp,
+                               "D_FP2_mean": st_fp2["mean"], "D_FP2_se": st_fp2["se"],
+                               "D_FP2_t": st_fp2["t"],
+                               "D_Q4_mean": st_q4["mean"], "D_Q4_t": st_q4["t"],
+                               "D_Q8_mean": st_q8["mean"], "D_Q8_t": st_q8["t"]})
         # расстояния между облаками FP2 и FP в 4 метриках (попромптно → среднее).
         # rep[a][L][i] — СПИСОК по-сидов dict-представлений (см. clouds в optics3); в метрику
         # они уходят через prep_cloud (слияние K сидов в одно облако) — тот же путь, что в optics3.
@@ -157,22 +172,16 @@ def main() -> int:
                          "d_FP2_vs_FP": m_fp2,
                          "d_Q4_vs_FP": m_q4,
                          "ratio_FP2_over_Q4": m_fp2 / m_q4 if m_q4 > 1e-30 else None,
-                         "floor_FP2_halves": float(np.mean(floor_fp2[k])),
-                         "D_dose_FP2_mean": st_fp2["mean"], "D_dose_FP2_se": st_fp2["se"],
-                         "D_dose_FP2_t": st_fp2["t"],
-                         "D_dose_Q4_mean": st_q4["mean"], "D_dose_Q4_t": st_q4["t"],
-                         "D_dose_Q8_mean": st_q8["mean"], "D_dose_Q8_t": st_q8["t"]})
+                         "floor_FP2_halves": float(np.mean(floor_fp2[k]))})
 
-    # ---- G1: воспроизведение опубликованного D_dose(Q4) из оптики-3 ----
-    # optics3 хранит D_Q4 в dose_rows по (layer, space) — скаляр по пространству (не по метрике);
-    # здесь rows — по метрикам, но D_dose один на (L, sp), поэтому берём первый ряд данного (L, sp).
+    # ---- G1: воспроизведение опубликованного D_dose(Q4) из оптики-3 (по (L, sp), яблоко к яблоку) ----
     g1_rels = []
     for r_pub in opt3["dose_rows"]:
         L, sp = r_pub["layer"], r_pub["space"]
-        match = [x for x in rows if x["layer"] == L and x["metric"].startswith(sp + "_")]
+        match = [x for x in dose_cells if x["layer"] == L and x["space"] == sp]
         if not match:
             continue
-        ours = match[0]["D_dose_Q4_mean"]
+        ours = match[0]["D_Q4_mean"]
         pub = r_pub["D_Q4"]
         denom = max(abs(ours), abs(pub), 1e-30)
         g1_rels.append(abs(ours - pub) / denom)
@@ -188,13 +197,15 @@ def main() -> int:
                                   "expected": "0 < overlap < 1 (независимый поток сэмплинга)",
                                   "pass": bool(0.0 < tok_eq < 1.0 and row_full < 0.5)}
 
-    # ---- сводка «прибор видит шум как дозу?» (число, не вердикт словами) ----
-    d_fp2_t_max = max(abs(x["D_dose_FP2_t"]) for x in rows)
-    d_fp2_mean_max = max(abs(x["D_dose_FP2_mean"]) for x in rows)
-    d_q4_mean_max = max(abs(x["D_dose_Q4_mean"]) for x in rows)
-    summary = {"D_dose_FP2_max_abs_t": d_fp2_t_max,
-               "D_dose_FP2_max_abs_mean": d_fp2_mean_max,
-               "D_dose_Q4_max_abs_mean": d_q4_mean_max,
+    # ---- сводка «прибор видит шум как дозу?» (число, не вердикт словами; по ВСЕМ ячейкам (L,sp)) ----
+    d_fp2_t_max = max(abs(x["D_FP2_t"]) for x in dose_cells)
+    d_fp2_mean_max = max(abs(x["D_FP2_mean"]) for x in dose_cells)
+    d_q4_mean_max = max(abs(x["D_Q4_mean"]) for x in dose_cells)
+    worst = max(dose_cells, key=lambda x: abs(x["D_FP2_t"]))
+    summary = {"D_FP2_max_abs_t": d_fp2_t_max,
+               "D_FP2_max_abs_mean": d_fp2_mean_max,
+               "D_Q4_max_abs_mean": d_q4_mean_max,
+               "worst_cell": {k: worst[k] for k in ("layer", "space", "D_FP2_mean", "D_FP2_se", "D_FP2_t")},
                "ratio_FP2_mean_over_Q4_mean": d_fp2_mean_max / d_q4_mean_max
                if d_q4_mean_max > 1e-30 else None,
                "criterion": ("|t(D_FP2)| < 2 И |mean D_FP2| < 0.1·|mean D_Q4| ⇒ прибор чистый шум "
@@ -202,8 +213,9 @@ def main() -> int:
                "pass": bool(d_fp2_t_max < 2.0 and d_fp2_mean_max < 0.1 * d_q4_mean_max)}
 
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 ** 2
-    art = {"schema": "E16s.trajlens.calib_fp2.v1", "kind": "fp2_calibration", "meta": meta,
-           "N": n_p, "peak_rss_gb": rss, "gates": gates, "summary": summary, "rows": rows,
+    art = {"schema": "E16s.trajlens.calib_fp2.v2", "kind": "fp2_calibration", "meta": meta,
+           "N": n_p, "peak_rss_gb": rss, "gates": gates, "summary": summary,
+           "dose_cells": dose_cells, "rows": rows,
            "note": ("D_dose(arm) = (mu_arm − mu_FP)·w, w = норм. среднее (mu_Q4−mu_Q8) по промптам; "
                     "расстояния — в тех же пространствах/метриках, что оптика-3; модель не грузилась")}
     dump_json_atomic(art, str(OUT_PATH))
