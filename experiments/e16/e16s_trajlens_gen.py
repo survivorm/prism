@@ -32,6 +32,7 @@ import hashlib
 import json
 import math
 import resource
+import shutil
 import subprocess
 import sys
 import time
@@ -51,7 +52,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from artifact_io import dump_json_atomic  # noqa: E402
-from sb2_fakequant import fake_quant  # noqa: E402
+
+
 
 try:
     import trackio
@@ -76,7 +78,7 @@ ROWS_PER_BATCH = 96
 # подменой определения, артефакт обязан нести обе дозы: новую (trunk) и старую (trunk+embed) с
 # долей вклада embeddings (см. gates["QScope_*"]).
 SKIP_QUANT = ("embed_tokens", "lm_head")
-PEAK_GB = 6.5
+PEAK_GB_MIN = 8.5   # нижняя граница формулы; фактическое значение — из peak_estimate_gb
 N_THREADS = 6
 
 # Непересекающиеся окна промптов (правило 15: holdout не участвует ни в подборе, ни в порогах).
@@ -86,6 +88,22 @@ STAGE_WIN = {"smoke": (0, 4), "disc": (0, 32), "hold": (32, 56), "full": (56, 15
 STAGE_N = {k: v[1] - v[0] for k, v in STAGE_WIN.items()}
 RUN_NAME = {"smoke": "tl_gen_smoke_r1", "disc": "tl_gen_disc_r1",
             "hold": "tl_gen_hold_r1", "full": "tl_gen_full_r1"}
+
+# fake_quant — каноническая копия e16s_gen1.py:88-100 (конвенция линии: каждый скрипт e16 держит
+# свою копию; общего модуля в tools/ нет и не создаём — замечание R1-1, ImportError на старте).
+def fake_quant(w: torch.Tensor, bits: int, group: int = GROUP) -> torch.Tensor:
+    assert w.dim() == 2
+    assert bits >= 2
+    out_f, in_f = w.shape
+    qmax = float(2 ** (bits - 1) - 1)
+    x = w.detach().to(torch.float32)
+    if in_f % group == 0:
+        g = in_f // group
+        xr = x.reshape(out_f, g, group)
+        scale = xr.abs().amax(dim=2, keepdim=True).clamp_min(1e-12) / qmax
+        return ((xr / scale).round().clamp_(-qmax, qmax) * scale).reshape(out_f, in_f)
+    scale = x.abs().amax(dim=1, keepdim=True).clamp_min(1e-12) / qmax
+    return (x / scale).round().clamp_(-qmax, qmax) * scale
 
 _T = {"on": False, "t0": 0.0}
 
@@ -128,6 +146,32 @@ def tio_finish(status):
 
 
 # ============================== утилиты ==============================
+def peak_estimate_gb(n_rows: int) -> tuple[float, dict]:
+    """Пик RAM ПО ФОРМУЛЕ (AGENTS.md п.13): считать ДО загрузки, а не узнавать о нём от OOM-убийцы.
+
+    Компоненты (замеры ревьюера R1-4 подтверждают порядок):
+      weights fp32 ≈ 3.49 ГБ; FP-снимок trunk ≈ 1.46 ГБ;
+      состояние линейных слоёв 18·16·128·128·4 B = 18.87 МБ/строку + KV ≈ 1.57 МБ/строку
+      (только для ROWS_PER_BATCH строк одновременно);
+      сэмплер при V=248320: ~6 fp32-копий (95 МБ) + int64-индексы (191 МБ) на батч;
+      hs_buf fp32 = n_rows·H·|LAYERS|·d·4 B на плечо (3 плеча живодновременно).
+    """
+    weights = 3.49
+    snap = 1.46
+    per_row_mb = 18.87 + 1.57
+    state = per_row_mb * min(ROWS_PER_BATCH, n_rows) / 1024.0
+    sampler = (6 * 95 + 191) / 1024.0
+    hs = n_rows * MAX_NEW * len(LAYERS) * 1024 * 4 / 1024 ** 3 * 3
+    tot = weights + snap + state + sampler + hs + 0.6
+    return tot, {"weights": weights, "fp_snapshot": snap, "cache_state": round(state, 2),
+                 "sampler": round(sampler, 2), "hs_buf_x3": round(hs, 2), "slack": 0.6}
+
+
+def free_disk_gb(path: Path) -> float:
+    p = path if path.exists() else path.parent
+    return shutil.disk_usage(p).free / 1024 ** 3
+
+
 def avail_gb() -> float:
     out = subprocess.run(["free", "-b"], capture_output=True, text=True).stdout.splitlines()
     for line in out:
@@ -144,9 +188,11 @@ def sha_file(p: Path, n: int = 16) -> str:
     return h.hexdigest()[:n]
 
 
-def row_seed(pi: int, si: int) -> int:
-    """Seed строки (prompt, seed); НЕ зависит от состава батча (основа гейта G9b)."""
-    return int.from_bytes(hashlib.sha256(f"tlj|{pi}|{si}".encode()).digest()[:8], "little") & 0x7FFFFFFF
+def row_seed(prompt_ids, si: int) -> int:
+    """Seed строки = h(ТОКЕНЫ промпта, seed_idx): НЕ зависит от состава батча (основа G9b)
+    и НЕ зависит от окна/стейджа — один и тот же текст даёт один и тот же поток (R1-5)."""
+    payload = "tlj|" + ",".join(str(int(x)) for x in prompt_ids) + f"|{si}"
+    return int.from_bytes(hashlib.sha256(payload.encode()).digest()[:8], "little") & 0x7FFFFFFF
 
 
 def load_prefixes(lo: int, hi: int, tokenizer):
@@ -185,19 +231,25 @@ def gumbel_argmax(logp: torch.Tensor, rs: list) -> torch.Tensor:
     return (logp + torch.from_numpy(g)).argmax(dim=-1)
 
 
-def top_p_logprobs(logits: torch.Tensor, p: float) -> torch.Tensor:
-    """Ядро nucleus без глобального RNG: отбрасываем хвост за порогом p, ренормируем."""
+def top_p_logprobs(logits: torch.Tensor, p: float):
+    """(log-вероятности ядра nucleus, размер ядра на строку).
+
+    Это СЭМПЛЕР. Метрики P1–P4 отсюда НЕ считаются: на вырождении ядро схлопывается в 1 токен и
+    ent/nll/margin/top10 запираются в (0, 0, 1, 1), теряя разрешение ровно в зоне дегенерации
+    (замер ревьюера R1-3: ent 0.0000 бит против 0.0824 сырых). Сырой lp считается отдельно.
+    """
     lp = torch.log_softmax(logits, dim=-1)
     if p >= 1.0:
-        return lp
+        return lp, torch.full((logits.shape[0],), logits.shape[1], dtype=torch.int32)
     probs = lp.exp()
     sp, si = torch.sort(probs, dim=-1, descending=True)
     cum = torch.cumsum(sp, dim=-1) - sp                      # кумулятив ДО элемента
     keep_sorted = cum < p
     keep = torch.zeros_like(keep_sorted)
     keep.scatter_(1, si, keep_sorted)
+    n_keep = keep.sum(-1).to(torch.int32)
     lp = lp.masked_fill(~keep, float("-inf"))
-    return lp - torch.logsumexp(lp, dim=-1, keepdim=True)
+    return lp - torch.logsumexp(lp, dim=-1, keepdim=True), n_keep
 
 
 # ============================== квантование ==============================
@@ -231,7 +283,9 @@ def apply_arm(model, snapshot: dict, arm: str, bits: int, group: int) -> dict:
     chained_max = 0.0
     with torch.no_grad():
         for name, p in model.named_parameters():
-            if p.ndim < 2:
+            if p.ndim < 2 or name not in snapshot:
+                # embeddings/lm_head отсутствуют в снимке по указанию оператора; при
+                # tie_word_embeddings=True они приходят в named_parameters (R1-2: KeyError)
                 continue
             W0 = snapshot[name]
             target = fake_quant(W0, bits=bits, group=group)
@@ -295,7 +349,8 @@ def generate_free(model, prefixes, k_seeds, device, tag: str) -> dict:
     d = int(model.config.hidden_size)
     rows = [(pi, si) for pi in range(n_p) for si in range(k_seeds)]
     n = len(rows)
-    cap = {k: np.zeros((n, H), dtype=np.float32) for k in ("ent", "margin", "top10", "nll", "step_len")}
+    cap = {k: np.zeros((n, H), dtype=np.float32)
+           for k in ("ent", "margin", "top10", "nll", "step_len", "n_keep")}
     # fp32: fp16 вносит относительную ошибку ~1e-3 в сами точки облака, а лог-объём и спектр
     # чувствительны к масштабу собственных значений; память позволяет (disc: 168 МБ/модель).
     hs_buf = np.zeros((n, H, nl, d), dtype=np.float32)
@@ -308,36 +363,44 @@ def generate_free(model, prefixes, k_seeds, device, tag: str) -> dict:
         sel = list(range(lo, min(lo + ROWS_PER_BATCH, n)))
         B = len(sel)
         pi_of = [rows[i][0] for i in sel]
-        rs = [np.random.RandomState(row_seed(rows[i][0], rows[i][1])) for i in sel]
+        rs = [np.random.RandomState(row_seed(prefixes[rows[i][0]], rows[i][1])) for i in sel]
         # --- prefill: ОДИН форвард на батч; из него же берётся первый свободный токен ---
         out = model(input_ids=torch.tensor([prefixes[p] for p in pi_of], device=device),
                     use_cache=True, output_hidden_states=True)
-        lp = top_p_logprobs(out.logits[:, -1, :], TOP_P)
-        nxt = gumbel_argmax(lp, rs)
-        # шаг t=0: метрики распределения, ВЫБРАВШЕГО этот токен, берём из prefill-форварда?
-        # Нет: распределение, из которого выбран токен шага 0, — это prefill-логиты, они здесь
-        # и есть. Метрики шага 0 пишем по ним; h шага 0 = hidden позиции последнего токена префикса.
-        _record(cap, hs_buf, prev_h, out, lp, nxt, sel, 0)
+        lp_raw = torch.log_softmax(out.logits[:, -1, :] / TEMP, dim=-1)
+        lp_nuc, n_keep = top_p_logprobs(out.logits[:, -1, :] / TEMP, TOP_P)
+        nxt = gumbel_argmax(lp_nuc, rs)
+        # t=0: распределение, из которого выбран первый свободный токен, — это prefill-логиты
+        # (экзогенный префикс, сгенерированных токенов в контексте ещё нет). Это НЕ teacher forcing
+        # на тексте FP (запрет TZ §2), но и не «свободный шаг»: помечается в артефакте отдельно.
+        _record(cap, hs_buf, prev_h, out, lp_raw, nxt, sel, 0, n_keep)
         n_tok += B
         cur = nxt[:, None]
         cache = out.past_key_values
         for t in range(1, H):
             out = model(input_ids=cur, past_key_values=cache, use_cache=True,
                         output_hidden_states=True)
-            lp = top_p_logprobs(out.logits[:, -1, :], TOP_P)
-            nxt = gumbel_argmax(lp, rs)
-            _record(cap, hs_buf, prev_h, out, lp, nxt, sel, t)
+            lp_raw = torch.log_softmax(out.logits[:, -1, :] / TEMP, dim=-1)
+            lp_nuc, n_keep = top_p_logprobs(out.logits[:, -1, :] / TEMP, TOP_P)
+            nxt = gumbel_argmax(lp_nuc, rs)
+            _record(cap, hs_buf, prev_h, out, lp_raw, nxt, sel, t, n_keep)
             n_tok += B
             cur = nxt[:, None]
-        del out, lp, nxt, cache
+        del out, lp_raw, lp_nuc, nxt, cache
         gc.collect()
     dt = time.time() - t_start
     _log(f"{tag}: {n} строк × {H} токенов за {dt:.1f} с ({n_tok / max(dt, 1e-9):.1f} tok/s)")
     return {"toks": toks, "h": hs_buf, **cap, "tok_s": n_tok / max(dt, 1e-9), "gen_s": dt}
 
 
-def _record(cap, hs_buf, prev_h, out, lp, nxt, sel, t) -> None:
-    """Записывает шаг; ВСЕ величины — из форварда `out`, который выбрал `nxt`."""
+def _record(cap, hs_buf, prev_h, out, lp, nxt, sel, t, n_keep) -> None:
+    """Записывает шаг; все скаляры — из форварда `out`, который выбрал `nxt`.
+
+    ent/margin/top10/nll — от СЫРОГО lp модели (P1/P2 по определению TZ §3), n_keep — размер
+    ядра сэмплера (диагностика: там, где n_keep=1, ядро не несёт информации). step_len —
+    единственная величина, сравнивающая два соседних форварда (‖h_t − h_{t−1}‖), это законно,
+    но буквально «из одного форварда» для неё неверно (отмечено в R1-7).
+    """
     p = lp.exp()
     top2 = torch.topk(p, 2, dim=-1).values
     sel_arr = np.asarray(sel)
@@ -345,6 +408,8 @@ def _record(cap, hs_buf, prev_h, out, lp, nxt, sel, t) -> None:
     cap["top10"][sel_arr, t] = torch.topk(p, 10, dim=-1).values.sum(-1).cpu().numpy()
     cap["ent"][sel_arr, t] = -(p * torch.nan_to_num(lp, neginf=0.0)).sum(-1).cpu().numpy()
     cap["nll"][sel_arr, t] = -np.log(np.clip(p.gather(1, nxt[:, None]).cpu().numpy(), 1e-30, None))[:, 0]
+    cap["n_keep"][sel_arr, t] = n_keep.cpu().numpy().astype(np.float32)
+    assert int(n_keep.min()) >= 1, "пустое nucleus-ядро: сэмплер выбран из пустоты"
     h_last = out.hidden_states[LAYERS[-1]][:, -1, :].float().cpu().numpy()
     # t=0: предыдущего шага нет (prev_h = нули) → длина шага 0, иначе ‖h_0‖ въелось в длину пути
     cap["step_len"][sel_arr, t] = (np.linalg.norm(h_last - prev_h[sel_arr], axis=1) if t > 0 else 0.0)
@@ -400,10 +465,20 @@ def main() -> int:
     cfg = {"stage": args.stage, "revision": "r1", "script_sha": script_sha, "seed": 0,
            "n_prompts": n_prompts, "k_seeds": len(SEEDS), "H": MAX_NEW, "layers": str(LAYERS),
            "temp": TEMP, "top_p": TOP_P, "rows_per_batch": ROWS_PER_BATCH, "device": "cpu",
-           "model": MODEL_PATH, "log": "/tmp/trajlens_gen.log"}
+           "model": MODEL_PATH,
+           "seed_scheme": "row_seed = sha256(токены промпта, seed_idx) — см. SEEDS; "
+                          "глобальный torch-seed не используется (сэмплинг детерминирован на строку)",
+           "temp_note": "TEMP применяется к логитам до log_softmax (и для ядра, и для метрик)"}
     tio_init(cfg)
+    n_rows = n_prompts * len(SEEDS)
+    peak, parts = peak_estimate_gb(n_rows)
+    PEAK_GB = max(peak, PEAK_GB_MIN)
     av = avail_gb()
-    assert av >= PEAK_GB + 4.0, f"avail {av:.1f} GB < {PEAK_GB + 4.0} (гейт памяти до загрузки)"
+    assert av >= PEAK_GB + 4.0, f"avail {av:.1f} GB < {PEAK_GB + 4.0} (гейт памяти ДО загрузки)"
+    need_disk = {"smoke": 1.0, "disc": 3.0, "hold": 3.0, "full": 12.0}[args.stage]
+    fd = free_disk_gb(BUNDLE_DIR)
+    assert fd >= need_disk, f"на {BUNDLE_DIR} свободно {fd:.1f} GB < {need_disk} GB (гейт диска)"
+    _log(f"пик по формуле {PEAK_GB:.2f} GB {parts}; avail {av:.1f} GB; диск {fd:.1f} GB")
     torch.set_num_threads(N_THREADS)
     _log(f"avail {av:.1f} GB; режим {args.stage}: N={n_prompts} K={len(SEEDS)} H={MAX_NEW} "
          f"строк/модель {n_prompts * len(SEEDS)}")
@@ -411,7 +486,9 @@ def main() -> int:
     tok = AutoTokenizer.from_pretrained(MODEL_PATH)
     lo, hi = STAGE_WIN[args.stage]
     prefixes = load_prefixes(lo, hi, tok)
-    assert PREFIX_LEN == len(prefixes[0])
+    # проверяем ВЫХОД функции, а не её внутренний фильтр (R1-8: assert на условие, которое
+    # фильтр уже гарантирует, вакуумный)
+    assert all(len(x) == PREFIX_LEN for x in prefixes), "разная длина префиксов на выходе load_prefixes"
     device = torch.device("cpu")
     tio_stage("model_load")
     model = AutoModelForCausalLM.from_pretrained(MODEL_PATH, dtype=torch.float32)
@@ -465,10 +542,10 @@ def main() -> int:
             "expected": "dose(Q4) > dose(Q8) > 0", "Q8": qs["Q8"], "Q4": qs["Q4"],
             "pass": bool(qs["Q4"] > qs["Q8"] > 0.0)}
         assert gates["QDose_monotone"]["pass"], f"доза не монотонна: Q8={qs['Q8']} Q4={qs['Q4']}"
-        if gates.get("QDose_Q4_from_fp_not_chained", {}).get("max_dev_vs_chained_q8q4") == 0.0:
-            gates["QDose_Q4_from_fp_not_chained"]["warning"] = (
-                "Q4 совпал с цепочкой Q8→Q4 (max_dev=0) — либо цепочка идемпотентна при этих "
-                "весах, либо apply_arm не читает FP-снимок; проверить перед интерпретацией дозы")
+        # R1-8: предупреждение про max_dev=0 было недостижимым (замер ревьюера: цепочка отличается
+        # на целый шаг 4-битной сетки для 1.5–2.2 % весов). Оставляем факт, а не ветку-призрак.
+        _log("Q4 vs цепочка Q8→Q4: max_dev="
+             f"{gates['QDose_Q4_from_fp_not_chained']['max_dev_vs_chained_q8q4']}")
     tio_stage("save")
     BUNDLE_DIR.mkdir(exist_ok=True)
     files = {}
@@ -479,7 +556,9 @@ def main() -> int:
         files[arm] = {"path": str(f), "mb": round(f.stat().st_size / 1e6, 1), "sha": sha_file(f)}
         _log(f"{arm}: {f} {files[arm]['mb']} МБ sha={files[arm]['sha']}")
     g9b = gates.get("G9b_row_reproducible", {})
-    assert g9b.get("determinism_bitwise", True), "G9b(a): строка не воспроизвелась при том же составе"
+    # default обязан быть False: при --skip-g9b assert проходил «вакуумно» (R1-8)
+    assert g9b.get("determinism_bitwise", False) or args.skip_g9b, \
+        "G9b(a): детерминизм строки не подтверждён (или гейт не запускался без явного --skip-g9b)"
 
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 ** 3
     art = {"schema": "E16s.trajlens.gen.v2",
@@ -490,9 +569,18 @@ def main() -> int:
            "pad_token_id": tok.pad_token_id, "eos_token_id": tok.eos_token_id,
            "free_trajectories_only": True,
            "sampling": "Gumbel-argmax из потока строки (seed=sha256(prompt,seed)), T=1.0, top-p=0.95",
-           "peak_rss_gb": round(rss, 2), "peak_est_gb": PEAK_GB}
+           "peak_rss_gb": round(rss, 2), "peak_est_gb": round(PEAK_GB, 2),
+           "peak_parts": parts, "disk_free_gb": round(fd, 1),
+           "t0_semantics": ("шаг t=0 выбран форвардом по экзогенному префиксу (ни одного "
+                            "сгенерированного токена в контексте): это НЕ teacher forcing на тексте FP, "
+                            "но скаляры и h шага 0 НЕ зависят от сида → эффективная выборка на t=0 "
+                            "равна N, а не N·K; офлайн-метрики обязаны дедуплицировать t=0 до N и не "
+                            "пулить его с t>0 (R1-7)"),
+           "scalars_distribution": "ent/margin/top10/nll — от СЫРОГО log_softmax модели; "
+                                   "n_keep — размер ядра top-p (сэмплер), метрики от него не берутся"}
     dump_json_atomic(art, out_path, allow_nan=False)
-    _log(f"artifact {out_path} gates={len(gates)} peak_rss={rss:.2f}G")
+    assert rss <= PEAK_GB + 0.5, f"фактический пик {rss:.2f} GB превысил оценку {PEAK_GB:.2f} GB"
+    _log(f"artifact {out_path} gates={len(gates)} peak_rss={rss:.2f}G (оценка {PEAK_GB:.2f}G)")
     tio_log(peak_rss_gb=round(rss, 2), status="ok")
     tio_finish("ok")
     print("TRAJLENS_GEN_DONE", flush=True)

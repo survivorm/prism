@@ -1,0 +1,123 @@
+{
+ "schema": "E16s.trajlens.metrics.v1",
+ "meta": {
+  "script": "/home/survivor/work/prism/experiments/e16/e16s_trajlens_metrics.py",
+  "script_sha": "f1b188b5cf0a05d5ccf3c1189480228e6a7cdabba4ad4a22645edd3e3ae234d2",
+  "git_commit": "39c81d30",
+  "seed": 7,
+  "stage": "disc",
+  "layers": "4,8,12,18,23"
+ },
+ "status": "ok",
+ "gates": {
+  "SA1_identities": {
+   "pass": true,
+   "expected": "biased=0, unbiased=аналитика(-0.004920), mmd_lin=bures=0, chamfer<1e-5",
+   "got": {
+    "biased": "0.00e+00",
+    "unbiased_got": "-0.004920",
+    "unbiased_ana": "-0.004920",
+    "mmd_lin": "0.00e+00",
+    "bures_w2": "1.42e-14",
+    "chamfer": "1.03e-07"
+   }
+  },
+  "SA2_shift_equals_mu2": {
+   "pass": true,
+   "expected": "bures/mmd_lin = ||m||² = 4.040836",
+   "got": "bures=4.040836 mmd_lin=4.040836"
+  },
+  "SA3_scale_log_tr": {
+   "pass": true,
+   "expected": "Δlog_tr = log c = 0.916291, PR инвариантен",
+   "got": "dlog_tr=0.916291 PR 47.8190->47.8190"
+  },
+  "SA4_rotation_invariance": {
+   "pass": true,
+   "expected": "все меры инвариантны к X→XQ",
+   "got": {
+    "log_tr": "0.00e+00",
+    "pr_u": "2.13e-14",
+    "bures": "0.00e+00",
+    "mmd_lin": "0.00e+00",
+    "chamfer": "0.00e+00",
+    "spread": "1.78e-15"
+   }
+  },
+  "SA5_permutation_null": {
+   "pass": true,
+   "expected": "null: медиана ≈ 0; сдвиг 0.3 выше null-полосы >5σ",
+   "got": "mmd null=4.89e-05±7.74e-04 alt=2.58e-02 cka null=-2.27e-03"
+  },
+  "SA6_degenerate_finite": {
+   "pass": true,
+   "expected": "все значения конечны на вырожденном облаке",
+   "got": [
+    "1",
+    "103",
+    "90.9",
+    "16.4",
+    "0",
+    "-69.1",
+    "4.38e-31"
+   ]
+  },
+  "SA7_bures_bias_curve": {
+   "analytic": 1.67514714709921,
+   "by_n": {
+    "1500": [
+     1.2375883526806366,
+     0.040631894828775106
+    ],
+    "3000": [
+     0.6368246546207222,
+     0.017749203699408706
+    ],
+    "6000": [
+     0.33116697081742785,
+     0.011810181185927833
+    ],
+    "12000": [
+     0.1697661548915382,
+     0.009911239504242015
+    ],
+    "24000": [
+     0.08842664753791969,
+     0.007463985251577187
+    ]
+   },
+   "expected": "смещение > 0 и убывает ≈ 1/n",
+   "note": "на реальных данных n/d = 0.19, поэтому АБСОЛЮТНОЕ значение Bures не интерпретируется; используется только парная разность при равном n на плечо"
+  },
+  "SA7_bures_convergence": {
+   "pass": true,
+   "expected": "dev>0 и dev·(n/d) = const с разбросом <1.5× по диапазону n (закон 1/n)",
+   "got": {
+    "1500": "dev=+1.2376±0.0406 scaled=38.67",
+    "3000": "dev=+0.6368±0.0177 scaled=39.80",
+    "6000": "dev=+0.3312±0.0118 scaled=41.40",
+    "12000": "dev=+0.1698±0.0099 scaled=42.44",
+    "24000": "dev=+0.0884±0.0075 scaled=44.21",
+    "extrapolated_bias_at_n_over_d_0.19": 8.3
+   }
+  },
+  "SA7_verdict_for_real_data": {
+   "bias_at_real_n_over_d": 8.3,
+   "consequence": "при n/d = 0.19 АБСОЛЮТНОЕ значение Bures не интерпретируется (смещение сопоставимо с суммарной энергией облака); в ходу только ПАРНАЯ разность при равном n на плечо и один промпт"
+  },
+  "SA8_tloop_exact": {
+   "pass": true,
+   "expected": "t_detect=B+P=20, onset=B=12, period=P=8",
+   "got": "{'t_detect': 20, 'onset': 12, 'period': 8}"
+  },
+  "SA9_bouquet_branches": {
+   "pass": true,
+   "expected": "двухветочный букет: spread и chamfer больше одноветочного",
+   "got": "spread one=0.489 two=21.152 chamfer one=6.052 two=40.288"
+  }
+ },
+ "results": {},
+ "peak_rss_gb": 0.0,
+ "metric_cost_over_generation": 0.0,
+ "note": "disk-only: ни одного дополнительного форварда; все величины из сохранённого онлайн-capture свободного прогона"
+}
