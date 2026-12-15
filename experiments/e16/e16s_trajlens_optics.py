@@ -287,8 +287,8 @@ def main():
         CAL = {al: {k: np.zeros(n_p) for k in keys_here} for al in ALPHAS}
         for i in range(n_p):
             cFP = prep_cloud(rep["FP"][L][i], sp_here)
-            di = dists(prep_cloud(rep["Q8"][L][i], sp_here), cFP)
-            di4 = dists(prep_cloud(rep["Q4"][L][i], sp_here), cFP)
+            di = dists(prep_cloud(rep["Q8"][L][i], sp_here), cFP, sp_here)
+            di4 = dists(prep_cloud(rep["Q4"][L][i], sp_here), cFP, sp_here)
             for a, src in (("Q8", di), ("Q4", di4)):
                 for k in keys_here:
                     V[a][k][i] = src[k]
