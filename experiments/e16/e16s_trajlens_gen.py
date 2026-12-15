@@ -312,10 +312,13 @@ def snapshot_fp(model) -> tuple[dict, dict]:
         if w.data_ptr() in seen:
             continue
         seen.add(w.data_ptr())
-        if any(k in name for k in SKIP_QUANT):
-            skipped.append(name)
+        pname = name + ".weight"     # конвенция линии (gen1:quant_targets): ключ = ИМЯ ПАРАМЕТРА.
+        # Без суффикса ключи — имена модулей, пересечение с named_parameters() = 0, и apply_arm
+        # молчаливо пропускал ВСЕ 186 тензоров (замер: «изменилось 0/186» → FP ≡ Q8 ≡ Q4).
+        if any(k in pname for k in SKIP_QUANT):
+            skipped.append(pname)
             continue
-        snap[name] = w.detach().clone().float()
+        snap[pname] = w.detach().clone().float()
     emb = model.model.embed_tokens.weight
     lm = getattr(getattr(model, "lm_head", None), "weight", None)
     diag = {"n_quantized_tensors": len(snap),
@@ -325,6 +328,23 @@ def snapshot_fp(model) -> tuple[dict, dict]:
             "lm_head_tied_to_embed": bool(lm is not None and lm.data_ptr() == emb.data_ptr()),
             "embed_fp_rms_for_mapping": float(emb.detach().float().pow(2).mean().sqrt())}
     return snap, diag
+
+
+def arm_effect(model, snapshot: dict) -> dict:
+    """Факт, а не намерение: сколько тензоров реально отличается от FP-снимка и насколько."""
+    n_changed, mx, rel_num, rel_den = 0, 0.0, 0.0, 0.0
+    with torch.no_grad():
+        for name, p in model.named_parameters():
+            if name not in snapshot:
+                continue
+            d = (p.detach().float() - snapshot[name])
+            if bool((d != 0).any()):
+                n_changed += 1
+            mx = max(mx, float(d.abs().max()))
+            rel_num += float((d ** 2).sum())
+            rel_den += float((snapshot[name] ** 2).sum())
+    return {"n_tensors_changed": n_changed, "n_tensors_snapshot": len(snapshot),
+            "max_abs_dev_vs_fp": mx, "rel_dev_vs_fp": math.sqrt(rel_num / max(rel_den, 1e-30))}
 
 
 def assert_untouched(model, emb_fp: torch.Tensor, lm_fp) -> dict:
@@ -356,6 +376,7 @@ def generate_free(model, prefixes, k_seeds, device, tag: str) -> dict:
     hs_buf = np.zeros((n, H, nl, d), dtype=np.float32)
     toks = np.zeros((n, H), dtype=np.int64)
     prev_h = np.zeros((n, d), dtype=np.float32)
+    acc = np.zeros(n, dtype=np.int64)      # независимая сумма выбранных id (для гейта записи)
     t_start = time.time()
     n_tok = 0
 
@@ -373,7 +394,8 @@ def generate_free(model, prefixes, k_seeds, device, tag: str) -> dict:
         # t=0: распределение, из которого выбран первый свободный токен, — это prefill-логиты
         # (экзогенный префикс, сгенерированных токенов в контексте ещё нет). Это НЕ teacher forcing
         # на тексте FP (запрет TZ §2), но и не «свободный шаг»: помечается в артефакте отдельно.
-        _record(cap, hs_buf, prev_h, out, lp_raw, nxt, sel, 0, n_keep)
+        _record(cap, hs_buf, prev_h, out, lp_raw, nxt, sel, 0, n_keep, toks)
+        acc[np.asarray(sel)] += nxt.detach().cpu().numpy().astype(np.int64)
         n_tok += B
         cur = nxt[:, None]
         cache = out.past_key_values
@@ -383,17 +405,28 @@ def generate_free(model, prefixes, k_seeds, device, tag: str) -> dict:
             lp_raw = torch.log_softmax(out.logits[:, -1, :] / TEMP, dim=-1)
             lp_nuc, n_keep = top_p_logprobs(out.logits[:, -1, :] / TEMP, TOP_P)
             nxt = gumbel_argmax(lp_nuc, rs)
-            _record(cap, hs_buf, prev_h, out, lp_raw, nxt, sel, t, n_keep)
+            _record(cap, hs_buf, prev_h, out, lp_raw, nxt, sel, t, n_keep, toks)
+            acc[np.asarray(sel)] += nxt.detach().cpu().numpy().astype(np.int64)
             n_tok += B
+            # Кэш ОБЯЗАН переизвлекаться из каждого форварда. Первый вариант брал
+            # past_key_values только из prefill → на шаге t модель снова видела префикс длины 32
+            # и выдавала один и тот же токен (проверено на smoke: все 32 строки = «!!!!»).
+            cache = out.past_key_values
             cur = nxt[:, None]
         del out, lp_raw, lp_nuc, nxt, cache
         gc.collect()
+    # ГЕЙТ ЦЕЛОСТНОСТИ ЗАПИСИ: сумма сохранённых id обязана равняться сумме того, что вернул
+    # сэмплер. Ловит ровно тот класс отказов, который стоил трёх прогонов: «то, что я сохранил,
+    # — не то, что я вычислил» (модель была исправна, массивы — нули).
+    assert np.array_equal(toks.sum(axis=1), acc), (
+        f"{tag}: запись токенов не совпадает с выдачей сэмплера "
+        f"(sum toks={toks.sum(axis=1)[:3]} vs acc={acc[:3]})")
     dt = time.time() - t_start
     _log(f"{tag}: {n} строк × {H} токенов за {dt:.1f} с ({n_tok / max(dt, 1e-9):.1f} tok/s)")
     return {"toks": toks, "h": hs_buf, **cap, "tok_s": n_tok / max(dt, 1e-9), "gen_s": dt}
 
 
-def _record(cap, hs_buf, prev_h, out, lp, nxt, sel, t, n_keep) -> None:
+def _record(cap, hs_buf, prev_h, out, lp, nxt, sel, t, n_keep, toks=None) -> None:
     """Записывает шаг; все скаляры — из форварда `out`, который выбрал `nxt`.
 
     ent/margin/top10/nll — от СЫРОГО lp модели (P1/P2 по определению TZ §3), n_keep — размер
@@ -401,9 +434,11 @@ def _record(cap, hs_buf, prev_h, out, lp, nxt, sel, t, n_keep) -> None:
     единственная величина, сравнивающая два соседних форварда (‖h_t − h_{t−1}‖), это законно,
     но буквально «из одного форварда» для неё неверно (отмечено в R1-7).
     """
+    sel_arr = np.asarray(sel)
+    if toks is not None:
+        toks[sel_arr, t] = nxt.detach().cpu().numpy().astype(toks.dtype)
     p = lp.exp()
     top2 = torch.topk(p, 2, dim=-1).values
-    sel_arr = np.asarray(sel)
     cap["margin"][sel_arr, t] = (top2[:, 0] - top2[:, 1]).cpu().numpy()
     cap["top10"][sel_arr, t] = torch.topk(p, 10, dim=-1).values.sum(-1).cpu().numpy()
     cap["ent"][sel_arr, t] = -(p * torch.nan_to_num(lp, neginf=0.0)).sum(-1).cpu().numpy()
@@ -518,11 +553,39 @@ def main() -> int:
         if arm != "FP":
             g = apply_arm(model, snapshot, arm, 8 if arm == "Q8" else 4, GROUP)
             g.update(assert_untouched(model, emb_fp, lm_fp))
+            g.update(arm_effect(model, snapshot))
+            assert g["n_tensors_changed"] == len(snapshot), (
+                f"{arm}: изменилось только {g['n_tensors_changed']}/{len(snapshot)} тензоров — "
+                "плечо применено не полностью (молчаливый no-op = все три плеча идентичны)")
+            # «не цепочка» публикуется числом отличающихся элементов, а не только максимумом:
+            # на smoke max_dev дал 0.0, что само по себе неразумно и требует замера доли
+            bits_now = 8 if arm == "Q8" else 4
+            n_diff = 0
+            with torch.no_grad():
+                for name, p in model.named_parameters():
+                    if name not in snapshot:
+                        continue
+                    ch = (fake_quant(fake_quant(snapshot[name], bits=8, group=GROUP), bits=4,
+                                     group=GROUP) if bits_now == 4
+                          else snapshot[name])
+                    if bits_now == 4:
+                        n_diff += int((p.detach().float() != ch).sum())
+            if bits_now == 4:
+                g["n_elements_diff_vs_chained"] = n_diff
+                g["n_elements_total"] = int(sum(v.numel() for v in snapshot.values()))
             qs[arm] = g["dose_rel_from_fp"]
             gates[f"QDose_{arm}_from_fp_not_chained"] = g
             _log(f"{arm}: dose_rel_from_fp={g['dose_rel_from_fp']:.4f} "
                  f"max_dev_vs_chained={g['max_dev_vs_chained_q8q4']}")
         bundles[arm] = generate_free(model, prefixes, len(SEEDS), device, arm)
+        if arm == "FP":
+            # ранняя проверка живости: ловить схлопывание до того, как оплачены все три плеча
+            u = [len(set(int(x) for x in bundles["FP"]["toks"][i]))
+                 for i in range(bundles["FP"]["toks"].shape[0])]
+            assert float(np.median(u)) >= 5, (
+                f"FP-генерация схлопнулась: уникальных токенов на строку медиана {np.median(u)} "
+                f"(min {min(u)}). См. G15.")
+            _log(f"FP жив: уникальных токенов/строка медиана {np.median(u)} (min {min(u)})")
 
     # пересчёт доз под ОБЕ дефиниции: новая (trunk) и старая линия (trunk+embed) — чтобы числа
     # прошлых прогонов оставали переводимыми, а не «забытыми»
@@ -555,6 +618,20 @@ def main() -> int:
                             top10=b["top10"], nll=b["nll"], step_len=b["step_len"])
         files[arm] = {"path": str(f), "mb": round(f.stat().st_size / 1e6, 1), "sha": sha_file(f)}
         _log(f"{arm}: {f} {files[arm]['mb']} МБ sha={files[arm]['sha']}")
+    # G15: генерация обязана быть живой. Дымовой прогон выдал 32 строки по 32 одинаковых токена
+    # (уникальных токенов на строку = 1 у ВСЕХ плеч) — это ловится за О(1) строк, а не по тому,
+    # что «странные метрики».
+    uniq = {a: [len(set(int(x) for x in b["toks"][i])) for i in range(b["toks"].shape[0])]
+            for a, b in bundles.items()}
+    med = {a: float(np.median(v)) for a, v in uniq.items()}
+    gates["G15_generation_sane"] = {
+        "median_unique_tokens_per_row": med,
+        "min_unique": {a: int(np.min(v)) for a, v in uniq.items()},
+        "expected": "медиана уникальных токенов на строку ≥ 5 у всех плеч; FP и Q4 не совпадают",
+        "identical_FP_Q4": bool(np.array_equal(bundles["FP"]["toks"], bundles["Q4"]["toks"]))}
+    assert min(med.values()) >= 5, f"G15: генерация схлопнулась, уникальных токенов {med}"
+    assert not gates["G15_generation_sane"]["identical_FP_Q4"], "G15: FP и Q4 выдали один и тот же текст"
+
     g9b = gates.get("G9b_row_reproducible", {})
     # default обязан быть False: при --skip-g9b assert проходил «вакуумно» (R1-8)
     assert g9b.get("determinism_bitwise", False) or args.skip_g9b, \
@@ -578,7 +655,7 @@ def main() -> int:
                             "пулить его с t>0 (R1-7)"),
            "scalars_distribution": "ent/margin/top10/nll — от СЫРОГО log_softmax модели; "
                                    "n_keep — размер ядра top-p (сэмплер), метрики от него не берутся"}
-    dump_json_atomic(art, out_path, allow_nan=False)
+    dump_json_atomic(art, out_path)
     assert rss <= PEAK_GB + 0.5, f"фактический пик {rss:.2f} GB превысил оценку {PEAK_GB:.2f} GB"
     _log(f"artifact {out_path} gates={len(gates)} peak_rss={rss:.2f}G (оценка {PEAK_GB:.2f}G)")
     tio_log(peak_rss_gb=round(rss, 2), status="ok")
