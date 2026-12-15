@@ -2,8 +2,8 @@
  "schema": "E16s.trajlens.metrics.v1",
  "meta": {
   "script": "/home/survivor/work/prism/experiments/e16/e16s_trajlens_metrics.py",
-  "script_sha": "75cd5d7ed5614bfd65b328b7f18f1d25bdf3c9140344a21257afed55fa0e5723",
-  "git_commit": "30924cdd",
+  "script_sha": "82c873e638bc83f81c8affe207573e27c70b8cbc8f63fe0af761c9014a8fd755",
+  "git_commit": "6c385fb1",
   "seed": 7,
   "stage": "disc",
   "layers": "4,8,12,18,23"
@@ -47,7 +47,7 @@
   "SA5_permutation_null": {
    "pass": true,
    "expected": "null: медиана ≈ 0; сдвиг 0.3 выше null-полосы >5σ",
-   "got": "mmd null=4.89e-05±7.74e-04 alt=2.58e-02 cka null=-2.27e-03"
+   "got": "mmd null=4.89e-05±7.74e-04 alt=2.58e-02 cka null=-2.25e-03"
   },
   "SA6_degenerate_finite": {
    "pass": true,
@@ -120,6 +120,11 @@
    "expected": "сферические меры инвариантны к общему масштабу облака A",
    "got": "raw=4.041 sph=0.07919 drift=1.00e-14"
   },
+  "SA12_cka_shift_invariance_one_gamma": {
+   "pass": true,
+   "expected": "cka(A, A+m)=1 (сдвиг), = ручной формуле при общей γ, |cka| ≤ 1",
+   "got": "cka=1.000000000 (ожидалось 1) manual_one_gamma=1.000000000 |scale_drift(B*1.7)|=1.233e-02 (наблюдение: RBF-CKA масштабно-НЕинвариантна)"
+  },
   "SA11_dyn_known_answer": {
    "pass": true,
    "expected": "прямая: кривизна=0 и cos=1; ортогональный шаг: cos@t=0",
@@ -127,7 +132,7 @@
   }
  },
  "results": {},
- "peak_rss_gb": 0.141,
+ "peak_rss_gb": 0.149,
  "metric_cost_over_generation": 0.0,
  "note": "disk-only: ни одного дополнительного форварда; все величины из сохранённого онлайн-capture свободного прогона"
 }

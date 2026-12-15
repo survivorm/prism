@@ -117,14 +117,20 @@ def mmd_lin(A: np.ndarray, B: np.ndarray) -> float:
     return float(mu + (SA * SA).sum() + (SB * SB).sum() - 2.0 * (SA * SB).sum())
 
 
-def hsic1(A: np.ndarray, B: np.ndarray) -> float:
-    """Несмещённый HSIC₁ (Song et al.); A,B — облака одинаковой размерности точек."""
+def hsic1(A: np.ndarray, B: np.ndarray, g: float | None = None) -> float:
+    """Несмещённый HSIC₁ (Song et al.); A,B — облака одинаковой размерности точек.
+
+    g — ширина ядра; ОБЯЗАТЕЛЬНО одна и та же во всех трёх вызовах одной CKA-пары. Иначе
+    (дефолт — медиана по первому аргументу) знаменатель считается при другой ширине: значение
+    выходило за [0,1] и зависело от масштаба B (замер, R1 ПРАВКА 2). Проверка — SA12.
+    """
     n = A.shape[0]
     if n < 4:
         return float("nan")
     KA, KB = sq_dists(A, A), sq_dists(B, B)
-    med = np.median(KA[np.triu_indices(n, 1)])
-    g = 1.0 / max(2.0 * med, 1e-12)
+    if g is None:
+        med = np.median(KA[np.triu_indices(n, 1)])
+        g = 1.0 / max(2.0 * med, 1e-12)
     K = np.exp(-g * KA)
     L = np.exp(-g * KB)
     np.fill_diagonal(K, 0.0)
@@ -139,10 +145,19 @@ def hsic1(A: np.ndarray, B: np.ndarray) -> float:
 
 
 def cka_debiased(A: np.ndarray, B: np.ndarray) -> float:
-    ha, hb = hsic1(A, A), hsic1(B, B)
+    """Debiased CKA при ОДНОЙ ширине ядра, выведенной из FP-облака A.
+
+    КАНДИДАТОМ НЕ СЧИТАЕТСЯ (EXCLUDED_REASONS): починена арифметика, но не смысл — парные строки
+    (seed, step) у свободно расходящихся траекторий не сопоставимы, поэтому CKA мерит совместный
+    дрейф по фиктивному индексу, а не близость облаков. Публикуется как диагностика.
+    """
+    ka = sq_dists(A, A)
+    n = A.shape[0]
+    g = 1.0 / max(2.0 * float(np.median(ka[np.triu_indices(n, 1)])), 1e-12)
+    ha, hb = hsic1(A, A, g), hsic1(B, B, g)
     if not (ha > 0 and hb > 0):
         return float("nan")
-    return hsic1(A, B) / math.sqrt(ha * hb)
+    return hsic1(A, B, g) / math.sqrt(ha * hb)
 
 
 def bures_w2(A: np.ndarray, B: np.ndarray) -> float:
@@ -322,6 +337,46 @@ def per_prompt_matrix(bundle: dict, layer: int, k_seeds: int) -> np.ndarray:
     return h.reshape(n // k_seeds, k_seeds * H, d)
 
 
+# Меры, НЕ считающиеся кандидатами в линзы (причина — не арифметика, а объект измерения).
+EXCLUDED_REASONS = {
+    "cka_debiased": "парные строки (seed,step) фиктивны при свободном расхождении траекторий: "
+                    "меряет совместный дрейф по индексу, а не близость облаков",
+    "curvature": "замер на smoke: разделения по дозе нет (13.31/13.36/13.17)",
+}
+
+
+def paired(d: np.ndarray) -> dict:
+    """Попарная статистика по промптам (единица наблюдения — промпт, не точка и не траектория)."""
+    n = int(d.size)
+    m = float(d.mean())
+    se = float(d.std(ddof=1) / math.sqrt(n)) if n > 1 else float("nan")
+    return {"n_prompts": n, "mean": m, "se": se, "t": (m / se) if se > 0 else float("nan"),
+            "n_pos": int((d > 0).sum())}
+
+
+def maxT_wild(D: np.ndarray, B_boot: int = 4000, seed: int = 20261215) -> np.ndarray:
+    """Поправленные p по max-T (Westfall–Young) через wild bootstrap Маммена.
+
+    D — (n_prompts, p) попарные разности по промптам. Один множитель на промпт ОБЩИЙ для всех
+    мер ⇒ сохраняются корреляции между мерами (семейство ~75 мер, п. «семейство» из R1).
+    Множители Маммена: w=−0.618034 с p=0.723607, w=+1.618034 с p=0.276393
+    (E w=0, E w²=1, E w³=1). Студентизация бутстрапом: t* = mean(w·D)/se(w·D).
+    p_adj = (1 + #{T*_max ≥ |t_j|}) / (B+1).
+    """
+    n, p = D.shape
+    assert n >= 6, f"max-T при n={n} промптов не состоятелен (нужно ≥6)"
+    rng = np.random.default_rng(seed)
+    t_obs = np.abs(np.nanmean(D, axis=0)) / np.maximum(np.nanstd(D, axis=0, ddof=1) / math.sqrt(n), 1e-300)
+    Tstar = np.empty(B_boot)
+    for b in range(B_boot):
+        w = np.where(rng.random(n) < 0.723607, -0.618034, 1.618034)
+        Dw = D * w[:, None]
+        mu = Dw.mean(axis=0)
+        sd = np.maximum(Dw.std(axis=0, ddof=1) / math.sqrt(n), 1e-300)
+        Tstar[b] = np.nanmax(np.abs(mu) / sd)
+    return (1.0 + (Tstar[None, :] >= t_obs[:, None]).sum(axis=0)) / (B_boot + 1.0)
+
+
 def analyze_stage(bundle_dir: Path, stage: str, layers: list[int]) -> dict:
     """Собирает пучки, считает батарею и отклик на дозу. Нет пучков — понятная ошибка."""
     files = {a: bundle_dir / f"tlj_{stage}_{a}.npz" for a in ARMS}
@@ -498,6 +553,21 @@ def selftest(seed=7) -> dict:
     g("SA10_sphere_scale_invariance", sph_scale <= 1e-9 * max(abs(sp_sph), 1e-12),
       "сферические меры инвариантны к общему масштабу облака A",
       f"raw={sp_raw:.4g} sph={sp_sph:.4g} drift={sph_scale:.2e}")
+    # SA12 CKA: (1) ИНВАРИАНТНОСТЬ К СДВИГУ (истинное свойство HSIC-ядра), (2) числитель и
+    # знаменатель при ОДНОЙ ширине (это и чинили), (3) |cka| ≤ 1.
+    # Первоначальный «известный ответ» был МОЙ и неверный: требовалась инвариантность к масштабу,
+    # а её у RBF-CKA нет — при B·1.7 величина сдвигается (замер drift=1.23e-2). Это СВОЙСТВО меры
+    # (γ фиксирована, расстояния меняются), а не баг; публикуется как наблюдение и усиливает
+    # причину, по которой cka не кандидат.
+    ck1, ck2 = cka_debiased(A, B), cka_debiased(A, B * 1.7)
+    ka = sq_dists(A, A)
+    g_med = 1.0 / max(2.0 * float(np.median(ka[np.triu_indices(A.shape[0], 1)])), 1e-12)
+    manual = hsic1(A, B, g_med) / math.sqrt(hsic1(A, A, g_med) * hsic1(B, B, g_med))
+    g("SA12_cka_shift_invariance_one_gamma", abs(ck1 - 1.0) <= 1e-6 and abs(ck1 - manual) <= 1e-12
+      and abs(ck1) <= 1.0 + 1e-9,
+      "cka(A, A+m)=1 (сдвиг), = ручной формуле при общей γ, |cka| ≤ 1",
+      f"cka={ck1:.9f} (ожидалось 1) manual_one_gamma={manual:.9f} "
+      f"|scale_drift(B*1.7)|={abs(ck1 - ck2):.3e} (наблюдение: RBF-CKA масштабно-НЕинвариантна)")
     # SA11 динамика: идентичная траектория → cos=1; ортогональный шаг → cos=0; кривизна прямой → 0
     T = 24
     # луч из начала координат: h_t = (t+1)·e0 ⇒ cos = 1 при любом t, кривизна = 0
