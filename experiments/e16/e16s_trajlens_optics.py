@@ -139,8 +139,15 @@ def clouds(bundle, gam, vh_by_layer):
 
 
 def means_of(pts, spaces):
-    """μ облака в каждом пространстве (по всем точкам)."""
-    return {sp: np.mean([p[sp] for p in pts], axis=0) for sp in spaces}
+    """Центр масс облака промпта в каждом пространстве — ПО ВСЕМ ТОЧКАМ (сиды × t).
+
+    Первая версия звала np.mean(список_по_сидам, axis=0) и получала (H-1, d): усреднение
+    шло по сидам, а временна ось оставалась — канал D_dose тогда падал с mismatch форм
+    (поймано ДО чисел, на первом же обращении). Здесь те же точки, что видит dists:
+    сначала склейка prep_cloud, потом среднее по строкам.
+    """
+    cld = prep_cloud(pts, spaces)
+    return {sp: cld[sp].mean(axis=0) for sp in spaces}
 
 
 def split_floor(pts, spaces):
