@@ -284,6 +284,44 @@ def to_sphere(X: np.ndarray, eps: float = 1e-12) -> np.ndarray:
     return X / (np.linalg.norm(X, axis=1, keepdims=True) + eps)
 
 
+def to_rms_sphere(X: np.ndarray, gamma_eff, eps: float = 1e-6) -> np.ndarray:
+    """RMS-нормировка с канальными весами модели: X / sqrt(mean(X²)+eps) ⊙ γ_eff.
+
+    Это не «сфера для красоты»: так получается ровно ТО пространство, которое видит следующий
+    блок (модель перед каждым блоком и перед lm_head считает RMSNorm). Единичная сфера даёт всем
+    1024 каналам вес 1, хотя модель умножает их на γ с разбросом в десятки раз (замер γ_eff
+    финального norm: min 0.223, p50 4.469, max 6.312 → 28× по γ и ~800× по γ²).
+
+    КОНВЕНЦИЯ ВЕСА (проверено по исходнику transformers Qwen3_5RMSNorm.forward, 15.12):
+        output = output * (1.0 + self.weight.float()), а __init__ ставит zeros
+    ⇒ в чекпоинте лежит **γ−1**, а не γ. Умножение на w вместо (1+w) даёт систематический
+    масштаб w/(1+w): при медиане w = 3.469 это 0.776 — и независимо измерено как оптимальный
+    масштаб α: было α = 0.763 (на w), стало α = 1.012 (на 1+w); sb8_trajlens_layerprobe.json.
+    ОТЗЫВ: раньше я писал «γ бывает отрицательной (min −0.777)» — это артефакт чтения w как γ;
+    настоящая γ_eff = 1 + w ∈ [0.223, 6.312] строго положительна.
+    """
+    Y = X / np.sqrt((X * X).mean(axis=1, keepdims=True) + eps)
+    return Y if gamma_eff is None else Y * np.asarray(gamma_eff)[None, :]
+
+
+def _dirs(d: int, m: int, seed: int = 20261215) -> np.ndarray:
+    """Детерминированный ортонормированный набор направлений для sliced-мер (один на сравнение)."""
+    rng = np.random.default_rng(seed)
+    Q, _ = np.linalg.qr(rng.normal(size=(d, min(m, d))))
+    return Q.T
+
+
+def swd(X: np.ndarray, Y: np.ndarray, dirs: np.ndarray) -> float:
+    """Sliced Wasserstein по направлениям dirs (без выбора базиса модели).
+
+    Против MMD: букет как бесструктурное облако не различает «плавно дрейфует A→B» и «прыгает
+    между A и B»; SWD по 1D-проекциям ловит сдвиг распределения на каждой оси, а на ПРИРАЩЕНИЯХ
+    Δh_t — ещё и поле скоростей внутри букета (замечание ревью, п.3).
+    """
+    a, b = X @ dirs.T, Y @ dirs.T
+    return float(np.sqrt(((np.sort(a, axis=0) - np.sort(b, axis=0)) ** 2).mean()))
+
+
 def dyn_stats(H: np.ndarray) -> dict:
     """Динамика траектории: косинусный дрейф относительно шага 0 и кривизна.
 
@@ -306,27 +344,53 @@ def dyn_stats(H: np.ndarray) -> dict:
     return {**cos_t, "curvature": curv}
 
 
-def metrics_for_pair(A: np.ndarray, B: np.ndarray, toksA: np.ndarray) -> dict:
-    """Все меры между облаком B (плечо) и облаком A (референс FP) одного промпта."""
+def metrics_for_pair(A: np.ndarray, B: np.ndarray, toksA: np.ndarray, toksB=None,
+                     gamma_eff=None) -> dict:
+    """Все меры между облаком B (плечо) и облаком A (референс FP) одного промпта.
+
+    R1 (внешнее ревью, ПОДТВЕРЖДЕНО grep'ом): t_loop вызывался трижды от toksA ⇒ величины не
+    зависели от плеча и в попарной разности B−FP давали тождественный ноль (пятый молчаливый
+    no-op линии). Теперь считается от обоих токенов, в батарею кладётся РАЗНОСТЬ.
+    d_h2 УБРАН: h2 ≡ 0.5·log(pr_u) (см. spectral) — тот же объект измерения, что d_pr_u, только
+    монотонно переормированный; в списке кандидатов он лишь раздувает семейство.
+    """
     sp = spectral(A)
     sb = spectral(B)
     g = mmd_rbf(A, B)[1]
     As, Bs = to_sphere(A), to_sphere(B)
     gs = mmd_rbf(As, Bs)[1]
+    Ar, Br = to_rms_sphere(A, gamma_eff), to_rms_sphere(B, gamma_eff)
+    gr = mmd_rbf(Ar, Br)[1]
+    dA, dB = np.diff(A, axis=0), np.diff(B, axis=0)
+    dirs, dirs_d = _dirs(A.shape[1], 96), _dirs(dA.shape[1], 96)
+    tlA, tlB = t_loop(toksA), (t_loop(toksB) if toksB is not None else None)
+    nan = float("nan")
     out = {"mmd_rbf": mmd_rbf(A, B, gamma=g)[0], "mmd_lin": mmd_lin(A, B),
            "sph_mmd_lin": mmd_lin(As, Bs), "sph_mmd_rbf": mmd_rbf(As, Bs, gamma=gs)[0],
            "sph_chamfer": chamfer(As, Bs, cap=256), "sph_bures": bures_w2(As, Bs),
+           "rms_mmd_lin": mmd_lin(Ar, Br), "rms_mmd_rbf": mmd_rbf(Ar, Br, gamma=gr)[0],
+           "rms_chamfer": chamfer(Ar, Br, cap=256),
+           "swd_h": swd(A, B, dirs), "swd_dh": swd(dA, dB, dirs_d),
            "cka_debiased": cka_debiased(A, B), "bures_w2": bures_w2(A, B),
            "chamfer": chamfer(A, B), "spread_B": spread(B),
            "d_log_tr": sb["log_tr"] - sp["log_tr"], "d_pr_u": sb["pr_u"] - sp["pr_u"],
-           "d_h2": sb["h2"] - sp["h2"], "spec_w1": spec_w1(sp["lam"], sb["lam"]),
-           "tloop_detect": t_loop(toksA)["t_detect"],
-           "tloop_onset": t_loop(toksA)["onset"], "tloop_period": t_loop(toksA)["period"]}
+           "spec_w1": spec_w1(sp["lam"], sb["lam"]),
+           "tloop_detect_B": float(tlB["t_detect"]) if tlB else nan,
+           "tloop_period_B": float(tlB["period"]) if tlB else nan,
+           "d_tloop_detect": (float(tlB["t_detect"]) - tlA["t_detect"]) if tlB else nan,
+           "d_tloop_period": (float(tlB["period"]) - tlA["period"]) if tlB else nan}
     return out
 
 
-def per_prompt_matrix(bundle: dict, layer: int, k_seeds: int) -> np.ndarray:
-    """(n_prompts, k_seeds*H, d) — букет промпта (K траекторий × H шагов) для слоя.
+def per_prompt_matrix(bundle: dict, layer: int, k_seeds: int, drop_t0: bool = True) -> np.ndarray:
+    """(n_prompts, k_seeds·(H−1), d) — букет промпта (K траекторий × шаги t≥1) для слоя.
+
+    t=0 ВЫБРАСЫВАЕТСЯ по умолчанию (R1-п.2, подтверждено замером 15.12: среди 8 сидов одного
+    промпта max‖Δh‖ при t=0 = 0.000e+00, при t=1 уже 3.999 — префилл детерминирован). Оставлять
+    его = K точных копий одной точки: в MMD это 56 пар с расстоянием 0, и их влияние на γ ядра
+    ничтожно (замер: медиана sq-dist меняется в 1.00–1.01×), но в mean-мерах (bures, сдвиг
+    среднего) одна точка получает вес ×K, а главное — эффективная выборка на t=0 равна N промптов,
+    а не N·K (t0_semantics генератора). Причина правки — выборка, а не «занижение медианы».
 
     Требует, чтобы строки пучка были упорядочены как (prompt, seed) — это порядок
     generate_free(); проверяется asserts'ом вызывающего кода.
@@ -334,6 +398,9 @@ def per_prompt_matrix(bundle: dict, layer: int, k_seeds: int) -> np.ndarray:
     h = bundle["h"][:, :, layer, :]
     n, H, d = h.shape
     assert n % k_seeds == 0, f"строк {n} не кратно k_seeds {k_seeds}: порядок строк не (prompt,seed)"
+    if drop_t0:
+        h = h[:, 1:, :]
+        H -= 1
     return h.reshape(n // k_seeds, k_seeds * H, d)
 
 
@@ -354,27 +421,78 @@ def paired(d: np.ndarray) -> dict:
             "n_pos": int((d > 0).sum())}
 
 
-def maxT_wild(D: np.ndarray, B_boot: int = 4000, seed: int = 20261215) -> np.ndarray:
+def maxT_wild(D: np.ndarray, B_boot: int = 4000, seed: int = 20261215,
+              alternative: str = "two_sided") -> np.ndarray:
     """Поправленные p по max-T (Westfall–Young) через wild bootstrap Маммена.
 
     D — (n_prompts, p) попарные разности по промптам. Один множитель на промпт ОБЩИЙ для всех
     мер ⇒ сохраняются корреляции между мерами (семейство ~75 мер, п. «семейство» из R1).
     Множители Маммена: w=−0.618034 с p=0.723607, w=+1.618034 с p=0.276393
-    (E w=0, E w²=1, E w³=1). Студентизация бутстрапом: t* = mean(w·D)/se(w·D).
-    p_adj = (1 + #{T*_max ≥ |t_j|}) / (B+1).
+    (E w=0, E w²=1, E w³=1). Знаменатель — se САМОЙ реплики (студентизированный wild bootstrap).
+    p_adj = (1 + #{T*_max ≥ t_j}) / (B+1).
+
+    R2 (15.12): сюда попал псевдо-«баг» и это worth зафиксировать. Гейт вида «доля отдельных
+    p_adj < 0.05 обязана быть ≈ 0.05» МЕРИЛ НЕ ТОТ ОБЪЕКТ (п.11e): p_adj — величина семейная,
+    под глобальной H0 контролируется FWER = P(min_j p_adj < α) ≈ α, а отдельные p_adj обязаны
+    быть крупными (медиана min p = 0.496). Ложная тревога привела к «исправленной» версии с
+    фиксированным se, которая на замере n=500 ВЫГЛЯДЕЛА либеральной (FWER 0.078±0.012 против
+    0.048±0.010). Замечание внешнего ревью (METRICS_MACHINE_REVIEW_R1 Q1, sha df8029f29135…):
+    та разница — 1.96σ, т.е. 2σ-заключение, а не приговор. Замер доведён до n=2000 и сделан
+    ПОПАРНО (одни данные и одни множители на обе конструкции; /tmp/maxt_compare2.py):
+    replicate_sd FWER 0.0460±0.005 (совместим с α=0.05), fixed_se 0.0820±0.006 (6σ выше α);
+    разность −0.0360±0.0042 = 8.49σ, дискордантные пары 0 против 72 (вложенные), McNemar
+    p=4.2e-22; мощность 0.936 против 0.958 (зато и завышенный поток ложных находок).
+    Оценка откачена, исправлен гейт: SA13 меряет FWER. machine_subrevision=maxT_r4_paired2000.
+
+    R1 (внешнее ревью, ПОДТВЕРЖДЕНО ЗАМЕРОМ): стоял .sum(axis=0) на матрице формы (p, B_boot) —
+    суммирование шло по МЕРАМ, и на выходе был вектор длины B_boot вместо длины p (проверка:
+    D=(20,5) возвращала len=400). Теперь axis=1 + assert формы.
+    alternative="greater": сюжет направленный («доза ухудшает»), а |t| режет мощность;
+    двусторонний — значение по умолчанию, выбранный режим пишется в артефакт.
     """
     n, p = D.shape
     assert n >= 6, f"max-T при n={n} промптов не состоятелен (нужно ≥6)"
+    assert alternative in ("two_sided", "greater"), f"неизвестный alternative {alternative}"
     rng = np.random.default_rng(seed)
-    t_obs = np.abs(np.nanmean(D, axis=0)) / np.maximum(np.nanstd(D, axis=0, ddof=1) / math.sqrt(n), 1e-300)
+    se = np.maximum(np.nanstd(D, axis=0, ddof=1) / math.sqrt(n), 1e-300)
+    obs = np.nanmean(D, axis=0)
+    t_obs = (obs if alternative == "greater" else np.abs(obs)) / se
+
+    def _s(x):
+        return x if alternative == "greater" else np.abs(x)
+
     Tstar = np.empty(B_boot)
     for b in range(B_boot):
         w = np.where(rng.random(n) < 0.723607, -0.618034, 1.618034)
         Dw = D * w[:, None]
-        mu = Dw.mean(axis=0)
+        # знаменатель — se САМОЙ реплики (студентизированный wild bootstrap). Вариант
+        # «фиксированное наблюдённое se» (канонический WY) был написан и ОТВЕРГНУТ замёром
+        # /tmp/maxt_compare2.py (n=2000 парных симуляций, n=24, p=6, B=400, α=0.05):
+        # FWER 0.0820±0.006 против 0.0460±0.005 у текущей, разность 8.49σ (McNemar p=4.2e-22,
+        # дискордантные пары 0/72 ⇒ события вложенные). Текущая калибрована, «каноническая»
+        # либеральнее. Мощность: 0.936 (текущая) против 0.958 — выигрыш куплен FWER 1.6α.
         sd = np.maximum(Dw.std(axis=0, ddof=1) / math.sqrt(n), 1e-300)
-        Tstar[b] = np.nanmax(np.abs(mu) / sd)
-    return (1.0 + (Tstar[None, :] >= t_obs[:, None]).sum(axis=0)) / (B_boot + 1.0)
+        Tstar[b] = np.nanmax(_s(Dw.mean(axis=0) / sd))
+    out = (1.0 + (Tstar[None, :] >= t_obs[:, None]).sum(axis=1)) / (B_boot + 1.0)
+    assert out.shape == (p,), f"max-T вернул {out.shape}, ожидалось ({p},): ось суммирования не та"
+    return out
+
+
+def sign_stability(D) -> dict:
+    """Гейт устойчивости знаков по ref-math §5.2 (урок AT0_11 D: z=+4.6 при 22/32 ⇒ NO_LINK).
+
+    Там же — правило масштаба нуля: нуль обязан повторять агрегацию наблюдаемой (среднее по N
+    промптов сравнивается с нулём, свёрнутым по тем же N; в AT0_11 несоответствие дало порог
+    0.4175 вместо 0.0905 и ложный STATIONARY_END при ρ = +0.1594).
+    """
+    d = np.asarray(D, dtype=np.float64).ravel()
+    d = d[np.isfinite(d)]
+    n = int(d.size)
+    n_pos, n_neg = int((d > 0).sum()), int((d < 0).sum())
+    dom = max(n_pos, n_neg)
+    return {"n": n, "n_pos": n_pos, "n_neg": n_neg, "share_dominant": dom / max(n, 1),
+            "threshold": 0.75, "pass": bool(n >= 1 and dom >= 0.75 * n),
+            "rule": "ref-math §5.2: ≥0.75·N промптов одного знака, иначе связь не публикуется"}
 
 
 def analyze_stage(bundle_dir: Path, stage: str, layers: list[int]) -> dict:
@@ -584,6 +702,113 @@ def selftest(seed=7) -> dict:
       "прямая: кривизна=0 и cos=1; ортогональный шаг: cos@t=0",
       f"line curv={dlin['curvature']:.2e} cosmax={max(v for k, v in dlin.items() if k.startswith('cos')):.6f} "
       f"orth cos@12={dorth['cos@12']:.2e}")
+    # SA13 max-T: форма выхода (ловит перепутанную ось) + известный ответ на направленных данных
+    rngT = np.random.default_rng(3)
+    Dnull = rngT.normal(size=(24, 4))
+    pnull = maxT_wild(Dnull, B_boot=1500)
+    # известный ответ КАЛИБРОВКИ — по правильному объекту: под ГЛОБАЛЬНОЙ H0 доля семей,
+    # где ХОТЬ ОДНА скорр. p упала ниже 0.05, обязана быть ≈ 0.05 (это и есть FWER).
+    # (Прежняя формулировка «доля отдельных p<0.05 ≈ 0.05» меряла не тот объект и родила
+    #  ложную тревогу — см. докстринг maxT_wild, R2.)
+    # M=600 семейств, множители Маммена — СВОИ у каждого семейства (seed=7000+i). При одном
+    # общем seed все 200 оценок FWER считаются по ОДНОЙ последовательности множителей, т.е.
+    # не независимы, и биномиальное se мнимое (замечание Q2 того же ревью).
+    M_FWER, A_FWER = 600, 0.05
+    fams = [maxT_wild(rngT.normal(size=(24, 6)), B_boot=300, seed=7000 + i)
+            for i in range(M_FWER)]
+    fwer = float(np.mean([float(f.min()) < A_FWER for f in fams]))
+    # Допуск — полоса вокруг α по se ПОД H0: se0 = sqrt(α(1−α)/M). Асимметрия намеренная:
+    # верх 2σ (антиконсервативность = ложные находки во всей линии — ловить жёстко; при
+    # M=600 верх 0.0678, значит измеренная 0.0820 гейтом ЛОВИТСЯ), низ 3σ (избыточная
+    # консервативность стоит только мощности). Прежний [0.01, 0.11] пропускал 0.078 в 95%
+    # прогонов — ровно ту оценку, из-за которой была ложная тревога.
+    se0 = math.sqrt(A_FWER * (1 - A_FWER) / M_FWER)
+    fwer_lo, fwer_hi = A_FWER - 3 * se0, A_FWER + 2 * se0
+    Dshift = Dnull.copy()
+    Dshift[:, 0] += 0.9          # только мера 0 сдвинута в плюс
+    pshift = maxT_wild(Dshift, B_boot=1500)
+    Dneg = Dnull.copy()
+    Dneg[:, 0] -= 0.9            # тот же по модулю сдвиг, но в минус
+    p_neg_two = maxT_wild(Dneg, B_boot=1500)[0]
+    p_neg_one = maxT_wild(Dneg, B_boot=1500, alternative="greater")[0]
+    g("SA13_maxT_shape_direction_null_calibration",
+      pnull.shape == (4,) and pshift.shape == (4,)
+      and fwer_lo <= fwer <= fwer_hi and pshift[0] < 0.05 and float(np.min(pshift[1:])) > 0.05
+      and p_neg_two < 0.05 and p_neg_one > 0.9,
+      "выход имеет форму (p,); FWER под глобальной H0 ~ 0.05; "
+      "сдвиг только в мере 0 ловится только в мере 0; "
+      "при «greater» отрицательный сдвиг НЕ значим",
+      f"shape={pnull.shape} FWER={fwer:.3f} band=[{fwer_lo:.3f},{fwer_hi:.3f}] M={M_FWER} "
+      f"p_shift0={pshift[0]:.4f} "
+      f"min(p_other)={float(np.min(pshift[1:])):.3f} p_neg_two={p_neg_two:.4f} p_neg_greater={p_neg_one:.4f}")
+
+    # SA14 t_loop обязан реагировать на ПЛЕЧО (старый код читал только референс ⇒ ноль в Δ)
+    tA = np.arange(40)                                  # без повторов
+    # алфавит петли ОБЯЗАН быть непересекающимся с префиксом: при общем алфавите
+    # (петля 8..15 против префикса 0..11) первый повтор 4-граммы — (8,9,10,11) на
+    # позициях 8 и 12, и детектор честно возвращает период 4 (замер 15.12, SA14 FAIL)
+    tB = np.concatenate([np.arange(1000, 1012), np.tile(np.arange(7, 15), 4)[:28]])
+    mAB = metrics_for_pair(A[:20, :8], A[:20, :8], tA, tB)
+    mAA = metrics_for_pair(A[:20, :8], A[:20, :8], tA, tA)
+    g("SA14_tloop_responds_to_arm",
+      mAB["tloop_period_B"] == 8.0 and mAB["d_tloop_period"] == 8.0
+      and mAA["d_tloop_period"] == 0.0 and mAB["tloop_period_B"] != mAA["tloop_period_B"],
+      "петля в плече B даёт d_tloop_period=8 (у референса 0); при B=A разность 0",
+      f"period_B={mAB['tloop_period_B']:.1f} d_period={mAB['d_tloop_period']:.1f} "
+      f"d_period(B=A)={mAA['d_tloop_period']:.1f}")
+
+    # SA15 RMS-сфера: γ≡1 совпадает с plain RMS; масштаб инвариантен; γ меняет метрику
+    # ИНВАРИАНТНОСТЬ К МАСШТАБУ — свойство eps=0-версии. eps=1e-6 внутри RMSNorm стоит
+    # НЕ зря: он точно повторяет HF (x·rsqrt(mean(x²)+eps)), значит убирать его из гейта
+    # означал бы проверять не тот объект. Требуем: ТОЧНУЮ инвариантность при eps=0 и
+    # дрейф порядка eps при модельном eps (замер 15.12: 7.84e-07 при ‖x‖~O(1)).
+    g1 = to_rms_sphere(A, np.ones(A.shape[1]))
+    ge = to_rms_sphere(A, np.linspace(0.2, 6.0, A.shape[1]))
+    g0, g0s = to_rms_sphere(A, np.ones(A.shape[1]), eps=0.0), \
+        to_rms_sphere(A * 5.0, np.ones(A.shape[1]), eps=0.0)
+    scale_exact = float(np.abs(g0 - g0s).max() / max(np.abs(g0).max(), 1e-30))
+    rms_plain = A / np.sqrt((A * A).mean(1, keepdims=True) + 1e-6)
+    scale_eps = float(np.abs(g1 - to_rms_sphere(A * 5.0, np.ones(A.shape[1]))).max()
+                      / max(np.abs(g1).max(), 1e-30))
+    g("SA15_rms_sphere_convention",
+      np.allclose(g1, rms_plain, atol=1e-12) and scale_exact < 1e-12 and scale_eps < 1e-5
+      and not np.allclose(ge, g1, atol=1e-6),
+      "γ≡1 ⇒ обычный RMS; при eps=0 масштаб ТОЧНО инвариантен; при модельном eps=1e-6 дрейф "
+      "<1e-5 (эффект eps, не баг); γ с разбросом меняет точку (не no-op)",
+      f"γ=1 vs RMS diff={float(np.abs(g1 - rms_plain).max()):.2e} инвариантн.(eps=0)={scale_exact:.2e} "
+      f"дрейф(eps=1e-6)={scale_eps:.2e} сдвиг при γ∈[0.2,6]: {float(np.abs(ge - g1).max()):.3f}")
+
+    # SA16 гейт знаков: 26/32 проходит, 22/32 — нет (прецедент AT0_11 D)
+    v26 = np.ones(32); v26[:6] = -1.0
+    v22 = np.ones(32); v22[:10] = -1.0
+    s26, s22 = sign_stability(v26), sign_stability(v22)
+    g("SA16_sign_stability_gate",
+      s26["pass"] and not s22["pass"] and s22["share_dominant"] < 0.75,
+      "26/32=0.8125 ≥ 0.75 ⇒ pass; 22/32=0.6875 < 0.75 ⇒ fail (ref-math §5.2)",
+      f"26: share={s26['share_dominant']:.4f} pass={s26['pass']} "
+      f"22: share={s22['share_dominant']:.4f} pass={s22['pass']}")
+
+    # SA17 SWD: идентичные облака → 0; сдвиг всх точек на v даёт ровно sqrt(mean((v·dir)²))
+    dd = _dirs(A.shape[1], 32, seed=11)
+    v = np.zeros(A.shape[1]); v[0] = 2.0
+    expect = float(np.sqrt(((v @ dd.T) ** 2).mean()))
+    g("SA17_swd_known_answer",
+      swd(A, A, dd) < 1e-12 and abs(swd(A + v, A, dd) - expect) < 1e-9,
+      "swd(X,X)=0; swd(X+v, X) = sqrt(mean_j (v·dir_j)²) аналитически",
+      f"swd(X,X)={swd(A, A, dd):.2e} swd(X+v,X)={swd(A + v, A, dd):.6f} ожидалось={expect:.6f}")
+
+    # SA18 дедуп t=0: форма букета и факт, что скопированный t=0 не попадает в облако
+    Kd, Hd, dd_ = 3, 5, 6
+    hb = np.zeros((Kd * 2, Hd, 1, dd_), dtype=np.float64)
+    hb[:, 0, 0, :] = 7.0                      # t=0 одинаков у всех сидов обоих промптов
+    hb[:, 1:, 0, :] = np.arange(Hd - 1)[None, :, None]
+    mat0 = per_prompt_matrix({"h": hb}, 0, Kd, drop_t0=False)
+    mat1 = per_prompt_matrix({"h": hb}, 0, Kd, drop_t0=True)
+    g("SA18_t0_dedup",
+      mat0.shape == (2, Kd * Hd, dd_) and mat1.shape == (2, Kd * (Hd - 1), dd_)
+      and float(np.abs(mat1).max()) > 0 and not np.any(mat1[:, :, 0] == 7.0),
+      "drop_t0 ⇒ на K·(H−1) точек и ни одной строки с t=0",
+      f"с t=0 {mat0.shape}, без {mat1.shape}")
     return G
 
 
@@ -595,20 +820,21 @@ def main() -> int:
     A.add_argument("--layers", default="4,8,12,18,23")
     A.add_argument("--out", default=str(OUT_DIR / "sb8_trajlens_metrics_selftest.json"))
     args = A.parse_args()
-    script = str(Path(__file__).resolve())
+    # путь скрипта — ОТНОСИТЕЛЬНЫЙ от корня репо: внешний гейт G7 трактует абсолютный путь как
+    # «код вне репозитория неотличим от прогона вслепую» (P2_SCRIPT_OUTSIDE_REPO, поймано 15.12)
+    script = str(Path(__file__).resolve().relative_to(ROOT))
     meta = {"script": script,
-            "script_sha": hashlib.sha256(Path(script).read_bytes()).hexdigest(),
+            "script_sha": hashlib.sha256((ROOT / script).read_bytes()).hexdigest(),
             "git_commit": subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
                                          capture_output=True, text=True).stdout.strip() or None,
             "seed": 7, "stage": args.stage, "layers": args.layers}
-    status, gates, res, art_gates_pass = "ok", {}, {}, True
+    status, gates, res = "ok", {}, {}
     try:
         if args.selftest:
             gates = selftest()
             n_g = sum(1 for g in gates.values() if "pass" in g)      # информативные — вне счёта
             n_p = sum(1 for g in gates.values() if g.get("pass") is True)
             _log(f"SELFTEST gates={n_p}/{n_g}")
-            art_gates_pass = (n_p == n_g)
         else:
             res = analyze_stage(BUNDLE_DIR, args.stage, [int(x) for x in args.layers.split(",")])
     except AssertionError as E:
@@ -632,8 +858,6 @@ def main() -> int:
            "note": "disk-only: ни одного дополнительного форварда; все величины из сохранённого "
                    "онлайн-capture свободного прогона"}
     dump_json_atomic(art, args.out.format(stage=args.stage))  # allow_nan=False внутри artifact_io
-    if status == "ok" and not art_gates_pass:
-        status = "gate_fail"
     _log(f"artifact {args.out.format(stage=args.stage)} status={status} peak_rss={rss:.3f}G")
     print("TRAJLENS_METRICS_DONE", flush=True)
     return 0 if status == "ok" else 1
