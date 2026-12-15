@@ -1,0 +1,58 @@
+{
+ "kind": "sb8_trajlens_basis",
+ "ckpt": "/data/Qwen/Qwen3.5-0.8B/model.safetensors-00001-of-00001.safetensors",
+ "embed_key": "model.language_model.embed_tokens.weight",
+ "meta": {
+  "script": "experiments/e16/e16s_trajlens_basis.py",
+  "script_sha": "50d9ff7590a98ee9311c13fe12bd143cd4006ef253ee0ede4b6196b9a58d0b2d",
+  "git_commit": "81deb9d7",
+  "seed": null,
+  "peak_est_gb": 3.0
+ },
+ "k": 128,
+ "layers": [
+  4,
+  8,
+  12,
+  18,
+  23
+ ],
+ "rank_check_note": "ядро W_U отсутствует: ранг 1024/1024, σ_min/σ_max=2.44e-2 (замер Gram-собstw. 15.12) ⇒ тезис 'слепота к null-space' ОПРОВЕРГНУТ; топ-k используется как упорядочивающая линза",
+ "recon_rel_exact": 0.7828572318481717,
+ "topk_energy_share_estimate": 0.38713455454301793,
+ "machine_subrevision": "basis_r2_premise_gates",
+ "key_rename_note": "в артефакте 15.12 (до этого коммита) та же величина называлась recon_rel_subsample — имя было ложным: с той же ревизии значение считается точно по всем строкам, без подвыборки",
+ "identity_gates": {
+  "max_abs_VtV_minus_I": 1.169203622808368e-15,
+  "gram_resid_vs_lambda_tail_rel": 0.0,
+  "premise_tr_G_vs_sum_norms_rel": 2.0862413544847564e-07,
+  "premise_G64_chunk_vs_single_matmul_rel": 1.391811715187841e-07,
+  "premise_gate_power_missing_chunk": {
+   "tr": 0.03464722966881855,
+   "g64": 0.03736362623464061
+  },
+  "premise_gate_tolerance": 1e-05,
+  "basis": "точная eigh Грамма WᵗW (без рандомизации, без seed); знаки векторов — конвенция LAPACK, воспроизводимость побитово-машинная"
+ },
+ "lens_fidelity_note": "top-128 сохраняет 38.7% энергии W_U; wu_* — потери-несущая линза, не 'пространство логитов'",
+ "keys": [
+  "final_norm",
+  "in_ln_12",
+  "in_ln_18",
+  "in_ln_23",
+  "in_ln_4",
+  "in_ln_8",
+  "post_ln_12",
+  "post_ln_18",
+  "post_ln_23",
+  "post_ln_4",
+  "post_ln_8",
+  "w_u_sv",
+  "w_u_vh"
+ ],
+ "out_npz": "/data/tlj_bundles/tlj_basis.npz",
+ "npz_sha256": "5a3a6dfd12b0fffa4cef14e63374dcb8d165931781ab8db8f7868b57ec0563b1",
+ "npz_bytes": 508119,
+ "script_sha": "50d9ff7590a98ee9311c13fe12bd143cd4006ef253ee0ede4b6196b9a58d0b2d",
+ "peak_avail_gb": 23.39
+}

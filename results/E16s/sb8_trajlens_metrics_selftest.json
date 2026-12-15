@@ -1,9 +1,9 @@
 {
  "schema": "E16s.trajlens.metrics.v1",
  "meta": {
-  "script": "/home/survivor/work/prism/experiments/e16/e16s_trajlens_metrics.py",
-  "script_sha": "82c873e638bc83f81c8affe207573e27c70b8cbc8f63fe0af761c9014a8fd755",
-  "git_commit": "6c385fb1",
+  "script": "experiments/e16/e16s_trajlens_metrics.py",
+  "script_sha": "10ff3c109a00eb90863ff0a36d7cefa9b0ea54d8b9741ae7ed609ac16cd4c315",
+  "git_commit": "81deb9d7",
   "seed": 7,
   "stage": "disc",
   "layers": "4,8,12,18,23"
@@ -66,24 +66,24 @@
    "analytic": 1.67514714709921,
    "by_n": {
     "1500": [
-     1.2375883526806273,
-     0.040631894828772185
+     1.2375883526806366,
+     0.040631894828775106
     ],
     "3000": [
      0.6368246546207222,
-     0.01774920369940974
+     0.017749203699408706
     ],
     "6000": [
      0.33116697081742785,
      0.011810181185927833
     ],
     "12000": [
-     0.16976615489155714,
-     0.009911239504243177
+     0.1697661548915382,
+     0.009911239504242015
     ],
     "24000": [
-     0.0884266475379339,
-     0.007463985251575333
+     0.08842664753791969,
+     0.007463985251577187
     ]
    },
    "expected": "смещение > 0 и убывает ≈ 1/n",
@@ -129,10 +129,40 @@
    "pass": true,
    "expected": "прямая: кривизна=0 и cos=1; ортогональный шаг: cos@t=0",
    "got": "line curv=0.00e+00 cosmax=1.000000 orth cos@12=0.00e+00"
+  },
+  "SA13_maxT_shape_direction_null_calibration": {
+   "pass": true,
+   "expected": "выход имеет форму (p,); FWER под глобальной H0 ~ 0.05; сдвиг только в мере 0 ловится только в мере 0; при «greater» отрицательный сдвиг НЕ значим",
+   "got": "shape=(4,) FWER=0.057 band=[0.023,0.068] M=600 p_shift0=0.0100 min(p_other)=0.165 p_neg_two=0.0207 p_neg_greater=1.0000"
+  },
+  "SA14_tloop_responds_to_arm": {
+   "pass": true,
+   "expected": "петля в плече B даёт d_tloop_period=8 (у референса 0); при B=A разность 0",
+   "got": "period_B=8.0 d_period=8.0 d_period(B=A)=0.0"
+  },
+  "SA15_rms_sphere_convention": {
+   "pass": true,
+   "expected": "γ≡1 ⇒ обычный RMS; при eps=0 масштаб ТОЧНО инвариантен; при модельном eps=1e-6 дрейф <1e-5 (эффект eps, не баг); γ с разбросом меняет точку (не no-op)",
+   "got": "γ=1 vs RMS diff=0.00e+00 инвариантн.(eps=0)=2.39e-16 дрейф(eps=1e-6)=7.84e-07 сдвиг при γ∈[0.2,6]: 14.352"
+  },
+  "SA16_sign_stability_gate": {
+   "pass": true,
+   "expected": "26/32=0.8125 ≥ 0.75 ⇒ pass; 22/32=0.6875 < 0.75 ⇒ fail (ref-math §5.2)",
+   "got": "26: share=0.8125 pass=True 22: share=0.6875 pass=False"
+  },
+  "SA17_swd_known_answer": {
+   "pass": true,
+   "expected": "swd(X,X)=0; swd(X+v, X) = sqrt(mean_j (v·dir_j)²) аналитически",
+   "got": "swd(X,X)=0.00e+00 swd(X+v,X)=0.292064 ожидалось=0.292064"
+  },
+  "SA18_t0_dedup": {
+   "pass": true,
+   "expected": "drop_t0 ⇒ на K·(H−1) точек и ни одной строки с t=0",
+   "got": "с t=0 (2, 15, 6), без (2, 12, 6)"
   }
  },
  "results": {},
- "peak_rss_gb": 0.149,
+ "peak_rss_gb": 0.117,
  "metric_cost_over_generation": 0.0,
  "note": "disk-only: ни одного дополнительного форварда; все величины из сохранённого онлайн-capture свободного прогона"
 }
