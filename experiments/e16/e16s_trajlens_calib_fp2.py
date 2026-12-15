@@ -110,9 +110,6 @@ def main() -> int:
             wv = np.mean([mu["Q4"][i][sp] - mu["Q8"][i][sp] for i in range(n_p)], axis=0)
             wax[sp] = wv / max(float(np.linalg.norm(wv)), 1e-30)
 
-        def D_dose(arm, ref):
-            return np.array([float((mu[arm][i][sp] - mu[ref][i][sp]) @ wax[sp]) for i in range(n_p)])
-
         def D_dose(arm, ref, sp):
             # sp явный аргумент: в первой версии sp было СВОБОДНОЙ переменной, бравшей последнее
             # значение цикла построения wax — т.е. D считался только в последнем пространстве
