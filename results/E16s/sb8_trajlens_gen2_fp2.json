@@ -1,0 +1,44 @@
+{
+ "schema": "E16s.trajlens.gen2.v1",
+ "kind": "fp2_replicate",
+ "meta": {
+  "script": "experiments/e16/e16s_trajlens_gen2.py",
+  "script_sha": "ebf56439b65b64a77dd1912ff28dacfe1f15aa728ac723003f9b5768bb0e468b",
+  "git_commit": "d6422a57",
+  "seed": null,
+  "seed_tag": "tlj2"
+ },
+ "N": 32,
+ "k_seeds": 8,
+ "H": 32,
+ "layers": "(4, 8, 12, 18, 23)",
+ "peak_est_gb": 8.6781640625,
+ "peak_rss_gb": 11.469345092773438,
+ "gates": {
+  "GA_seed_streams_differ": {
+   "n_checked": 256,
+   "n_differ": 256,
+   "pass": true
+  },
+  "G9b_row_reproducible": {
+   "determinism_bitwise": true,
+   "batch_shape_common_prefix_tokens": 32,
+   "H": 32,
+   "expected_determinism": "tok[:H] побитово совпадают при том же составе",
+   "note": "совпадение при ином составе батча — наблюдение: спаривание держится внутри одной сетки (одинаковый ROWS_PER_BATCH и порядок строк во всех плечах)"
+  },
+  "G15_generation_sane": {
+   "median_unique_tokens_per_row": 27.0,
+   "min_unique": 9,
+   "expected": "медиана >= 5",
+   "pass": true
+  },
+  "GB_FP2_vs_published_FP": {
+   "rows_fully_identical": 0.0,
+   "token_level_overlap": 0.0361328125,
+   "threshold": "rows_fully_identical < 0.5 (гейт живости, не ожидание по данным)",
+   "pass": true
+  }
+ },
+ "note": "второй репликат FP на том же окне disc gen1; единственный объект, заменённый относительно gen1, — строка seed'а (payload-префикс tlj2). Назначение: калибровочный контроль D_dose(FP2 vs FP) и независимая оценка уровня шума FP"
+}
