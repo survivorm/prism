@@ -94,10 +94,12 @@ def main() -> int:
            "model": g1.MODEL_PATH, "log": "/tmp/tl_gen2_fp2.log", "started_at": started_at}
     if trackio is not None:
         try:
+            # trackio 0.45.1: ни init(), ни log() не принимают keyword plot= (проверено по
+            # сигнатуре; gen1 молча падал на этом же — его try/except скрывал). step = wall-с.
             trackio.init(project="prism", name="tl_gen2_fp2_r1", group="E16s",
                          config={k: (v if isinstance(v, (int, float, bool)) else str(v))
-                                 for k, v in cfg.items()}, plot="table")
-            trackio.log({"t": 0.0, "stage": "start"}, plot="table")
+                                 for k, v in cfg.items()})
+            trackio.log({"t": 0.0, "stage": "start"}, step=0)
         except Exception as E:
             _log(f"WARN trackio init: {E}")
 
@@ -160,7 +162,7 @@ def main() -> int:
         pub = np.load(PUB_FP_NPZ)["toks"]
         assert pub.shape == b["toks"].shape, (
             f"форма опубликованного FP {pub.shape} != {b['toks'].shape} — сетка прогонов не совпала")
-        row_ident = float(np.mean(np.array_equal(pub, b["toks"], axis=1)))
+        row_ident = float(np.mean(np.all(pub == b["toks"], axis=1)))
         tok_overlap = float(np.mean(pub == b["toks"]))
         gates["GB_FP2_vs_published_FP"] = {
             "rows_fully_identical": row_ident, "token_level_overlap": tok_overlap,
@@ -196,7 +198,8 @@ def main() -> int:
     finally:
         if trackio is not None:
             try:
-                trackio.log({"t": time.time() - t0, "stage": "end", "status": status}, plot="table")
+                trackio.log({"t": time.time() - t0, "stage": "end", "status": status},
+                            step=int(time.time() - t0))
                 trackio.finish()
             except Exception:
                 pass
