@@ -48,7 +48,6 @@ from e16s_trajlens_metrics import (BUNDLE_DIR, bures_w2, chamfer,  # noqa: E402
                                    to_rms_sphere, to_sphere)
 
 ROOT = Path("/home/survivor/work/prism")
-CKPT = "/data/Qwen/Qwen3.5-0.8B"
 K, H = 8, 32
 LAYERS = (4, 12, 23)
 SAVED = (4, 8, 12, 18, 23)              # слой -> индекс в Saving-оси бандла
@@ -104,14 +103,20 @@ def mix(pt, pf, alpha, spaces):
 
 
 def load_gammas(layers, k_wu):
-    """γ из чекпоинта: 1+w для input_layernorm блока-потребителя; базис W_U из tlj_basis.npz."""
-    from safetensors.torch import load_file
-    sd = load_file(f"{CKPT}/model.safetensors")
-    gam = {L: 1.0 + sd[f"model.language_model.layers.{L}.input_layernorm.weight"].double().numpy()
-           for L in layers}
+    """γ и базис — из ОДНОГО источника: /data/tlj_bundles/tlj_basis.npz (его построил
+    e16s_trajlens_basis.py, гейты: ортонормировальность 1.17e-15, премисса G=WᵗW 2.09e-07).
+
+    Чтение чекпоинта здесь НЕ нужно (первая версия звала safetensors и упала на имени файла:
+    чекпоинт лежит в model.safetensors-00001-of-00001.safetensors). Второй источник истины
+    для тех же векторов — это лишний канал расхождения, п.9.
+    """
     gz = np.load("/data/tlj_bundles/tlj_basis.npz")
-    vh = gz[f"wu_vh_{k_wu}"] if f"wu_vh_{k_wu}" in gz.files else gz["w_u_vh"][:k_wu]
-    return gam, np.asarray(vh, dtype=np.float64), sd
+    need = [f"in_ln_{L}" for L in layers] + ["w_u_vh"]
+    miss = [k for k in need if k not in gz.files]
+    assert not miss, f"в tlj_basis.npz нет ключей {miss} — перепустите e16s_trajlens_basis.py"
+    gam = {L: 1.0 + np.asarray(gz[f"in_ln_{L}"], dtype=np.float64) for L in layers}
+    vh = np.asarray(gz["w_u_vh"], dtype=np.float64)[:k_wu]
+    return gam, vh, gz
 
 
 def clouds(bundle, gam, vh_by_layer):
@@ -222,7 +227,7 @@ def main():
     assert av > PEAK_GB + MIN_AVAIL, f"avail={av:.1f}G мало для пика ~{PEAK_GB:.1f}G (п.13)"
     g = gates()
     gam, vh64, sd = load_gammas(LAYERS, WU_K)
-    _log(f"γ из чекпоинта: {[(L, float(gam[L].mean()), float(gam[L].min())) for L in LAYERS]} "
+    _log(f"γ из tlj_basis.npz (=1+w; построен из чекпоинта базисом): {[(L, float(gam[L].mean()), float(gam[L].min())) for L in LAYERS]} "
          f"(γ=1+w, двойная норма снята)")
     z = {a: np.load(BUNDLE_DIR / f"tlj_disc_{a}.npz") for a in ("FP", "Q8", "Q4")}
     # гейт порядка строк: t=0 обязан совпадать по СИДАМ одного промпта (детерминированный prefill),
