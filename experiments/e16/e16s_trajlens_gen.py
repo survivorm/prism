@@ -615,7 +615,15 @@ def main() -> int:
     for arm, b in bundles.items():
         f = BUNDLE_DIR / f"tlj_{args.stage}_{arm}.npz"
         np.savez_compressed(f, toks=b["toks"], h=b["h"], ent=b["ent"], margin=b["margin"],
-                            top10=b["top10"], nll=b["nll"], step_len=b["step_len"])
+                            top10=b["top10"], nll=b["nll"], step_len=b["step_len"],
+                            n_keep=b["n_keep"])
+        # ГЕЙТ «сохранено == вычислено» для полей: cap считается, но не сохранялся (n_keep) —
+        # тот же класс отказа, что с нулевыми toks; ловится списком ключей, а не внимательностью.
+        got = set(np.load(f).files)
+        want = {"toks", "h", "ent", "margin", "top10", "nll", "step_len", "n_keep"}
+        assert want <= got, f"{arm}: в npz нет полей {sorted(want - got)}"
+        assert int(b["n_keep"].min()) >= 1 and float(b["n_keep"].max()) > 1, \
+            f"{arm}: n_keep вырожден — capture распределения сломан"
         files[arm] = {"path": str(f), "mb": round(f.stat().st_size / 1e6, 1), "sha": sha_file(f)}
         _log(f"{arm}: {f} {files[arm]['mb']} МБ sha={files[arm]['sha']}")
     # G15: генерация обязана быть живой. Дымовой прогон выдал 32 строки по 32 одинаковых токена
@@ -637,7 +645,8 @@ def main() -> int:
     assert g9b.get("determinism_bitwise", False) or args.skip_g9b, \
         "G9b(a): детерминизм строки не подтверждён (или гейт не запускался без явного --skip-g9b)"
 
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 ** 3
+    # ru_maxrss на Linux — в КИЛОБАЙТАХ: /1024**3 занижает пик в 1024 раза (замечание R1-5 по метрикам, тот же паттерн был и здесь; артефакт smoke показывал 0.01 GB при реальном ~10 GB)
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 ** 2
     art = {"schema": "E16s.trajlens.gen.v2",
            "meta": {"script": script, "script_sha": script_sha, "git_commit": git_commit, **cfg},
            "gates": gates, "quant_rms_weight_err": qs, "files": files,
