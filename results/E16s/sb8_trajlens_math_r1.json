@@ -1,0 +1,165 @@
+{
+ "kind": "trajlens_math_gates",
+ "run": "sb8_trajlens_math_r1",
+ "revision": "r1",
+ "started_at": "2026-12-15T11:56:22+0300",
+ "duration_s": 3.05,
+ "seed": 20261215,
+ "stages": [
+  "all"
+ ],
+ "config": {
+  "d": 1024,
+  "r": 32
+ },
+ "gates": {
+  "G1_identity": {
+   "pass": true,
+   "expected": "|Frechet(a,a)| / (2 tr) <= 1e-6, dlogV=0, Spearman=1",
+   "got": "abs=-8.00e-05 rel=3.88e-08 spearman=1.000000"
+  },
+  "G2a_warp_raw": {
+   "pass": true,
+   "expected": "warping factor 2.00±0.05 на СЫРЫХ путях",
+   "got": "2.0159"
+  },
+  "P9_floor": {
+   "value": 0.00504966689542956,
+   "vs_strong_shape_diff": 0.0063238420338929255,
+   "reading": "это шумовой ПОЛ P9: DTW-стоимость (нормированная) меньше 5.0e-03 неразличима от артефакта пересэмплирования; в P9-вердикты такие значения не входят"
+  },
+  "G2b_dtw_resampled": {
+   "pass": true,
+   "expected": "остаток resampling ≤ 10 % СИЛЬНОГО отличия формы (0.7985)",
+   "got": "residual=5.05e-03 real=7.99e-01 ratio=0.006"
+  },
+  "G3_scale_volume": {
+   "pass": true,
+   "expected": "ΔlogV = (r/2)·log c = 46.6584",
+   "got": "46.658365"
+  },
+  "G3_axis_volume": {
+   "pass": true,
+   "expected": "столбец ×2 → ΔlogV = (1/2)·log 4 = log 2 = 0.693147",
+   "got": "0.693147"
+  },
+  "G4_rotation": {
+   "pass": true,
+   "expected": "logV/PR/Gram инвариантны",
+   "got": "dlogV=4.88e-15 dPR=7.11e-15"
+  },
+  "G5_frechet_mc": {
+   "pass": true,
+   "expected": "аналитика 1.2777 (‖Δμ‖²+TrΣ1+TrΣ2−2Σ√v), допуск 1e−1",
+   "got": "MC 1.2922"
+  },
+  "G6_shift_only": {
+   "pass": true,
+   "expected": "mu_term = 0.25, shape ≈ 0",
+   "got": "mu=0.2500 shape=-0.0000"
+  },
+  "G11_degenerate": {
+   "pass": true,
+   "expected": "logV → sentinel 0 с причиной eps_floor_dominates; все значения конечны",
+   "got": "{\"logV\": 0.0, \"PR\": 0.9999999999999997, \"fr\": 1935.5083684591866, \"logV_if_no_degeneracy_test\": -208785.96999240847}"
+  },
+  "G13_n_invariance": {
+   "pass": true,
+   "expected": "Wishart-digamma 1.6961 (простая формула даёт 25.2912)",
+   "got": "измерено 1.7411 ± 0.0437"
+  },
+  "G14_equal_size": {
+   "pass": true,
+   "expected": "одна и та же выборка → ΔlogV = 0",
+   "got": "determinism=0.00e+00, subset_sd=76.9571 при W=16, r=32"
+  },
+  "PB_blindness_known_answer": {
+   "pass": true,
+   "expected": "базис=fp: e8 не зависит от a (слепота) при заметной разнице в истине",
+   "got": "|Δe8|_fp=0.00e+00 |Δe8|_truth=0.0135"
+  }
+ },
+ "n_pass": 12,
+ "n_gates": 13,
+ "smath_info": {
+  "r": 32,
+  "d": 1024
+ },
+ "probe_basis": {
+  "d": 1024,
+  "r": 32,
+  "s8": 0.02,
+  "dose_R": 18.47,
+  "Lbar": 0.7430562920664328,
+  "table": {
+   "a=0.0": {
+    "truth_full_d": {
+     "e8": 10.13894517564404,
+     "e4": 160.95881610487066,
+     "R": 15.875301948720356,
+     "sign_flip_e8": false
+    },
+    "basis_fp_first_r": {
+     "e8": 0.31684203673887623,
+     "e4": 5.0299630032772065,
+     "R": 15.875301948720349,
+     "sign_flip_e8": false
+    },
+    "basis_pooled_r": {
+     "e8": 0.31684203673887623,
+     "e4": 5.02996300327721,
+     "R": 15.875301948720361,
+     "sign_flip_e8": false
+    }
+   },
+   "a=0.5": {
+    "truth_full_d": {
+     "e8": 10.132128312573855,
+     "e4": 160.8123361738164,
+     "R": 15.871525824860521,
+     "sign_flip_e8": false
+    },
+    "basis_fp_first_r": {
+     "e8": 0.31684203673887623,
+     "e4": 5.0299630032772065,
+     "R": 15.875301948720349,
+     "sign_flip_e8": false
+    },
+    "basis_pooled_r": {
+     "e8": 0.310025173668695,
+     "e4": 4.88348307222293,
+     "R": 15.751892062293015,
+     "sign_flip_e8": false
+    }
+   },
+   "a=1.0": {
+    "truth_full_d": {
+     "e8": 10.12540314006506,
+     "e4": 160.69918772070764,
+     "R": 15.8708927928844,
+     "sign_flip_e8": false
+    },
+    "basis_fp_first_r": {
+     "e8": 0.31684203673887623,
+     "e4": 5.0299630032772065,
+     "R": 15.875301948720349,
+     "sign_flip_e8": false
+    },
+    "basis_pooled_r": {
+     "e8": 0.30330000115990075,
+     "e4": 4.770334619114205,
+     "R": 15.728106168384976,
+     "sign_flip_e8": false
+    }
+   }
+  },
+  "reading_a1": "при a=1 (урон вне FP-осей) истина e8=10.1254, базис=fp даёт 0.3168 (занижение в 32.0×), pooled — 0.3033; R: истина 15.87, fp 15.88, pooled 15.73 против окна [4.5, 72]"
+ },
+ "peak_rss_gb": 0.13,
+ "peak_est_gb": 1.0,
+ "script": "experiments/e16/e16s_trajlens_math.py",
+ "git_commit": "f392027db6a5d343cf2f06f882da84f2ac6a55c4",
+ "status": "ok",
+ "note": "Гейты с известным ответом, БЕЗ модели. FAIL любого — загрузка модели запрещена. G13: сравнивать с digamma-формулой Wishart(ν=n−1), а не с Σ log((nB−i)/(nA−i)). G14: исправлена формулировка ТЗ (инвариантна одна и та же выборка; подмножества дают шум оценки, его и надо публиковать как цену W).",
+ "script_sha": "4e56e2f6cdafe8eba9f1f54ff169c90321ed80eaab2326d4214504ee1294bd58"
+}

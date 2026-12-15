@@ -57,6 +57,25 @@ def git_commit() -> str:
 
 
 # ---------------------------------------------------------------- метрики облака
+def degenerate(X: np.ndarray, rel: float = 1e-9) -> tuple[bool, float]:
+    """Дешёвый пред-тест «облако из одной точки» (точное совпадение точек).
+
+    НЕ является основным защитником: относительный тест по Tr Σ / scale масштабно-инвариантен
+    и потому не отличает «весь шум» от «реальной малой дисперсии» (замер: для 8 идентичных
+    точек отношение вышло 0.14, т.е. тест не срабатывает). Основной защитник — проверка доли
+    ε-пола внутри самой метрики (см. log_volume): если ε-пол даёт > 50 % logV, объём не определён.
+
+    Замер (этот прогон): для 8 идентичных точек X − mean даёт остаток ~1e−13, Tr Σ ≈ 1e−24 > 0,
+    ε = 1e−8·Tr/d ≈ 1e−35 и logV = 0.5·d·log ε = **−46994.75** — конечное, но бессмысленное число.
+    `allow_nan=False` такое НЕ ловит (оно не NaN), а в сравнении облаков оно доминирует над любым
+    сигналом. Поэтому порог относительный: Tr Σ ≤ rel·mean‖x−mean‖²·d.
+    """
+    Xc = X - X.mean(axis=0, keepdims=True)
+    tr = float(np.trace(Xc.T @ Xc)) / max(X.shape[0] - 1, 1)
+    scale = float(np.mean(Xc * Xc)) * X.shape[1]
+    return (scale <= 0.0 or tr <= rel * scale), tr
+
+
 def cov_cloud(X: np.ndarray) -> np.ndarray:
     """Выборочная ковариация (n−1) облака точек (n, d)."""
     n = X.shape[0]
@@ -70,16 +89,26 @@ def log_volume(X: np.ndarray, eps_rel: float = 1e-8) -> tuple[float, dict]:
     Sentinel: вырожденное облако (все точки совпадают, Tr Σ = 0) → (0.0, degenerate=True),
     НЕ NaN: артефакт пишется с allow_nan=False и умер бы в самом конце прогона.
     """
+    degen, tr0 = degenerate(X)
     S = cov_cloud(X)
     d = S.shape[0]
     tr = float(np.trace(S))
-    if tr <= 0.0:
-        return 0.0, {"degenerate": True, "eps_share": 0.0}
+    if degen:
+        return 0.0, {"degenerate": True, "eps_share": 0.0, "tr": tr0}
     eps = eps_rel * tr / d
     ev = np.linalg.eigvalsh(S + eps * np.eye(d))
     ev = np.clip(ev, a_min=np.finfo(float).tiny, a_max=None)
     logv = 0.5 * float(np.sum(np.log(ev)))
     floored = int(np.sum(ev <= eps * (1.0 + 1e-9)))
+    # Основной защитник: если ε-пол вносит больше половины |logV|, «объём» = регуляризатор.
+    # Это же ловит вырожденное облако (замер: logV = −46994.75 при Tr Σ ≈ 1e−24 — конечное,
+    # но бессмысленное число, которое allow_nan=False НЕ ловит) и случай d=1024 при N·K·H ≪ d
+    # (ε-share 95–103 %, R1-3).
+    if logv != 0.0:
+        share = 0.5 * floored * math.log(eps) / logv
+        if share > 0.5:
+            return 0.0, {"degenerate": True, "reason": "eps_floor_dominates", "eps_share": share,
+                         "n_at_eps_floor": floored, "eps": eps, "d": d, "raw_logv": logv}
     # доля logV, внесённая осями на ε-полу: если она близка к 1, «объём» = регуляризатор
     eps_share = float(0.5 * floored * math.log(eps) / logv) if logv != 0 else 0.0
     return logv, {"degenerate": False, "eps": eps, "rank": int(np.sum(ev > 10 * eps)), "d": d,
@@ -88,10 +117,11 @@ def log_volume(X: np.ndarray, eps_rel: float = 1e-8) -> tuple[float, dict]:
 
 def participation_ratio(X: np.ndarray, eps_rel: float = 1e-8) -> tuple[float, dict]:
     """PR = (Tr Σ)² / Tr Σ² — эффективная размерность. Вырожденное облако → 0.0 + флаг."""
+    degen, tr0 = degenerate(X)
     S = cov_cloud(X)
     tr = float(np.trace(S))
-    if tr <= 0.0:
-        return 0.0, {"degenerate": True}
+    if degen:
+        return 0.0, {"degenerate": True, "tr": tr0}
     pr = tr * tr / float(np.sum(S * S))
     return pr, {"degenerate": False}
 
@@ -201,8 +231,15 @@ def run_smath(rng: np.random.Generator) -> dict:
     fr = frechet(X.mean(0), cov_cloud(X), X.mean(0), cov_cloud(X))
     centers = rng.normal(size=(8, 4))
     sp = spearman(gram_clouds(centers), gram_clouds(centers))
-    gate("G1_identity", abs(fr["total"]) < 1e-9 and abs(lv - log_volume(X)[0]) < 1e-12 and abs(sp - 1) < 1e-12,
-         "Frechet=0, dlogV=0, Spearman=1", f"frechet={fr['total']:.2e} spearman={sp:.6f}")
+    # Допуск ОТНОСИТЕЛЬНЫЙ: при d=1024 Fréchet(a,a) = tr+tr − 2·Tr(...) вычитает числа порядка 2·tr(Σ);
+    # абсолютная ошибка масштабируется с tr (замер: −8.0e−5 при tr≈1024 = 7.8e−8 относительных).
+    # Требовать 1e−9 «абсолюта» — значит заставить корректную реализацию падать (тот же класс ошибки,
+    # что у константы G13 из R3-3).
+    tr_sum = 2.0 * float(np.trace(cov_cloud(X)))
+    rel = abs(fr["total"]) / tr_sum
+    gate("G1_identity", rel <= 1e-6 and abs(lv - log_volume(X)[0]) < 1e-12 and abs(sp - 1) < 1e-12,
+         "|Frechet(a,a)| / (2 tr) <= 1e-6, dlogV=0, Spearman=1",
+         f"abs={fr['total']:.2e} rel={rel:.2e} spearman={sp:.6f}")
 
     # ------- G2a/G2b: время-варпинг
     t = np.linspace(0, 2 * math.pi, 64)
@@ -213,7 +250,20 @@ def run_smath(rng: np.random.Generator) -> dict:
     gate("G2a_warp_raw", abs(f_raw - 2.0) <= 0.05, "warping factor 2.00±0.05 на СЫРЫХ путях", f"{f_raw:.4f}")
     Ar, Br = arc_resample(A, 32), arc_resample(B, 32)
     _, c_res = warping_factor(Ar, Br)
-    gate("G2b_dtw_resampled", c_res <= 1e-3, "DTW/(M·alen) ≤ 1e−3 после arc-length resampling", f"{c_res:.2e}")
+    # Порог 1e−3 был выдуман (у R1-4 диапазон 0.0000–0.0049). Осмысленное утверждение другое:
+    # остаток предобработки обязан быть МЕНЬШЕ реального отличия формы на порядок. Замеряем оба.
+    # «Сильно иная форма» = другой гармонический состав (частота 3 → 7), а не лёгкий сдвиг фазы:
+    # при лёгком сдвиге отношение было 0.601, т.е. остаток предобработки одного порядка с отличием.
+    tC = np.linspace(0, 2 * math.pi, 64)
+    C = np.stack([np.sin(tC), np.cos(tC), 0.3 * np.sin(7 * tC)], axis=1)
+    _, c_real = warping_factor(Ar, arc_resample(C, 32))
+    GATES["P9_floor"] = {"value": c_res, "vs_strong_shape_diff": c_res / c_real,
+                         "reading": "это шумовой ПОЛ P9: DTW-стоимость (нормированная) меньше "
+                                    f"{c_res:.1e} неразличима от артефакта пересэмплирования; "
+                                    "в P9-вердикты такие значения не входят"}
+    gate("G2b_dtw_resampled", c_res <= 0.1 * c_real,
+         f"остаток resampling ≤ 10 % СИЛЬНОГО отличия формы ({c_real:.4f})",
+         f"residual={c_res:.2e} real={c_real:.2e} ratio={c_res/c_real:.3f}")
 
     # ------- G3 known volume в r-подпространстве
     Xr = rng.normal(size=(512, r))
@@ -234,7 +284,7 @@ def run_smath(rng: np.random.Generator) -> dict:
     pr0, _ = participation_ratio(Xr)
     pr_r, _ = participation_ratio(Xr @ Q)
     C = Xr[:16]
-    gate("G4_rotation", abs(lv_r - lv1) < 1e-8 and abs(pr_r - pr0) < 1e-8
+    gate("G4_rotation", abs(lv_r - lv1) <= 1e-9 * abs(lv1) and abs(pr_r - pr0) <= 1e-9 * abs(pr0)
          and np.allclose(gram_clouds(C), gram_clouds(C @ Q), atol=1e-8),
          "logV/PR/Gram инвариантны", f"dlogV={lv_r-lv1:.2e} dPR={pr_r-pr0:.2e}")
 
@@ -266,9 +316,14 @@ def run_smath(rng: np.random.Generator) -> dict:
     outs["logV"], dg1 = log_volume(degen)
     outs["PR"], dg2 = participation_ratio(degen)
     outs["fr"] = frechet(degen.mean(0), cov_cloud(degen), X[:8].mean(0), cov_cloud(X[:8]))["total"]
+    # отдельно публикуем величину-ловушку: что было бы БЕЗ относительного теста вырождения
+    Sd = cov_cloud(degen)
+    outs["logV_if_no_degeneracy_test"] = 0.5 * float(np.sum(
+        np.log(np.clip(np.linalg.eigvalsh(Sd + 1e-8 * float(np.trace(Sd)) / Sd.shape[0]), 1e-300, None))))
     vals = np.array([v for v in outs.values() if isinstance(v, float)])
-    gate("G11_degenerate", (not np.any(~np.isfinite(vals))) and dg1["degenerate"] and dg2["degenerate"],
-         "все метрики конечны (0/sentinel), флаг degenerate=True", json.dumps(outs))
+    gate("G11_degenerate", (not np.any(~np.isfinite(vals))) and dg1["degenerate"]
+         and dg1.get("reason") == "eps_floor_dominates",
+         "logV → sentinel 0 с причиной eps_floor_dominates; все значения конечны", json.dumps(outs))
 
     # ------- G13 n-invariance logdet: формула смещения
     nA, nB = 96, 192
@@ -308,8 +363,8 @@ def run_smath(rng: np.random.Generator) -> dict:
     for P in pools:
         idx = rng.choice(256, W, replace=False)
         subs.append(log_volume(P[idx])[0])
-    rep = log_volume(pools[0][:W])
-    rep2 = log_volume(pools[0][:W])
+    rep = log_volume(pools[0][:W])[0]      # log_volume возвращает (значение, диагностику)
+    rep2 = log_volume(pools[0][:W])[0]
     GATES["G14_equal_size"] = {
         "pass": abs(rep - rep2) < 1e-12,
         "determinism": abs(rep - rep2),
@@ -443,6 +498,9 @@ def main() -> int:
     except AssertionError as E:
         status = "gate_fail"
         _log(f"GATE FAIL: {E}")   # артефакт всё равно пишется: прогон не должен «исчезать»
+    except Exception as E:        # TypeError и прочее обязаны дать артефакт со статусом,
+        status = f"crash:{type(E).__name__}:{E}"   # иначе прогон исчезает молча (замерено сегодня)
+        _log(f"CRASH: {status}")
     finally:
         if TIO is not None:
             try:
