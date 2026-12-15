@@ -1,0 +1,54 @@
+{
+ "run": "e4e3_error_fields_r1",
+ "started_at": "2026-12-15T06:46:08.047544+00:00",
+ "question": "объяснение до-обрывного провала PPL на α=0.25 в LADDER-Q3Q4 (частичная компенсация полей ошибок двух квантований)",
+ "model": "/data/Qwen/Qwen3.5-0.8B",
+ "group": 128,
+ "n_tensors_quantized": 187,
+ "n_params_quantized": 751894528,
+ "e4_norm": 55.4429,
+ "e3_norm": 129.1205,
+ "cos_e4_e3": -0.019408,
+ "mix_norms_over_e4": {
+  "alpha_0.0": {
+   "norm": 55.4429,
+   "over_e4": 1.0
+  },
+  "alpha_0.15": {
+   "norm": 50.6024,
+   "over_e4": 0.9127
+  },
+  "alpha_0.25": {
+   "norm": 52.1439,
+   "over_e4": 0.9405
+  },
+  "alpha_0.5": {
+   "norm": 69.7641,
+   "over_e4": 1.2583
+  },
+  "alpha_0.75": {
+   "norm": 97.5606,
+   "over_e4": 1.7597
+  },
+  "alpha_1.0": {
+   "norm": 129.1205,
+   "over_e4": 2.3289
+  }
+ },
+ "alpha_norm_optimal": 0.1557,
+ "mix_norm_at_opt_over_e4": 0.9124,
+ "accumulation": "online per-tensor (нормы + скалярное, fp64; векторы не хранились — rule 13)",
+ "note": "e4/e3 = вектор ошибок fake_quant(bits) - wF по ВСЕМ квантуемым тензорам (trunk + embed, group=128, симметричный RTN, как в sb2_extract); cos ≈ 0 => поля почти ортогональны => ‖(1-α)e4+αe3‖² ≈ (1-α)²‖e4‖² + α²‖e3‖² => минимум на α* = ‖e4‖²/(‖e4‖²+‖e3‖²) < 0.25, т.е. сетка LADDER не сэмплировала оптимум",
+ "script": "experiments/e16/e16s_e4e3_error_fields.py",
+ "script_sha": "f93836d12dd3b13596f5a59c1e2c539ed25a96fd8151195c938808c5b6a81e1a",
+ "git_commit": "f583c741135e1e1d5d658bbc6b50e02280f62d9d",
+ "status": "ok",
+ "provenance_patch": {
+  "applied_at": "2026-12-15T07:06:46.945126+00:00",
+  "fields_changed": {
+   "script": "/tmp/e4e3.py",
+   "script_sha": "f93836d12dd3b13596f5a59c1e2c539ed25a96fd8151195c938808c5b6a81e1a"
+  },
+  "reason": "G7 (gate_provenance P1/P2): recoverable code fingerprint; ЧИСЛА НЕ МЕНЯЛИСЬ"
+ }
+}

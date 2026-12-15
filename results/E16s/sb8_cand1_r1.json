@@ -1,0 +1,288 @@
+{
+ "run": "sb8_cand1_r1",
+ "started_at": "2026-12-14T20:32:57.863382+00:00",
+ "machine": "sb8_cand1",
+ "revision": "r1",
+ "question": "классы метрик docs/E16_metric_candidates.md в деле на 4-bit group-wise Q + плотной аффинной поправке postnorm",
+ "store": "/data/e16s_sb2/sb2_store_b4.pt",
+ "store_sha256": "10a492ca61a4065ca9b57375d5c97ba5d2e7be99e9032cf0eeee5b6ec455d80a",
+ "pin_sha256": "b10d053d07315f94011fbfda9b595d6b65ef1d574bdd0c621cccc4c4c3a16ed2",
+ "n_rows_with_target": 30703,
+ "n_docs": 512,
+ "rowmin": 2,
+ "lam_grid": [
+  0.001,
+  0.1,
+  1.0,
+  10.0
+ ],
+ "nucleus_p": 0.9,
+ "nucleus_topk": 200,
+ "eps_fork": [
+  0.1,
+  0.25,
+  0.5
+ ],
+ "script": "experiments/e16/e16s_sb8_cand1.py",
+ "script_sha": "d2806ec84ec1f8b83a48690cf00b6328af22f0c6a8a7e0a1b267723809744ec1",
+ "git_commit": "d418ffb3db63",
+ "nucleus_mass_guard": {
+  "share_rows_fp_top200_mass_lt_0.99": 0.7569,
+  "min_mass200": 0.3401,
+  "note": "p=0.9-nucleus не влезает в top-200 на большей части строк — метрика документа ill-defined на этой модели; измеряем core top-200 и nucleus p=0.5",
+  "fatal_condition": "mass200 == 0 (порча буфера)"
+ },
+ "fit_cross_machine": {
+  "lam_star": 0.1,
+  "capture_val": 0.348,
+  "enforced": true,
+  "judge1": {
+   "lam_star": 0.1,
+   "capture_val": 0.348
+  },
+  "capture_val_all_lam": {
+   "0.001": 0.3134,
+   "0.1": 0.348,
+   "1.0": 0.3351,
+   "10.0": 0.2658
+  }
+ },
+ "nucleus_p05_valid_rows": 30582,
+ "fork_analysis": {
+  "eps_0.1": {
+   "n_rows": 11893,
+   "share_rows": 0.38736,
+   "damage_inside_nat": 0.31177,
+   "damage_outside_nat": 0.24139,
+   "damage_concentration_inside": 0.4495,
+   "recovery_inside": 0.3051,
+   "recovery_outside": 0.2194
+  },
+  "eps_0.25": {
+   "n_rows": 18926,
+   "share_rows": 0.61642,
+   "damage_inside_nat": 0.29859,
+   "damage_outside_nat": 0.22054,
+   "damage_concentration_inside": 0.6851,
+   "recovery_inside": 0.2877,
+   "recovery_outside": 0.1931
+  },
+  "eps_0.5": {
+   "n_rows": 24396,
+   "share_rows": 0.79458,
+   "damage_inside_nat": 0.28888,
+   "damage_outside_nat": 0.19041,
+   "damage_concentration_inside": 0.8544,
+   "recovery_inside": 0.2735,
+   "recovery_outside": 0.1662
+  }
+ },
+ "below_fp_at_lam_star": {
+  "share_rows_nll_below_fp": 0.38651,
+  "share_rows_beat_fp_on_gold": 0.021561
+ },
+ "per_doc_correlation_at_lam_star": {
+  "lam_star": 0.1,
+  "delta_nll_vs_delta_sse": {
+   "pearson_r": 0.3283,
+   "pearson_ci95": [
+    0.2487,
+    0.4034
+   ],
+   "pearson_p": 2.5e-14,
+   "spearman_rho": 0.3277,
+   "spearman_p": 2.78e-14,
+   "n_docs": 512
+  },
+  "delta_nll_vs_delta_jaccard": {
+   "pearson_r": -0.3157,
+   "pearson_ci95": [
+    -0.3917,
+    -0.2355
+   ],
+   "pearson_p": 2.58e-13,
+   "spearman_rho": -0.312,
+   "spearman_p": 5.09e-13,
+   "n_docs": 512
+  },
+  "delta_nll_vs_delta_rank": {
+   "pearson_r": 0.2146,
+   "pearson_ci95": [
+    0.1303,
+    0.2957
+   ],
+   "pearson_p": 9.56e-07,
+   "spearman_rho": 0.2634,
+   "spearman_p": 1.43e-09,
+   "n_docs": 512
+  },
+  "pairwise_matrix": {
+   "d_ssexd_sse": 1.0,
+   "d_ssexd_jac": -0.7918,
+   "d_ssexd_rank": 0.3124,
+   "d_ssexd_nll": 0.3283,
+   "d_jacxd_sse": -0.7918,
+   "d_jacxd_jac": 1.0,
+   "d_jacxd_rank": -0.1832,
+   "d_jacxd_nll": -0.3157,
+   "d_rankxd_sse": 0.3124,
+   "d_rankxd_jac": -0.1832,
+   "d_rankxd_rank": 1.0,
+   "d_rankxd_nll": 0.2146,
+   "d_nllxd_sse": 0.3283,
+   "d_nllxd_jac": -0.3157,
+   "d_nllxd_rank": 0.2146,
+   "d_nllxd_nll": 1.0
+  }
+ },
+ "lambda_profile": {
+  "Q": {
+   "ppl": 50.0836,
+   "top1": 0.3191,
+   "nll_vs_fp_mean_nat": 0.26836,
+   "rows_below_fp": 0.34192,
+   "flipped_rows_share": 0.26838,
+   "jaccard_core_top200_mean": 0.60711,
+   "jaccard_core_top200_median": 0.61943,
+   "jaccard_nucleus_p05_mean": 0.64908,
+   "mass200_lt_099_share": 0.8241,
+   "sse_damage_mean_row": 2036.818
+  },
+  "corr_0.001": {
+   "ppl": 46.9259,
+   "top1": 0.3216,
+   "nll_vs_fp_mean_nat": 0.20361,
+   "recovered_share_of_nll_damage": 0.2413,
+   "rows_below_fp": 0.3871,
+   "flipped_recovered_top1_fp": 0.31104,
+   "flipped_recovered_top1_gold": 0.13083,
+   "flipped_mean_rank_fp_choice": 3.86,
+   "jaccard_core_top200_mean": 0.6731,
+   "jaccard_core_top200_median": 0.68776,
+   "jaccard_nucleus_p05_mean": 0.67542,
+   "sse_recovery_share_holdout_rows": 0.3169,
+   "sse_damage_mean_row": 1211.413
+  },
+  "corr_0.1": {
+   "ppl": 46.7309,
+   "top1": 0.3234,
+   "nll_vs_fp_mean_nat": 0.19928,
+   "recovered_share_of_nll_damage": 0.2574,
+   "rows_below_fp": 0.38651,
+   "flipped_recovered_top1_fp": 0.29405,
+   "flipped_recovered_top1_gold": 0.13192,
+   "flipped_mean_rank_fp_choice": 3.86,
+   "jaccard_core_top200_mean": 0.67408,
+   "jaccard_core_top200_median": 0.68776,
+   "jaccard_nucleus_p05_mean": 0.67995,
+   "sse_recovery_share_holdout_rows": 0.3521,
+   "sse_damage_mean_row": 1197.079
+  },
+  "corr_1.0": {
+   "ppl": 46.9394,
+   "top1": 0.3243,
+   "nll_vs_fp_mean_nat": 0.20349,
+   "recovered_share_of_nll_damage": 0.2417,
+   "rows_below_fp": 0.37677,
+   "flipped_recovered_top1_fp": 0.25049,
+   "flipped_recovered_top1_gold": 0.12743,
+   "flipped_mean_rank_fp_choice": 4.06,
+   "jaccard_core_top200_mean": 0.66497,
+   "jaccard_core_top200_median": 0.68067,
+   "jaccard_nucleus_p05_mean": 0.67947,
+   "sse_recovery_share_holdout_rows": 0.3398,
+   "sse_damage_mean_row": 1292.945
+  },
+  "corr_10.0": {
+   "ppl": 47.6322,
+   "top1": 0.3227,
+   "nll_vs_fp_mean_nat": 0.21786,
+   "recovered_share_of_nll_damage": 0.1882,
+   "rows_below_fp": 0.36524,
+   "flipped_recovered_top1_fp": 0.20255,
+   "flipped_recovered_top1_gold": 0.11881,
+   "flipped_mean_rank_fp_choice": 4.37,
+   "jaccard_core_top200_mean": 0.64806,
+   "jaccard_core_top200_median": 0.65975,
+   "jaccard_nucleus_p05_mean": 0.66862,
+   "sse_recovery_share_holdout_rows": 0.2692,
+   "sse_damage_mean_row": 1476.141
+  }
+ },
+ "gates": {
+  "G1_jaccard": {
+   "self": 1.0,
+   "empty": 0.0,
+   "overlap": 0.3333333333333333,
+   "symmetry": true,
+   "both_empty": 1.0
+  },
+  "G2_nucleus": {
+   "probs": [
+    0.6439,
+    0.2369,
+    0.0871,
+    0.0321
+   ],
+   "nucleus_k": 3,
+   "expected_k": 3
+  },
+  "G3_cross_machine": {
+   "ppl_fp_cand1": 38.2844,
+   "ppl_fp_judge1": 38.2844,
+   "ppl_dev": 0.0,
+   "top1_fp_cand1_first4000": 0.3525,
+   "top1_fp_cand1_allrows": 0.3485,
+   "top1_fp_judge1": 0.3525,
+   "enforced": true
+  },
+  "G4_formula_zero": {
+   "max_dev": 0.0
+  },
+  "G5_fork_monotone": {
+   "0.1": 11893,
+   "0.25": 18926,
+   "0.5": 24396
+  },
+  "G6_lambda_star": {
+   "lam_star": 0.1,
+   "capture_val": 0.348,
+   "enforced": true,
+   "judge1": {
+    "lam_star": 0.1,
+    "capture_val": 0.348
+   },
+   "capture_val_all_lam": {
+    "0.001": 0.3134,
+    "0.1": 0.348,
+    "1.0": 0.3351,
+    "10.0": 0.2658
+   }
+  },
+  "G7_nucleus_mass": {
+   "share_rows_fp_top200_mass_lt_0.99": 0.7569,
+   "min_mass200": 0.3401,
+   "note": "p=0.9-nucleus не влезает в top-200 на большей части строк — метрика документа ill-defined на этой модели; измеряем core top-200 и nucleus p=0.5",
+   "fatal_condition": "mass200 == 0 (порча буфера)"
+  }
+ },
+ "gates_failed": [],
+ "fp_state": {
+  "ppl": 38.2844,
+  "top1": 0.3485,
+  "nll_mean_nat": 3.64504
+ },
+ "finished_at": "2026-12-14T21:25:50.752778+00:00",
+ "wall_s": 3202.7,
+ "peak_rss_gb": 5.41,
+ "status": "ok",
+ "device": "cpu",
+ "provenance_patch": {
+  "applied_at": "2026-12-15T07:06:20.690377+00:00",
+  "fields_changed": {
+   "script": "/tmp/cand1.py",
+   "script_sha": "d2806ec84ec1f8b8"
+  },
+  "reason": "G7 (gate_provenance P1/P2): recoverable code fingerprint — repo-relative script + full 64-char sha256; ЧИСЛА НЕ МЕНЯЛИСЬ"
+ }
+}

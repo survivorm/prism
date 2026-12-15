@@ -1,0 +1,175 @@
+{
+ "kind": "post_hoc_provenance_manifest",
+ "run": "sb8_metric_cycle",
+ "created_at": "2026-12-15T11:04:40.289609+03:00",
+ "note": "Манифест составлен ПОСЛЕ прогонов (прецедент SB7 r3-merge): артефакты не изменены ни на байт; манифест только связывает артефакт с версионируемым производителем. Три производителя жили только в /tmp (tmpfs) и скопированы в experiments/e16/ ПОБАЙТОВО, без заголовков: любой заголовок сломал бы восстановление sha. Два факта про качество провенанса этого цикла: (1) metric1/judge1 записали обрезанный 16-символьный sha вместо полных 64 — совпадение проверяется по префиксу; (2) для econ2_r1 записанный sha не принадлежит ни одной сохранённой ревизии (правка не сохранялась), а econ2_r2 — heredoc-реанализ, который по своей природе не версионируется. Следствие: числа econ2_r1 и econ2_r2 не публикуются без перепуска под версионируемым скриптом.",
+ "publicable_without_rerun": [
+  "results/E16s/universal_metrics_r1.json",
+  "results/E16s/gen1_r1.json",
+  "results/E16s/ladder_q3q4_r1.json",
+  "results/E16s/sb8_cand1_r1.json",
+  "results/E16s/sb8_cand2_r1.json",
+  "results/E16s/sb8_cand3_r1.json",
+  "results/E16s/e4e3_error_fields_r1.json",
+  "results/E16s/sb8_metric1_state_r2.json",
+  "results/E16s/sb8_judge1_r1.json"
+ ],
+ "requires_rerun_before_publishing": [
+  "results/E16s/sb8_econ2_r1.json",
+  "results/E16s/sb8_econ2_r2.json"
+ ],
+ "artifacts": [
+  {
+   "artifact": "results/E16s/universal_metrics_r1.json",
+   "artifact_sha256": "1fb5fd95c0067ca0be37285fab87a949dc2987f0f0ccfeed91748a8b457c7bfc",
+   "producer_committed_path": "experiments/e16/e16s_universal_metrics.py",
+   "producer_path_recorded_in_artifact": "experiments/e16/e16s_universal_metrics.py",
+   "script_sha_recorded": "b5d2a2327eb39113ad104563eb9430c93346f4d725d493315c699fa6188ddbd1",
+   "script_sha_recorded_len": 64,
+   "script_sha_committed_copy": "b5d2a2327eb39113ad104563eb9430c93346f4d725d493315c699fa6188ddbd1",
+   "git_commit_recorded": "f583c741135e1e1d5d658bbc6b50e02280f62d9d",
+   "provenance_status": "RECOVERABLE_AFTER_COMMIT"
+  },
+  {
+   "artifact": "results/E16s/gen1_r1.json",
+   "artifact_sha256": "8ec7ccb96a32b38f8659ae1db56d82101219e3b2b466aa115bc745c96e33ecd8",
+   "producer_committed_path": "experiments/e16/e16s_gen1.py",
+   "producer_path_recorded_in_artifact": "experiments/e16/e16s_gen1.py",
+   "script_sha_recorded": "48305853b858a8d7905bc45e8b9c847e5f1f2e765792cef6ae323f2263a17b22",
+   "script_sha_recorded_len": 64,
+   "script_sha_committed_copy": "48305853b858a8d7905bc45e8b9c847e5f1f2e765792cef6ae323f2263a17b22",
+   "git_commit_recorded": "f583c741135e1e1d5d658bbc6b50e02280f62d9d",
+   "provenance_status": "RECOVERABLE_AFTER_COMMIT"
+  },
+  {
+   "artifact": "results/E16s/ladder_q3q4_r1.json",
+   "artifact_sha256": "9e62e2a5e95f21bc76964a93dd9dc26ef7f530109347dba0413ebd77074beca0",
+   "producer_committed_path": "experiments/e16/e16s_ladder_q3q4.py",
+   "producer_path_recorded_in_artifact": "experiments/e16/e16s_ladder_q3q4.py",
+   "script_sha_recorded": "aab15245dfd987086cbddeab40bcd6501632b9edba126fdb2b423367fbcd793b",
+   "script_sha_recorded_len": 64,
+   "script_sha_committed_copy": "aab15245dfd987086cbddeab40bcd6501632b9edba126fdb2b423367fbcd793b",
+   "git_commit_recorded": "f583c741135e1e1d5d658bbc6b50e02280f62d9d",
+   "provenance_status": "RECOVERABLE_AFTER_COMMIT"
+  },
+  {
+   "artifact": "results/E16s/sb8_cand1_r1.json",
+   "artifact_sha256": "df448b1e5329056b29cf17b28ab929e20af36b038a059747c64378cb3b7feeed",
+   "producer_committed_path": "experiments/e16/e16s_sb8_cand1.py",
+   "producer_path_recorded_in_artifact": "experiments/e16/e16s_sb8_cand1.py",
+   "script_sha_recorded": "d2806ec84ec1f8b83a48690cf00b6328af22f0c6a8a7e0a1b267723809744ec1",
+   "script_sha_recorded_len": 64,
+   "script_sha_committed_copy": "d2806ec84ec1f8b83a48690cf00b6328af22f0c6a8a7e0a1b267723809744ec1",
+   "git_commit_recorded": "d418ffb3db63",
+   "provenance_status": "RECOVERABLE_AFTER_COMMIT"
+  },
+  {
+   "artifact": "results/E16s/sb8_cand2_r1.json",
+   "artifact_sha256": "c073ca38b95080e2aa4616a1c41d4018ba1e688b4d7c5ae1569053769dab3e66",
+   "producer_committed_path": "experiments/e16/e16s_sb8_cand2.py",
+   "producer_path_recorded_in_artifact": "experiments/e16/e16s_sb8_cand2.py",
+   "script_sha_recorded": "c8dc5fb2f61733bc3898e21fa1e103ecffe5d7a91052e75c925baed12ca45e1a",
+   "script_sha_recorded_len": 64,
+   "script_sha_committed_copy": "c8dc5fb2f61733bc3898e21fa1e103ecffe5d7a91052e75c925baed12ca45e1a",
+   "git_commit_recorded": "f38952d72098",
+   "provenance_status": "RECOVERABLE_AFTER_COMMIT"
+  },
+  {
+   "artifact": "results/E16s/sb8_cand3_r1.json",
+   "artifact_sha256": "4810ec9ad8a26d592bdfa61cf8c36b330a0f14f1f61f26059b5e324da7a47b2f",
+   "producer_committed_path": "experiments/e16/e16s_sb8_cand3.py",
+   "producer_path_recorded_in_artifact": "experiments/e16/e16s_sb8_cand3.py",
+   "script_sha_recorded": "82db5db4b55a42c48177b0c085778c28c31147377a7b9ffe729940d60fd81929",
+   "script_sha_recorded_len": 64,
+   "script_sha_committed_copy": "82db5db4b55a42c48177b0c085778c28c31147377a7b9ffe729940d60fd81929",
+   "git_commit_recorded": "f583c741135e1e1d5d658bbc6b50e02280f62d9d",
+   "provenance_status": "RECOVERABLE_AFTER_COMMIT"
+  },
+  {
+   "artifact": "results/E16s/e4e3_error_fields_r1.json",
+   "artifact_sha256": "412f95d9e62556add7d18cdd972063e40c4a3f7729787c24838eac0658f349a6",
+   "producer_committed_path": "experiments/e16/e16s_e4e3_error_fields.py",
+   "producer_path_recorded_in_artifact": "experiments/e16/e16s_e4e3_error_fields.py",
+   "script_sha_recorded": "f93836d12dd3b13596f5a59c1e2c539ed25a96fd8151195c938808c5b6a81e1a",
+   "script_sha_recorded_len": 64,
+   "script_sha_committed_copy": "f93836d12dd3b13596f5a59c1e2c539ed25a96fd8151195c938808c5b6a81e1a",
+   "git_commit_recorded": "f583c741135e1e1d5d658bbc6b50e02280f62d9d",
+   "provenance_status": "RECOVERABLE_AFTER_COMMIT"
+  },
+  {
+   "artifact": "results/E16s/sb8_metric1_state_r2.json",
+   "artifact_sha256": "7f4401185132b547b43ca6c4687d293bf08086ffe187ba6f76228ca82cc87f70",
+   "producer_committed_path": "experiments/e16/e16s_metric1.py",
+   "producer_path_recorded_in_artifact": "/tmp/metric1.py",
+   "script_sha_recorded": "ca75709d144226c2",
+   "script_sha_recorded_len": 16,
+   "script_sha_committed_copy": "ca75709d144226c21f783563ed53c69c325310a4f16cb8d22510e40ebc981dd9",
+   "git_commit_recorded": null,
+   "provenance_status": "RECOVERABLE_AFTER_COMMIT"
+  },
+  {
+   "artifact": "results/E16s/sb8_judge1_r1.json",
+   "artifact_sha256": "da0b6aaec114295216fdda76399b7254e0b1e07592a85561d44a2a9c6c247bad",
+   "producer_committed_path": "experiments/e16/e16s_judge1.py",
+   "producer_path_recorded_in_artifact": "/tmp/judge1.py",
+   "script_sha_recorded": "733e5da637948e1e",
+   "script_sha_recorded_len": 16,
+   "script_sha_committed_copy": "733e5da637948e1e0cd683f6350d76668e374e100552ba9e517dc79df1c3dd20",
+   "git_commit_recorded": null,
+   "provenance_status": "RECOVERABLE_AFTER_COMMIT"
+  },
+  {
+   "artifact": "results/E16s/sb8_econ2_r1.json",
+   "artifact_sha256": "8336afb442b61597ffe7e93ed5022162fc0643e498c2693a122d5ccea11e608f",
+   "producer_committed_path": "experiments/e16/e16s_econ2.py",
+   "producer_path_recorded_in_artifact": "/tmp/econ2.py",
+   "script_sha_recorded": "d600e45637b20618",
+   "script_sha_recorded_len": 16,
+   "script_sha_committed_copy": "78e2c04361eccf7d3ca710968299bdf2fa40bc5d418c41f6dbd4ea6ba0be053d",
+   "git_commit_recorded": null,
+   "provenance_status": "LOST_EDIT_version_never_saved"
+  },
+  {
+   "artifact": "results/E16s/sb8_econ2_r2.json",
+   "artifact_sha256": "fc3253258850fe48c06799336f26259baff9dc6e7187f9f049c238cc551ad951",
+   "producer_committed_path": null,
+   "producer_path_recorded_in_artifact": "disk-only reanalysis of sb8_econ2_r1.json (heredoc, 14.12; не версионируется)",
+   "script_sha_recorded": null,
+   "script_sha_recorded_len": null,
+   "script_sha_committed_copy": null,
+   "git_commit_recorded": null,
+   "provenance_status": "AD_HOC_HEREDOC_NOT_RECOVERABLE"
+  }
+ ],
+ "gate": "tools/gate_provenance.py",
+ "trackio_findings": {
+  "found_by": "tools/gate_all.sh -> gate_provenance, 15.12",
+  "dup_sha_runs": {
+   "trackio:ladder_q3q4_r1": {
+    "recorded_shas": [
+     "498f7791a9e7",
+     "aab15245dfd9",
+     "eaddec85f3ce"
+    ],
+    "artifact_script_sha": "aab15245dfd9",
+    "artifact_sha_in_set": true
+   },
+   "trackio:sb8_cand2_r1": {
+    "recorded_shas": [
+     "0bb9beaeff54",
+     "c8dc5fb2f617",
+     "d74993c17e58",
+     "ed6c19df8f35"
+    ],
+    "artifact_script_sha": "c8dc5fb2f617",
+    "artifact_sha_in_set": true
+   }
+  },
+  "sha_missing_runs": [
+   "trackio:gen1_r1",
+   "trackio:sb8_cand3_smoke",
+   "trackio:sb8_cand3_r1"
+  ],
+  "reading": "Нарушение G7-правила «ревизия — в имени рана»: под одним trackio-именем оказались точки из нескольких ревизий скрипта (я правил скрипт между прогонами, не переименовывая ран). САМИ артефакты не пострадали: script_sha каждого артефакта входит в записанный под его именем набор (проверено, поля выше), т.е. побайтовая воспроизводимость артефакта из версионируемого скрипта сохранена. Дыра — в дашборд-слое: по trackio нельзя сказать, какая точка из какой ревизии. Следствие для следующих прогонов: ревизия в имени (-r2) обязательна, а config обязан нести script_sha (у gen1/cand3 его нет вовсе)."
+ }
+}

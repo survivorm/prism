@@ -1,0 +1,1410 @@
+{
+ "run": "gen1_r1",
+ "started_at": "2026-12-15T05:46:27.701071+00:00",
+ "machine": "gen1",
+ "revision": "r1",
+ "question": "расходятся ли FP и 4-bit Q в СВОБОДНОЙ генерации (desync/T_div-класс метрик)",
+ "model": "/data/Qwen/Qwen3.5-0.8B",
+ "pin": "/home/survivor/work/prism/data/calib_pins/wiki__Qwen_Qwen3.5_0.8B__n512__min1__max256__plain.json",
+ "pin_sha256": "b10d053d07315f94011fbfda9b595d6b65ef1d574bdd0c621cccc4c4c3a16ed2",
+ "n_docs": 128,
+ "prefix_len": 32,
+ "max_new_tokens": 64,
+ "bits": 4,
+ "group": 128,
+ "gates": {
+  "G1_determinism": {
+   "n_token_diff": 0,
+   "expected": 0
+  },
+  "G2_prefix_consistency": {
+   "n_mismatch": 0,
+   "n_docs": 128,
+   "note": "argmax logits(последний префикс-токен) == первый сгенерированный (greedy)"
+  },
+  "G3_prefix_nll": {
+   "mean_nll_prefix_fp": 4.074395,
+   "mean_nll_prefix_q": 4.466482,
+   "note": "описательный: PPL(Q|prefix) > PPL(FP|prefix) ожидается; если нет — находка"
+  },
+  "G4_fake_quant_known": {
+   "max_dev": 0.0,
+   "zeros_max": 0.0
+  }
+ },
+ "gates_failed": [],
+ "cross_nll": {
+  "nll_fp_on_fp": 1.682069,
+  "nll_q_on_q": 1.765778,
+  "nll_fp_on_q": 1.695134,
+  "nll_q_on_fp": 1.890411
+ },
+ "cross_ppl": {
+  "nll_fp_on_fp": 5.3767,
+  "nll_q_on_q": 5.8461,
+  "nll_fp_on_q": 5.4474,
+  "nll_q_on_fp": 6.6221
+ },
+ "desync_summary": {
+  "n_docs": 128,
+  "share_docs_ever_diverge": 0.9531,
+  "mean_first_div_step": 1.6,
+  "min_first_div_step": 0,
+  "mean_n_diff_steps": 55.55,
+  "share_docs_diverge_within_horizon": 0.9531,
+  "mean_first_div_step_horizon": 1.6,
+  "mean_n_diff_steps_horizon": 55.55,
+  "mean_horizon": 64.0,
+  "note": "horizon = до первого EOS любой из двух моделей (после EOS — garbage, не считаем)"
+ },
+ "per_doc": [
+  {
+   "doc": 0,
+   "first_div_step": 2,
+   "n_diff_steps": 60,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 60,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 1,
+   "first_div_step": 1,
+   "n_diff_steps": 55,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 55,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 2,
+   "first_div_step": 3,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 3,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 3,
+   "first_div_step": 0,
+   "n_diff_steps": 58,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 58,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 4,
+   "first_div_step": 1,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 5,
+   "first_div_step": 1,
+   "n_diff_steps": 60,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 60,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 6,
+   "first_div_step": 1,
+   "n_diff_steps": 60,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 60,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 7,
+   "first_div_step": null,
+   "n_diff_steps": 0,
+   "horizon": 64,
+   "first_div_step_horizon": null,
+   "n_diff_steps_horizon": 0,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 8,
+   "first_div_step": null,
+   "n_diff_steps": 0,
+   "horizon": 64,
+   "first_div_step_horizon": null,
+   "n_diff_steps_horizon": 0,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 9,
+   "first_div_step": 0,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 10,
+   "first_div_step": null,
+   "n_diff_steps": 0,
+   "horizon": 64,
+   "first_div_step_horizon": null,
+   "n_diff_steps_horizon": 0,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 11,
+   "first_div_step": 4,
+   "n_diff_steps": 57,
+   "horizon": 64,
+   "first_div_step_horizon": 4,
+   "n_diff_steps_horizon": 57,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 12,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 13,
+   "first_div_step": 4,
+   "n_diff_steps": 59,
+   "horizon": 64,
+   "first_div_step_horizon": 4,
+   "n_diff_steps_horizon": 59,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 14,
+   "first_div_step": 0,
+   "n_diff_steps": 43,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 43,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 15,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 16,
+   "first_div_step": 2,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 17,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 18,
+   "first_div_step": 0,
+   "n_diff_steps": 53,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 53,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 19,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 20,
+   "first_div_step": 1,
+   "n_diff_steps": 60,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 60,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 21,
+   "first_div_step": 6,
+   "n_diff_steps": 58,
+   "horizon": 64,
+   "first_div_step_horizon": 6,
+   "n_diff_steps_horizon": 58,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 22,
+   "first_div_step": 6,
+   "n_diff_steps": 55,
+   "horizon": 64,
+   "first_div_step_horizon": 6,
+   "n_diff_steps_horizon": 55,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 23,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 24,
+   "first_div_step": 0,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 25,
+   "first_div_step": 4,
+   "n_diff_steps": 60,
+   "horizon": 64,
+   "first_div_step_horizon": 4,
+   "n_diff_steps_horizon": 60,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 26,
+   "first_div_step": 3,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 3,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 27,
+   "first_div_step": 0,
+   "n_diff_steps": 51,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 51,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 28,
+   "first_div_step": 0,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 29,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 30,
+   "first_div_step": 0,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 31,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 32,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 33,
+   "first_div_step": 9,
+   "n_diff_steps": 48,
+   "horizon": 64,
+   "first_div_step_horizon": 9,
+   "n_diff_steps_horizon": 48,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 34,
+   "first_div_step": 1,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 35,
+   "first_div_step": 1,
+   "n_diff_steps": 60,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 60,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 36,
+   "first_div_step": 2,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 37,
+   "first_div_step": 0,
+   "n_diff_steps": 56,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 56,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 38,
+   "first_div_step": 11,
+   "n_diff_steps": 53,
+   "horizon": 64,
+   "first_div_step_horizon": 11,
+   "n_diff_steps_horizon": 53,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 39,
+   "first_div_step": 0,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 40,
+   "first_div_step": 1,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 41,
+   "first_div_step": 0,
+   "n_diff_steps": 57,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 57,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 42,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 43,
+   "first_div_step": 1,
+   "n_diff_steps": 47,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 47,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 44,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 45,
+   "first_div_step": 2,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 46,
+   "first_div_step": 7,
+   "n_diff_steps": 57,
+   "horizon": 64,
+   "first_div_step_horizon": 7,
+   "n_diff_steps_horizon": 57,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 47,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 48,
+   "first_div_step": 1,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 49,
+   "first_div_step": 0,
+   "n_diff_steps": 60,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 60,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 50,
+   "first_div_step": 1,
+   "n_diff_steps": 59,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 59,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 51,
+   "first_div_step": 1,
+   "n_diff_steps": 58,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 58,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 52,
+   "first_div_step": 1,
+   "n_diff_steps": 5,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 5,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 53,
+   "first_div_step": 0,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 54,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 55,
+   "first_div_step": 0,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 56,
+   "first_div_step": 3,
+   "n_diff_steps": 60,
+   "horizon": 64,
+   "first_div_step_horizon": 3,
+   "n_diff_steps_horizon": 60,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 57,
+   "first_div_step": 0,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 58,
+   "first_div_step": 1,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 59,
+   "first_div_step": 0,
+   "n_diff_steps": 60,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 60,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 60,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 61,
+   "first_div_step": 0,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 62,
+   "first_div_step": 5,
+   "n_diff_steps": 51,
+   "horizon": 64,
+   "first_div_step_horizon": 5,
+   "n_diff_steps_horizon": 51,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 63,
+   "first_div_step": 1,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 64,
+   "first_div_step": 0,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 65,
+   "first_div_step": 0,
+   "n_diff_steps": 60,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 60,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 66,
+   "first_div_step": 3,
+   "n_diff_steps": 58,
+   "horizon": 64,
+   "first_div_step_horizon": 3,
+   "n_diff_steps_horizon": 58,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 67,
+   "first_div_step": 4,
+   "n_diff_steps": 59,
+   "horizon": 64,
+   "first_div_step_horizon": 4,
+   "n_diff_steps_horizon": 59,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 68,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 69,
+   "first_div_step": 5,
+   "n_diff_steps": 59,
+   "horizon": 64,
+   "first_div_step_horizon": 5,
+   "n_diff_steps_horizon": 59,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 70,
+   "first_div_step": 3,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 3,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 71,
+   "first_div_step": 0,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 72,
+   "first_div_step": 2,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 73,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 74,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 75,
+   "first_div_step": 1,
+   "n_diff_steps": 1,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 1,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 76,
+   "first_div_step": 4,
+   "n_diff_steps": 59,
+   "horizon": 64,
+   "first_div_step_horizon": 4,
+   "n_diff_steps_horizon": 59,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 77,
+   "first_div_step": 1,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 78,
+   "first_div_step": 6,
+   "n_diff_steps": 54,
+   "horizon": 64,
+   "first_div_step_horizon": 6,
+   "n_diff_steps_horizon": 54,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 79,
+   "first_div_step": 7,
+   "n_diff_steps": 57,
+   "horizon": 64,
+   "first_div_step_horizon": 7,
+   "n_diff_steps_horizon": 57,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 80,
+   "first_div_step": 2,
+   "n_diff_steps": 58,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 58,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 81,
+   "first_div_step": 3,
+   "n_diff_steps": 58,
+   "horizon": 64,
+   "first_div_step_horizon": 3,
+   "n_diff_steps_horizon": 58,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 82,
+   "first_div_step": 2,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 83,
+   "first_div_step": 3,
+   "n_diff_steps": 16,
+   "horizon": 64,
+   "first_div_step_horizon": 3,
+   "n_diff_steps_horizon": 16,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 84,
+   "first_div_step": 0,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 85,
+   "first_div_step": 5,
+   "n_diff_steps": 59,
+   "horizon": 64,
+   "first_div_step_horizon": 5,
+   "n_diff_steps_horizon": 59,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 86,
+   "first_div_step": 0,
+   "n_diff_steps": 56,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 56,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 87,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 88,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 89,
+   "first_div_step": 0,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 90,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 91,
+   "first_div_step": 0,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 92,
+   "first_div_step": 0,
+   "n_diff_steps": 59,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 59,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 93,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 94,
+   "first_div_step": 4,
+   "n_diff_steps": 55,
+   "horizon": 64,
+   "first_div_step_horizon": 4,
+   "n_diff_steps_horizon": 55,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 95,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 96,
+   "first_div_step": 1,
+   "n_diff_steps": 60,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 60,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 97,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 98,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 99,
+   "first_div_step": 0,
+   "n_diff_steps": 59,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 59,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 100,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 101,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 102,
+   "first_div_step": 1,
+   "n_diff_steps": 57,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 57,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 103,
+   "first_div_step": 2,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 104,
+   "first_div_step": null,
+   "n_diff_steps": 0,
+   "horizon": 64,
+   "first_div_step_horizon": null,
+   "n_diff_steps_horizon": 0,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 105,
+   "first_div_step": 2,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 106,
+   "first_div_step": 3,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 3,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 107,
+   "first_div_step": 2,
+   "n_diff_steps": 55,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 55,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 108,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 109,
+   "first_div_step": 0,
+   "n_diff_steps": 64,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 64,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 110,
+   "first_div_step": 0,
+   "n_diff_steps": 58,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 58,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 111,
+   "first_div_step": 2,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 112,
+   "first_div_step": 6,
+   "n_diff_steps": 58,
+   "horizon": 64,
+   "first_div_step_horizon": 6,
+   "n_diff_steps_horizon": 58,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 113,
+   "first_div_step": 2,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 114,
+   "first_div_step": 2,
+   "n_diff_steps": 38,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 38,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 115,
+   "first_div_step": 4,
+   "n_diff_steps": 58,
+   "horizon": 64,
+   "first_div_step_horizon": 4,
+   "n_diff_steps_horizon": 58,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 116,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 117,
+   "first_div_step": 3,
+   "n_diff_steps": 59,
+   "horizon": 64,
+   "first_div_step_horizon": 3,
+   "n_diff_steps_horizon": 59,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 118,
+   "first_div_step": 4,
+   "n_diff_steps": 7,
+   "horizon": 64,
+   "first_div_step_horizon": 4,
+   "n_diff_steps_horizon": 7,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 119,
+   "first_div_step": 0,
+   "n_diff_steps": 61,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 61,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 120,
+   "first_div_step": 1,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 121,
+   "first_div_step": null,
+   "n_diff_steps": 0,
+   "horizon": 64,
+   "first_div_step_horizon": null,
+   "n_diff_steps_horizon": 0,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 122,
+   "first_div_step": 2,
+   "n_diff_steps": 60,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 60,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 123,
+   "first_div_step": 0,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 124,
+   "first_div_step": 0,
+   "n_diff_steps": 63,
+   "horizon": 64,
+   "first_div_step_horizon": 0,
+   "n_diff_steps_horizon": 63,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 125,
+   "first_div_step": 1,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 1,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 126,
+   "first_div_step": 2,
+   "n_diff_steps": 62,
+   "horizon": 64,
+   "first_div_step_horizon": 2,
+   "n_diff_steps_horizon": 62,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  },
+  {
+   "doc": 127,
+   "first_div_step": null,
+   "n_diff_steps": 0,
+   "horizon": 64,
+   "first_div_step_horizon": null,
+   "n_diff_steps_horizon": 0,
+   "fp_eos_step": null,
+   "q_eos_step": null
+  }
+ ],
+ "forks_fp_live_margin": {
+  "eps_0.1": 0.235,
+  "eps_0.25": 0.3766,
+  "eps_0.5": 0.5028
+ },
+ "samples": [
+  {
+   "doc": 0,
+   "first_div_step_horizon": 2,
+   "prefix_text": "Beginners BBQ Class Taking Place in Missoula!\nDo you want to get better at making delicious BBQ? You will have the opportunity, put this on",
+   "fp_text": " your calendar!\nThe BBQ Class is a 12-week intensive program designed to help you master the art of making delicious BBQ.\nThe program is designed to help you master the art of making delicious BBQ.\nThe program is designed to help you master the art of making delicious BBQ.\nThe program is designed",
+   "q_text": " your calendar.\nThe course is designed to help you get better at making delicious BBQ.\nThe course is designed to help you get better at making delicious BBQ.\nThe course is designed to help you get better at making delicious BBQ.\nThe course is designed to help you get better at making delicious BBQ.\n"
+  },
+  {
+   "doc": 1,
+   "first_div_step_horizon": 1,
+   "prefix_text": "Discussion in 'Mac OS X Lion (10.7)' started by axboi87, Jan 20, 2012.",
+   "fp_text": "\n#1\nI have a Mac with 10.7.1.5.5.\nI have a Mac with 10.7.1.5.5.\nI have a Mac with 10.7.1.5.5.\nI have a Mac with ",
+   "q_text": "\nThe 10.7 system is the 10.7 system.\nThe 10.7 system is the 10.7 system.\nThe 10.7 system is the 10.7 system.\nThe 10.7 system is the 10"
+  },
+  {
+   "doc": 2,
+   "first_div_step_horizon": 3,
+   "prefix_text": "Foil plaid lycra and spandex shortall with metallic slinky insets. Attached metallic elastic belt with O-ring. Headband included. Great hip hop",
+   "fp_text": " style.\nFoil plaid lycra and spandex shortall with metallic slinky insets. Attached metallic elastic belt with O-ring. Headband included. Great hip hop style.\nFoil plaid lycra and spandex shortall with metallic slinky insets. Attached metallic elastic belt with O-ring. Head",
+   "q_text": " style.\nI am looking for a 500+ 500+ 500+ 500+ 500+ 500+ 500+ 500+ 500+ 500+ 500+ "
+  },
+  {
+   "doc": 3,
+   "first_div_step_horizon": 0,
+   "prefix_text": "How many backlinks per day for new site?\nDiscussion in 'Black Hat SEO' started by Omoplata, Dec 3, 201",
+   "fp_text": "9.\n#1\nOmoplata\nNewbie\nJoined:\nDec 2019\nPosts:\n1\n#1\nHow many backlinks per day for new site?\nHow many backlinks per day for new site?\n#2\nMikael\nNewbie\nJoined",
+   "q_text": "8\nThe 1st post is:\nThe 1st post is:\nThe 1st post is:\nThe 1st post is:\nThe 1st post is:\nThe 1st post is:\nThe 1st post is:\nThe 1st post is"
+  },
+  {
+   "doc": 4,
+   "first_div_step_horizon": 1,
+   "prefix_text": "The Denver Board of Education opened the 2017-18 school year with an update on projects that include new construction, upgrades, heat mitigation and",
+   "fp_text": " other initiatives.\nThe 2017-18 school year is the 10th year of the 2017-18 school year.\nThe 2017-18 school year is the 10th year of the 2017-18",
+   "q_text": " other improvements. The 2017-18 school year includes 16 new projects, 16 new projects, 16 new projects, 16 new projects, 16 new projects, 16 new projects, 16 new projects, 16 new projects, "
+  }
+ ],
+ "convention_note": "Q здесь = end-to-end квантованная модель (trunk + head, конвенция B); PPL_own(Q) сравнивать с ladder_q3q4 rung a000 конвенции B",
+ "script": "experiments/e16/e16s_gen1.py",
+ "script_sha": "48305853b858a8d7905bc45e8b9c847e5f1f2e765792cef6ae323f2263a17b22",
+ "finished_at": "2026-12-15T05:46:27.702660+00:00",
+ "duration_s": 2489.2,
+ "status": "ok",
+ "peak_rss_gb": 8.57,
+ "device": "cpu",
+ "git_commit": "f583c741135e1e1d5d658bbc6b50e02280f62d9d",
+ "provenance_patch": {
+  "applied_at": "2026-12-15T06:01:30.415247+00:00",
+  "original_sha256_prefix": "8887f05540f8f331",
+  "fields_added": [
+   "git_commit"
+  ],
+  "reason": "G7: самообъясняющийся артефакт; числа не менялись (прецедент ECON-2 r2 / universal patch)",
+  "git_commit_source": "HEAD в момент прогона (f583c74)",
+  "g7_fingerprint_patch": {
+   "applied_at": "2026-12-15T07:06:46.945126+00:00",
+   "fields_changed": {
+    "script": "/tmp/gen1.py",
+    "script_sha": "48305853b858a8d7905bc45e8b9c847e5f1f2e765792cef6ae323f2263a17b22"
+   },
+   "reason": "G7 (gate_provenance P1/P2): recoverable code fingerprint; ЧИСЛА НЕ МЕНЯЛИСЬ"
+  }
+ }
+}

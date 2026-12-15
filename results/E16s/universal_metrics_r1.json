@@ -1,0 +1,303 @@
+{
+ "run": "universal_metrics_r1",
+ "started_at": "2026-12-15T03:44:56.971905+00:00",
+ "machine": "sb8_universal",
+ "revision": "r1",
+ "question": "какие метрики из docs/E16_metric_candidates.md работают как универсальный инструмент оценки кандидатов-фиксов",
+ "store": "/data/e16s_sb2/sb2_store_b4.pt",
+ "store_sha256": "10a492ca61a4065ca9b57375d5c97ba5d2e7be99e9032cf0eeee5b6ec455d80a",
+ "n_rows_with_target": 30703,
+ "n_docs": 512,
+ "fit_protocol": "JUDGE-1: fit doc i%4<2, holdout doc i%4==3 (публикация)",
+ "cand1_artifact": "/home/survivor/work/prism/results/E16s/sb8_cand1_r1.json",
+ "gates": {
+  "G1_fp_anchor": {
+   "ppl_fp": 38.2844,
+   "expected": 38.2844,
+   "enforced": true
+  },
+  "G2_q_anchor": {
+   "ppl_q": 50.0836,
+   "expected": 50.0836,
+   "enforced": true
+  },
+  "G3_bias_known": 0.0,
+  "G4_diag_known": 4.440892098500626e-16,
+  "G5_rankk_known": {
+   "capture_in_topK": 0.9987,
+   "capture_tail": -15.4674
+  },
+  "G6_cand1_artifact": {
+   "cand1_dense_01_ppl": 46.7309,
+   "expected": 46.7309,
+   "enforced": true
+  },
+  "G7_rows": {
+   "n_rows": 30703,
+   "n_docs": 512,
+   "expected_rows_full": 30703,
+   "enforced": true
+  }
+ },
+ "gates_failed": [],
+ "table": {
+  "Q": {
+   "ppl": 50.0836,
+   "nll_recovered_share": 0.0,
+   "top1": 0.3191,
+   "rows_below_fp": 0.34192,
+   "flipped_rows_share": 0.26838,
+   "flipped_recovered_top1_fp": null,
+   "flipped_recovered_top1_gold": null,
+   "flipped_mean_rank_fp_choice": 5.12,
+   "jaccard_core_top200_mean": 0.60711,
+   "jaccard_nucleus_p05_mean": 0.64908,
+   "beat_fp_on_gold_share": 0.021105,
+   "sse_recovery_holdout": 0.0,
+   "params": 0
+  },
+  "bias": {
+   "ppl": 48.5928,
+   "nll_recovered_share": 0.1144,
+   "top1": 0.3204,
+   "rows_below_fp": 0.35755,
+   "flipped_rows_share": 0.26838,
+   "flipped_recovered_top1_fp": 0.18556,
+   "flipped_recovered_top1_gold": 0.11408,
+   "flipped_mean_rank_fp_choice": 4.67,
+   "jaccard_core_top200_mean": 0.63262,
+   "jaccard_nucleus_p05_mean": 0.65498,
+   "beat_fp_on_gold_share": 0.02306,
+   "sse_recovery_holdout": 0.1875,
+   "params": 1024,
+   "fork_recovery_inside": 0.1194,
+   "fork_recovery_outside": 0.0975,
+   "fork_n_rows": 18926
+  },
+  "diag": {
+   "ppl": 48.9758,
+   "nll_recovered_share": 0.0842,
+   "top1": 0.3192,
+   "rows_below_fp": 0.34524,
+   "flipped_rows_share": 0.26838,
+   "flipped_recovered_top1_fp": 0.18289,
+   "flipped_recovered_top1_gold": 0.11505,
+   "flipped_mean_rank_fp_choice": 4.89,
+   "jaccard_core_top200_mean": 0.62888,
+   "jaccard_nucleus_p05_mean": 0.63937,
+   "beat_fp_on_gold_share": 0.021822,
+   "sse_recovery_holdout": 0.2022,
+   "params": 2048,
+   "fork_recovery_inside": 0.1075,
+   "fork_recovery_outside": 0.0306,
+   "fork_n_rows": 18926
+  },
+  "rankK256": {
+   "ppl": 47.2895,
+   "nll_recovered_share": 0.2137,
+   "top1": 0.3232,
+   "rows_below_fp": 0.37785,
+   "flipped_rows_share": 0.26838,
+   "flipped_recovered_top1_fp": 0.27367,
+   "flipped_recovered_top1_gold": 0.1284,
+   "flipped_mean_rank_fp_choice": 4.07,
+   "jaccard_core_top200_mean": 0.66257,
+   "jaccard_nucleus_p05_mean": 0.67297,
+   "beat_fp_on_gold_share": 0.022083,
+   "sse_recovery_holdout": 0.3251,
+   "params": 327680,
+   "fork_recovery_inside": 0.2413,
+   "fork_recovery_outside": 0.1536,
+   "fork_n_rows": 18926
+  },
+  "dense_0.001": {
+   "ppl": 46.9259,
+   "nll_recovered_share": 0.2413,
+   "top1": 0.3216,
+   "rows_below_fp": 0.3871,
+   "flipped_rows_share": 0.26838,
+   "flipped_recovered_top1_fp": 0.31104,
+   "flipped_recovered_top1_gold": 0.13083,
+   "flipped_mean_rank_fp_choice": 3.86,
+   "jaccard_core_top200_mean": 0.6731,
+   "jaccard_nucleus_p05_mean": 0.67542,
+   "beat_fp_on_gold_share": null,
+   "sse_recovery_holdout": 0.3169,
+   "params": 1049600,
+   "source": "results/E16s/sb8_cand1_r1.json (без новых passes)"
+  },
+  "dense_0.1": {
+   "ppl": 46.7309,
+   "nll_recovered_share": 0.2574,
+   "top1": 0.3234,
+   "rows_below_fp": 0.38651,
+   "flipped_rows_share": 0.26838,
+   "flipped_recovered_top1_fp": 0.29405,
+   "flipped_recovered_top1_gold": 0.13192,
+   "flipped_mean_rank_fp_choice": 3.86,
+   "jaccard_core_top200_mean": 0.67408,
+   "jaccard_nucleus_p05_mean": 0.67995,
+   "beat_fp_on_gold_share": null,
+   "sse_recovery_holdout": 0.3521,
+   "params": 1049600,
+   "source": "results/E16s/sb8_cand1_r1.json (без новых passes)"
+  },
+  "dense_1.0": {
+   "ppl": 46.9394,
+   "nll_recovered_share": 0.2417,
+   "top1": 0.3243,
+   "rows_below_fp": 0.37677,
+   "flipped_rows_share": 0.26838,
+   "flipped_recovered_top1_fp": 0.25049,
+   "flipped_recovered_top1_gold": 0.12743,
+   "flipped_mean_rank_fp_choice": 4.06,
+   "jaccard_core_top200_mean": 0.66497,
+   "jaccard_nucleus_p05_mean": 0.67947,
+   "beat_fp_on_gold_share": null,
+   "sse_recovery_holdout": 0.3398,
+   "params": 1049600,
+   "source": "results/E16s/sb8_cand1_r1.json (без новых passes)"
+  },
+  "dense_10.0": {
+   "ppl": 47.6322,
+   "nll_recovered_share": 0.1882,
+   "top1": 0.3227,
+   "rows_below_fp": 0.36524,
+   "flipped_rows_share": 0.26838,
+   "flipped_recovered_top1_fp": 0.20255,
+   "flipped_recovered_top1_gold": 0.11881,
+   "flipped_mean_rank_fp_choice": 4.37,
+   "jaccard_core_top200_mean": 0.64806,
+   "jaccard_nucleus_p05_mean": 0.66862,
+   "beat_fp_on_gold_share": null,
+   "sse_recovery_holdout": 0.2692,
+   "params": 1049600,
+   "source": "results/E16s/sb8_cand1_r1.json (без новых passes)"
+  }
+ },
+ "verdict": {
+  "gold_nll_best_candidate": "dense_0.1",
+  "gold_nll_best_value": 0.2574,
+  "metric_best_vs_gold": {
+   "ppl": {
+    "best_candidate": "dense_0.1",
+    "agrees_with_gold_nll": true
+   },
+   "nll_recovered_share": {
+    "best_candidate": "dense_0.1",
+    "agrees_with_gold_nll": true
+   },
+   "top1": {
+    "best_candidate": "dense_1.0",
+    "agrees_with_gold_nll": false
+   },
+   "flipped_recovered_top1_fp": {
+    "best_candidate": "dense_0.001",
+    "agrees_with_gold_nll": false
+   },
+   "flipped_recovered_top1_gold": {
+    "best_candidate": "dense_0.1",
+    "agrees_with_gold_nll": true
+   },
+   "jaccard_core_top200_mean": {
+    "best_candidate": "dense_0.1",
+    "agrees_with_gold_nll": true
+   },
+   "jaccard_nucleus_p05_mean": {
+    "best_candidate": "dense_0.1",
+    "agrees_with_gold_nll": true
+   },
+   "rows_below_fp": {
+    "best_candidate": "dense_0.001",
+    "agrees_with_gold_nll": false
+   },
+   "sse_recovery_holdout": {
+    "best_candidate": "dense_0.1",
+    "agrees_with_gold_nll": true
+   },
+   "fork_recovery_inside": {
+    "best_candidate": "rankK256",
+    "agrees_with_gold_nll": false
+   },
+   "flipped_mean_rank_fp_choice": {
+    "best_candidate": "dense_0.001",
+    "agrees_with_gold_nll": false
+   }
+  },
+  "n_metrics_agreeing": 6,
+  "n_metrics_total": 11,
+  "spearman_metric_improvement_vs_nll_improvement": {
+   "ppl": {
+    "spearman_rho": 0.9643,
+    "p": 0.00045414916919416935,
+    "n_points": 7,
+    "note": "n=7 кандидатов — описательно; мощность: per-doc (CAND-1)"
+   },
+   "top1": {
+    "spearman_rho": 0.8571,
+    "p": 0.013697326615325618,
+    "n_points": 7,
+    "note": "n=7 кандидатов — описательно; мощность: per-doc (CAND-1)"
+   },
+   "jaccard_core_top200_mean": {
+    "spearman_rho": 0.9643,
+    "p": 0.00045414916919416935,
+    "n_points": 7,
+    "note": "n=7 кандидатов — описательно; мощность: per-doc (CAND-1)"
+   },
+   "jaccard_nucleus_p05_mean": {
+    "spearman_rho": 1.0,
+    "p": 0.0,
+    "n_points": 7,
+    "note": "n=7 кандидатов — описательно; мощность: per-doc (CAND-1)"
+   },
+   "rows_below_fp": {
+    "spearman_rho": 0.8214,
+    "p": 0.0234488083456915,
+    "n_points": 7,
+    "note": "n=7 кандидатов — описательно; мощность: per-doc (CAND-1)"
+   },
+   "sse_recovery_holdout": {
+    "spearman_rho": 0.9286,
+    "p": 0.0025194724037946887,
+    "n_points": 7,
+    "note": "n=7 кандидатов — описательно; мощность: per-doc (CAND-1)"
+   }
+  }
+ },
+ "finished_at": "2026-12-15T03:44:56.974125+00:00",
+ "duration_s": 691.1,
+ "status": "ok",
+ "peak_rss_gb": 5.41,
+ "device": "cpu",
+ "script": "experiments/e16/e16s_universal_metrics.py",
+ "script_sha": "b5d2a2327eb39113ad104563eb9430c93346f4d725d493315c699fa6188ddbd1",
+ "git_commit": "f583c741135e1e1d5d658bbc6b50e02280f62d9d",
+ "pin_sha256": "b10d053d07315f94011fbfda9b595d6b65ef1d574bdd0c621cccc4c4c3a16ed2",
+ "provenance_patch": {
+  "applied_at": "2026-12-15T04:49:45.383775+00:00",
+  "original_sha256_prefix": "82a5eea32bd3a6e6",
+  "fields_added": [
+   "git_commit",
+   "pin_sha256",
+   "script_version_note"
+  ],
+  "reason": "G7: артефакт обязан быть самообъясняющимся; числа НЕ менялись, только метаданные (прецедент ECON-2 r2 / SB7 r3-merge)",
+  "git_commit_source": "HEAD в момент прогона (f583c74 закоммичен 21:50Z, прогон ~03:4xZ)",
+  "second_patch": {
+   "applied_at": "2026-12-15T06:59:43.776651+00:00",
+   "original_sha256_prefix": "41157d6a67f77655",
+   "reason": "фиксация версии скрипта (G7-восстановимость), числа НЕ менялись"
+  },
+  "g7_fingerprint_patch": {
+   "applied_at": "2026-12-15T07:06:46.945126+00:00",
+   "fields_changed": {
+    "script": "/tmp/universal.py",
+    "script_sha": "d02b224a2431f01feeaf09363aa45d13fdc48c79da2678dc6ac0aeaecc0aa8d6"
+   },
+   "reason": "G7 (gate_provenance P1/P2): recoverable code fingerprint; ЧИСЛА НЕ МЕНЯЛИСЬ",
+   "note": "script_sha = sha коммитованной машины (producer-версия d02b224a2431... восстановлению не подлежит; отличие — только вывод provenance-полей, см. script_version_note"
+  }
+ },
+ "script_version_note": "script_sha d02b224a2431f01f... = producer-версия (r1, прогон 15.12 03:33-03:45Z). Коммитованная experiments/e16/e16s_universal_metrics.py = та же машина + вывод git_commit/pin_sha256 (добавлено после прогона, сессия 15.12 07:51-07:52 local; по записям сессии — только provenance-поля, числа не менялись). Byte-level producer-версия НЕ восстанавливается из записей сессии (edit-diff не индексируется recall'ом) — фиксируется по правилу 10 (claim самообъясняющийся)."
+}
