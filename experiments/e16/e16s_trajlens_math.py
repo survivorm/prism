@@ -516,8 +516,10 @@ def main() -> int:
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(_t0)),
         "duration_s": round(time.time() - _t0, 2),
         "seed": SEED, "stages": [A.stage], "config": {"d": 1024, "r": 32},
-        "gates": GATES, "n_pass": sum(1 for g in GATES.values() if g.get("pass")),
-        "n_gates": len(GATES), "smath_info": info, "probe_basis": probe,
+        "gates": GATES, "n_pass": sum(1 for g in GATES.values() if g.get("pass") is True),
+        "n_gates": sum(1 for g in GATES.values() if "pass" in g),  # информативные записи (P9_floor) — вне счёта
+        "informational": {k: v for k, v in GATES.items() if "pass" not in v},
+        "smath_info": info, "probe_basis": probe,
         "peak_rss_gb": round(rss_gb(), 3), "peak_est_gb": PEAK_GB,
         "script": os.path.relpath(__file__, REPO), "git_commit": git_commit(),
         "status": status,

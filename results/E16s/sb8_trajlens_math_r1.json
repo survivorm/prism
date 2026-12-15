@@ -2,8 +2,8 @@
  "kind": "trajlens_math_gates",
  "run": "sb8_trajlens_math_r1",
  "revision": "r1",
- "started_at": "2026-12-15T11:56:22+0300",
- "duration_s": 3.05,
+ "started_at": "2026-12-15T12:00:08+0300",
+ "duration_s": 4.49,
  "seed": 20261215,
  "stages": [
   "all"
@@ -80,7 +80,14 @@
   }
  },
  "n_pass": 12,
- "n_gates": 13,
+ "n_gates": 12,
+ "informational": {
+  "P9_floor": {
+   "value": 0.00504966689542956,
+   "vs_strong_shape_diff": 0.0063238420338929255,
+   "reading": "это шумовой ПОЛ P9: DTW-стоимость (нормированная) меньше 5.0e-03 неразличима от артефакта пересэмплирования; в P9-вердикты такие значения не входят"
+  }
+ },
  "smath_info": {
   "r": 32,
   "d": 1024
@@ -155,11 +162,11 @@
   },
   "reading_a1": "при a=1 (урон вне FP-осей) истина e8=10.1254, базис=fp даёт 0.3168 (занижение в 32.0×), pooled — 0.3033; R: истина 15.87, fp 15.88, pooled 15.73 против окна [4.5, 72]"
  },
- "peak_rss_gb": 0.13,
+ "peak_rss_gb": 0.127,
  "peak_est_gb": 1.0,
  "script": "experiments/e16/e16s_trajlens_math.py",
- "git_commit": "f392027db6a5d343cf2f06f882da84f2ac6a55c4",
+ "git_commit": "066ccd772055b36008eb8493fedd5edbdd2256ba",
  "status": "ok",
  "note": "Гейты с известным ответом, БЕЗ модели. FAIL любого — загрузка модели запрещена. G13: сравнивать с digamma-формулой Wishart(ν=n−1), а не с Σ log((nB−i)/(nA−i)). G14: исправлена формулировка ТЗ (инвариантна одна и та же выборка; подмножества дают шум оценки, его и надо публиковать как цену W).",
- "script_sha": "4e56e2f6cdafe8eba9f1f54ff169c90321ed80eaab2326d4214504ee1294bd58"
+ "script_sha": "7bca4ac106d6cce5afff42ef5a507cb5fc4fdea20cb5231b6dc85fb43d95f4f1"
 }
