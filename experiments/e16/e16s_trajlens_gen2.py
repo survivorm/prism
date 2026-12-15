@@ -38,7 +38,6 @@ sb8_trajlens_gen_disc.json несёт script_sha d92c1265… именно gen1 (
 from __future__ import annotations
 
 import hashlib
-import json
 import resource
 import subprocess
 import sys
