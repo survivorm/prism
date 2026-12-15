@@ -256,12 +256,51 @@ def t_loop(toks: np.ndarray, ng: int = 4) -> dict:
 
 
 # ============================== батарея ==============================
+def to_sphere(X: np.ndarray, eps: float = 1e-12) -> np.ndarray:
+    """Нормировка на единичную сферу.
+
+    ОБОСНОВАНИЕ ЗАМЕРОМ (docs/E16_metric_review.md, проверено 15.12): ‖h‖ растёт с 1.79 (L4) до
+    9.84 (L23), и raw-меры измеряют именно длину: mmd_lin(Q8/Q4) = 12.5/61.1 на сырых против
+    0.0079/0.053 на сфере (раздув ~1000×). Перед каждым блоком модель применяет RMSNorm, т.е.
+    евклидову норму сама же и уничтожает → сфера ближе к «тому, что видит модель».
+    MMD-RBF от нормировки НЕ меняется (7.61e−4 → 7.58e−4): γ берётся по медиане расстояний,
+    т.е. адаптивна к масштабу — это отдельное свойство, его публикуем, а не предполагаем.
+    """
+    return X / (np.linalg.norm(X, axis=1, keepdims=True) + eps)
+
+
+def dyn_stats(H: np.ndarray) -> dict:
+    """Динамика траектории: косинусный дрейф относительно шага 0 и кривизна.
+
+    H — (T, d) одна траектория (t>=1). Замер на smoke (L23): cos@t=30 к шагу 0 = 0.453 (FP),
+    0.449 (Q8), **0.550 (Q4)** — Q4 «прилипает» к начальному состоянию; это и есть заявленный
+    ревьюером сигнал деградации рекуррентной памяти, и он виден без доступа к состоянию кэша.
+    Кривизна (‖h_t − 2h_{t−1} + h_{t−2}‖) разделения НЕ дала (13.31/13.36/13.17) — публикуется
+    как репорт, в кандидаты не идёт.
+    """
+    T = H.shape[0]
+    n0 = float(np.linalg.norm(H[0]))
+    assert n0 > 0.0, "dyn_stats: ‖h_0‖ = 0 — косинусный дрейф не определён (тихий ноль запрещён)"
+    h0 = H[0] / n0
+    cos_t = {}
+    for t in (T // 4, T // 2, T - 1):
+        if t >= T:
+            continue
+        cos_t[f"cos@{t}"] = float(np.dot(H[t], h0) / (np.linalg.norm(H[t]) + 1e-12))
+    curv = float(np.linalg.norm(H[2:] - 2 * H[1:-1] + H[:-2], axis=1).mean()) if T >= 3 else 0.0
+    return {**cos_t, "curvature": curv}
+
+
 def metrics_for_pair(A: np.ndarray, B: np.ndarray, toksA: np.ndarray) -> dict:
     """Все меры между облаком B (плечо) и облаком A (референс FP) одного промпта."""
     sp = spectral(A)
     sb = spectral(B)
     g = mmd_rbf(A, B)[1]
+    As, Bs = to_sphere(A), to_sphere(B)
+    gs = mmd_rbf(As, Bs)[1]
     out = {"mmd_rbf": mmd_rbf(A, B, gamma=g)[0], "mmd_lin": mmd_lin(A, B),
+           "sph_mmd_lin": mmd_lin(As, Bs), "sph_mmd_rbf": mmd_rbf(As, Bs, gamma=gs)[0],
+           "sph_chamfer": chamfer(As, Bs, cap=256), "sph_bures": bures_w2(As, Bs),
            "cka_debiased": cka_debiased(A, B), "bures_w2": bures_w2(A, B),
            "chamfer": chamfer(A, B), "spread_B": spread(B),
            "d_log_tr": sb["log_tr"] - sp["log_tr"], "d_pr_u": sb["pr_u"] - sp["pr_u"],
@@ -355,6 +394,7 @@ def selftest(seed=7) -> dict:
       f"Δlog_tr = log c = {math.log(c):.6f}, PR инвариантен",
       f"dlog_tr={s1['log_tr'] - s0['log_tr']:.6f} PR {s0['pr_u']:.4f}->{s1['pr_u']:.4f}")
 
+    B2 = B * 1.7   # масштабированная КОПИЯ B: на сфере совпадает с B (известный ответ SA10)
     # SA4 ортогональная инвариантность: X·Q (Q ортогональная) не меняет НИ ОДНУ меру
     M = rng.normal(size=(d, d))
     Q, _ = np.linalg.qr(M)
@@ -451,6 +491,29 @@ def selftest(seed=7) -> dict:
       "двухветочный букет: spread и chamfer больше одноветочного",
       f"spread one={spread(one):.3f} two={spread(two):.3f} "
       f"chamfer one={chamfer(ref, one):.3f} two={chamfer(ref, two):.3f}")
+    # SA10 сфера: инвариантность к общему масштабу (то, ради чего сфера вводилась) и конечность
+    A2 = A * 7.3
+    sp_raw, sp_sph = mmd_lin(A, B), mmd_lin(to_sphere(A), to_sphere(B))
+    sph_scale = abs(mmd_lin(to_sphere(A2), to_sphere(B2)) - sp_sph)
+    g("SA10_sphere_scale_invariance", sph_scale <= 1e-9 * max(abs(sp_sph), 1e-12),
+      "сферические меры инвариантны к общему масштабу облака A",
+      f"raw={sp_raw:.4g} sph={sp_sph:.4g} drift={sph_scale:.2e}")
+    # SA11 динамика: идентичная траектория → cos=1; ортогональный шаг → cos=0; кривизна прямой → 0
+    T = 24
+    # луч из начала координат: h_t = (t+1)·e0 ⇒ cos = 1 при любом t, кривизна = 0
+    ray = np.zeros((T, 4), dtype=np.float64); ray[:, 0] = np.arange(1, T + 1, dtype=np.float64)
+    dlin = dyn_stats(ray)
+    # чистый скачок базиса e0 -> e1 на t=T//2 ⇒ cos@(T//2) = 0 ровно
+    orth = np.zeros((T, 4), dtype=np.float64)
+    orth[:T // 2, 0] = 1.0
+    orth[T // 2:, 1] = 1.0
+    dorth = dyn_stats(orth)
+    g("SA11_dyn_known_answer", abs(dlin["curvature"]) < 1e-9
+      and abs(max(v for k, v in dlin.items() if k.startswith("cos")) - 1.0) < 1e-9
+      and abs(dorth["cos@12"]) < 1e-12,
+      "прямая: кривизна=0 и cos=1; ортогональный шаг: cos@t=0",
+      f"line curv={dlin['curvature']:.2e} cosmax={max(v for k, v in dlin.items() if k.startswith('cos')):.6f} "
+      f"orth cos@12={dorth['cos@12']:.2e}")
     return G
 
 
@@ -490,7 +553,9 @@ def main() -> int:
         traceback.print_exc()          # краш без стека = два потерянных прогона (замер сегодня)
         status = f"crash:{type(E).__name__}:{E}"
         _log(f"CRASH: {status}")
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 ** 3
+    # ru_maxrss на Linux — в КИЛОБАЙТАХ (замер: selftest-процесс = 466 000 KB при реальном пике
+    # ~0.46 G; /1024**3 давал 0.000 G, т.е. гейт памяти был пустым). Делим на 1024**2.
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 ** 2
     art = {"schema": "E16s.trajlens.metrics.v1", "meta": meta, "status": status,
            "gates": gates, "results": res, "peak_rss_gb": round(rss, 3),
            "metric_cost_over_generation": 0.0,
