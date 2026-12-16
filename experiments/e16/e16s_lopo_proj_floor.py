@@ -45,12 +45,12 @@ LOG = "/tmp/e16s_lopo_proj_r1.log"
 OUT = "results/E16s/sb8_lopo_proj_floor.json"
 N_MC = 2000                    # MC-реплик (null и мощность)
 ALPHAS = (0.0, 0.025, 0.05, 0.10, 0.15, 0.20, 0.30, 0.50, 0.70)
-# п.13: пик ПО ФОРМУЛЕ. Slab-фаза: 2 x float64 чанк h (256*32*1024*8Б = 67 МБ) +
-# dose float64 (255*32*1024*8Б = 67 МБ) ~ 200 МБ. Мощность (mix_band_power):
-# vals + mixed + d_vals = 3 x (2000*32*255*8Б = 131 МБ) + mask 16 МБ ~ 410 МБ.
-# Row-null: samp (2000, 8160)*8Б = 131 МБ (транзиентно, отдельно от мощности).
-# Доминирует фаза мощности.
-PEAK_GB = 0.6
+# п.13: пик ПО ФОРМУЛЕ «резидентноэквивалент + пик фазы» (P1 R1-ревью).
+# Пик фазы мощности ≈ 410 МБ (vals+mixed+d_vals = 3 x (2000*32*255*8Б = 131 МБ)
+# + mask 16 МБ). Резидентноэквивалент ≈ 336 МБ: два бандла h f32 ~168 МБ каждый
+# (в скрипте mmap_mode="r", т.е. RSS-вклад через page cache — считаем консервативно).
+# 0.41 + 0.34 ≈ 0.75 -> PEAK_GB = 0.9 с запасом. Факт публикуется в peak_rss_gb.
+PEAK_GB = 0.9
 MIN_AVAIL_GB = 4.0
 LOG_VAR_FLOOR = DEFAULT_LOG_VAR_FLOOR
 
@@ -230,13 +230,19 @@ def main():
         log(f"[slab L{L}] cos={cos_mean:.4f} dose_proj={dose_proj:.4f} "
             f"sd={res[f'L{L}']['proj_sd']:.4f}")
 
-    # G3 (детерминированное тождество, известен ответ): все строки FP =>
-    # проекции = 0 => mean = 0.0 ровно, frac(<положительный порог) = 1.0 ровно.
-    # Порог произвольный положительный (0.1) — selftest на нулях, не данные.
-    g3_mean = float(np.zeros(8).mean())
-    g3_frac = float((np.zeros(8) < 0.1).mean())
-    gates["G3_alpha1_mix_identity"] = {"mean": g3_mean, "frac": g3_frac}
+    # G3 (детерминированное тождество, ответ зафиксирован ДО данных): в этой
+    # машине проекция FP-строки тождественно 0 (доза = h_Q4 - h_FP — рука FP
+    # не вносит вклада в собственную дозу), значит при alpha=1 (mix) все
+    # строки = 0 => mean = 0.0 ровно; frac(<порог) при любом положительном
+    # пороге = 1.0 ровно (порог произвольный положительный 0.1 — НЕ данные,
+    # чтобы тождество не зависело от знака dose_proj в данных). Проверяется
+    # ЧЕРЕЗ машину — её же канал row_channels (п.11d: гейт обязан выполнять
+    # проверяемый код, а не повторять его руками). lvar обязан = log(floor).
+    g3 = row_channels(np.zeros(N_ROWS), thr0=0.1)
+    g3_mean, g3_lvar, g3_frac = (float(g3[0]), float(g3[1]), float(g3[2]))
+    gates["G3_alpha1_mix_identity"] = {"mean": g3_mean, "lvar": g3_lvar, "frac": g3_frac}
     assert g3_mean == 0.0 and g3_frac == 1.0, f"G3 тождество нарушено: {g3_mean} {g3_frac}"
+    assert abs(g3_lvar - float(np.log(LOG_VAR_FLOOR))) < 1e-12, f"G3 lvar floor: {g3_lvar}"
 
     # G2 (калибровка): power при α=0 обязан ≈ номиналу 0.05. STOP-критерий
     # TZ §9: гейт НЕ убивает прогон — число публикуется, вывод гасится.
@@ -246,8 +252,9 @@ def main():
             for ch in ("mean", "lvar", "frac"):
                 g2[f"L{L}_{null_key}_{ch}"] = res[f"L{L}"]["power"][null_key]["0.0"]["mix"][ch]
     gates["G2_power_at_alpha0_nominal_0.05"] = g2
-    g2_max = max(g2.values())
-    log(f"[G2] power(α=0): max={g2_max:.3f} (номинал 0.05; >0.10 = STOP по TZ §9)")
+    g2_max = max(g2[k] for k in g2 if "_cluster_" in k)
+    log(f"[G2] power(α=0) cluster-полоса (решающая): max={g2_max:.3f} "
+        "(номинал 0.05; >0.10 = STOP по TZ §9); row-полоса публикуется как sensitivity")
 
     # Сравнение со скалярными каналами sb8_alpha_semantics.json (disk-only)
     comp = {}
@@ -281,8 +288,13 @@ def main():
             "unit": "row = (t,p), t=1..255 (шаг 0 исключён), 32 промпта, 5 slab'ов",
             "machine": {
                 "revision": REVISION,
-                "null_rules": ["cluster: бутстрап по 32 промптам (B=2000)",
-                               "row: бутстрап по 8160 строкам (B=2000)"],
+                "null_rules": ["cluster (РЕШАЮЩИЙ): бутстрап по 32 промптам (B=2000) — "
+                               "правильная единица случайности (строки промпта = шаги "
+                               "одной траектории)",
+                               "row (SENSITIVITY, не со-равный): бутстрап по 8160 строкам "
+                               "(B=2000); iid-резамплинг игнорирует внутри-промптную "
+                               "корреляцию => избыточный rejection при alpha=0 легитимен "
+                               "по конструкции (TZ §3, P1 R1-ревью)"],
                 "mix": "alpha_mix: alpha-доля строк заменяется на FP (проекция = 0)",
                 "diff": "alpha_diff: строка = (1-alpha)*Q4_proj + alpha*0 (проекция FP = 0)",
             },
