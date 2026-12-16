@@ -1,0 +1,62 @@
+{
+  "_comment": "Реестр отозванных чисел (машинный, по рекомендации обоих внешних разборов ASK_OUTSIDE_STUCKPOINTS_ANS.md, затыка 4c). Правило: число, совпадающее по value ИЛИ по signature, не имеет права появляться в новом доке/артефакте/отчёте без ссылки на superseded_by. Сигнатура важнее числа: та же ошибка в новом численном обличье ловится сигнатурой, а не значением. Пополняется в том же коммите, где публикуется отзыв.",
+  "version": 1,
+  "updated": "2026-12-16",
+  "entries": [
+    {
+      "id": "REV-2026-12-16-a",
+      "value": "0.396 / 0.461 / 0.703 / 0.781 / 0.976 / 7.204",
+      "context": "таблица alpha_min80 по «каналам» speed/h_last/wm_ent/wm_margin/straightness",
+      "reason": "se считался неверной формулой sqrt(((x-xbar)^2+(y-ybar)^2)/(2(n-1)))*sqrt(2/n)) вместо Welch/pooled; se занижен ~2.2x; поймаано по t=+411 на n=256",
+      "signature": "unit=row, object=scalar_speed_mean_norm, stat=alpha_min80, estimator=WRONG_unpaired_se",
+      "superseded_by": "results/E16s/sb8_outside_answers_check.json:layers.*.alpha_min80_{welch,boot,promptmean,paired}",
+      "status": "retracted"
+    },
+    {
+      "id": "REV-2026-12-16-b",
+      "value": "0.631 / 0.814 / 0.539",
+      "context": "«cluster-пол alpha_min80» по ANOVA-компонентам (se только по 32 промпт-средним), вписано в TZ_E16S_SB8_ABSBENCH §6 в тот же день",
+      "reason": "пере-коррекция: se по одним лишь промпт-средним выбрасывает внутрипромптные df (K-1 на промпт). Корректный cluster-se = Welch-row + поправка sqrt(deff) либо кластер-бутстрап; они дают 0.29-0.46, а не 0.54-0.81",
+      "signature": "unit=row, object=scalar_speed_mean_norm, stat=alpha_min80, estimator=prompt_means_only_df31",
+      "superseded_by": "results/E16s/sb8_outside_answers_check.json (каналы boot/promptmean/paired, разброс 0.29-0.46)",
+      "status": "retracted"
+    },
+    {
+      "id": "REV-2026-12-16-c",
+      "value": "49 % / 22 % / «реплика FP2 уносит половину дозы»",
+      "context": "вклад неповреждённой реплики FP2 в дозу как «канал E»",
+      "reason": "та же ошибка se + подмена объекта: брались непопарные сдвиги плеч; корректно по парному сдвигу",
+      "signature": "unit=row, object=scalar_speed_mean_norm, stat=fp2_share_of_dose, estimator=unpaired_arm_shifts",
+      "superseded_by": "results/E16s/sb8_universality.json:layers.*.FP2.dose (по парным промпт-средним: -1.2%..-20.5% дозы, все |t|<1.6)",
+      "status": "retracted"
+    },
+    {
+      "id": "REV-2026-12-16-d",
+      "value": "«сдвиг средних 4.20 при облаке 0.73» (в 5-7 раз больше облака)",
+      "context": "сравнение сдвига средних с пошаговым разбросом",
+      "reason": "подмена объекта: числитель — норма по блоку 32x1024, знаменатель — пошаговый разброс; в сопоставимых единицах сдвиг = 16 % облака",
+      "signature": "object=block_norm_over_32x1024 vs stepwise_scatter, stat=ratio",
+      "superseded_by": "замер в единицах «по шагам, L4»: 16 %",
+      "status": "retracted"
+    },
+    {
+      "id": "REV-2026-12-16-e",
+      "value": "se_boot / t_boot в results/E16s/sb8_universality.json",
+      "context": "столбцы se_boot, t_boot (все слои, все плечи)",
+      "reason": "ошибка копирования бутстрапа: список-компрессия `[Bv[i].mean()-A[i].mean() for i in rng.integers(0,m,B)]` итерируется ПО ЗНАЧЕНИЯМ индексов, скалярный i берёт ОДНУ строку -> se_boot = SD одиночных промптных разностей (0.153) вместо se кластерного среднего (0.027). Поймано тем, что t_boot=-1.25 при t_prompt=-6.9 на одних данных",
+      "signature": "stat=bootstrap_se, estimator=cluster_boot_listcomp_over_indices, artifact=sb8_universality.json",
+      "superseded_by": "results/E16s/sb8_outside_answers_check.json:se_boot_cluster (корректная форма, B=4000); для universality-слоя 18 даёт 0.02684",
+      "status": "retracted",
+      "note": "все прочие поля sb8_universality.json (dose, se_promptmean, t_promptmean, n_prompt_positive, binom_p, halves, gate fp2) бутстрапа не используют и остаются в силе"
+    },
+    {
+      "id": "REV-2026-12-16-f",
+      "value": "«desync на шаге 1.6» (утверждение внешней модели A)",
+      "context": "ответ на затыку 1, предсказание «сиды расплетаются к шагу 1.6»",
+      "reason": "не проверено и неверно по величине: внутрипромптный SD ||h|| растёт x1.95-2.10 от шага 1 к шагу 31, порог 2x от шага 1 приходится на шаги 4-11 в зависимости от слоя",
+      "signature": "unit=step, object=within_prompt_sd_of_norm_h, stat=first_step_above_2x_step1",
+      "superseded_by": "results/E16s/sb8_outside_answers_check.json:layers.*.desync",
+      "status": "retracted_external_claim"
+    }
+  ]
+}

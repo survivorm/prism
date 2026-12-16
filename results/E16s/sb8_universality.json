@@ -1,0 +1,262 @@
+{
+ "meta": {
+  "script": "experiments/e16/e16s_universality_q8q4.py",
+  "script_path": "/home/survivor/work/prism/experiments/e16/e16s_universality_q8q4.py",
+  "peak_est_gb": 0.9,
+  "layers": [
+   4,
+   8,
+   12,
+   18,
+   23
+  ],
+  "script_sha": "0f5922a7a8becdb5e83236fcc93eeb370bba8b5554aefc350d37d6f5183579d4",
+  "machine": {
+   "revision": "r2",
+   "estimands": "dose(arm) = mean_prompt( mean_seed(spd_arm - spd_FP) ), spd = mean_t ||h_t - h_{t-1}|| (row scalar)",
+   "formulas": {
+    "spd_row": "np.linalg.norm(np.diff(h[:,:,LI,:],axis=1),axis=2).mean(axis=1)",
+    "groups": "компоненты связности cos(h[:,0,0,:])>0.999, ровно 32x8 (assert)",
+    "se_promptmean": "std(ddof=1)(per-prompt paired diffs)/sqrt(32)  # ПАРА: промпт фиксирован",
+    "t_promptmean": "mean(G)/se_promptmean, df=31",
+    "binom_p_two_sided": "точный двусторонний бином при p=0.5 по числу положительных G",
+    "halves": "G[0::2] vs G[1::2] (непересекающиеся промпты)",
+    "gate_fp2": "|FP2 dose| < 0.5*|Q4 dose| во всех слоях"
+   },
+   "retracted_fields": {
+    "se_boot": "null: был SD одиночных промптных разностей (список-компрессия итерировалась по значениям индексов), см. REV-2026-12-16-e",
+    "t_boot": "null: производное от se_boot"
+   }
+  },
+  "git_commit": "a870e73976496aeae6e7b65c91307394d97d6964",
+  "units": "unit=prompt (32x8); object=row-mean ||h_t-h_{t-1}||; dose=arm-FP",
+  "started_at": "2026-12-16T13:16:35",
+  "peak_rss_gb": 0.343364,
+  "duration_s": 33.6130895614624
+ },
+ "layers": {
+  "4": {
+   "Q4": {
+    "dose": -0.09165987907908857,
+    "se_promptmean": 0.00969634236987259,
+    "t_promptmean": -9.45303657633667,
+    "se_boot": 0.009460973612658189,
+    "t_boot": -9.688207877089246,
+    "n_prompt_positive": 1,
+    "binom_p_two_sided": 3.073364496231079e-08,
+    "half_odd_dose": -0.08460445003584027,
+    "half_even_dose": -0.09871530812233686,
+    "half_ratio": 1.1667862397370223
+   },
+   "Q8": {
+    "dose": 0.00251779961399734,
+    "se_promptmean": 0.0033911723088557565,
+    "t_promptmean": 0.7424569985495345,
+    "se_boot": 0.0034014356049043002,
+    "t_boot": 0.740216751529,
+    "n_prompt_positive": 14,
+    "binom_p_two_sided": 1.0,
+    "half_odd_dose": -0.0014193332754075527,
+    "half_even_dose": 0.006454932503402233,
+    "half_ratio": -4.5478624472809175
+   },
+   "FP2": {
+    "dose": 0.0035381827037781477,
+    "se_promptmean": 0.008957162290745802,
+    "t_promptmean": 0.3950115660440431,
+    "se_boot": 0.008865446234003337,
+    "t_boot": 0.3990980950521679,
+    "n_prompt_positive": 16,
+    "binom_p_two_sided": 1.0,
+    "half_odd_dose": 0.0151968146674335,
+    "half_even_dose": -0.008120449259877205,
+    "half_ratio": -0.5343520624278706
+   },
+   "ratio_q8_over_q4": -0.02746893885627823,
+   "gate_fp2_vs_q4": {
+    "fp2_abs_over_q4_abs": 0.03860121504988276,
+    "expect_lt": 0.5,
+    "pass": true
+   }
+  },
+  "8": {
+   "Q4": {
+    "dose": -0.06682934449054301,
+    "se_promptmean": 0.00924875779827125,
+    "t_promptmean": -7.2257643618945835,
+    "se_boot": 0.008989790329295522,
+    "t_boot": -7.433915813671712,
+    "n_prompt_positive": 4,
+    "binom_p_two_sided": 3.860238939523697e-05,
+    "half_odd_dose": -0.06452675862237811,
+    "half_even_dose": -0.0691319303587079,
+    "half_ratio": 1.071368403351547
+   },
+   "Q8": {
+    "dose": 0.002069674665108323,
+    "se_promptmean": 0.0035595299225625356,
+    "t_promptmean": 0.581446064546171,
+    "se_boot": 0.0034616348863525533,
+    "t_boot": 0.5978893595243063,
+    "n_prompt_positive": 15,
+    "binom_p_two_sided": 1.0,
+    "half_odd_dose": -0.0019744415767490864,
+    "half_even_dose": 0.006113790906965733,
+    "half_ratio": -3.0964658458175682
+   },
+   "FP2": {
+    "dose": 0.011487660696730018,
+    "se_promptmean": 0.007727579546918634,
+    "t_promptmean": 1.4865794168771402,
+    "se_boot": 0.007599837912840356,
+    "t_boot": 1.5115665397706661,
+    "n_prompt_positive": 19,
+    "binom_p_two_sided": 0.7541711749508977,
+    "half_odd_dose": 0.019561793189495802,
+    "half_even_dose": 0.0034135282039642334,
+    "half_ratio": 0.17449975934707324
+   },
+   "ratio_q8_over_q4": -0.03096954909382961,
+   "gate_fp2_vs_q4": {
+    "fp2_abs_over_q4_abs": 0.17189545676833073,
+    "expect_lt": 0.5,
+    "pass": true
+   }
+  },
+  "12": {
+   "Q4": {
+    "dose": -0.0650619170628488,
+    "se_promptmean": 0.009320667206357929,
+    "t_promptmean": -6.980392671725042,
+    "se_boot": 0.00935717428650025,
+    "t_boot": -6.953158621477716,
+    "n_prompt_positive": 5,
+    "binom_p_two_sided": 0.00022614840418100357,
+    "half_odd_dose": -0.06461107078939676,
+    "half_even_dose": -0.06551276333630085,
+    "half_ratio": 1.0139556973114283
+   },
+   "Q8": {
+    "dose": 0.004124987404793501,
+    "se_promptmean": 0.004083192176526463,
+    "t_promptmean": 1.0102359199518727,
+    "se_boot": 0.004110175307043175,
+    "t_boot": 1.003603763013452,
+    "n_prompt_positive": 18,
+    "binom_p_two_sided": 1.0,
+    "half_odd_dose": -0.0007700612768530846,
+    "half_even_dose": 0.009020036086440086,
+    "half_ratio": -11.71340042353664
+   },
+   "FP2": {
+    "dose": 0.013308359775692225,
+    "se_promptmean": 0.00846149630786858,
+    "t_promptmean": 1.5728139907496517,
+    "se_boot": 0.008457397131759444,
+    "t_boot": 1.5735763105786196,
+    "n_prompt_positive": 19,
+    "binom_p_two_sided": 0.7541711749508977,
+    "half_odd_dose": 0.01850849110633135,
+    "half_even_dose": 0.0081082284450531,
+    "half_ratio": 0.4380815485428444
+   },
+   "ratio_q8_over_q4": -0.0634009508328632,
+   "gate_fp2_vs_q4": {
+    "fp2_abs_over_q4_abs": 0.20454914912569444,
+    "expect_lt": 0.5,
+    "pass": true
+   }
+  },
+  "18": {
+   "Q4": {
+    "dose": -0.18906519934535027,
+    "se_promptmean": 0.027610088488612853,
+    "t_promptmean": -6.847685382222728,
+    "se_boot": 0.02710236167949756,
+    "t_boot": -6.975967688025307,
+    "n_prompt_positive": 3,
+    "binom_p_two_sided": 5.1120296120643616e-06,
+    "half_odd_dose": -0.19122370146214962,
+    "half_even_dose": -0.1869066972285509,
+    "half_ratio": 0.9774243244922586
+   },
+   "Q8": {
+    "dose": 0.005846443586051464,
+    "se_promptmean": 0.012127452841874163,
+    "t_promptmean": 0.4820833906576512,
+    "se_boot": 0.01211496362654478,
+    "t_boot": 0.4825803664190517,
+    "n_prompt_positive": 17,
+    "binom_p_two_sided": 1.0,
+    "half_odd_dose": -0.010875595733523369,
+    "half_even_dose": 0.022568482905626297,
+    "half_ratio": -2.07514911905564
+   },
+   "FP2": {
+    "dose": 0.008294296450912952,
+    "se_promptmean": 0.021323585634629234,
+    "t_promptmean": 0.38897287693694066,
+    "se_boot": 0.02115172015564171,
+    "t_boot": 0.3921334241319683,
+    "n_prompt_positive": 13,
+    "binom_p_two_sided": 0.7541711749508977,
+    "half_odd_dose": 0.023360414430499077,
+    "half_even_dose": -0.006771821528673172,
+    "half_ratio": -0.2898844773846119
+   },
+   "ratio_q8_over_q4": -0.030922896473254358,
+   "gate_fp2_vs_q4": {
+    "fp2_abs_over_q4_abs": 0.04387003255825217,
+    "expect_lt": 0.5,
+    "pass": true
+   }
+  },
+  "23": {
+   "Q4": {
+    "dose": -0.3043893091380596,
+    "se_promptmean": 0.04464330001199935,
+    "t_promptmean": -6.818252885791261,
+    "se_boot": 0.0435785121833049,
+    "t_boot": -6.984848584497393,
+    "n_prompt_positive": 2,
+    "binom_p_two_sided": 4.926696419715881e-07,
+    "half_odd_dose": -0.28097911924123764,
+    "half_even_dose": -0.3277994990348816,
+    "half_ratio": 1.1666329509469557
+   },
+   "Q8": {
+    "dose": -0.0068336185067892075,
+    "se_promptmean": 0.013091706568712514,
+    "t_promptmean": -0.5219807265708714,
+    "se_boot": 0.012890902416378608,
+    "t_boot": -0.5301117242270577,
+    "n_prompt_positive": 17,
+    "binom_p_two_sided": 1.0,
+    "half_odd_dose": -0.0014011077582836151,
+    "half_even_dose": -0.0122661292552948,
+    "half_ratio": 8.754593772516863
+   },
+   "FP2": {
+    "dose": 0.0036408044397830963,
+    "se_promptmean": 0.03339446573156146,
+    "t_promptmean": 0.1090241858950339,
+    "se_boot": 0.03248543260226333,
+    "t_boot": 0.11207498709835353,
+    "n_prompt_positive": 15,
+    "binom_p_two_sided": 1.0,
+    "half_odd_dose": 0.062391072511672974,
+    "half_even_dose": -0.05510946363210678,
+    "half_ratio": -0.8832908525782459
+   },
+   "ratio_q8_over_q4": 0.022450257948086257,
+   "gate_fp2_vs_q4": {
+    "fp2_abs_over_q4_abs": 0.011961012855848243,
+    "expect_lt": 0.5,
+    "pass": true
+   }
+  }
+ },
+ "gates": {
+  "fp2_null_all_layers": "PASS"
+ }
+}

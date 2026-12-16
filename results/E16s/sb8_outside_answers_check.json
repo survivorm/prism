@@ -1,0 +1,383 @@
+{
+ "meta": {
+  "script": "experiments/e16/e16s_outside_answers_check.py",
+  "script_path": "/home/survivor/work/prism/experiments/e16/e16s_outside_answers_check.py",
+  "peak_est_gb": 1.1,
+  "coef": 2.801585,
+  "layers": [
+   4,
+   8,
+   12,
+   18,
+   23
+  ],
+  "machine": {
+   "revision": "r4",
+   "estimands": "dose = mean(Q4) - mean(FP) по row-скалярам; spd(row) = mean_t ||h_t - h_{t-1}||",
+   "formulas": {
+    "se_welch_rows": "sqrt(var_Q4/n + var_FP/n), n=256 строк (Антиконсервативен при ICC>0)",
+    "se_paired": "std(ddof=1)(row-разности)/sqrt(256), промпт+сид фиксированы",
+    "se_boot_cluster": "SD по 4000 перевыборок промптов (B=4000, seed=7), реплика = mean(Bv[idx])-mean(A[idx])",
+    "se_promptmean": "std(ddof=1)(32 промпт-средних разностей)/sqrt(32), df=31",
+    "icc_anova": "tau2=max(0,(MSB-MSW/K))/K; ICC=tau2/(tau2+MSW); deff=1+(K-1)ICC",
+    "alpha_min80": "2.8016*se/|dose| (z_{0.975}+z_{0.80})",
+    "whitened_speed": "w=mean_t ||dh/sqrt(D)||, D=покомпонентная дисперсия FP-остатков (среднее FP вычтено), оценка по 256x31 векторам",
+    "lopo_projection": "s_i = <v_i, mu_(-i)/var_(-i)>, v_i=средняя дельта по строкам/шагам",
+    "step_profile": "per-step дозовыe t по 32 промпт-средним; flat_ratio=noise_var/obs_var",
+    "desync": "SD по 8 сидам внутри промпта величины ||h_t||, среднее по 32 промптам"
+   }
+  },
+  "units_declared": {
+   "dose/se/alpha_min": "unit=row (n=256), cluster=prompt (32x8)",
+   "step_profile": "unit=prompt (32) на каждый step; объект=приращение шага",
+   "desync": "unit=prompt (32), объект=SD по сидам внутри промпта по шагам",
+   "lopo_projection": "unit=prompt (32), объект=скалярная проекция v_i"
+  },
+  "script_sha": "5f1b68d578f7dccfeb894a5999338d37e820f68d3d147e26a1b111e18e6182cc",
+  "git_commit": "a870e73976496aeae6e7b65c91307394d97d6964",
+  "peak_rss_gb": 0.474788
+ },
+ "layers": {
+  "4": {
+   "layer": 4,
+   "dose_rows": -0.09165987907908857,
+   "se_welch_rows": 0.012068338315664905,
+   "alpha_min80_welch": 0.36886886541622815,
+   "dose_paired": -0.09165987907908857,
+   "se_paired": 0.010392792450270484,
+   "alpha_min80_paired": 0.317655791490496,
+   "se_boot_cluster": 0.00948565017940858,
+   "ci_boot": [
+    -0.11024373609106988,
+    -0.07312306345556863
+   ],
+   "alpha_min80_boot": 0.289928980104243,
+   "se_promptmean": 0.00969634236987259,
+   "alpha_min80_promptmean": 0.296368788735365,
+   "icc_fp": 0.27506175564428675,
+   "icc_q4": 0.2715013715276267,
+   "deff_fp": 2.9254322895100073,
+   "gain_paired": 1.1612219115711113,
+   "gain_boot": 1.2722731797407854,
+   "fp2_descriptive": 0.0035381827037781477,
+   "step_profile": {
+    "t_min": -2.1076183319091797,
+    "t_max": 2.5028634071350098,
+    "obs_var_of_t": 3.4865294651353906e-08,
+    "noise_var_of_t": 2.5339989662143125e-08,
+    "flat_ratio": 0.726796945660091,
+    "first_t_where_significant": 13,
+    "n_steps": 31
+   },
+   "desync": {
+    "n_steps": 32,
+    "within_prompt_sd_step0": 4.056495594984e-08,
+    "step1": 0.09323275060160086,
+    "step4": 0.1686974698677659,
+    "step8": 0.17909605102613568,
+    "step16": 0.19195012608543038,
+    "step31": 0.18987776688300073,
+    "ratio_last_first": 2.0365994316136846,
+    "first_step_where_sd_above_2x_step1": 9
+   },
+   "whitened_speed": {
+    "dose": -1.4073337465524673,
+    "se_welch": 0.19937007148253505,
+    "se_cluster": 0.15923316382753233,
+    "alpha_min80_welch": 0.3968868103125348,
+    "alpha_min80_cluster": 0.31698610537449073,
+    "icc_fp": 0.26515983876119276,
+    "deff_fp": 2.8561188713283494,
+    "gain_vs_scalar_cluster": 0.9349582953651289
+   },
+   "lopo_projection": {
+    "t_s": 3.081959214059363,
+    "alpha_min80": 0.909027279536879,
+    "frac_positive": 0.71875,
+    "sg_median": 7.566749786747096e-07,
+    "sg_p95_over_median": 2.297182559967041,
+    "n_units": 32,
+    "verdict_rule": "t>10 => устойчивое направление; <=7.5 => изотропно"
+   }
+  },
+  "8": {
+   "layer": 8,
+   "dose_rows": -0.06682934449054301,
+   "se_welch_rows": 0.010381725671028592,
+   "alpha_min80_welch": 0.4352173006602584,
+   "dose_paired": -0.06682934449054301,
+   "se_paired": 0.009080707323126514,
+   "alpha_min80_paired": 0.3806766865633622,
+   "se_boot_cluster": 0.009014464896711047,
+   "ci_boot": [
+    -0.08516825142432935,
+    -0.04980565365985967
+   ],
+   "alpha_min80_boot": 0.3778997060374581,
+   "se_promptmean": 0.00924875779827125,
+   "alpha_min80_promptmean": 0.38772161112453285,
+   "icc_fp": 0.2688016881519147,
+   "icc_q4": 0.2723932368259513,
+   "deff_fp": 2.881611817063403,
+   "gain_paired": 1.1432727982090864,
+   "gain_boot": 1.151674091583228,
+   "fp2_descriptive": 0.011487660696730018,
+   "step_profile": {
+    "t_min": -1.3319907188415527,
+    "t_max": 1.795289397239685,
+    "obs_var_of_t": 1.786538383896641e-08,
+    "noise_var_of_t": 2.8479997027375248e-08,
+    "flat_ratio": 1.5941441440097792,
+    "first_t_where_significant": null,
+    "n_steps": 31
+   },
+   "desync": {
+    "n_steps": 32,
+    "within_prompt_sd_step0": 4.0491853314783555e-08,
+    "step1": 0.08691277570324019,
+    "step4": 0.15458119695540518,
+    "step8": 0.16827119537629187,
+    "step16": 0.17626763321459293,
+    "step31": 0.17400095937773585,
+    "ratio_last_first": 2.0020182069878243,
+    "first_step_where_sd_above_2x_step1": 9
+   },
+   "whitened_speed": {
+    "dose": -0.9487253502011299,
+    "se_welch": 0.18096256481174106,
+    "se_cluster": 0.158630240198027,
+    "alpha_min80_welch": 0.5343822709392358,
+    "alpha_min80_cluster": 0.4684349389325089,
+    "icc_fp": 0.28131605418998107,
+    "deff_fp": 2.9692123793298677,
+    "gain_vs_scalar_cluster": 0.8276957564439806
+   },
+   "lopo_projection": {
+    "t_s": 6.3062484953800135,
+    "alpha_min80": 0.44425540827521376,
+    "frac_positive": 0.90625,
+    "sg_median": 7.928633749543224e-07,
+    "sg_p95_over_median": 2.95032000541687,
+    "n_units": 32,
+    "verdict_rule": "t>10 => устойчивое направление; <=7.5 => изотропно"
+   }
+  },
+  "12": {
+   "layer": 12,
+   "dose_rows": -0.0650619170628488,
+   "se_welch_rows": 0.010707034140788186,
+   "alpha_min80_welch": 0.46104799239690025,
+   "dose_paired": -0.0650619170628488,
+   "se_paired": 0.009325038359149707,
+   "alpha_min80_paired": 0.4015388536151217,
+   "se_boot_cluster": 0.009047460199023057,
+   "ci_boot": [
+    -0.08344358649337665,
+    -0.04780296039534732
+   ],
+   "alpha_min80_boot": 0.3895862576135742,
+   "se_promptmean": 0.009320667206357929,
+   "alpha_min80_promptmean": 0.4013506305093942,
+   "icc_fp": 0.3003644169713619,
+   "icc_q4": 0.29509827452169474,
+   "deff_fp": 3.1025509187995333,
+   "gain_paired": 1.148202691336113,
+   "gain_boot": 1.1834298140316029,
+   "fp2_descriptive": 0.013308359775692225,
+   "step_profile": {
+    "t_min": -1.9792726039886475,
+    "t_max": 3.0886216163635254,
+    "obs_var_of_t": 3.569127571267927e-08,
+    "noise_var_of_t": 2.9486109553999995e-08,
+    "flat_ratio": 0.8261433351771481,
+    "first_t_where_significant": 13,
+    "n_steps": 31
+   },
+   "desync": {
+    "n_steps": 32,
+    "within_prompt_sd_step0": 5.367883026963227e-08,
+    "step1": 0.09319212409900501,
+    "step4": 0.17378277832176536,
+    "step8": 0.2007059429306537,
+    "step16": 0.18933325522812083,
+    "step31": 0.19580024993047118,
+    "ratio_last_first": 2.1010385998119094,
+    "first_step_where_sd_above_2x_step1": 5
+   },
+   "whitened_speed": {
+    "dose": -0.6979463845491409,
+    "se_welch": 0.19028831883090155,
+    "se_cluster": 0.15734196146328241,
+    "alpha_min80_welch": 0.7638250036301124,
+    "alpha_min80_cluster": 0.6315769933973686,
+    "icc_fp": 0.3137922843890656,
+    "deff_fp": 3.1965459907234592,
+    "gain_vs_scalar_cluster": 0.6354737976607657
+   },
+   "lopo_projection": {
+    "t_s": 5.5868479714968,
+    "alpha_min80": 0.5014607546676115,
+    "frac_positive": 0.90625,
+    "sg_median": 8.890047524801048e-07,
+    "sg_p95_over_median": 3.253897190093994,
+    "n_units": 32,
+    "verdict_rule": "t>10 => устойчивое направление; <=7.5 => изотропно"
+   }
+  },
+  "18": {
+   "layer": 18,
+   "dose_rows": -0.18906519934535027,
+   "se_welch_rows": 0.03114390904549144,
+   "alpha_min80_welch": 0.4614932241646245,
+   "dose_paired": -0.18906519934535027,
+   "se_paired": 0.026099641236622294,
+   "alpha_min80_paired": 0.38674681351769746,
+   "se_boot_cluster": 0.026838178394747312,
+   "ci_boot": [
+    -0.24257607627660036,
+    -0.13793623356614262
+   ],
+   "alpha_min80_boot": 0.39769052304917113,
+   "se_promptmean": 0.027610088488612853,
+   "alpha_min80_promptmean": 0.409128755721341,
+   "icc_fp": 0.30157217177587026,
+   "icc_q4": 0.3340875633748338,
+   "deff_fp": 3.111005202431092,
+   "gain_paired": 1.1932696224878052,
+   "gain_boot": 1.16043304383083,
+   "fp2_descriptive": 0.008294296450912952,
+   "step_profile": {
+    "t_min": -3.0990283489227295,
+    "t_max": 2.3457400798797607,
+    "obs_var_of_t": 1.616189422293246e-07,
+    "noise_var_of_t": 1.3422032907328685e-07,
+    "flat_ratio": 0.8304739977993343,
+    "first_t_where_significant": 0,
+    "n_steps": 31
+   },
+   "desync": {
+    "n_steps": 32,
+    "within_prompt_sd_step0": 1.7015948694520944e-07,
+    "step1": 0.18269221187802032,
+    "step4": 0.31043976661749184,
+    "step8": 0.35666208947077394,
+    "step16": 0.35057927621528506,
+    "step31": 0.3674937451723963,
+    "ratio_last_first": 2.0115457653868902,
+    "first_step_where_sd_above_2x_step1": 11
+   },
+   "whitened_speed": {
+    "dose": -1.2870202921330929,
+    "se_welch": 0.19464383712861733,
+    "se_cluster": 0.17884279672646644,
+    "alpha_min80_welch": 0.4237005879201676,
+    "alpha_min80_cluster": 0.38930489264974527,
+    "icc_fp": 0.2771679481779367,
+    "deff_fp": 2.9401756372455568,
+    "gain_vs_scalar_cluster": 1.0509211762962125
+   },
+   "lopo_projection": {
+    "t_s": 5.782791575378349,
+    "alpha_min80": 0.4844693023225036,
+    "frac_positive": 0.84375,
+    "sg_median": 5.013292138755787e-06,
+    "sg_p95_over_median": 3.143855571746826,
+    "n_units": 32,
+    "verdict_rule": "t>10 => устойчивое направление; <=7.5 => изотропно"
+   }
+  },
+  "23": {
+   "layer": 23,
+   "dose_rows": -0.3043893091380596,
+   "se_welch_rows": 0.042975766231842634,
+   "alpha_min80_welch": 0.3955469473601906,
+   "dose_paired": -0.3043893091380596,
+   "se_paired": 0.039729334296951316,
+   "alpha_min80_paired": 0.3656669392939833,
+   "se_boot_cluster": 0.04371594212827442,
+   "ci_boot": [
+    -0.3951463079545647,
+    -0.22750400928780434
+   ],
+   "alpha_min80_boot": 0.40235949177798525,
+   "se_promptmean": 0.04464330001199935,
+   "alpha_min80_promptmean": 0.41089485047383584,
+   "icc_fp": 0.12235685178660072,
+   "icc_q4": 0.24894021298848912,
+   "deff_fp": 1.856497962506205,
+   "gain_paired": 1.0817137259493532,
+   "gain_boot": 0.9830685132151582,
+   "fp2_descriptive": 0.0036408044397830963,
+   "step_profile": {
+    "t_min": -1.880751371383667,
+    "t_max": 1.690904974937439,
+    "obs_var_of_t": 2.115775430411304e-07,
+    "noise_var_of_t": 3.8565883642149856e-07,
+    "flat_ratio": 1.8227777432245111,
+    "first_t_where_significant": null,
+    "n_steps": 31
+   },
+   "desync": {
+    "n_steps": 32,
+    "within_prompt_sd_step0": 2.0778776566032775e-07,
+    "step1": 0.19648895179852843,
+    "step4": 0.414548325818032,
+    "step8": 0.42262318823486567,
+    "step16": 0.4166664812946692,
+    "step31": 0.3841291116550565,
+    "ratio_last_first": 1.9549654478737635,
+    "first_step_where_sd_above_2x_step1": 4
+   },
+   "whitened_speed": {
+    "dose": -1.1721762754023075,
+    "se_welch": 0.16706606626490805,
+    "se_cluster": 0.18704522361083073,
+    "alpha_min80_welch": 0.3992998280878285,
+    "alpha_min80_cluster": 0.4470514407996332,
+    "icc_fp": 0.08893479100623722,
+    "deff_fp": 1.6225435370436605,
+    "gain_vs_scalar_cluster": 0.9191220807584811
+   },
+   "lopo_projection": {
+    "t_s": 6.089229839814576,
+    "alpha_min80": 0.46008856188705005,
+    "frac_positive": 0.90625,
+    "sg_median": 1.719842475722544e-05,
+    "sg_p95_over_median": 2.3005595207214355,
+    "n_units": 32,
+    "verdict_rule": "t>10 => устойчивое направление; <=7.5 => изотропно"
+   }
+  }
+ },
+ "row_order_prompt_major": true,
+ "group_min_cos_within": 0.9999996423721313,
+ "gates_known_answer": {
+  "params": {
+   "tau2": 0.3,
+   "sigma2": 0.7,
+   "K": 8,
+   "N_prompt": 32,
+   "N_rows": 256,
+   "icc_expected": 0.3,
+   "deff_expected": 3.1,
+   "se_analytic": 0.1100426053853688,
+   "sd_t_row_expected": 1.760681686165901
+  },
+  "se_cluster_empirical": 0.10898468948022941,
+  "se_cluster_empirical_seed2": 0.11069636167784284,
+  "se_rowunit_formula": 0.06216778574010418,
+  "sd_t_row": 1.7660594979349062,
+  "sd_t_cluster": 1.024610878103308,
+  "sd_t_iid": 1.0331282174146195,
+  "max_abs_t_row": 5.213954647752609,
+  "values": {
+   "se_cluster_emp_vs_analytic": 0.9903863062726063,
+   "se_cluster_two_seeds": 1.0157056207232114,
+   "row_unit_understates_by_sqrt_deff": 1.7530733672234338,
+   "sd_t_row_naive_vs_sqrt_deff": 1.7660594979349062,
+   "sd_t_cluster_vs_one": 1.024610878103308,
+   "sd_t_iid_vs_one": 1.0331282174146195
+  },
+  "failed": []
+ }
+}
