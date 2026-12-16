@@ -74,6 +74,9 @@ DOCS = [
     "docs/TZ_E16S_SB8_ABSBENCH.md",
 ]
 NEAR_REL = 0.30                   # «близок к значению» для класса MISMATCH
+REL_MATCH = 0.05                  # дальше 5 % — уже другое число (иначе «0.1» = 0.083)
+REL_INFO = 0.005                  # потерано >0.5 % точности — литерал стоит уточнить (COARSE)
+HALF_ULP = 0.5                    # совпадение в половине последнего разряда литерала
 # Шаблоны таблицы — с КОНСТОЙ слотов: два первых прогона умерли на рассинхроне формата
 # (10 слотов против 9 полей, потом 'e' на строке), т.е. печатающий код обязан проверяться
 # до данных (AGENTS п.11d: гейт с ответом, известным заранее).
@@ -126,10 +129,32 @@ def lit_decimals(lit):
 
 
 def lit_matches(lit, val):
-    """Совпадение на ТОЙ точности, которая написана в литерале (округление значения)."""
+    """«Это то же число»: литерал обязан лежать в HALF_ULP последнего разряда И не отличаться
+    больше чем на REL_MATCH. Прежняя версия сравнивала round(val, dec) и на round-half-even
+    Python'а ловила законное «0.119» против 0.1185 (MISMATCH без вины). Нижняя граница REL_MATCH
+    нужна, чтобы «0.1» не признавалось совпавшим с 0.083 — это и есть канал прачечной точности.
+    Оба правила — именованные константы: иначе мутационный тест не может их пощупать
+    (первая версия мутации тыкала в REL_MATCH и была бессильна: для «0.10»/0.083 связывающей
+    оказалась пол-ulp-проверка, и мутация ничего не меняла)."""
     dec = lit_decimals(lit)
-    tol = 0.5 * 10.0 ** (-dec) + 1e-12
-    return abs(round(float(val), dec) - float(lit)) <= tol
+    x, v = float(lit), float(val)
+    if abs(v - x) > HALF_ULP * 10.0 ** (-dec) + 1e-12:
+        return False
+    return abs(v - x) <= REL_MATCH * abs(v)
+
+
+def classify(val, lit, labels):
+    """Единственный путь классификации (его же гоняет selftest_classify — не копия).
+    GRID_LABEL: литерал — имя точки сетки (alpha=0.10), а не заявленное значение: на строках
+    вида «мощность 0.083 / 0.163 / 0.302 при alpha 0.05/0.10/0.15» сверщик без этого правила
+    принимает метки сетки за значения и даёт 3 ложных MISMATCH из 5 (замер первого прогона)."""
+    x = float(lit)
+    if any(abs(x - g) < 1e-12 for g in labels):
+        return "GRID_LABEL"
+    if lit_matches(lit, val):
+        rel = abs(float(val) - x) / abs(float(val)) if val else 0.0
+        return "COARSE" if rel > REL_INFO else "OK"
+    return "MISMATCH"
 
 
 def numeric_leaves(node, bag):
@@ -146,7 +171,7 @@ def numeric_leaves(node, bag):
     return bag
 
 
-def walk(node, parts, i, out):
+def walk(node, parts, i, out, labels=None):
     """Спуск по путям, где КЛЮЧИ МОГУТ СОДЕРЖАТЬ ТОЧКИ (сетка alpha: '0.3', '0.05').
     Простой `split('.')` даёт путь layers/18/diff/0/3/power и молча не находит значение —
     это и ловил selftest_resolve. Поэтому сопоставление «самое длинное ключевое слово вперёд»,
@@ -160,16 +185,21 @@ def walk(node, parts, i, out):
         key = ".".join(parts[i:j])
         found = False
         if key == "*":
-            for v in node.values():
-                found = walk(v, parts, j, out) or found
+            for k, v in node.items():
+                if labels is not None:
+                    try:
+                        labels.add(float(k))
+                    except ValueError:
+                        pass
+                found = walk(v, parts, j, out, labels) or found
         elif key in node:
-            found = walk(node[key], parts, j, out)
+            found = walk(node[key], parts, j, out, labels)
         if found:
             return True
     return False
 
 
-def resolve(art, ref):
+def resolve(art, ref, want_labels=False):
     """`layers.18.diff.0.3.power` / `layers.*.alpha_min80_mean_channel` -> список чисел.
     `*` понимается на ЛЮБОМ уровне пути, не только сразу после `layers`: форма
     `layers.18.mix.*.power` (звёздочка по сетке alpha) обязана разрешаться, иначе строка выглядит
@@ -183,9 +213,10 @@ def resolve(art, ref):
     if not layer_keys:
         return []
     out = []
+    labels = set() if want_labels else None
     for L in layer_keys:
-        walk(art["layers"][L], parts[2:], 0, out)
-    return out
+        walk(art["layers"][L], parts[2:], 0, out, labels)
+    return (out, labels) if want_labels else out
 
 
 KEY_RE = re.compile(r"layers\.(?:\*|\d+)(?:\.[A-Za-z0-9_*{}.,-]+)?")
@@ -208,19 +239,26 @@ def scan_docs(art):
             for m in KEY_RE.finditer(line):
                 for piece in re.split(r"\s*,\s*", m.group(0)):
                     refs.append(piece)
-            vals, wide = [], False
+            vals, labels = [], set()
+
+            def add(ref):
+                """Один канал ссылки: пустое разрешение НЕ должно уронить разбор
+                (resolve возвращает [] вместо None, иначе unpack падает на первой же
+                не-ссылке) -- поэтому проверка идёт ДО распаковки."""
+                got = resolve(art, ref, want_labels=True)
+                if not got:
+                    return
+                vv, ll = got
+                vals.extend(vv)
+                labels.update(ll)   # |= не работает: это локальная привязка в замыкании (UnboundLocalError)
+            # широкая ссылка: ноль в пороге не считается laundering (см. COARSE_WILDCARD)
+            wide = any(".*" in r for r in refs)
             for r in refs:
                 # {a,b}-раскрытие внутри ссылки
                 for br in re.finditer(r"\{([^}]*)\}", r):
                     for alt in br.group(1).split(","):
-                        v = resolve(art, r[:br.start()] + alt.strip() + r[br.end():])
-                        if v:
-                            vals += v
-                            wide = wide or (".*" in r)
-                v = resolve(art, re.sub(r"\{[^}]*\}", "0", r))
-                if v:
-                    vals += v
-                    wide = wide or (".*" in r)
+                        add(r[:br.start()] + alt.strip() + r[br.end():])
+                add(re.sub(r"\{[^}]*\}", "0", r))
             if not vals:
                 n_lines += 1
                 n_uncited += 1
@@ -231,17 +269,20 @@ def scan_docs(art):
                         if abs(v) > 0 and abs(v - float(lit)) <= NEAR_REL * abs(v)]
                 if not near:
                     continue
-                if any(lit_matches(lit, v) for v in near):
-                    if any(lit_decimals(lit) < 3 and abs(v - float(lit)) > 0 for v in near):
-                        # ссылка на несколько слоёв/сеток: «0.3» из {0.4, 0.3, ...} — это НЕ
-                        # прачечная точности, а нормальная запись одного из значений, поэтому
-                        # отдельный информационный класс (иначе шум тонной завалит сигнал)
-                        cls = "COARSE_WILDCARD" if wide else "COARSE"
-                        flags.append({"class": cls, "doc": rel, "line": i,
-                                      "lit": lit, "vals": sorted(set(near))[:6]})
+                # classify — единственный путь (его же гоняет selftest_classify).
+                # Приоритет оправдан: ссылка ведёт на несколько значений, и если ЛИТЕРАЛ
+                # совпадает хотя бы с одним из них (OK/GRID_LABEL) — он невиновен.
+                cs = [classify(v, lit, labels) for v in near]
+                if "OK" in cs or "GRID_LABEL" in cs:
+                    continue
+                if "COARSE" in cs:
+                    cls = "COARSE_WILDCARD" if wide else "COARSE"
+                elif "MISMATCH" in cs:
+                    cls = "MISMATCH"
                 else:
-                    flags.append({"class": "MISMATCH", "doc": rel, "line": i,
-                                  "lit": lit, "vals": sorted(set(near))[:6]})
+                    continue
+                flags.append({"class": cls, "doc": rel, "line": i,
+                              "lit": lit, "vals": sorted(set(near))[:6]})
     return n_lines, n_uncited
 
 
@@ -302,6 +343,58 @@ def selftest_mutation():
           "тест способен падать (не тавтология)")
 
 
+def selftest_classify():
+    """Известные ответы на арифметике классификации (до пересечения с доками). Ловит и то,
+    что сверщик слишком строг (законное «0.119» против 0.1185 стало MISMATCH из-за
+    round-half-even), и то, что слишком добр («0.1» против 0.083 = канал прачечной точности),
+    и ложный класс меток сетки (3 из 5 MISMATCH первого прогона)."""
+    cases = [
+        ((0.1185, "0.119", set()), "OK", "законное округление 4-го знака"),
+        ((1.0102, "1.0", set()), "COARSE", "лаундеринг точности (ровно 16.12)"),
+        ((0.3, "0.3", set()), "OK", "точное совпадение"),
+        ((0.083, "0.10", set()), "MISMATCH", "не то число, а не округление"),
+        ((0.083, "0.10", {0.05, 0.10, 0.15}), "GRID_LABEL", "метка сетки alpha"),
+        ((0.4, "0.3", set()), "MISMATCH", "соседний шаг сетки не считается"),
+        ((0.1185, "0.12", set()), "COARSE", "округление до 2 знаков теряет >0.5%"),
+        ((0.18, "0.2", set()), "MISMATCH", "пол-ulp пропускает, REL_MATCH — нет"),
+    ]
+    for (args, want, why) in cases:
+        got = classify(*args)
+        if got != want:
+            raise AssertionError(f"classify{args} = {got}, ждалось {want} ({why})")
+    if lit_matches("1.0", 1.2):
+        raise AssertionError("1.0 признано равным 1.2 — REL_MATCH слишком широк")
+    # и этот тест обязан мочь упасть ДВУМЯ независимыми дозами: (1) REL_INFO=0.9 открывает
+    # канал прачечной точности (COARSE-кейсы становятся OK); (2) HALF_ULP=0.0 требует побитового
+    # совпадения (законное «0.119» против 0.1185 становится MISMATCH). Ответ зафиксирован:
+    # обе дозы обязаны сломать хотя бы один эталонный кейс.
+    def breaks(what, name, val):
+        global REL_INFO, HALF_ULP
+        keep = globals()[name]
+        globals()[name] = val
+        try:
+            for (args, want, _why) in cases:
+                if classify(*args) != want:
+                    print(f"[selftest] мутация {what} ломает эталон ({args[1]} vs "
+                          f"{args[0]}): {classify(*args)} != {want} — тест способен падать")
+                    return True
+            return False
+        finally:
+            globals()[name] = keep
+
+    if not breaks("REL_INFO=0.9", "REL_INFO", 0.9):
+        raise AssertionError("REL_INFO=0.9 не ломает классификацию — прачечная точности "
+                             "не закрыта, тест бессилен")
+    if not breaks("HALF_ULP=0.0", "HALF_ULP", 0.0):
+        raise AssertionError("HALF_ULP=0.0 не ломает классификацию — тест бессилен")
+    if not breaks("REL_MATCH=0.5", "REL_MATCH", 0.5):
+        raise AssertionError("REL_MATCH=0.5 не ломает классификацию — тест бессилен")
+    if classify(0.083, "0.10", set()) != "MISMATCH" or classify(1.0102, "1.0", set()) != "COARSE":
+        raise AssertionError("после отката мутаций классификация не вернулась к эталону")
+    print(f"[selftest] classify: {len(cases)} известных ответов совпали; три мутации "
+          "ломают эталон, после отката — восстановлен — OK")
+
+
 def selftest_resolve(art):
     """Известный ответ ДО таблицы (AGENTS п.11d): разрешатель ссылок обязан находить то, что
     цитируют доки. Поймано им же: форма `layers.18.mix.*.power` до правки давала [] — т.е.
@@ -341,6 +434,7 @@ def selftest_resolve(art):
 def main():
     selftest_print()
     selftest_mutation()
+    selftest_classify()
     if not SRC.exists():
         die(f"нет артефакта {SRC}")
     art = json.loads(SRC.read_text(encoding="utf-8"))
@@ -350,7 +444,7 @@ def main():
         die("артефакт — смоук, реанализ публикаций по нему запрещён")
     selftest_resolve(art)
     if "--selftest" in sys.argv:
-        print("SELFTEST_ONLY_OK")
+        print("SELFTEST_OK")
         return
 
     # ---- A: опубликованный порог против пересчёта из опубликованной кривой ----------
