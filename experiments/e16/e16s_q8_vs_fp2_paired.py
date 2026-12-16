@@ -26,9 +26,9 @@ BUND = "/data/tlj_bundles"
 LAYERS = (4, 8, 12, 18, 23)   # ярлыки slab'ов 0..4, как в генераторе (e16s_trajlens_gen.py:73)
 N_PROMPTS = 32
 SEED = 20261216
-REVISION = "r3"   # r1 упал на assert про токены: он проверял неверное допущение (см. main)
+REVISION = "r5"   # r1 упал на assert про токены: он проверял неверное допущение (см. main)
 TRACK_NAME = f"exp16s_q8_fp2_paired_{REVISION}"
-LOG = "/tmp/e16s_q8_fp2_paired_r3.log"
+LOG = "/tmp/e16s_q8_fp2_paired_r5.log"
 OUT = "results/E16s/sb8_q8_vs_fp2_paired.json"
 
 # п.13: пик считается ДО загрузки. h читается посрезно (256x1024 fp32 = 1.0 МБ/срез),
@@ -71,16 +71,24 @@ def load(tag):
 
 
 def speed_per_prompt(z, toks):
-    """s[p, slab] = mean_t ||h_t - h_{t-1}|| по живым токенам; по mmap-срезам, без whole-h."""
-    n_slab = z["h"].shape[2]
-    out = np.zeros((toks.shape[1], n_slab), dtype=np.float64)
-    for p in range(toks.shape[1]):
-        live = np.nonzero(toks[:, p] >= 0)[0]
-        if live.size < 2:
-            continue
-        for li in range(n_slab):
-            hs = np.asarray(z["h"][live, p, li, :], dtype=np.float32)
-            out[p, li] = np.linalg.norm(np.diff(hs, axis=0), axis=1).mean()
+    """s[p, slab] = mean_t ||h_t - h_{t-1}||.
+
+    Загрузка ПО SLAB'AM, не по промптам. Первый вариант (r1..r3) резал mmap
+    fancy-индексом `h[live, p, li, :]` по 640 раз — это 164k отдельных take-выборок,
+    99 ГБ rchar и 691 с CPU при работе на ~1 с; убит на 12-й минуте. Slab-срез
+    h[:, :, li, :] = 33 МБ копируется один раз, весь пик ~70 МБ.
+    """
+    n_t, n_p, n_slab, _ = z["h"].shape
+    live = toks >= 0                       # (T, P); в этих бандлах всё живо
+    out = np.zeros((n_p, n_slab), dtype=np.float64)
+    for li in range(n_slab):
+        hs = np.asarray(z["h"][:, :, li, :], dtype=np.float32)     # (T, P, H) ~33 МБ
+        nrm = np.linalg.norm(np.diff(hs, axis=0), axis=2)          # (T-1, P)
+        m = live[1:, :]
+        for p in range(n_p):
+            if m[:, p].any():
+                out[p, li] = nrm[m[:, p], p].mean()
+        del hs, nrm
     return out
 
 
@@ -225,9 +233,13 @@ def main():
     for li, L in enumerate(LAYERS):
         for a, b in (("Q8", "FP2"), ("Q8", "FP"), ("FP2", "FP")):
             res["by_slab_speed"][f"L{L}_{a}_minus_{b}"] = paired(sp[a][:, li] - sp[b][:, li])
-    gates["gate_speed_selfdiff_zero"] = float(np.abs(
-        speed_per_prompt(zb["FP"], d["FP"]["toks"]) - sp["FP"]).max())
-    assert gates["gate_speed_selfdiff_zero"] < 1e-9, "speed не воспроизводится на одном входе"
+    # гейт с известным ответом: независимый пересчёт slab 0 для FP другим путём
+    # (покомпонентная сумма квадратов вместо np.linalg.norm) обязан совпасть
+    hs0 = np.asarray(zb["FP"]["h"][:, 0, 0, :], dtype=np.float64)   # промпт 0, slab 0
+    alt = float(np.sqrt(((np.diff(hs0, axis=0)) ** 2).sum(1)).mean())
+    gates["gate_speed_alt_formula_absdiff"] = float(abs(alt - sp["FP"][0, 0]))
+    assert gates["gate_speed_alt_formula_absdiff"] < 1e-6, \
+        f"две формулы скорости разошлись: {alt} vs {sp['FP'][0, 0]}"
 
     peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 / 1024
     art = {
@@ -257,7 +269,7 @@ def main():
     }
     art["meta"]["wall_s"] = round(time.time() - T0, 2)
     art["meta"]["finished_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
-    dump_json_atomic(OUT, art)
+    dump_json_atomic(art, OUT)   # сигнатура (obj, path)
 
     for k, v in res.items():
         if isinstance(v, dict) and "t" in v:
