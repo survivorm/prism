@@ -120,7 +120,11 @@ Q-CLOSURE, P1 R1B-ревью)
   «3 readout» понижается).
 
 ## 7. Машина
-- Скрипт: `experiments/e16/e16s_lopo_proj_floor.py`, REVISION r1.
+- Скрипт: `experiments/e16/e16s_lopo_proj_floor.py`, REVISION r2 (r1-прогон
+  16.12: артефакт записан полным, краш ПОСЛЕ dump в печатном цикле —
+  `res[L]` вместо `res[f"L{L}"]`, ключ int vs строка; ветки, влияющие на числа,
+  не были им затронуты; r2 = фикс печатного цикла + bump ревизии, числа обязаны
+  совпасть с r1 артефактом посимвольно кроме тайм-меток — сверка публикуется).
 - Трак-имя: `exp16s_lopo_proj_r1`, лог `/tmp/e16s_lopo_proj_r1.log`.
 - Артефакт: `results/E16s/sb8_lopo_proj_floor.json` (через `tools/artifact_io.dump_json_atomic`).
 - **Ядро: `prism/lopo.py`** (uказание оператора 16.12: общая математика в ядре,

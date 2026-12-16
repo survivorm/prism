@@ -39,9 +39,9 @@ N_PROMPTS = 32
 N_T = 256                      # шагов на промпт; наблюдаемая идёт по t >= 1
 N_ROWS = N_T - 1               # 255 строк на промпт
 SEED = 20261216
-REVISION = "r1"
+REVISION = "r2"
 TRACK_NAME = f"exp16s_lopo_proj_{REVISION}"
-LOG = "/tmp/e16s_lopo_proj_r1.log"
+LOG = "/tmp/e16s_lopo_proj_r2.log"
 OUT = "results/E16s/sb8_lopo_proj_floor.json"
 N_MC = 2000                    # MC-реплик (null и мощность)
 ALPHAS = (0.0, 0.025, 0.05, 0.10, 0.15, 0.20, 0.30, 0.50, 0.70)
@@ -353,9 +353,9 @@ def main():
     dump_json_atomic(art, OUT)
 
     for L in LAYERS:
-        am80 = res[L]["alpha_min80"]
+        am80 = res[f"L{L}"]["alpha_min80"]
         hits = " ".join(f"{k}={v}" for k, v in am80.items() if v is not None)
-        log(f"L{L}: dose_proj={res[L]['dose_proj']:.4f} | {hits or 'нет alpha_min80 на сетке'}")
+        log(f"L{L}: dose_proj={res[f'L{L}']['dose_proj']:.4f} | {hits or 'нет alpha_min80 на сетке'}")
     log(f"peak_rss_gb={art['meta']['peak_rss_gb']}")
     log(f"WROTE {OUT}")
     if tr is not None:
