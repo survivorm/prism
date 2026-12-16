@@ -225,7 +225,8 @@ def main():
             "splithalf_odd_mean": odd_mean,
             "splithalf_same_sign": bool(np.sign(even_mean) == np.sign(odd_mean)),
             "redundancy_label": "REPLICATED_BY_READOUT(3) x NULL_RULE(2); "
-                                "оси A(readout) + B(null-rule), split-half = ось C (robustness)",
+                                "оси A(readout) + B(null-rule), split-half = ось C (robustness); "
+                                "NULL_RULE(2) не в счёт репликации (P2 R1B)",
         }
         log(f"[slab L{L}] cos={cos_mean:.4f} dose_proj={dose_proj:.4f} "
             f"sd={res[f'L{L}']['proj_sd']:.4f}")
@@ -272,6 +273,28 @@ def main():
     except Exception as e:                                    # noqa: BLE001
         comp["_error"] = f"{type(e).__name__}: {e}"
 
+    # Правило решения (зафиксировано ДО данных, TZ §5, P1 R1B-ревью):
+    # mean-канал, mix-режим, CLUSTER-полоса (решающая) против скалярного
+    # layers.<L>.alpha_min80_mean_channel (аналитическая формула sb8 L249).
+    # Ниже = чувствительнее; None = +inf. ANSWER_YES = победа на >=3 из 5 slab'ов.
+    decision = {"rule": "ANSWER_YES if alpha_min80_LOPO(mean,mix,cluster,L) < "
+                        "alpha_min80_scalar_mean(L) на >=3 из 5 slab'ов; None=+inf",
+                "per_slab": {}, "wins": 0, "answer": None}
+    if "_error" not in comp:
+        for L in LAYERS:
+            lo = res[f"L{L}"]["alpha_min80"]["mix_cluster_mean"]
+            sc = comp[f"L{L}"]["alpha_min80_mean_channel"]
+            lo_v = float("inf") if lo is None else float(lo)
+            sc_v = float("inf") if sc is None else float(sc)
+            win = bool(lo_v < sc_v)
+            decision["per_slab"][f"L{L}"] = {"lopo": lo, "scalar": sc, "win": win}
+            decision["wins"] += int(win)
+        decision["answer"] = "ANSWER_YES" if decision["wins"] >= 3 else "ANSWER_NO"
+    else:
+        decision["answer"] = "UNDECIDABLE_NO_SCALAR_SOURCE"
+        log(f"[decision] нет скалярного источника: {comp['_error']}")
+    log(f"[decision] wins={decision['wins']}/5 -> {decision['answer']}")
+
     peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 / 1024
     art = {
         "meta": {
@@ -302,8 +325,12 @@ def main():
             "axes_note": "A = 3 readout-канала (mean/lvar/frac) одной LOPO-проекции; "
                         "B = 2 правила null (cluster vs row) — разные предположения о "
                         "единице вариации; C = split-half even/odd промпты (robustness). "
+                        "NULL_RULE(2) НЕ считается в счёт репликации (P2 R1B). "
                         "Данные те же (одни 8160 строк) — это НЕ репликация эксперимента "
                         "(METHODOLOGY_REDUNDANCY.md §2.4)",
+            "debts": ["CI-корреляции каналов mean/lvar/frac замерить ДО употребления "
+                      "REPLICATED_BY_READOUT(3) (п.11c: три свёртки одной проекции могут "
+                      "быть проекциями одного фактора) — P2 R1B"],
             "scope": "on-policy self-fit по сохранённым h; бандлы = discovery-набор "
                     "(те же 32 промпта, что и sb8) — мощность прибора, не подтверждение "
                     "вмешательства на holdout (AGENTS п.15)",
@@ -313,6 +340,7 @@ def main():
         "slabs": res,
         "gates_known_answer": gates,
         "comparison_scalar_channels": comp,
+        "decision": decision,
         "sanity": {
             "n_rows_per_slab": int(N_ROWS * N_PROMPTS),
             "n_prompts": N_PROMPTS,
