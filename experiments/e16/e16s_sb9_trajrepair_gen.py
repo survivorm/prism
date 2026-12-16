@@ -825,7 +825,7 @@ def main() -> int:
                      "репликация; ось C = even/odd split-half. Статус <= "
                      "CONCORDANT_PARTIAL.",
     }
-    artifact_io.dump_json_atomic(OUT, artifact)
+    artifact_io.dump_json_atomic(artifact, OUT)
     _log(f"артефакт: {OUT}")
     _log(f"SB9 wall={round(time.time() - _t0, 1)}s rss={rss_gb():.2f}G answer={answer}")
     tio_finish("ok")
