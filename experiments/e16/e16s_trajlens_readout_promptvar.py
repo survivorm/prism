@@ -23,10 +23,15 @@ for si in range(k_seeds)] — проверено по коду генерато�
 — диск, модель не грузится.
 
 Гейты известного ответа (п.11d, до данных, фиксированный сид 0):
-  G1_no_prompt_effect: iid-шум (σ²_p = 0) ⇒ ICC ≈ 0 и t_cluster/t_row ≈ 1
-     (терпимость MC 0.10 / 0.05 для одного фиксированного сида).
+  G1_no_prompt_effect: iid-шум (σ²_p = 0) ⇒ E[ICC_raw] = 0 и E[t_cluster/t_row] = 1.
+     Ревизия r2: в первой ревизии гейт был на ОДНОМ MC-выбросе с терпимостью 0.05
+     на ratio — и сам упал: при df(MS_b) = 31 MC-шум одного выброса ~25–45 %,
+     терпимость недостижима. Правильный «известный ответ» — среднее по
+     MC-выбросам: 1000 iid-реплик, |mean(ICC_raw)| < 0.03 и
+     |mean(ratio) − 1| < 0.05 (терпимости ≈ 3.7–8 MC-стандартных ошибок среднего).
   G2_injected_prompt: вброс σ²_p = 1/3 при σ²_w = 1 (истинный ICC = 0.25) ⇒
-     ICC_est ∈ [0.10, 0.40] и σ²_p_est ∈ [0.20, 0.50] (MC-терпимость).
+     ICC_est ∈ [0.10, 0.40] и σ²_p_est ∈ [0.20, 0.50] (MC-терпимость одного
+     выброса).
   G0_provenance: t_row, пересчитанный здесь из бандла, обязан совпасть с
      опубликованным results/E16s/sb8_trajlens_readout_rowlevel.json
      (by_scalar.<k>.all_t.<arm>.t) до 1e-6 — иначе мы читаем не то, что
@@ -103,13 +108,20 @@ def anova_prompt(d_row: np.ndarray) -> dict:
 
 def known_answer_gates() -> dict:
     rng = np.random.default_rng(G_SEED)
-    # G1: iid (σ²_p = 0, σ²_w = 1, сдвиг 0.5) — ICC ≈ 0, t_cluster ≈ t_row
-    d1 = (0.5 + rng.normal(0.0, 1.0, size=N_ROWS)).reshape(P_PROMPTS, A_SEEDS).ravel()
-    a1 = anova_prompt(d1)
-    g1 = {"icc": a1["icc"], "icc_raw": a1["icc_raw"],
-          "ratio_t_cluster_t_row": a1["t_cluster_anova"] / a1["t_row"],
-          "pass": bool(abs(a1["icc_raw"]) < 0.10
-                       and abs(a1["t_cluster_anova"] / a1["t_row"] - 1.0) < 0.05)}
+    # G1 (ревизия r2): MC-среднее по 1000 iid-реплик — E[ICC_raw] = 0, E[ratio] = 1
+    # (одного выброса недостаточно: df(MS_b) = 31 даёт MC-шум ratio ~25–45 %)
+    n_mc = 1000
+    iccs, ratios = [], []
+    for _ in range(n_mc):
+        d1 = (0.5 + rng.normal(0.0, 1.0, size=N_ROWS)).reshape(P_PROMPTS, A_SEEDS).ravel()
+        a1 = anova_prompt(d1)
+        iccs.append(a1["icc_raw"])
+        ratios.append(a1["t_cluster_anova"] / a1["t_row"])
+    icc_mean = float(np.mean(iccs))
+    ratio_mean = float(np.mean(ratios))
+    g1 = {"n_mc": n_mc, "mean_icc_raw": icc_mean,
+          "mean_ratio_t_cluster_t_row": ratio_mean,
+          "pass": bool(abs(icc_mean) < 0.03 and abs(ratio_mean - 1.0) < 0.05)}
     # G2: вброшенный промптный эффект σ²_p = 1/3 при σ²_w = 1 (истинный ICC = 0.25)
     mu_p = rng.normal(0.0, np.sqrt(1.0 / 3.0), size=P_PROMPTS)
     d2 = (mu_p[:, None] + rng.normal(0.0, 1.0, size=(P_PROMPTS, A_SEEDS))).ravel()
@@ -133,7 +145,7 @@ def main() -> int:
                                          capture_output=True, text=True).stdout.strip() or None,
             "seed": G_SEED}
 
-    cfg = {"script": script_rel, "device": "cpu-disk-only", "revision": "r1",
+    cfg = {"script": script_rel, "device": "cpu-disk-only", "revision": "r2",
            "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
            "script_sha": meta["script_sha"][:12], "seed": G_SEED}
     try:
@@ -142,7 +154,7 @@ def main() -> int:
         trackio = None
     if trackio is not None:
         try:
-            trackio.init(project="prism", name="tl_readout_promptvar_r1", group="E16s",
+            trackio.init(project="prism", name="tl_readout_promptvar_r2", group="E16s",
                          config={k: (v if isinstance(v, (int, float, bool)) else str(v))
                                  for k, v in cfg.items()})
             trackio.log({"t": 0.0, "stage": "start"}, step=0)
