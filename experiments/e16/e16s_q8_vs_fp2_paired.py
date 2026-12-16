@@ -26,9 +26,9 @@ BUND = "/data/tlj_bundles"
 LAYERS = (4, 8, 12, 18, 23)   # ярлыки slab'ов 0..4, как в генераторе (e16s_trajlens_gen.py:73)
 N_PROMPTS = 32
 SEED = 20261216
-REVISION = "r6"   # оси B+C + self-test гейтов
+REVISION = "r7"   # фикс KeyError: self-test dict в gates без p_perm
 TRACK_NAME = f"exp16s_q8_fp2_paired_{REVISION}"
-LOG = "/tmp/e16s_q8_fp2_paired_r6.log"
+LOG = "/tmp/e16s_q8_fp2_paired_r7.log"
 OUT = "results/E16s/sb8_q8_vs_fp2_paired.json"
 
 # п.13: пик считается ДО загрузки. h читается посрезно (256x1024 fp32 = 1.0 МБ/срез),
@@ -324,7 +324,8 @@ def main():
             "n_token_rows": int(d["Q8"]["toks"].shape[0]),
             "n_prompts": int(d["Q8"]["toks"].shape[1]),
             "tokens_identical_Q8_FP2": bool(gates["align_identical_token_prompts"] == N_PROMPTS),
-            "align_perm_p_max": max(v["p_perm"] for k, v in gates.items() if isinstance(v, dict)),
+            "align_perm_p_max": max(v["p_perm"] for v in gates.values()
+                          if isinstance(v, dict) and "p_perm" in v),
             "n_live_min": int(per["FP"]["n_live"].min()),
             "n_live_max": int(per["FP"]["n_live"].max()),
         },
