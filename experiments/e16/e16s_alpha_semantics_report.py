@@ -59,6 +59,11 @@ DOCS = [
     "docs/TZ_E16S_SB8_ABSBENCH.md",
 ]
 NEAR_REL = 0.30                   # «близок к значению» для класса MISMATCH
+# Шаблоны таблицы — с КОНСТОЙ слотов: два первых прогона умерли на рассинхроне формата
+# (10 слотов против 9 полей, потом 'e' на строке), т.е. печатающий код обязан проверяться
+# до данных (AGENTS п.11d: гейт с ответом, известным заранее).
+FMT_HDR = "{:<4}" + "{:>12}" * 6 + "{:>21}{:>21}"
+FMT_ROW = "{:<4}" + "{:>12}" * 5 + "{:>12.2e}" + "{:>21}{:>21}"
 
 fails, warns, flags = [], [], []
 
@@ -183,7 +188,25 @@ def scan_docs(art):
     return n_lines, n_uncited
 
 
+def selftest_print():
+    """Печатный код проверяется ДО данных: фикстуры обязаны форматоваться, а конста слотов —
+    совпадать с числом полей. Ответ известен заранее: 9 полей, 9 слотов, обе строки печатаются."""
+    fix = ["4", 0.4091, 0.4091, 0.3, None, 0.139, 1.19e-07, "1.0/None", "None/0.5"]
+    if len(fix) != 9:
+        raise AssertionError("фикстура не 9 полей — тест бессмысленен")
+    if FMT_HDR.count("{") != 9 or FMT_ROW.count("{") != 9:
+        raise AssertionError(f"конта слотов: hdr={FMT_HDR.count('{')} row={FMT_ROW.count('{')}, ждалось 9")
+    for fmt, vals in ((FMT_HDR, list(fix)), (FMT_ROW, fix)):
+        line = fmt.format(*vals)
+        if len(line.split()) < 8:
+            raise AssertionError("строка распалась — поля потеряны")
+    if "1.19e-07" not in FMT_ROW.format(*fix):
+        raise AssertionError("научная нотация в f32_gap не печатается")
+    print("[selftest] печатный код: 9 полей / 9 слотов, фикстуры форматуются — OK")
+
+
 def main():
+    selftest_print()
     if not SRC.exists():
         die(f"нет артефакта {SRC}")
     art = json.loads(SRC.read_text(encoding="utf-8"))
@@ -274,10 +297,13 @@ def main():
           % (prov["disk_matches_artifact"], str(prov["reconstructed_from"])[:12]))
     hdr = ("L", "alpha_min80", "recomp", "diff80", "mix80", "null_sd",
            "f32_gap", "halves odd(mix/diff)", "halves even(mix/diff)")
-    print(("{:<4}" + "{:>12}" * 5 + "{:>12.2e}" + "{:>21}{:>21}").format(*hdr))
+    if FMT_HDR.count("{") != len(hdr) or FMT_ROW.count("{") != 9:
+        die(f"шаблон таблицы рассинхронизирован с данными: hdr={FMT_HDR.count('{')}/"
+            f"{len(hdr)} row={FMT_ROW.count('{')}/9")
+    print(FMT_HDR.format(*hdr))
     for L in LAYERS:
         r = tab[L]
-        print(("{:<4}" + "{:>12}" * 5 + "{:>12.2e}" + "{:>21}{:>21}").format(
+        print(FMT_ROW.format(
             L, r["alpha_min80_mean_channel"], r["alpha_min80_recomputed"],
             r["alpha_detectable80_var_diff"], r["alpha_detectable80_var_mix"],
             r["null_sd"], r["scale_f32_gap"],
