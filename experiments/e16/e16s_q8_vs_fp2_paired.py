@@ -26,9 +26,9 @@ BUND = "/data/tlj_bundles"
 LAYERS = (4, 8, 12, 18, 23)   # ярлыки slab'ов 0..4, как в генераторе (e16s_trajlens_gen.py:73)
 N_PROMPTS = 32
 SEED = 20261216
-REVISION = "r2"   # r1 упал на assert про токены: он проверял неверное допущение (см. main)
+REVISION = "r3"   # r1 упал на assert про токены: он проверял неверное допущение (см. main)
 TRACK_NAME = f"exp16s_q8_fp2_paired_{REVISION}"
-LOG = "/tmp/e16s_q8_fp2_paired_r2.log"
+LOG = "/tmp/e16s_q8_fp2_paired_r3.log"
 OUT = "results/E16s/sb8_q8_vs_fp2_paired.json"
 
 # п.13: пик считается ДО загрузки. h читается посрезно (256x1024 fp32 = 1.0 МБ/срез),
@@ -85,11 +85,18 @@ def speed_per_prompt(z, toks):
 
 
 def paired(diff, seed=SEED):
-    """Один парный канал + гейт с известным ответом (п.11d): t scipy == ручная формула."""
+    """Один парный канал + гейт с известным ответом (п.11d): t scipy == ручная формула.
+
+    dtype обязано быть float64: среднее по float32-массиву остаётся float32, и первый же
+    прогон r2 это и поймал (t scipy -2.6526710987 против ручной -2.6526710843, т.е.
+    расхождение 5e-9 relative = уровень float32, а не float64). Ядро даблится по чанку,
+    весь стор остаётся float32 (п.13в).
+    """
+    diff = np.asarray(diff, dtype=np.float64)
     n = diff.size
     t, pval = stats.ttest_1samp(diff, 0.0)
     t_manual = diff.mean() / (diff.std(ddof=1) / np.sqrt(n))
-    assert abs(float(t) - float(t_manual)) < 1e-9, f"t scipy {t} != ручной {t_manual}"
+    assert abs(float(t) - float(t_manual)) < 1e-12, f"t scipy {t} != ручной {t_manual}"
     rng = np.random.default_rng(seed)
     boot = np.array([diff[rng.integers(0, n, n)].mean() for _ in range(4000)])
     return {
@@ -175,9 +182,9 @@ def main():
         toks = d[tag]["toks"]
         live = [toks[:, p] >= 0 for p in range(N_PROMPTS)]
         per[tag] = {
-            "mean_nll_live": np.array([d[tag]["nll"][:, p][m].mean() for p, m in enumerate(live)]),
-            "mean_ent_live": np.array([d[tag]["ent"][:, p][m].mean() for p, m in enumerate(live)]),
-            "mean_margin_live": np.array([d[tag]["margin"][:, p][m].mean() for p, m in enumerate(live)]),
+            "mean_nll_live": np.array([d[tag]["nll"][:, p][m].mean() for p, m in enumerate(live)], dtype=np.float64),
+            "mean_ent_live": np.array([d[tag]["ent"][:, p][m].mean() for p, m in enumerate(live)], dtype=np.float64),
+            "mean_margin_live": np.array([d[tag]["margin"][:, p][m].mean() for p, m in enumerate(live)], dtype=np.float64),
             "n_live": np.array([int(m.sum()) for m in live]),
         }
     # маскирование «живых» токенов в этих бандлах — noop: ни одного -1 (проверено).
