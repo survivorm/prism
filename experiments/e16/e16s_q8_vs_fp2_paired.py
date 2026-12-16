@@ -26,15 +26,18 @@ BUND = "/data/tlj_bundles"
 LAYERS = (4, 8, 12, 18, 23)   # ярлыки slab'ов 0..4, как в генераторе (e16s_trajlens_gen.py:73)
 N_PROMPTS = 32
 SEED = 20261216
-REVISION = "r1"
+REVISION = "r2"   # r1 упал на assert про токены: он проверял неверное допущение (см. main)
 TRACK_NAME = f"exp16s_q8_fp2_paired_{REVISION}"
-LOG = "/tmp/e16s_q8_fp2_paired_r1.log"
+LOG = "/tmp/e16s_q8_fp2_paired_r2.log"
 OUT = "results/E16s/sb8_q8_vs_fp2_paired.json"
 
 # п.13: пик считается ДО загрузки. h читается посрезно (256x1024 fp32 = 1.0 МБ/срез),
 # в RAM живут только toks/nll/ent/margin (по ~0.2 МБ на тег) и агрегаты.
+# п.13: пик считается ДО загрузки. h читается посрезно (256x1024 fp32 = 1.0 МБ/срез),
+# в RAM живут только toks/nll/ent/margin (по ~0.2 МБ на тег) и агрегаты.
 PEAK_GB = 0.6
 MIN_AVAIL_GB = 4.0
+N_PERM = 200          # контроль выравнивания: выровненная перестановка против случайных
 
 T0 = time.time()
 
@@ -100,6 +103,30 @@ def paired(diff, seed=SEED):
     }
 
 
+def alignment_gate(d):
+    """Парный дизайн держится на «столбец p = тот же промпт». Ид промптов в бандл не
+    пишут (поля: toks/h/ent/margin/top10/nll/step_len/n_keep), поэтому выравнивание
+    измеряется: |rho| по поколоночному среднему обязан превосходить максимум |rho|
+    после N_PERM случайных перестановок (известный ответ, п.11d).
+
+    Второй канал — энтропия (не связанная с nll величина), тоже с перестановкой.
+    """
+    rng = np.random.default_rng(SEED)
+    out = {}
+    for key in ("nll", "ent"):
+        col = {tag: np.asarray(d[tag][key]).mean(0) for tag in d}
+        for a, b in (("FP", "FP2"), ("FP", "Q8"), ("Q4", "Q8"), ("FP", "Q4")):
+            r_al = float(stats.pearsonr(col[a], col[b])[0])
+            sh = [abs(stats.pearsonr(col[a], col[b][rng.permutation(col[b].size)])[0])
+                  for _ in range(N_PERM)]
+            p = (sum(s >= abs(r_al) for s in sh) + 1) / (len(sh) + 1)
+            out[f"{key}_{a}_vs_{b}"] = {"rho_aligned": r_al, "rho_perm_max": float(max(sh)),
+                                        "p_perm": float(p), "aligned_beats_all_perms": bool(abs(r_al) > max(sh))}
+            assert abs(r_al) > max(sh), f"выравнивание колонок не доказано: {key} {a}/{b}"
+            assert p < 0.05, f"p перестановки не значимо: {key} {a}/{b} p={p}"
+    return out
+
+
 def main():
     avail = avail_gb()
     log(f"[start] avail={avail:.1f}GB peak_est={PEAK_GB}GB sha={script_sha()[:12]} "
@@ -133,10 +160,15 @@ def main():
     for tag in ("FP", "FP2", "Q4", "Q8"):
         d[tag], zb[tag] = load(tag)
 
-    # парный тест законен только на тех же токенах того же промпта
-    same_tok = all(bool(np.array_equal(d["Q8"]["toks"][p], d["FP2"]["toks"][p]))
-                   for p in range(N_PROMPTS))
-    assert same_tok, "токены Q8 и FP2 разошлись — парный дизайн некорректен"
+    # ПАРИНОСТЬ ПО ПРОМПТУ, НЕ ПО ТОКЕНУ. Замер (не допущение): одинаковых токенов между
+    # руками нет вовсе — Q8 vs FP 0/32, FP2 vs FP 0/32. Каждая рука генерирует СВОЙ
+    # текст, поэтому покомпонентное сравнение nll незаконно; законно сравнение
+    # поколамненных средних при подтверждённом выравнивании колонок (гейт ниже).
+    ident = sum(bool(np.array_equal(d["Q8"]["toks"][p], d["FP2"]["toks"][p]))
+                for p in range(N_PROMPTS))
+    log(f"[align] одинаковых токенами промптов Q8/FP2: {ident}/32 — парность только по промпту")
+    gates = {"align_identical_token_prompts": int(ident)}
+    gates.update(alignment_gate(d))
 
     per = {}
     for tag in ("FP", "FP2", "Q4", "Q8"):
@@ -148,12 +180,15 @@ def main():
             "mean_margin_live": np.array([d[tag]["margin"][:, p][m].mean() for p, m in enumerate(live)]),
             "n_live": np.array([int(m.sum()) for m in live]),
         }
-    for tag in ("FP2", "Q4", "Q8"):
-        assert np.array_equal(per[tag]["n_live"], per["FP"]["n_live"]), \
-            f"{tag}: число живых токенов не совпадает с FP — парный тест по nll некорректен"
+    # маскирование «живых» токенов в этих бандлах — noop: ни одного -1 (проверено).
+    # Кто раньше говорил «nll по живым токенам» — это «по всем 256 сгенерированным».
+    n_live_all = np.concatenate([per[t]["n_live"] for t in per])
+    gates["n_live_unique"] = sorted(set(int(x) for x in n_live_all))
+    assert float((np.concatenate([d[t]["toks"].ravel() for t in d]) < 0).mean()) == 0.0, \
+        "в бандлах появились padding-токены, определение наблюдаемой поехало"
 
     stage("paired_readout")
-    res, gates = {}, {}
+    res = {}
     for key in ("mean_nll_live", "mean_ent_live", "mean_margin_live"):
         for a, b in (("Q8", "FP2"), ("Q8", "FP"), ("Q4", "FP"), ("FP2", "FP")):
             res[f"{a}_minus_{b}_{key}"] = paired(per[a][key] - per[b][key])
@@ -196,7 +231,8 @@ def main():
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "finished_at": None, "wall_s": None,
             "bundles": {t: os.path.join(BUND, f"tlj_disc_{t}.npz") for t in ("FP", "FP2", "Q4", "Q8")},
-            "unit": "prompt (32); наблюдаемые: средний nll/ent/margin по живым токенам, скорость по h",
+            "unit": "prompt (32); наблюдаемые: средний nll/ent/margin по 256 сгенерированным токенам, скорость по h",
+        "pairing": "по столбцу (промпт); по токенам парности НЕТ (каждая рука генерирует свой текст)",
             "slab_labels": list(LAYERS),
             "peak_est_gb": PEAK_GB, "peak_rss_gb": round(peak_rss, 3),
             "why": "внешний ревью: «не значима» и «не отличить от смены сида» — разные утверждения",
@@ -206,7 +242,8 @@ def main():
         "sanity": {
             "n_token_rows": int(d["Q8"]["toks"].shape[0]),
             "n_prompts": int(d["Q8"]["toks"].shape[1]),
-            "tokens_identical_Q8_FP2": bool(same_tok),
+            "tokens_identical_Q8_FP2": bool(gates["align_identical_token_prompts"] == N_PROMPTS),
+            "align_perm_p_max": max(v["p_perm"] for k, v in gates.items() if isinstance(v, dict)),
             "n_live_min": int(per["FP"]["n_live"].min()),
             "n_live_max": int(per["FP"]["n_live"].max()),
         },
