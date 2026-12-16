@@ -26,13 +26,11 @@ BUND = "/data/tlj_bundles"
 LAYERS = (4, 8, 12, 18, 23)   # ярлыки slab'ов 0..4, как в генераторе (e16s_trajlens_gen.py:73)
 N_PROMPTS = 32
 SEED = 20261216
-REVISION = "r7"   # фикс KeyError: self-test dict в gates без p_perm
+REVISION = "r8"   # внешний ревью P1: оси/статус §2.4 рядом с числами + числитель ratio; P2: дублик. комментарий
 TRACK_NAME = f"exp16s_q8_fp2_paired_{REVISION}"
-LOG = "/tmp/e16s_q8_fp2_paired_r7.log"
+LOG = "/tmp/e16s_q8_fp2_paired_r8.log"
 OUT = "results/E16s/sb8_q8_vs_fp2_paired.json"
 
-# п.13: пик считается ДО загрузки. h читается посрезно (256x1024 fp32 = 1.0 МБ/срез),
-# в RAM живут только toks/nll/ent/margin (по ~0.2 МБ на тег) и агрегаты.
 # п.13: пик считается ДО загрузки. h читается посрезно (256x1024 fp32 = 1.0 МБ/срез),
 # в RAM живут только toks/nll/ent/margin (по ~0.2 МБ на тег) и агрегаты.
 PEAK_GB = 0.6
@@ -264,6 +262,9 @@ def main():
             diff = per[a][key] - per[b][key]
             row = paired(diff)
             row.update(extra_channels(diff))
+            # §2.4 (METHODOLOGY_REDUNDANCY.md): список осей рядом с числом, не подразумевания.
+            # 4 оценщика (t/sign/randomization/boot-CI) на тех же 32 рядах = одна ось B.
+            row["redundancy_label"] = "REPLICATED_BY_ESTIMATOR(4)"
             res[f"{a}_minus_{b}_{key}"] = row
             per_prompt_rows[f"{a}_minus_{b}_{key}"] = [float(x) for x in diff]
 
@@ -282,8 +283,15 @@ def main():
         "mean_seed_shift": float(sd_seed.mean()),
         "dose_Q8_vs_FP": float(q8_fp.mean()),
         "dose_Q8_vs_FP2": float((q8_fp - sd_seed).mean()),
-        "ratio_dose_over_seed_sd": float(abs((q8_fp - sd_seed).mean()) / sd_seed.std(ddof=1)),
-        "note": "один t эквивалентность не доказывает; публикуется отношение дозы к шуму сида и CI",
+        # P1 внешнего ревью r1: старый ratio_dose_over_seed_sd брал в числителе
+        # |dose_Q8_vs_FP2| — значимую разность рук, т.е. НЕ меру эквивалентности.
+        # Теперь оба отношения с явными именами и разными числителями.
+        "distance_Q8_from_FP2_arm_in_seed_sd_units": float(abs((q8_fp - sd_seed).mean()) / sd_seed.std(ddof=1)),
+        "ratio_Q8_dose_vs_seed_sd": float(abs(q8_fp.mean()) / sd_seed.std(ddof=1)),
+        "note": "ratio_Q8_dose_vs_seed_sd (числитель dose_Q8_vs_FP) — отношение урона Q8 "
+                "к шуму смены сида; distance_... — дистанция от FP2-руки в sd-единицах, "
+                "разность рук значима (t=-2.65) и мерой эквивалентности НЕ является; "
+                "один t эквивалентность не доказывает",
     }
 
     stage("paired_speed_by_slab")
@@ -291,7 +299,9 @@ def main():
     res["by_slab_speed"] = {}
     for li, L in enumerate(LAYERS):
         for a, b in (("Q8", "FP2"), ("Q8", "FP"), ("FP2", "FP")):
-            res["by_slab_speed"][f"L{L}_{a}_minus_{b}"] = paired(sp[a][:, li] - sp[b][:, li])
+            row = paired(sp[a][:, li] - sp[b][:, li])
+            row["redundancy_label"] = "REPLICATED_BY_ESTIMATOR(2)"   # только t + boot-CI
+            res["by_slab_speed"][f"L{L}_{a}_minus_{b}"] = row
     # гейт с известным ответом: независимый пересчёт slab 0 для FP другим путём
     # (покомпонентная сумма квадратов вместо np.linalg.norm) обязан совпасть
     hs0 = np.asarray(zb["FP"]["h"][:, 0, 0, :], dtype=np.float64)   # промпт 0, slab 0
@@ -314,6 +324,12 @@ def main():
             "slab_labels": list(LAYERS),
             "peak_est_gb": PEAK_GB, "peak_rss_gb": round(peak_rss, 3),
             "why": "внешний ревью: «не значима» и «не отличить от смены сида» — разные утверждения",
+            "axes": ["A", "B", "E"],
+            "axes_note": "A = readout (nll/ent/margin/speed), B = оценщик (paired-t, sign, "
+                        "randomization, boot-CI — на тех же 32 рядах, одна ось), "
+                        "E = контроль (FP2-vs-FP = смена сида); split-half even/odd = "
+                        "только robustness-чек (те же данные), репликацией не считается "
+                        "(METHODOLOGY_REDUNDANCY.md §2.4, п.1)",
         },
         "pairs": res,
         "per_prompt_diff": per_prompt_rows,   # ряды — чтобы числа пересчитывались без прогона
