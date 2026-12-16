@@ -37,6 +37,7 @@
   внешнему ревью (AGENTS п.11e, прецедент 16.12).
 
 Запуск: ./run_one.sh sb8_alpha_report .venv/bin/python experiments/e16/e16s_alpha_semantics_report.py
+Только печатные самотесты (без артефакта): тот же скрипт с --selftest.
 RSS < 100 МБ (читает 23 КБ JSON), моделей не грузит.
 """
 import json
@@ -64,6 +65,24 @@ NEAR_REL = 0.30                   # «близок к значению» для 
 # до данных (AGENTS п.11d: гейт с ответом, известным заранее).
 FMT_HDR = "{:<4}" + "{:>12}" * 6 + "{:>21}{:>21}"
 FMT_ROW = "{:<4}" + "{:>12}" * 5 + "{:>12.2e}" + "{:>21}{:>21}"
+HDR = ("L", "alpha_min80", "recomp", "diff80", "mix80", "null_sd",
+       "f32_gap", "halves odd(mix/diff)", "halves even(mix/diff)")
+
+
+def cell(x):
+    """None (порог не достигнут в пределах сетки) обязан печататься, а не ронять .format:
+    у alpha_detectable80_var_mix значение None во ВСЕХ слоях, на этом и упал прогон."""
+    return "None" if x is None else x
+
+
+def row_str(L, r):
+    """Единственный путь печати строки — его же гоняет selftest_print (тот же код, не копия)."""
+    return FMT_ROW.format(
+        L, cell(r["alpha_min80_mean_channel"]), cell(r["alpha_min80_recomputed"]),
+        cell(r["alpha_detectable80_var_diff"]), cell(r["alpha_detectable80_var_mix"]),
+        cell(r["null_sd"]), cell(r["scale_f32_gap"]),
+        f"{r['halves']['odd']['mix']}/{r['halves']['odd']['diff']}",
+        f"{r['halves']['even']['mix']}/{r['halves']['even']['diff']}")
 
 fails, warns, flags = [], [], []
 
@@ -189,24 +208,68 @@ def scan_docs(art):
 
 
 def selftest_print():
-    """Печатный код проверяется ДО данных: фикстуры обязаны форматоваться, а конста слотов —
-    совпадать с числом полей. Ответ известен заранее: 9 полей, 9 слотов, обе строки печатаются."""
-    fix = ["4", 0.4091, 0.4091, 0.3, None, 0.139, 1.19e-07, "1.0/None", "None/0.5"]
-    if len(fix) != 9:
-        raise AssertionError("фикстура не 9 полей — тест бессмысленен")
-    if FMT_HDR.count("{") != 9 or FMT_ROW.count("{") != 9:
-        raise AssertionError(f"конта слотов: hdr={FMT_HDR.count('{')} row={FMT_ROW.count('{')}, ждалось 9")
-    for fmt, vals in ((FMT_HDR, list(fix)), (FMT_ROW, fix)):
-        line = fmt.format(*vals)
-        if len(line.split()) < 8:
-            raise AssertionError("строка распалась — поля потеряны")
-    if "1.19e-07" not in FMT_ROW.format(*fix):
+    """Печатный код проверяется ДО данных, И ТЕМ ЖЕ кодом, которым печатается прогон.
+    Ответ известен заранее: 9 полей, 9 слотов, None в mix80 печатается, ширина строки равна
+    ширине заголовка. Поймано этим тестом: TypeError на None (у mix-порога он во всех слоях)."""
+    fix = {"alpha_min80_mean_channel": 0.4091, "alpha_min80_recomputed": 0.4091,
+           "alpha_detectable80_var_diff": 0.3, "alpha_detectable80_var_mix": None,
+           "null_sd": 0.139, "scale_f32_gap": 1.19e-07,
+           "halves": {"odd": {"mix": 1.0, "diff": None}, "even": {"mix": None, "diff": 0.5}}}
+    if FMT_HDR.count("{") != len(HDR) or FMT_ROW.count("{") != 9:
+        raise AssertionError(f"конта слотов: hdr={FMT_HDR.count('{')}/{len(HDR)} "
+                             f"row={FMT_ROW.count('{')}/9")
+    line = row_str("4", fix)
+    if len(line) != len(FMT_HDR.format(*HDR)):
+        raise AssertionError(f"ширина строки {len(line)} != ширины заголовка "
+                             f"{len(FMT_HDR.format(*HDR))} — поля потеряны")
+    if "None" not in line:
+        raise AssertionError("None-порог не напечатался (молчание = потерянный столбец)")
+    if "1.19e-07" not in line:
         raise AssertionError("научная нотация в f32_gap не печатается")
-    print("[selftest] печатный код: 9 полей / 9 слотов, фикстуры форматуются — OK")
+    if "1.0/None" not in line or "None/0.5" not in line:
+        raise AssertionError("halves-колонки не напечатались")
+    print("[selftest] печатный код: 9 полей / 9 слотов, None и 1.19e-07 формуются, "
+          f"ширина {len(line)} == заголовку — OK")
+
+
+def selftest_mutation():
+    """Проверка, что selftest_print МОЖЕТ упасть. Без неё это моя тавтология — ровно тот класс,
+    что сидел в G3b прод-скрипта (max|0-0| не мог краснеть). Ответ зафиксирован: обе мутации
+    обязаны убить тест, иначе сам тест бессилен."""
+    global FMT_ROW, cell
+    keep_fmt, keep_cell = FMT_ROW, cell
+    try:
+        FMT_ROW = keep_fmt + "{:>5}"
+        try:
+            selftest_print()
+            fell_fmt = False
+        except AssertionError:
+            fell_fmt = True
+        if not fell_fmt:
+            raise AssertionError("мутация 'лишний слот' не убивает selftest — тест бессилен")
+    finally:
+        FMT_ROW = keep_fmt
+    try:
+        cell = lambda x: x
+        try:
+            selftest_print()
+            fell_none = False
+        except TypeError:
+            fell_none = True
+        if not fell_none:
+            raise AssertionError("мутация 'None печатается как есть' не убивает selftest")
+    finally:
+        cell = keep_cell
+    print("[selftest] мутации: лишний слот -> AssertionError, None -> TypeError — "
+          "тест способен падать (не тавтология)")
 
 
 def main():
     selftest_print()
+    selftest_mutation()
+    if "--selftest" in sys.argv:
+        print("SELFTEST_ONLY_OK")
+        return
     if not SRC.exists():
         die(f"нет артефакта {SRC}")
     art = json.loads(SRC.read_text(encoding="utf-8"))
@@ -295,20 +358,13 @@ def main():
           f"gates_failed={len(gates.get('failed', []))}")
     print("[провенанс] disk==artifact:%s восстановлен из commit=%s"
           % (prov["disk_matches_artifact"], str(prov["reconstructed_from"])[:12]))
-    hdr = ("L", "alpha_min80", "recomp", "diff80", "mix80", "null_sd",
-           "f32_gap", "halves odd(mix/diff)", "halves even(mix/diff)")
+    hdr = HDR
     if FMT_HDR.count("{") != len(hdr) or FMT_ROW.count("{") != 9:
         die(f"шаблон таблицы рассинхронизирован с данными: hdr={FMT_HDR.count('{')}/"
             f"{len(hdr)} row={FMT_ROW.count('{')}/9")
     print(FMT_HDR.format(*hdr))
     for L in LAYERS:
-        r = tab[L]
-        print(FMT_ROW.format(
-            L, r["alpha_min80_mean_channel"], r["alpha_min80_recomputed"],
-            r["alpha_detectable80_var_diff"], r["alpha_detectable80_var_mix"],
-            r["null_sd"], r["scale_f32_gap"],
-            f"{r['halves']['odd']['mix']}/{r['halves']['odd']['diff']}",
-            f"{r['halves']['even']['mix']}/{r['halves']['even']['diff']}"))
+        print(row_str(L, tab[L]))
     print("[кривая L18] diff:", {a: tab["18"]["diff_power"][a]
                                  for a in tab["18"]["diff_power"]})
     print("[кривая L18] mix :", {a: tab["18"]["mix_power"][a]
