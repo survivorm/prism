@@ -200,6 +200,10 @@ def main():
         log(f"FATAL avail={avail:.1f}GB < пик {PEAK_GB} + резерв {MIN_AVAIL_GB}")
         sys.exit(3)
 
+    # self-test каналов исполняется ДО чтения бандлов: падение должно быть раньше чисел
+    gates_self = selftest_extra_channels()
+    log(f"[selftest] extra_channels: {gates_self}")
+
     tr = None
     try:
         import trackio
@@ -253,8 +257,6 @@ def main():
         "в бандлах появились padding-токены, определение наблюдаемой поехало"
 
     stage("paired_readout")
-    gates_self = selftest_extra_channels()
-    log(f"[selftest] extra_channels: {gates_self}")
     res = {}
     per_prompt_rows = {}
     for key in ("mean_nll_live", "mean_ent_live", "mean_margin_live"):
