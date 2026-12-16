@@ -595,7 +595,6 @@ def main() -> int:
     _log("M0 raw Q4-greedy...")
     m0_tok = gen_greedy(q_model, ids_batch)[:, PREFIX_LEN:PREFIX_LEN + MAX_NEW]
     m0_tokens = m0_tok.tolist()
-    del m0_tok
 
     # hook на lm_head Q4
     hook = RepairHook()
