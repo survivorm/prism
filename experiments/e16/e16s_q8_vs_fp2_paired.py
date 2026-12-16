@@ -26,9 +26,9 @@ BUND = "/data/tlj_bundles"
 LAYERS = (4, 8, 12, 18, 23)   # ярлыки slab'ов 0..4, как в генераторе (e16s_trajlens_gen.py:73)
 N_PROMPTS = 32
 SEED = 20261216
-REVISION = "r5"   # r1 упал на assert про токены: он проверял неверное допущение (см. main)
+REVISION = "r6"   # оси B+C + self-test гейтов
 TRACK_NAME = f"exp16s_q8_fp2_paired_{REVISION}"
-LOG = "/tmp/e16s_q8_fp2_paired_r5.log"
+LOG = "/tmp/e16s_q8_fp2_paired_r6.log"
 OUT = "results/E16s/sb8_q8_vs_fp2_paired.json"
 
 # п.13: пик считается ДО загрузки. h читается посрезно (256x1024 fp32 = 1.0 МБ/срез),
@@ -90,6 +90,56 @@ def speed_per_prompt(z, toks):
                 out[p, li] = nrm[m[:, p], p].mean()
         del hs, nrm
     return out
+
+
+def extra_channels(diff):
+    """Оси B и C для тех же рядов: знаковый/перестановочный p (B) и сплит-хелф (C).
+
+    Без них вывод держался бы на одном канале (одна t-формула + бутстрап внутри неё).
+    """
+    n = diff.size
+    n_neg = int((diff < 0).sum())
+    # B: знак (знаковый критерий) и точный перестановочный p по всем 2^n знакам не берём —
+    #    берём перестановку знаков (randomization test), ответ при нулевой дозе = номинал
+    rng = np.random.default_rng(SEED)
+    signs = rng.choice([-1.0, 1.0], size=(20000, n))
+    perm_stat = np.abs((diff * signs).mean(1))
+    p_perm = float((np.sum(perm_stat >= abs(diff.mean())) + 1) / (perm_stat.size + 1))
+    p_sign = float(stats.binomtest(n_neg, n, 0.5, alternative="two-sided").pvalue)
+    # C: сплит-хелф по чётным/нечётным промптам (разные данные, не разные оценщики)
+    even, odd = diff[0::2], diff[1::2]
+    return {"p_sign_test": p_sign, "p_randomization": p_perm,
+            "n_neg": n_neg, "n": n,
+            "splithalf_even": float(even.mean()), "splithalf_odd": float(odd.mean()),
+            "splithalf_spread": float(abs(even.mean() - odd.mean())),
+            "splithalf_same_sign": bool(np.sign(even.mean()) == np.sign(odd.mean()))}
+
+
+def selftest_extra_channels():
+    """Гейт с заранее известным ответом (п.11d) — ДО данных, падает до чисел.
+
+    Ожидаемые ответы зафиксированы до данных и ВЫВОДИМЫ, а не подогнаны:
+      * нулевой ряд: randomization p == 1.0 ровно (все перестановки дают тот же |mean|=0),
+        сплит-хелф spread == 0.0 ровно, n_neg == 0;
+      * знаковый тест на ТОЧНЫХ нулях вырожден (ноль не «минус»), p обязан быть мал,
+        и это ожидаемый артефакт определения, а не баг — поэтому он публикуется,
+        а не используется как утверждение;
+      * ряд из единиц: randomization p ~= 1/20001 (больше |mean| быть не может);
+      * 24 вниз / 8 вверх: n_neg == 24, знаковый p < 0.05, сплиты одного знака.
+    """
+    z = extra_channels(np.zeros(32))
+    assert z["p_randomization"] == 1.0, f"нулевая доза: p_perm={z['p_randomization']} != 1.0"
+    assert z["splithalf_spread"] == 0.0, f"сплит-хелф на нуле: spread={z['splithalf_spread']}"
+    assert z["n_neg"] == 0, f"на нулях не может быть отрицательных: {z['n_neg']}"
+    one = extra_channels(np.ones(32))
+    assert one["p_randomization"] < 1e-3, f"сдвиг=1: p_perm={one['p_randomization']} не мал"
+    assert one["p_sign_test"] < 1e-6 and one["splithalf_same_sign"] is True
+    mix = np.concatenate([-np.ones(24), np.ones(8)])
+    m = extra_channels(mix)
+    assert m["n_neg"] == 24 and m["p_sign_test"] < 0.05, f"знак на 24/8: {m['p_sign_test']}"
+    assert m["splithalf_same_sign"] is True, "24/8: сплиты обязаны быть одного знака"
+    return {"zero_p_perm": z["p_randomization"], "zero_p_sign_degenerate": z["p_sign_test"],
+            "one_p_perm": one["p_randomization"], "mix_24_8_p_sign": m["p_sign_test"]}
 
 
 def paired(diff, seed=SEED):
@@ -182,7 +232,7 @@ def main():
     ident = sum(bool(np.array_equal(d["Q8"]["toks"][p], d["FP2"]["toks"][p]))
                 for p in range(N_PROMPTS))
     log(f"[align] одинаковых токенами промптов Q8/FP2: {ident}/32 — парность только по промпту")
-    gates = {"align_identical_token_prompts": int(ident)}
+    gates = {"align_identical_token_prompts": int(ident), "selftest_extra_channels": gates_self}
     gates.update(alignment_gate(d))
 
     per = {}
@@ -203,10 +253,17 @@ def main():
         "в бандлах появились padding-токены, определение наблюдаемой поехало"
 
     stage("paired_readout")
+    gates_self = selftest_extra_channels()
+    log(f"[selftest] extra_channels: {gates_self}")
     res = {}
+    per_prompt_rows = {}
     for key in ("mean_nll_live", "mean_ent_live", "mean_margin_live"):
         for a, b in (("Q8", "FP2"), ("Q8", "FP"), ("Q4", "FP"), ("FP2", "FP")):
-            res[f"{a}_minus_{b}_{key}"] = paired(per[a][key] - per[b][key])
+            diff = per[a][key] - per[b][key]
+            row = paired(diff)
+            row.update(extra_channels(diff))
+            res[f"{a}_minus_{b}_{key}"] = row
+            per_prompt_rows[f"{a}_minus_{b}_{key}"] = [float(x) for x in diff]
 
     # гейт аддитивности (известный ответ: 0): (Q8-FP)-(FP2-FP) == Q8-FP2
     lhs = ((per["Q8"]["mean_nll_live"] - per["FP"]["mean_nll_live"])
@@ -257,6 +314,9 @@ def main():
             "why": "внешний ревью: «не значима» и «не отличить от смены сида» — разные утверждения",
         },
         "pairs": res,
+        "per_prompt_diff": per_prompt_rows,   # ряды — чтобы числа пересчитывались без прогона
+        "per_prompt_means": {t: {k: [float(x) for x in v] for k, v in per[t].items()
+                                 if k != "n_live"} for t in per},
         "gates_known_answer": gates,
         "sanity": {
             "n_token_rows": int(d["Q8"]["toks"].shape[0]),
