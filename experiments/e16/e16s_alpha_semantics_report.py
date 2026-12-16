@@ -29,7 +29,21 @@
       MISMATCH — литерал близок к значению (<=30% относительно) но НЕ совпадает на своей точности;
       COARSE   — совпадает, но точнее литерал не написан, а значение от него отличается
                  (ровно канал «1.0» вместо 1.0102, замечание B1 ревьюера гейта G8);
+      COARSE_WILDCARD — то же, но ссылка ведёт на несколько слоёв/точек сетки (`layers.*.…`,
+                 `…mix.*.power`): «0.3» из {0.4, 0.3, …} — нормальная запись одного из значений,
+                 класс информационный, иначе шум заглушит COARSE;
       UNCITED  — числовая строка без разрешимой ссылки на артефакт (долг покрываемости).
+  `*` разрешается на любом уровне пути; сверяются ТОЛЬКО десятичные литералы — «порог = None»
+  и текстовые предикаты кодом не покрываются (печётся отдельной строкой в выводе).
+
+  САМОТЕСТЫ (обязаны исполняться до таблицы; `--selftest` — только они, без артефакта):
+    selftest_print — печать через единственный путь row_str: 9 слотов/9 полей, None и 1.19e-07
+      формуются, ширина строки = ширине заголовка. Поймало TypeError на None (у mix-порога он во
+      всех слоях) — прогон бы умер на печати;
+    selftest_mutation — мутации обязаны убивать selftest_print, иначе это моя тавтология
+      (прецедент G3b: max|0-0| не мог краснеть);
+    selftest_resolve — разрешатель ссылок по известным ответам; поймало, что форма
+      `layers.18.mix.*.power` давала [] — т.е. цитата в доке не проверялась молча.
 
   Граница честности (обязана печататься): скрипт гарантирует совпадение ЧИСЛА с АРТЕФАКТОМ и
   внутреннюю консистентность, но НЕ проверяет объект и предикат утверждения. Фраза «|Q8| ниже
@@ -132,28 +146,46 @@ def numeric_leaves(node, bag):
     return bag
 
 
+def walk(node, parts, i, out):
+    """Спуск по путям, где КЛЮЧИ МОГУТ СОДЕРЖАТЬ ТОЧКИ (сетка alpha: '0.3', '0.05').
+    Простой `split('.')` даёт путь layers/18/diff/0/3/power и молча не находит значение —
+    это и ловил selftest_resolve. Поэтому сопоставление «самое длинное ключевое слово вперёд»,
+    а `*` раскрывается на любом уровне."""
+    if i == len(parts):
+        numeric_leaves(node, out)
+        return True
+    if not isinstance(node, dict):
+        return False
+    for j in range(len(parts), i, -1):          # самые длинные сегменты раньше
+        key = ".".join(parts[i:j])
+        found = False
+        if key == "*":
+            for v in node.values():
+                found = walk(v, parts, j, out) or found
+        elif key in node:
+            found = walk(node[key], parts, j, out)
+        if found:
+            return True
+    return False
+
+
 def resolve(art, ref):
-    """`layers.18.diff.0.3.power` / `layers.*.alpha_min80_mean_channel` -> список чисел."""
+    """`layers.18.diff.0.3.power` / `layers.*.alpha_min80_mean_channel` -> список чисел.
+    `*` понимается на ЛЮБОМ уровне пути, не только сразу после `layers`: форма
+    `layers.18.mix.*.power` (звёздочка по сетке alpha) обязана разрешаться, иначе строка выглядит
+    процитированной, попадает в `n_uncited` и НИКЕМ не проверяется (дыра покрытия, найдена
+    собственным прогоном этого реанализа: покрываемость 7/244)."""
     parts = ref.split(".")
     if parts[0] != "layers" or len(parts) < 3:
-        return None
+        return []
     idx = parts[1]
     layer_keys = LAYERS if idx == "*" else ([idx] if idx in art["layers"] else [])
     if not layer_keys:
-        return None
+        return []
     out = []
     for L in layer_keys:
-        node = art["layers"][L]
-        ok = True
-        for p in parts[2:]:
-            if isinstance(node, dict) and p in node:
-                node = node[p]
-            else:
-                ok = False
-                break
-        if ok:
-            numeric_leaves(node, out)
-    return out or []
+        walk(art["layers"][L], parts[2:], 0, out)
+    return out
 
 
 KEY_RE = re.compile(r"layers\.(?:\*|\d+)(?:\.[A-Za-z0-9_*{}.,-]+)?")
@@ -176,7 +208,7 @@ def scan_docs(art):
             for m in KEY_RE.finditer(line):
                 for piece in re.split(r"\s*,\s*", m.group(0)):
                     refs.append(piece)
-            vals = []
+            vals, wide = [], False
             for r in refs:
                 # {a,b}-раскрытие внутри ссылки
                 for br in re.finditer(r"\{([^}]*)\}", r):
@@ -184,9 +216,11 @@ def scan_docs(art):
                         v = resolve(art, r[:br.start()] + alt.strip() + r[br.end():])
                         if v:
                             vals += v
+                            wide = wide or (".*" in r)
                 v = resolve(art, re.sub(r"\{[^}]*\}", "0", r))
                 if v:
                     vals += v
+                    wide = wide or (".*" in r)
             if not vals:
                 n_lines += 1
                 n_uncited += 1
@@ -199,7 +233,11 @@ def scan_docs(art):
                     continue
                 if any(lit_matches(lit, v) for v in near):
                     if any(lit_decimals(lit) < 3 and abs(v - float(lit)) > 0 for v in near):
-                        flags.append({"class": "COARSE", "doc": rel, "line": i,
+                        # ссылка на несколько слоёв/сеток: «0.3» из {0.4, 0.3, ...} — это НЕ
+                        # прачечная точности, а нормальная запись одного из значений, поэтому
+                        # отдельный информационный класс (иначе шум тонной завалит сигнал)
+                        cls = "COARSE_WILDCARD" if wide else "COARSE"
+                        flags.append({"class": cls, "doc": rel, "line": i,
                                       "lit": lit, "vals": sorted(set(near))[:6]})
                 else:
                     flags.append({"class": "MISMATCH", "doc": rel, "line": i,
@@ -264,12 +302,45 @@ def selftest_mutation():
           "тест способен падать (не тавтология)")
 
 
+def selftest_resolve(art):
+    """Известный ответ ДО таблицы (AGENTS п.11d): разрешатель ссылок обязан находить то, что
+    цитируют доки. Поймано им же: форма `layers.18.mix.*.power` до правки давала [] — т.е.
+    цитата в доке не проверялась молча. Ответы фиксированы по структуре артефакта: 11 точек
+    сетки alpha, 5 слоёв, мусор обязан давать []."""
+    cases = {
+        "layers.18.mix.*.power": 11,      # 11 точек сетки alpha (структура сетки)
+        "layers.*.alpha_min80_mean_channel": 5,
+        "layers.*.null_sd": 5,            # ровно по одному на слой
+        "layers.18.diff.0.3.power": 1,
+        "layers.18.mix.0.7.power": 1,     # ключ сетки с точкой внутри
+        "layers.*.diff.0.7.power": 5,
+        "layers.99.null_sd": 0,           # несуществующий слой
+        "layers.18.ne_cheto_takogo": 0,   # несуществующий ключ
+    }
+    for ref, want in cases.items():
+        got = resolve(art, ref)
+        if len(got) != want:
+            raise AssertionError(f"resolve({ref}) дал {len(got)} значений, ждалось {want}")
+    # Структурная инвариантность (ответ не зависит от данных): у halves ровно 2*2*5 = 20 слотов,
+    # и число НЕ-null обязано дополнять число null-ов до 20. Считать «20 чисел» было бы
+    # подгонкой ожидания под наблюдаемый ответ (в первом варианте я так и написала, и тест
+    # упал: None числами не считаются).
+    half_none = sum(1 for L in LAYERS for hh in ("odd", "even")
+                    for kk in ("mix", "diff")
+                    if art["layers"][L]["alpha_detectable80_halves"][hh][kk] is None)
+    got = len(resolve(art, "layers.*.alpha_detectable80_halves"))
+    if got + half_none != 20:
+        raise AssertionError(f"halves: чисел {got} + None {half_none} != 20 слотов")
+    grid = sorted(resolve(art, "layers.18.mix.*.power"))
+    if grid != sorted(art["layers"]["18"]["mix"][a]["power"]
+                      for a in art["layers"]["18"]["mix"]):
+        raise AssertionError("wildcard-разрешение не совпало с явным обходом сетки (2-й канал)")
+    print(f"[selftest] resolve: {len(cases)} кейсов, 2-й канал (явный обход) совпал — OK")
+
+
 def main():
     selftest_print()
     selftest_mutation()
-    if "--selftest" in sys.argv:
-        print("SELFTEST_ONLY_OK")
-        return
     if not SRC.exists():
         die(f"нет артефакта {SRC}")
     art = json.loads(SRC.read_text(encoding="utf-8"))
@@ -277,6 +348,10 @@ def main():
     gv = gates.get("values", {})
     if art.get("meta", {}).get("smoke"):
         die("артефакт — смоук, реанализ публикаций по нему запрещён")
+    selftest_resolve(art)
+    if "--selftest" in sys.argv:
+        print("SELFTEST_ONLY_OK")
+        return
 
     # ---- A: опубликованный порог против пересчёта из опубликованной кривой ----------
     tab = {}
@@ -375,6 +450,10 @@ def main():
           {L: gv[f"G4_diff_null_L{L}"] for L in LAYERS})
     print(f"[док-пересечение] строк с числами={n_lines} без разрешимой ссылки={n_uncited} "
           f"(покрываемость {1 - n_uncited / max(n_lines, 1):.2f})")
+    bycls = {}
+    for f in flags:
+        bycls[f["class"]] = bycls.get(f["class"], 0) + 1
+    print(f"[док-пересечение] классы: {bycls}")
     for f in flags:
         print(f"[{f['class']}] {f['doc']}:{f['line']} литерал {f['lit']} против "
               f"артефакта {f['vals']}")
@@ -382,6 +461,8 @@ def main():
         print("[док-пересечение] MISMATCH/COARSE не найдено")
     print("[граница] проверено совпадение числа с артефактом; объект и предикат "
           "утверждения НЕ проверяются — это внешний ревью (AGENTS п.11e)")
+    print("[граница] сверяются ТОЛЬКО десятичные литералы; утверждения вида «порог = None» "
+          "и текстовые предикаты (ниже/выше/отличим) этим кодом НЕ покрываются")
 
     if fails:
         for f in fails:
