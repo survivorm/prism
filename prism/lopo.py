@@ -87,9 +87,18 @@ def cluster_multiset_stats(idx, m_p, w_p, f_p, n_per_prompt,
     ниже порога.
     n_per_prompt: число строк на промпт (константа; строки внутри промпта
     не выборочные — кластер берётся целиком).
-    Pooled-дисперсия через law of total variance:
-      SS = n_p * sum_p (w_p + m_p^2);  Var = (SS - N*grand^2) / (N - 1),
-      N = n_p * K.
+    Pooled-дисперсия = точная pooled-дисперсия ВСЕХ ячеек реплики
+    (то же статистика, что считает mix_band_power на power-стороне —
+    AGENTS §1 «одинаковая статистика на обеих сторонах сравнения»):
+      Total SS = (R-1)*sum_p w_p  +  R*sum_p (m_p - grand_m)^2,
+      Var = Total SS / (N - 1),  N = R*K.
+    (Предыдущая формула SS = R*sum_p(w_p + m_p^2) − N*grand^2 систематически
+    завышала дисперсию на sum_p w_p/(N-1) — член внутри-кластеровых СС был
+    R*w_p вместо (R-1)*w_p; при w_p = 0 обе формулы совпадают, поэтому
+    исходный known-answer тест (w_p=0) дефект не покрывал. Найдено само-ревью
+    LOPO r3, 16.12: L4 traj-lvar power(α=0) = 0.165 против номинала 0.05 —
+    механизм измерен: band-сторона (эта функция) и power-сторона
+    (mix_band_power, raw pooled variance) считали разные статистики.)
     Возвращает (means, log_vars, fracs) — массивы длины B.
     """
     idx = np.asarray(idx)
@@ -103,9 +112,11 @@ def cluster_multiset_stats(idx, m_p, w_p, f_p, n_per_prompt,
     idx_w = w_p[idx]
     idx_f = f_p[idx]
     means = idx_m.mean(axis=1)
-    ss = n_p * (idx_w + idx_m ** 2).sum(axis=1)
-    grand = n_p * idx_m.sum(axis=1) / N
-    var = (ss - N * grand ** 2) / (N - 1)
+    # (R-1)*w_p = точная СС внутри кластера (w_p с ddof=1);
+    # R*sum_p (m_p - grand_m)^2 = Р*[(sum m_p^2) − (sum m_p)^2/K]
+    sq_between = (idx_m ** 2).sum(axis=1) - (idx_m.sum(axis=1) ** 2) / K
+    ss = (n_p - 1) * idx_w.sum(axis=1) + n_p * sq_between
+    var = ss / (N - 1)
     return means, np.log(np.maximum(var, log_var_floor)), idx_f.mean(axis=1)
 
 

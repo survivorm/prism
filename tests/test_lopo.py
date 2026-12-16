@@ -97,6 +97,29 @@ def test_cluster_multiset_pooled_variance():
     assert float(fracs[0]) == 0.0
 
 
+def test_cluster_multiset_pooled_variance_with_within_cluster_variance():
+    # Дефект LOPO r3 (16.12): прежняя формула (R*w_p вместо (R-1)*w_p) не ловилась
+    # тестом выше, потому что тот берёт w_p = 0. Здесь w_p > 0: cms-статистика
+    # обязана совпадать с RAW pooled variance по конкатенации всех ячеек реплики
+    # ТОЧНО (это та же статистика, что считает mix_band_power на power-стороне).
+    # Конструкция (детерминированная, независимый прямой путь):
+    #   кластер 0: [0, 1, 2]   => m=1,  w=1
+    #   кластер 1: [10,11,12]  => m=11, w=1
+    #   кластер 2: [5, 5, 5]   => m=5,  w=0
+    #   кластер 3: [-1,-1,-1]  => m=-1, w=0
+    cells = [0, 1, 2, 10, 11, 12, 5, 5, 5, -1, -1, -1]
+    m_p = np.array([1.0, 11.0, 5.0, -1.0])
+    w_p = np.array([1.0, 1.0, 0.0, 0.0])
+    f_p = np.zeros(4)
+    idx = np.array([[0, 1, 2, 3]])            # мульти-множество = все 4 кластера по одному
+    means, lvar, fracs = cluster_multiset_stats(idx, m_p, w_p, f_p, n_per_prompt=3)
+    truth = np.array(cells, dtype=np.float64)
+    assert abs(float(means[0]) - float(truth.mean())) < 1e-12
+    assert abs(math.exp(float(lvar[0])) - float(truth.var(ddof=1))) < 1e-12, (
+        f"cms var {math.exp(float(lvar[0]))} != raw pooled var {float(truth.var(ddof=1))}")
+    assert float(fracs[0]) == 0.0
+
+
 def test_cluster_multiset_degenerate_var_floor():
     # Все промпты идентичны (m_p = 1, w_p = 0) => pooled var = 0 => floor, не -inf.
     K = 8
