@@ -74,9 +74,9 @@ def main():
     sha = hashlib.sha256(Path(__file__).resolve().read_bytes()).hexdigest()
     try:
         import trackio
-        tr = trackio.init(project="prism", name="exp16s_sb8_universality_r2",
-                          config={"device": "cpu", "log": "/tmp/sb8_universality_r2.log",
-                                  "revision": "r2", "script_sha": sha, "layers": str(LAYERS),
+        tr = trackio.init(project="prism", name="exp16s_sb8_universality_r3",
+                          config={"device": "cpu", "log": "/tmp/sb8_universality_r3.log",
+                                  "revision": "r3", "script_sha": sha, "layers": str(LAYERS),
                                   "started_at": time.strftime("%Y-%m-%dT%H:%M:%S")})
         tr.log({"step": 0.0, "stage": "init", "stage_s": 0.0})
     except Exception as e:                                    # noqa: BLE001
@@ -114,7 +114,7 @@ def main():
                     "script_path": str(Path(__file__).resolve()),
                     "peak_est_gb": PEAK_EST_GB, "layers": list(LAYERS), "script_sha": sha,
                     "machine": {
-                        "revision": "r2",
+                        "revision": "r3",
                         "estimands": "dose(arm) = mean_prompt( mean_seed(spd_arm - spd_FP) ), "
                                      "spd = mean_t ||h_t - h_{t-1}|| (row scalar)",
                         "formulas": {
@@ -126,10 +126,14 @@ def main():
                             "halves": "G[0::2] vs G[1::2] (непересекающиеся промпты)",
                             "gate_fp2": "|FP2 dose| < 0.5*|Q4 dose| во всех слоях",
                         },
-                        "retracted_fields": {
-                            "se_boot": "null: был SD одиночных промптных разностей (список-компрессия "
-                                       "итерировалась по значениям индексов), см. REV-2026-12-16-e",
-                            "t_boot": "null: производное от se_boot",
+                        "recomputed_in_r2": {
+                            "se_boot": "значение r2/r3 валидно (B=3000, seed=7, починенный cluster-bootstrap "
+                                       "по 32 промптам); ЗАМЕЩАЕТ r1, отозванный REV-2026-12-16-e (тот "
+                                       "r1-столбец был SD одиночных промптных разностей: 0.15281 vs se 0.02761)",
+                            "t_boot": "значение r2/r3 валидно; производное от se_boot",
+                            "note": "в предыдущей ревизии этот блок назывался retracted_fields и объявлял "
+                                    "поля как null — ошибочно: артефакт перезаписан и несёт пересчитанные "
+                                    "числа, а не null (замечание P3 OUTSIDE_CHECK_CODE_ART_REVIEW_R1)",
                         },
                     },
                     "git_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(
