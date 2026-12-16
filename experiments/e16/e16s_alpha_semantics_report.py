@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""e16s_alpha_semantics_report.py — disk-only реанализ артефакта sb8_alpha_semantics.json.
+
+Зачем (норма AGENTS п.23: «число без кода не публикуется»). Все величины, которые я вписала в
+диспозиции и в ТЗ AB-BENCH, до этого момента доставались инлайн-однострочниками — т.е. кода,
+которым они получены, на диске не было. Этот скрипт — постоянный источник этих чисел:
+читает ТОЛЬКО results/E16s/sb8_alpha_semantics.json, ничего не считает по моделям, печатает
+таблицу с ключами артефакта и пишет свой маленький отчёт-артефакт.
+
+Три класса проверок, ответы для первых двух зафиксированы ДО данных (п.11d):
+
+  HARD (тождества/консистентность внутри артефакта — падают до таблицы):
+    A  опубликованный порог == первое пересечение power>=0.8, пересчитанное из ОПУБЛИКОВАННОЙ
+       кривой мощности этого же артефакта (ловит «порог из более старой ревизии, кривая из новой»);
+    B  alpha_min80_mean_channel == round(2.801585 * se/|mu_d|, 4) (константа = z_{0.975}+z_{0.80},
+       зафиксирована до данных; se и mu_d — из артефакта);
+    C  gates.failed пуст;
+    D  G1 null FPR и G4 diff-null в полосе [0.03,0.07]; G3c_scale_power == 1.0;
+       G3_shift_identity и G3d_scale_identity == 0 (допуск по факту: они float64-тождества);
+    E  цена float32-хранения scale_f32_gap <= 0.01 * null_sd (порог 1% зафиксирован до данных;
+       смысл: тождества держатся с точностью, на порядки меньше шума null);
+    F  провенанс: meta.script_sha восстанавливается из git (перебором коммитов пути),
+       иначе это P3-класс из прецедента sb5_r5.
+
+  WARN (пересечение документов с артефактом — этот скрипт НЕ судит, только печатает кандидаты):
+    для каждой строки названных документов, которая ссылается на `layers.<L>.<key>` (или `*`)
+    и содержит десятичные литералы: литерал сверяется со значением(ями) артефакта по ключу.
+      MISMATCH — литерал близок к значению (<=30% относительно) но НЕ совпадает на своей точности;
+      COARSE   — совпадает, но точнее литерал не написан, а значение от него отличается
+                 (ровно канал «1.0» вместо 1.0102, замечание B1 ревьюера гейта G8);
+      UNCITED  — числовая строка без разрешимой ссылки на артефакт (долг покрываемости).
+
+  Граница честности (обязана печататься): скрипт гарантирует совпадение ЧИСЛА с АРТЕФАКТОМ и
+  внутреннюю консистентность, но НЕ проверяет объект и предикат утверждения. Фраза «|Q8| ниже
+  seed-пола» при верных 0.0068 и 0.0036 прошла бы все проверки ниже — этот класс остаётся
+  внешнему ревью (AGENTS п.11e, прецедент 16.12).
+
+Запуск: ./run_one.sh sb8_alpha_report .venv/bin/python experiments/e16/e16s_alpha_semantics_report.py
+RSS < 100 МБ (читает 23 КБ JSON), моделей не грузит.
+"""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+SRC = REPO / "results/E16s/sb8_alpha_semantics.json"
+OUT = REPO / "results/E16s/sb8_alpha_report.json"
+LAYERS = ["4", "8", "12", "18", "23"]
+ALPHA_MIN80_K = 2.801585          # z_{0.975} + z_{0.80}, зафиксировано до данных
+POWER_TARGET = 0.80
+NULL_BAND = (0.03, 0.07)
+F32_REL_TOL = 0.01                # цена float32 не больше 1% шума null
+DOCS = [
+    "docs/dynamic/ASK_OUTSIDE_STUCKPOINTS_DISPOSITION_R1.md",
+    "docs/dynamic/ALPHA_SEMANTICS_CODE_ART_DISPOSITION_R1.md",
+    "docs/TZ_E16S_SB8_ABSBENCH.md",
+]
+NEAR_REL = 0.30                   # «близок к значению» для класса MISMATCH
+
+fails, warns, flags = [], [], []
+
+
+def die(msg):
+    print(f"FATAL {msg}")
+    sys.exit(1)
+
+
+def sha256_file(path):
+    return subprocess.run(["sha256sum", str(path)], capture_output=True,
+                          text=True).stdout.split()[0]
+
+
+def git_blob_sha(commit, rel):
+    """sha256 содержимого файла в коммите (пустая строка, если коммита/пути нет)."""
+    p = subprocess.run(["git", "show", f"{commit}:{rel}"], cwd=str(REPO),
+                       capture_output=True)
+    if p.returncode != 0:
+        return ""
+    import hashlib
+    return hashlib.sha256(p.stdout).hexdigest()
+
+
+def lit_decimals(lit):
+    return len(lit.split(".")[1]) if "." in lit else 0
+
+
+def lit_matches(lit, val):
+    """Совпадение на ТОЙ точности, которая написана в литерале (округление значения)."""
+    dec = lit_decimals(lit)
+    tol = 0.5 * 10.0 ** (-dec) + 1e-12
+    return abs(round(float(val), dec) - float(lit)) <= tol
+
+
+def numeric_leaves(node, bag):
+    if isinstance(node, dict):
+        for v in node.values():
+            numeric_leaves(v, bag)
+    elif isinstance(node, list):
+        for v in node:
+            numeric_leaves(v, bag)
+    elif isinstance(node, bool):
+        pass
+    elif isinstance(node, (int, float)):
+        bag.append(float(node))
+    return bag
+
+
+def resolve(art, ref):
+    """`layers.18.diff.0.3.power` / `layers.*.alpha_min80_mean_channel` -> список чисел."""
+    parts = ref.split(".")
+    if parts[0] != "layers" or len(parts) < 3:
+        return None
+    idx = parts[1]
+    layer_keys = LAYERS if idx == "*" else ([idx] if idx in art["layers"] else [])
+    if not layer_keys:
+        return None
+    out = []
+    for L in layer_keys:
+        node = art["layers"][L]
+        ok = True
+        for p in parts[2:]:
+            if isinstance(node, dict) and p in node:
+                node = node[p]
+            else:
+                ok = False
+                break
+        if ok:
+            numeric_leaves(node, out)
+    return out or []
+
+
+KEY_RE = re.compile(r"layers\.(?:\*|\d+)(?:\.[A-Za-z0-9_*{}.,-]+)?")
+NUM_RE = re.compile(r"(?<![\w.])\d+\.\d+(?![\w.])|(?<![\w.])\d+(?![\w.])")
+
+
+def scan_docs(art):
+    """Пересечение числовых литералов документов со значениями артефакта (WARN-класс)."""
+    n_lines = n_uncited = 0
+    for rel in DOCS:
+        path = REPO / rel
+        if not path.exists():
+            warns.append(f"док не найден: {rel}")
+            continue
+        for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            lits = NUM_RE.findall(line)
+            if not lits:
+                continue
+            refs = []
+            for m in KEY_RE.finditer(line):
+                for piece in re.split(r"\s*,\s*", m.group(0)):
+                    refs.append(piece)
+            vals = []
+            for r in refs:
+                # {a,b}-раскрытие внутри ссылки
+                for br in re.finditer(r"\{([^}]*)\}", r):
+                    for alt in br.group(1).split(","):
+                        v = resolve(art, r[:br.start()] + alt.strip() + r[br.end():])
+                        if v:
+                            vals += v
+                v = resolve(art, re.sub(r"\{[^}]*\}", "0", r))
+                if v:
+                    vals += v
+            if not vals:
+                n_lines += 1
+                n_uncited += 1
+                continue
+            n_lines += 1
+            for lit in lits:
+                near = [v for v in vals
+                        if abs(v) > 0 and abs(v - float(lit)) <= NEAR_REL * abs(v)]
+                if not near:
+                    continue
+                if any(lit_matches(lit, v) for v in near):
+                    if any(lit_decimals(lit) < 3 and abs(v - float(lit)) > 0 for v in near):
+                        flags.append({"class": "COARSE", "doc": rel, "line": i,
+                                      "lit": lit, "vals": sorted(set(near))[:6]})
+                else:
+                    flags.append({"class": "MISMATCH", "doc": rel, "line": i,
+                                  "lit": lit, "vals": sorted(set(near))[:6]})
+    return n_lines, n_uncited
+
+
+def main():
+    if not SRC.exists():
+        die(f"нет артефакта {SRC}")
+    art = json.loads(SRC.read_text(encoding="utf-8"))
+    gates = art.get("gates", {})
+    gv = gates.get("values", {})
+    if art.get("meta", {}).get("smoke"):
+        die("артефакт — смоук, реанализ публикаций по нему запрещён")
+
+    # ---- A: опубликованный порог против пересчёта из опубликованной кривой ----------
+    tab = {}
+    for L in LAYERS:
+        lay = art["layers"][L]
+        row = {}
+        for kind, pub in (("diff", "alpha_detectable80_var_diff"),
+                          ("mix", "alpha_detectable80_var_mix")):
+            rec = None
+            for a in sorted(lay[kind], key=float):
+                if lay[kind][a]["power"] >= POWER_TARGET:
+                    rec = float(a)
+                    break
+            if rec != lay[pub]:
+                fails.append(f"A: L{L} {kind}: порог {lay[pub]} != пересечение {rec}")
+            row[pub] = lay[pub]
+            row[f"{kind}_power"] = {a: lay[kind][a]["power"]
+                                    for a in sorted(lay[kind], key=float)}
+        # ---- B: тождество средней руки ------------------------------------------------
+        k = ALPHA_MIN80_K * lay["se_paired_mean"] / abs(lay["mu_d"])
+        if abs(round(k, 4) - lay["alpha_min80_mean_channel"]) > 5e-5:
+            fails.append(f"B: L{L} alpha_min80 {lay['alpha_min80_mean_channel']} != {k:.4f}")
+        row["alpha_min80_mean_channel"] = lay["alpha_min80_mean_channel"]
+        row["alpha_min80_recomputed"] = round(k, 4)
+        row["halves"] = lay["alpha_detectable80_halves"]
+        row["mu_d"] = lay["mu_d"]
+        row["se_paired_mean"] = lay["se_paired_mean"]
+        row["var_Q4"] = lay["var_Q4"]
+        row["var_FP"] = lay["var_FP"]
+        row["null_sd"] = lay["null_sd"]
+        row["scale_f32_gap"] = lay["scale_f32_gap"]
+        row["anchor_pair_f32"] = lay["anchor_pair_f32"]
+        row["mix_gate2_resolvable"] = lay["mix_gate2_resolvable"]
+        # ---- E: цена float32-хранения -------------------------------------------------
+        if lay["scale_f32_gap"] > F32_REL_TOL * lay["null_sd"]:
+            fails.append(f"E: L{L} scale_f32_gap {lay['scale_f32_gap']:.3e} > "
+                         f"{F32_REL_TOL} * null_sd {lay['null_sd']}")
+        tab[L] = row
+
+    # ---- C/D: состояние гейтов прод-скрипта ------------------------------------------
+    if gates.get("failed"):
+        fails.append(f"C: gates.failed непуст: {gates['failed']}")
+    for L in LAYERS:
+        for g, band in (("G1_null_fpr", NULL_BAND), ("G4_diff_null", NULL_BAND)):
+            v = gv.get(f"{g}_L{L}")
+            if v is None:
+                fails.append(f"D: гейт {g}_L{L} отсутствует в values")
+            elif not (band[0] <= v <= band[1]):
+                fails.append(f"D: {g}_L{L} = {v} вне полосы {band}")
+        if gv.get(f"G3c_scale_power_L{L}") != 1.0:
+            fails.append(f"D: G3c_scale_power_L{L} != 1.0")
+        for g in ("G3_shift_identity", "G3d_scale_identity"):
+            if gv.get(f"{g}_L{L}") != 0.0:
+                fails.append(f"D: {g}_L{L} = {gv.get(f'{g}_L{L}')} != 0.0")
+
+    # ---- F: провенанс прод-скрипта ----------------------------------------------------
+    meta = art["meta"]
+    rel_src = Path(meta["script_path"]).relative_to(REPO)
+    rec = sha256_file(REPO / rel_src)
+    prov = {"script_sha_artifact": meta["script_sha"], "script_sha_disk": rec,
+            "disk_matches_artifact": rec == meta["script_sha"],
+            "git_commit_artifact": meta.get("git_commit"), "reconstructed_from": None}
+    if not prov["disk_matches_artifact"]:
+        fails.append("F: script_sha артефакта != sha скрипта на диске")
+    cands = [meta.get("git_commit") or ""] + subprocess.run(
+        ["git", "log", "--format=%H", "--", str(rel_src)], cwd=str(REPO),
+        capture_output=True, text=True).stdout.split()
+    for c in cands:
+        if c and git_blob_sha(c, str(rel_src)) == meta["script_sha"]:
+            prov["reconstructed_from"] = c
+            break
+    if prov["reconstructed_from"] is None:
+        fails.append("F: script_sha не восстанавливается ни из одного коммита пути")
+
+    n_lines, n_uncited = scan_docs(art)
+
+    print(f"[src] {SRC.name} revision={meta['machine']['revision']} "
+          f"seed={meta['seed']} peak_rss={meta['peak_rss_gb']}GB "
+          f"gates_failed={len(gates.get('failed', []))}")
+    print("[провенанс] disk==artifact:%s восстановлен из commit=%s"
+          % (prov["disk_matches_artifact"], str(prov["reconstructed_from"])[:12]))
+    hdr = ("L", "alpha_min80", "recomp", "diff80", "mix80", "null_sd",
+           "f32_gap", "halves odd(mix/diff)", "halves even(mix/diff)")
+    print(("{:<4}" + "{:>12}" * 7 + " {:>20} {:>20}").format(*hdr))
+    for L in LAYERS:
+        r = tab[L]
+        print(("{:<4}{:>12}{:>12}{:>12}{:>12}{:>12}{:>12.2e}"
+               + " {:>20} {:>20}").format(
+            L, r["alpha_min80_mean_channel"], r["alpha_min80_recomputed"],
+            r["alpha_detectable80_var_diff"], r["alpha_detectable80_var_mix"],
+            r["null_sd"], r["scale_f32_gap"],
+            f"{r['halves']['odd']['mix']}/{r['halves']['odd']['diff']}",
+            f"{r['halves']['even']['mix']}/{r['halves']['even']['diff']}"))
+    print("[кривая L18] diff:", {a: tab["18"]["diff_power"][a]
+                                 for a in tab["18"]["diff_power"]})
+    print("[кривая L18] mix :", {a: tab["18"]["mix_power"][a]
+                                 for a in tab["18"]["mix_power"]})
+    print("[гейты прод-скрипта] G1_null_fpr:",
+          {L: gv[f"G1_null_fpr_L{L}"] for L in LAYERS})
+    print("[гейты прод-скрипта] G4_diff_null:",
+          {L: gv[f"G4_diff_null_L{L}"] for L in LAYERS})
+    print(f"[док-пересечение] строк с числами={n_lines} без разрешимой ссылки={n_uncited} "
+          f"(покрываемость {1 - n_uncited / max(n_lines, 1):.2f})")
+    for f in flags:
+        print(f"[{f['class']}] {f['doc']}:{f['line']} литерал {f['lit']} против "
+              f"артефакта {f['vals']}")
+    if not flags:
+        print("[док-пересечение] MISMATCH/COARSE не найдено")
+    print("[граница] проверено совпадение числа с артефактом; объект и предикат "
+          "утверждения НЕ проверяются — это внешний ревью (AGENTS п.11e)")
+
+    if fails:
+        for f in fails:
+            print("FAIL " + f)
+        die(f"{len(fails)} жёстких проверок не прошло")
+
+    OUT_OK = {
+        "meta": {"script": "experiments/e16/e16s_alpha_semantics_report.py",
+                 "script_sha": sha256_file(Path(__file__).resolve()),
+                 "git_commit": subprocess.run(
+                     ["git", "rev-parse", "HEAD"], cwd=str(REPO),
+                     capture_output=True, text=True).stdout.strip(),
+                 "source_artifact": str(SRC.relative_to(REPO)),
+                 "source_artifact_sha": sha256_file(SRC),
+                 "source_revision": meta["machine"]["revision"],
+                 "constants": {"ALPHA_MIN80_K": ALPHA_MIN80_K,
+                               "POWER_TARGET": POWER_TARGET,
+                               "NULL_BAND": list(NULL_BAND),
+                               "F32_REL_TOL": F32_REL_TOL,
+                               "NEAR_REL": NEAR_REL},
+                 "honesty": ("числа сверены с артефактом; объект/предикат утверждения "
+                             "не проверяются — внешний ревью")},
+        "layers": tab,
+        "gates_hard": {"failed": fails, "n_checks": 4 * len(LAYERS) + 2},
+        "doc_cross": {"n_numeric_lines": n_lines, "n_uncited": n_uncited,
+                      "flags": flags, "docs": DOCS},
+        "provenance": prov,
+    }
+    sys.path.insert(0, str(REPO / "tools"))
+    import artifact_io
+    artifact_io.dump_json_atomic(OUT_OK, OUT)
+    print(f"[out] {OUT.relative_to(REPO)}")
+    print("ALPHA_SEMANTICS_REPORT_DONE")
+
+
+if __name__ == "__main__":
+    main()
