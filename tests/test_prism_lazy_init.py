@@ -98,6 +98,12 @@ FROZEN_PUBLIC_API = [
     "validate_spec",
     "load_artifacts",
     "default_output_subdir",
+    # 16.12 — осознанное расширение API: LOPO-машина в ядре (prism/lopo.py),
+    # вынесена из experiments/e16/e16s_lopo_proj_floor.py по указанию оператора.
+    "lopo_direction",
+    "row_channels",
+    "cluster_multiset_stats",
+    "mix_band_power",
 ]
 
 # Имитация Kaggle-light (тот же механизм, что в /tmp/noheavy.py родителя).

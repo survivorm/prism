@@ -112,6 +112,12 @@ _LAZY = {
     "validate_spec": "pipeline",
     "load_artifacts": "pipeline",
     "default_output_subdir": "pipeline",
+    # 16.12 (указание оператора: общая математика в ядре, отладка один раз):
+    # LOPO-проеционная машина, вынесена из experiments/e16/e16s_lopo_proj_floor.py
+    "lopo_direction": "lopo",
+    "row_channels": "lopo",
+    "cluster_multiset_stats": "lopo",
+    "mix_band_power": "lopo",
 }
 
 __all__ = list(_LAZY)
