@@ -83,8 +83,10 @@ def main():
                     for h in set(hs):   # по пара (литерал, подсказка)
                         by_hint_lit[h] += 1
                 by_class["UNCITED"] += 1
+                # подсказки в breakdown — union по строке (git-гейт репо: артефакт >10MB не принимается)
                 breakdown.append({"doc": rel, "line": i, "class": "UNCITED",
-                                  "lits": lits, "hints": hints_by_lit})
+                                  "lits": lits,
+                                  "hints": sorted(set(h for hs in hints_by_lit.values() for h in hs))})
             else:
                 for f in fs:
                     by_class[f.class_] += 1
