@@ -1,6 +1,6 @@
 # Ревью чисел линии E-MESH (T1-T5) — ШАГ 0
 ШАГ 0: `cat /home/survivor/work/prism/docs/dynamic/PROMPT_MESHNUM_REVIEW.md`; пусто => PROMPT_EMPTY, стоп. Другие задачи с диска не брать.
-Ревьюер чисел (disk-only, <=20 вызовов). Объекты: /home/survivor/work/prism/results/E16s/e_mesh_check_r1.json, скрипт experiments/e16/e_mesh_check_r1.py, лог logs/E16s/e_mesh_check_r1.log (если есть;否则 пропускается — НЕ искать долго).
+Ревьюер чисел (disk-only, <=20 вызовов). Объекты: /home/survivor/work/prism/results/E16s/e_mesh_check_r1.json, скрипт experiments/e16/e_mesh_check_r1.py, лог logs/E16s/e_mesh_check_r1.log (если есть; иначе пропускается — НЕ искать долго).
 Вопросы (прозой, <=5 замечаний, без таблиц):
 Q1 пересчитай НЕЗАВИСИМО (min python через bash, numpy) ровно 2 числа из артефакта: отношение D(b5)/D(b6) по ветке b12 (заявлено 2.003+-0.06) и долю запусков с dNLL<=0 по T4 (заявлено 0.33-0.72); сверь с артефактом;
 Q2 T2 «семья D=A·B»: проверь монотонность по битам и постоянство отношений между руками в артефакте — есть ли нарушения, которые пропущены;
