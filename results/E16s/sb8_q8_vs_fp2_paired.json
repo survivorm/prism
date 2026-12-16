@@ -1,13 +1,13 @@
 {
  "meta": {
   "script": "experiments/e16/e16s_q8_vs_fp2_paired.py",
-  "script_sha": "f002f647bf24759caf332a53adc93558b4f0e9e72ea0fa56716d3882c3fc7ac3",
-  "git_commit": "80013be150967ba257ca8a9dc81c33b37253f0c2",
-  "revision": "r7",
+  "script_sha": "e308ef39633f1c11d27aebf7afefe33af6c8708bb12d57287a87b27cf5bb0167",
+  "git_commit": "40160aa1c0602df047b9e5c6fbeaa0e93dc30a19",
+  "revision": "r8",
   "seed": 20261216,
-  "created_at": "2026-12-16T19:58:46+0300",
-  "finished_at": "2026-12-16T19:58:46",
-  "wall_s": 38.86,
+  "created_at": "2026-12-16T21:07:35+0300",
+  "finished_at": "2026-12-16T21:07:35",
+  "wall_s": 28.19,
   "bundles": {
    "FP": "/data/tlj_bundles/tlj_disc_FP.npz",
    "FP2": "/data/tlj_bundles/tlj_disc_FP2.npz",
@@ -25,7 +25,13 @@
   ],
   "peak_est_gb": 0.6,
   "peak_rss_gb": 0.364,
-  "why": "внешний ревью: «не значима» и «не отличить от смены сида» — разные утверждения"
+  "why": "внешний ревью: «не значима» и «не отличить от смены сида» — разные утверждения",
+  "axes": [
+   "A",
+   "B",
+   "E"
+  ],
+  "axes_note": "A = readout (nll/ent/margin/speed), B = оценщик (paired-t, sign, randomization, boot-CI — на тех же 32 рядах, одна ось), E = контроль (FP2-vs-FP = смена сида); split-half even/odd = только robustness-чек (те же данные), репликацией не считается (METHODOLOGY_REDUNDANCY.md §2.4, п.1)"
  },
  "pairs": {
   "Q8_minus_FP2_mean_nll_live": {
@@ -47,7 +53,8 @@
    "splithalf_even": -0.11128775775432587,
    "splithalf_odd": -0.08222374320030212,
    "splithalf_spread": 0.029064014554023743,
-   "splithalf_same_sign": true
+   "splithalf_same_sign": true,
+   "redundancy_label": "REPLICATED_BY_ESTIMATOR(4)"
   },
   "Q8_minus_FP_mean_nll_live": {
    "n_prompts": 32,
@@ -68,7 +75,8 @@
    "splithalf_even": 0.04351639747619629,
    "splithalf_odd": -0.008101552724838257,
    "splithalf_spread": 0.051617950201034546,
-   "splithalf_same_sign": false
+   "splithalf_same_sign": false,
+   "redundancy_label": "REPLICATED_BY_ESTIMATOR(4)"
   },
   "Q4_minus_FP_mean_nll_live": {
    "n_prompts": 32,
@@ -89,7 +97,8 @@
    "splithalf_even": 0.18194417655467987,
    "splithalf_odd": 0.21277324855327606,
    "splithalf_spread": 0.03082907199859619,
-   "splithalf_same_sign": true
+   "splithalf_same_sign": true,
+   "redundancy_label": "REPLICATED_BY_ESTIMATOR(4)"
   },
   "FP2_minus_FP_mean_nll_live": {
    "n_prompts": 32,
@@ -110,7 +119,8 @@
    "splithalf_even": 0.15480415523052216,
    "splithalf_odd": 0.07412219047546387,
    "splithalf_spread": 0.08068196475505829,
-   "splithalf_same_sign": true
+   "splithalf_same_sign": true,
+   "redundancy_label": "REPLICATED_BY_ESTIMATOR(4)"
   },
   "Q8_minus_FP2_mean_ent_live": {
    "n_prompts": 32,
@@ -131,7 +141,8 @@
    "splithalf_even": -0.04446233808994293,
    "splithalf_odd": -0.09304016828536987,
    "splithalf_spread": 0.04857783019542694,
-   "splithalf_same_sign": true
+   "splithalf_same_sign": true,
+   "redundancy_label": "REPLICATED_BY_ESTIMATOR(4)"
   },
   "Q8_minus_FP_mean_ent_live": {
    "n_prompts": 32,
@@ -152,7 +163,8 @@
    "splithalf_even": 0.03527568280696869,
    "splithalf_odd": 0.011832430958747864,
    "splithalf_spread": 0.023443251848220825,
-   "splithalf_same_sign": true
+   "splithalf_same_sign": true,
+   "redundancy_label": "REPLICATED_BY_ESTIMATOR(4)"
   },
   "Q4_minus_FP_mean_ent_live": {
    "n_prompts": 32,
@@ -173,7 +185,8 @@
    "splithalf_even": 0.1998836100101471,
    "splithalf_odd": 0.26135075092315674,
    "splithalf_spread": 0.061467140913009644,
-   "splithalf_same_sign": true
+   "splithalf_same_sign": true,
+   "redundancy_label": "REPLICATED_BY_ESTIMATOR(4)"
   },
   "FP2_minus_FP_mean_ent_live": {
    "n_prompts": 32,
@@ -194,7 +207,8 @@
    "splithalf_even": 0.07973802089691162,
    "splithalf_odd": 0.10487259924411774,
    "splithalf_spread": 0.025134578347206116,
-   "splithalf_same_sign": true
+   "splithalf_same_sign": true,
+   "redundancy_label": "REPLICATED_BY_ESTIMATOR(4)"
   },
   "Q8_minus_FP2_mean_margin_live": {
    "n_prompts": 32,
@@ -215,7 +229,8 @@
    "splithalf_even": 0.012206172570586205,
    "splithalf_odd": 0.01725359633564949,
    "splithalf_spread": 0.005047423765063286,
-   "splithalf_same_sign": true
+   "splithalf_same_sign": true,
+   "redundancy_label": "REPLICATED_BY_ESTIMATOR(4)"
   },
   "Q8_minus_FP_mean_margin_live": {
    "n_prompts": 32,
@@ -236,7 +251,8 @@
    "splithalf_even": -0.00176946260035038,
    "splithalf_odd": 0.0026601776480674744,
    "splithalf_spread": 0.004429640248417854,
-   "splithalf_same_sign": false
+   "splithalf_same_sign": false,
+   "redundancy_label": "REPLICATED_BY_ESTIMATOR(4)"
   },
   "Q4_minus_FP_mean_margin_live": {
    "n_prompts": 32,
@@ -257,7 +273,8 @@
    "splithalf_even": -0.03318935539573431,
    "splithalf_odd": -0.03621862828731537,
    "splithalf_spread": 0.0030292728915810585,
-   "splithalf_same_sign": true
+   "splithalf_same_sign": true,
+   "redundancy_label": "REPLICATED_BY_ESTIMATOR(4)"
   },
   "FP2_minus_FP_mean_margin_live": {
    "n_prompts": 32,
@@ -278,15 +295,17 @@
    "splithalf_even": -0.013975635170936584,
    "splithalf_odd": -0.014593418687582016,
    "splithalf_spread": 0.0006177835166454315,
-   "splithalf_same_sign": true
+   "splithalf_same_sign": true,
+   "redundancy_label": "REPLICATED_BY_ESTIMATOR(4)"
   },
   "equivalence": {
    "sd_seed_shift_per_prompt": 0.19736333307092097,
    "mean_seed_shift": 0.11446317285299301,
    "dose_Q8_vs_FP": 0.017707422375679016,
    "dose_Q8_vs_FP2": -0.096755750477314,
-   "ratio_dose_over_seed_sd": 0.49024177374702915,
-   "note": "один t эквивалентность не доказывает; публикуется отношение дозы к шуму сида и CI"
+   "distance_Q8_from_FP2_arm_in_seed_sd_units": 0.49024177374702915,
+   "ratio_Q8_dose_vs_seed_sd": 0.08971991960287777,
+   "note": "ratio_Q8_dose_vs_seed_sd (числитель dose_Q8_vs_FP) — отношение урона Q8 к шуму смены сида; distance_... — дистанция от FP2-руки в sd-единицах, разность рук значима (t=-2.65) и мерой эквивалентности НЕ является; один t эквивалентность не доказывает"
   },
   "by_slab_speed": {
    "L4_Q8_minus_FP2": {
@@ -300,7 +319,8 @@
      0.009026079438626777
     ],
     "n_prompts_negative": 15,
-    "n_prompts_positive": 17
+    "n_prompts_positive": 17,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L4_Q8_minus_FP": {
     "n_prompts": 32,
@@ -313,7 +333,8 @@
      -0.001723325019702314
     ],
     "n_prompts_negative": 21,
-    "n_prompts_positive": 11
+    "n_prompts_positive": 11,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L4_FP2_minus_FP": {
     "n_prompts": 32,
@@ -326,7 +347,8 @@
      0.006285813916474585
     ],
     "n_prompts_negative": 17,
-    "n_prompts_positive": 14
+    "n_prompts_positive": 14,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L8_Q8_minus_FP2": {
     "n_prompts": 32,
@@ -339,7 +361,8 @@
      0.004662530403584243
     ],
     "n_prompts_negative": 18,
-    "n_prompts_positive": 14
+    "n_prompts_positive": 14,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L8_Q8_minus_FP": {
     "n_prompts": 32,
@@ -352,7 +375,8 @@
      -0.005071097332984209
     ],
     "n_prompts_negative": 23,
-    "n_prompts_positive": 9
+    "n_prompts_positive": 9,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L8_FP2_minus_FP": {
     "n_prompts": 32,
@@ -365,7 +389,8 @@
      0.0028885584324598312
     ],
     "n_prompts_negative": 16,
-    "n_prompts_positive": 15
+    "n_prompts_positive": 15,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L12_Q8_minus_FP2": {
     "n_prompts": 32,
@@ -378,7 +403,8 @@
      0.005905901314690713
     ],
     "n_prompts_negative": 17,
-    "n_prompts_positive": 15
+    "n_prompts_positive": 15,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L12_Q8_minus_FP": {
     "n_prompts": 32,
@@ -391,7 +417,8 @@
      -0.00596848432905972
     ],
     "n_prompts_negative": 25,
-    "n_prompts_positive": 7
+    "n_prompts_positive": 7,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L12_FP2_minus_FP": {
     "n_prompts": 32,
@@ -404,7 +431,8 @@
      -0.0006090521812438916
     ],
     "n_prompts_negative": 21,
-    "n_prompts_positive": 10
+    "n_prompts_positive": 10,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L18_Q8_minus_FP2": {
     "n_prompts": 32,
@@ -417,7 +445,8 @@
      0.05126915937289596
     ],
     "n_prompts_negative": 13,
-    "n_prompts_positive": 19
+    "n_prompts_positive": 19,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L18_Q8_minus_FP": {
     "n_prompts": 32,
@@ -430,7 +459,8 @@
      -0.016884378902614114
     ],
     "n_prompts_negative": 24,
-    "n_prompts_positive": 8
+    "n_prompts_positive": 8,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L18_FP2_minus_FP": {
     "n_prompts": 32,
@@ -443,7 +473,8 @@
      -0.02339731566607952
     ],
     "n_prompts_negative": 22,
-    "n_prompts_positive": 9
+    "n_prompts_positive": 9,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L23_Q8_minus_FP2": {
     "n_prompts": 32,
@@ -456,7 +487,8 @@
      0.06402608379721642
     ],
     "n_prompts_negative": 12,
-    "n_prompts_positive": 20
+    "n_prompts_positive": 20,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L23_Q8_minus_FP": {
     "n_prompts": 32,
@@ -469,7 +501,8 @@
      -0.03325640708208083
     ],
     "n_prompts_negative": 25,
-    "n_prompts_positive": 7
+    "n_prompts_positive": 7,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    },
    "L23_FP2_minus_FP": {
     "n_prompts": 32,
@@ -482,7 +515,8 @@
      -0.039883780106902106
     ],
     "n_prompts_negative": 24,
-    "n_prompts_positive": 7
+    "n_prompts_positive": 7,
+    "redundancy_label": "REPLICATED_BY_ESTIMATOR(2)"
    }
   }
  },
