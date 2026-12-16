@@ -274,11 +274,10 @@ def main():
           % (prov["disk_matches_artifact"], str(prov["reconstructed_from"])[:12]))
     hdr = ("L", "alpha_min80", "recomp", "diff80", "mix80", "null_sd",
            "f32_gap", "halves odd(mix/diff)", "halves even(mix/diff)")
-    print(("{:<4}" + "{:>12}" * 7 + " {:>20} {:>20}").format(*hdr))
+    print(("{:<4}" + "{:>12}" * 5 + "{:>12.2e}" + "{:>21}{:>21}").format(*hdr))
     for L in LAYERS:
         r = tab[L]
-        print(("{:<4}{:>12}{:>12}{:>12}{:>12}{:>12}{:>12.2e}"
-               + " {:>20} {:>20}").format(
+        print(("{:<4}" + "{:>12}" * 5 + "{:>12.2e}" + "{:>21}{:>21}").format(
             L, r["alpha_min80_mean_channel"], r["alpha_min80_recomputed"],
             r["alpha_detectable80_var_diff"], r["alpha_detectable80_var_mix"],
             r["null_sd"], r["scale_f32_gap"],
