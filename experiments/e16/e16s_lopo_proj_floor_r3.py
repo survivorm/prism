@@ -36,7 +36,7 @@ Null-иерархия (TZ R3.2.4, зафиксирована ДО данных):
 Вердикты публикуются оба (p.10): r2 остаётся в доках с пометкой R3.1.
 
 Запуск (единственный разрешённый способ):
-  setsid nohup ./run_one.sh e16s_lopo_proj_r3 ".venv/bin/python -u experiments/e16/e16s_lopo_proj_floor_r3.py" &
+  setsid nohup ./run_one.sh e16s_lopo_proj_r3b ".venv/bin/python -u experiments/e16/e16s_lopo_proj_floor_r3.py" &
 """
 from __future__ import annotations
 import os, sys, time, json, hashlib, subprocess, resource
@@ -64,8 +64,10 @@ N_STEPS = 32                    # MAX_NEW gen1
 N_CELLS = N_TRAJ * N_STEPS      # 8192
 SEED = 20261216
 REVISION = "r3"
-TRACK_NAME = f"exp16s_lopo_proj_{REVISION}"
-LOG = "/tmp/e16s_lopo_proj_r3.log"
+TRACK_NAME = "exp16s_lopo_proj_r3b"   # r3-краш (ValueError в null_band_prompt на s0-матрице,
+# артефакт не записан) -> track-имя НЕ переиспользуется (G7: после правки скрипта)
+# REVISION r3 остаётся: семантика машины не изменилась (чистый баг-фикс непропубликованного кода)
+LOG = "/tmp/e16s_lopo_proj_r3b.log"
 OUT = "results/E16s/sb8_lopo_proj_floor_r3.json"
 N_MC = 2000                     # MC-реплик (null и мощность)
 ALPHAS = (0.0, 0.025, 0.05, 0.10, 0.15, 0.20, 0.30, 0.50, 0.70)
@@ -118,14 +120,19 @@ def null_band_traj(projs, rng, thr0):
             for k, v in (("mean", nm), ("lvar", nlv), ("frac", nf))}
 
 
-def null_band_prompt(projs, rng, thr0):
-    """prompt-бутстрап (консервативная): 32 кластера по 8 traj x 32 шага = 256 ячеек."""
-    cells = projs.reshape(N_PROMPTS, N_TRAJ // N_PROMPTS * N_STEPS)   # (32, 256)
+def null_band_prompt(projs, rng, thr0, n_steps=N_STEPS):
+    """prompt-бутстрап (консервативная): 32 кластера по 8 traj x n_steps ячеек.
+
+    n_steps параметризован: основной объект = 32 шага, s0-объект = 31 шаг
+    (баг r3-краша: хардкод N_STEPS на s0-матрице (256,31) = 7936 ячеек не
+    переупаковывается в (32,256) — ValueError; фикс параметром, не магическим числом).
+    """
+    cells = projs.reshape(N_PROMPTS, (N_TRAJ // N_PROMPTS) * n_steps)   # (32, 8*n_steps)
     m_p = cells.mean(axis=1)
     w_p = cells.var(axis=1, ddof=1)
     f_p = (cells < thr0).mean(axis=1)
     idx = rng.integers(0, N_PROMPTS, size=(N_MC, N_PROMPTS))
-    nm, nlv, nf = cluster_multiset_stats(idx, m_p, w_p, f_p, n_per_prompt=N_STEPS * N_SEEDS)
+    nm, nlv, nf = cluster_multiset_stats(idx, m_p, w_p, f_p, n_per_prompt=N_SEEDS * n_steps)
     return {k: [float(np.quantile(v, 0.025)), float(np.quantile(v, 0.975))]
             for k, v in (("mean", nm), ("lvar", nlv), ("frac", nf))}
 
@@ -272,7 +279,7 @@ def slab_r3(z_fp, z_q4, rng):
         projs_s0 = np.einsum("tsd,sd->ts", d_s0, u_s0)               # (256,31)
         thr0_s0 = 0.5 * float(projs_s0.mean())
         band_s0_traj = null_band_traj(projs_s0, rng, thr0_s0)
-        band_s0_prompt = null_band_prompt(projs_s0, rng, thr0_s0)
+        band_s0_prompt = null_band_prompt(projs_s0, rng, thr0_s0, n_steps=31)
         power_s0 = {
             "traj": mix_band_power(projs_s0, ALPHAS, n_mc=N_MC, seed=SEED,
                                    thr0=thr0_s0, band=band_s0_traj),
