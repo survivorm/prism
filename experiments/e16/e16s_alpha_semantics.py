@@ -35,6 +35,9 @@ LAYERS = (4, 8, 12, 18, 23)          # скопировано из e16s_trajlens
 ARMS = ("FP", "FP2", "Q4")
 Z_975, Z_80 = 1.959964, 0.841621
 Z_BONF = 3.89     # двусторонний 0.05 с Bonferroni по 10 предсказательных гейтов
+# допуск тождеств (сдвиг, масштаб): 64 * eps(float64), т.е. «машинный ноль» с запасом на
+# цепочку из ~64 арифметических операций. Выведен из np.finfo(float64).eps ДО данных.
+ID_TOL = 64.0 * np.finfo(np.float64).eps
 ALPHA_GRID = (0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50, 0.70, 1.00)
 B_NULL = 4000        # бутстрап null (по строкам)
 B_POWER = 1000       # реплики в двухполовинном (halves) замере; основные альтернативы идут на
@@ -154,9 +157,9 @@ def main():
         import trackio
         if SMOKE:
             raise RuntimeError("smoke: trackio выключен намеренно")
-        tr = trackio.init(project="prism", name="exp16s_sb8_alpha_semantics_r2",
+        tr = trackio.init(project="prism", name="exp16s_sb8_alpha_semantics_r3",
                           config={"device": "cpu", "model": "bundles /data/tlj_bundles",
-                                  "log": "/tmp/sb8_alpha_full.log", "revision": "r2",
+                                  "log": "/tmp/sb8_alpha_full_r5.log", "revision": "r3",
                                   "script_sha": sha, "seed": SEED, "layers": str(LAYERS),
                                   "started_at": time.strftime("%Y-%m-%dT%H:%M:%S")})
     except Exception as e:                                    # noqa: BLE001
@@ -190,7 +193,7 @@ def main():
                         "alpha_detectable80": "unit=доля alpha (0..1); object=минимум grid с power>=0.80",
                         "mean_channel_reference": "unit=row-среднее по промпту (32); object=парная доза",
                     },
-                    "machine": {"revision": "r2",
+                    "machine": {"revision": "r3",
                                 "null_rule": "порог = эмпирический квантиль лог-дисперсии бутстрапа "
                                              "по строкам той же руки (B_NULL); формула sqrt(4/(n-1)) "
                                              "ЗАПРЕЩЕНА (занижает se на этих данных, см. докстринг)",
@@ -231,6 +234,10 @@ def main():
         rng2 = np.random.default_rng(SEED + 1000)
         IDX2b = boot_indices(n_, B_NULL, rng2)
         null = var_log(sQ, null_idx, vQ, tag="null")
+        # float64-версии для ПРОВЕРОК ТОЖДЕСТВ (иначе допуск = шум float32, а не поломка)
+        sQ64 = sQ.astype(np.float64)
+        vQ64 = float(sQ64.var(ddof=1))
+        null64 = var_log(sQ64, null_idx, vQ64, tag="null64")
         thr_hi, thr_lo = np.quantile(null, [0.975, 0.025])
 
         # --- G1 null: при alpha=0 и той же руке отклонений должно быть ~5% --------------
@@ -265,10 +272,18 @@ def main():
             # ~ sd^2/2 = -0.31 по лог-шкале на этих данных — именно это и выдавало
             # «формула неверна» при верно посчитанной формуле.
             lr_mix = math.log(float(s_mix.var(axis=1, ddof=1).mean())) - math.log(vQ)
+            # Независимое (второй RNG, своя бернулли-реализация) MC-оценка log E Var(смеси) и
+            # её MCSE: G2 сравнивает формулу ИМЕННО с ней, допуск — из её же воспроизводимости.
+            b2 = (rng2.random((B_NULL, n_)) < a)
+            s_mix2 = np.where(b2, sF[IDX2b], sQ[IDX2b])
+            v_mix2 = s_mix2.var(axis=1, ddof=1)
+            lr_mix_mc2 = math.log(float(v_mix2.mean())) - math.log(vQ)
+            mcse_mix_mc = float(np.log(v_mix2).std(ddof=1)) / math.sqrt(B_NULL)
             row["mix"][str(a)] = {"power": round(power_at(v_mix, thr_hi, thr_lo), 4),
                                    "lr_obs": round(float(v_mix.mean()), 5),
                                    "lr_meanvar": round(lr_mix, 5),
-                                   "lr_pred": round(pred, 5)}
+                                   "lr_pred": round(pred, 5),
+                                   "lr_mc2": round(lr_mix_mc2, 5)}
             s_arm = (1 - a) * sQ + a * sF
             v_alt = float(s_arm.var(ddof=1))
             # детерминированная альтернатива (правка каждой строки) бутстрапится на ТОЙ ЖЕ
@@ -281,7 +296,11 @@ def main():
             # перевыбранных из плеча, к каждой — СВОЯ парная поправка d (сид-шум поправки
             # перерисован). Детерминированный s_arm давал бы мощность 0 или 1 (не тест), а
             # null-гейт G4 — 0.000 вместо 0.05; обе поломки поймал смок.
-            s_diff = sQ[null_idx] + a * d_pair[null_idx]
+            # a=0 на ТОЙ ЖЕ сетке, что и пороги, = ровно номинал квантиля (0.05 по построению),
+            # т.е. G4 ничего не проверял (замечание ревьюера, подтверждено: при a=0
+            # s_diff == sQ[null_idx]). Null-калибровка считается на НЕЗАВИСИМОЙ сетке IDX2b.
+            grid = IDX2b if a == 0.0 else null_idx
+            s_diff = sQ[grid] + a * d_pair[grid]
             v_diff = np.log(s_diff.var(axis=1, ddof=1)) - math.log(vQ)
             # предсказание в гейте = та же статистика, что и наблюдение: log E Var реплик
             # (формула популяции кладётся отдельным числом lr_pred, она же lr_pop_formula)
@@ -295,15 +314,42 @@ def main():
                                    "lr_pop_formula": round(pred_d, 5),
                                    "lr_mc2": round(lr_diff_mc2, 5)}
         # --- якорь известной мощности (НЕ зависит от FP/Q4 и от того, кто из них шумнее):
-        # сдвиг ряда на константу НЕ меняет дисперсию => отклонений обязано быть 0.
-        # Это и есть проверка «тест вообще что-то видит»; в r1-черновике роль якоря играл
+        # сдвиг ряда на константу НЕ меняет дисперсию => парная разность с null = машинный ноль
+        # (а отклонений — ровно номинал, см. ниже). Проверка «тест вообще что-то видит» —
+        # за якорем масштаба; в r1-черновике роль якоря играл
         # alpha=1 смеси, который на 64 строках падал legitimately (Var(FP)<Var(Q4) — это
         # сдвиг дисперсии, а не мощность), и это была ошибка ВЫБОРА якоря, а не данных.
-        shift = float(np.quantile(null, 0.95))
-        s_anchor = sQ + shift
-        v_anchor = np.full(B_NULL, 0.0)   # сдвиг не меняет Var: лог-отношение тождественно 0
+        shift = float(np.quantile(null64, 0.95))
+        # ЯКОРЬ считается РЕАЛЬНО вычисляемой машиной: в r2 стоял np.full(0.0), из-за чего
+        # G3b = max|0-0| было тавтологией (замечание внешнего ревьюера, подтверждено кодом).
+        # СПУСТЯ МЕРУ: ожидание «сдвиг даёт 0 отклонений» было НЕВЕРНЫМ следствием той же
+        # тавтологии. Null-эквивалентный ряд, сравниваемый с порогом из СОБСТВЕННОГО null,
+        # обязан отклоняться с частотой самого null (замер r5: ровно 0.050 во всех 5 слоях).
+        # Поэтому тождество сдвига проверяется ПОПАРЕНО (G3id = max|v_anchor - null| ~ eps),
+        # а частота отклонений ожидается номинальной (G3nom в полосе null-FPR).
+        # ТОЖДЕСТВА считаются в float64: в float32-арифметике разность равна eps_32 ~ 1e-7 и гейт
+        # ловил бы округление, а не поломку. Значения float32-канала публикуются отдельным числом
+        # (расхождение точностей — тоже наблюдаемая, канал D по Р-правилу).
+        s_anchor = sQ64 + shift
+        v_anchor = var_log(s_anchor, null_idx, vQ64, tag="anchor")
+        anchor_pair = float(np.max(np.abs(v_anchor - null64)))
+        anchor_pair_f32 = float(np.max(np.abs(var_log(sQ + shift, null_idx, vQ, tag="anchor32")
+                                              - null)))
         anchor_rej = power_at(v_anchor, thr_hi, thr_lo)
-        anchor_pred = 0.0    # сдвиг не меняет ни Var, ни log-ratio: ожидаемое значение точно 0
+        # ЯКОРЬ МОЩНОСТИ (вот где ожидается ~1): масштаб. Var(c*x) = c^2 Var(x) ТОЧНО,
+        # т.е. log-ratio = 2 ln c независимо от формы распределения и от того, кто из плеч шумнее.
+        C_SCALE = 2.0
+        v_scale = var_log(C_SCALE * sQ64, null_idx, vQ64, tag="scale")
+        scale_rej = power_at(v_scale, thr_hi, thr_lo)
+        scale_pred = 2.0 * math.log(C_SCALE)
+        # тождество — в паре с null (v_scale = 2 ln 2 + null с точностью арифметики); сравнивать
+        # v_scale с 2 ln 2 «в лоб» нельзя: MC-разброс у него тот же, что у null (~0.5 по лог-шкале)
+        # пара обязана быть ОДНОЙ точности: в r8 осталось `null` (float32-ветка), и гейт
+        # показал ровно разницу точностей 3e-7 — то есть ловил не поломку, а float32.
+        scale_err = float(np.max(np.abs((v_scale - null64) - scale_pred)))
+        # разница точностей публикуется как число (канал D): чем «стоит» float32-хранение стора
+        scale_f32_gap = float(np.max(np.abs((var_log(C_SCALE * sQ, null_idx, vQ, tag="sc32")
+                                             - null) - scale_pred)))
         null_sd = float(null.std(ddof=1))
         # Независимый ВТОРОЙ набор перевыборок (свой RNG). MCSE обязан измеряться на наборе,
         # ОТЛИЧНОМ от того, на котором посчитано сравниваемое число: в r1 «MCSE» брался из того
@@ -312,18 +358,25 @@ def main():
         mcse_meanvar = float((np.log(v_boot2) - math.log(vQ)).std(ddof=1)) / math.sqrt(B_NULL)
 
         gates[f"G1_null_fpr_L{L}"] = fpr_same
-        gates[f"G2_mix_pred_L{L}"] = abs(row["mix"]["0.7"]["lr_meanvar"]
+        # G2 = формула полной дисперсии против независимого MC (тот же объект: log E Var).
+        gates[f"G2_mix_pred_L{L}"] = abs(row["mix"]["0.7"]["lr_mc2"]
                                          - row["mix"]["0.7"]["lr_pred"])
-        gates[f"G3_shift_anchor_L{L}"] = anchor_rej
-        gates[f"G3b_shift_pred_L{L}"] = float(np.max(np.abs(v_anchor - anchor_pred)))
+        gates[f"G3_shift_identity_L{L}"] = anchor_pair
+        gates[f"G3_shift_rej_nominal_L{L}"] = anchor_rej
+        gates[f"G3c_scale_power_L{L}"] = scale_rej
+        gates[f"G3d_scale_identity_L{L}"] = scale_err
         gates[f"G4_diff_null_L{L}"] = row["diff"]["0.0"]["power"]
         # G5 = формула полной дисперсии против НЕЗАВИСИМОГО MC (второй RNG): раньше сравнивались
         # два усреднения по разным наборам одних и тех же строк, т.е. половина разности — шум.
         gates[f"G5_diff_pred_L{L}"] = abs(row["diff"]["0.5"]["lr_pop_formula"]
                                           - row["diff"]["0.5"]["lr_mc2"])
         row["anchor_shift"] = round(shift, 5)
+        row["scale_c"] = C_SCALE
+        row["anchor_pair_f32"] = float(anchor_pair_f32)
+        row["scale_f32_gap"] = scale_f32_gap
         row["null_sd"] = round(null_sd, 5)
         row["mcse_meanvar"] = round(mcse_meanvar, 6)
+        row["mcse_mix_mc"] = round(mcse_mix_mc, 6)
         row["mix_alpha1_pure_FP_power"] = row["mix"]["1.0"]["power"]
 
         def first_with(kind):
@@ -367,7 +420,10 @@ def main():
             f"alpha80(mix)={row['alpha_detectable80_var_mix']} "
             f"alpha80(diff)={row['alpha_detectable80_var_diff']} halves={half} | "
             f"G1={fpr_same:.3f} G2={gates[f'G2_mix_pred_L{L}']:.5f}(tol={Z_BONF * row['mcse_meanvar']:.5f}) "
-            f"G3={gates[f'G3_shift_anchor_L{L}']:.3f} G3b={gates[f'G3b_shift_pred_L{L}']:.5f} "
+            f"G3id={gates[f'G3_shift_identity_L{L}']:.1e} "
+            f"G3nom={gates[f'G3_shift_rej_nominal_L{L}']:.3f} "
+            f"G3c={gates[f'G3c_scale_power_L{L}']:.3f} "
+            f"G3did={gates[f'G3d_scale_identity_L{L}']:.1e} "
             f"G4={gates[f'G4_diff_null_L{L}']:.3f} G5={gates[f'G5_diff_pred_L{L}']:.5f} "
             f"null_sd={row['null_sd']}")
         stage(f"layer_{L}")
@@ -375,7 +431,7 @@ def main():
     bad = []
     for L in LAYERS:
         nsd = res["layers"][str(L)]["null_sd"]
-        tol = Z_BONF * res["layers"][str(L)]["mcse_meanvar"]
+        tol = Z_BONF * row["mcse_meanvar"]
         # z=3.89 — двусторонний 0.05 с Bonferroni по 10 предсказательным гейтам, выведен ИЗ ЧИСЛА
         # гейтов до данных (не подобран под текущие значения). Падоспособность цела: сдвиг ряда
         # на константу по-прежнему даёт ровно 0 отклонений (G3).
@@ -394,14 +450,29 @@ def main():
             msg = (f"G2_вырождена_L{L}: |pred|/null_sd={snr:.2f} < 0.7 (предсказание смеси "
                    f"тонет в шуме переводборки при n={N_GROUPS * 8})")
             warner(msg)
-        elif gates[f"G2_mix_pred_L{L}"] > tol:
-            bad.append(f"G2_mix_pred_L{L}={gates[f'G2_mix_pred_L{L}']:.5f} > 3*MCSE={tol:.5f}")
-        if gates[f"G3_shift_anchor_L{L}"] > 0.0:
-            bad.append(f"G3_shift_anchor_L{L}={gates[f'G3_shift_anchor_L{L}']:.3f} > 0 "
-                       f"(сдвиг не меняет дисперсию: на общей MC-сетке тест обязан молчать)")
-        if gates[f"G3b_shift_pred_L{L}"] > tol:
-            bad.append(f"G3b_shift_pred_L{L}={gates[f'G3b_shift_pred_L{L}']:.3e} > {tol:.5f} "
-                       f"(max|log-ratio| сдвига обязан быть машинным нулём)")
+        # Сверка ФОРМУЛЫ с независимым MC не зависит от разрешимости теста мощностью: в r2 она
+        # стояла в elif и НЕ исполнялась на L8/L12/L18, хотя комментарий обещал «проверка
+        # формулы остаётся обязательной и красной» (замечание ревьюера).
+        tol_formula = Z_BONF * res["layers"][str(L)]["mcse_mix_mc"]
+        if gates[f"G2_mix_pred_L{L}"] > tol_formula:
+            bad.append(f"G2_mix_pred_L{L}={gates[f'G2_mix_pred_L{L}']:.5f} > "
+                       f"Z_BONF*MCSE={tol_formula:.5f}")
+        # допуск тождеств = 64*eps(float64)*|log-шкала| ~ 1e-12: число выведено из точности
+        # вычислений (np.finfo), а не выбрано так, чтобы текущие значения прошли
+        if gates[f"G3_shift_identity_L{L}"] > ID_TOL:
+            bad.append(f"G3_shift_identity_L{L}={gates[f'G3_shift_identity_L{L}']:.3e} > 1e-12 "
+                       f"(сдвиг не меняет Var: парная разность с null обязана быть нулём "
+                       f"в точности eps_f64={ID_TOL:.1e})")
+        if not (0.03 <= gates[f"G3_shift_rej_nominal_L{L}"] <= 0.07):
+            bad.append(f"G3_shift_rej_nominal_L{L}="
+                       f"{gates[f'G3_shift_rej_nominal_L{L}']:.3f} вне [0.03,0.07] "
+                       f"(null-эквивалент = тот же null: ожидаем номинал, а не 0)")
+        if gates[f"G3c_scale_power_L{L}"] < 0.95:
+            bad.append(f"G3c_scale_power_L{L}={gates[f'G3c_scale_power_L{L}']:.3f} < 0.95 "
+                       f"(Var(2x) = 4 Var(x): тест обязан это видеть)")
+        if gates[f"G3d_scale_identity_L{L}"] > ID_TOL:
+            bad.append(f"G3d_scale_identity_L{L}={gates[f'G3d_scale_identity_L{L}']:.3e} > 1e-12 "
+                       f"(log-ratio масштаба обязан равняться 2 ln 2 = {2 * math.log(2):.5f})")
         if not (0.03 <= gates[f"G4_diff_null_L{L}"] <= 0.07):
             bad.append(f"G4_diff_null_L{L}={gates[f'G4_diff_null_L{L}']:.3f} вне [0.03,0.07]")
         if gates[f"G5_diff_pred_L{L}"] > tol:
