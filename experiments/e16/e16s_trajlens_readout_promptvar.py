@@ -61,7 +61,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from artifact_io import dump_json_atomic  # noqa: E402
 
-BUNDLE_DIR = ROOT / "results/E16s/bundles"
+BUNDLE_DIR = Path("/data/tlj_bundles")   # тот же каталог, что у rowlevel-скрипта
 SCALARS = ("nll", "ent", "margin", "top10")
 N_ROWS = 256          # 32 промпта × 8 сидов (порядок строк: prompt*8 + si, gen.py:370)
 P_PROMPTS = 32
@@ -145,7 +145,7 @@ def main() -> int:
                                          capture_output=True, text=True).stdout.strip() or None,
             "seed": G_SEED}
 
-    cfg = {"script": script_rel, "device": "cpu-disk-only", "revision": "r2",
+    cfg = {"script": script_rel, "device": "cpu-disk-only", "revision": "r3",
            "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
            "script_sha": meta["script_sha"][:12], "seed": G_SEED}
     try:
@@ -154,7 +154,7 @@ def main() -> int:
         trackio = None
     if trackio is not None:
         try:
-            trackio.init(project="prism", name="tl_readout_promptvar_r2", group="E16s",
+            trackio.init(project="prism", name="tl_readout_promptvar_r3", group="E16s",
                          config={k: (v if isinstance(v, (int, float, bool)) else str(v))
                                  for k, v in cfg.items()})
             trackio.log({"t": 0.0, "stage": "start"}, step=0)
