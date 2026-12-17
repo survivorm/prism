@@ -1,0 +1,33 @@
+{
+  "cell": "T4.1-0",
+  "tz": "docs/TZ_add_4-8.md (v1.5, §4.5 T4.1-0)",
+  "status": "ИСПОЛНЕН — якорь подтверждён",
+  "date_run": "2026-11-27/28 (аудит D3, v1.5; артефакт регенерирован)",
+  "date_manifest": "2026-12-17",
+  "artifact": {
+    "path": "results/e64/A5_thread.json",
+    "sha256": "c5a50dd508d4afaa5ac1035c7d53f9d50c15c5f21b530445fefc356676d814ce"
+  },
+  "result_anchor": {
+    "statistic": "cross(k=1)",
+    "value": -0.4607,
+    "source": "results/e64/A5_thread.json:summary.cross[0]",
+    "prereg_anchor": "-0.461",
+    "note": "независимый пересчёт (аудит D3, v1.5) — совпадает с артефактом"
+  },
+  "pins": {
+    "script": "experiments/e61_70/exp64_A5_thread.py",
+    "script_sha256_run": "fde2ef257b423160330b05c8ccf53e10701dc5c87f37aba999ede8ebf5d00cf1",
+    "run_state_ref": "git show d6ab76b0:experiments/e61_70/exp64_A5_thread.py",
+    "script_sha256_head_2026_12_17": "c9ecd4e6c6e5a44239777c26552f9baab652db3b848f89ca72d02106568f94f4",
+    "lib": "experiments/e61_70/exp62_batt_lib.py (curve_u)",
+    "lib_sha256_run": "bc1c9d38f4f812bcbccb0d21980ea6758293e348062727c21c121feef85cb427",
+    "lib_sha256_head_2026_12_17": "f46946f0f35e149b5ed8081a60d64c798c0cb8968ccb1f24eda2f5d9d8a68eec",
+    "field_py": "prism/field.py",
+    "field_py_sha256": "bcc607c561f95e3ed7aaf07677d088159aeb572b804c2f32fc9c5f4c26396532",
+    "git_commit_run_state": "d6ab76b04d6e36cf7fa1a80816908f970379c878",
+    "git_commit_manifest": "b20524cb5330c46e6d04064ceef90baea7aa63fd",
+    "pin_drift_note": "HEAD-состояние скриптов (c9ecd4e6/f46946f0) отличается от исполненного (fde2ef25/bc1c9d38) только коммитами 8e43bf64 (путь-батч _HERE/chdir/makedirs) и d2e296b9 (ruff-формат) — численные строки не тронуты (diff проверен построчно, 17.12)"
+  },
+  "provenance": "манифест оформлен 17.12 по пункту v1.5-шапки TZ (T4.1-0 «с манифестом и пинами»); числа — только из артефакта (summary.cross[0]) и git-состояния"
+}
