@@ -140,20 +140,43 @@ nll_fp_on_M, nll_M_on_M} + per-doc разбивка + референсы FP/M0 +
   (p.11c: token-идентичность и NLL могут быть проекциями одного фактора).
 
 ## 7. Машина
-- Скрипт: `experiments/e16/e16s_sb9_trajrepair_gen.py` (новый файл; ревью ТЗ
-  ДО кода). REVISION = r1.
-- Трак-имя: `exp16s_sb9_trajrepair_r1`, лог `/tmp/e16s_sb9_trajrepair_r1.log`.
-- Артефакт: `results/E16s/sb9_trajrepair_gen_r1.json`
+- Скрипт r1: `experiments/e16/e16s_sb9_trajrepair_gen.py` (опубликовал
+  артефакт r1, не правится — п.10). Скрипт r2 (текущая машина, 17.12):
+  `experiments/e16/e16s_sb9_trajrepair_gen_r2.py` — единственная разница от r1:
+  оценщики из ядра `prism.dose` + identity-гейт I1 (данные-разделы r2 == r1
+  побайтово). REVISION = r2.
+- Трак-имя: `exp16s_sb9_trajrepair_r1` / `exp16s_sb9_trajrepair_r2`, лог
+  `/tmp/e16s_sb9_trajrepair_r1.log` / `/tmp/e16s_sb9_trajrepair_r2.log`.
+- Артефакт: `results/E16s/sb9_trajrepair_gen_r1.json` (r1, опубликован,
+  ANSWER_NO_SB9) / `results/E16s/sb9_trajrepair_gen_r2.json` (r2, при прогоне)
   (`prism.artifact_io.dump_json_atomic`).
-- **Ядро**: доze-оценщики (Bias/Diag/RankK/dense) — вынести в `prism/` если
-  код переезжает из universal-скрипта (указание оператора 16.12: общая
-  математика в ядре, отладка один раз); known-answer тесты в `tests/`.
+- **Ядро** (исполнено 17.12): dose-оценщики (Bias/Diag/RankK/dense) вынесены в
+  `prism/dose.py` — ПОБАЙТОВОЕ портирование блока оценщиков из
+  `experiments/e16/e16s_sb9_trajrepair_gen.py` L172–240. Тела функций
+  идентичны во всех 5 копиях в
+  `e16s_{econ2,sb8_econ2,universal_metrics,sb9_trajrepair_gen,sb9rf_gen}.py`
+  (docstring/форматирование могут различаться — замечание P2-1
+  `docs/dynamic/CORE_DOSE_FINAL_REVIEW_R1.md`; поведенческий parity = 0.0,
+  см. ниже). Known-answer тесты — `tests/test_dose.py`
+  (8 passed: bias const / diag 2x+3 / rankK capture seed-123 / rankK rank-2
+  exact rel<1e-6 / dense exact recovery lam=0 / mutation lam / double-fit
+  детерминизм seed=20261216 / поведенческая parity с опубликованным SB9-скриптом
+  == 0.0). Внешняя сверка: `docs/dynamic/CORE_DOSE_LOOP_R1.md` (VERDICT: PASS,
+  `sha256sum` = 7400c255dc5b6ada1ab4295a154e3bc9ff114164aa9fac7c1d96b38558a040b4;
+  правки после PASS — только docstring-опечатки P3 в `prism/dose.py` и
+  `tests/test_dose.py`, тела функций не тронуты). Публичовавшие артефакты
+  скрипты НЕ правятся (п.10) — копии в них остаются; перевод вызывающих мест
+  = строка `docs/FIX_PROPAGATION.md` FP-4 (PARTIAL). Машина r2 (скрипт
+  `experiments/e16/e16s_sb9_trajrepair_gen_r2.py`) — оценщики из ядра +
+  identity-гейт «числа r2 == числа r1 побайтово» (детерминированная машина:
+  SEED + greedy + float64-фиты).
 - Память (п.13, формула ДО загрузки): FP-модель 3.2G (fp32 0.8B) или Q4-модель
   3.2G (не одновременно: FP-референс первым, затем Q4-варианты; E_F 1.0G
   резидентно) + состояния/логиты чанками (32 доков × vocab 248320 × 4B = 32 МБ
   на шаг — влезает). PEAK_GB = 5.5; MIN_AVAIL_GB = 4.0; FATAL до загрузки.
 - Запуск: `setsid nohup ./run_one.sh sb9_trajrepair_r1 ".venv/bin/python -u
-  experiments/e16/e16s_sb9_trajrepair_gen.py" &`. Коммит скрипта ДО прогона (G7).
+  experiments/e16/e16s_sb9_trajrepair_gen.py" &` (r1; r2: те же имя трека
+  `sb9_trajrepair_r2` и скрипт `..._r2.py`). Коммит скрипта ДО прогона (G7).
 
 ## 8. Ограничения (пишутся в артефакт)
 - Fит оценщиков на статических строках (teacher-forced, тексты документов sb2-

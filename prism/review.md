@@ -43,6 +43,7 @@
 | `ChannelTag` — паспорт результата (ТЗ E40_math_core §II.1) | `tag.py` | 1 | pure |
 | per-layer bridge-loss heatmaps | `diagnostics.py` | 1 | torch+matplotlib |
 | L23 readout-J factorization (общее для E-38h/i) | `exp38_hi_common.py` | 2 | torch |
+| оценщик дозы u = h_Q − h_F: `Bias`/`Diag`/`RankK`/`DenseRidge` (+`fit_dense`/`solve_spd`/`dense_apply`), dose-subtraction repair линии E16s | `dose.py` (документ-происхождение: TZ SB9 §7 «Ядро», 17.12) | 1 (машина SB9 r2; known-answer тесты `tests/test_dose.py`) | torch (не в лёгком бандле) |
 
 ## Б. Уровень употребления (то, что решает, а не наличие)
 
