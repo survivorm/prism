@@ -3426,12 +3426,15 @@ provenance «absent»-числам E-69c (TZ_add_4-8.md:141-142).
       r1-дефекты (после прогона): meta.started_at==finished_at (момент сборки) +
       meta-ключ script_sha256 не G7-ключ (гейт: script_sha) ⇒ ревизия машины r2
       (спека §«Ревизия машины r2»), меряющая часть не менялась
-- [ ] P6b. Прогон r2 (G7: коммит скрипта r2 ДО прогона)
+- [x] P6b. Прогон r2 (G7: коммит 39c4a985 ДО прогона): числа побайтово идентичны r1
+      (72/72), started_at ≠ finished_at, meta.script_sha = disk = git blob ✓
+- [x] P7. Аудит артефакта r2 (disk-only) + карточка E-69c в ref-exp.md (ANSWER_YES,
+      Status, provenance «absent»-числам, r1-дефект записан) + TZ-строки artifact
 - [ ] P7. Аудит артефакта (disk-only) + карточка E-69c в ref-exp.md (Status +
       provenance «absent»-числам) — карточка черновик уже в ref-exp.md, цифры из r1
       (детерминированы, r2 ожидается идентичным); после r2 — sha r2-артефакта
-- [ ] P8. Коммит доки (results/*.json gitignored; карточка+TZ pin'ят file sha256 —
-      прецедент AT0_4: store force-add только если нужен в git; здесь — sha-pinned)
+- [ ] P8. Субагент-ревью доков (PROMPT_E69C_DOCS_REVIEW_R2.md) → коммит доки
+      (results/*.json gitignored; карточка+TZ pin'ят file sha256 — sha-pinned)
 - [x] P9. TZ_add_4-8.md:141-144: provenance «absent» → artifact (строки E-69c/E-69b)
 
 ### Границы (не менять)
