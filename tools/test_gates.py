@@ -423,7 +423,7 @@ def test_g7_script_outside_repo_is_caught(tmp_path):
 
 
 def test_g7_skips_are_counted_not_silent(tmp_path):
-    """M2: пропуски >8 МБ и не-recordов перестали исчезать из итога."""
+    """M2: пропуски >8 МБ и нерекордов перестали исчезать из итога."""
     _g7_repo(tmp_path)
     big = tmp_path / "results" / "E9" / "big.json"
     big.parent.mkdir(parents=True, exist_ok=True)
@@ -668,3 +668,49 @@ def test_g15_new_script_without_trackio_fails_and_allowlist_releases(tmp_path, m
     rc3 = gate_trackio.run_gate(str(tmp_path))
     out3 = capsys.readouterr().out
     assert rc3 == 1 and "ALLOWLIST_UNUSED" in out3, out3
+
+
+# ------------------------------------------------- run_one preflight (Запрос 25)
+def test_run_one_preflight_blocks_new_script_without_trackio_or_prism(tmp_path, capsys):
+    """Дизайн-сценарий (Запрос 25): скрипт, НАПИСАННЫЙ ПОСЛЕ ADOPT_DATE и
+    запущенный через run_one.sh, обязан быть остановлен ДО лонча:
+    без trackio-вызова => G15, без prism-импорта => G9; legacy (mtime до
+    ADOPT) проходит со скоуп-пометкой — хук не расширяет скоуп коммит-гейтов."""
+    import datetime as _dt
+    import run_one_preflight
+    new_ts = _dt.datetime(2026, 12, 20).timestamp()
+    old_ts = _dt.datetime(2026, 10, 1).timestamp()
+
+    no_trackio = tmp_path / "no_trackio.py"
+    no_trackio.write_text("from prism.explog import ExpLog\nprint('нет trackio')\n",
+                          encoding="utf-8")
+    os.utime(no_trackio, (new_ts, new_ts))
+    no_prism = tmp_path / "no_prism.py"
+    no_prism.write_text("import trackio\ntrackio.init(project='prism')\n", encoding="utf-8")
+    os.utime(no_prism, (new_ts, new_ts))
+    good = tmp_path / "good.py"
+    good.write_text("from prism.explog import ExpLog\nimport trackio\n", encoding="utf-8")
+    os.utime(good, (new_ts, new_ts))
+    legacy = tmp_path / "legacy.py"
+    legacy.write_text("print('legacy без prism и trackio')\n", encoding="utf-8")
+    os.utime(legacy, (old_ts, old_ts))
+
+    rc = run_one_preflight.main([str(no_trackio)])
+    out = capsys.readouterr().out
+    assert rc == 1 and "G15" in out and "VIOLATION" in out, out
+
+    rc = run_one_preflight.main([str(no_prism)])
+    out = capsys.readouterr().out
+    assert rc == 1 and "G9" in out and "VIOLATION" in out, out
+
+    assert run_one_preflight.main([str(good)]) == 0, capsys.readouterr().out
+
+    rc = run_one_preflight.main([str(legacy)])
+    out = capsys.readouterr().out
+    assert rc == 0 and "legacy" in out, out
+
+
+def test_run_one_preflight_selftest_green(tmp_path):
+    """Само-тест модуля (маски + скоуп + RC-семантика) обязан проходить."""
+    import run_one_preflight
+    assert run_one_preflight.selftest() == 0

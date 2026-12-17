@@ -51,6 +51,18 @@ run_gate review "$BUDGET_REVIEW"
 run_gate antipatterns "$BUDGET_ANTIPATTERNS"
 run_gate artifact_fields "$BUDGET_ARTIFACTFIELDS"
 run_gate trackio "$BUDGET_TRACKIO"
+# G16 docs-hygiene (17.12, Запрос 25): НЕ-КРАСНОЕ напоминание в stdout —
+# прогон find-свипа дословно из docs/RULES_GIT.md §docs-hygiene (разовые файлы
+# REVIEW/answers/prompt без прикосновения >48ч). Никогда не влияет на rc:
+# это напоминание, решение об удалении — за оператором.
+echo "--- gate_docs_hygiene (G16, non-red reminder)"
+G16_FILES=$(find docs/ \( -name "*REVIEW*" -o -name "*answers*" -o -name "*prompt*" \) ! -name "*TEMPLATE*" ! -newermt "-48 hours" 2>/dev/null || true)
+if [ -n "$G16_FILES" ]; then
+  echo "G16 docs-hygiene: разовые файлы без прикосновения >48ч (кандидаты на удаление, docs/RULES_GIT.md §docs-hygiene):"
+  printf '%s\n' "$G16_FILES" | sed 's/^/  /'
+else
+  echo "G16 docs-hygiene: чисто (нет разовых файлов >48ч)"
+fi
 total=$(( $(date +%s) - start ))
 if [ "$total" -gt "$BUDGET_TOTAL" ]; then
   echo "GATE_TIMEOUT gate_all: total=${total}s > ${BUDGET_TOTAL}s (бюджет ТЗ §3.4)"
