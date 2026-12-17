@@ -4,20 +4,23 @@
 отсюда; если нет — добавляешь сюда (и дописываешь строку в §Д), а не копируешь в скрипт.
 Правило продвижения повторяющегося кода в ядро — `AGENTS.md` («повторяемое уносится в ядро»).
 
-Замер adoption сделан 2026-12-16, команда:
-`grep -rl "prism\.<mod>\|from prism import .*<mod>" --include='*.py' experiments/ tools/ | wc -l`
+Замер adoption сделан 2026-12-16, перемерен 2026-12-17 (числа карты — на дату перемера), команда:
+`grep -rlE "prism\.<mod>([^a-zA-Z0-9_]|$)|from prism import .*<mod>" --include='*.py' experiments/ tools/ | wc -l`
 (счёт файлов, не вызовов; `import prism` без обращения к символу не считается — определение в
-`docs/TZ_PRISMCORE_STATS_KERNEL.md` §0.1). Torch-флаг: модуль тянет `torch`, значит не едет
-в лёгкий бандл.
+`docs/TZ_PRISMCORE_STATS_KERNEL.md` §0.1). Граница после `<mod>` обязательна: без неё
+`prism.cache` схлопывает `cache_io` (сырой подсчёт `cache` = 10, реальные импортеры
+`cache.py` = 4). Raw-совпадения в фикстурах `tools/gate_core_import.py` — не вызовы
+(для `explog` сырой = 13, реальные вызывающие = 12). Torch-флаг: модуль тянет `torch`,
+значит не едет в лёгкий бандл.
 
 ## А. Маршрут «хочу → иди»
 
 | Хочу | Куда | Зовут | Зависит |
 |---|---|---|---|
 | написать лог/провенанс прогона | `explog.py` (класс `ExpLog`) | 12 | pure |
-| сохранить артефакт (NaN→ошибка, атомарно) | `json_utils.py`; `dump_json_atomic` пока в `tools/artifact_io.py` (см. §В3) | 11 | pure |
+| сохранить артефакт (NaN→ошибка, атомарно) | `json_utils.py` (`dump`) | 10 | pure |
 | нули, перестановки, CI, пороги, floor | `nulls_and_stats.py`, `permutation.py`, `noise.py` | 17 / **0** / **0** | pure / pure / torch |
-| тождества и само-тесты операторов | `invariants.py` (`INVARIANTS`, `run_invariants(seed)`) | 1 | pure |
+| тождества и само-тесты операторов | `invariants.py` (`INVARIANTS`, `run_invariants(seed)`) | 1 | pure+scipy (lazy `scipy.linalg.expm`, строка 116) |
 | диспетчер CPU↔iGPU (matmul/eigh/svd_top) | `backend.py` (`PRISM_BACKEND`) | **0** | torch |
 | загрузка данных, токенизация, layer mapping | `calibration.py` | 71 | torch |
 | сам Якобиан | `jacobian.py` | 53 | torch |
@@ -25,7 +28,7 @@
 | доли оператора, две нули-редукции, `c`, `s`, `O1` | `operator_checks.py` | 1 | pure |
 | метрики по уже посчитанным J/Gramian'ам | `spectral.py` | 5 | torch |
 | порезать J в `UΣVᵀ` + метаданные | `svd_bundle.py` | **0** | pure |
-| перенос между ортонормированными базисами | `transport.py` (Procrustes) | 1 | pure |
+| перенос между ортонормированными базисами | `transport.py` (Procrustes) | 1 | pure+scipy (`scipy.linalg.logm`, `scipy.optimize.linear_sum_assignment`) |
 | мост через словарь, loss | `bridge.py` | 22 | torch |
 | ESG (чувствительность в tok'ен-пространстве) | `esg.py` | 8 | torch |
 | канонический оценщик серии AT | `field.py` (гейт G1′) | 1 | pure |
@@ -33,18 +36,29 @@
 | числа в документах ↔ артефакт (гейт G8) | `docs_number_gate.py` | 1 | pure |
 | кэш целей/промежутков, Kaggle-mount | `cache.py`, `cache_io.py` | 4 / 6 | torch / pure |
 | правила выбора слоёв | `layer_selection.py` | 2 | pure |
-| голономия, топология, кинетический SVD | `holonomy.py`, `topology.py`, `kinetic.py` | 4 / **0** / 2 | mixed |
+| голономия, топология, кинетический SVD | `holonomy.py`, `topology.py`, `kinetic.py` | 4 / **0** / 2 | torch / pure / pure |
+| структурные примитивы L23-gauge (`M_K`, `û_t^⊥`, `w = αû + βv⊥`) | `jstruct.py` | 6 | torch |
+| атомарный dump JSON-артефакта | `artifact_io.py` (`dump_json_atomic`) | 7 (raw = 8, из них shim `tools/artifact_io.py`) | pure |
+| leave-one-prompt-out проекционная машина | `lopo.py` | 3 | pure |
+| `ChannelTag` — паспорт результата (ТЗ E40_math_core §II.1) | `tag.py` | 1 | pure |
+| per-layer bridge-loss heatmaps | `diagnostics.py` | 1 | torch+matplotlib |
+| L23 readout-J factorization (общее для E-38h/i) | `exp38_hi_common.py` | 2 | torch |
 
 ## Б. Уровень употребления (то, что решает, а не наличие)
 
-Из 33 модулей: **9 с нулём вызывающих**, 14 вызываются 1–4 раз, ≥5 — только 10.
+Из 35 модулей (замер 16.12 — 33; в тот же день после замера добавлены `lopo.py`,
+commit 24641c3f, и `artifact_io.py`, commit 95f318aa): **9 с нулём вызывающих**,
+15 вызываются 1–4 раза, ≥5 — 11.
 Полностью с нулём (`prism/…`, зовут 0): `backend`, `behavior`, `cheap_invariants`, `noise`,
 `permutation`, `pipeline`, `profiles`, `svd_bundle`, `topology`.
 
 Числа по верху: `calibration` 71, `jacobian` 53, `bridge` 22, `nulls_and_stats` 17,
-`explog` 12, `json_utils` 11, `esg` 8, `cache_io` 6, `jstruct` 6, `spectral` 5.
-Torch-зависимых модулей 14 из 33 — лёгкий бандл (Kaggle/TPU, CPU-only статистика) реально
-содержит только pure-половину.
+`explog` 12, `json_utils` 10, `esg` 8, `artifact_io` 7, `jstruct` 6, `cache_io` 6, `spectral` 5.
+Torch-зависимых модулей 14 из 35 (`lopo` и `artifact_io` — без torch). Scipy тянут 3 —
+по §Д они **не входят в лёгкий бандл** (Kaggle/TPU, CPU-only статистика): `behavior`
+(`scipy.stats.spearmanr`), `transport` (`scipy.linalg.logm`, `scipy.optimize.linear_sum_assignment`),
+`invariants` (`scipy.linalg.expm`, lazy). Без torch И без scipy — 18 из 35: только они
+реально едут в лёгкий бандл.
 
 ## В. Известные дефекты ядра (замерено, а не «на глаз устарело»)
 
@@ -66,18 +80,24 @@ Torch-зависимых модулей 14 из 33 — лёгкий бандл (
 зовут» по каждому не измерена; правдоподобная (не проверено) — отсутствие маршрута: модуль
 есть, но в него некуда посмотреть, кроме кода; этот файл — попытка закрыть именно это.
 
-**В3. `dump_json_atomic` живёт в `tools/artifact_io.py`, а не в `prism/`.**
-Импортов: 96 `from tools.artifact_io import …` и 78 `from artifact_io import …`. В бандл
-пушится `prism/`, значит лёгкий бандл атомарного дампа не имеет. Решение оператора принято:
-переносить реализацию в `prism/`, оставив `tools/artifact_io.py` тонким shim (импортеры 174
-файлов не трогаем, поведение идентично — иначе рассыпается воспроизводимость опубликованных
-артефактов).
+**В3. (закрыто 16.12) `dump_json_atomic` перенесён в ядро.** Commit 95f318aa
+(16.12 17:26, через 27 минут после коммита карты): реализация — `prism/artifact_io.py`
+(33 строки), `tools/artifact_io.py` стал тонким shim (17 строк,
+`from prism.artifact_io import dump_json_atomic`; оба стиля импорта работают, поведение
+байт-в-байт — на эти байты опираются опубликованные артефакты). Импортеры не тронуты:
+174 = сейчас 97 `from tools.artifact_io import …` + 77 `from artifact_io import …`
+(в замере 16.12 было 96/78 — один файл сменил стиль). Новые скрипты импортируют ядро
+напрямую: `from prism.artifact_io import dump_json_atomic` (4 E16s-скрипта).
 
 ## Г. Правила, которые делают карту живой
 
 1. **Повторяемое — в ядро.** Одна и та же логика во **втором** скрипте = перенос в `prism/`
-   в том же коммите, а не третий экземпляр. Замер дня: `spearman` из ядра зовут 12 файлов,
-   свою `def *spear*` имеют 35; рукописный бутстрап — 38 против 10 вызовов `paired_bootstrap`.
+   в том же коммите, а не третий экземпляр. Замер 17.12: `spearman` из ядра (явно
+   импортируют `spearman` из `prism.nulls_and_stats`) зовут 9 файлов; свою `def *spear*(`
+   имеют 34; свои `def *bootstrap*(` — 13 файлов (14 строк) против 10 файлов, зовущих
+   `paired_bootstrap` (17 строк вызовов). Замер 16.12 давал 12/35/38/10; «38»
+   (рукописный бутстрап) не воспроизведено ни одним определением (def-подсчёт = 13,
+   упоминания bootstrap = 123) — заменено на def-подсчёт.
 2. **В ядро — с известным ответом.** Каждая переносимая функция получает known-answer-кейс и
    мутационную пару (подмена константы обязана менять результат). Реестр уже есть:
    `invariants.py::INVARIANTS`, вход — `run_invariants(seed)`; новые проверки добавляются туда,
