@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Агрегатор гейтов G1/G2/G6 (итерация 1) + G7 provenance (итерация 2, 2026.12.07) + G9 core-import (2026.12.16, AGENTS п.3). Бюджеты ТЗ §3.4 (пересмотрены 2026-11-30 по замеру:
+# Агрегатор гейтов G1/G2/G6 (итерация 1) + G7 provenance (итерация 2, 2026.12.07) + G9 core-import (2026.12.16, AGENTS п.3)
+# + G10 mixedscript / G11 review-integrity / G12 antipatterns / G13 artifact-fields / G15 trackio (17.12, Запрос 24).
+# Бюджеты ТЗ §3.4 (пересмотрены 2026-11-30 по замеру:
 # канон вырос до 677 файлов / 427.4 МБ, AST-гейт до 97 файлов): G1 <= 60 c, G2 <= 60 c, G6 <= 60 c,
 # вместе <= 180 c. Исходные 30/20/120 стали НЕДОСТИЖИМЫ: гейты зелёные, а агрегатор отдавал rc=1
 # по `timeout`, т.е. «не уложился в бюджет» было неотличимо от «гейт упал». Бюджеты здесь не только печатаются, но и ИСПОЛНЯЮТСЯ (`timeout`): ревью
@@ -16,7 +18,12 @@ BUDGET_PATHS="${BUDGET_PATHS:-60}"
 BUDGET_ARTIFACTS="${BUDGET_ARTIFACTS:-60}"
 BUDGET_PROVENANCE="${BUDGET_PROVENANCE:-60}"
 BUDGET_COREIMPORT="${BUDGET_COREIMPORT:-60}"   # G9 замер 2026.12.16: 0.4s (бюджет 60s как у остальных)
-BUDGET_TOTAL="${BUDGET_TOTAL:-180}"
+BUDGET_MIXEDSCRIPT="${BUDGET_MIXEDSCRIPT:-30}"  # G10 (17.12): staged-скан, ~1s замерен
+BUDGET_REVIEW="${BUDGET_REVIEW:-30}"           # G11 (17.12): VERDICT-скан ревью-файлов
+BUDGET_ANTIPATTERNS="${BUDGET_ANTIPATTERNS:-30}" # G12 (17.12): антипаттерны (spec-файл)
+BUDGET_ARTIFACTFIELDS="${BUDGET_ARTIFACTFIELDS:-30}" # G13 (17.12): поля новых артефактов (spec-файл)
+BUDGET_TRACKIO="${BUDGET_TRACKIO:-30}"         # G15 (17.12): trackio в новых скриптах
+BUDGET_TOTAL="${BUDGET_TOTAL:-330}"  # 180 (5 гейтов итераций 1+2) + 5x30 (G10–G15, 17.12)
 start=$(date +%s)
 rc=0
 run_gate() {                       # run_gate <имя> <бюджет>
@@ -39,6 +46,11 @@ run_gate paths "$BUDGET_PATHS"
 run_gate artifacts "$BUDGET_ARTIFACTS"
 run_gate provenance "$BUDGET_PROVENANCE"
 run_gate core_import "$BUDGET_COREIMPORT"
+run_gate mixedscript "$BUDGET_MIXEDSCRIPT"
+run_gate review "$BUDGET_REVIEW"
+run_gate antipatterns "$BUDGET_ANTIPATTERNS"
+run_gate artifact_fields "$BUDGET_ARTIFACTFIELDS"
+run_gate trackio "$BUDGET_TRACKIO"
 total=$(( $(date +%s) - start ))
 if [ "$total" -gt "$BUDGET_TOTAL" ]; then
   echo "GATE_TIMEOUT gate_all: total=${total}s > ${BUDGET_TOTAL}s (бюджет ТЗ §3.4)"

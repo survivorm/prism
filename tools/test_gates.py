@@ -456,3 +456,215 @@ def test_g7_nothing_checked_is_a_failure(tmp_path):
                                      "gate_provenance.py"), str(tmp_path), G7_PAST],
                        capture_output=True, text=True)
     assert p.returncode == 1, p.stdout
+
+
+# ---------------------------------------------------------------- G10: mixed-script staged-скан
+import gate_mixedscript  # noqa: E402
+
+
+def _git_init(repo):
+    import subprocess
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.email", "t@t.local"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.name", "test"], cwd=repo, check=True)
+
+
+def test_g10_fails_on_staged_mixedscript_and_allowlist_releases(tmp_path, capsys):
+    """Дизайн-сценарий: staged-док с латиницей НАПРЯМУЮ у кириллицы => RC=1;
+    тот же вход в allowlist (links = число хитов) => RC=0."""
+    import gate_mixedscript
+    _git_init(tmp_path)
+    doc = tmp_path / "docs" / "bad_doc.md"
+    doc.parent.mkdir()
+    doc.write_text("это sensitivity и Massа\n", encoding="utf-8")  # 1 хит на строке
+    import subprocess
+    subprocess.run(["git", "add", "docs/bad_doc.md"], cwd=tmp_path, check=True)
+
+    rc = gate_mixedscript.run_gate(str(tmp_path))
+    out = capsys.readouterr().out
+    assert rc == 1, out
+    assert "VIOLATION docs/bad_doc.md" in out, out
+
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools" / "gate_allowlist.txt").write_text(
+        "G10\tdocs/bad_doc.md\tlinks=1\tдизайн-тест\n", encoding="utf-8")
+    rc2 = gate_mixedscript.run_gate(str(tmp_path))
+    out2 = capsys.readouterr().out
+    assert rc2 == 0, out2
+
+    # allowlist обязан уменьшаться: хитов стало 0 => UNUSED, RC=1
+    doc.write_text("чистая кириллица и english\n", encoding="utf-8")
+    rc3 = gate_mixedscript.run_gate(str(tmp_path))
+    out3 = capsys.readouterr().out
+    assert rc3 == 1 and "ALLOWLIST_UNUSED" in out3, out3
+
+
+def test_g10_masks_separate_cjk_and_adjacency(tmp_path):
+    """Маски M1/M2 различают классы: CJK-символ — M1; adjacency — M2; разделители спасают."""
+    cjk_hits = gate_mixedscript.scan_text("масса практически均匀\n")
+    adj_hits = gate_mixedscript.scan_text("defectв кириллическом\n")
+    good_hits = gate_mixedscript.scan_text("эксп'ы и pre-рег и TZ §14.5\n")
+    assert [m for _, m, _ in cjk_hits] == ["M1_CJK"]
+    assert [m for _, m, _ in adj_hits] == ["M2_ADJ"]
+    assert good_hits == []
+
+
+# ---------------------------------------------------------------- G11: целостность ревью-файлов
+import gate_review  # noqa: E402
+
+
+def test_g11_review_without_verdict_fails_and_verdict_releases(tmp_path, capsys):
+    """Дизайн-сценарий (прецедент 07.12: 111 байт вместо ревью): файл-ревью без
+    VERDICT => нарушение; добавленная строка VERDICT => чисто. PROMPT_* и RULES_*
+    вне скоупа."""
+    import gate_review
+    dyn = tmp_path / "docs" / "dynamic"
+    dyn.mkdir(parents=True)
+    (dyn / "X_REVIEW_R1.md").write_text("# Ревью\nVERDICT: PASS_WITH_MINORS\n",
+                                        encoding="utf-8")
+    (dyn / "Y_REVIEW_R1.md").write_text("# Ревью\n111 байт вместо ревью.\n",
+                                        encoding="utf-8")
+    (dyn / "PROMPT_Z_REVIEW_R1.md").write_text("# Промпт\n", encoding="utf-8")
+
+    violations, checked, exempt = gate_review.check(str(tmp_path), "1970-01-01T00:00:00Z")
+    assert checked == 2, f"PROMPT_* обязан быть вне скоупа: checked={checked}"
+    assert violations == ["docs/dynamic/Y_REVIEW_R1.md"], violations
+
+    (dyn / "Y_REVIEW_R1.md").write_text("# Ревью\nVERDICT: REVISE\n", encoding="utf-8")
+    violations, checked, exempt = gate_review.check(str(tmp_path), "1970-01-01T00:00:00Z")
+    assert violations == [] and checked == 2
+
+
+# ---------------------------------------------------------------- G12: антипаттерны
+import gate_antipatterns  # noqa: E402
+
+
+def test_g12_ap1_ap2_detect_and_allowlist_releases(tmp_path, monkeypatch, capsys):
+    """Дизайн-сценарий: max(., 1e-) => AP1; enumerate+[li, => AP2; half (одна часть)
+    => 0; allowlist links=K снимает красный."""
+    import datetime as _dt
+    import gate_antipatterns
+    monkeypatch.setattr(gate_antipatterns, "ADOPT_DATE", _dt.date(2026, 12, 16))
+    _git_init(tmp_path)
+    exp = tmp_path / "experiments"
+    exp.mkdir()
+    (exp / "ap1.py").write_text("gain = x / max(d, 1e-30)\n", encoding="utf-8")
+    (exp / "ap2.py").write_text(
+        "for li, L in enumerate(lay_use):\n    out[li, k] = stat(store[li])\n",
+        encoding="utf-8")
+    (exp / "half.py").write_text(
+        "for li, L in enumerate(lay_use):\n    out[L, k] = stat(store[L])\n",
+        encoding="utf-8")
+
+    rc = gate_antipatterns.run_gate(str(tmp_path))
+    out = capsys.readouterr().out
+    assert rc == 1, out
+    assert "VIOLATION experiments/ap1.py: AP1" in out, out
+    assert "VIOLATION experiments/ap2.py: AP2" in out, out
+    assert "experiments/half.py" not in out, "одна часть шаблона не хит"
+
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools" / "gate_allowlist.txt").write_text(
+        "G12\texperiments/ap1.py\tlinks=1\tдизайн-тест\n"
+        "G12\texperiments/ap2.py\tlinks=1\tдизайн-тест\n", encoding="utf-8")
+    rc2 = gate_antipatterns.run_gate(str(tmp_path))
+    assert rc2 == 0, capsys.readouterr().out
+
+
+def test_g12_spec_is_extensible_without_code_change(tmp_path, monkeypatch):
+    """Дополняемый список (Запрос 24): новая запись в spec = новый паттерн,
+    без правки кода гейта."""
+    import json
+    import gate_antipatterns
+    spec_path = tmp_path / "spec.json"
+    spec = {"patterns": [
+        {"id": "APX", "name": "тестовый", "regex": "FORBIDDEN_TOKEN", "active": True}]}
+    spec_path.write_text(json.dumps(spec), encoding="utf-8")
+    pats = gate_antipatterns.load_spec(str(spec_path))
+    assert gate_antipatterns.file_hits("x = FORBIDDEN_TOKEN\n", pats) == ["APX"]
+    assert gate_antipatterns.file_hits("x = 1\n", pats) == []
+
+
+# ---------------------------------------------------------------- G13: поля новых артефактов
+import gate_artifact_fields  # noqa: E402
+
+
+def test_g13_missing_field_fails_and_data_store_does_not(tmp_path):
+    """Дизайн-сценарий: claim без meta.finished_at и с чужим status => RC=1;
+    data-store (без claim-ключей) не краснеет; deferred-поля не валят."""
+    import gate_artifact_fields
+    import json
+    res = tmp_path / "results"
+    res.mkdir()
+    good = {"kind": "claim", "machine": "m-r1", "status": "ok",
+            "meta": {"started_at": "2026-12-17T09:00:00Z",
+                     "finished_at": "2026-12-17T09:30:00Z"}}
+    (res / "good.json").write_text(json.dumps(good), encoding="utf-8")
+    bad = dict(good)
+    bad["status"] = "mystery"
+    del bad["meta"]["finished_at"]
+    (res / "bad.json").write_text(json.dumps(bad), encoding="utf-8")
+    (res / "data.json").write_text(json.dumps({"values": [1, 2, 3]}), encoding="utf-8")
+
+    spec = gate_artifact_fields.load_spec()
+    spec["epoch"] = "1970-01-01T00:00:00Z"
+    violations, checked, exempt, data_skipped, smoke_skipped, deferred = \
+        gate_artifact_fields.check(str(tmp_path), spec)
+    assert checked == 2 and data_skipped == 1, (checked, data_skipped)
+    bad_entry = [v for v in violations if v[0].endswith("bad.json")]
+    assert bad_entry, f"bad.json не пойман: {violations}"
+    assert any("F2" in m for m in bad_entry[0][1]), bad_entry
+    assert any("F4" in m for m in bad_entry[0][1]), bad_entry
+    assert len(deferred) == 6, "6 deferred-полей в spec (D1-D6)"
+
+
+def test_g13_unknown_rule_fails_closed(tmp_path):
+    """Неизвестное rule в spec = SystemExit (fail-closed), а не молчаливый PASS."""
+    import json
+    import gate_artifact_fields
+    spec = gate_artifact_fields.load_spec()
+    spec["fields"][0] = {"id": "FX", "field": "machine", "rule": "quantum", "active": True}
+    obj = {"machine": "m", "status": "ok",
+           "meta": {"started_at": "x", "finished_at": "x"}}
+    try:
+        gate_artifact_fields.check_field(obj, spec["fields"][0])
+        raise AssertionError("ожидался SystemExit на неизвестном rule")
+    except SystemExit as e:
+        assert "quantum" in str(e)
+
+
+# ---------------------------------------------------------------- G15: trackio в новых скриптах
+import gate_trackio  # noqa: E402
+
+
+def test_g15_new_script_without_trackio_fails_and_allowlist_releases(tmp_path, monkeypatch, capsys):
+    """Дизайн-сценарий: новый скрипт без trackio-вызова => RC=1; упоминание в
+    комментарии НЕ проходит (маска ловит вызов); allowlist (Kaggle) => RC=0;
+    файл, начавший использовать trackio => ALLOWLIST_UNUSED."""
+    import datetime as _dt
+    import gate_trackio
+    monkeypatch.setattr(gate_trackio, "ADOPT_DATE", _dt.date(2026, 12, 16))
+    _git_init(tmp_path)
+    exp = tmp_path / "experiments"
+    exp.mkdir()
+    (exp / "kaggle_only.py").write_text(
+        "# Kaggle-прогон: trackio на kernel не пишут\nprint('hello')\n",
+        encoding="utf-8")
+
+    rc = gate_trackio.run_gate(str(tmp_path))
+    out = capsys.readouterr().out
+    assert rc == 1, out
+    assert "VIOLATION experiments/kaggle_only.py" in out, out
+
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools" / "gate_allowlist.txt").write_text(
+        "G15\texperiments/kaggle_only.py\tlinks=0\tKaggle-прогон (дизайн-тест)\n",
+        encoding="utf-8")
+    rc2 = gate_trackio.run_gate(str(tmp_path))
+    assert rc2 == 0, capsys.readouterr().out
+
+    (exp / "kaggle_only.py").write_text(
+        "import trackio\ntrackio.init(project='prism')\n", encoding="utf-8")
+    rc3 = gate_trackio.run_gate(str(tmp_path))
+    out3 = capsys.readouterr().out
+    assert rc3 == 1 and "ALLOWLIST_UNUSED" in out3, out3

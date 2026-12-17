@@ -3091,3 +3091,71 @@ DONE/DOING/NEXT:
 - Файлы параллельной сессии не коммитить. Неокоммиченная однострочная
   правка параллельной сессии в AGENTS.md («аудит результата сам +
   субагентом») сохраняется в перенесённом тексте.
+
+## Запрос 24 (17.12): механические гейты G10–G15 из RULES_* (после расщепления AGENTS.md)
+
+**Запрос (фиксация).** Пользователь одобрил гейты из предложения: G10 (доп. маски =
+латинская буква НАПРЯМУЮ соседствует с кириллической — 99.9% ошибка; допустимый обход —
+разделение, напр. «exp'ы»), G11 (на этапе коммита — да, часть gate_all.sh), G12 (аккуратно +
+ДОПОЛНЯЕМЫЙ список паттернов), G13 (ok), G14 (ok), G15 (+ напоминание про импорт prism —
+это уже G9; «форс на уровне python» = обёртка .venv/bin/python). G16 — не понял (объяснить).
+
+### DONE
+- [x] Инвентаризация: механика G7 (EPOCH + _git_first_add_ts + mtime-fallback), G9
+      (ADOPT_DATE + allowlist links=K + selftest), gate_allowlist.py (общий парсер),
+      house-паттерн test_gates.py (каждый гейт обязан ПАДАТЬ на своём дефекте).
+- [x] Решения дизайна (до кода):
+  * G10 scope = STAGED .md/.py (git diff --cached) — «файлы текущей правки»; маски:
+    CJK/хангыль + латиница↔кириллица НАПРЯМУЮ (дополнение пользователя).
+  * G11 scope = ревью-файлы (docs/**/*REVIEW*.md, *_review*.md, без PROMPT_*) созданные
+    не раньше EPOCH=2026-12-17; требование = строка VERDICT: PASS|REVISE|FAIL (префикс,
+    PASS_WITH_MINORS проходит). Финальный маркер — deferred: перепись показала
+    неоднородную конвенцию маркеров на диске, VERDICT — единственный универсальный инвариант.
+  * G12 = паттерны из RULES_EXPERIMENT п.16/17 ДОСЛОВНО: AP1 `max(.*, 1e-` в знаменателях,
+    AP2 (all_of) `for li, L in enumerate` + `[li,`. Spec-файл
+    tools/gate_antipatterns_patterns.json = ДОПОЛНЯЕМЫЙ список (запрос пользователя).
+    Scope инкрементальный как G9 (ADOPT_DATE=2026-12-17, experiments/+tools/).
+  * G13 v1 = spec-файл tools/gate_artifact_fields_spec.json (тоже дополняемый). Активны
+    только недвусмысленные поля: machine (непустая, п.10), status ∈ {ok,crash,interrupted}
+    (trackio п.2), meta.started_at, meta.finished_at. Selector: только «claim-shaped»
+    JSON (топ-уровень несёт kind/machine/script_sha*/git_commit); data-stores —
+    data_skipped (не краснеют). EPOCH-скоуп как G7. DEFERRED (помечены inactive + причина):
+    R-статус4+spread (суждение о каналах; цель — доки публикации), peak_est/peak_rss_gb
+    (нужно определение «тяжёлого» прогона), axis_fingerprints (условное: только стори
+    с осями), meta.machine.formulas (условное: только при неформальной формуле).
+  * G14 — НЕ реализовывать в v1: 41 из 53 секций docs/ref-exp.md не имеют **Status:**
+    (правило моложе доков; естественной единицы инкремента нет; полный скан = красный
+    с первого дня = декорация по п.22). Заменить на доковую задачу (дописать **Status:**
+    в карточки) + включение гейта после.
+  * G15 = G9-механика (ADOPT_DATE, allowlist links=0) на experiments/**.py; требование —
+    фактическое использование trackio: `init_trackio|finish_trackio|trackio.init|import trackio`
+    (упоминание в докстринге не проходит). Kaggle-скрипты легитимно без trackio (правило
+    само это говорит) — allowlist с причиной «Kaggle-прогон».
+  * Обёртка .venv/bin/python — НЕ ДЕЛАТЬ: venv uv-managed, замена интерпретатора ломает
+    pip/trackio/subprocess/uv sync. Точки форсирования: commit (gate_all.sh) — уже есть;
+    запуск — run_one.sh (все долгие прогоны через него, правило 6). Рун-хук в run_one.sh —
+    ОТДЕЛЬНЫЙ шаг (файл живой, паралл. сессия им пользуется), не в этом коммите.
+  * G16 — объяснить пользователю (не-blocking напоминание в gate_all о docs-hygiene
+    >48ч), решение за пользователем.
+- [x] Фикс бага расщепления: дубль заголовка «## trackio» в docs/RULES_EXPERIMENT.md.
+
+### DOING
+- [x] G10 tools/gate_mixedscript.py (+ selftest)
+- [x] G11 tools/gate_review.py (+ selftest)
+- [x] G12 tools/gate_antipatterns.py + tools/gate_antipatterns_patterns.json (+ selftest)
+- [x] G13 tools/gate_artifact_fields.py + tools/gate_artifact_fields_spec.json (+ selftest)
+- [x] G15 tools/gate_trackio.py (+ selftest)
+- [x] gate_all.sh: +5 run_gate (бюджеты 30s; BUDGET_TOTAL 180→330)
+- [x] tools/test_gates.py: дизайн-тесты G10/G11/G12/G13/G15 (fail-on-defect + allowlist) — 34/34
+- [x] Прогнать: selftest ×5, gate_all (мои гейты 0-1s), pytest 34/34
+- [x] Mixed-script + CJK скан изменённых файлов (п.7): найдено и починено «мtime», «Obёртка», «отказa»; маска M2 получила backslash-guard (экскейпы 
+З/	п в Python-источнике — класс ложных срабатываний); 4 файла с намеренными/историческими хитами — в G10-allowlist с измеренными links
+- [ ] Коммит (явные пути)
+
+### Границы (не менять)
+- Не трогать run_one.sh (живой файл паралл. сессии).
+- Не трогать G1–G9 (их allowlist-записи и EPOCH/ADOPT_DATE — провенанс).
+- G14 — не писать (обоснование выше).
+- Обёртка .venv/bin/python — не писать.
+- Не коммитить файлы паралл. сессии (AGENTS-строка «аудит результата сам + субагентом»
+  уже уехала в a0b1bb2 — это был мой коммит, строка сохранена).

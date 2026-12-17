@@ -112,3 +112,19 @@ G7	trackio:exp16s_sb8_universality_r1	links=1	отменённая ревизи�
 G7	trackio:exp16s_sb8_alpha_semantics_r1	links=1	crash-прогон r1 (битые гейты, артефакт не записан): скрипт сознательно не коммитился по G7(1); доказательство — /tmp/sb8_alpha_*_smoke*.log с FATAL-строками
 G7	trackio:exp16s_sb8_alpha_semantics_r2	links=1	три ревизии скрипта под одним трек-имене моя же ошибка против правила (ревизия должна быть в имени); валиден только последний sha, артефакт несёт свой восстанавливаемый script_sha
 G7	trackio:exp16s_sb8_alpha_semantics_r3	links=1	четыре ревизии скрипта под одним трек-именем моя же ошибка (ревизия обязана быть в имени); валиден последний sha, артефакт несёт восстанавливаемый из git script_sha
+
+# --- G9: новый gate-скрипт без prism-импорта (класс исключения из докстринга gate_core_import.py:
+# «Гейт — сканнер текста, общей статистической логики в нём нет»; импорт prism/__init__.py
+# запускает torch-цепочку, замер 13.5 s — съело бы >20% бюджета гейта)
+G9	tools/gate_mixedscript.py	links=0	гейт-сканнер текста (G10, 17.12): класса исключения G9 (докстринг gate_core_import.py)
+G9	tools/gate_review.py	links=0	гейт-сканнер текста (G11, 17.12): класс исключения G9 (докстринг gate_core_import.py)
+G9	tools/gate_antipatterns.py	links=0	гейт-сканнер текста (G12, 17.12): класс исключения G9 (докстринг gate_core_import.py)
+G9	tools/gate_artifact_fields.py	links=0	гейт-сканнер JSON-артефактов (G13, 17.12): класс исключения G9 (докстринг gate_core_import.py)
+G9	tools/gate_trackio.py	links=0	гейт-сканнер текста (G15, 17.12): класс исключения G9 (докстринг gate_core_import.py)
+
+# --- G10: known mixed-script hits в файлах, где хиты НАМЕРЕННЫ или исторические
+# links = число хитов обеих масок (M1 CJK + M2 adjacency) на момент записи (17.12, Запрос 24)
+G10	tools/gate_mixedscript.py	links=3	свои тест-фактуры гейта (намеренная контаминация: «sensitivity», «均匀», «defectв»)
+G10	tools/test_gates.py	links=4	3 тест-фактуры G10-тестов + историческое «не-recordов» (L426, до-17.12)
+G10	PLAN.md	links=6	исторические PLAN-записи, цитирующие прошлые typo как доказательства («parный», «Dозa», «mёртвый», «фd-фазы», «Verdictы», «смyк») — правило допускает грязную историю («репо-wide grep никогда не будет чист»)
+G10	docs/RULES_EXPERIMENT.md	links=3	вербальные цитаты прозы правил пользователя (прецеденты): «OOM-killером» ×2, «фитTED» — чужая формулировка, не переписывается

@@ -1,0 +1,87 @@
+{
+  "_comment": "G13: ДОПОЛНЯЕМЫЙ список обязательных полей новых артефактов (Запрос 24, 17.12). field = JSON-путь (точка = вложенность). rule: nonempty_string | enum (values) | number | nonempty. active=false — зафиксировано как долг, не валит (deferred + причина). Проверка применяется только к claim-shaped артефактам (топ-уровень несёт хотя бы один из claim_shape_keys); data-stores (чистые данные без этих ключей) не краснеют и считаются в data_skipped.",
+  "epoch": "2026-12-17T00:00:00Z",
+  "glob": "results/**/*.json",
+  "exclude_patterns": ["*.smoke.json"],
+  "claim_shape_keys": ["kind", "machine", "script_sha", "script_sha256", "git_commit"],
+  "fields": [
+    {
+      "id": "F1",
+      "field": "machine",
+      "rule": "nonempty_string",
+      "reason": "RULES_EXPERIMENT.md пункт 10: «машина версионируется (machine + machine_subrevision в claim и манифестах)»",
+      "active": true
+    },
+    {
+      "id": "F2",
+      "field": "status",
+      "rule": "enum",
+      "values": ["ok", "crash", "interrupted"],
+      "reason": "trackio (RULES_EXPERIMENT.md §trackio) п.2: «краш — НЕ молча: в finally/atexit дописать status=crash»",
+      "active": true
+    },
+    {
+      "id": "F3",
+      "field": "meta.started_at",
+      "rule": "nonempty_string",
+      "reason": "trackio п.2: «первая точка — t=0 с config, содержащим started_at (ISO)»",
+      "active": true
+    },
+    {
+      "id": "F4",
+      "field": "meta.finished_at",
+      "rule": "nonempty_string",
+      "reason": "trackio п.2: «последняя — t=duration с finished_at»",
+      "active": true
+    },
+    {
+      "id": "D1",
+      "field": "redundancy_status",
+      "rule": "enum",
+      "values": ["REPLICATED(3+)", "CONCORDANT_PARTIAL", "SINGLE_METHOD", "NOT_CONCORDANT"],
+      "reason": "RULES_REVIEW.md Р-ПРАВИЛО: «Публикуются spread = max−min каналов и статус»",
+      "active": false,
+      "deferred": "суждение о том, КАКИМИ каналами измерено число, живёт у автора; цель правила — опубликованные числа в доках, а не каждый ран-артефакт. Включить, когда формат поля зафиксирован практикой."
+    },
+    {
+      "id": "D2",
+      "field": "spread",
+      "rule": "number",
+      "reason": "RULES_REVIEW.md Р-ПРАВИЛО: «spread = max−min каналов»",
+      "active": false,
+      "deferred": "вместе с D1 (без статуса spread не интерпретируется)."
+    },
+    {
+      "id": "D3",
+      "field": "peak_est",
+      "rule": "number",
+      "reason": "RULES_EXPERIMENT.md пункт 13(g): «в артефакт — peak_est и фактический peak_rss_gb»",
+      "active": false,
+      "deferred": "пункт 13(g) говорит о ТЯЖЁЛЫХ прогонах; определения «тяжёлого» нет, лёгкие скрипты ложно покраснели бы."
+    },
+    {
+      "id": "D4",
+      "field": "peak_rss_gb",
+      "rule": "number",
+      "reason": "RULES_EXPERIMENT.md пункт 13(g)",
+      "active": false,
+      "deferred": "вместе с D3."
+    },
+    {
+      "id": "D5",
+      "field": "axis_fingerprints",
+      "rule": "nonempty",
+      "reason": "RULES_EXPERIMENT.md пункт 16(б): «в артефакт — axis_fingerprints (напр. mean h_F² по фиксированному окну на слой)»",
+      "active": false,
+      "deferred": "условное требование — только для сторов с осями; механического отличителя «стор с осями» нет (суждение)."
+    },
+    {
+      "id": "D6",
+      "field": "meta.machine.formulas",
+      "rule": "nonempty",
+      "reason": "RULES_EXPERIMENT.md пункт 23(б): «нетривиальная формула вложенным в артефакт блоком meta.machine.formulas»",
+      "active": false,
+      "deferred": "условное требование — только если в артефакте есть нетривиальная формула (суждение)."
+    }
+  ]
+}
