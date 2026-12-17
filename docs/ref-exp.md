@@ -4536,86 +4536,6 @@ r4.py` — побайтово идентифицирован `meta.script_sha` =
 
 ## E16s SB9-RF — RF-readout диагностика SB9-нуля (E_F вместо E_Q) (17.12)
 
-- **Вопрос (TZ `docs/TZ_E16S_SB9RF_READOUT.md`):** под RF-readout
-  (Q4-trunk + lm_head = E_F — ДИАГНОСТИЧЕСКИЙ объект, НЕ deployable) меняет ли
-  тот же dose-subtraction repair траекторию greedy-генерации Q4 ближе к FP по
-  сравнению с raw Q4+RF (M0-RF)? Это процедура, разводящая гипотезы «ремонт
-  не работает в state-пространстве» и «E_Q-readout доминирует повреждение».
-- **Машина/сборка:** Q4 = конвенция B линии (все Linear numel>1 + embed_tokens
-  tied, b=4 group=128, E_Q = fake_quant(E_F)); **lm_head заменён на E_F** (untied:
-  embed_tokens остаётся E_Q). Тройка+1 гейтов на readout-подмену (правки Q1
-  TZ-ревью R1): G6 (веса lm_head == E_F стора, max|Δ|=0.0), G6b (матрицы
-  поведенчески различаются: argmax E_F vs E_Q расходится на 10 из 32 позиций
-  prefill), G7 (прямой behavioral-тест: фактические logits forward == h@E_Fᵀ,
-  max|Δ| = 0.0 <= 1e-6 — закрывает дыру «читает embed_tokens вместо lm_head»),
-  G7b (провенанс: E_F стора == embed_tokens.weight FP-модели, max|Δ|=0.0).
-- **Итог (машина r1, RUN_RC=0, wall 1202.5с): `ANSWER_NO_SB9RF`, под-режим
-  (a)F/(b)F** по пре-рег правилу TZ §5: **(a)** share_identical(M4-RF vs FP) =
-  **0.152344** > share_identical(M0-RF vs FP) = **0.168945** = **False**;
-  **(b)** nll_fp_on_M4RF = **0.92556** < nll_fp_on_M0RF = **0.810509** =
-  **False**. Ранжировка share: M0-RF 0.168945 > M3-RF 0.15332 > M4-RF 0.152344
-  > M5-RF 0.144531 > M1-RF 0.114258 > M2-RF 0.112305 (raw Q4+RF лучший по
-  токенам).
-- **Эратта «не делает ничего» → «активно ухудшает» (Q2 артефакт-ревью, док-
-  уровень):** пре-декларированная формулировка под-режима (a)F/(b)F «ремонт не
-  делает ничего» НЕДООценивает данные: ремонт АКТИВНО ухудшает текст по обеим
-  NLL-осям — FP-NLL M4-RF 0.92556 хуже M0-RF 0.810509 на **+0.115051** и хуже
-  FP self 0.791802 на +0.133758; own-NLL M4-RF 0.826164 хуже M0-RF 0.723655 на
-  +0.102509; token-идентичность просела на −0.016601. Так для всех пяти
-  оценщиков (nll_fp_on M1–M5 = 0.812413/0.852328/0.90432/0.92556/0.883924
-  против базы 0.810509). Вывод «метод закрыт как кандидат на этом носителе»
-  не завышен — активное ухудшение лишь усиливает закрытие. JSON не трогается
-  (артефакт = числа как произведены).
-- **Ключевая оговорка (Q3 ii артефакт-ревью):** RQ и RF — две РАЗНЫЕ
-  repair-pipelines, а не «один ремонт под двумя readout»: hook действует на
-  h авто-регрессивной траектории, которая уже разошлась под своим readout
-  (K2 = 702/1024 = 68.6% токенов различий M0-RF vs M0-RQ при прошедшем G6b),
-  значит M4-RF ≠ M4-RQ под другим readout, а две разные ремонтные
-  траектории, шарящие один оценщик.
-- **Бесплатное наблюдение (p.4, два числа из двух артефактов):** одна только
-  замена readout (без ремонта) M0-RF nll_fp_on = 0.810509 против M0-RQ
-  0.830409 — на **0.019899** «естественнее» по суждению FP = 51.5% SB9-разрыва
-  0.038607. Т.е. в RF-режиме база (M0-RF) уже близка к FP по NLL-оси, и dose-
-  ремонт (который сдвигает состояния в сторону h_F) не оставляет места на
-  улучшение — и активно ухудшает.
-- **Гейты (все зелёные, строки лога /tmp/sb9rf_r1b.log):** G0 dev=0.0;
-  G1 bias cap=1.0 / rankK in=0.999 tail=−0.7632; G2 нормы 19.6028/1.9474/
-  3.8946 vs pub 19.603/1.947/3.895 + double-fit max|Δ|=0.0; G3 0 различий;
-  G4 FP детерминизм 0/1024; G5 живость FP=21, M0-RF=16.5, M2-RF=14.5 (min)
-  >= 5 pass; K1 FP-референс == SB9 fp_reference_tokens 0/1024 (cross-
-  experiment identity); K3 PPL dense_0.1 = 46.7309 (30703 строки).
-- **Инцидент r1-лонча (журнал):** первый запуск (track exp16s_sb9rf_r1) дошёл
-  до ФАЗЫ 2 (G7b/G4/K1/K3 прошли) и упал в G6b-блоке — NameError eq_after
-  (правка G6 clone->sum-checksum удалила определение, но G6b ещё
-  использовал его для logits_manual_q); фикс 146ab745 (прямое
-  embed_tokens.weight.data), трек r1 -> r1b (G7), REVISION=r1 (семантика не
-  изменилась), r1b RUN_RC=0.
-- **Артефакт:** `results/E16s/sb9rf_gen_r1.json` (r1, script_sha
-  0d1e7cb2f3445c98 = sha256_16 диска, git_commit 146ab745, wall 1202.5с,
-  peak_rss 10.472G vs PEAK_GB 12.0, track exp16s_sb9rf_r1b). TZ-ревью R1 =
-  REVISE без блокеров (4 правки применены, `docs/dynamic/TZ_SB9RF_REVIEW_R1.md`);
-  внешнее артефакт-ревью R1 = **VERDICT: PASS** (`docs/dynamic/
-  ART_SB9RF_REVIEW_R1.md`, маркер ART_SB9RF_REVIEW_R1_DONE на диске; 2
-  док-правки + 1 косметика [meta.started_at = момент дампа, не старт — v2],
-  блокеров нет).
-- **Status:** `ANSWER_NO_SB9RF` (строгий, по пре-рег правилу TZ §5 и
-  названной наблюдаемой; скоуп: Q4 конвенция B, RF-readout E_F диагностика,
-  greedy, 32 disc-промпта, discovery-набор — «dose-subtraction repair не
-  приближает живую Q4-генерацию к FP при FP-readout, и активно ухудшает»,
-  не «ремонт не работает вообще»). **Status линии «ремонт в hidden-space на
-  носителе Q4» (синтез 4 экспериментов):** SB7 dense S+E(i) per-layer
-  (teacher-forced) = ANSWER_NO (q4 actively harmful); SB9 dose-subtraction
-  RQ-readout = ANSWER_NO (токены хуже, NLL лучше); SB9-RF dose-subtraction
-  RF-readout = ANSWER_NO (обе оси хуже); rank-1 LOPO directional-ремонт =
-  отсекается экраном (2.6–5.1% энергии дозы). Семья «починка состояний в
-  hidden-space» на этом носителе сходится к **NEGATIVE**; альтернативное
-  объяснение (p.11: наблюдается, причина не установлена) — off-policy fit:
-  оценщик подогнан на статических teacher-forced строках и не переносится на
-  состояния свободной генерации; тест, разделяющий: on-policy пере-fit на
-  генерационных состояниях (следующий вопрос линии).
-
-## E16s SB9-RF — RF-readout диагностика SB9-нуля (E_F вместо E_Q) (17.12)
-
 - **Вопрос (TZ `docs/TZ_E16S_SB9RF_READOUT.md`):** под RF-readout (Q4-trunk +
   lm_head = E_F, ДИАГНОСТИЧЕСКИЙ объект, НЕ deployable) приближает ли тот же
   dose-subtraction repair траекторию greedy-генерации Q4 к FP по сравнению с
@@ -4696,6 +4616,107 @@ r4.py` — побайтово идентифицирован `meta.script_sha` =
   не переносится на состояния свободной генерации (тест: on-policy пере-fit
   на генерационных состояниях); (ii) compounding — ранний сдвиг траектории
   (first_div M4-RF 2.5625 vs M0-RF 3.6562) кумулируется по 32 шагам.
+
+## E16s SB10 — on-policy mean-dose repair в живой greedy-генерации Q4 (17.12)
+
+- **Вопрос (TZ `docs/TZ_E16S_SB10_ONPOLICY.md`):** SB9-нуль вызван
+  **off-policy fit** (оценщик дозы подогнан на статических document-text
+  строках и его направление неверно для свободных генерационных состояний)
+  ИЛИ mean-dose repair **не работает в генерации** независимо от фит-режима?
+  Тест: вычесть ГЕНЕРАЦИОННОЕ среднее дозы `c_onpolicy = mean(h_Q_gen −
+  h_F_on_Q4_tokens)` по 1024 позициям (32 док × 32 ток, policy-matched вместо
+  document-text дозы SB9) в живой greedy-генерации Q4 vs raw Q4 (M0-RQ).
+  Это дискриминирующий тест альтернативы (i) из SB9/SB9-RF-карточек.
+- **Машина/доза:** Q4 = конвенция B линии (все Linear numel>1 + embed_tokens
+  tied, b=4 group=128, E_Q = fake_quant(E_F)); c_onpolicy = среднее по 1024
+  парным teacher-forced состояниям (K1-сертификат что teacher-forced == free-
+  gen). Ремонт = `h'_t = h_t − c_onpolicy` на каждом шагу (forward_pre_hook на
+  lm_head, как SB9). Варианты: **M0-RQ** (raw Q4), **M_OP-RQ** (on-policy bias,
+  главный), M0-RF / M_OP-RF (RF-readout E_F, вторичные, в правило не входят).
+- **Итог (машина r1b, RUN_RC=0, wall 872.2с): `ANSWER_NO_SB10`, под-режим
+  (a)F/(b)F** по пре-рег правилу TZ §5: **(a)** share_identical(M_OP-RQ vs FP)
+  = **0.12793** > share_identical(M0-RQ vs FP) = **0.178711** = **False**;
+  **(b)** nll_fp_on_M_OP-RQ = **0.864479** < nll_fp_on_M0RQ = **0.830409** =
+  **False**. On-policy mean-dose repair АКТИВНО ухудшает и токен-идентичность
+  (0.12793 < 0.178711), и FP-NLL (0.864479 > 0.830409) против raw Q4 — тот же
+  под-режим (a)F/(b)F, что у SB9-RF.
+- **К2-контраст доз (ключевой механизм, TZ §4):** ‖c_onpolicy‖ = **21.4395**,
+  ‖c_static‖ = **19.6028** (воспроизводит pub 19.603 — строки fit совпадают с
+  SB9 bias-fit), **cos(c_onpolicy, c_static) = 0.924671**. Направление on-
+  policy дозы ВЫСОКО подобно направлению static дозы (cos ≈ 0.92), норма чуть
+  больше. Это уточняет off-policy гипотезу: направление дозы НЕ очевидно
+  неверно (cos высокий), и пере-fit на генерационных состояниях НЕ помогает ⇒
+  проблема не в направлении дозы (off-policy), а в том, что mean-dose
+  subtraction как ОПЕРАТОР неэффективна/вредна в генерации (p.11: наблюдается,
+  причина не установлена — не механизм). CI на cos не публикуются (эффективный
+  N < 1024, TZ §8).
+- **Бесплатное наблюдение (p.4, RF-вторая ось):** под RF-readout (вторичная)
+  M_OP-RF nll_fp_on = **0.792388** < M0-RF nll_fp_on = **0.810509** — on-
+  policy repair ЛУЧШАЕТ FP-NLL под E_F-readout, но токен-идентичность хуже
+  (M_OP-RF 0.1299 vs M0-RF 0.1689). Зеркалит SB9 RQ-vs-RF паттерн (NLL лучше,
+  токены хуже). Не в правиле (RF вторичный).
+- **Гейты/контроли (все зелёные, строки лога /tmp/sb10_onpolicy_r1b.log):**
+  G0 fake_quant dev=0.0/zeros=0.0; G1 bias known-answer capture=1.0; G3 M0-
+  hooked (identity) == M0 raw — 0 различий на 1024 токенов; G4 FP-детерминизм
+  0/1024; G5 живость FP=21, M0-RQ=16.5, M_OP-RQ=16.5 (>=5 pass); G6 RF-сборка
+  lm_head==E_F max|Δ|=0.0; **K1** Q4 teacher-forced == free-gen — 0/1024
+  argmax-mismatch (сертификат что teacher-forced состояния = генерационные);
+  **K3** FP-референс == SB9 fp_reference_tokens — 0/1024 различий (cross-
+  experiment identity). hook-firing guard: M_OP vs M0 = 671 различий токенов
+  > 0. Пометка артефакт-ревью R1: G7 logits-level-гейта (TZ §4 п.6, «как
+  SB9-RF») в SB10-артефакте НЕТ; дыра «forward реально читает lm_head=E_F»
+  закрыта эмпирически — G6 побайтово (max|Δ|=0.0) + M0-RF токены ≠ M0-RQ
+  (share 0.168945 vs 0.178711). Косметика (следующая ревизия скрипта):
+  строка G5 лога печатает медиану целым числом (M0-RQ=16/M_OP-RQ=16), в
+  gates.G5 артефакта 16.5 (значения гейта ≥5 не меняются).
+- **Провенанс (машина byte-идентична SB9/SB9-RF):** M0-RQ nll_fp_on =
+  0.830409 == SB9 M0 0.830409; M0-RF nll_fp_on = 0.810509 == SB9-RF M0-RF
+  0.810509; FP nll_self = 0.791802 == SB9 0.791802. M0-RQ share = 0.178711 ==
+  SB9 M0 0.178711.
+- **Инцидент r1-лонча (журнал):** первый запуск (track exp16s_sb10_onpolicy_r1)
+  дошёл до G1 и упал — ValueError «only one element tensors…» (paren-bug в
+  синтетическом known-answer тесте: `float(((A-B)**2)).sum()` вызвал float()
+  на тензоре (100,8) ДО .sum(); баг тест-кода, НЕ экспериментной логики —
+  класс p.9); фикс commit 927c7735 (явные resid_sq/total_sq + удаление dead-
+  x_syn), трек r1 -> r1b (G7), REVISION=r1 (семантика не изменилась), r1b
+  RUN_RC=0. Косметика (журнал, как SB9/SB9-RF): `CRASH: SystemExit: 0` в логе
+  после успешного RUN_RC=0 — `except BaseException` ловит sys.exit(0); артефакт
+  написан корректно, JSON не трогается.
+- **Артефакт:** `results/E16s/sb10_onpolicy_gen_r1.json` (r1, script_sha
+  d1196a9d769afb24 = sha256_16 диска = git 927c7735, wall 872.2с, peak_rss
+  10.463G vs PEAK_GB 11.0, track exp16s_sb10_onpolicy_r1b). TZ-ревью R1 =
+  REVISE без блокеров (5 правок применены, `docs/dynamic/TZ_SB10_REVIEW_R1.md`,
+  маркер TZ_SB10_REVIEW_R1_DONE). Внешнее артефакт-ревью R1 =
+  **VERDICT: PASS** (`docs/dynamic/ART_SB10_REVIEW_R1.md`, 149 строк, строка
+  1 = VERDICT: PASS, последняя = ART_SB10_REVIEW_R1_DONE; блокеров нет; 3
+  док-правки/пометки ниже).
+- **Status:** `ANSWER_NO_SB10` (строгий, по пре-рег правилу TZ §5 и названной
+  наблюдаемой; скоуп: Q4 конвенция B, RQ-readout, greedy, 32 disc-промпта,
+  discovery-набор, on-policy фит in-sample на тех же 32 промптах — «mean-dose
+  (bias) on-policy repair не приближает живую Q4-генерацию к FP и активно
+  ухудшает», не «ремонт не работает вообще»). **Status линии «ремонт в
+  hidden-space на носителе Q4» (синтез 5 экспериментов):** SB7 dense S+E(i)
+  per-layer (teacher-forced) = ANSWER_NO (q4 actively harmful); SB9 dose-
+  subtraction RQ-readout = ANSWER_NO ((a)F/(b)T: токены хуже, NLL лучше);
+  SB9-RF dose-subtraction RF-readout = ANSWER_NO ((a)F/(b)F: обе оси хуже);
+  rank-1 LOPO directional-ремонт = отсекается экраном (2.6–5.1% энергии дозы);
+  SB10 on-policy mean-dose = ANSWER_NO ((a)F/(b)F). Семья «починка состояний
+  в hidden-space» на этом носителе сходится к **NEGATIVE**. Альтернативное
+  объяснение (p.11: наблюдается, причина НЕ установлена — не механизм):
+  (i) off-policy fit — **не подтверждена SB10** (правка артефакт-ревью R1:
+  для cos-вывода без CI корректна слабая формулировка): cos(c_onpolicy,
+  c_static) = 0.924671 показывает, что направление on-policy и static доз
+  высоко подобно, и пере-fit на генерационных состояниях НЕ помогает; закрытие
+  ветви mean-dose в генерации опирается на пре-рег поведенческое правило
+  (SB9 NO + SB10 NO), cos лишь уточняет механизм ⇒ проблема не в направлении
+  дозы, а в mean-dose subtraction как операторе в генерации;
+  (ii) compounding — ранний сдвиг траектории кумулируется по 32 decode-шагам.
+- **Долги:** on-policy фит in-sample на discovery-32 промптах (AGENTS п.15 —
+  мощность/механизм на носителе, НЕ holdout); эффективный N дозы < 1024
+  (внутри-траекторная автокорреляция, ~32–64 документных единиц); CI на cos
+  не публикуются; mean-dose только — on-policy diag/rankK/dense не
+  тестировались (недоопределённость при 1024 состояниях — отдельный вопрос);
+  ось A × C ортогональность не замерена — статус <= CONCORDANT_PARTIAL.
 
 ### E-39e. Full backprop L23 (отменён)
 
