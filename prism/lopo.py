@@ -102,6 +102,14 @@ def _replica_stats(m_bk, w_bk, f_bk, n_per_prompt, log_var_floor=DEFAULT_LOG_VAR
     (law of total variance):
       Total SS = (R-1)*sum_k w_k + R*sum_k (m_k - grand_m)^2,
       Var = Total SS / (N - 1),  N = R*K.
+    Вырожденный случай R == 1: внутри-кластерная дисперсия НЕ определена
+    (var одного элемента с ddof=1 = NaN), а в IEEE 0·NaN = NaN — тогда член
+    (R-1)·Σw_k молча превращает ВСЮ формулу в NaN (ловушка найдена внешним
+    ревью ядра 17.12 и воспроизведена числом: mix-режим row-iid-единицы,
+    вызов r4-скрипта L271 `mix_band_power(projs.ravel()[:, None], ...)`).
+    Математически при R = 1 pooled-дисперсия N ячеек = дисперсия K значений
+    слотов, т.е. член (R-1)·Σw_k обязан трактоваться как 0, а не 0·NaN;
+    поэтому при R == 1 w_bk заменяется нулями ДО арифметики.
     cluster_multiset_stats (band-сторона: MC-мульти-множество промптов) и
     mix_band_power (power-сторона: материализованные строки реплики) обязаны
     вызывать ЭТУ функцию, а не переписывать формулу заново (прецедент r3:
@@ -115,6 +123,9 @@ def _replica_stats(m_bk, w_bk, f_bk, n_per_prompt, log_var_floor=DEFAULT_LOG_VAR
     K = m_bk.shape[1]
     N = R * K
     means = m_bk.mean(axis=1)
+    if R == 1:
+        # var одного элемента (ddof=1) не определён; член (R-1)·Σw = 0 по смыслу.
+        w_bk = np.zeros_like(w_bk)
     # R*m_p^2 − (R*m_sum)^2/K = R*sum_k (m_k − grand_m)^2 (алгебраически то же)
     sq_between = (m_bk ** 2).sum(axis=1) - (m_bk.sum(axis=1) ** 2) / K
     ss = (R - 1) * w_bk.sum(axis=1) + R * sq_between

@@ -10,6 +10,7 @@ import pytest
 
 from prism.lopo import (
     DEFAULT_LOG_VAR_FLOOR,
+    _replica_stats,
     cluster_multiset_stats,
     lopo_direction,
     mix_band_power,
@@ -253,3 +254,45 @@ def test_lopo_direction_nan_input_raises():
     D = np.array([[1.0, 2.0], [np.nan, 3.0], [4.0, 5.0]])
     with pytest.raises(ValueError):
         lopo_direction(D)
+
+
+# --- R == 1 (row-iid единица, паттерн вызова r4-скрипта L271) ------------------
+
+def test_replica_stats_R1_equals_raw_variance_of_cells():
+    """R == 1: внутри-кластерная дисперсия не определена (var одного элемента
+    с ddof=1 = NaN), и член (R-1)·Σw обязан трактоваться как 0 по смыслу,
+    а не как 0·NaN (баг, найденный внешним ревью ядра 17.12 и воспроизведённый
+    числом). pooled-дисперсия = дисперсия K значений слотов (ddof=1)."""
+    rng = np.random.default_rng(11)
+    B, K = 200, 64
+    vals = rng.normal(size=(B, K, 1))
+    m = vals.mean(axis=2)
+    w = vals.var(axis=2, ddof=1)   # все NaN: дисперсия одного элемента
+    assert bool(np.isnan(w).all())
+    f = (vals < 0.0).mean(axis=2)
+    means, lvar, frac = _replica_stats(m, w, f, n_per_prompt=1)
+    raw_var = vals.reshape(B, K).var(axis=1, ddof=1)
+    assert bool(np.isfinite(lvar).all())
+    assert float(np.abs(np.exp(lvar) - raw_var).max()) < 1e-12
+
+
+def test_mix_band_power_R1_row_iid_lvar_not_silently_zero():
+    """R == 1 end-to-end: lvar-power при α=0 = фактическая хвостовая масса
+    распределения дисперсии по MC-репликам (≈5% при полосе 2.5/97.5 квантилей
+    того же распределения), а не молчаливый 0.0 (до фикса: NaN-статистика
+    => (NaN<lo)|(NaN>hi) = False на всех репликах)."""
+    rng = np.random.default_rng(5)
+    K = 512
+    rows = rng.normal(size=(K, 1)) * 3.0
+    B = 2000
+    rng2 = np.random.default_rng(9)
+    idx = rng2.integers(0, K, size=(B, K))
+    var_b = rows[idx].reshape(B, K).var(axis=1, ddof=1)
+    lo, hi = np.quantile(var_b, [0.025, 0.975])
+    # Канал lvar ядра — в log-пространстве (lvar = log(var)), полоса строится там же.
+    band = {"mean": [-1e9, 1e9], "lvar": [float(np.log(lo)), float(np.log(hi))],
+            "frac": [-0.01, 1.01]}
+    out = mix_band_power(rows, alphas=[0.0], n_mc=B, seed=77, thr0=0.0, band=band)
+    rate = out["0.0"]["mix"]["lvar"]
+    assert bool(np.isfinite(rate))
+    assert 0.03 < rate < 0.07   # ≈0.05 ± MC-шум (B=2000, SE ≈ 0.005)
