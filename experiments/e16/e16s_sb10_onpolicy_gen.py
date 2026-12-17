@@ -63,7 +63,7 @@ STORE_MANIFEST = STORE.replace(".pt", "_manifest.json")
 SB9_ART = ROOT / "results/E16s/sb9_trajrepair_gen_r1.json"
 PIN = str(ROOT / "data/calib_pins/wiki__Qwen_Qwen3.5_0.8B__n512__min1__max256__plain.json")
 OUT = ROOT / "results/E16s/sb10_onpolicy_gen_r1.json"
-TRACK_NAME = "exp16s_sb10_onpolicy_r1"
+TRACK_NAME = "exp16s_sb10_onpolicy_r1b"  # r1b: G1-test paren-fix (p.9), семантика r1
 REVISION = "r1"
 SEED = 20261216
 
@@ -272,12 +272,16 @@ def main() -> int:
     _log(f"G0 fake_quant known-answer ok (dev={g0_dev}, zeros={g0_zero})")
 
     # ============================ G1: bias known-answer ============================
-    # bias estimator: u = const c => c_hat = c точно (универсальная линия)
-    x_syn = torch.randn(100, 8, dtype=torch.float64)
+    # bias estimator: u = const c => c_hat = c точно (универсальная линия).
+    # capture = 1 - ||u - u_hat||^2 / ||u||^2; у bias u_hat = c_hat = mean(u),
+    # для константного u => u_hat == u => capture = 1.0 точно.
     c_const = torch.full((8,), 2.5, dtype=torch.float64)
-    c_hat = (c_const.expand(100, 8)).mean(0)
-    g1_cap = 1.0 - float(((c_const.expand(100, 8)) - c_hat.expand(100, 8)) ** 2).sum() / \
-        float((c_const.expand(100, 8)) ** 2).sum()
+    u_syn = c_const.expand(100, 8)                 # (100,8) все = 2.5
+    c_hat = u_syn.mean(0)                          # (8,) = [2.5]*8 (bias fit)
+    u_hat = c_hat.expand(100, 8)                   # (100,8) предсказание
+    resid_sq = float(((u_syn - u_hat) ** 2).sum())  # сумма квадратов ошибок = 0
+    total_sq = float((u_syn ** 2).sum())            # полная энергия
+    g1_cap = 1.0 - resid_sq / total_sq
     assert abs(g1_cap - 1.0) < 1e-12, f"G1 bias known-answer: capture={g1_cap}"
     _log(f"G1 bias known-answer ok (capture={g1_cap:.6f})")
 
