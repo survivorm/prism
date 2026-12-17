@@ -296,3 +296,56 @@ def test_mix_band_power_R1_row_iid_lvar_not_silently_zero():
     rate = out["0.0"]["mix"]["lvar"]
     assert bool(np.isfinite(rate))
     assert 0.03 < rate < 0.07   # ≈0.05 ± MC-шум (B=2000, SE ≈ 0.005)
+
+
+# --- finiteness-guard'ы входов (F2 внешнего ревью ядра 17.12, машина r5) --------
+
+def test_row_channels_nan_input_raises():
+    try:
+        row_channels(np.array([1.0, np.nan]), thr0=0.5)
+    except ValueError as e:
+        assert "NaN/Inf" in str(e)
+    else:
+        raise AssertionError("row_channels: NaN-вход обязан пасть ValueError, не молчать")
+
+
+def test_row_channels_nan_thr0_raises():
+    try:
+        row_channels(np.array([1.0, 2.0, 3.0]), thr0=float("nan"))
+    except ValueError as e:
+        assert "NaN/Inf" in str(e)
+    else:
+        raise AssertionError("row_channels: NaN-thr0 обязан пасть ValueError")
+
+
+def test_cluster_multiset_stats_nan_input_raises():
+    idx = np.arange(4).reshape(1, 4)
+    try:
+        cluster_multiset_stats(idx, [1.0, np.nan, 3.0, 4.0], [1.0, 1.0, 1.0, 1.0],
+                               [0.5, 0.5, 0.5, 0.5], n_per_prompt=2)
+    except ValueError as e:
+        assert "NaN/Inf" in str(e)
+    else:
+        raise AssertionError("cluster_multiset_stats: NaN в m_p обязан пасть ValueError")
+
+
+def test_mix_band_power_nan_rows_raises():
+    rows = np.array([[1.0, 2.0], [np.nan, 3.0]])   # (K=2, R=2)
+    band = {"mean": [-1.0, 1.0], "lvar": [-1.0, 1.0], "frac": [0.0, 1.0]}
+    try:
+        mix_band_power(rows, alphas=[0.0], n_mc=10, seed=1, thr0=0.0, band=band)
+    except ValueError as e:
+        assert "NaN/Inf" in str(e)
+    else:
+        raise AssertionError("mix_band_power: NaN в rows обязан пасть ValueError")
+
+
+def test_mix_band_power_nan_band_raises():
+    rows = np.array([[1.0, 2.0], [3.0, 4.0]])
+    band = {"mean": [float("nan"), 1.0], "lvar": [-1.0, 1.0], "frac": [0.0, 1.0]}
+    try:
+        mix_band_power(rows, alphas=[0.0], n_mc=10, seed=1, thr0=0.0, band=band)
+    except ValueError as e:
+        assert "band" in str(e)
+    else:
+        raise AssertionError("mix_band_power: NaN в band обязан пасть ValueError")

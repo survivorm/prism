@@ -85,6 +85,9 @@ def row_channels(vals, thr0, log_var_floor=DEFAULT_LOG_VAR_FLOOR):
     явно (п.11d: вырожденный вход = явная константа, не молчаливый NaN).
     """
     vals = np.asarray(vals, dtype=np.float64)
+    if not np.all(np.isfinite(vals)) or not np.isfinite(float(thr0)):
+        raise ValueError(f"row_channels: NaN/Inf на входе (NaN={int(np.isnan(vals).sum())}, "
+                         f"Inf={int(np.isinf(vals).sum())}, thr0={thr0}) — вход вырожден, не молчим")
     m = float(vals.mean())
     if vals.size < 2:
         v = log_var_floor
@@ -161,6 +164,8 @@ def cluster_multiset_stats(idx, m_p, w_p, f_p, n_per_prompt,
     m_p = np.asarray(m_p, dtype=np.float64)
     w_p = np.asarray(w_p, dtype=np.float64)
     f_p = np.asarray(f_p, dtype=np.float64)
+    if not (np.all(np.isfinite(m_p)) and np.all(np.isfinite(w_p)) and np.all(np.isfinite(f_p))):
+        raise ValueError("cluster_multiset_stats: NaN/Inf в m_p/w_p/f_p — вход вырожден, не молчим")
     # band-сторона: MC-мульти-множество промптов (слоты реплики = idx).
     return _replica_stats(m_p[idx], w_p[idx], f_p[idx], n_p, log_var_floor)
 
@@ -200,6 +205,12 @@ def mix_band_power(rows_by_prompt, alphas, n_mc, seed, thr0, band,
     """
     rng = np.random.default_rng(seed)
     rows_by_prompt = np.asarray(rows_by_prompt, dtype=np.float64)
+    if not np.all(np.isfinite(rows_by_prompt)):
+        raise ValueError(f"mix_band_power: NaN/Inf в rows (NaN={int(np.isnan(rows_by_prompt).sum())}, "
+                         f"Inf={int(np.isinf(rows_by_prompt).sum())}) — вход вырожден, не молчим")
+    for ch_key, (lo, hi) in (("mean", band["mean"]), ("lvar", band["lvar"]), ("frac", band["frac"])):
+        if not (np.isfinite(lo) and np.isfinite(hi)):
+            raise ValueError(f"mix_band_power: NaN/Inf в band['{ch_key}'] = ({lo}, {hi})")
     K = rows_by_prompt.shape[0]
     R = rows_by_prompt.shape[1]
     out = {}
@@ -218,8 +229,16 @@ def mix_band_power(rows_by_prompt, alphas, n_mc, seed, thr0, band,
         entry = {}
         for mode, mat in (("mix", mixed), ("diff", d_vals)):
             # power-сторона: та же формула, что band-сторона (AGENTS §1).
+            m_stat = mat.mean(axis=2)
+            if R == 1:
+                # Дисперсия одного элемента (ddof=1) не определена (NaN +
+                # RuntimeWarning); член (R-1)·Σw трактуется как 0 по смыслу
+                # (_replica_stats) — передаём нули вместо NaN-пути.
+                v_stat = np.zeros_like(m_stat)
+            else:
+                v_stat = mat.var(axis=2, ddof=1)
             m, lvar, frac = _replica_stats(
-                mat.mean(axis=2), mat.var(axis=2, ddof=1),
+                m_stat, v_stat,
                 (mat < thr0).mean(axis=2), R, log_var_floor)
             entry[mode] = {
                 "mean": float(((m < band["mean"][0]) | (m > band["mean"][1])).mean()),
