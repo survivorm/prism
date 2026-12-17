@@ -5004,6 +5004,52 @@ mean-канал sb8; вердикт устойчив к четырём реви�
   следящий вопрос: RF-readout (E_F) и/или комбинации методов (v2, семейства
   вложены — TZ §5 Q4)).
 
+## E16s SB9 r2 — проверка ядро-порта `prism/dose.py` (machine-parity, 17.12)
+
+- **Вопрос (пре-рег `docs/dynamic/TZ_SB9_R2_ARCH_R1.md`, ревью-петля 3 раунда
+  до PASS — раунд 3 `docs/dynamic/TZ_SB9_R2_ARCH_REVIEW_R3.md`, sha256
+  cf667be425ea8af5a0d9258a4e305d0003bbca1351a10970dedf75bbb2eea6c2):**
+  сохраняет ли ядро-порт `prism/dose.py` поведение машины r1? Единственная
+  разница r2 от r1 = оценщики из `from prism.dose import …` (TZ §7 «Ядро»).
+  Ответ зафиксирован ДО данных: identity-гейт I1 = **0 расходящихся полей**
+  из 11 данных-разделов артефакта r2 против артефакта r1 (машина
+  детерминирована: SEED 20261216 + greedy + float64-фиты).
+- **Итог (машина r2, RUN_RC=0, wall 1553.2с, peak_rss_gb 10.781): вопрос
+  закрыт как `ANSWER_YES`** — ядро-порт поведение не изменил. Три канала
+  (Р-ПРАВИЛО, статус REPLICATED(3)): (i) машинный гейт I1 в артефакте
+  (`gates.I1_identity_vs_r1.diverging_fields == []`); (ii) независимая внешняя
+  сверка 11 полей JSON-объектами + нормализованными строками = 0
+  расхождений (`docs/dynamic/ART_SB9_R2_REVIEW_R1.md`, VERDICT: PASS,
+  sha256 050cdd36feedca582d50359a5291207724adc5b0f438887248095de415d7e8c1);
+  (iii) поведенческий parity pytest-тест
+  `tests/test_dose.py::test_parity_with_published_sb9_script` max diff 0.0
+  (8 passed). Все пре-рег-числа воспроизвелись: G2 нормы
+  19.6028/1.9474/3.8946 (double_fit_seeded_max_diff = 0.0), G3/G4 n_token_diff
+  = 0, G5 медианы FP 21.0 / M0 16.5 / M1 16.5 / M2 13.0 / M3 16.0 / M4 16.0 /
+  M5 18.0 (порог 5), K3 PPL dense_0.1 = 46.7309 на 30703 строках
+  (все числа: `results/E16s/sb9_trajrepair_gen_r2.json:gates.*`).
+- **Вопрос SB9 НЕ переответвался**: `decision.answer` r2 = ANSWER_NO_SB9 —
+  воспроизведение decision-раздела детерминированной машиной ((a) M4
+  0.136719 < M0 0.178711 = False; (b) nll_fp_on M4 0.810459 < M0 0.830409
+  = True; `sb9_trajrepair_gen_r2.json:decision`), вердикт r1 остаётся
+  опубликованным.
+- **Артефакт:** `results/E16s/sb9_trajrepair_gen_r2.json` (81309 bytes,
+  sha256 46ce62dfa2bd3bceacfbc84d83ac017834dc7155c398635181205f5ad93a5b56,
+  r1 НЕ перезаписан: sha256 r1 на диске = в коммите d438ec49 =
+  988d3cca7e6914c7659349a4725c2060a5b1f5e2fcfe479a58da361b33ce48). Провенанс:
+  script_sha db7a334bc06b511e = sha256_16 диска, git_commit 9e17bcf5
+  (план; скрипт — в предшественнике c92dfdf9, родство проверено), лог
+  `/tmp/sb9_trajrepair_r2.log`, track exp16s_sb9_trajrepair_r2.
+- **Машинные долги (наследованы от r1, зафиксированы планом §6 и ревью):**
+  обработчик `__main__` (скрипт L823–829) ловит `SystemExit(0)` при успехе ⇒
+  зелёный прогон получает строку «CRASH: SystemExit: 0» + DB
+  `crash:SystemExit` (факт r1c-лога); trackio config без `log`/`md5`, финальная
+  точка без `finished_at`; G5-лог `:.0f` печатает 16.5 как «16»
+  (P3-1/P3-2 ART_SB9_R2_REVIEW_R1.md). Чинятся в следующей ревизии машины —
+  правка после PASS-ревью = новая ревизия (п.10).
+- **FIX_PROPAGATION FP-4:** первый adoption ядра на машинном уровне подтверждён
+  (PARTIAL: копия осталась — 5 опубликованных скриптов не правятся).
+
 ## E16s SB9-RF — RF-readout диагностика SB9-нуля (E_F вместо E_Q) (17.12)
 
 - **Вопрос (TZ `docs/TZ_E16S_SB9RF_READOUT.md`):** под RF-readout (Q4-trunk +

@@ -140,6 +140,14 @@ nll_fp_on_M, nll_M_on_M} + per-doc разбивка + референсы FP/M0 +
   (p.11c: token-идентичность и NLL могут быть проекциями одного фактора).
 
 ## 7. Машина
+**Состояние (17.12, после прогона r2):** r1 выполнен (ANSWER_NO_SB9, закоммичен
+в d438ec49). r2 выполнен 17.12 (RUN_RC=0, wall 1553.2с): machine-parity
+подтверждена — I1 = 0 расхождений из 11 данных-разделов r2 vs r1
+(`results/E16s/sb9_trajrepair_gen_r2.json:gates.I1_identity_vs_r1`), внешнее
+артефакт-ревью VERDICT: PASS (`docs/dynamic/ART_SB9_R2_REVIEW_R1.md`);
+пре-рег прогона + ревью-петля (3 раунда до PASS) —
+`docs/dynamic/TZ_SB9_R2_ARCH_R1.md` + `TZ_SB9_R2_ARCH_REVIEW_R{1,2,3}.md`;
+карточка — `docs/ref-exp.md` («E16s SB9 r2»). Машина r2 — текущая.
 - Скрипт r1: `experiments/e16/e16s_sb9_trajrepair_gen.py` (опубликовал
   артефакт r1, не правится — п.10). Скрипт r2 (текущая машина, 17.12):
   `experiments/e16/e16s_sb9_trajrepair_gen_r2.py` — единственная разница от r1:
