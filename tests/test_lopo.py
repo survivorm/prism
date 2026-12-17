@@ -177,3 +177,79 @@ def test_mix_band_power_deterministic_for_seed():
     # независимо от seed (известный ответ).
     assert r1["0.3"]["mix"]["mean"] == 0.0
     assert r1["0.3"]["diff"]["lvar"] == 0.0
+
+
+# --- внешнее ревью LOPO (docs/dynamic/LOPO_EXT_REVIEW.md), 17.12 ------------
+
+def test_band_power_side_statistics_agree_to_1e12():
+    """R2.3 (приоритет внешнего ревью): равенство статистик band- и power-сторон.
+
+    На случайном (K, R) массиве: cluster_multiset_stats(idx, m_p, w_p, f_p, R)
+    (band-сторона: MC-мульти-множество промптов, пересборка из по-промптовых
+    статистик) обязан совпасть до 1e-12 со статистиками power-стороны,
+    посчитанными НЕПОСРЕДСТВЕННО на материализованных строках rows[idx]
+    (независимый прямой путь: mean/var(ddof=1)/frac по всем ячейкам реплики)
+    по всем трём каналам. Прецедент, который этот гейт ловит: r3-дефект —
+    две копии одной формулы разошлись (L4 power(α=0) = 0.165 против 0.05).
+    """
+    rng = np.random.default_rng(20261217)
+    K, R, B = 32, 8, 200
+    rows = rng.normal(size=(K, R))
+    thr0 = 0.5 * float(rows.mean())
+    m_p = rows.mean(axis=1)
+    w_p = rows.var(axis=1, ddof=1)
+    f_p = (rows < thr0).mean(axis=1)
+    # MC-выборы С возвращением (повторы промптов = мульти-множество)
+    idx = rng.integers(0, K, size=(B, K))
+    # band-сторона (ядро)
+    b_means, b_lvar, b_frac = cluster_multiset_stats(idx, m_p, w_p, f_p,
+                                                     n_per_prompt=R)
+    # power-сторона: независимый прямой путь по материализованным строкам
+    mat = rows[idx]                                    # (B, K, R)
+    p_means = mat.mean(axis=(1, 2))
+    p_var = mat.var(axis=(1, 2), ddof=1)
+    p_lvar = np.log(np.maximum(p_var, DEFAULT_LOG_VAR_FLOOR))
+    p_frac = (mat < thr0).mean(axis=(1, 2))
+    assert float(np.abs(b_means - p_means).max()) < 1e-12, "mean-канал разошёлся"
+    # сравнение в var-пространстве (log не усиливает расхождение, но var честнее)
+    assert float(np.abs(np.exp(b_lvar) - p_var).max()) < 1e-12, "lvar-канал разошёлся"
+    assert float(np.abs(b_frac - p_frac).max()) < 1e-12, "frac-канал разошёлся"
+
+
+def test_band_power_side_agreement_with_zero_within_variance():
+    """Тот же гейт на вырожденной геометрии w_p = 0 (там r3-баг не ловился:
+    обе формулы совпадают при w_p = 0) — обязан совпадать тоже."""
+    K, R, B = 8, 5, 100
+    rows = np.random.default_rng(7).normal(size=(K, 1)) * np.ones((1, R))  # w_p = 0
+    rng2 = np.random.default_rng(3)
+    idx = rng2.integers(0, K, size=(B, K))
+    m_p = rows.mean(axis=1)
+    w_p = rows.var(axis=1, ddof=1)
+    thr0 = 0.5
+    f_p = (rows < thr0).mean(axis=1)
+    b_means, b_lvar, b_frac = cluster_multiset_stats(idx, m_p, w_p, f_p,
+                                                     n_per_prompt=R)
+    mat = rows[idx]
+    p_means = mat.mean(axis=(1, 2))
+    p_var = mat.var(axis=(1, 2), ddof=1)
+    assert float(np.abs(b_means - p_means).max()) < 1e-12
+    assert float(np.abs(np.exp(b_lvar) - p_var).max()) < 1e-12
+    assert float(np.abs(b_frac - (mat < thr0).mean(axis=(1, 2))).max()) < 1e-12
+
+
+def test_row_channels_single_value_returns_floor_not_nan():
+    """Ревью-точка 3a: len(vals) < 2 => var(ddof=1) = NaN, и max(NaN, floor)
+    в Python вернул бы NaN. После фикса: floor явно, не NaN."""
+    m, lv, fr = row_channels(np.array([3.0]), thr0=1.0)
+    assert m == 3.0
+    assert fr == 0.0  # 3.0 < 1.0 = ложь
+    assert lv == math.log(DEFAULT_LOG_VAR_FLOOR)
+    assert not math.isnan(lv)
+
+
+def test_lopo_direction_nan_input_raises():
+    """Ревью-точка 6(b): NaN в бандле обязан упасть явно, не превратиться
+    в молчаливые NaN-косинусы в артефакте."""
+    D = np.array([[1.0, 2.0], [np.nan, 3.0], [4.0, 5.0]])
+    with pytest.raises(ValueError):
+        lopo_direction(D)

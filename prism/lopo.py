@@ -1,8 +1,12 @@
-"""prism.lopo — leave-one-prompt-out проекционная машина (общая математика).
+"""prism.lopo — LOPO (leave-one-out) проекционная машина (общая математика).
 
 Вынесено в ядро по указанию оператора (16.12): общая математика отлаживается
 ОДИН раз в ядре, эксперименты только импортируют. Источник — черновик
 experiments/e16/e16s_lopo_proj_floor.py (LOPO-проекция дозы Q4−FP по бандлам).
+Название «leave-one-prompt-out» — от исходного черновика; объект
+leave-one-OUT-единицы (промпт ИЛИ шаг) несёт вызывающий: машины r3/r4
+используют step-LOPO (D_p = среднее дозы по траекториям на шаге p), что
+честнее именовать step-LOPO (долг TZ SB11 §10.1 закрыт этой ревизией ядра).
 
 Функции:
   * lopo_direction           — LOPO-единичные направления из по-промптовых
@@ -45,8 +49,13 @@ def lopo_direction(D, eps=1e-12):
     cos ~ -1 = направлен в противоположную сторону).
     Известный ответ (п.11d): все D[p] одинаковы => cos == 1.0 ровно.
     Вырожденный случай (фон = нулевой вектор) — ValueError, не NaN.
+    NaN/Inf на входе — ValueError (п.11d: вырожденный вход падает явно,
+    не молча превращаясь в NaN-косинусы в артефакте).
     """
     D = np.asarray(D, dtype=np.float64)
+    if not np.all(np.isfinite(D)):
+        raise ValueError(f"lopo_direction: D несёт NaN/Inf (NaN={int(np.isnan(D).sum())}, "
+                         f"Inf={int(np.isinf(D).sum())}) — вход вырожден, не молчим")
     K, dim = D.shape
     if K < 2:
         raise ValueError(f"LOPO требует >= 2 промптов, дано K={K}")
@@ -71,11 +80,46 @@ def row_channels(vals, thr0, log_var_floor=DEFAULT_LOG_VAR_FLOOR):
     Floor обязателен: var = 0 (константный ряд) даёт log(0) = -inf, а
     артефакт через dump_json_atomic не принимает NaN/Inf (allow_nan=False).
     Ноль не «меньше» порога: frac при всех vals == 0 и thr0 == 0 = 0.0.
+    Вырожденный вход (len(vals) < 2): var(ddof=1) = NaN, и Python
+    max(NaN, floor) вернул бы NaN — вместо этого возвращается floor
+    явно (п.11d: вырожденный вход = явная константа, не молчаливый NaN).
     """
     vals = np.asarray(vals, dtype=np.float64)
     m = float(vals.mean())
-    v = max(float(vals.var(ddof=1)), log_var_floor)
+    if vals.size < 2:
+        v = log_var_floor
+    else:
+        v = max(float(vals.var(ddof=1)), log_var_floor)
     return m, float(np.log(v)), float((vals < thr0).mean())
+
+
+def _replica_stats(m_bk, w_bk, f_bk, n_per_prompt, log_var_floor=DEFAULT_LOG_VAR_FLOOR):
+    """ОДНА формула статистик реплики (AGENTS §1: обе стороны сравнения — один код).
+
+    m_bk/w_bk/f_bk: (B, K) — по-репликно по-«промптам» (слотам) среднее /
+    дисперсия (ddof=1) / доля строк ниже порога; каждый слот несёт n_per_prompt
+    строк. Pooled-дисперсия = точная pooled-дисперсия ВСЕХ ячеек реплики
+    (law of total variance):
+      Total SS = (R-1)*sum_k w_k + R*sum_k (m_k - grand_m)^2,
+      Var = Total SS / (N - 1),  N = R*K.
+    cluster_multiset_stats (band-сторона: MC-мульти-множество промптов) и
+    mix_band_power (power-сторона: материализованные строки реплики) обязаны
+    вызывать ЭТУ функцию, а не переписывать формулу заново (прецедент r3:
+    две копии одной формулы разошлись, L4 power(α=0) = 0.165 против 0.05).
+    Гейт равенства сторон до 1e-12 — tests/test_lopo.py.
+    """
+    m_bk = np.asarray(m_bk, dtype=np.float64)
+    w_bk = np.asarray(w_bk, dtype=np.float64)
+    f_bk = np.asarray(f_bk, dtype=np.float64)
+    R = int(n_per_prompt)
+    K = m_bk.shape[1]
+    N = R * K
+    means = m_bk.mean(axis=1)
+    # R*m_p^2 − (R*m_sum)^2/K = R*sum_k (m_k − grand_m)^2 (алгебраически то же)
+    sq_between = (m_bk ** 2).sum(axis=1) - (m_bk.sum(axis=1) ** 2) / K
+    ss = (R - 1) * w_bk.sum(axis=1) + R * sq_between
+    var = ss / (N - 1)
+    return means, np.log(np.maximum(var, log_var_floor)), f_bk.mean(axis=1)
 
 
 def cluster_multiset_stats(idx, m_p, w_p, f_p, n_per_prompt,
@@ -102,22 +146,12 @@ def cluster_multiset_stats(idx, m_p, w_p, f_p, n_per_prompt,
     Возвращает (means, log_vars, fracs) — массивы длины B.
     """
     idx = np.asarray(idx)
-    K = len(m_p)
     n_p = int(n_per_prompt)
-    N = n_p * K
     m_p = np.asarray(m_p, dtype=np.float64)
     w_p = np.asarray(w_p, dtype=np.float64)
     f_p = np.asarray(f_p, dtype=np.float64)
-    idx_m = m_p[idx]
-    idx_w = w_p[idx]
-    idx_f = f_p[idx]
-    means = idx_m.mean(axis=1)
-    # (R-1)*w_p = точная СС внутри кластера (w_p с ddof=1);
-    # R*sum_p (m_p - grand_m)^2 = Р*[(sum m_p^2) − (sum m_p)^2/K]
-    sq_between = (idx_m ** 2).sum(axis=1) - (idx_m.sum(axis=1) ** 2) / K
-    ss = (n_p - 1) * idx_w.sum(axis=1) + n_p * sq_between
-    var = ss / (N - 1)
-    return means, np.log(np.maximum(var, log_var_floor)), idx_f.mean(axis=1)
+    # band-сторона: MC-мульти-множество промптов (слоты реплики = idx).
+    return _replica_stats(m_p[idx], w_p[idx], f_p[idx], n_p, log_var_floor)
 
 
 def mix_band_power(rows_by_prompt, alphas, n_mc, seed, thr0, band,
@@ -128,11 +162,26 @@ def mix_band_power(rows_by_prompt, alphas, n_mc, seed, thr0, band,
     alphas: последовательность alpha.
     Для каждого alpha и каждой MC-реплики берётся ОДНО мульти-множество из
     K промптов (строки = все R строк каждого промпта). Режимы:
-      mix : строки заменяются на 0.0 с вероятностью alpha (замещённая строка
-            берётся из FP-руки, чья проекция на дозу = 0); при alpha == 0
-            маски нет вообще (калибровка, не «mask с вероятностью 0»);
+      mix : КАЖДАЯ строка (промпт, строка) заменяется на 0.0 НЕЗАВИСИМО
+            с вероятностью alpha (поклеточная биномиальная маска: число
+            замещённых строк в реплике ~ Binomial(K*R, alpha), а НЕ ровно
+            alpha-доля строк). При alpha == 0 маски нет вообще (калибровка,
+            не «mask с вероятностью 0»);
       diff: строки умножаются на (1 - alpha) (диффузный ремонт каждой строки).
-    Оба режима делят ОДНИ MC-выборы (парные оценки мощности).
+    КОНТРАКТ вызывающего (внешнее ревью LOPO, точка 1): ядро
+    representation-agnostic, и 0.0 осмысленно ТОЛЬКО если вызывающий
+    гарантирует, что 0.0 = значение референсного (нулевого) плеча ДАННОЙ
+    строки в его представлении. В dose-представлении (rows = x − x_ref,
+    например LOPO r4: rows = проекции дозы Q4−FP) референсное плечо
+    тождественно 0 для каждой строки, поэтому замена на 0.0 = замена на
+    собственное референсное значение строки (в т.ч. при alpha = 1).
+    Для НЕ-dose представлений (сырые проекции вокруг центроида) замена на
+    0.0 неверна: строки референсного плеча разбросаны вокруг центроида,
+    и 0.0-замена искусственно обнуляет их дисперсию (lvar-канал мерит
+    обнуление, а не возврат). mix_band_power с rows сырого плеча не
+    вызывать.
+    Оба режима делят ОДНИ MC-выборы (парные оценки мощности внутри одного
+    alpha); между разными alpha выборы НЕЗАВИСИМЫ (не парные по alpha).
     band: {"mean": [lo, hi], "lvar": [lo, hi], "frac": [lo, hi]} — null-полоса
     (например, эмпирические 2.5/97.5 квантили под H0).
     Возвращает {str(a): {"mix": {ch: rate}, "diff": {ch: rate}}} — доля реплик
@@ -141,6 +190,7 @@ def mix_band_power(rows_by_prompt, alphas, n_mc, seed, thr0, band,
     rng = np.random.default_rng(seed)
     rows_by_prompt = np.asarray(rows_by_prompt, dtype=np.float64)
     K = rows_by_prompt.shape[0]
+    R = rows_by_prompt.shape[1]
     out = {}
     for a in alphas:
         a = float(a)
@@ -149,14 +199,17 @@ def mix_band_power(rows_by_prompt, alphas, n_mc, seed, thr0, band,
         if a == 0.0:
             mixed = vals                                 # калибровка: без маски
         else:
-            mask = rng.random(vals.shape, dtype=np.float32) < a
+            # float64-маска (внешнее ревью LOPO, точка 3b): float32-граница
+            # ~1.2e-7 искажает extreme-alpha (1e-8, 1-1e-8); память не вопрос.
+            mask = rng.random(vals.shape) < a
             mixed = np.where(mask, 0.0, vals)
         d_vals = (1.0 - a) * vals
         entry = {}
         for mode, mat in (("mix", mixed), ("diff", d_vals)):
-            m = mat.mean(axis=(1, 2))
-            lvar = np.log(np.maximum(mat.var(axis=(1, 2), ddof=1), log_var_floor))
-            frac = (mat < thr0).mean(axis=(1, 2))
+            # power-сторона: та же формула, что band-сторона (AGENTS §1).
+            m, lvar, frac = _replica_stats(
+                mat.mean(axis=2), mat.var(axis=2, ddof=1),
+                (mat < thr0).mean(axis=2), R, log_var_floor)
             entry[mode] = {
                 "mean": float(((m < band["mean"][0]) | (m > band["mean"][1])).mean()),
                 "lvar": float(((lvar < band["lvar"][0]) | (lvar > band["lvar"][1])).mean()),
