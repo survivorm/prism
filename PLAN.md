@@ -3276,3 +3276,48 @@ run_one, потом пре-реквизиты G14».
 - Красные gate_collect/gate_provenance/gate_review в gate_all — НЕ от этого
   шага: G11 = LOPO_EXT_REVIEW.md (честный пойма паралл. сессии, без VERDICT);
   G7/G1 — состояние паралл. сессии до её коммитов.
+
+## Запрос 27 (17.12): спорное по G16 — диспозиция + «эксперименты в docs без карточки»
+
+**Запрос (фиксация).** «Спорное - промты в минус, остальное - важное переместить
+в ref-exp, остальное в минус. Следующая подзадача - эксперименты в docs, но не
+в ref-exp - внести и оформить, при необходимости и в paper».
+
+### DONE
+- [x] Промты в минус: PROMPT_VF_R6B_CODE_REVIEW.md, PROMPT_VF_R6_ARTIFACT_REVIEW.md,
+  PROMPT_VF_R8_ART_REVIEW.md (untracked, rm; промты, не результаты).
+- [x] SB7_FINAL_PARANOID_REVIEW_r1.md: важное инлайн в карточку SB7 (VERDICT: PASS,
+  10/10 OK, 0/10 находок, P6-пересчёт, SHA: final 26aafdad…, r2 7f775d40…, r1
+  35ac1734…, маркер) → git rm (tracked, контент в git-истории).
+- [x] SB8_ECON2_CODE_ART_REVIEW_R1.md (VERDICT: REVISE, Q3 torch.median чётный n,
+  Q4 prev_type-ключи молча отсутствовали) + SB8_TZ_REVIEW_r1.md (VERDICT: REVISE,
+  16-байтный стаб): важное инлайн в НОВУЮ карточку «E16s SB8-ECON» → git rm.
+- [x] Новая карточка **E16s SB8-ECON** (ref-exp.md, перед SB8-LOPO): ECON-2 /
+  METRIC-1 / JUDGE-1 + метрики в деле §7–12 (λ-горб, CAND-2 слепота, LADDER-Q3Q4
+  обрыв, UNIVERSAL, GEN-1 1.6 токена, CAND-3 отзыв области); Status =
+  DIAGNOSTIC_NO_VERDICT (post_hoc_registered).
+- [x] Карточки T2-линии (4, перед AT2e): **AT2** (T2.1, NOT_RESOLVED — метрика
+  degenerate, floor 0.9449 > readout 0.93; Status несёт next_step+budget по C3
+  одной физической строкой — гейт поймал многострочную форму, починено),
+  **AT2b** (T2.1b, ANSWER_NO — SUBSPACE_CONTROL_FAIL, вытеснен AT2c),
+  **AT2c** (T2.1c, ANSWER_NO — H1 readout-часть отклонена, weak-tail худший
+  readout k≥1), **AT2d** (T2.2, ANSWER_NO — H1 causal-часть отклонена, T2
+  закрыт как «не подтверждено»).
+- [x] Карточка **E-52a** (перед B.1 индексом): ось «статическая порча рид-аута
+  → τ к полке CA» = ANSWER_NO в сильной форме; τ — сигнатура динамики; Test D
+  (τ(size)) + e52d — живой остаток. Числа E-52a уже в paper.md §4.7 — paper
+  не тронут.
+- [x] paper.md §5.2: пункт 13 «T2-линия не подтверждена» (AT2/AT2b/AT2c/AT2d).
+- [x] G10 поймал pre-existing «genерацию» в paper.md §4.12 (L846) — чинить на
+  месте, не в исключения (правило оператора).
+- [x] G14 на новом ref-exp: 47 строк Status, rc=0 (C2 покрыл 6 новых карточек).
+- [x] Mixed-script/CJK по добавленным строкам (214): 0 хитов.
+- [x] Границы: TRAJLENS_METRICS_CODE_REVIEW_R1.md + PROMPT_METRICS_FIX_R1.md НЕ
+  трогать (не входили в «спорное»; активная линия паралл. сессии). TRAJLENS-
+  карточку НЕ писать (линия активна — карточку пишет владелица). SB8-
+  ABSBENCH/MODES/SB11 = TZ без результатов — карточки не пишутся до прогонов.
+
+### Границы (не менять)
+- results/*.json не тронуты (артефакты как произведены).
+- CHISLA legacy-карточек не пересчитывать.
+- Не коммитить файлы параллельной сессии.
