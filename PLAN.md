@@ -3394,3 +3394,44 @@ run_one, потом пре-реквизиты G14».
 Границы (не менять): пре-реги незапущенных клеток (T4.1-1..T4.5, T5.2..T5.4, T6.x, T7.x);
 числа T8-исходов не пересчитывать; результаты T8.2b-серии не пересчитывать;
 AT_contexts.json / holdout-ветку E-69c не писать (это новые прогоны, не задача 29).
+
+## Запрос 30 (17.12): E-69c holdout-ветка (волна 0, TZ_add_4-8 §10.0 / Q1)
+Запрос: «коммить и продолжай с e69c» (#40341) + «не забывай, всё что пишется,
+ревьюится субагентам» (#40356). Задача = «написать holdout-ветку E-69c
+(math/code/chat, disjoint, n≥4)» — инфраструктурный пункт волны 0, дающий
+provenance «absent»-числам E-69c (TZ_add_4-8.md:141-142).
+
+### Факты (проба 17.12, /tmp/e69c_probe2.log)
+- lora_r16.pt = 66 линий LoRA R=16 (18 linear_attn × {in_proj_qkv,in_proj_z,out_proj}
+  + 6 full_attn × {q_proj,o_proj}) + 18 A_log (НЕ тренировались: diff vs base = 0.000000).
+- Восстановление E-69c-модели = base + SVD8(MLP down/up/gate) + (B@A)·(alpha/16)
+  на тех же 66 линиях (scale = alpha/r):
+  alpha=8 → wiki-nll 6.860; alpha=16 → 3.529; **alpha=32 → 0.376 (якорь E-69c 0.38 ✓)**;
+  alpha=64 → 1.070. scale alpha/r = 2.0 — та же конвенция, что exp69_therapy.py (R=8, ALPHA=16).
+- Контроли (та же проба, wiki 8 доков, pool_fp=144c722df3046f2d):
+  healthy fp32 wiki-nll 3.159; svd8 wiki-nll 10.219.
+
+### TODO
+- [x] P1. Пре-рег-спека: docs/E69c_holdout_prereg.md (фикс до прогона: 3 состояния,
+      4 дока/домена из пинов n8__min64__max64, alpha=32, nll+dip L23, якоря)
+- [x] P2. Скрипт experiments/e61_70/exp69c_holdout.py (trackio e69c_holdout_r1,
+      G12-полнота, atomic dump, G6-самоописание, state0 = fresh loads)
+- [x] P3. Само-аудит (AGENTS чек-лист: статистика на обеих сторонах, ветки/guard'ы,
+      каскад фиксов, json.dump, контроль первыми) — найден баг trackio-init при импорте
+      (фantom-ран), исправлен (ленивый init в main())
+- [x] P4. Субагент-ревью (директива #40356): VERDICT REVISE (0 блоков, 2 правки F1/F2
+      + мелочи), все применены; ответы docs/dynamic/E69C_HOLDOUT_REVIEW_R1_answers.md
+- [ ] P5. Коммит скрипт+спека+PLAN (G7: сначала коммит, потом прогон)
+- [ ] P6. Прогон (setsid nohup, CPU ~15-30 мин)
+- [ ] P7. Аудит артефакта (disk-only) + карточка E-69c в ref-exp.md (Status +
+      provenance «absent»-числам)
+- [ ] P8. Коммит артефакт-доки (results/*.json gitignored — force-add артефакта
+      или только sha-пinned? — решать по прецеденту AT0_4: store force-add)
+
+### Границы (не менять)
+- lora_r16.pt не переписывать, не класть в git (18.5M > 10MB; на диске, untracked).
+- «absent»-числа прозы E-69c в TZ не удалять — это объект сверки.
+- exp69_therapy.py не трогать (E-69 — другой эксперимент; E-69c — своя клетка T4/Q1).
+- rep16/loopy_rate через генерацию — НЕ в этой ветке (это полный прогон Q1-клетки T4.2;
+  здесь только nll + dip на holdout — ровно «absent»-строки TZ).
+- Файлы параллельной сессии не коммитить.
