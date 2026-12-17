@@ -657,7 +657,8 @@ def main() -> int:
     logits_model = o0.logits[0].float()              # (32, 248320)
     h_prefill = captured["h"][0].float()             # (32, 1024)
     logits_manual = h_prefill @ EF.T                 # (32, 248320)
-    logits_manual_q = h_prefill @ eq_after.T         # (32, 248320)
+    eq_w = q_model.model.embed_tokens.weight.data    # E_Q (248320, 1024) fp32
+    logits_manual_q = h_prefill @ eq_w.T             # (32, 248320)
     g7_max = float((logits_model - logits_manual).abs().max())
     assert g7_max <= 1e-6, \
         f"G7: logits модели != h @ E_Fᵀ: max|Δ|={g7_max:.3e} > 1e-6 — forward читает " \
