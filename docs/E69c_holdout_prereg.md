@@ -76,3 +76,16 @@ TZ_add_4-8 §10.0 (волна 0): «написать holdout-ветку E-69c (m
 `results/e69c/E69C_HOLDOUT.json` (self-describing: script path/sha256, git_commit,
 ckpt path/sha256, e64_gpu.py sha256, pin fp's, alpha, layer_types из config).
 Лог: `results/e69c/E69c_holdout_run.log`.
+
+## Ревизия машины r2 (17.12, post-r1)
+
+r1-прогон (17.12, 19:23–19:33) выполнен; два дефекта скрипта найдены ПОСЛЕ прогона:
+1. `meta.started_at` фиксировался в момент сборки артефакта (в r1
+   started_at == finished_at); фикс: started_at в старте main().
+2. Ключ `meta.script_sha256` не проходит G7 (гейт читает SHA_KEYS =
+   `script_sha`/`sha256_script`/`code_sha`) ⇒ переименован в `script_sha`.
+
+Меряющая часть (состояния, доки, nll/dip, alpha=32, пины) НЕ МЕНЯЛАСЬ — числа
+детерминированы и ожидаются побайтово идентичными; следующий прогон =
+`e69c_holdout_r2` (run name не переиспользуется после правки скрипта — trackio-правило).
+r1-артефакт остаётся на диске как история (meta.r1_artifact_note).

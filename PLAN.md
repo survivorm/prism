@@ -3418,15 +3418,21 @@ provenance «absent»-числам E-69c (TZ_add_4-8.md:141-142).
       G12-полнота, atomic dump, G6-самоописание, state0 = fresh loads)
 - [x] P3. Само-аудит (AGENTS чек-лист: статистика на обеих сторонах, ветки/guard'ы,
       каскад фиксов, json.dump, контроль первыми) — найден баг trackio-init при импорте
-      (фantom-ран), исправлен (ленивый init в main())
+      (фантом-ран), исправлен (ленивый init в main())
 - [x] P4. Субагент-ревью (директива #40356): VERDICT REVISE (0 блоков, 2 правки F1/F2
       + мелочи), все применены; ответы docs/dynamic/E69C_HOLDOUT_REVIEW_R1_answers.md
-- [ ] P5. Коммит скрипт+спека+PLAN (G7: сначала коммит, потом прогон)
-- [ ] P6. Прогон (setsid nohup, CPU ~15-30 мин)
+- [x] P5. Коммит скрипт+спека+PLAN (G7: сначала коммит, потом прогон) — 937bdbf5
+- [x] P6. Прогон r1 (setsid nohup, CPU wall ≈11 мин, trackio e69c_holdout_r1 ok).
+      r1-дефекты (после прогона): meta.started_at==finished_at (момент сборки) +
+      meta-ключ script_sha256 не G7-ключ (гейт: script_sha) ⇒ ревизия машины r2
+      (спека §«Ревизия машины r2»), меряющая часть не менялась
+- [ ] P6b. Прогон r2 (G7: коммит скрипта r2 ДО прогона)
 - [ ] P7. Аудит артефакта (disk-only) + карточка E-69c в ref-exp.md (Status +
-      provenance «absent»-числам)
-- [ ] P8. Коммит артефакт-доки (results/*.json gitignored — force-add артефакта
-      или только sha-пinned? — решать по прецеденту AT0_4: store force-add)
+      provenance «absent»-числам) — карточка черновик уже в ref-exp.md, цифры из r1
+      (детерминированы, r2 ожидается идентичным); после r2 — sha r2-артефакта
+- [ ] P8. Коммит доки (results/*.json gitignored; карточка+TZ pin'ят file sha256 —
+      прецедент AT0_4: store force-add только если нужен в git; здесь — sha-pinned)
+- [x] P9. TZ_add_4-8.md:141-144: provenance «absent» → artifact (строки E-69c/E-69b)
 
 ### Границы (не менять)
 - lora_r16.pt не переписывать, не класть в git (18.5M > 10MB; на диске, untracked).

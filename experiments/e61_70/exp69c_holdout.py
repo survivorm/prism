@@ -16,7 +16,7 @@
 Holdout: math/code/chat × 4 дока (пины n8__min64__max64), disjoint с 8 wiki-доками обучения.
 На каждую запись: nll + dip L23 (curves_series, механизм e64_gpu.py с sha-пином).
 G12-полнота: assert числа записей ДО записи; атомарный dump; resume нет.
-trackio обязателен (AGENTS): run e69c_holdout_r1, group CPU.
+trackio обязателен (AGENTS): run e69c_holdout_r2, group CPU.
 """
 import ast
 import atexit
@@ -107,14 +107,14 @@ def _tk_init() -> None:
 
         RUN = trackio.init(
             project="prism",
-            name="e69c_holdout_r1",
+            name="e69c_holdout_r2",
             group="CPU",
             config={
                 "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
                 "device": "cpu",
                 "model": MODEL_DIR,
                 "log": LOG,
-                "revision": "r1",
+                "revision": "r2",
                 "script_sha": SELF_SHA,
                 "ckpt_sha": CKPT_PIN_SHA256,
                 "seed": None,  # детерминированный eval, случайности нет
@@ -283,6 +283,10 @@ def evalm(m, docs: list[tuple[str, list[int]]]) -> list[dict]:
 def main() -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
     _tk_init()
+    # Фикс 17.12 (р1-дефект): started_at фиксировать в СТАРТЕ main(), а не в конце
+    # (в r1 meta.started_at == finished_at — момент сборки артефакта; фактический старт
+    # r1 = trackio t=0 config / stdout-лог). Следующий прогон = ревизия r2.
+    started_at = time.strftime("%Y-%m-%dT%H:%M:%S")
     ckpt_path = os.path.join(REPO, CKPT_REL)
     assert _sha256(ckpt_path) == CKPT_PIN_SHA256, "lora_r16.pt изменился: ревизия r2"
     lora = torch.load(ckpt_path, map_location="cpu", weights_only=False)
@@ -341,9 +345,9 @@ def main() -> None:
     artifact = {
         "meta": {
             "script": os.path.relpath(SCRIPT_PATH, REPO),
-            "script_sha256": SELF_SHA,
+            "script_sha": SELF_SHA,  # имя ключа по конвенции tools/gate_provenance.py (SHA_KEYS)
             "git_commit": git_commit,
-            "revision": "r1",
+            "revision": "r2",
             "spec": "docs/E69c_holdout_prereg.md",
             "model": MODEL_DIR,
             "layer_types": layer_types,
@@ -363,13 +367,14 @@ def main() -> None:
             "state0_restore": "fresh load per state; общей мутации нет (спека п.2)",
             "g12_completeness": f"{N_WIKI} wiki + {N_HO * len(HO_DOMAINS)} holdout записей на состояние, asserted до записи",
             "anchor_drift": anchor_drift,
+            "r1_artifact_note": "results/e69c/E69C_HOLDOUT.json r1 (file sha256 0b8bc11c84489cef4fdcce7ae53b81f6ef756d3cc287704736951ac74029a06a): meta.started_at==finished_at (дефект r1) и meta.script_sha256 (не G7-ключ) ⇒ заменён этим r2-прогоном; числа детерминированные и ожидаются идентичными",
             "anchors_probe_1712": {
                 "healthy_wiki_nll": 3.159,
                 "svd8_wiki_nll": 10.219,
                 "lesion_therapy_wiki_nll_alpha32": 0.376,
                 "e69c_prose_anchor_wiki_nll": 0.38,
             },
-            "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "started_at": started_at,
             "finished_at": None,  # заполняется до dump
             "status": "ok",
         },
