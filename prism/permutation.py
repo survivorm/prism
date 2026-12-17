@@ -136,7 +136,14 @@ def generate_null(
         base_values, edit_values: [n_docs] or [n_docs, n_layers], same shape.
         metric_fn: (base_perm, edit_perm) -> [n_layers]; pure.
         n_permutations: B ≥ 100.
-        seed: np.random.default_rng(seed) — deterministic, no global seed.
+        seed: base of the seed schedule — permutation b is drawn from its
+            OWN stream ``np.random.default_rng(seed + b)``, so permutation b
+            does not depend on permutations 0..b−1 (TZ §14.5 п.4, r5.2/
+            review A2; formula from experiments/_audit_checks/
+            sb6_damage_map.py:296-304). Deterministic, no global seed.
+            (The single shared stream was the core defect, prism/review.md
+            §В1; row 0 is identical under both schedules — it is the first
+            draw of default_rng(seed).)
 
     Errors:
         ValueError: shape mismatch, n_docs < 2, B < 100, NaN/Inf,
@@ -157,10 +164,13 @@ def generate_null(
     _check_finite("base_values", base_values)
     _check_finite("edit_values", edit_values)
 
-    rng = np.random.default_rng(seed)
     rows: list[np.ndarray] = []
     for b in range(n_permutations):
-        signs = _paired_permutation_indices(n_docs, rng)
+        # Independent stream per permutation: default_rng(seed + b). A single
+        # shared stream made permutation b depend on permutations 0..b−1
+        # (проектный дефект §В1 карты; починка — TZ §14.5 п.4 r5.2/ревью A2,
+        # формула из sb6_damage_map.py:296-304).
+        signs = _paired_permutation_indices(n_docs, np.random.default_rng(seed + b))
         # signs True: keep (base, edit); False: swap within the pair.
         # 2-D ([n_docs, n_layers]): broadcast along ROWS — the per-doc coin
         # flip must swap the whole document row, not per column. (The bare

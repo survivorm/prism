@@ -2995,3 +2995,59 @@ DONE/DOING/NEXT:
   (разные машины — разные артефакты; r2-значения fc N0=0/8, N1=2/8, N4=0/8
   остаются в сторе r2); LFM3 только /data/LiquidAI/LFM3-1.7B; файлы
   параллельной сессии не коммитить; один эксперимент за раз.
+
+## Запрос 22 (17.12): методологическая задача по ядру prism/review.md
+
+**Запрос (фиксация):** «Часть первая — просмотреть ядро ./prism/review.md,
+внимательно сверить с файлами. Если есть неувязки — поправить» + «исправь B1»
+(= дефект В1 карты §В: `permutation.py::generate_null` — одна лента
+`default_rng(seed)` на все B перестановок).
+
+### Часть 1 — сверка карты с диском (DONE)
+- [x] Все 35 модулей перемерены командой из шапки карты (граница после
+  `<mod>` обязательна — без неё `prism.cache` схлопывает `cache_io`).
+- [x] 8 неувязок найдено и исправлено в `prism/review.md` (коммит dd1245c):
+  33→35 модулей (lopo.py, artifact_io.py добавлены 16.12 ПОСЛЕ коммита карты);
+  6 модулей без строк в §А (jstruct/artifact_io/lopo/tag/diagnostics/
+  exp38_hi_common); json_utils 11→10; §В3 переписано как закрыто (перенос
+  dump_json_atomic в ядро commit 95f318aa); scipy-пометки §Д (behavior/
+  transport/invariants); kinetic/topology = pure (torch в файлах нет);
+  §Г1 числа с определениями («38 рукописных бутстрапов» невоспроизводимо
+  ни одним определением — заменено на def-подсчёт); команда замера
+  исправлена (граница + фикстуры gate_core_import.py).
+- [x] Сверилось без неувязок (не тронуто): В1-строк (permutation.py:160,
+  sb6_damage_map.py:296-303), В2 (9 zero-adoption), calibration 71 /
+  jacobian 53 / bridge 22 / nulls_and_stats 17 / explog 12 / esg 8 /
+  cache_io 6 / jstruct 6 / spectral 5 / cache 4, torch=14, TZ §0.1.
+
+### B1 — фикс ленты в prism/permutation.py (DONE)
+- [x] Фикс: перестановка b — своя лента `np.random.default_rng(seed + b)`
+  (TZ §14.5 п.4 r5.2/ревью A2, формула из sb6_damage_map.py:296-304).
+  API не меняется (seed = база расписания). Docstring обновлён.
+- [x] Known-answer тест (11d) в tests/test_permutation.py: строка b ==
+  статистика по знакам из default_rng(S+b) (полный вектор — метрика
+  b−e, не свёртка по сумме: свёртка схлопала бы 16 паттернов знаков в
+  5 значений); мутационная половина: старая одноленточная схема НЕ
+  воспроизводит строки 1..B−1 (строка 0 идентична в обеих схемах).
+- [x] Прогон: tests/test_permutation.py 17 passed (16 старых + новый;
+  старые не пиняли значения ленты — только детерминированность +
+  статсвойства), test_prism_lazy_init.py passed, run_invariants 21/21.
+  Мутация exec-ом: старая схема против known-answer — 95/100 строк
+  расходятся с расписанием ⇒ тест чувствителен к откату.
+- [x] Карта prism/review.md §В1 → «закрыто 17.12» + факты фикса +
+  история дефекта сохранена.
+- [x] Коммит (explicit paths): prism/permutation.py,
+  tests/test_permutation.py, prism/review.md, PLAN.md.
+
+### Границы (не менять)
+- API generate_null (имена/порядок параметров) — только семантика ленты.
+- Статсвойства, которые пинят существующие тесты (paired structure,
+  2-D row-flip, guards) — не должны сломаться; если ломаются — это баг
+  фикса, не правка тестов.
+- TZ-план статистического ядра (TZ_PRISMCORE_STATS_KERNEL.md §2:
+  resample_grid/permutation_null/icc_deff/…) — отдельная задача, в этот
+  фикс НЕ входит.
+- Файлы параллельной сессии не коммитить (AGENTS.md,
+  docs/METHODOLOGY_REDUNDANCY.md, results/ARTIFACTS_MANIFEST.json,
+  docs/TZ_G8_*, docs/dynamic/BRAINSTORM_*, PROMPT_* — чужие).
+- В2 (нулевой adoption) не «чинится» кодом — это вопрос использования.

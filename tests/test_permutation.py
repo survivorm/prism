@@ -80,6 +80,43 @@ def test_generate_null_determinism():
     assert not np.array_equal(a, c)
 
 
+# --- TZ §14.5 п.4 (r5.2/ревью A2): independent stream per permutation -------------
+# Regression for prism/review.md §В1 (закрыто 17.12): a single shared stream
+# made permutation b depend on permutations 0..b−1. Permutation b is drawn
+# from its own np.random.default_rng(seed + b). Known answer: row b equals
+# the statistic of signs from default_rng(S + b), verified on the FULL
+# vector (a sum-based statistic would collapse 16 sign patterns to 5 values
+# and the test would be blind to which docs flipped).
+
+def test_generate_null_independent_stream_schedule():
+    base = np.array([1.0, 2.0, 3.0, 4.0])
+    edit = np.array([5.0, 6.0, 7.0, 8.0])
+    S, B = 987654321, 100
+
+    def fn(b, e):
+        return b - e  # stat_i = ±(edit_i − base_i): fully encodes doc i's sign
+
+    null = generate_null(base, edit, fn, n_permutations=B, seed=S)
+    # Known answer, fixed before the data: the independent-stream schedule.
+    for b in range(B):
+        signs = np.random.default_rng(S + b).random(4) < 0.5
+        want = np.where(signs, base - edit, edit - base)
+        assert np.array_equal(null[b], want), \
+            f"row {b}: {null[b].tolist()} != schedule value {want.tolist()}"
+    # Mutation half: the OLD single-stream schedule must NOT reproduce rows
+    # 1..B−1 (row 0 is identical under both schedules — the first draws of
+    # default_rng(S) — so the check starts at b = 1).
+    rng_shared = np.random.default_rng(S)
+    rng_shared.random(4)  # row 0's draws
+    mismatches = 0
+    for b in range(1, B):
+        signs_old = rng_shared.random(4) < 0.5
+        old = np.where(signs_old, base - edit, edit - base)
+        mismatches += int(not np.array_equal(null[b], old))
+    assert mismatches >= 1, \
+        "generate_null still matches the single-stream schedule (§В1 regression)"
+
+
 # --- 6.6.6: paired structure ----------------------------------------------------
 
 def test_generate_null_paired_structure():
