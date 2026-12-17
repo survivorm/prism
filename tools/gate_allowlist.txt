@@ -127,3 +127,4 @@ G9	tools/gate_trackio.py	links=0	гейт-сканнер текста (G15, 17.1
 G10	tools/gate_mixedscript.py	links=3	свои тест-фактуры гейта (намеренная контаминация: «sensitivity», «均匀», «defectв»)
 G10	tools/test_gates.py	links=3	3 намеренные тест-фактуры G10-тестов (намеренная контаминация: «sensitivity», «均匀», «defectв»)
 G10	PLAN.md	links=6	исторические PLAN-записи, цитирующие прошлые typo как доказательства («parный», «Dозa», «mёртвый», «фd-фазы», «Verdictы», «смyк») — правило допускает грязную историю («репо-wide grep никогда не будет чист»)
+G9	tools/gate_refexp_status.py	links=0	гейт-сканнер текста (G14, 17.12): класс исключения G9 (докстринг gate_core_import.py)

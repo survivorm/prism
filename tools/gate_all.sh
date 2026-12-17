@@ -23,7 +23,8 @@ BUDGET_REVIEW="${BUDGET_REVIEW:-30}"           # G11 (17.12): VERDICT-скан �
 BUDGET_ANTIPATTERNS="${BUDGET_ANTIPATTERNS:-30}" # G12 (17.12): антипаттерны (spec-файл)
 BUDGET_ARTIFACTFIELDS="${BUDGET_ARTIFACTFIELDS:-30}" # G13 (17.12): поля новых артефактов (spec-файл)
 BUDGET_TRACKIO="${BUDGET_TRACKIO:-30}"         # G15 (17.12): trackio в новых скриптах
-BUDGET_TOTAL="${BUDGET_TOTAL:-330}"  # 180 (5 гейтов итераций 1+2) + 5x30 (G10–G15, 17.12)
+BUDGET_REFEXPSTATUS="${BUDGET_REFEXPSTATUS:-30}" # G14 (17.12, Запрос 26): **Status:** в карточках ref-exp.md
+BUDGET_TOTAL="${BUDGET_TOTAL:-360}"  # 180 (5 гейтов итераций 1+2) + 5x30 (G10–G15, 17.12) + 30 (G14)
 start=$(date +%s)
 rc=0
 run_gate() {                       # run_gate <имя> <бюджет>
@@ -51,6 +52,7 @@ run_gate review "$BUDGET_REVIEW"
 run_gate antipatterns "$BUDGET_ANTIPATTERNS"
 run_gate artifact_fields "$BUDGET_ARTIFACTFIELDS"
 run_gate trackio "$BUDGET_TRACKIO"
+run_gate refexp_status "$BUDGET_REFEXPSTATUS"
 # G16 docs-hygiene (17.12, Запрос 25): НЕ-КРАСНОЕ напоминание в stdout —
 # прогон find-свипа дословно из docs/RULES_GIT.md §docs-hygiene (разовые файлы
 # REVIEW/answers/prompt без прикосновения >48ч). Никогда не влияет на rc:

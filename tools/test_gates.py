@@ -714,3 +714,70 @@ def test_run_one_preflight_selftest_green(tmp_path):
     """Само-тест модуля (маски + скоуп + RC-семантика) обязан проходить."""
     import run_one_preflight
     assert run_one_preflight.selftest() == 0
+
+
+# ------------------------------------------------- G14 refexp-status (Запрос 26)
+import gate_refexp_status  # noqa: E402
+
+
+def _g14_repo(tmp_path, head_text):
+    """tmp-git-репо с docs/ref-exp.md == head_text (закоммичено)."""
+    import subprocess
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "ref-exp.md").write_text(head_text, encoding="utf-8")
+    _git_init(tmp_path)
+    subprocess.run(["git", "add", "docs/ref-exp.md"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "base"], cwd=tmp_path, check=True)
+
+
+def test_g14_status_lost_regression_fails(tmp_path, capsys):
+    """C1: карточка, имевшая **Status:** в HEAD, потеряла его в рабочем
+    дереве => RC=1."""
+    base = ("## AT99 — Тестовая линия (CPU)\n\n"
+            "**Status:** `ANSWER_YES` (selftest) — всё хорошо.\n")
+    _g14_repo(tmp_path, base)
+    (tmp_path / "docs" / "ref-exp.md").write_text(
+        "## AT99 — Тестовая линия (CPU)\n\nТеперь без статуса.\n", encoding="utf-8")
+    rc = gate_refexp_status.run_gate(str(tmp_path))
+    out = capsys.readouterr().out
+    assert rc == 1 and "C1 STATUS_LOST" in out, out
+
+
+def test_g14_new_card_without_status_fails_and_noncard_passes(tmp_path, capsys):
+    """C2: НОВАЯ карточка (заголовок с идентификатором эксперимента) без
+    **Status:** => RC=1; новый раздел без идентификатора => RC=0."""
+    base = "## AT99 — Тестовая линия (CPU)\n\n**Status:** `ANSWER_YES` (selftest).\n"
+    _g14_repo(tmp_path, base)
+
+    (tmp_path / "docs" / "ref-exp.md").write_text(
+        base + "\n## AT98 — Новая карточка (CPU)\n\nТело без статуса.\n", encoding="utf-8")
+    rc = gate_refexp_status.run_gate(str(tmp_path))
+    out = capsys.readouterr().out
+    assert rc == 1 and "C2 NEW_CARD_NO_STATUS" in out, out
+
+    (tmp_path / "docs" / "ref-exp.md").write_text(
+        base + "\n## 7. Новый раздел\n\nТело без статуса.\n", encoding="utf-8")
+    assert gate_refexp_status.run_gate(str(tmp_path)) == 0, capsys.readouterr().out
+
+
+def test_g14_debt_status_without_nextstep_budget_fails(tmp_path, capsys):
+    """C3: долг (NOT_RESOLVED) без next_step/budget => RC=1; с ними => RC=0
+    (Q-CLOSURE §4)."""
+    _g14_repo(tmp_path, "## AT99 — Тестовая линия (CPU)\n")
+    (tmp_path / "docs" / "ref-exp.md").write_text(
+        "## AT99 — Тестовая линия (CPU)\n\n**Status:** `NOT_RESOLVED` — ждём прогонов.\n",
+        encoding="utf-8")
+    rc = gate_refexp_status.run_gate(str(tmp_path))
+    out = capsys.readouterr().out
+    assert rc == 1 and "C3 DEBT_MISSING" in out, out
+
+    (tmp_path / "docs" / "ref-exp.md").write_text(
+        "## AT99 — Тестовая линия (CPU)\n\n**Status:** `NOT_RESOLVED` (машина r2) — "
+        "next_step: P1-перепуск; budget: один CPU-прогон.\n", encoding="utf-8")
+    assert gate_refexp_status.run_gate(str(tmp_path)) == 0, capsys.readouterr().out
+
+
+def test_g14_selftest_green():
+    """Само-тест модуля (C1/C2/C3 падают на своих дефектах) обязан проходить."""
+    assert gate_refexp_status.selftest() == 0
