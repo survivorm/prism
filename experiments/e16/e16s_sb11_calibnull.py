@@ -268,12 +268,15 @@ def run(a) -> int:
     if st != 0:
         _log("самопроверка метрики/сэмплера упала — прогон запрещён")
         return 2
-    if OPERATOR_SURFACE is None or OPERATOR_CAPTURE is None:
+    decisions_ok = bool(OPERATOR_SURFACE and OPERATOR_CAPTURE)
+    if not decisions_ok and not SMOKE:
         _log(f"ЛОНЧ ЗАПРЕЩЁН (пре-рег §5, ревью кода R1a P3): решения оператора не записаны "
-             f"(surface={OPERATOR_SURFACE!r}, capture={OPERATOR_CAPTURE!r}); дымовой прогон "
-             f"(--smoke) с этой отметкой тоже не разрешён — порог на незаписанной линейке "
-             f"не имеет смысла")
+             f"(surface={OPERATOR_SURFACE!r}, capture={OPERATOR_CAPTURE!r})")
         return 4
+    if not decisions_ok:
+        _log("ВНИМАНИЕ: вердиктный прогон запрещён, но разрешён дымовой (--smoke): он не "
+             "публикует порог (verdict=SMOKE_ONLY) и помечен operator_decisions_recorded=false "
+             "— иначе запрет блокировал бы и завершённый дым, которого требует ревью R1b P1-1")
     av = S.avail_gb()
     if av < MIN_AVAIL_GB:
         _log(f"avail={av:.1f}G < {MIN_AVAIL_GB}G — не запускаемся (пре-рег §5)")
@@ -294,8 +297,7 @@ def run(a) -> int:
                         "all_pass": bool(known.get("_all_pass"))}
     gates["G0_quant_known"] = S.g0_known_answer()
 
-    prompt_text_q0 = S.prompt_of(tk, qs[0][0])[1]
-    pt_ids_q0 = S.prompt_of(tk, qs[0][0])[0]
+    pt_ids_q0, prompt_text_q0 = S.prompt_of(tk, qs[0][0])   # один вызов (ревью R1b, P3)
 
     # ---------------- фаза FP: главная ветка, облако, FP2 ----------------
     model = AutoModelForCausalLM.from_pretrained(MODEL_PATH, dtype=torch.float32).eval()
@@ -398,15 +400,31 @@ def run(a) -> int:
     gates["G-ident"] = {
         "max_d_fp": max(r[f"d_fp_{sp}"] for r in per_q for sp in HS_IDX),
         "expected": 0.0, "n": n,
-        "note": "главная FP-ветка входит в C_FP по построению (cloud[0]) — падает только при "
-                "сдвиге строки prompt_len-1+k или при облаке из ректокенизированного текста",
+        "status": "самопроверка реализации min-статистики: cloud[0] входит в C_FP, поэтому по "
+                  "данным упасть НЕ может (ревью кода R1b P2-1: прежняя надпись «падает при "
+                  "сдвиге строки» было ложной — убрана)",
         "pass": bool(max(r[f"d_fp_{sp}"] for r in per_q for sp in HS_IDX) == 0.0)}
+    # Фальсифицируемая замена претензии G-ident: argmin ближайшей ветки не должен быть
+    # константой у всех вопросов (константа = признак индексной ошибки), и обязал быть в
+    # диапазоне облака. На этом носителе датчик сдвига строки КАК ОТНОШЕНИЕ не строится:
+    # d_null уже на полке масштаба (~40 из ~57), запаса вверх нет — выравнивание строк
+    # доказывают шаг-0 (G-align) и G-num здесь.
+    ks = {sp: [r[f"d_null_{sp}_branch"] for r in per_q] for sp in HS_IDX}
+    gates["G-argmin-sanity"] = {
+        "branches_used": {sp: sorted(set(ks[sp])) for sp in HS_IDX},
+        "n": n,
+        "expected": "все индексы в [0, n_branches]; при n_branches >= 2 индекс не обязан, но "
+                    "обычно не константа — константа у всех публикуется как подозрение",
+        "in_verdict": False,
+        "pass": bool(all(0 <= k <= max(r["n_branches"] for r in per_q) for sp in HS_IDX
+                         for k in ks[sp]))}
     shares = [r["share_fp2_vs_fp"] for r in per_q]
     n_one = sum(1 for x in shares if x == 1.0)
     n_zero = sum(1 for x in shares if x == 0.0)
     gates["G-live"] = {
         "share_min": min(shares), "share_max": max(shares), "share_mean": sum(shares) / n,
         "n_share_one": n_one, "n_share_zero": n_zero,
+        "operator_decisions_recorded": decisions_ok,
         "n_effective": int(n - n_one), "n_small_sample": bool((n - n_one) < 10),
         "rule": ("правка R1 (P1-2): доля=1 у ВСЕХ => сэмплинг сломан; доля=1 у отдельных => "
                  "свойство вопроса (∏p_greedy ~ 1), публикуется n_share_one и прогон идёт "
@@ -511,6 +529,7 @@ def run(a) -> int:
     decision = {
         "question": "измерим ли нулевой уровень d_fwd на новом носителе и отделена ли от него доза",
         "verdict": verdict, "answer": answer, "broken_gates": broken,
+        "operator_decisions_recorded": decisions_ok,
         "next_step": ("T[S24] и T[S23] заморожены как порог §8b; в ТЗ вносится правка: гейт "
                       "читает T из этого артефакта, 3-calib_fp2 остаётся исторической справкой"
                       if not broken else "; ".join(nxt[k] for k in broken)),
