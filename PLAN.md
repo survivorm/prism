@@ -3494,8 +3494,10 @@ provenance «absent»-числам E-69c (TZ_add_4-8.md:141-142).
     эффективные тапы A5-cumsum-функции = −7..+8 (W=16) / −1..+2 (W=4)** — машина и артефакт
     корректны (функция дословно A5_canon, пин G1′), исправлено только описание TZ + последствие
     для T4.1-2 (Фурье-суррогат с асимметричными тапами).
-  - [ ] Внешнее ревью артефакта (субагент) → карточка ref-exp.md + отметка TZ (ИСПОЛНЕН + статус исхода)
-  - [ ] Коммит явными путями (TZ erratum + PLAN + доки; артефакт JSON gitignored, sha закреплён в PLAN/TZ)
+  - [x] Внешнее ревью артефакта R2 (субагент ngenix-llm) — PASS (0 MAJOR / 1 MINOR F1: summary
+    6dp-rounding, принято как зафиксированный факт); карточка T4.1-1 в ref-exp.md (Status: NOT_RESOLVED
+    — долг, next_step = T4.1-2, budget ~1.5 ч CPU); отметка TZ «Статус T4.1-1: ИСПОЛНЕН»
+  - [x] Коммит явными путями (TZ erratum + PLAN + доки; артефакт JSON gitignored, sha закреплён в PLAN/TZ)
 - Границы (не менять): `results/e64/A5_thread.json` + `A5_thread_manifest.json` — только чтение;
   NPZ `/data/prism_kernels/exp62/gen_layers_qwen.npz` — только чтение;
   `exp64_A5_thread.py` / `exp62_batt_lib.py` — только чтение (G1′-пины);
