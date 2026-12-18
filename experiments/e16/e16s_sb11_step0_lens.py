@@ -429,7 +429,10 @@ def prov_align(model, full_ids, plen, gam, hookrows):
         res[sp] = {"by_offset": by_off, "align_pass": bool(d0 * 5 < dside),
                    "note": "offset 0 = верная строка; ±1 = сдвиг (должны быть заметно больше)"}
     pts24 = qwen_rmsnorm(rows["S24"][plen - 1: plen - 1 + m], gam["S24"])
-    lg = pts24[-1] @ head_weight(model)
+    # lm_head.weight = (vocab, hidden) = (248320, 1024), поэтому умножение — НАТРАНСПОНУ;
+    # первая версия умножала без .T и падала на matmul (поймано runtime-смоком, статика
+    # не видит: модель в ревью не загружалась)
+    lg = pts24[-1] @ head_weight(model).T
     ref = out.logits[0, -1].to(torch.float64).cpu().numpy()
     cos = float(lg @ ref / max(1e-12, np.linalg.norm(lg) * np.linalg.norm(ref)))
     res["S24_head_tie"] = {"cos": cos, "max_abs_diff": float(np.max(np.abs(lg - ref))),
@@ -815,10 +818,10 @@ def run(args):
         if len(r["_branches"]) < 2:
             continue
         for sp in HS_IDX:
-            pts = r.get("_pts_Q4_" + sp)
-            if pts is None:
-                continue
-            cur = [d_fwd(pts[sp], r["_branches"][k][sp]) for k in range(len(r["_branches"]))]
+            q4 = r.get("_pts_Q4")       # словарь {sp: массив}; первая версия искала ключ
+            if q4 is None:              # "_pts_Q4_<sp>", не находила и молча роняла гейт
+                continue                # (поймано runtime-смоком, не статикой)
+            cur = [d_fwd(q4[sp], r["_branches"][k][sp]) for k in range(len(r["_branches"]))]
             curve_k = [min(cur[:k + 1]) for k in range(len(cur))]   # min по первым k веткам
             rise = max([curve_k[k + 1] - curve_k[k] for k in range(len(curve_k) - 1)] or [0.0])
             mono_bad += int(rise > 1e-12)
