@@ -3506,3 +3506,38 @@ provenance «absent»-числам E-69c (TZ_add_4-8.md:141-142).
   `exp64_A5_thread.py` / `exp62_batt_lib.py` — только чтение (G1′-пины);
   пре-реги T4.1-2 и T4.2–T4.5 — не трогать; paper.md — не трогать;
   файлы параллельной сессии не коммитить.
+
+## T4.1-2 (18.12): архитектурное ТЗ «фильтр-нуль кросс-члена MA-split» (по заказу оператора)
+- Запрос: «делаешь архитектурное ТЗ 4.1-2, думаешь, что уйдёт в ядро, что уже
+  существующего из ядра ты используешь, Ревью субагентом — по использованию ядра
+  оптимальным образом, в том числе обвязку — тесты, гейты, trackio, etc.»
+- DONE:
+  - [x] Инвентаризация ядра (prism/review.md карта, RULES_CORE.md, invariants.py,
+    defs field/nulls_and_stats/permutation/explog/artifact_io; формула A5 smooth_ma;
+    AGENTS.md «Всегда» п.7 RAM-смета)
+  - [x] Архитектурное ТЗ `docs/TZ_T4_1_2_arch.md` (r1): D1 `smooth_ma`→field.py,
+    D2 `fourier_surrogate`→surrogates.py, D3 `ma_cross_term`→masplit.py; §2.2
+    переиспользование; §3 обвязка (known-answer 11d, гейты G1′/G7/G9/G15/G10/G12,
+    trackio); Q1–Q7
+  - [x] Субагент-ревью R1 (obleth/ngenix-llm:low — минимум по требованию оператора,
+    prompt `docs/dynamic/PROMPT_TZ_T41_2_ARCH_REVIEW_R1.md`, RULES_CORE §7 — контент
+    модулей в промте): **VERDICT REVISE** (3 MAJOR / 3 MINOR / 2 NIT)
+    `docs/dynamic/TZ_T41_2_ARCH_REVIEW_R1.md`
+  - [x] Ответы + фиксы (все 8 приняты, ни одного отклонения): F1 G-RAM (AGENTS.md
+    «Всегда» п.7 — проверено, строка 36), F2 `paired_bootstrap`, F3 мутационные
+    пары (§Б review.md п.2), F4 D3 behavioral-якорь vs pair_stats T4.1-1 (RULES_CORE
+    п.2, прецедент FP-1), F5 §2.2 разделён на ядро/второй-экземпляр (`loopy_flag`
+    →field.py)/скрипт, F6 blk/AR-генераторы →surrogates.py, F7 §3.1 строка
+    ma_cross_term, F8 «выполнено»→«запланировано»; Q4: zero-row guard вместо
+    AP1-исключения. ТЗ → ревизия r2. Ответы: `docs/dynamic/TZ_T41_2_ARCH_REVIEW_R1_answers.md`
+- DOING:
+  - [ ] Коммит явными путями (TZ_T4_1_2_arch.md + 3 файла docs/dynamic + PLAN.md)
+- NEXT (по команде оператора):
+  - [ ] Написать код ядра (D1–D3 + loopy_flag + known-answer + мутационные пары в
+    invariants.py + строки в prism/review.md §А) — только после явного «давай»
+  - [ ] Скрипт T4.1-2 (experiments/t4/t4_1_filter_null.py) по ТЗ r2
+  - [ ] Ревью-петля скрипта (минимум ngenix-llm:low) → коммит → прогон через run_one.sh
+- Границы (не менять): `results/e64/T4_1_CROSS.json` + `exp64_A5_thread.py` +
+  NPZ — только чтение; T4.1-1-скрипт не правится (артефакт опубликован,
+  RULES_CORE §3); числовые пре-реги TZ v1.6 §4.3/§4.5 не трогаются (архитектурное
+  ТЗ не переривает числа); файлы параллельной сессии не коммитить.
