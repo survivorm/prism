@@ -3479,8 +3479,10 @@ provenance «absent»-числам E-69c (TZ_add_4-8.md:141-142).
     (bug trackio `_TR["tr"]`, кастомная G1′-проверка 4 пинов по диску; self-test PASS standalone)
   - [x] Субагент-ревью R1 (`docs/dynamic/T4_1_REVIEW_R1.md`, VERDICT PASS, 0 MAJOR / 4 MINOR)
     → фиксы F1-F4, машина t4_1-cross-r1 subrevision 1.1 → 1.2, TZ v1.6-1.2; self-test PASS после фиксов
-  - [ ] Коммит (TZ v1.6 + скрипт + ревью-доки + PLAN) — **сначала коммит, потом прогон** (G7)
-  - [ ] Прогон (trackio `expT4_1cross_r1`) + артефакт `results/e64/T4_1_CROSS.json` (~1.5 ч CPU)
+  - [x] Коммит (TZ v1.6 + скрипт + ревью-доки + PLAN) — f1e7da69 (сначала коммит, потом прогон, G7)
+  - [x] Первый лонч r1 — краш в финальной записи (dump_json_atomic аргументы наоборот),
+    trackio `expT4_1cross_r1` status=crash; фикс → машина 1.3, TZ v1.6-1.3, коммит 2
+  - [ ] Прогон r2 (trackio `expT4_1cross_r2`) + артефакт `results/e64/T4_1_CROSS.json` (~1.5 ч CPU)
   - [ ] Аудит артефакта (disk-only пересчёты, независимый код)
   - [ ] Внешнее ревью (субагент) → карточка ref-exp.md + отметка TZ (ИСПОЛНЕН + статус исхода)
   - [ ] Коммит явными путями

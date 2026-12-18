@@ -54,10 +54,12 @@ OUT = os.path.join(_REPO, "results", "e64", "T4_1_CROSS.json")
 LOG = os.path.join(_REPO, "logs", "e64", "t4_1_cross.log")
 
 MACHINE = "t4_1-cross-r1"
-MACHINE_SUBREVISION = "1.2"  # 1.1: self-test (b) критерий абс. <1e-14 → относительный 1e-13;
+MACHINE_SUBREVISION = "1.3"  # 1.1: self-test (b) критерий абс. <1e-14 → относительный 1e-13;
                               # 1.2: ревью R1 (docs/dynamic/T4_1_REVIEW_R1.md, PASS, 4 MINOR):
                               # F1 meta k_range=1→"1..24"; F2 known-answer assert (T,D)=(384,1024);
-                              # F3 латинское K→кириллическое К; F4 allow_pickle снят. Числа не тронуты.
+                              # F3 латинское K→кириллическое К; F4 allow_pickle снят.
+                              # 1.3: фикс порядка аргументов dump_json_atomic(art, OUT)
+                              # (первый лонч крашился в финальной записи; чисел не было).
 SEED = None  # детерминированный disk-only прогон; сиды только в self-test
 
 W_LIST = [4, 16]
@@ -279,13 +281,13 @@ def init_trackio(t0):
         logline(f"trackio: недоступен ({e}) — прогон без трекинга")
         return None
     try:
-        trackio.init(project="prism", name="expT4_1cross_r1",
+        trackio.init(project="prism", name="expT4_1cross_r2",
                      config=dict(device="cpu", model="none(disk-only)",
                                  log=LOG,
                                  md5=hashlib.md5(open(LOG, "rb").read()
                                                   ).hexdigest()
                                  if os.path.exists(LOG) else "",
-                                 revision="r1",
+                                 revision="r2",
                                  script_sha=sha256_file(__file__),
                                  seed=SEED,
                                  machine=MACHINE,
@@ -440,7 +442,7 @@ def main():
     meta["wall_s"] = round(time.time() - t0, 1)
 
     from prism.artifact_io import dump_json_atomic
-    dump_json_atomic(OUT, art)
+    dump_json_atomic(art, OUT)
     logline(f"артефакт: {OUT} (sha256 {sha256_file(OUT)[:16]}…)")
     _log.write_to(LOG)
     logline("T4_1_CROSS_DONE")
