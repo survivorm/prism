@@ -79,8 +79,11 @@ OUT = os.path.join(_REPO, "results", "e64", "T4_1_FILTER_NULL.json")
 LOG = os.path.join(_REPO, "logs", "e64", "t4_1_filter_null.log")
 
 MACHINE = "t4_1-filter-null-r1"
-MACHINE_SUBREVISION = "1.0"
+MACHINE_SUBREVISION = "1.1"
 # 1.0: первый прогон по TZ_T4_1_2_arch.md r2 (ядро D1-D3 + loopy_flag в том же раунде).
+# 1.1: фикс meta.started_at (в r1 записывался в момент сборки meta на финале,
+#      started_at == finished_at; фактическое начало = finished_at − wall_s).
+#      Математика и сид-расписание не менялись.
 
 W_LIST = [4, 16]
 KMAX = 24
@@ -477,6 +480,8 @@ def run_doc_secondary(u, W, dom_idx):
 
 def main(smoke: bool = False):
     t0 = time.time()
+    STARTED_AT_ISO = datetime.now(timezone.utc).isoformat()  # в момент СТАРТА процесса,
+    # не в момент сборки meta (дефект r1: started_at == finished_at)
     global OUT, LOG
     if smoke:
         OUT = "/tmp/t412_smoke/T4_1_FILTER_NULL_smoke.json"
@@ -570,7 +575,7 @@ def main(smoke: bool = False):
         g8_prime=dict(tol=G8_TOL, worst_relative_resid=float(g8_worst_overall),
                       status="pass"),
         selftest=st,
-        started_at=datetime.now(timezone.utc).isoformat(),
+        started_at=STARTED_AT_ISO,
         finished_at=None, wall_s=None, status="ok",
         interpretation="NOT_INTERPRETED (исходы (i)-(iv) — после ревью)",
         multiplicity="НЕ скорректировано: raw-z K=24 × W 2 × 64 дока = 3072; "
