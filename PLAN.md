@@ -3444,3 +3444,48 @@ provenance «absent»-числам E-69c (TZ_add_4-8.md:141-142).
 - rep16/loopy_rate через генерацию — НЕ в этой ветке (это полный прогон Q1-клетки T4.2;
   здесь только nll + dip на holdout — ровно «absent»-строки TZ).
 - Файлы параллельной сессии не коммитить.
+
+## Запрос 31 (17.12): TZ_add_4-8 §4 — T4.1-1 «Кросс-член C_dot/C_cos на u» (disk-only)
+
+- Запрос (фиксация): «продолжай AT4» = клетки `docs/TZ_add_4-8.md` §4 по порядку (T4.1 → T4.2 → …;
+  §8.5+ уже исполнены другими клетками). **T4.1-0 ИСПОЛНЕН** (27.11: cross(k=1) = −0.4607,
+  `results/e64/A5_thread.json` + манифест 17.12) ⇒ следующая клетка — **T4.1-1**
+  («⭐ первый, решает статус T4»; «без этого клетки T4.2 не ставить»). AT8_4b (confirmatory
+  AT8_4) НЕ имелась в виду — проверено по докам, уточнено у пользователя.
+- Дизайн (зафиксирован в TZ v1.6 addendum, после чтения A5_canon в `experiments/e61_70/exp64_A5_thread.py`):
+  - **Объект:** `u_unit` L23 = строки `gen_layers_qwen.npz[f"{doc}_L23_u"]` (sha-pinned NPZ),
+    row-wise renorm до unit (как в A5); T = 384 строки; 64 дока (4×16).
+  - **Пул:** per-doc — все 64; summary primary = A5-совместимый non-loopy pool `ok`
+    (36 доков; loopy-функция дословно из A5: t25_ekurve.json ACF>0.95 или wiki_0/wiki_4),
+    full pool (64) тоже публикуется.
+  - **Сплит:** `s_t = centered MA(u, W)`, тапы −(w//2)..+(w//2−1), `np.pad(..., mode="edge")`
+    (AST-сплайсинг `smooth_ma` из exp64_A5_thread.py, sha-pinned, G1′); W=16 → тапы −8..+7
+    (A5_canon), W=4 → тапы −2..+1; `r_t = u_t − s_t`.
+  - **Статистики:** `C_dot(k,W) = (1/(T−k))·Σ_{t=0}^{T−k−1} [⟨s_t,r_{t+k}⟩ + ⟨s_{t+k},r_t⟩]`
+    (симметричная — ровно C(k) из грам-бюджета TZ §4.3 в mean_t-нормировке);
+    `C_cos(k,W) = (1/(T−k))·Σ_t [cos(s_t,r_{t+k}) + cos(s_{t+k},r_t)]`
+    (нелинейная нормировка на пару, TZ §4.3 «cos-версия»).
+  - **k = 1..24, k≠W** (пре-рег; k=W — особый MA-lag, TZ §4.4 п.8).
+  - **G8′** per (doc,k,W): `|R(k)−R_s(k)−R_r(k)−C(k)| / max(|R|,|R_s|,|R_r|,|C|,R(0)) < 1e-12`
+    (R(0) = Σ_t‖u_t‖² = T, u unit) — нарушение = STOP (баг счёта).
+  - **Known-answer self-test (правило 11d; итоговая реализация):** (a) постоянный ряд ⇒ s≡x,
+    r≡0, C≡0; (b) случайный ряд T=50 R^3 `default_rng(0)`: векторизованная реализация vs
+    naive O(T²) double-loop (независимый код), k=1..10, W∈{4,16} — относительная разность
+    < 1e-13 (ревизия v1.6-1.1: исходный абс. <1e-14 недостижим по ULP-шуму); (c) нулевой
+    ряд ⇒ C≡0, без NaN/inf. Self-test отдельной функцией, падает до чисел.
+- DONE/DOING/NEXT:
+  - [x] PLAN + TZ v1.6 addendum (пины определений T4.1-1)
+  - [x] Скрипт `experiments/t4/t4_1_cross.py` (self-test + main, trackio, G7-поля) + само-аудит
+    (bug trackio `_TR["tr"]`, кастомная G1′-проверка 4 пинов по диску; self-test PASS standalone)
+  - [x] Субагент-ревью R1 (`docs/dynamic/T4_1_REVIEW_R1.md`, VERDICT PASS, 0 MAJOR / 4 MINOR)
+    → фиксы F1-F4, машина t4_1-cross-r1 subrevision 1.1 → 1.2, TZ v1.6-1.2; self-test PASS после фиксов
+  - [ ] Коммит (TZ v1.6 + скрипт + ревью-доки + PLAN) — **сначала коммит, потом прогон** (G7)
+  - [ ] Прогон (trackio `expT4_1cross_r1`) + артефакт `results/e64/T4_1_CROSS.json` (~1.5 ч CPU)
+  - [ ] Аудит артефакта (disk-only пересчёты, независимый код)
+  - [ ] Внешнее ревью (субагент) → карточка ref-exp.md + отметка TZ (ИСПОЛНЕН + статус исхода)
+  - [ ] Коммит явными путями
+- Границы (не менять): `results/e64/A5_thread.json` + `A5_thread_manifest.json` — только чтение;
+  NPZ `/data/prism_kernels/exp62/gen_layers_qwen.npz` — только чтение;
+  `exp64_A5_thread.py` / `exp62_batt_lib.py` — только чтение (G1′-пины);
+  пре-реги T4.1-2 и T4.2–T4.5 — не трогать; paper.md — не трогать;
+  файлы параллельной сессии не коммитить.
