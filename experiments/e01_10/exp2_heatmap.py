@@ -33,9 +33,9 @@ import torch
 import torch.nn.functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from prism.calibration import extract_embeddings, uniform_layer_mapping
-from prism.bridge import jacobian_gap
-from prism.jacobian import compute_jacobian_for_tokens
+from prism.model.calibration import extract_embeddings, uniform_layer_mapping
+from prism.model.bridge import jacobian_gap
+from prism.model.jacobian import compute_jacobian_for_tokens
 
 
 def end_mapping(l_large: int, offset: int = 8) -> int:

@@ -113,7 +113,7 @@ X = _il.util.module_from_spec(_spec)
 _spec.loader.exec_module(X)
 
 try:
-    from prism.explog import ExpLog  # noqa: E402
+    from prism.infra.explog import ExpLog  # noqa: E402
 except ImportError:  # pragma: no cover
     class ExpLog:  # noqa: D401
         def __init__(self):

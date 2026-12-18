@@ -90,7 +90,7 @@ def main(model="/data/LiquidAI/LFM3-1.7B", n_docs=8, max_new=384, prompt_len=64,
     torch.manual_seed(RNG_SEED)
     dev = torch.device(device)
     from transformers import AutoTokenizer, DynamicCache  # type: ignore
-    from prism.calibration import build_global_token_set, load_calibration_data  # noqa: E402
+    from prism.model.calibration import build_global_token_set, load_calibration_data  # noqa: E402
 
     t0 = time.time()
     m = load_lfm3(model, dev)

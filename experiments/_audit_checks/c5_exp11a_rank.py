@@ -133,8 +133,8 @@ def part1():
 # ---------------------------------------------------------------------------
 def part2():
     sys.path.insert(0, ROOT)
-    from prism.calibration import load_calibration_data
-    from prism.jacobian import compute_jacobian_for_tokens, softmax_jacobian
+    from prism.model.calibration import load_calibration_data
+    from prism.model.jacobian import compute_jacobian_for_tokens, softmax_jacobian
     from transformers import AutoModelForCausalLM
 
     torch.manual_seed(SEED)

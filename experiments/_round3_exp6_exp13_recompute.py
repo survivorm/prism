@@ -8,9 +8,9 @@ import json
 
 import torch
 
-from prism.calibration import load_calibration_data
-from prism.esg import compute_esg
-from prism.jacobian import compute_jacobian_for_tokens
+from prism.model.calibration import load_calibration_data
+from prism.model.esg import compute_esg
+from prism.model.jacobian import compute_jacobian_for_tokens
 from experiments.exp6_l18_snr import _participation_ratio, get_layer_types
 
 MODEL = "Qwen/Qwen3.5-0.8B"

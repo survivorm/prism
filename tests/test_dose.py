@@ -21,7 +21,7 @@ import torch
 
 REPO = Path(__file__).resolve().parents[1]
 
-from prism import dose  # noqa: E402
+from prism.model import dose  # noqa: E402
 
 
 # ---------------- fixtures (seeded, float64 — как в опубликованных прогонах) ----------------

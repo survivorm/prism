@@ -39,7 +39,7 @@ Holm-16 с мёртвыми V1-клетками (m=16); h для третичн�
 _manifest, _machine_calibration, _margins.json, logs/AT8/AT8_4_run.log
 (маркер AT8_4_R3_DONE), trackio at8_4_loop_functional_r3 / _smoke.
 
-Привилегия 16.11: prism/explog.py + prism/nulls_and_stats.py (file-pinned
+Привилегия 16.11: prism/infra/explog.py + prism/core/nulls_and_stats.py (file-pinned
 importlib; prism/__init__ тянет matplotlib).
 """
 
@@ -93,10 +93,10 @@ def _dump_json_atomic(obj, path):
     dump_json_atomic(_clean_nan(obj), path)
 
 
-_explog = _load("prism_explog", os.path.join(ROOT, "prism", "explog.py"))
+_explog = _load("prism_explog", os.path.join(ROOT, "prism", "infra", "explog.py"))
 ExpLog = _explog.ExpLog
 _nstats = _load("prism_nulls_and_stats",
-                os.path.join(ROOT, "prism", "nulls_and_stats.py"))
+                os.path.join(ROOT, "prism", "core", "nulls_and_stats.py"))
 binom_sf = _nstats.binom_sf  # точный биномиальный SF (самопроверка порогов)
 
 # ----------------------------- константы (TZ r1.2/r1.3) -----------------------------

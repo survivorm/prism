@@ -28,8 +28,8 @@ import time
 import numpy as np
 import torch
 
-from prism.calibration import load_calibration_data
-from prism.jacobian import compute_jacobian_for_tokens
+from prism.model.calibration import load_calibration_data
+from prism.model.jacobian import compute_jacobian_for_tokens
 from transformers import DynamicCache
 
 S_DENSE = 128

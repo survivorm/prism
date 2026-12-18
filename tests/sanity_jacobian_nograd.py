@@ -20,7 +20,7 @@ import sys
 import torch
 
 sys.path.insert(0, ".")
-from prism.jacobian import compute_hidden_jacobian  # noqa: E402
+from prism.model.jacobian import compute_hidden_jacobian  # noqa: E402
 
 
 def _last_attention_layer(m):

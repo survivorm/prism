@@ -46,9 +46,9 @@ Aa = torch.from_numpy(rng.normal(size=(R_POOL, R))).double()
 V_a, ok_a = qr_guarded(P_pool @ torch.linalg.qr(Aa)[0])
 
 from transformers import AutoModelForCausalLM  # noqa: E402
-from prism.interventions import _resolve_lm_head_weight  # noqa: E402
-from prism.jacobian import _lm_module  # noqa: E402
-from prism.jstruct import build_M_K  # noqa: E402
+from prism.model.interventions import _resolve_lm_head_weight  # noqa: E402
+from prism.model.jacobian import _lm_module  # noqa: E402
+from prism.model.jstruct import build_M_K  # noqa: E402
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3.5-0.8B", dtype=torch.float32,
                                              attn_implementation="eager", local_files_only=True)

@@ -14,9 +14,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from prism.calibration import load_calibration_data
-from prism.esg import compute_esg
-from prism.jacobian import compute_jacobian_for_tokens
+from prism.model.calibration import load_calibration_data
+from prism.model.esg import compute_esg
+from prism.model.jacobian import compute_jacobian_for_tokens
 
 
 def main(

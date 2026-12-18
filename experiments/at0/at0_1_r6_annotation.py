@@ -10,7 +10,7 @@ import json
 import os
 
 ROOT = "/home/survivor/work/prism"
-spec = importlib.util.spec_from_file_location("pf", os.path.join(ROOT, "prism/field.py"))
+spec = importlib.util.spec_from_file_location("pf", os.path.join(ROOT, "prism/core/field.py"))
 pf = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pf)
 jclean = pf.jclean

@@ -15,8 +15,8 @@ import math
 import pytest
 import torch
 
-from prism.esg import compute_esg
-from prism.spectral import (
+from prism.model.esg import compute_esg
+from prism.model.spectral import (
     entropy_effective_rank,
     eigengap,
     gauge_share,

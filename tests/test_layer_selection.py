@@ -7,7 +7,7 @@ Rule (user, 2026-08-25):
   Classify: l_S full_attention -> o_proj bridge; else (GDN incl. last) -> KL-only.
 """
 
-from prism.layer_selection import classify_pair, select_pairs
+from prism.infra.layer_selection import classify_pair, select_pairs
 
 
 def _layer_types(n_S: int, full: set[int]) -> list[str]:

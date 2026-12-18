@@ -1,6 +1,6 @@
 """S1B: жив ли весовой путь метрики моста `jacobian_gap` (TZ: docs/dynamic/TZ_STRAYED_S1B.md, v3.2; машина r2).
 
-Вопрос: `jacobian_gap` (prism/bridge.py) взвешивает построчные косинусы весами `probs_L`
+Вопрос: `jacobian_gap` (prism/model/bridge.py) взвешивает построчные косинусы весами `probs_L`
 (`_weighted_cosine_loss`: Σ w_k(1−cos_k), w = probs/Σprobs). Несёт ли взвешивание (и привязка
 «токен↔токен») сигнал в gap — двигает ли перестановка весов/токенов gap на ≥3·SE.
 
@@ -47,7 +47,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-from prism.bridge import jacobian_gap  # noqa: E402
+from prism.model.bridge import jacobian_gap  # noqa: E402
 
 CACHE_L18_A = Path("/data/stage/jc_a/exp27b_jcache_L18.pt")
 CACHE_L19_B = Path("/data/stage/jc_b/exp27b_jcache_L19.pt")

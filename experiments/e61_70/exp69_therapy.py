@@ -19,7 +19,7 @@ import torch
 torch.set_num_threads(10)
 from torch import nn  # noqa: E402
 from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
-from prism.calibration import load_calibration_data  # noqa: E402
+from prism.model.calibration import load_calibration_data  # noqa: E402
 OUT="results/e69"
 os.makedirs(OUT,exist_ok=True)
 LAYERS=[1,11,23]

@@ -75,8 +75,8 @@ except NameError:  # inlined into a notebook cell
 sys.path.insert(0, os.path.abspath(os.path.join(_HERE, "..")))
 
 from _e38_cache import LAYERS, S, load_layer  # noqa: E402
-from prism.spectral import top_r_svd  # noqa: F401 (kept for traceability)
-from prism.json_utils import dump as json_dump  # noqa: E402
+from prism.model.spectral import top_r_svd  # noqa: F401 (kept for traceability)
+from prism.infra.json_utils import dump as json_dump  # noqa: E402
 
 SEED = 0
 R_HEADLINE = 16

@@ -37,7 +37,7 @@ sys.path.insert(0, str(ROOT / "experiments/_audit_checks"))
 from tools.artifact_io import dump_json_atomic  # noqa: E402
 import e16s_p0_student as P0S  # noqa: E402
 from e16s_p0_bridge import BridgeArms, rss_now_gb  # noqa: E402
-from prism.jacobian import softmax_jacobian  # noqa: E402  (одна формула на репозиторий)
+from prism.model.jacobian import softmax_jacobian  # noqa: E402  (одна формула на репозиторий)
 
 OUT = Path(os.environ.get("E16S_P0_UNIFORM_OUT", str(ROOT / "results/E16s/p0_uniform_probe_r1.json")))
 CACHE = Path(os.environ.get("E16S_P0_TARGETS_CACHE", "/tmp/e16s_p0_teacher_targets.pt"))

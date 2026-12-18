@@ -13,14 +13,14 @@ import torch
 from scipy.stats import spearmanr  # type: ignore[import-untyped]
 from transformers import AutoModelForCausalLM  # type: ignore[import-not-found]
 
-from prism.bridge import jacobian_gap
-from prism.calibration import (
+from prism.model.bridge import jacobian_gap
+from prism.model.calibration import (
     extract_embeddings,
     get_layer_types,
     load_calibration_data,
 )
-from prism.esg import compute_esg
-from prism.jacobian import compute_jacobian_for_tokens
+from prism.model.esg import compute_esg
+from prism.model.jacobian import compute_jacobian_for_tokens
 
 
 def _get_full_indices(layer_types):

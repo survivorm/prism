@@ -5,7 +5,7 @@
 TZ: docs/TZ_E16S_SB9_TRAJREPAIR.md (включая правки TZ-ревью R1, commit b09c3cf1).
 
 Разница r2 против r1 (единственная, пре-зарегистрирована): оценщики дозы
-(Bias/Diag/RankK + dense-ридж) берутся из ядра `prism/dose.py` (TZ §7 «Ядро»,
+(Bias/Diag/RankK + dense-ридж) берутся из ядра `prism/core/dose.py` (TZ §7 «Ядро»,
 исполнено 17.12 — ПОБАЙТОВОЕ портирование блока L172–240 r1-скрипта; сверка
 `docs/dynamic/CORE_DOSE_LOOP_R1.md` VERDICT: PASS; known-answer тесты
 `tests/test_dose.py`). Машинный identity-гейт I1 (зафиксирован ДО данных):
@@ -66,7 +66,7 @@ import torch
 ROOT = Path("/home/survivor/work/prism")
 sys.path.insert(0, str(ROOT))
 
-from prism import artifact_io  # G9-gate: import prism (lazy-ядро, лёгкий)
+from prism.infra import artifact_io  # G9-gate: import prism (lazy-ядро, лёгкий)
 
 MODEL_PATH = "/data/Qwen/Qwen3.5-0.8B"
 STORE = "/data/e16s_sb2/sb2_store_b4.pt"
@@ -184,11 +184,11 @@ def quant_targets(model):
     return out
 
 
-# ---------------- оценщики дозы: из ядра prism/dose.py (TZ §7 «Ядро», r2) ----------------
+# ---------------- оценщики дозы: из ядра prism/core/dose.py (TZ §7 «Ядро», r2) ----------------
 # r1: ПОБАЙТОВАЯ КОПИЯ классов universal-линии в этом скрипте (L172-240).
 # r2: та же математика из ядра — импорты ниже дают ТЕ ЖЕ имена (Bias/Diag/
 # RankK/fit_dense/dense_apply), тела остальных функций скрипта не тронуты.
-from prism.dose import Bias, Diag, RankK, solve_spd, fit_dense, dense_apply  # noqa: E402
+from prism.model.dose import Bias, Diag, RankK, solve_spd, fit_dense, dense_apply  # noqa: E402
 
 
 # ---------------- rich_pass: КОПИЯ cand1 (NLL gold по чанкам словаря) ----------------

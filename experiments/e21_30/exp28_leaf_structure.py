@@ -48,7 +48,7 @@ import time
 import numpy as np
 import torch
 
-from prism.holonomy import procrustes_align  # TZ part 2: single-pair Procrustes (O(r) polar factor)
+from prism.model.holonomy import procrustes_align  # TZ part 2: single-pair Procrustes (O(r) polar factor)
 
 LAYERS = [6, 12, 18, 19, 22, 23]
 R_MAIN = 16

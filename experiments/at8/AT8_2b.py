@@ -42,7 +42,7 @@
 AT8_2b_decision.json (smoke→main), logs/AT8/AT8_2b_run.log (trackio
 at8_2b_r1). Store/npz >10 MB — gitignored + бэкап /data/prism_backups/at8_2b/.
 
-Привилегия 16.11: prism/explog.py + prism/nulls_and_stats.py (по файлу —
+Привилегия 16.11: prism/infra/explog.py + prism/core/nulls_and_stats.py (по файлу —
 prism/__init__ тянет matplotlib, которого нет в runtime-окружении).
 """
 
@@ -81,10 +81,10 @@ def _dump_json_atomic(obj, path):
     dump_json_atomic(obj, path)
 
 
-_explog = _load("prism_explog", os.path.join(ROOT, "prism", "explog.py"))
+_explog = _load("prism_explog", os.path.join(ROOT, "prism", "infra", "explog.py"))
 ExpLog = _explog.ExpLog  # привилегия 16.11 (общий логгер)
 _nstats = _load("prism_nulls_and_stats",
-                os.path.join(ROOT, "prism", "nulls_and_stats.py"))
+                os.path.join(ROOT, "prism", "core", "nulls_and_stats.py"))
 binom_sf = _nstats.binom_sf  # привилегия 16.11 (точный биномиальный SF)
 # TZ §12 (r2d-2.5): CI95 всех колонок ОДНИМИ индексами доков — многоколонный
 # парный бутстреп (_boot_multi ниже); одиноколонный shared paired_bootstrap

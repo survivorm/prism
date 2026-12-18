@@ -102,7 +102,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 import importlib.util  # noqa: E402
 
 _fspec = importlib.util.spec_from_file_location(
-    "prism_field_pinned", os.path.join(ROOT, "prism/field.py"))
+    "prism_field_pinned", os.path.join(ROOT, "prism/core/field.py"))
 pf = importlib.util.module_from_spec(_fspec)
 _fspec.loader.exec_module(pf)
 sys.modules["prism_field_pinned"] = pf
@@ -908,7 +908,7 @@ def main():
 
     # ---------------- G-гейты ----------------
     gates = {}
-    gates["G1prime_field_sha256"] = sha256_file(os.path.join(ROOT, "prism/field.py"))
+    gates["G1prime_field_sha256"] = sha256_file(os.path.join(ROOT, "prism/core/field.py"))
     gates["G1prime_fn_sha256"] = {
         fn: hashlib.sha256(inspect.getsource(getattr(pf, fn)).encode()).hexdigest()
         for fn in ("vpath", "dcurve", "acf_moments", "f_dc", "ra_split", "degen")}

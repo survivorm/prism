@@ -10,9 +10,9 @@ import os
 
 import torch
 
-from prism.calibration import load_calibration_data
-from prism.esg import compute_esg
-from prism.jacobian import (
+from prism.model.calibration import load_calibration_data
+from prism.model.esg import compute_esg
+from prism.model.jacobian import (
     compute_jacobian_for_tokens,
     softmax_jacobian,
     uniform_centered,

@@ -64,7 +64,9 @@ class Backend:
             import importlib.util
             import sys
             from pathlib import Path
-            root = Path(__file__).resolve().parents[1]   # корень репо
+            root = Path(__file__).resolve().parent
+            while not (root / "pyproject.toml").exists():   # корень репо по маркеру (PRISM_PKG)
+                root = root.parent
             for cand in (root / "sycl_prism" / "py",
                          Path(os.environ.get("PRISM_SYCL_PY", "")).parent
                          if os.environ.get("PRISM_SYCL_PY") else None):

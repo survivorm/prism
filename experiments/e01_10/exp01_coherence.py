@@ -50,11 +50,11 @@ import sys
 import numpy as np
 import torch
 
-from prism.calibration import (
+from prism.model.calibration import (
     LAST_POOL_FPS,
     load_calibration_data,
 )
-from prism.jacobian import (
+from prism.model.jacobian import (
     compute_jacobian_for_tokens,
     softmax_jacobian,
 )

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import torch
 
-from prism.noise import calibrate_noise_floor, validate_signal
+from prism.model.noise import calibrate_noise_floor, validate_signal
 
 
 # --- 5.6.1: deterministic metric_fn ---------------------------------------

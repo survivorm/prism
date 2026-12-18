@@ -22,7 +22,7 @@ import torch
 torch.set_grad_enabled(False)
 torch.set_num_threads(10)
 from transformers import AutoModelForCausalLM  # noqa: E402
-from prism.calibration import load_calibration_data  # noqa: E402
+from prism.model.calibration import load_calibration_data  # noqa: E402
 ROOT=Path(__file__).resolve().parent.parent.parent
 D=ROOT/"results"/"e64"/"tpu"
 R=16

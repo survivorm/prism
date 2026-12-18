@@ -4,12 +4,12 @@ spectral claims (docs/E40_math_core_answers.md §2–3)."""
 import numpy as np
 import pytest
 
-from prism.operator_checks import apply_P
-from prism.p_algebra import (
+from prism.core.operator_checks import apply_P
+from prism.core.p_algebra import (
     P_matrix, g_uni, gauge_share, isotropic_reference, secular_residual,
     secular_roots, trace_P, trace_P2,
 )
-from prism.spectral import gauge_share as gauge_share_torch
+from prism.model.spectral import gauge_share as gauge_share_torch
 import torch
 
 

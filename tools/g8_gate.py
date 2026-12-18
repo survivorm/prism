@@ -20,7 +20,7 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tools"))
 
 import artifact_io
-from prism import docs_number_gate as gate
+from prism.infra import docs_number_gate as gate
 
 OUT = REPO / "results/E16s/g8_gate_r1.json"
 
@@ -101,8 +101,8 @@ def main():
         "meta": {
             "script": "tools/g8_gate.py",
             "script_sha": sha256_file(Path(__file__).resolve()),
-            "module": "prism/docs_number_gate.py",
-            "module_sha": sha256_file(REPO / "prism" / "docs_number_gate.py"),
+            "module": "prism/infra/docs_number_gate.py",
+            "module_sha": sha256_file(REPO / "prism" / "infra" / "docs_number_gate.py"),
             "git_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(REPO),
                                          capture_output=True, text=True).stdout.strip(),
             "artifact_ref": gate.DEFAULT_ARTIFACT,

@@ -61,7 +61,7 @@ def main():
     pin_path = ("data/calib_pins/wiki__Qwen_Qwen3.5_0.8B__n8__min32__max64__plain.json")
     with open(pin_path, encoding="utf-8") as f:
         pin = json.load(f)
-    from prism.calibration import pool_fingerprint
+    from prism.model.calibration import pool_fingerprint
     fp = pool_fingerprint(list(pin["texts"]))
     assert fp == "b786760ba3d93547", f"pool_fp пина {fp} != объявленного b786760ba3d93547"
     docs = []

@@ -39,8 +39,8 @@ import time
 import torch
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from prism.json_utils import dump as json_dump  # noqa: E402
-from prism.exp38_hi_common import (  # noqa: E402
+from prism.infra.json_utils import dump as json_dump  # noqa: E402
+from prism.model.exp38_hi_common import (  # noqa: E402
     D, j_raw, K_STEPS, load_snapshots, load_model_tensors,
     factor_residual, load_u128,
 )

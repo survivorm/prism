@@ -40,9 +40,9 @@ except Exception:
 
 # (exp19 is closed-form: no optimizer step, no xm.step() needed on TPU.)
 
-from prism.calibration import load_calibration_data
-from prism.cache_io import find_targets_dir
-from prism.jacobian import compute_jacobian_for_tokens, softmax_jacobian
+from prism.model.calibration import load_calibration_data
+from prism.infra.cache_io import find_targets_dir
+from prism.model.jacobian import compute_jacobian_for_tokens, softmax_jacobian
 
 from transformers import AutoModelForCausalLM  # type: ignore[import-not-found]
 

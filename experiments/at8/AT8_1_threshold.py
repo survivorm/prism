@@ -154,8 +154,8 @@ def _load_p(name, rel):
     return _m
 
 
-_pf = _load_p("prism_field", "field.py")
-_nulls = _load_p("prism_nulls_and_stats", "nulls_and_stats.py")
+_pf = _load_p("prism_field", "core/field.py")
+_nulls = _load_p("prism_nulls_and_stats", "core/nulls_and_stats.py")
 sha256_file = _pf.sha256_file        # was: локальный дубль (field.py)
 spearman = _nulls.spearman           # was: локальный дубль + rankdata
 u_curve = _nulls.u_curve             # was: локальный дубль (AT0_8_r2-реанализ — 2-й потребитель)

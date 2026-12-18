@@ -84,7 +84,7 @@ def logline(s):
     print(line, flush=True)
     _LOG.append(line)
 
-_sp = importlib.util.spec_from_file_location("prism_field", os.path.join(ROOT, "prism", "field.py"))
+_sp = importlib.util.spec_from_file_location("prism_field", os.path.join(ROOT, "prism", "core", "field.py"))
 _pf = importlib.util.module_from_spec(_sp)
 _sp.loader.exec_module(_pf)
 sha256_file = _pf.sha256_file

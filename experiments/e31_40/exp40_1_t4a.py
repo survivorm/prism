@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 
 from _e38_cache import load_layer  # noqa: E402
 from exp40_common import LAYERS, dump_json, header, sentinel_mask, tag  # noqa: E402
-from prism.p_algebra import P_matrix  # noqa: E402
+from prism.core.p_algebra import P_matrix  # noqa: E402
 
 ROOT = os.path.join(HERE, "..")
 SUPP = os.path.join(ROOT, "results", "exp39_supp_three_objects.json")

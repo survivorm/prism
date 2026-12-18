@@ -4,7 +4,7 @@ import pytest
 
 import torch
 
-from prism.esg import compute_esg, cross_positional_gramian
+from prism.model.esg import compute_esg, cross_positional_gramian
 
 
 def test_identity_with_esg_at_t_eq_t():

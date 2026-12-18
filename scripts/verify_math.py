@@ -29,8 +29,8 @@ def check(name, cond, detail=""):
 def main():
     from transformers import AutoModelForCausalLM
 
-    import prism.jacobian as PJ
-    from prism.jacobian import (
+    from prism.model import jacobian as PJ
+    from prism.model.jacobian import (
         compute_hidden_jacobian,
         compute_jacobian_for_tokens,
         softmax_jacobian,
@@ -141,7 +141,7 @@ def main():
     check("softmax_jacobian kills constant J", bool(torch.allclose(Jc1, 0, atol=1e-7)))
 
     # ---------- 5. Identity bridge on real embeddings (tie W=E) -------------
-    from prism.bridge import jacobian_gap
+    from prism.model.bridge import jacobian_gap
 
     E = model.model.embed_tokens.weight.detach().float()
     torch.manual_seed(1)

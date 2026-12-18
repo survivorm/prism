@@ -32,12 +32,16 @@ def main():
 
     # files to materialize into /kaggle/working/prism/ : ALL prism modules (avoids
     # missing transitive imports) + the TPU-blocked exps + the box harness.
+    # PRISM_PKG (18.12): модули живут в prism/{core,model,infra}/, верхнем уровне
+    # остался только __init__.py — глобим все три подпакета + root-init.
     import glob as _g
-    files = {}
-    for fp in sorted(_g.glob(os.path.join(REPO, "prism", "*.py"))):
-        files["prism/" + os.path.basename(fp)] = os.path.relpath(fp, REPO)
+    files = {"prism/__init__.py": "prism/__init__.py"}
+    for _sub in ("core", "model", "infra"):
+        for fp in sorted(_g.glob(os.path.join(REPO, "prism", _sub, "*.py"))):
+            dst = "prism/" + os.path.relpath(fp, os.path.join(REPO, "prism"))
+            files[dst] = os.path.relpath(fp, REPO)
     for e in ("exp16_readout_pull", "exp17_lora_distill", "exp18_logit_kd"):
-        rel = "experiments/" + e + ".py"
+        rel = "experiments/e11_20/" + e + ".py"   # 16.12: exps переехали в e11_20/
         files[rel] = rel
     files["box/run_box.py"] = "box/run_box.py"
     files["box/context-pack.md"] = "box/context-pack.md"

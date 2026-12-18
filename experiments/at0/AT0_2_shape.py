@@ -107,7 +107,7 @@ import importlib.util  # noqa: E402
 
 # G1′: тот же прибор, что AT0_1 — field.py напрямую из файла (без prism/__init__).
 _fspec = importlib.util.spec_from_file_location(
-    "prism_field_pinned", os.path.join(ROOT, "prism/field.py"))
+    "prism_field_pinned", os.path.join(ROOT, "prism/core/field.py"))
 pf = importlib.util.module_from_spec(_fspec)
 _fspec.loader.exec_module(pf)
 sys.modules["prism_field_pinned"] = pf
@@ -818,7 +818,7 @@ def main():
     logline(f"AT0_2 T0.2 {'SMOKE' if smoke else 'FULL'}: py{env['python']} np{env['numpy']} thr={env['threads']}")
 
     # G1′: тот же прибор (field.py) — sha + selfcheck
-    pf_sha = sha256_file(os.path.join(ROOT, "prism/field.py"))
+    pf_sha = sha256_file(os.path.join(ROOT, "prism/core/field.py"))
     pf._selfcheck()
     # Пин acf_full: FFT-ACF == прямой einsum (ловит axis-конфузии и wrap-around)
     _rng_t = np.random.default_rng(123)

@@ -23,7 +23,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from prism.jacobian import softmax_jacobian  # noqa: E402
+from prism.model.jacobian import softmax_jacobian  # noqa: E402
 
 S, K, POS = 64, 64, 0
 LAYER_SET = [6, 12, 18, 19, 22, 23]

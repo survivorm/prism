@@ -80,9 +80,9 @@ def _sl(name, path):
     return mod
 
 
-_explog = _sl("prism_explog", os.path.join(ROOT, "prism/explog.py"))
-_nulls = _sl("prism_nulls_and_stats", os.path.join(ROOT, "prism/nulls_and_stats.py"))
-_pf = _sl("prism_field", os.path.join(ROOT, "prism/field.py"))
+_explog = _sl("prism_explog", os.path.join(ROOT, "prism/infra/explog.py"))
+_nulls = _sl("prism_nulls_and_stats", os.path.join(ROOT, "prism/core/nulls_and_stats.py"))
+_pf = _sl("prism_field", os.path.join(ROOT, "prism/core/field.py"))
 vpath, dcurve = _pf.vpath, _pf.dcurve
 paired_bootstrap, spearman = _nulls.paired_bootstrap, _nulls.spearman
 

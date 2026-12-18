@@ -997,7 +997,7 @@ def main():
         atexit.register(_trackio_on_exit)
 
     # G1′: field.py sha-пин + selfcheck
-    fsha = sha256_file(os.path.join(ROOT, "prism/field.py"))
+    fsha = sha256_file(os.path.join(ROOT, "prism/core/field.py"))
     assert fsha.startswith(FIELD_PIN), f"G1′: field.py sha {fsha[:16]} ≠ пин {FIELD_PIN}"
     field._selfcheck()
     logline(f"G1′: field.py sha {fsha[:16]} + _selfcheck ok")

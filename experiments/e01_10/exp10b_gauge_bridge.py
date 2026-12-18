@@ -10,13 +10,13 @@ import os
 
 import torch
 
-from prism.calibration import (
+from prism.model.calibration import (
     extract_embeddings,
     load_calibration_data,
     uniform_layer_mapping,
 )
-from prism.bridge import jacobian_gap
-from prism.jacobian import (
+from prism.model.bridge import jacobian_gap
+from prism.model.jacobian import (
     compute_jacobian_for_tokens,
     softmax_jacobian,
     uniform_centered,

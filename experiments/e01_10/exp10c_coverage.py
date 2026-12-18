@@ -16,7 +16,7 @@ import os
 import numpy as np
 import torch
 
-from prism.calibration import load_calibration_data
+from prism.model.calibration import load_calibration_data
 
 
 def compute_topk_coverage(p_cumsum, K):

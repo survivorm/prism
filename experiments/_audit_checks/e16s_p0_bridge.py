@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments/_audit_checks"))
 
 from tools.artifact_io import dump_json_atomic  # noqa: E402
-from prism.jacobian import softmax_jacobian  # noqa: E402  (одна формула на репозиторий)
+from prism.model.jacobian import softmax_jacobian  # noqa: E402  (одна формула на репозиторий)
 import e16s_p0_student as P0S  # noqa: E402  (fused_j_norm / load_field / sha256_bytes)
 
 OUT = Path(os.environ.get("E16S_P0_BRIDGE_OUT", str(ROOT / "results/E16s/p0_bridge_probe_r1.json")))

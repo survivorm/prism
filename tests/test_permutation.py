@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from prism.permutation import (
+from prism.core.permutation import (
     cluster_based_permutation,
     generate_null,
     permutation_max_statistic,

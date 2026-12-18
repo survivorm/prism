@@ -7,8 +7,8 @@ import pytest
 import torch
 from types import MappingProxyType
 
-from prism.interventions import make_base
-from prism.pipeline import (
+from prism.model.interventions import make_base
+from prism.infra.pipeline import (
     ExperimentSpec,
     default_output_subdir,
     load_artifacts,
@@ -335,7 +335,7 @@ def test_run_many_aborts(tmp_path):
 # --- 6.24: _json_safe recursive -----------------------------------------------------------------------------------
 
 def test_json_safe_recursive():
-    from prism.pipeline import _json_safe
+    from prism.infra.pipeline import _json_safe
     out = _json_safe({"a": [np.array([1, float("nan")])],
                       "b": {"c": torch.tensor([2.0])}})
     assert out == {"a": [[1, "nan"]], "b": {"c": [2.0]}}

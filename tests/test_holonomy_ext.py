@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import torch
 
-from prism.holonomy import (
+from prism.model.holonomy import (
     eigenframe_basis,
     geodesic_curvature,
     holonomy_accumulate,

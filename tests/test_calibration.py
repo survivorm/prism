@@ -1,6 +1,6 @@
 """Tests for calibration module."""
 
-from prism.calibration import uniform_layer_mapping
+from prism.model.calibration import uniform_layer_mapping
 
 
 def test_uniform_layer_mapping_basic():

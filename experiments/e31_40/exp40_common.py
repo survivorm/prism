@@ -12,8 +12,8 @@ import time
 
 import torch
 
-from prism import json_utils
-from prism.tag import make_tag
+from prism.infra import json_utils
+from prism.core.tag import make_tag
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))

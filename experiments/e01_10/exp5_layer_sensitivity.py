@@ -8,11 +8,11 @@ import torch
 
 from transformers import AutoModelForCausalLM
 
-from prism.calibration import (
+from prism.model.calibration import (
     build_global_token_set,
     load_calibration_data,
 )
-from prism.jacobian import compute_jacobian_for_tokens
+from prism.model.jacobian import compute_jacobian_for_tokens
 
 
 def main(

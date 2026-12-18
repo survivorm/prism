@@ -8,12 +8,12 @@ from typing import Any
 import matplotlib
 import torch
 
-from prism.bridge import jacobian_gap
-from prism.calibration import (
+from .bridge import jacobian_gap
+from .calibration import (
     extract_embeddings,
     uniform_layer_mapping,
 )
-from prism.jacobian import compute_jacobian_for_tokens
+from .jacobian import compute_jacobian_for_tokens
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

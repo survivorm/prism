@@ -3541,3 +3541,122 @@ provenance «absent»-числам E-69c (TZ_add_4-8.md:141-142).
   NPZ — только чтение; T4.1-1-скрипт не правится (артефакт опубликован,
   RULES_CORE §3); числовые пре-реги TZ v1.6 §4.3/§4.5 не трогаются (архитектурное
   ТЗ не переривает числа); файлы параллельной сессии не коммитить.
+
+## PRISM_PKG (18.12): пакетная структура prism/ (core/model/infra) — по указанию оператора
+- Запрос: «найди инструмент в сети для безболезненного рефакторинга, поставь; сделай
+  рефакторинг с переездом, изменением импортов и без файлов-пустышек» (шимов не оставлять).
+- DONE:
+  - [x] Предложение `docs/dynamic/PRISM_PKG_PROPOSAL.md` (39 модулей, 9648 строк;
+    297 мест прямых импортов; дубли-инвентарь: тихих дублей нет, 3 байт-контракта JSON)
+  - [x] Инструмент: `pymv` (CLI поверх rope MoveModule). Тесты: форк rope (Ridecell)
+    на py3.11 — не парсит PEP-701 f-строки репо (s11_v3_probe_r5.py); патчи форка под
+    py3.12 (ast.Str/ast.Index/MatMult) — движок работает, НО его переписывание импортов
+    = «пересчитать секцию импортов»: на скопии 38 move → 140 файлов чистая подстановка,
+    23 файла с переносом строк, из них РЕАЛЬНЫЕ поломки порядка: импорты над
+    sys.path-бутстрапом (AT8_7_xmodel_early_r3, tools/g8_gate.py, sanity-тесты),
+    matplotlib.use("Agg") под import pyplot (exp9_esg, exp14_snr_pr), BLAS-pin под
+    import numpy/torch (exp52e_amp_axis — замер E-40.5 38мс vs 1162мс).
+  - [x] Решение: переезд `git mv` + **in-place подстановка** токенов путей (порядок
+    строк, комментарии, noqa — нетронуты); внутри prism/ — абсолютные импорты
+    `from prism.<pkg>.<mod> import` (strip_prism_imports в build_kernel.py режет любые
+    `from prism.*` строки — механизм Kaggle не меняется).
+- DONE (исполнение, 18.12):
+  - [x] git mv 38 модулей → prism/{core,model,infra}/ + 3 пустых __init__.py (пакетные,
+    не шимы); masplit.py/surrogates.py (untracked, T4.1-2) — обычный mv.
+    **Замечание**: staged-ренеймы унесло в коммит параллельной сессии dc7f3efb
+    (общий worktree + общий index) — в HEAD уже новый layout со СТАРЫМИ импортами
+    (сломанное промежуточное состояние; рабочим деревом фиксится коммитом PRISM_PKG).
+    Историю НЕ переписывать.
+  - [x] In-place подстановка путей: 177 файлов, 338 строк (порядок строк,
+    комментарии, noqa не тронуты — в отличие от rope-подхода, см. DONE выше)
+  - [x] `prism/__init__.py` _LAZY: 77 значений "mod" → "pkg.mod" (API 73+4 имени не
+    меняется); fallback __getattr__ ищет подмодуль в "", core., model., infra.
+  - [x] kaggle_kernel: build_kernel.py prism_mods (6), build_tpu.py PRISM_DEPS (6),
+    push_all.py extra_modules (prism.model.spectral)
+  - [x] Три __file__-глубины (backend.py, calibration.py, exp38_hi_common.py) —
+    маркерный поиск pyproject.toml вверх
+  - [x] prism/review.md (строка структуры) + docs/RULES_CORE.md (путь permutation.py)
+  - [x] Конвенция внутри prism/ (определено ревью-тестом test_kernel_calib_pins):
+    same-package = относительные `from .X import` (strip_local_imports их режет при
+    инлайне — до-переезда доказанная схема), cross-package = абсолютные
+    (единственный: prism/infra/pipeline.py:33 `from prism.model.interventions import EditSpec`)
+  - [x] Точки, упущенные механикой: tests/test_artifact_io_parity.py:28 (атрибутная
+    цепочка prism.infra.artifact_io), tests/test_topology.py:208 (import c комментарием),
+    tests/test_backend.py (файловый путь prism/model/backend.py)
+  - [x] Проверка: полный pytest = **429 passed, 10 skipped** (0 failed);
+    run_invariants(0) = 28/28 ok; `import prism` без torch; facade-имена резолвятся
+    (prism.model.esg / prism.model.calibration / prism.core.lopo);
+    module-level `from prism import artifact_io` работает через fallback;
+    G9 rc=0, run_one_preflight selftest OK, mixed-script скан чистый
+- DONE (ревью R1, 18.12 ~19:30):
+  - [x] Субагент-ревью headless (obleth/ngenix-llm:off, prompt
+    docs/dynamic/PROMPT_PRISM_PKG_REFACTOR_REVIEW_R1.md) → **REVISE**:
+    MAJOR-1 (g8_gate.py:105 живой путь на prism/docs_number_gate.py — гейт падал),
+    MAJOR-2 (16 file-pinned spec-лоадов по старым файловым путям в 13 файлах
+    AT2/AT8/AT11 + _test_calib_pin.py), MINOR-1 (docstring «backward-compatible»
+    ложный — шимов нет), MINOR-2 (diagnostics.py same-package абсолютные
+    импорты), MINOR-3 (review.md §Б/§В удалены — **предсуществующая правка
+    T4.1-2 в общем worktree, НЕ рефакторинга** — требует подтверждения оператора),
+    NIT-1 (AGENTS.md:53 путь), NIT-2 (stale-комментарий «73 имени, 15 модулей»).
+    Ядро (переезд, таблица, fallback, глубины, Kaggle, отсутствие шимов) —
+    подтверждено по всем 8 заданиям.
+  - [x] Фиксы R1: 17 spec-лоадов + g8_gate (2 строки) = подстановка префикса
+    core.|model.|infra. в файловых путях; diagnostics.py → относительные;
+    docstring/комментарий prism/__init__.py; AGENTS.md:53. Перепроверка:
+    pytest = 429 passed / 10 skipped; grep-репродукторы R1 = 0 хитов;
+    G8-гейт теперь ЗАПУСКАЕТСЯ (FileNotFoundError устранён), но падает на
+    GOLDEN_FAIL — **предсуществующий** дрейф SB8-документов против золотого
+    артефакта results/E16s/sb8_alpha_report.json (245/233 → 290/278;
+    ни один из 3 доков не в моём диффе) — линия E16s-SB8, не мой регресс.
+- DONE (ревью R2 + follow-up волна, 18.12 ~19:50):
+  - [x] Субагент-ревью R2 (узкое: fix-wave) → **PASS** + одна не-блокирующая
+    F-R2-1: тот же класс (file-pinned по старым плоским путям) уцелел в 5 AT0/AT3
+    файлах, не вошедших в список R1.
+  - [x] Комплексный свип того же класса (R2-grep был усечён; полный grep по
+    repo): +14 файлов (AT3.py, at0_7_core, AT0_2b_ra_split, at0_1_r6_annotation,
+    AT0_7_loop + AT0_1_accounting, AT0_3_area, AT0_2_shape, AT0_5_gencheck,
+    at0_1_r7_annotation, AT0_6_spectrum, at06_v22_pinned, AT0_8_vtanp, AT0_4_mix)
+    = подстановка префикса в 25 строках. Итого spec-лоадов исправлено: ~41
+    в 30 файлах + g8_gate (2 строки). Финальный grep всех форм (двух- и
+    одно-аргументные join, rel-формы _load_p, f-строки, .sh) = 0 хитов;
+    py_compile всех правленных = OK; mixed-script: починен артефакт 16.12 в
+    prism/__init__.py:32 (кириллица-латиница в слове «перемещено»).
+- DONE (ссылочная верификация + коммит, 18.12 ~20:10, по «подтверди что нет старых ссылок»):
+  - [x] Комплексный скан (flat-импорты, file-pinned 2-арг/одно-арг/rel-формы, .sh/.json/.ipynb,
+    box/, scripts/): найдено и починено 2 ФУНКЦИОНАЛЬНЫХ + 10 описательных:
+      1. `scripts/verify_math.py` — 3 flat-импорта (`import prism.jacobian` и т.п.) —
+         падали бы при запуске; → prism.model.*.
+      2. `kaggle_kernel/gen_box.py:37` — glob `prism/*.py` после переезда находил бы только
+         `__init__.py` (box-ядро бы не материализовалось); → glob по трём подпакетам + root-init.
+         Тест: dry-build /tmp/boxtest = 47 файлов, подпакеты на месте. В gen_box.py же
+         предсуществующая старая ссылка `experiments/exp16_*.py` (exps в e11_20/) — починено
+         (без фикса нечем было бы проверить глоб-фикс).
+      3. 10 описательных строк (docstring/комментарии «где живёт функция»): s1b_weight_path,
+         s1b_liveness (prism/bridge.py → model/), AT8_2_R2/AT8_4/AT8_2b/AT8_3 (привилегия
+         16.11 — пути explog/nulls_and_stats), e16s_lopo_r4/r5 (lopo.py → core/),
+         e16s_sb9_smoke_n8/r2 (dose.py → core/), exp45b_leaf_table (calibration.py → model/).
+    НАМЕРЕННО НЕ ТРОНУТО (исторические записи, а не указатели): 6 kernel.ipynb-снапшотов,
+    kaggle_kernel/{box-autonomer,kernel-box}/box_autonomer.py (застроенные ядра),
+    results/*.json (артефакты), текст вердикта b2_e3_scope_identity.py («(prism/bridge.py:18)»
+    — цитата строки в записанном вердикте), provenance-поля estimators_source/core_commit
+    в e16s_sb9*/lopo* (данные о событии портирования).
+    Финальный скан live-кода = 0 хитов; py_compile всех правленных = OK; импорты
+    verify_math.py проходят.
+  - [x] Коммит явными путями: 213 изменённых − 6 чужих/смешанных (TZ_add_4-8.md = Erratum
+    v1.6-1.5 T4.1-2; METHODOLOGY_REDUNDANCY.md + e16_review_add.md = E16s-линия;
+    prism/core/field.py + prism/core/invariants.py = T4.1-2 content, зависят от untracked
+    masplit/surrogates; prism/review.md = смешанный: мой header + T4.1-2-строки + чистка
+    §Б/§В) + 2 новых (verify_math.py, gen_box.py) + 3 новых __init__.py + 5 docs/dynamic
+    (PROPOSAL + R1/R2 промпты/ревью).
+- DOING:
+  - [ ] T4.1-2 (продолжение по указанию оператора): коммит T4.1-2-волны отдельно
+    (TZ_add_4-8.md, field.py, invariants.py, masplit.py, surrogates.py, review.md,
+    t4_1_filter_null.py) + исполнение ТЗ
+- NEXT (по стандарту, после PASS):
+  - [ ] Коммит явными путями (рабочее дерево + untracked __init__.py ×3;
+    masplit.py/surrogates.py НЕ коммитить — это T4.1-2 работа отдельным коммитом)
+- Границы (не менять): байт-контракты 3 JSON-писателей (§2.2 предложения);
+  `prism.X` в комментариях/доках экспериментов — исторические описания, не обновлять;
+  box_autonomer.py (frozen base64-снапшоты ядра) — артефакт, не трогать;
+  kernel-*.ipynb — замороженные сборки, пересборка при следующем пуше;
+  файлы параллельной сессии не коммитить.

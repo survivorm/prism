@@ -57,8 +57,8 @@ if os.path.join(ROOT) not in sys.path:
     sys.path.insert(0, ROOT)
 
 from artifact_io import dump_json_atomic  # noqa: E402
-from prism.bridge import jacobian_gap  # noqa: E402
-from prism.bridge import _inverse_gramian  # noqa: E402  (официальный fp32 кэш)
+from prism.model.bridge import jacobian_gap  # noqa: E402
+from prism.model.bridge import _inverse_gramian  # noqa: E402  (официальный fp32 кэш)
 
 LAYERS = [6, 12, 18, 22, 23]
 K_SWEEP = [8, 32, 64, 128]

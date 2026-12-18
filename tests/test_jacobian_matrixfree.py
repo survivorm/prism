@@ -15,7 +15,7 @@ decoder-norm graph.
 
 import torch
 
-from prism.jacobian import (
+from prism.model.jacobian import (
     _compute_jacobian_rows_full,
     _compute_jacobian_rows_matrixfree,
     compute_hidden_jacobian,

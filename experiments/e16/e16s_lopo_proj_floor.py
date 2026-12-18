@@ -24,8 +24,8 @@ import numpy as np
 
 # G9: новый эксп. скрипт обязан тянуть ядро (гейт tools/gate_core_import.py).
 import prism  # noqa: F401
-from prism.artifact_io import dump_json_atomic
-from prism.lopo import (
+from prism.infra.artifact_io import dump_json_atomic
+from prism.core.lopo import (
     DEFAULT_LOG_VAR_FLOOR,
     cluster_multiset_stats,
     lopo_direction,

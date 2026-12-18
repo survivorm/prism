@@ -63,9 +63,9 @@ import torch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from _e38_cache import load_layer  # noqa: E402
-from prism.cache import bootstrap_ci  # noqa: E402
-from prism.jstruct import v_pred_from_JT  # noqa: E402
-from prism.json_utils import dump as json_dump  # noqa: E402
+from prism.infra.cache import bootstrap_ci  # noqa: E402
+from prism.model.jstruct import v_pred_from_JT  # noqa: E402
+from prism.infra.json_utils import dump as json_dump  # noqa: E402
 
 SEED = 0
 B = 1000

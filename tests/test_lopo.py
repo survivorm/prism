@@ -8,7 +8,7 @@ import math
 import numpy as np
 import pytest
 
-from prism.lopo import (
+from prism.core.lopo import (
     DEFAULT_LOG_VAR_FLOOR,
     _replica_stats,
     cluster_multiset_stats,

@@ -16,7 +16,7 @@ import torch
 
 from tests.helpers.tiny_model import make_tiny_qwen
 
-from prism.interventions import (
+from prism.model.interventions import (
     EditSpec,
     make_base,
     make_readout_pull,
@@ -467,7 +467,7 @@ def test_readout_pull_grad_mask_is_not_a_noop():
     fixed."""
     import inspect
 
-    from prism import interventions as _iv
+    from prism.model import interventions as _iv
 
     t = torch.arange(12.0).reshape(6, 2)
     m = torch.zeros(6, dtype=torch.bool)

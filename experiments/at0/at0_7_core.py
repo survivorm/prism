@@ -30,8 +30,8 @@ def _load_p(name, rel):
     return _m
 
 
-_explog = _load_p("prism_explog", "explog.py")
-_nulls = _load_p("prism_nulls_and_stats", "nulls_and_stats.py")
+_explog = _load_p("prism_explog", "infra/explog.py")
+_nulls = _load_p("prism_nulls_and_stats", "core/nulls_and_stats.py")
 spearman = _nulls.spearman          # общий (was: локальный дубль)
 
 # p ∈ 3..48 — идентично AT0_6 P_GRID (T0.3 K=96 → p ≤ 48; p=2 — T0.2, закрыт)

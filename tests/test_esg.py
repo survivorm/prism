@@ -4,7 +4,7 @@ import pytest
 
 import torch
 
-from prism.esg import compute_esg, compute_esg_per_sample
+from prism.model.esg import compute_esg, compute_esg_per_sample
 
 
 def test_esg_single_jacobian_matches_gramian_eigh():

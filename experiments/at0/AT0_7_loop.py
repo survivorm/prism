@@ -319,7 +319,7 @@ def main():
     tr, tr_done = (None, None) if SMOKE else _init_trackio(t0)
 
     pf._selfcheck()
-    pf_sha = sha256_file(os.path.join(ROOT, "prism/field.py"))
+    pf_sha = sha256_file(os.path.join(ROOT, "prism/core/field.py"))
     logline(f"G1′ field.py sha {pf_sha[:16]} selfcheck OK")
 
     docs = a6.load_all_docs()

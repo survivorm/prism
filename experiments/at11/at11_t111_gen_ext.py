@@ -27,7 +27,7 @@ os.chdir(os.path.join(_HERE, "..", ".."))  # = repo/
 # prism/__init__ (он тянет prism.diagnostics → matplotlib, нет в системном python3).
 import importlib.util  # noqa: E402
 _spec = importlib.util.spec_from_file_location(
-    "prism_calibration", os.path.join(_HERE, "..", "..", "prism", "calibration.py"))
+    "prism_calibration", os.path.join(_HERE, "..", "..", "prism", "model", "calibration.py"))
 _cal = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_cal)
 load_calibration_data = _cal.load_calibration_data  # noqa: E402

@@ -44,21 +44,21 @@ import torch  # noqa: E402
 
 from transformers import AutoModelForCausalLM  # noqa: E402
 
-from prism.calibration import (  # noqa: E402
+from prism.model.calibration import (  # noqa: E402
     LAST_POOL_FPS,
     build_global_token_set,
     extract_embeddings,
     load_calibration_data,
     uniform_layer_mapping,
 )
-from prism.bridge import (  # noqa: E402
+from prism.model.bridge import (  # noqa: E402
     _gramian_key,
     _inverse_gramian,
     _project_to_vocab,
     _valid_mask,
     _weighted_cosine_loss,
 )
-from prism.jacobian import compute_jacobian_for_tokens  # noqa: E402
+from prism.model.jacobian import compute_jacobian_for_tokens  # noqa: E402
 from artifact_io import dump_json_atomic  # noqa: E402
 
 L_MODEL = "/data/Qwen/Qwen3.5-4B"

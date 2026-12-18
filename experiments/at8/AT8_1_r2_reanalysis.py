@@ -54,9 +54,9 @@ def _load_p(name, rel):
     _sp.loader.exec_module(_m)
     return _m
 
-_ju = _load_p("prism_json_utils", "json_utils.py")
-_nl = _load_p("prism_nulls_and_stats", "nulls_and_stats.py")
-_el = _load_p("prism_explog", "explog.py")  # spec-лоад (минуя prism/__init__ — паттерн AT-экспов)
+_ju = _load_p("prism_json_utils", "infra/json_utils.py")
+_nl = _load_p("prism_nulls_and_stats", "core/nulls_and_stats.py")
+_el = _load_p("prism_explog", "infra/explog.py")  # spec-лоад (минуя prism/__init__ — паттерн AT-экспов)
 
 sanitize = _ju.sanitize
 u_curve = _nl.u_curve

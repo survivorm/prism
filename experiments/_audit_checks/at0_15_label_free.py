@@ -36,7 +36,7 @@ import torch
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 from tools.artifact_io import dump_json_atomic  # noqa: E402
-from prism.nulls_and_stats import spearman  # noqa: E402
+from prism.core.nulls_and_stats import spearman  # noqa: E402
 
 OUT = os.path.join(ROOT, "results/_audit_checks/at0_15_label_free.json")
 if os.environ.get("AT15_MAXDOCS") or os.environ.get("AT15_LAYERS"):

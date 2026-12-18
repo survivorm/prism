@@ -51,8 +51,8 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)
 
 from artifact_io import dump_json_atomic  # noqa: E402
-from prism.calibration import load_calibration_data  # noqa: E402
-from prism.jacobian import (  # noqa: E402
+from prism.model.calibration import load_calibration_data  # noqa: E402
+from prism.model.jacobian import (  # noqa: E402
     _extract_hidden_state,
     compute_hidden_jacobian,
     h_norm_at_perturbed_h,

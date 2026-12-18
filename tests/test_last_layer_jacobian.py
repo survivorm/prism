@@ -8,7 +8,7 @@ which is Qwen3_5RMSNorm (no mean subtraction). The new formula
 
 import torch
 
-from prism.jacobian import _last_layer_jacobian
+from prism.model.jacobian import _last_layer_jacobian
 
 
 class RMSNormLikeQwen35(torch.nn.Module):

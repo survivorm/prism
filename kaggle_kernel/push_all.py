@@ -294,7 +294,7 @@ KERNELS = {
             "voroninmichael/prism-exp27b-jcache-jca",
             "voroninmichael/prism-exp27b-jcache-jcb",
         ],
-        "extra_modules": ["prism.spectral"],
+        "extra_modules": ["prism.model.spectral"],
         "extra_local": ["_e38_cache"],
         "note": "E-38d v2: vectorized holonomy matrix H_012 + spectrum, "
                 "R-sweep (16, 32, 64, 128). Reads the exp27b cache from the "

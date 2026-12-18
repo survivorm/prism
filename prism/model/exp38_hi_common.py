@@ -42,7 +42,11 @@ D = 1024
 # E-16 knee (knee_step=84, knee_dose≈100, results/exp16_lm_head_knee_info.pt).
 K_STEPS = [10, 20, 40, 80, 90, 100, 200, 400, 800, 1000]
 
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+# Корень репо по маркеру pyproject.toml (модуль лежит в prism/model/, PRISM_PKG 18.12)
+_repo = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_repo, "pyproject.toml")):
+    _repo = os.path.dirname(_repo)
+REPO = _repo
 
 
 def _p(rel):

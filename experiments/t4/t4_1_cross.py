@@ -33,7 +33,7 @@ if _REPO not in sys.path:
     sys.path.insert(0, _REPO)
 os.chdir(_REPO)
 
-from prism.explog import ExpLog  # noqa: E402
+from prism.infra.explog import ExpLog  # noqa: E402
 
 _log = ExpLog()
 logline = _log
@@ -441,7 +441,7 @@ def main():
     meta["finished_at"] = datetime.now(timezone.utc).isoformat()
     meta["wall_s"] = round(time.time() - t0, 1)
 
-    from prism.artifact_io import dump_json_atomic
+    from prism.infra.artifact_io import dump_json_atomic
     dump_json_atomic(art, OUT)
     logline(f"артефакт: {OUT} (sha256 {sha256_file(OUT)[:16]}…)")
     _log.write_to(LOG)

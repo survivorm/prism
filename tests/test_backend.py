@@ -3,7 +3,7 @@
 cpu-режим: == torch (бит-в-бит на мелких) — всегда (нужен только torch).
 sycl-режим: == torch ≤ 1e-3 — ТОЛЬКО если DEVICE_OK (иначе skip).
 
-Импорт prism/backend.py — по файлу (importlib), НЕ `import prism`
+Импорт prism/model/backend.py — по файлу (importlib), НЕ `import prism`
 (тяжёлый __init__).
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _load_backend():
     spec = importlib.util.spec_from_file_location(
-        "prism_backend_test", str(ROOT / "prism" / "backend.py"))
+        "prism_backend_test", str(ROOT / "prism" / "model" / "backend.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

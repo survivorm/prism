@@ -24,7 +24,7 @@ import time
 import torch
 
 import at8_7_feas as M
-from prism.explog import ExpLog
+from prism.infra.explog import ExpLog
 from tools.artifact_io import dump_json_atomic as dja
 
 ROOT = M.ROOT

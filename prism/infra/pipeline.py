@@ -30,7 +30,7 @@ import numpy as np
 import torch
 
 from .cache import deterministic_mode
-from .interventions import EditSpec
+from prism.model.interventions import EditSpec
 
 __all__ = [
     "ExperimentSpec",

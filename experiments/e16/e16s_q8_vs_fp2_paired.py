@@ -20,7 +20,7 @@ from scipy import stats
 
 # G9: новый эксп. скрипт обязан тянуть ядро (гейт tools/gate_core_import.py).
 import prism  # noqa: F401
-from prism.artifact_io import dump_json_atomic
+from prism.infra.artifact_io import dump_json_atomic
 
 BUND = "/data/tlj_bundles"
 LAYERS = (4, 8, 12, 18, 23)   # ярлыки slab'ов 0..4, как в генераторе (e16s_trajlens_gen.py:73)

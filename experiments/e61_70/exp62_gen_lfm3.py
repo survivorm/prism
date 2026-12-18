@@ -55,7 +55,7 @@ def main():
             if False else setattr(getattr(_T, _n), "from_pretrained",
                 staticmethod(lambda p, _f=_f, **kw:
                              _f(p, **{**kw, "trust_remote_code": kw.get("trust_remote_code", True)})))
-    from prism.calibration import load_calibration_data
+    from prism.model.calibration import load_calibration_data
     from exp48b_lfm3_gen_kinematics import load_lfm3   # та же загрузка
     dev = torch.device("cpu")
     m = load_lfm3(a.model, dev)

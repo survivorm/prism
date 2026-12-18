@@ -43,9 +43,9 @@ import time
 import torch
 import torch.nn.functional as F
 
-from prism.calibration import load_calibration_data
-from prism.cache_io import find_targets_dir
-from prism.jacobian import (
+from prism.model.calibration import load_calibration_data
+from prism.infra.cache_io import find_targets_dir
+from prism.model.jacobian import (
     bridge_objective,
     compute_hidden_jacobian,
     softmax_jacobian,

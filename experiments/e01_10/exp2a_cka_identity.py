@@ -12,7 +12,7 @@ import torch
 
 from transformers import AutoModelForCausalLM
 
-from prism.calibration import (
+from prism.model.calibration import (
     load_calibration_data,
 )
 

@@ -16,19 +16,19 @@ import torch
 
 from transformers import AutoModelForCausalLM
 
-from prism.calibration import (
+from prism.model.calibration import (
     build_global_token_set,
     extract_embeddings,
     load_calibration_data,
     uniform_layer_mapping,
 )
-from prism.bridge import (
+from prism.model.bridge import (
     jacobian_gap,
     _project_to_vocab,
     _valid_mask,
     _weighted_cosine_loss,
 )
-from prism.jacobian import compute_jacobian_for_tokens
+from prism.model.jacobian import compute_jacobian_for_tokens
 
 
 def _ridge_inverse_gramian(E: torch.Tensor, lam: float) -> torch.Tensor:

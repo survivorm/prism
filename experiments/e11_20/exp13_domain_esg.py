@@ -19,13 +19,13 @@ import torch
 from scipy.stats import spearmanr  # type: ignore[import-untyped]
 from transformers import AutoModelForCausalLM  # type: ignore[import-not-found]
 
-from prism.calibration import (
+from prism.model.calibration import (
     load_calibration_data,
     uniform_layer_mapping,
 )
-from prism.bridge import jacobian_gap
-from prism.esg import compute_esg
-from prism.jacobian import compute_jacobian_for_tokens
+from prism.model.bridge import jacobian_gap
+from prism.model.esg import compute_esg
+from prism.model.jacobian import compute_jacobian_for_tokens
 
 
 def _build_shared_token_set(model, all_samples, domain_list, K):

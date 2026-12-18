@@ -44,7 +44,7 @@ def main() -> int:
     else:
         os.environ["PRISM_CALIB_PIN_WRITE"] = "1"
         os.environ["PRISM_CALIB_PIN_DIR"] = str(PIN_DIR)
-        from prism.calibration import load_calibration_data
+        from prism.model.calibration import load_calibration_data
 
         load_calibration_data(MODEL, 512, 384, 48, "wiki")
         assert PIN_N48.exists(), "продюсер не записал пин"

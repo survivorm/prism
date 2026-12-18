@@ -120,7 +120,7 @@ def main() -> None:
 
     torch.set_grad_enabled(True)
     from transformers import AutoModelForCausalLM  # type: ignore
-    from prism.calibration import build_global_token_set, load_calibration_data  # noqa: E402
+    from prism.model.calibration import build_global_token_set, load_calibration_data  # noqa: E402
 
     t0 = time.time()
     # transformers 5.15 нормализует layer_types (conv -> linear_attention) ПОСЛЕ

@@ -4,11 +4,11 @@ PASSING test: E6 closed) + boundary conditions §III.3/§III.9/§III.10."""
 import numpy as np
 import pytest
 
-from prism.behavior import KL_lin, b_lin, b_mag, b_res, lq_coupling
-from prism.cheap_invariants import A_alignment, c_pred
-from prism.operator_checks import (O1, apply_P, c, cos_J_PJ, frac_K,
+from prism.core.behavior import KL_lin, b_lin, b_mag, b_res, lq_coupling
+from prism.core.cheap_invariants import A_alignment, c_pred
+from prism.core.operator_checks import (O1, apply_P, c, cos_J_PJ, frac_K,
                                    operator_fraction, s)
-from prism.p_algebra import P_matrix
+from prism.core.p_algebra import P_matrix
 
 
 def test_triple_grid_8_cells():
@@ -130,7 +130,7 @@ def test_c_pred_is_the_isotropic_predictor():
     orthonormal rows (exact) and iid entries (concentrated). The old formula
     trP/√(K·trP²) (spectral flatness of P) does not predict c (70–330× off
     on real p; docs/prism_core_audit.md P1-1)."""
-    from prism.p_algebra import trace_P
+    from prism.core.p_algebra import trace_P
     rng = np.random.default_rng(3)
     x = rng.standard_normal(32) * 2.0
     p = np.exp(x) / np.exp(x).sum()

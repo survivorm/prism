@@ -136,8 +136,8 @@ print("API " + json.dumps(list(prism.__all__)), flush=True)
 
 # Догрузка к (c): `from prism.<mod> import ...` и attribute-доступ работают как раньше.
 TAIL = """
-from prism.jacobian import softmax_jacobian as _sj
-from prism.permutation import generate_null as _gn
+from prism.model.jacobian import softmax_jacobian as _sj
+from prism.core.permutation import generate_null as _gn
 import prism as _p
 assert _p.softmax_jacobian is _sj and _p.generate_null is _gn
 assert _p.permutation.generate_null is _gn

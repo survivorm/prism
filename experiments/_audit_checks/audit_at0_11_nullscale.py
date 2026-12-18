@@ -20,7 +20,7 @@ import numpy as np
 ROOT = "/home/survivor/work/prism"
 sys.path.insert(0, ROOT)
 import time  # noqa: E402
-from prism.nulls_and_stats import spearman  # noqa: E402
+from prism.core.nulls_and_stats import spearman  # noqa: E402
 from tools.artifact_io import dump_json_atomic  # noqa: E402
 
 S, B = 128, 200

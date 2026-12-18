@@ -45,7 +45,10 @@ def _default_pin_dir() -> Path | None:
         here = Path(__file__).resolve()
     except NameError:
         return None
-    return here.parent.parent / "data" / "calib_pins"
+    root = here.parent
+    while not (root / "pyproject.toml").exists():   # корень репо по маркеру (PRISM_PKG)
+        root = root.parent
+    return root / "data" / "calib_pins"
 
 
 def _pin_path(domain, model_name, n_samples, min_length, max_length,

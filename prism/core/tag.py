@@ -21,7 +21,7 @@ they agree on them.
 
 Usage::
 
-    from prism.tag import ChannelTag, make_tag, require_triple_tag
+    from prism.core.tag import ChannelTag, make_tag, require_triple_tag
     t = make_tag(protocol="natural", slice="raw", window="full", side="right",
                  p_mode="truncated_U128", p_slice="p_t", layer=23, rank=16,
                  norm_type="energy", source="cache", status="measured")

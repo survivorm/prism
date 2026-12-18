@@ -1,4 +1,4 @@
-"""Selfcheck for prism/topology.py (TZ part 3, §7.6).
+"""Selfcheck for prism/core/topology.py (TZ part 3, §7.6).
 
 giotto/dionysus tests are skipped when the backend is not installed.
 """
@@ -7,7 +7,7 @@ import importlib.util
 import numpy as np
 import pytest
 
-from prism.topology import (
+from prism.core.topology import (
     project_to_pca_subspace,
     project_to_subspace,
     zigzag_persistence,
@@ -205,4 +205,4 @@ def test_zigzag_dionysus():
 # --- module hygiene: importable without backends -----------------------------------------------------------
 
 def test_import_without_backends():
-    import prism.topology  # noqa: F401  (works even if gtda/dionysus absent)
+    import prism.core.topology  # noqa: F401  (works even if gtda/dionysus absent)

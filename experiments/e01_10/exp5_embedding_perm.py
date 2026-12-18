@@ -14,9 +14,9 @@ import os
 
 import torch
 
-from prism.calibration import extract_embeddings, load_calibration_data
-from prism.bridge import jacobian_gap
-from prism.jacobian import compute_jacobian_for_tokens
+from prism.model.calibration import extract_embeddings, load_calibration_data
+from prism.model.bridge import jacobian_gap
+from prism.model.jacobian import compute_jacobian_for_tokens
 
 
 def main(

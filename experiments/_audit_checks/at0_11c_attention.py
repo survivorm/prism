@@ -32,7 +32,7 @@ import torch
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 from tools.artifact_io import dump_json_atomic  # noqa: E402
-from prism.nulls_and_stats import spearman  # noqa: E402
+from prism.core.nulls_and_stats import spearman  # noqa: E402
 
 FA_BLOCKS = (3, 7, 11, 15, 19, 23)      # 0-индексы full-attention блоков
 FA_NAMES = ("F3", "F7", "F11", "F15", "F19", "F23")

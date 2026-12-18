@@ -15,8 +15,8 @@ import os
 import torch
 import torch.nn.functional as F
 
-from prism.calibration import load_calibration_data
-from prism.jacobian import (
+from prism.model.calibration import load_calibration_data
+from prism.model.jacobian import (
     compute_jacobian_for_tokens,
     softmax_jacobian,
     _run_prefix_pass,

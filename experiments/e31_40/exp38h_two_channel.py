@@ -38,12 +38,12 @@ import time
 import torch
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from prism.exp38_hi_common import (  # noqa: E402
+from prism.model.exp38_hi_common import (  # noqa: E402
     D, K_STEPS, load_snapshots, load_u128, top_r_subspaces,
     load_model_tensors,
 )
-from prism.holonomy import procrustes_align  # noqa: E402
-from prism.json_utils import dump as json_dump  # noqa: E402
+from prism.model.holonomy import procrustes_align  # noqa: E402
+from prism.infra.json_utils import dump as json_dump  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(REPO, "results", "exp38h_two_channel_goodhart.json")

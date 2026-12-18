@@ -21,13 +21,13 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from prism.calibration import (
+from prism.model.calibration import (
     get_layer_types,
     load_calibration_data,
 )
-from prism.esg import compute_esg
-from prism.jacobian import compute_jacobian_for_tokens
-from prism.spectral import participation_ratio, snr_e14_parts
+from prism.model.esg import compute_esg
+from prism.model.jacobian import compute_jacobian_for_tokens
+from prism.model.spectral import participation_ratio, snr_e14_parts
 
 
 def _snr_leave_one_out(jacobians):

@@ -34,7 +34,7 @@ for p in (_HERE, _os.path.join(_HERE, "..")):
 import exp47_common as C  # noqa: E402
 from exp49_leaf_info import load_model, smoothed_us, boot_ci  # noqa: E402
 from exp52a_perturb_axis import rtn  # noqa: E402
-from prism.kinetic import kinetic_decomposition  # noqa: E402
+from prism.core.kinetic import kinetic_decomposition  # noqa: E402
 
 TMAX = 96
 W = 4

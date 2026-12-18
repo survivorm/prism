@@ -6,7 +6,7 @@ import os
 import pytest
 import torch
 
-from prism.cache import (
+from prism.infra.cache import (
     SVDCache,
     MetricCache,
     bootstrap_ci,

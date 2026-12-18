@@ -25,7 +25,7 @@ filler_source в манифесте (M3), шовный инкремент — д
 (>10 MB — gitignored, бэкап /data/prism_backups/at8_2_r2/, sha256 в manifest),
 logs/AT8/AT8_2_R2_run.log (trackio at8_2_r2_r1).
 
-Привилегия 16.11: prism/explog.py + prism/nulls_and_stats.py (по файлу —
+Привилегия 16.11: prism/infra/explog.py + prism/core/nulls_and_stats.py (по файлу —
 prism/__init__ тянет matplotlib, которого нет в runtime-окружении).
 """
 
@@ -52,8 +52,8 @@ def _load(name, path):
     return mod
 
 
-_explog = _load("prism_explog", os.path.join(ROOT, "prism", "explog.py"))
-_nulls = _load("prism_nulls_and_stats", os.path.join(ROOT, "prism", "nulls_and_stats.py"))
+_explog = _load("prism_explog", os.path.join(ROOT, "prism", "infra", "explog.py"))
+_nulls = _load("prism_nulls_and_stats", os.path.join(ROOT, "prism", "core", "nulls_and_stats.py"))
 ExpLog = _explog.ExpLog
 paired_bootstrap = _nulls.paired_bootstrap
 

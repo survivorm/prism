@@ -51,7 +51,7 @@ import torch
 ROOT = Path("/home/survivor/work/prism")
 sys.path.insert(0, str(ROOT))
 
-from prism import artifact_io  # G9-gate: import prism (lazy-ядро, лёгкий)
+from prism.infra import artifact_io  # G9-gate: import prism (lazy-ядро, лёгкий)
 
 MODEL_PATH = "/data/Qwen/Qwen3.5-0.8B"
 STORE = "/data/e16s_sb2/sb2_store_b4.pt"

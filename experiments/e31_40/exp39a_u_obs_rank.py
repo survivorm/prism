@@ -546,9 +546,9 @@ def main(results_dir=None):
 
     # ---------- 3. M_K + surgery dry-run ----------
     from transformers import AutoModelForCausalLM
-    from prism.interventions import _resolve_lm_head_weight
-    from prism.jacobian import _lm_module
-    from prism.jstruct import build_M_K
+    from prism.model.interventions import _resolve_lm_head_weight
+    from prism.model.jacobian import _lm_module
+    from prism.model.jstruct import build_M_K
 
     # weights are loaded ONLY to build M_K (no forward pass). Force offline
     # load from the local HF cache so a network outage cannot hang the run

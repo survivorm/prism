@@ -8,12 +8,12 @@ import torch
 
 from transformers import AutoModelForCausalLM
 
-from prism.calibration import (
+from prism.model.calibration import (
     build_global_token_set,
     extract_embeddings,
     load_calibration_data,
 )
-from prism.jacobian import compute_jacobian_for_tokens
+from prism.model.jacobian import compute_jacobian_for_tokens
 
 
 def jacobian_bridge_truncated_svd(
@@ -46,7 +46,7 @@ def jacobian_bridge_truncated_svd(
     J_proj = J_L.float() @ E_L.float().T  # [|U|, V]
     J_target = J_proj @ E_S.float() @ G_inv_k
 
-    from prism.bridge import _valid_mask, _weighted_cosine_loss
+    from prism.model.bridge import _valid_mask, _weighted_cosine_loss
 
     mask = _valid_mask(J_S, J_target, threshold)
     if mask.sum() == 0:

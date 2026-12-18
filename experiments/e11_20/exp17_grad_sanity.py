@@ -2,7 +2,7 @@
 
 import torch
 
-from prism.jacobian import compute_hidden_jacobian, softmax_jacobian
+from prism.model.jacobian import compute_hidden_jacobian, softmax_jacobian
 
 from transformers import AutoModelForCausalLM  # type: ignore[import-not-found]
 

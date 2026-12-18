@@ -60,7 +60,7 @@ import time
 import numpy as np
 import torch
 from datasets import load_dataset
-from prism.calibration import load_calibration_data
+from prism.model.calibration import load_calibration_data
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from _e38_cache import D, load_layer  # noqa: E402  (на Kaggle инлайнится --extra-local)

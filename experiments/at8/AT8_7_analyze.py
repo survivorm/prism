@@ -73,7 +73,7 @@ try:
 except ImportError:  # noqa: BLE001
     dja = _dja_fallback
 
-from prism.nulls_and_stats import binom_sf, paired_bootstrap, permutation_test  # noqa: E402
+from prism.core.nulls_and_stats import binom_sf, paired_bootstrap, permutation_test  # noqa: E402
 
 B_BOOT = 2000
 SEED = 0

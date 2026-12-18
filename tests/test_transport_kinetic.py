@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 from scipy.linalg import expm
 
-from prism.invariants import _kin_pair  # synthetic-pair fixture builder
-from prism.kinetic import channel_energy_matrix, kinetic_decomposition
-from prism.transport import (
+from prism.core.invariants import _kin_pair  # synthetic-pair fixture builder
+from prism.core.kinetic import channel_energy_matrix, kinetic_decomposition
+from prism.core.transport import (
     align_signs_and_columns, holonomy, kappa, polar_factor, transport_log,
 )
 

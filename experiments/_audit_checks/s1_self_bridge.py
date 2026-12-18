@@ -46,7 +46,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-from prism.bridge import jacobian_gap  # noqa: E402
+from prism.model.bridge import jacobian_gap  # noqa: E402
 
 LAYERS = [6, 12, 18, 22, 23]
 CACHE_T = "/data/prism_kernels/exp27b/results/exp27b_jcache_L{L}.pt"

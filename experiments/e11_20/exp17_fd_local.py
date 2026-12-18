@@ -30,8 +30,8 @@ import time
 import torch
 from transformers import AutoModelForCausalLM  # type: ignore[import-not-found]
 
-from prism.calibration import load_calibration_data
-from prism.jacobian import (
+from prism.model.calibration import load_calibration_data
+from prism.model.jacobian import (
     _extract_hidden_state,
     compute_hidden_jacobian,
     h_norm_at_perturbed_h,

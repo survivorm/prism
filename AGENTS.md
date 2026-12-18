@@ -50,5 +50,5 @@
   сборка `cd sycl_prism/build && make` (icpx -fsycl); устройство — iGPU (Level-Zero):
   `LD_LIBRARY_PATH` обязан включать `/opt/intel/oneapi/2026.0/lib` (иначе «No device»).
 - Тесты: `cd sycl_prism && python -m pytest py/test_new_ops.py -q` (без GPU — автоскип, DEVICE_OK-guard).
-- Диспетчер: `PRISM_BACKEND=cpu|sycl` (дефолт cpu) + `prism/backend.py` — AT2c: `B.matmul/B.eigh/B.svd_top`
+- Диспетчер: `PRISM_BACKEND=cpu|sycl` (дефолт cpu) + `prism/model/backend.py` — AT2c: `B.matmul/B.eigh/B.svd_top`
   (один вызов в обоих режимах).

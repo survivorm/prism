@@ -58,7 +58,7 @@ sys.path.insert(0, str(ROOT / "experiments/_audit_checks"))
 
 from tools.artifact_io import dump_json_atomic  # noqa: E402
 import e16s_p0_student as P0S  # noqa: E402  (load_field / sha256_bytes / sha256_file)
-from prism.jacobian import softmax_jacobian  # noqa: E402  (r2 MINOR-5: одна копия формулы)
+from prism.model.jacobian import softmax_jacobian  # noqa: E402  (r2 MINOR-5: одна копия формулы)
 
 OUT = Path(os.environ.get("E16S_P0_TEACHER_OUT",
                           str(ROOT / "results/E16s/p0_teacher_probe_r1.json")))
@@ -190,7 +190,7 @@ def main() -> int:
         dump_json_atomic(res, PARTIAL)
 
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    from prism.jacobian import compute_hidden_jacobian
+    from prism.model.jacobian import compute_hidden_jacobian
 
     # ---------------------------------------------------------------- объекты
     tokS = AutoTokenizer.from_pretrained(str(MODEL_S))

@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from prism.spectral import eigengap_min
+from prism.model.spectral import eigengap_min
 
 
 def test_eigengap_min_basic_well_separated():

@@ -19,7 +19,7 @@ Checks:
 
 import torch
 
-from prism.jacobian import (
+from prism.model.jacobian import (
     _lm_module,
     bridge_objective,
     bridge_rows_backward,

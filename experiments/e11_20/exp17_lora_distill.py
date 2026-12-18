@@ -52,10 +52,10 @@ def _step_cm(dev):
 
 from transformers import AutoModelForCausalLM  # type: ignore[import-not-found]  # noqa: E402
 
-from prism.calibration import load_calibration_data  # noqa: E402
-from prism.cache_io import find_targets_dir  # noqa: E402
-from prism.layer_selection import classify_pair, get_layer_types  # noqa: E402
-from prism.jacobian import (  # noqa: E402
+from prism.model.calibration import load_calibration_data  # noqa: E402
+from prism.infra.cache_io import find_targets_dir  # noqa: E402
+from prism.infra.layer_selection import classify_pair, get_layer_types  # noqa: E402
+from prism.model.jacobian import (  # noqa: E402
     _extract_hidden_state,
     bridge_objective,
     bridge_rows_backward,

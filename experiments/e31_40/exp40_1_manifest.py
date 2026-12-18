@@ -26,8 +26,8 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 
 from _e38_cache import load_layer  # noqa: E402
 from exp40_common import LAYERS, ROOT, dump_json, header  # noqa: E402
-from prism.invariants import INVARIANTS  # noqa: E402
-from prism.operator_checks import O1, s  # noqa: E402
+from prism.core.invariants import INVARIANTS  # noqa: E402
+from prism.core.operator_checks import O1, s  # noqa: E402
 
 TEST_FILES = ["tests/test_nulls_tag_gate.py", "tests/test_operator_invariants.py",
               "tests/test_transport_kinetic.py"]

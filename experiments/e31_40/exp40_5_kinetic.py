@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 
 from _e38_cache import load_layer  # noqa: E402
 from exp40_common import DOMAINS, N_PER_DOMAIN, S, LAYERS, dump_json, header, sentinel_mask, tag  # noqa: E402
-from prism.kinetic import channel_energy_matrix, kinetic_decomposition  # noqa: E402
+from prism.core.kinetic import channel_energy_matrix, kinetic_decomposition  # noqa: E402
 
 ROOT = os.path.join(HERE, "..")
 R_TOP = 16

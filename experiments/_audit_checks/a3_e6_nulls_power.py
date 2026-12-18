@@ -230,7 +230,7 @@ def forward_phase():
     import gc
     import torch
     from transformers import AutoModelForCausalLM
-    from prism.calibration import (
+    from prism.model.calibration import (
         extract_embeddings, load_calibration_data)
 
     print(f'[A3] loading calibration samples (N={N_SAMPLES})...', flush=True)

@@ -7,14 +7,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from prism.invariants import INVARIANTS, run_invariants
-from prism.nulls_and_stats import (
+from prism.core.invariants import INVARIANTS, run_invariants
+from prism.core.nulls_and_stats import (
     mp_lambda_max_mc, mp_upper_edge, operator_null, paired_bootstrap,
     permutation_test, reduction_control, resolution_floor,
 )
-from prism.operator_checks import apply_P, cos_J_PJ, operator_fraction
-from prism.profiles import G_l, R_can, R_raw, r_cross
-from prism.tag import IDENTITY_FIELDS, make_tag
+from prism.core.operator_checks import apply_P, cos_J_PJ, operator_fraction
+from prism.core.profiles import G_l, R_can, R_raw, r_cross
+from prism.core.tag import IDENTITY_FIELDS, make_tag
 
 
 def test_tag_identity_fields_enforced():
@@ -117,9 +117,9 @@ def test_fail_loud_identity_fields():
     with pytest.raises(ValueError, match="aggregation"):
         cos_J_PJ(rng.standard_normal((6, 3)), p, aggregation="mean")
     with pytest.raises(ValueError, match="orthonormal"):
-        from prism.svd_bundle import principal_angles
+        from prism.core.svd_bundle import principal_angles
         principal_angles(rng.standard_normal((6, 2)), rng.standard_normal((6, 2)))
-    from prism.behavior import KL_lin
+    from prism.core.behavior import KL_lin
     J = rng.standard_normal((6, 3))
     with pytest.raises(ValueError, match="non-zero"):
         KL_lin(J, p, 0.1, np.zeros(3))

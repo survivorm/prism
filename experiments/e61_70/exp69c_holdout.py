@@ -41,8 +41,8 @@ import torch  # noqa: E402
 
 torch.set_num_threads(10)
 from transformers import AutoModelForCausalLM  # noqa: E402
-from prism.calibration import load_calibration_data  # noqa: E402
-from prism.artifact_io import dump_json_atomic  # noqa: E402
+from prism.model.calibration import load_calibration_data  # noqa: E402
+from prism.infra.artifact_io import dump_json_atomic  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MODEL_DIR = "/data/Qwen/Qwen3.5-0.8B"

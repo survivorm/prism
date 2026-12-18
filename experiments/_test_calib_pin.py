@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from prism.calibration import (  # noqa: E402
+from prism.model.calibration import (  # noqa: E402
     _pin_path,
     load_calibration_data,
     pool_fingerprint,
@@ -62,7 +62,7 @@ else:
 # 5. flattening-Kaggle-ядро: модуля нет на диске, `__file__` не определён. Именно на этом
 # упал exp3 после введения пинов (NameError в _pin_path) — ядро собиралось и падало на загрузке
 # данных, поэтому проверка входит в самопроверку, а не остаётся на совести ревью.
-src = (Path(__file__).resolve().parent.parent / "prism" / "calibration.py").read_text()
+src = (Path(__file__).resolve().parent.parent / "prism" / "model" / "calibration.py").read_text()
 g: dict = {"__name__": "calib_flattened"}
 old_root = os.environ.pop("PRISM_CALIB_PIN_DIR", None)
 try:

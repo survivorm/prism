@@ -5,7 +5,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from prism.cache_io import find_targets_dir  # noqa: E402
+from prism.infra.cache_io import find_targets_dir  # noqa: E402
 
 
 def mk(d, files):

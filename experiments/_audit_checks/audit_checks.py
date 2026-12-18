@@ -76,7 +76,7 @@ def _load_exp34_funcs():
 # ------------------------------------------------------------------- check C1
 def c1_e1_random_j_gap(rng: np.random.Generator) -> dict:
     """jacobian_gap на случайном J: тест обязан дать ~0 при любой полной E."""
-    from prism.bridge import jacobian_gap
+    from prism.model.bridge import jacobian_gap
 
     V, D, K = 20000, 256, 4
     J = torch.from_numpy(rng.standard_normal((K, D)).astype(np.float32))

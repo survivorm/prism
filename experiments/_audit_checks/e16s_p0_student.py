@@ -428,5 +428,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    from prism.jacobian import compute_hidden_jacobian  # noqa: E402  (после sys.path)
+    from prism.model.jacobian import compute_hidden_jacobian  # noqa: E402  (после sys.path)
     sys.exit(main())

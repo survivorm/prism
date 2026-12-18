@@ -395,5 +395,11 @@
   "bytes": 42089,
   "date": "2026-11-26",
   "note": "AT0_13 4B-репликация (Qwen3.5-4B, T4 fp16, machine at0_13_4b/r5): NO_DIFF; гейты 5/5; вердикты 0.8B не пересматриваются"
+ },
+ "results/core2/core2_lazy_init_measurements.json": {
+  "sha256_16": "9eecb69031a76fec",
+  "bytes": 2956,
+  "date": "2026-12-16",
+  "note": "CORE2: import prism 8.2-11.8 s/4409 модулей/torch=True -> 0.000 s/75 модулей/torch=False; API 73->73 (таблица идентична); лёгкое окружение (Kaggle-light): падение dump_json_atomic -> OK"
  }
 }

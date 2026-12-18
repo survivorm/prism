@@ -64,7 +64,7 @@ R2-геометрии (max_length=512, no-bos, cut=T//2), гейт = bit-identit
 Артефакты: results/AT8/AT8_3_LOCALIZATION{,_store,_manifest,_smoke}.json,
 logs/AT8/AT8_3_run.log, trackio at8_3_localization_r2 / _smoke.
 
-Привилегия 16.11: prism/explog.py + prism/nulls_and_stats.py (по файлу —
+Привилегия 16.11: prism/infra/explog.py + prism/core/nulls_and_stats.py (по файлу —
 prism/__init__ тянет matplotlib, которого нет в runtime-окружении).
 """
 
@@ -97,10 +97,10 @@ def _dump_json_atomic(obj, path):
     dump_json_atomic(obj, path)
 
 
-_explog = _load("prism_explog", os.path.join(ROOT, "prism", "explog.py"))
+_explog = _load("prism_explog", os.path.join(ROOT, "prism", "infra", "explog.py"))
 ExpLog = _explog.ExpLog
 _nstats = _load("prism_nulls_and_stats",
-                os.path.join(ROOT, "prism", "nulls_and_stats.py"))
+                os.path.join(ROOT, "prism", "core", "nulls_and_stats.py"))
 binom_sf = _nstats.binom_sf  # точный биномиальный SF
 
 # ----------------------------- константы (TZ v1.6 §12) -----------------------------

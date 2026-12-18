@@ -20,16 +20,16 @@ import time
 import torch
 import torch.nn.functional as F
 
-from prism.calibration import (
+from prism.model.calibration import (
     extract_embeddings,
     get_layer_types,
     load_calibration_data,
 )
-from prism.jacobian import (
+from prism.model.jacobian import (
     compute_jacobian_for_tokens,
     softmax_jacobian,
 )
-from prism.layer_selection import select_pairs
+from prism.infra.layer_selection import select_pairs
 
 from transformers import AutoModelForCausalLM  # type: ignore[import-not-found]
 

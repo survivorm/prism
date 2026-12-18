@@ -58,8 +58,8 @@ import numpy as np
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from _e38_cache import LAYERS, S, GDN_LAYERS, load_layer_H  # noqa: E402
-from prism.json_utils import dump as json_dump  # noqa: E402
-from prism.holonomy import geodesic_curvature  # noqa: E402
+from prism.infra.json_utils import dump as json_dump  # noqa: E402
+from prism.model.holonomy import geodesic_curvature  # noqa: E402
 
 
 SEED = 0

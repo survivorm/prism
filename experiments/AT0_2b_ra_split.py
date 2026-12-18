@@ -62,7 +62,7 @@ import importlib.util  # noqa: E402
 
 # G1′: тот же прибор, что AT0_1/AT0_2 — field.py напрямую из файла.
 _fspec = importlib.util.spec_from_file_location(
-    "prism_field_pinned", os.path.join(ROOT, "prism/field.py"))
+    "prism_field_pinned", os.path.join(ROOT, "prism/core/field.py"))
 pf = importlib.util.module_from_spec(_fspec)
 _fspec.loader.exec_module(pf)
 sys.modules["prism_field_pinned"] = pf
@@ -398,7 +398,7 @@ def main():
             f"py{env['python']} np{env['numpy']} thr={env['threads']}")
 
     # G1′: прибор — sha + selfcheck + пины (additivity ra_split; sign-flip калибровка)
-    pf_sha = sha256_file(os.path.join(ROOT, "prism/field.py"))
+    pf_sha = sha256_file(os.path.join(ROOT, "prism/core/field.py"))
     pf._selfcheck()
     _rng_t = np.random.default_rng(123)
     _u = _rng_t.standard_normal((384, 64))

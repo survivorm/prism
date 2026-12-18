@@ -12,9 +12,9 @@ import os
 import numpy as np
 import pytest
 
-import prism.artifact_io
+import prism.infra.artifact_io
 import tools.artifact_io
-from prism.artifact_io import dump_json_atomic
+from prism.infra.artifact_io import dump_json_atomic
 
 OBJ = {
     "name": "parity-ref",
@@ -25,7 +25,7 @@ OBJ_NAN = {"v": [1.0, float("nan"), float("inf")]}
 
 
 def test_shim_is_reexport():
-    assert tools.artifact_io.dump_json_atomic is prism.artifact_io.dump_json_atomic
+    assert tools.artifact_io.dump_json_atomic is prism.infra.artifact_io.dump_json_atomic
     assert tools.artifact_io.__all__ == ["dump_json_atomic"]
 
 

@@ -26,11 +26,11 @@ import torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tests.helpers.tiny_model import make_tiny_qwen  # noqa: E402
 
-from prism.exp38_hi_common import procrustes_gap  # noqa: E402
-from prism.kinetic import channel_energy_matrix, kinetic_decomposition  # noqa: E402
-from prism.operator_checks import O1, s  # noqa: E402
-from prism.svd_bundle import effective_rank  # noqa: E402
-from prism.tag import TAG_DOMAINS, make_tag  # noqa: E402
+from prism.model.exp38_hi_common import procrustes_gap  # noqa: E402
+from prism.core.kinetic import channel_energy_matrix, kinetic_decomposition  # noqa: E402
+from prism.core.operator_checks import O1, s  # noqa: E402
+from prism.core.svd_bundle import effective_rank  # noqa: E402
+from prism.core.tag import TAG_DOMAINS, make_tag  # noqa: E402
 
 K, D_S, TS_N = 8, 64, 8
 

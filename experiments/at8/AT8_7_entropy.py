@@ -45,8 +45,8 @@ sys.path.insert(0, _HERE)
 import importlib  # noqa: E402
 
 M = importlib.import_module("at8_7_feas")
-from prism.explog import ExpLog  # noqa: E402
-from prism.nulls_and_stats import permutation_test  # noqa: E402
+from prism.infra.explog import ExpLog  # noqa: E402
+from prism.core.nulls_and_stats import permutation_test  # noqa: E402
 from tools.artifact_io import dump_json_atomic as dja  # noqa: E402
 
 MODEL = "/data/Qwen/Qwen3.5-0.8B"

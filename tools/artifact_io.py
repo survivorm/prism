@@ -12,6 +12,6 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from prism.artifact_io import dump_json_atomic  # noqa: E402
+from prism.infra.artifact_io import dump_json_atomic  # noqa: E402
 
 __all__ = ["dump_json_atomic"]

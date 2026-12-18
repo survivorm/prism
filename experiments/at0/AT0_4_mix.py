@@ -63,7 +63,7 @@ torch.set_num_threads(4)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _fspec = importlib.util.spec_from_file_location(
-    "prism_field_pinned", os.path.join(ROOT, "prism/field.py"))
+    "prism_field_pinned", os.path.join(ROOT, "prism/core/field.py"))
 pf = importlib.util.module_from_spec(_fspec)
 _fspec.loader.exec_module(pf)
 sys.modules["prism_field_pinned"] = pf
@@ -960,7 +960,7 @@ def main():
     # G0: провенанс
     g0_sha = {"P1_own": sha256_file(OWN_NPZ),
               "config": sha256_file(os.path.join(BASE, "config.json")),
-              "field": sha256_file(os.path.join(ROOT, "prism/field.py"))}
+              "field": sha256_file(os.path.join(ROOT, "prism/core/field.py"))}
     logline(f"G0: P1_own sha {g0_sha['P1_own'][:16]} config {g0_sha['config'][:16]} "
             f"field {g0_sha['field'][:16]}")
 

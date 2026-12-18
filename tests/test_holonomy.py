@@ -13,7 +13,7 @@ import math
 import pytest
 import torch
 
-from prism.holonomy import (
+from prism.model.holonomy import (
     procrustes_align,
     holonomy_accumulate,
     holonomy_along_path,

@@ -422,12 +422,12 @@ def build_kernel(
 
     # Prism modules
     prism_mods = [
-        "prism.jacobian",
-        "prism.bridge",
-        "prism.esg",
-        "prism.calibration",
-        "prism.cache_io",
-        "prism.layer_selection",
+        "prism.model.jacobian",
+        "prism.model.bridge",
+        "prism.model.esg",
+        "prism.model.calibration",
+        "prism.infra.cache_io",
+        "prism.infra.layer_selection",
     ] + list(extra_modules or [])
     # Basenames of everything inlined into the flat namespace: относительные импорты
     # между ними — мертвый код после инлайна, и именно они роняли ядро.

@@ -2,7 +2,7 @@
 
 import torch
 
-from prism.bridge import jacobian_gap
+from prism.model.bridge import jacobian_gap
 
 
 def test_identity_loss_is_zero():

@@ -29,7 +29,7 @@
 так что это прокси, и в выводах это надо называть прокси.
 
 Дорожка токенизации: `save_offset_mapping=True` идёт по ветке `add_special_tokens=False` (см.
-NOTE в prism/calibration.py: offset_mapping обязан оставаться выровнен 1:1 с текстом). Значит
+NOTE в prism/model/calibration.py: offset_mapping обязан оставаться выровнен 1:1 с текстом). Значит
 последовательность `ids` в этой таблице НЕ то же самое, что mainline-калибровка E-16 на том же
 тексте, — смешивать их идентификаторы нельзя (для нас важны только сами токены и их порядок).
 
@@ -61,7 +61,7 @@ if _HERE not in sys.path:
 
 import exp28_leaf_structure as E28                     # noqa: E402
 from _e38_cache import jcache_path                     # noqa: E402
-from prism.calibration import load_calibration_data    # noqa: E402
+from prism.model.calibration import load_calibration_data    # noqa: E402
 
 MODEL_DIR = "/data/Qwen/Qwen3.5-0.8B"
 L, R_MAIN, S, D = 23, 16, 128, 1024

@@ -31,9 +31,9 @@ import time
 import torch
 import torch.nn.functional as Fn
 
-from prism.cache_io import find_targets_dir
-from prism.calibration import extract_embeddings
-from prism.jacobian import (
+from prism.infra.cache_io import find_targets_dir
+from prism.model.calibration import extract_embeddings
+from prism.model.jacobian import (
     compute_hidden_jacobian,
     softmax_jacobian,
 )
@@ -125,7 +125,7 @@ def main(
             ids = d0["input_ids"].long().to(device_L)
             break
     if ids is None:
-        from prism.calibration import load_calibration_data
+        from prism.model.calibration import load_calibration_data
 
         s0 = load_calibration_data(
             small_model,

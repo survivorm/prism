@@ -5,7 +5,7 @@
 артефакт results/E16s/sb8_lopo_proj_floor_r3.json (commit 3e5501c5) несёт
 script_sha именно r3-скрипта (G7: побайтовая воспроизводимость), поэтому
 r3-скрипт НЕ ТРОГАЕТСЯ. Единственная разница от r3 — ЯДРО
-(prism/lopo.py::cluster_multiset_stats: lvar-статистика band-стороны
+(prism/core/lopo.py::cluster_multiset_stats: lvar-статистика band-стороны
 исправлена на точную pooled-дисперсию всех ячеек реплики — TZ R4.0: прежняя
 формула R*w_p вместо (R-1)*w_p систематически завышала band-дисперсию,
 tогда как power-сторона (mix_band_power) считала raw pooled variance =>
@@ -59,8 +59,8 @@ import numpy as np
 
 # G9: новый эксп. скрипт обязан тянуть ядро (гейт tools/gate_core_import.py).
 import prism  # noqa: F401
-from prism.artifact_io import dump_json_atomic
-from prism.lopo import (
+from prism.infra.artifact_io import dump_json_atomic
+from prism.core.lopo import (
     DEFAULT_LOG_VAR_FLOOR,
     cluster_multiset_stats,
     lopo_direction,

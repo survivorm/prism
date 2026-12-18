@@ -90,7 +90,7 @@ MAIN = _ilu.module_from_spec(_main_spec)
 _main_spec.loader.exec_module(MAIN)
 
 try:
-    from prism.explog import ExpLog  # noqa: E402
+    from prism.infra.explog import ExpLog  # noqa: E402
 except ImportError:  # pragma: no cover — Kaggle-ветка не предполагается для этого скрипта
     class ExpLog:  # noqa: D401
         def __init__(self):

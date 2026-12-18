@@ -63,7 +63,7 @@ import numpy as np  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _fspec = importlib.util.spec_from_file_location(
-    "prism_field_pinned", os.path.join(ROOT, "prism/field.py"))
+    "prism_field_pinned", os.path.join(ROOT, "prism/core/field.py"))
 pf = importlib.util.module_from_spec(_fspec)
 _fspec.loader.exec_module(pf)
 sys.modules["prism_field_pinned"] = pf
@@ -1022,7 +1022,7 @@ def main():
             f"{os.environ.get('MKL_NUM_THREADS')}")
 
     # G1′: пин field.py
-    field_sha = sha256_file(os.path.join(ROOT, "prism/field.py"))
+    field_sha = sha256_file(os.path.join(ROOT, "prism/core/field.py"))
     logline(f"G1′: field.py sha {field_sha[:16]} + _selfcheck")
     pf._selfcheck()
 

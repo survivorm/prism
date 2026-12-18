@@ -19,7 +19,7 @@ import numpy as np
 import torch
 torch.set_num_threads(12)
 from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
-from prism.calibration import load_calibration_data  # noqa: E402
+from prism.model.calibration import load_calibration_data  # noqa: E402
 ROOT=Path(__file__).resolve().parent.parent.parent
 D=ROOT/"results"/"e64"/"tpu"
 BASE="/data/Qwen/Qwen3.5-0.8B"

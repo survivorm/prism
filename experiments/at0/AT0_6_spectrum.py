@@ -104,7 +104,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import importlib.util  # noqa: E402
 
 _fspec = importlib.util.spec_from_file_location(
-    "prism_field_pinned", os.path.join(ROOT, "prism/field.py"))
+    "prism_field_pinned", os.path.join(ROOT, "prism/core/field.py"))
 pf = importlib.util.module_from_spec(_fspec)
 _fspec.loader.exec_module(pf)
 sys.modules["prism_field_pinned"] = pf
@@ -770,7 +770,7 @@ def build_grid(docs, doc_names, subset, Bn):
 def main():
     os.makedirs(STORE_DIR, exist_ok=True)
     pf._selfcheck()
-    pf_sha = sha256_file(os.path.join(ROOT, "prism/field.py"))
+    pf_sha = sha256_file(os.path.join(ROOT, "prism/core/field.py"))
     logline(f"G1′ field.py sha {pf_sha[:16]} selfcheck OK")
 
     docs = load_all_docs()

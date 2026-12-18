@@ -1,7 +1,7 @@
 """S1b: жив ли взвешенный путь метрики (отсекающий контроль).
 
 Вопрос: `jacobian_gap` взвешивает строки весами `probs_L` (`_weighted_cosine_loss`
-в `prism/bridge.py`). Если подмена весов (перестановка probs внутри позиции)
+в `prism/model/bridge.py`). Если подмена весов (перестановка probs внутри позиции)
 не двигает метрику — взвешенный путь мёртв, и все взвешенные bridge-числа надо
 публиковать с этим флагом.
 
@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-from prism.bridge import _inverse_gramian, _project_to_small, _project_to_vocab  # noqa: E402
+from prism.model.bridge import _inverse_gramian, _project_to_small, _project_to_vocab  # noqa: E402
 
 CACHE_A = Path("/data/stage/jc_a/exp27b_jcache_L18.pt")
 CACHE_B = Path("/data/stage/jc_b/exp27b_jcache_L19.pt")

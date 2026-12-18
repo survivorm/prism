@@ -9,7 +9,7 @@ import pytest
 import torch
 
 from tests.helpers.tiny_model import make_tiny_qwen
-from prism.jacobian import (
+from prism.model.jacobian import (
     compute_hidden_jacobian,
     compute_jacobian_for_tokens,
     _extract_hidden_state,

@@ -30,12 +30,12 @@ from build_kernel import (  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRISM_DEPS = [
-    "prism.jacobian",
-    "prism.bridge",
-    "prism.esg",
-    "prism.calibration",
-    "prism.cache_io",
-    "prism.layer_selection",
+    "prism.model.jacobian",
+    "prism.model.bridge",
+    "prism.model.esg",
+    "prism.model.calibration",
+    "prism.infra.cache_io",
+    "prism.infra.layer_selection",
 ]
 
 def _strip_future(s: str) -> str:

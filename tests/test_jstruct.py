@@ -6,7 +6,7 @@ import math
 import pytest
 import torch
 
-from prism.jstruct import build_M_K, decompose_w_vs_uhat, v_pred_from_JT
+from prism.model.jstruct import build_M_K, decompose_w_vs_uhat, v_pred_from_JT
 
 
 # --------------------------------------------------------------------------

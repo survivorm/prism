@@ -13,7 +13,7 @@ import torch
 torch.set_grad_enabled(False)
 torch.set_num_threads(6)
 from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
-from prism.calibration import load_calibration_data  # noqa: E402
+from prism.model.calibration import load_calibration_data  # noqa: E402
 OUT="results/e70"
 os.makedirs(OUT,exist_ok=True)
 tk=AutoTokenizer.from_pretrained("Qwen/Qwen3.5-0.8B")

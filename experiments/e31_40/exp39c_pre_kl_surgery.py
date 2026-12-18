@@ -112,9 +112,9 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _e38_cache import D, load_layer  # noqa: E402
-from prism.interventions import _resolve_lm_head_weight  # noqa: E402
-from prism.jacobian import _lm_module  # noqa: E402
-from prism.jstruct import build_M_K  # noqa: E402
+from prism.model.interventions import _resolve_lm_head_weight  # noqa: E402
+from prism.model.jacobian import _lm_module  # noqa: E402
+from prism.model.jstruct import build_M_K  # noqa: E402
 # round 4 §3: per-α κ' dry-run — reuse E-39a's EXACT _kappa_dryrun so the
 # α=1 point reproduces E-39a's a_random κ' (consistency check, loaded from
 # the E-39a JSON) and the

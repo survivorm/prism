@@ -39,10 +39,10 @@ def _sl(name, path):
     sys.modules[name] = mod
     return mod
 
-_pf = _sl("prism_field_pinned", os.path.join(ROOT, "prism/field.py"))
+_pf = _sl("prism_field_pinned", os.path.join(ROOT, "prism/core/field.py"))
 vpath, dcurve, acf_moments, f_dc, degen = (_pf.vpath, _pf.dcurve, _pf.acf_moments,
                                            _pf.f_dc, _pf.degen)
-_nulls = _sl("prism_nulls", os.path.join(ROOT, "prism/nulls_and_stats.py"))
+_nulls = _sl("prism_nulls", os.path.join(ROOT, "prism/core/nulls_and_stats.py"))
 binom_sf = _nulls.binom_sf
 
 # detect_period — вербати AT0_3_area.py:405 (не импортировать: там тяжёлые импорты)
@@ -84,7 +84,7 @@ ANCHOR = {
 SMOKE = bool(os.environ.get("AT0_8_SMOKE"))
 REVISION = os.environ.get("AT0_8_REVISION", "r2")
 T03_SHA16 = "8fe61affb13b443f"
-FIELD_PY = os.path.join(ROOT, "prism/field.py")
+FIELD_PY = os.path.join(ROOT, "prism/core/field.py")
 FIELD_SHA256 = "bcc607c561f95e3ed7aaf07677d088159aeb572b804c2f32fc9c5f4c26396532"  # G1' T0.1
 
 def sha256_file(p):
@@ -638,7 +638,7 @@ def main():
     man = {"artifact": sha256_file(OUT), "store": sha256_file(OUT_STORE),
            "script": sha256_file(os.path.abspath(__file__)),
            "t01_store": sha256_file(STORE_T01), "t03": sha256_file(T03),
-           "field_sha": sha256_file(os.path.join(ROOT, "prism/field.py"))}
+           "field_sha": sha256_file(os.path.join(ROOT, "prism/core/field.py"))}
     man["self"] = sha256_file(LOG) if os.path.exists(LOG) else None
     with open(OUT_MAN, "w") as f:
         json.dump(man, f, ensure_ascii=False, indent=1)

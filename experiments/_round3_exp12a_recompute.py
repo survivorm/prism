@@ -20,7 +20,7 @@ from experiments.exp12a_perturbation_test import (
     load_calibration_data,
     run_full_decoder,
 )
-from prism.jacobian import compute_jacobian_for_tokens, softmax_jacobian
+from prism.model.jacobian import compute_jacobian_for_tokens, softmax_jacobian
 
 
 def main():

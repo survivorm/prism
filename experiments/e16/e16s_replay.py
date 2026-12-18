@@ -56,15 +56,15 @@ sys.path.insert(0, str(ROOT / "experiments/_audit_checks"))
 os.environ.setdefault("PRISM_KAGGLE_ROOT", "/tmp/e16s_phi")
 
 from tools.artifact_io import dump_json_atomic  # noqa: E402
-from prism.jacobian import softmax_jacobian  # noqa: E402  (одна формула на репозиторий)
+from prism.model.jacobian import softmax_jacobian  # noqa: E402  (одна формула на репозиторий)
 import e16s_p0_student as P0S   # noqa: E402  (fused_j_s, sha256_bytes/file, rss_gb)
 import e16s_p0_teacher as P0T   # noqa: E402  (fused_u, build_M, literal_chunked, NumelGuard, read_safetensor)
 import e16s_p0_bridge as P0B    # noqa: E402  (BridgeArms, rss_now_gb)
 import e16s_p0_uniform as P0U   # noqa: E402  (_uniform_attention, STATE)
 import phi_lib                  # noqa: E402  (phi_of_hidden)
 import e16s_phi_feasibility as PHI_FEAS  # noqa: E402  (bag_hidden)
-from prism.calibration import pool_fingerprint  # noqa: E402
-from prism.nulls_and_stats import paired_bootstrap  # noqa: E402
+from prism.model.calibration import pool_fingerprint  # noqa: E402
+from prism.core.nulls_and_stats import paired_bootstrap  # noqa: E402
 
 MODEL_S = Path("/data/Qwen/Qwen3.5-0.8B")
 MODEL_L = Path("/data/Qwen/Qwen3.5-4B")
@@ -325,7 +325,7 @@ def cmd_teacher() -> int:
                  "loadavg_at_start": Path("/proc/loadavg").read_text().split()[:3]}
 
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    from prism.jacobian import compute_hidden_jacobian
+    from prism.model.jacobian import compute_hidden_jacobian
 
     tr.stage("load")
     tokS = AutoTokenizer.from_pretrained(str(MODEL_S))

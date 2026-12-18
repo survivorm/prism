@@ -32,7 +32,7 @@ from transformers import (  # type: ignore[import-not-found]
     AutoTokenizer,
 )
 
-from prism.calibration import load_calibration_data
+from prism.model.calibration import load_calibration_data
 
 CATEGORIES = ["wiki", "math", "code", "chat"]
 K_SWEEP = (1, 5, 10)

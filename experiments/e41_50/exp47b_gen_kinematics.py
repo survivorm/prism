@@ -50,7 +50,7 @@ if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
 import exp47_common as C   # noqa: E402
-from prism.calibration import build_global_token_set, load_calibration_data  # noqa: E402
+from prism.model.calibration import build_global_token_set, load_calibration_data  # noqa: E402
 
 RNG_SEED = 47
 # U128 — частотный базис exp27b (константа-источник; см. докстринг)

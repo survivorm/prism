@@ -17,8 +17,8 @@ import time
 import torch
 from transformers import DynamicCache  # type: ignore[import-not-found]
 
-from prism.calibration import load_calibration_data
-from prism.jacobian import (
+from prism.model.calibration import load_calibration_data
+from prism.model.jacobian import (
     compute_jacobian_for_tokens,
     softmax_jacobian,
 )
@@ -158,7 +158,7 @@ def main(
     if samples_from_targets:
         # OFFLINE mode (no HF network): cached input_ids ARE the calibration
         # samples (stage 0 was built from them); token set from the cache.
-        from prism.cache_io import find_targets_dir as _ftd
+        from prism.infra.cache_io import find_targets_dir as _ftd
 
         tdir = _ftd(targets_dir)
         t0 = None

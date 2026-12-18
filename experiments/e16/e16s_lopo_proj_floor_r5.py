@@ -3,7 +3,7 @@
 
 Почему новый файл: опубликованный артефакт results/E16s/sb8_lopo_proj_floor_r4.json
 несёт script_sha r4-скрипта (G7: побайтовая воспроизводимость), поэтому r4-скрипт
-НЕ ТРОГАЕТСЯ. Р5-машина = r4-эксперимент на ядре `prism/lopo.py` в состоянии:
+НЕ ТРОГАЕТСЯ. Р5-машина = r4-эксперимент на ядре `prism/core/lopo.py` в состоянии:
   1. c498527e — общая формула статистик `_replica_stats` на обеих сторонах сравнения
      (AGENTS §1; r4-прогон считал band-сторону и power-сторону разными формулами,
      математически эквивалентными, но разным fp-порядком),
@@ -51,8 +51,8 @@ import numpy as np
 
 # G9: новый эксп. скрипт обязан тянуть ядро (гейт tools/gate_core_import.py).
 import prism  # noqa: F401
-from prism.artifact_io import dump_json_atomic
-from prism.lopo import (
+from prism.infra.artifact_io import dump_json_atomic
+from prism.core.lopo import (
     DEFAULT_LOG_VAR_FLOOR,
     cluster_multiset_stats,
     lopo_direction,
