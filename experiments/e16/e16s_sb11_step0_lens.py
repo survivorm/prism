@@ -8,11 +8,15 @@
 (нет объекта «починка»); Q4_LENS_VALID этой машиной не решается (N=8 < 24) — вердикт
 ПРОМЕЖУТОЧНЫЙ (пре-рег §6).
 
-Два пространства readout (решение оператора 18.12 «C+B: считаем обе, домеряем порог»):
-  S23 = qwen_rmsnorm(hidden_states[23], 1+w[in_ln_23])  — ВХОД последнего блока; в нём снят
-        опубликованный calib_fp2 (e16s_trajlens_optics.load_gammas, ключ in_ln_23);
-  S24 = qwen_rmsnorm(hidden_states[24], 1+w[final_norm]) — ВЫХОД последнего блока, то, что
-        видит lm_head (гейт best_idx=24 в results/E16s/sb8_trajlens_layerprobe.json).
+Два пространства readout (решение оператора 18.12 «C+B: считаем обе, домеряем порог»;
+определения — с правкой r7, замер diag4 18.12, а не с прежней формулы):
+  S23 = qwen_rmsnorm(выход layers[22], 1+w[in_ln_23]) = то же, что hs[23] ДО нормировки
+        блока-потребителя; в нём снят опубликованный calib_fp2;
+  S24 = qwen_rmsnorm(выход layers[23], 1+w[final_norm]) = hidden_states[24] КАК ЕСТЬ —
+        уже нормированный выход, который видит lm_head (hs[24] @ lm_headᵗ == out.logits,
+        max|Δ| = 4.5e-06, cos = 1.00000000; гейт best_idx=24, sb8_trajlens_layerprobe.json).
+        Прежняя запись «qwen_rmsnorm(hidden_states[24], 1+w[final_norm])» — двойная норма,
+        в коде так НЕ считается (ревью кода R1, P3-5).
   Оба γ из ОДНОГО файла /data/tlj_bundles/tlj_basis.npz — второго источника истины нет.
 Отношение масштабов пространства (посчитано 18.12 из γ): ×3.43, корреляция γ = −0.49,
 поэтому оба числа публикуются раздельно и смешивать их нельзя.
@@ -52,7 +56,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments/e16"))
 sys.path.insert(0, str(ROOT / "experiments/at8"))
 
-from prism import artifact_io                                  # noqa: E402  G9: импорт ядра
+from prism.infra import artifact_io                                  # noqa: E402  G9: импорт ядра
 from e16s_trajlens_optics import qwen_rmsnorm                   # noqa: E402  (main под guard'ом)
 
 MODEL_PATH = "/data/Qwen/Qwen3.5-0.8B"
@@ -76,7 +80,7 @@ HS_IDX = {"S23": 23, "S24": 24}
 # hs[24] уже нормирован, поэтому канал S24 берётся с layers[23], а не из hidden_states).
 LAYER_OF_SP = {"S23": 22, "S24": 23}          # индекс в out.hidden_states
 GKEY = {"S23": "in_ln_23", "S24": "final_norm"}   # ключ γ в tlj_basis.npz
-PEAK_EST_GB = 7.0
+PEAK_EST_GB = 8.5
 MIN_AVAIL_GB = 10.0
 TEXT_KEEP = 400           # сколько символов ответа хранить в артефакте (арбитр §8e читает логи)
 
@@ -546,9 +550,10 @@ def run(args):
     per_q = []
     dose = {}
     peak = 0.0
+    n_m_zero = 0
     prompt_text_q0 = None
 
-    # ----表面 FP: ответы, облака C_FP, both-space траектории ----
+    # ---- фаза FP: ответы, облака C_FP, траектории обоих пространств ----
     model = AutoModelForCausalLM.from_pretrained(MODEL_PATH, dtype=torch.float32).eval()
     peak = max(peak, rss_gb())
     layers = {HS_IDX[sp]: model.model.layers[li] for sp, li in LAYER_OF_SP.items()}
@@ -574,7 +579,7 @@ def run(args):
             pa = prov_align(model, full, len(ids), gam, hookrows)
             gates["G-prov_incr_vs_forward"] = {
                 "spaces": {sp: pa[sp] for sp in LAYER_OF_SP},
-                "pass": True,
+                "pass": None,
                 "note": "СПРАВОЧНОЕ число (не гейт вердикта): чем расходятся два способа съёма"}
             gates["G-align_row_offset"] = {
                 "spaces": {sp: {"by_offset": pa[sp].get("by_offset"),
@@ -590,6 +595,13 @@ def run(args):
                                        "expected": 0,
                                        "pass": bool(gen == gen2)}
         # облако: топ-4 минимального margin в окне [0, min(15, m-2)]
+        if m == 0:
+            # ревью кода R1 (P3-3): мгновенный EOS даёт m=0, метрика при пустой траектории
+            # не определена (d_fwd ассертит) — вопрос исключается из анализа и ПУБЛИКУЕТСЯ
+            # падением гейта G-carrier_nonempty_answer, а не traceback'ом
+            n_m_zero += 1
+            _log(f"FP q{i}: пустой ответ (m=0) — исключён из анализа (G-carrier)")
+            continue
         rows = step_margins(model, full, len(ids), m)
         hi = min(BR_WINDOW, m - 2)
         cand = sorted([r for r in rows if 0 <= r["t"] <= hi], key=lambda r: r["margin"])[:N_BRANCH]
@@ -630,6 +642,27 @@ def run(args):
         _log(f"FP q{i}: n={len(gen)} cap={cap} branches={rec['n_branches']} "
              f"d_loo_S24={rec['d_loo_S24']} rss={peak:.2f}G")
     del model
+    layers = {}                                   # ревью кода R1 (P3-4): не держать 2 сабмодуля
+    gates["G-carrier_nonempty_answer"] = {
+        "n_m_zero": n_m_zero, "n_used": len(per_q), "expected": 0,
+        "note": "пустой ответ (m=0) делает d_fwd неопределённой; вопрос исключается из "
+                "анализа и роняет этот гейт (пре-рег §5, правка по ревью кода R1)",
+        "pass": bool(n_m_zero == 0)}
+    if not per_q:
+        art = {"schema": "E16s.sb11.step0.v1",
+               "meta": {"script": script, "script_sha": sha, "git_commit": commit,
+                        "seed": SEED, "revision": REVISION, "marker": "SB11_STEP0_DONE",
+                        "wall_s": round(time.time() - _t0, 1), "peak_rss_gb": round(peak, 3)},
+               "gates": gates, "per_question": [],
+               "decision": {"verdict": "S0_BROKEN_METRIC", "answer": "ANSWER_NO",
+                            "broken_gates": ["G-carrier_nonempty_answer"],
+                            "next_step": "пустые ответы у всех вопросов — поверхность "
+                                         "носителя не годится, вопрос оператору",
+                            "budget": "0 (прогон не повторять без смены поверхности)"}}
+        artifact_io.dump_json_atomic(clean(art), out_path)
+        tio_finish("fail")
+        print("SB11_STEP0_DONE", flush=True)
+        return 0
     tio_stage("arm_FP")
 
     # ---- плечи Q8 / Q4: ответ + расстояние до C_FP в обоих пространствах ----
@@ -654,6 +687,18 @@ def run(args):
             rec[f"{arm}_text"] = text[:TEXT_KEEP]
             rec[f"{arm}_answer"] = ans
             rec[f"{arm}_gold_match"] = bool(ans is not None and ans == rec["fp_gold"])
+            if m == 0:
+                # пустой ответ плеча — метрика не определена: дистанции публикуются как
+                # null и не попадают в средние (A1 их фильтрует), сам факт — в n_skipped;
+                # траектория НЕ сохраняется, чтобы G-monotone не вызвал d_fwd на пустой
+                rec[f"{arm}_m_zero"] = True
+                for sp in HS_IDX:
+                    rec[f"d_{arm}_{sp}"] = None
+                    rec[f"d_{arm}_{sp}_main"] = None
+                    rec[f"d_{arm}_{sp}_loo"] = None
+                    rec[f"cham_{arm}_{sp}"] = None
+                _log(f"{arm} q{rec['idx']}: m=0, дистанции = null")
+                continue
             rec["_pts_" + arm] = pts
             for sp in HS_IDX:
                 dmin, ksel, dlist = d_cloud(pts[sp], [b[sp] for b in rec["_branches"]])
@@ -672,13 +717,18 @@ def run(args):
     # ---- A1: доз-порядок (информативная часть: d_Q8 < d_Q4; FP-левый край ≡ 0, см. оговорку) ----
     a1 = {}
     for sp in HS_IDX:
-        d8 = [r[f"d_Q8_{sp}"] for r in per_q]
-        d4 = [r[f"d_Q4_{sp}"] for r in per_q]
+        # None = плечо дало пустой ответ (m=0); такие вопросы исключены из средних,
+        # их число публикуется в n_skipped
+        pairs = [(r[f"d_Q8_{sp}"], r[f"d_Q4_{sp}"]) for r in per_q
+                 if r[f"d_Q8_{sp}"] is not None and r[f"d_Q4_{sp}"] is not None]
+        d8 = [x for x, _y in pairs]
+        d4 = [y for _x, y in pairs]
         fp0 = [d_cloud(r["_pts_fp"][sp], [b[sp] for b in r["_branches"]])[0] for r in per_q]
         a1[sp] = {
             "mean_d_FP": float(np.mean(fp0)), "mean_d_Q8": float(np.mean(d8)),
             "mean_d_Q4": float(np.mean(d4)),
             "n_Q8_lt_Q4": int(sum(1 for x, y in zip(d8, d4) if x < y)), "n": len(d8),
+            "n_skipped_m_zero": int(len(per_q) - len(d8)),
             "mean_d_loo_FP": float(np.mean([r[f"d_loo_{sp}"] for r in per_q
                                            if r[f"d_loo_{sp}"] is not None]))
             if any(r[f"d_loo_{sp}"] is not None for r in per_q) else None,
@@ -687,7 +737,7 @@ def run(args):
                                >= max(1, int(np.ceil(0.75 * len(d8))))),
             "rule": ("порядок по СРЕДНИМ mean(d_Q8) < mean(d_Q4) И доля вопросов с тем же "
                      "знаком ≥ 3/4 (n здесь = {n}); правило заморожено до данных, правка — "
-                     "только явной амeндментом пре-рега").format(n=len(d8)),
+                     "только явной правкой пре-рега").format(n=len(d8)),
             "note": ("d_FP≡0 тождественно (главная ветка ∈ своего облака, следствие G-ident): "
                      "информативна только пара Q8<Q4 и величина расстояний; d_loo — FP против "
                      "облака без главной ветки (справочно)"),
@@ -695,14 +745,10 @@ def run(args):
         a1[sp]["pass_order"] = bool(a1[sp]["pass_order"])
     gates["A1_dose_order"] = a1
 
-    # ---- G-min / G-null / G-collapse ----
-    gmin_bad = 0
-    for r in per_q:
-        for sp in HS_IDX:
-            if r.get("d_Q4_" + sp) is not None and r["d_Q4_" + sp] > r[f"d_Q4_{sp}_main"] + 1e-12:
-                gmin_bad += 1
-    gates["G-min_cloud_le_main"] = {"n_violations": gmin_bad, "expected": 0,
-                                    "pass": bool(gmin_bad == 0)}
+    # ---- G-null / G-collapse ----
+    # (ревью кода R1, P2-2: прежний G-min_cloud_le_main — тождество d_cloud <= d_main
+    #  (main входит в облако), удалённое пре-регом §5 из r1, но оставившимся в вердикте.
+    #  Фальсифицируемая форма — G-min_on_branch ниже.)
     gates["G-null_FP_vs_FP"] = {"max_d_FP": float(max(a1[sp]["mean_d_FP"] for sp in HS_IDX)),
                                 "expected": 0.0,
                                 "pass": bool(all(a1[sp]["mean_d_FP"] == 0.0 for sp in HS_IDX))}
@@ -712,7 +758,7 @@ def run(args):
                            "collapse_all": bool(all(x == 0 for x in nb)),
                            "share_branch_returned_to_main_suffix": (rnd(sum(1 for c in coll if c)
                                                     / len(coll)) if coll else None),
-                           "pass": True,
+                           "pass": None,
                            "note": "ДИАГНОСТИКА, не гейт (пре-рег §5): доля веток, вернувшихся на "
                                    "main-суффикс; >0.9 ⇒ указание оператора 'ближайшая ветка' "
                                    "выполняется тривиально; вырожденное облако = РЕЗУЛЬТАТ (TZ §2)"}
@@ -789,11 +835,30 @@ def run(args):
     gates["G-monotone-branch"] = gmono
 
     known = [k for k in gates if k.startswith("G") and k != "A1_dose_order"]
-    # НЕ-гейты вердикта (пре-рег §5, §6): справка и диагностика
-    NOT_GATE = {"G-prov_incr_vs_forward", "G-collapse"}
-    broken = [k for k in known if k not in NOT_GATE and not gates[k].get("pass", True)]
+    # ВЕРДИКТ — только по замороженному списку §6 (ревью кода R1, P3-1: прежний отбор
+    # «все ключи на G» делал формулу строше §6 на 6 синтетических самопроверок и на
+    # гейты, в §5/§6 не заявленные).
+    FROZEN_VERDICT = ["G0_quant_known", "G1_determinism", "G-determinism_fork_refork",
+                      "G-ident", "G-forward-a_reversed_branch", "G-forward-b_loop_gt_pass",
+                      "G-forward-c_loop_visible_vs_set", "G-perm-cloud_branch_order",
+                      "G-perm-time_point_order", "G-min_on_branch", "G-fork_recovery",
+                      "G-vs-Q4", "G-monotone-branch", "G-null_FP_vs_FP",
+                      "G-align_row_offset", "G-carrier_nonempty_answer"]
+    NOT_GATE = {"G-prov_incr_vs_forward", "G-collapse", "G-S24_head_tie"}
+    miss = [k for k in FROZEN_VERDICT if k not in gates]
+    assert not miss, f"гейт из формулы §6 не вычислен: {miss}"
+    broken = [k for k in FROZEN_VERDICT if not gates[k].get("pass", True)]
+    outside = sorted(set(known) - set(FROZEN_VERDICT) - NOT_GATE)
     a1_ok = all(a1[sp]["pass_order"] for sp in HS_IDX)
-    verdict = ("S0_LENS_OK" if not broken and a1_ok else
+    # вырожденное облако у ВСЕХ вопросов — пре-рег §3 называет это РЕЗУЛЬТАТОМ, а не
+    # поломкой прибора (ревью кода R1, P3-2): тогда S0_LENS_COARSE, не S0_BROKEN_METRIC
+    cloud_degenerate = bool(all(r["n_branches"] == 0 for r in per_q))
+    if broken and cloud_degenerate and set(broken) <= {"G-min_on_branch", "G-fork_recovery",
+                                                       "G-vs-Q4", "G-monotone-branch"}:
+        broken, cloud_only = [], True
+    else:
+        cloud_only = False
+    verdict = ("S0_LENS_OK" if not broken and a1_ok and not cloud_only else
                ("S0_BROKEN_METRIC" if broken else "S0_LENS_COARSE"))
     answer = {"S0_LENS_OK": "ANSWER_YES", "S0_BROKEN_METRIC": "ANSWER_NO",
               "S0_LENS_COARSE": "UNANSWERABLE"}[verdict]
@@ -832,12 +897,25 @@ def run(args):
             "question_S0": "работает ли d_fwd как прибор на новом носителе (доз-порядок + гейты)",
             "verdict": verdict, "answer": answer, "intermediate": True,
             "broken_gates": broken,
+            "verdict_gates_frozen": FROZEN_VERDICT,
+            "gates_outside_verdict": outside,
+            "cloud_degenerate": cloud_degenerate,
             "not_decided_here": ["Q4_LENS_VALID (нужен A2, N>=24)",
                                  "гейт починки §8b (нет объекта починки)"],
-            "next_step": ("машина CALIBNULL (порог в единицах метрики, оба пространства), "
-                          "затем шаг-1 с кандидатами" if verdict == "S0_LENS_OK" else
-                          "починка прибора/плеча по списку broken_gates до любого шага-1"),
-            "budget": "1 прогон + 1 ревью-раунд" if verdict != "S0_LENS_OK" else "0",
+            # замороженные значения пре-рега §6 (правка по ревью R1, P2-2): ветка COARSE
+            # обязана нести конкретные next_step и budget, а не общий текст
+            "next_step": (("машина CALIBNULL (порог в единицах метрики, оба пространства), "
+                           "затем шаг-1 с кандидатами") if verdict == "S0_LENS_OK" else
+                          ("облако вырождено у всех вопросов: перестроить C_FP с n_branches=8 "
+                           "и повторить шаг-0 на тех же 8 вопросах; ИЛИ (если упал G-vs-Q4) "
+                           "перенести вердикт в S23 с порогом calib_fp2, оставив S24 "
+                           "справочным — выбор определяется тем, упал ли G-vs-Q4"
+                           if cloud_only else
+                           ("починить гейт(ы) из broken_gates по указанной ими причине и "
+                            "повторить шаг-0 без изменения гейтов и констант"))),
+            "budget": ("0" if verdict == "S0_LENS_OK" else
+                       "1 повтор шага-0: <=64 генерации, <=60 мин, PEAK 8 ГБ; "
+                       "не более одной такой итерации, затем — к оператору"),
         },
     }
     artifact_io.dump_json_atomic(clean(art), out_path)
