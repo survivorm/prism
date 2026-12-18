@@ -23,6 +23,9 @@ import numpy as np
 from .kinetic import kinetic_decomposition
 from .operator_checks import O1, apply_P, c, cos_J_PJ, frac_K, s
 from .tag import make_tag
+from .field import loopy_flag, smooth_ma
+from .masplit import g8p_worst, ma_cross_term
+from .surrogates import fourier_surrogate
 from .p_algebra import (
     P_matrix, g_uni, gauge_share, isotropic_reference, secular_residual,
     secular_roots, trace_P, trace_P2,
@@ -379,6 +382,96 @@ def _chk_svd_bundle_contract(rng):
         "svd_bundle.stable must stay the σ-form (M9 conventions must not merge)"
 
 
+# ---------------------------------------------------------------------------
+# T4.1-2 (docs/TZ_T4_1_2_arch.md r2): D1 smooth_ma, D2 fourier_surrogate,
+# D3 ma_cross_term + loopy_flag — known-answer + мутационные пары (review.md §Б п.2)
+# ---------------------------------------------------------------------------
+
+def _chk_smooth_ma_known(rng):
+    # known-answer erratum TZ v1.6-1.4 (зафиксирован ДО данных): X = 0..9
+    xs = np.arange(10).reshape(10, 1).astype(float)
+    o4 = smooth_ma(xs, 4)
+    assert abs(o4[1, 0] - 1.5) < 1e-12, f"smooth_ma w=4 out[1]={o4[1, 0]} (want 1.5)"
+    assert abs(o4[8, 0] - 8.25) < 1e-12, f"smooth_ma w=4 out[8]={o4[8, 0]} (want 8.25)"
+    o16 = smooth_ma(xs, 16)
+    assert abs(o16[0, 0] - 2.25) < 1e-12, f"smooth_ma w=16 out[0]={o16[0, 0]} (want 2.25)"
+    xc = np.full((32, 3), 7.0)
+    assert np.allclose(smooth_ma(xc, 4), xc), "smooth_ma: постоянный ряд ≠ сам себя"
+
+
+def _chk_ma_cross_term_G8p(rng):
+    # G8' на случайном входе + постоянный ряд ⇒ C≡0 + нулевой ряд ⇒ без NaN/inf
+    u = rng.standard_normal((64, 8))
+    u = u / np.linalg.norm(u, axis=1, keepdims=True)
+    st = ma_cross_term(u, 16, 24)
+    worst, _ = g8p_worst(u, st)
+    assert worst < 1e-12, f"G8' worst={worst} (want < 1e-12)"
+    const = np.full((32, 3), 2.0)
+    stc = ma_cross_term(const, 4, 5)
+    assert max(v["C"] for v in stc.values()) < 1e-12, "постоянный ряд дал C≠0"
+    stz = ma_cross_term(np.zeros((32, 3)), 4, 5)
+    vals = [v[f] for v in stz.values() for f in ("R", "R_s", "R_r", "C", "C_dot", "C_cos")]
+    assert all(np.isfinite(v) and v == 0.0 for v in vals), \
+        f"нулевой ряд дал NaN/inf или ненулевое: {vals[:4]}"
+
+
+def _chk_fourier_surrogate_Sx(rng):
+    # точное сохранение S_x + перемешивание фаз + DC сохраняется
+    u = rng.standard_normal((384, 4))
+    surr = fourier_surrogate(u, seed=20260101)
+    U0 = np.abs(np.fft.rfft(u, axis=0)) ** 2
+    U1 = np.abs(np.fft.rfft(surr, axis=0)) ** 2
+    rel = float(np.max(np.abs(U1 - U0) / np.maximum(U0, 1e-30)))
+    assert rel < 1e-12, f"|U|^2 max relative deviation={rel} (want < 1e-12)"
+    dc0 = np.fft.rfft(u, axis=0)[0]
+    dc1 = np.fft.rfft(surr, axis=0)[0]
+    assert np.max(np.abs(dc1 - dc0)) < 1e-12, "DC не сохранён fourier_surrogate"
+    assert np.max(np.abs(surr - u)) > 0.0, "фазы не перемешаны (суррогат = исходный)"
+    assert np.array_equal(fourier_surrogate(u, 7), fourier_surrogate(u, 7)), \
+        "fourier_surrogate недетерминирован по сиду"
+
+
+def _chk_loopy_flag_known(rng):
+    # граница 0.95 STRICT (A5) + name-override
+    assert loopy_flag(np.array([-0.07, 0.95, 0.5]), "wiki_1") is False, \
+        "loopy_flag: strict > 0.95 (0.95 ⇒ False)"
+    assert loopy_flag(np.array([-0.07, 0.9501, 0.5]), "wiki_1") is True
+    assert loopy_flag(np.array([-0.07, 0.1, 0.5]), "wiki_0") is True, \
+        "loopy_flag: name-override wiki_0 не сработал"
+    assert loopy_flag(np.array([-0.07, 0.1, 0.5]), "wiki_4") is True, \
+        "loopy_flag: name-override wiki_4 не сработал"
+
+
+def _chk_smooth_ma_mut(rng):
+    # мутационная пара (review.md §Б п.2): окно w → w+2 ОБЯЗАНО менять результат
+    # (чётные окна: длина выхода = T только для чётного w, как в A5: W∈{4,16})
+    xs = np.arange(40).reshape(40, 1).astype(float)
+    assert not np.allclose(smooth_ma(xs, 4), smooth_ma(xs, 6)), \
+        "mutant w+2 не изменил smooth_ma — known-answer не покрывает константу w"
+
+
+def _chk_ma_cross_term_mut(rng):
+    # мутационная пара: нормировка (T−k) → T ОБЯЗАНА менять C_dot (k > 0, C ≠ 0)
+    u = rng.standard_normal((64, 8))
+    u = u / np.linalg.norm(u, axis=1, keepdims=True)
+    T = u.shape[0]
+    st = ma_cross_term(u, 4, 3)
+    dev = max(abs(st[k]["C"] / (T - k) - st[k]["C"] / T) for k in st)
+    assert dev > 1e-6, "mutant (T−k)→T не изменил C_dot — known-answer не покрывает нормировку"
+
+
+def _chk_fourier_surrogate_mut(rng):
+    # мутационная пара: рандомизация DC ОБЯЗАНА менять результат (DC-бин зафиксирован)
+    u = rng.standard_normal((64, 2))
+    ref = fourier_surrogate(u, seed=3)
+    S = np.fft.rfft(u, axis=0)
+    rng2 = np.random.default_rng(3)
+    S[0] = np.abs(S[0]) * np.exp(1j * rng2.uniform(0.0, 2.0 * np.pi, size=u.shape[1]))
+    mutant = np.fft.irfft(S, n=u.shape[0], axis=0)
+    assert np.max(np.abs(mutant - ref)) > 1e-6, \
+        "мутант «DC рандомизирован» не изменил выход — known-answer не покрывает DC-фиксацию"
+
+
 INVARIANTS: dict[str, Invariant] = {
     "O2_eq_O3": Invariant("g_uni(J) == gauge_share(G=ΣJJᵀ)", ("p_algebra",),
                           _chk_O2_eq_O3),
@@ -436,6 +529,27 @@ INVARIANTS: dict[str, Invariant] = {
                                      ("svd_bundle",), _chk_svd_bundle_contract,
                                      note="NEW audit_core_math_v1 M13 (closes the last "
                                           "phase-magnitude module without registry cover)"),
+    # T4.1-2 (docs/TZ_T4_1_2_arch.md r2) — known-answer + мутационные пары (review.md §Б п.2)
+    "smooth_ma_known": Invariant("smooth_ma: X=0..9 w=4 out[1]=1.5/out[8]=8.25, w=16 out[0]=2.25, "
+                                 "constant identity (erratum v1.6-1.4, fixed before data)",
+                                 ("field",), _chk_smooth_ma_known),
+    "ma_cross_term_G8p": Invariant("R = R_s + R_r + C (G8' rel. residual < 1e-12); "
+                                   "constant => C==0; zero => no NaN/inf", ("masplit",),
+                                   _chk_ma_cross_term_G8p),
+    "fourier_surrogate_Sx": Invariant("|U(ω)|² preserved (max rel. dev. < 1e-12); phases shuffled; "
+                                      "DC bin kept as-is; deterministic per seed", ("surrogates",),
+                                      _chk_fourier_surrogate_Sx),
+    "loopy_flag_known": Invariant("loopy := max(vcurve[k≥2]) > 0.95 STRICT (A5) OR name in {wiki_0, wiki_4}",
+                                  ("field",), _chk_loopy_flag_known),
+    "smooth_ma_mut": Invariant("window w -> w+1 must change smooth_ma output (mutation pair)",
+                               ("field",), _chk_smooth_ma_mut,
+                               note="mutation pair, review.md §Б п.2 (TZ T4.1-2 r2 §3.1 п.7)"),
+    "ma_cross_term_mut": Invariant("normalization (T-k) -> T must change C_dot (mutation pair)",
+                                   ("masplit",), _chk_ma_cross_term_mut,
+                                   note="mutation pair, review.md §Б п.2"),
+    "fourier_surrogate_mut": Invariant("randomizing the DC bin must change the surrogate (mutation pair)",
+                                       ("surrogates",), _chk_fourier_surrogate_mut,
+                                       note="mutation pair, review.md §Б п.2 (DC-фиксация TZ r2)"),
 }
 
 

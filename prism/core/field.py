@@ -22,6 +22,7 @@ import numpy as np
 __all__ = [
     "vpath", "dcurve", "acf_moments", "rho_t", "f_dc",
     "ra_split", "cross_acf", "degen", "jclean", "sha256_file",
+    "smooth_ma", "loopy_flag",
 ]
 
 
@@ -158,6 +159,31 @@ def degen(vcurve, toks):
     return bool(m >= 0.95 or share >= 0.90), m, share
 
 
+def smooth_ma(u, w=16):
+    """Точная MA репо (A5_canon) — G1′-объект T4.1-1/T4.1-2 (TZ T4.1-2 §2.1 D1).
+
+    Формула ДОСЛОВНО из experiments/e61_70/exp64_A5_thread.py (пин sha c9ecd4e6…,
+    строки 33-35). Эффективные тапы НЕ центрированные: −(w//2−1)..+(w//2)
+    (erratum TZ v1.6-1.4): W=16 ⇒ −7..+8, W=4 ⇒ −1..+2 (edge-pad).
+    Known-answer (зафиксирован ДО данных, из erratum): X = 0..9, w=4 ⇒
+    out[1] = 1.5, out[8] = 8.25; w=16 ⇒ out[0] = 2.25; постоянный ряд ⇒ сам себя.
+    """
+    c = np.cumsum(np.pad(u, ((w // 2, w // 2), (0, 0)), mode="edge"), axis=0)
+    return (c[w:] - c[:-w]) / w
+
+
+def loopy_flag(vcurve, name):
+    """loopy-функция A5-батареи (exp64_A5_thread.py:28, дословно): второй экземпляр
+    (T4.1-1 скрипт → T4.1-2, RULES_CORE п.1).
+
+    loopy := max(vcurve[k≥2]) > 0.95 (STRICT `>`, как в A5; НЕ `>=` degen)
+    OR name в {"wiki_0", "wiki_4"}.
+    vcurve — кривая dip (k=1..Kmax); [1:] = k≥2 (dip(k=1) — ритм, не loop).
+    """
+    m = float(np.max(vcurve[1:])) if len(vcurve) > 1 else 0.0
+    return bool(m > 0.95 or name in ("wiki_0", "wiki_4"))
+
+
 def jclean(o):
     """numpy → python для json.dump (каст float, списки; NaN/inf → None)."""
     if isinstance(o, dict):
@@ -253,6 +279,19 @@ def _selfcheck():
     # degen: граница 0.95 (семантика ТЗ `>=`)
     assert degen(np.array([-0.07, 0.95, 0.5]), [1, 2, 3])[0] is True
     assert degen(np.array([-0.07, 0.9499, 0.5]), [1, 2, 3])[0] is False
+    # smooth_ma: known-answer erratum v1.6-1.4 (X = 0..9, 1 колонка)
+    xs = np.arange(10).reshape(10, 1).astype(float)
+    o4 = smooth_ma(xs, 4)
+    assert abs(o4[1, 0] - 1.5) < 1e-12 and abs(o4[8, 0] - 8.25) < 1e-12, \
+        f"smooth_ma w=4 known-answer: {o4[1, 0]}/{o4[8, 0]}"
+    o16 = smooth_ma(xs, 16)
+    assert abs(o16[0, 0] - 2.25) < 1e-12, f"smooth_ma w=16 known-answer: {o16[0, 0]}"
+    xconst = np.full((32, 3), 7.0)
+    assert np.allclose(smooth_ma(xconst, 4), xconst), "smooth_ma: постоянный ряд ≠ сам себя"
+    # loopy_flag: strict > 0.95 (A5) + name-override
+    assert loopy_flag(np.array([-0.07, 0.95, 0.5]), "wiki_1") is False, "loopy: strict boundary"
+    assert loopy_flag(np.array([-0.07, 0.9501, 0.5]), "wiki_1") is True
+    assert loopy_flag(np.array([-0.07, 0.1, 0.5]), "wiki_0") is True, "loopy: name-override"
     # cross_acf: совпадает с суммой попарных скалярных произведений на k=1
     aa = rng.standard_normal((50, 8))
     bb = rng.standard_normal((50, 8))
