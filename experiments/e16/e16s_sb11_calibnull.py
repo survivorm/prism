@@ -75,6 +75,12 @@ MIN_AVAIL_GB = 10.0
 TEXT_KEEP = 300
 SEED = S.SEED
 
+# Решения оператора (поверхность вопроса и способ съёма) на момент правки НЕ приняты.
+# Любое значение, кроме None, — это записанное решение; пока None — вердиктный прогон
+# запрещён кодом (ревью кода R1a, P3: запрет лонча §5 не должен держаться на внимании).
+OPERATOR_SURFACE = None      # "RAW" | "CHAT"
+OPERATOR_CAPTURE = None      # "FORWARD" | "INCREMENTAL"
+
 _log = S._log
 
 # ---------------- trackio (G15; локальный вызов, а не делег: гейт требует фактического
@@ -262,6 +268,12 @@ def run(a) -> int:
     if st != 0:
         _log("самопроверка метрики/сэмплера упала — прогон запрещён")
         return 2
+    if OPERATOR_SURFACE is None or OPERATOR_CAPTURE is None:
+        _log(f"ЛОНЧ ЗАПРЕЩЁН (пре-рег §5, ревью кода R1a P3): решения оператора не записаны "
+             f"(surface={OPERATOR_SURFACE!r}, capture={OPERATOR_CAPTURE!r}); дымовой прогон "
+             f"(--smoke) с этой отметкой тоже не разрешён — порог на незаписанной линейке "
+             f"не имеет смысла")
+        return 4
     av = S.avail_gb()
     if av < MIN_AVAIL_GB:
         _log(f"avail={av:.1f}G < {MIN_AVAIL_GB}G — не запускаемся (пре-рег §5)")
@@ -429,6 +441,7 @@ def run(a) -> int:
     if not split_skip:
         split["pass"] = bool(all(split[sp]["pass"] for sp in HS_IDX))
     gates["G-split"] = split
+    T_UNSTABLE = False
     ratio_T = T["S24"] / max(T["S23"], 1e-30)
     gates["G-space-ratio"] = {"T_S24": T["S24"], "T_S23": T["S23"], "ratio": ratio_T,
                               "expected": "[1.5; 8.0] (измеренное отношение норм γ = 3.428)",
@@ -465,6 +478,7 @@ def run(a) -> int:
 
     # ---------------- вердикт (пре-рег §4, Q-CLOSURE) ----------------
     DECIDABLE = ("G-ident", "G-live", "G-sep", "G-split", "G-space-ratio", "G-num")
+    NO_PUBLISH_GATES = ("G-ident", "G-num", "G-space-ratio")
     skipped = [k for k in DECIDABLE if gates[k].get("pass", True) is None]
     broken = [k for k in DECIDABLE if gates[k].get("pass", True) is False]
     verdict, answer = ("CALIB_OK", "ANSWER_YES") if not broken else ("CALIB_FAIL", "UNANSWERABLE")
@@ -482,8 +496,14 @@ def run(a) -> int:
                  "нулевого уровня; budget = 1 повтор этой машины (<=280 генераций, <=8 ч, "
                  "PEAK 8 ГБ); третий способ не допускается — вопрос оператору",
     }
-    if "G-sep" in broken:
+    # P1 (ревью R1a): обязанность §4 — флаг нестабильности порога публикуется в артефакте
+    T_UNSTABLE = bool(not gates["G-split"]["pass"]) if not split_skip else False
+    # P4 (ревью R1a): приоритет G-sep над остальными зафиксирован явно: ANSWER_NO ставится
+    # только если остальные пять гейтов прошли; иначе измерение некорректно ⇒ UNANSWERABLE
+    if "G-sep" in broken and len(broken) == 1:
         verdict, answer = "CALIB_NO_SEPARATION", "ANSWER_NO"
+    if set(broken) & set(NO_PUBLISH_GATES):
+        verdict, answer = "CALIB_NO_PUBLISH", "UNANSWERABLE"
     if SMOKE or skipped:
         # дымовой прогон (маленький N / пропущенные гейты) НЕ выносит вердикта и не
         # публикует порог: иначе smoke-число стало бы замороженным T
@@ -499,8 +519,18 @@ def run(a) -> int:
         "ban": ("после того как любое число этой машины увидено: запрещено менять гейты и их "
                 "константы (3, [1.5;8.0], >=3, 2xse), способ съёма и поверхность; разрешена "
                 "только починка кода по причине, названной упавшим гейтом"),
-        "T": ({sp: T[sp] for sp in HS_IDX} if verdict != "SMOKE_ONLY" else None),
+        # P2 (ревью R1a): §4 запрещает публиковать порог при fail G-ident/G-num/
+        # G-space-ratio — там T уходит в T_not_published (числа не прячутся, но и не
+        # становятся замороженным порогом)
+        "T": ({sp: T[sp] for sp in HS_IDX}
+              if verdict not in ("SMOKE_ONLY", "CALIB_NO_PUBLISH") else None),
+        "T_unstable_flag": T_UNSTABLE,
         "T_smoke_not_frozen": ({sp: T[sp] for sp in HS_IDX} if verdict == "SMOKE_ONLY" else None),
+        "T_not_published": ({sp: T[sp] for sp in HS_IDX}
+                            if verdict == "CALIB_NO_PUBLISH" else None),
+        "T_not_published_reason": ("гейт(ы) %s упали: по §4 порог не публикуется"
+                                   % ",".join(sorted(set(broken) & NO_PUBLISH_GATES))
+                                   if verdict == "CALIB_NO_PUBLISH" else None),
         "gates_skipped": skipped,
     }
 
@@ -512,13 +542,14 @@ def run(a) -> int:
         "schema": "E16s.sb11.calibnull.v1",
         "meta": {
             "script": "experiments/e16/e16s_sb11_calibnull.py",
-            "script": _SCRIPT, "script_sha": _SHA, "git_commit": _COMMIT,
+            "script_sha": _SHA, "git_commit": _COMMIT,
             "seed": SEED, "seed_tag": SEED_TAG, "revision": REVISION,
             "wall_s": round(time.time() - S._t0, 1),
             "peak_est_gb": PEAK_EST_GB, "peak_rss_gb": round(peak, 3),
             "avail_gb_at_start": round(av, 3), "model": MODEL_PATH, "bank": BANK,
             "n_q": n, "max_new": MAX_NEW, "temp": TEMP, "top_p": TOP_P,
             "smoke": bool(SMOKE),
+            "operator_surface": OPERATOR_SURFACE, "operator_capture": OPERATOR_CAPTURE,
             "prereg": TZ_PREREG, "tz_line": TZ_LINE,
             "smoke_n": (N_Q if SMOKE else None),
             "smoke_of": (str(ROOT / "results/E16s/sb11_calibnull_r1.json") if SMOKE else None),
