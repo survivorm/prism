@@ -395,6 +395,7 @@ def run(a) -> int:
     gates["G-live"] = {
         "share_min": min(shares), "share_max": max(shares), "share_mean": sum(shares) / n,
         "n_share_one": n_one, "n_share_zero": n_zero,
+        "n_effective": int(n - n_one), "n_small_sample": bool((n - n_one) < 10),
         "rule": ("правка R1 (P1-2): доля=1 у ВСЕХ => сэмплинг сломан; доля=1 у отдельных => "
                  "свойство вопроса (∏p_greedy ~ 1), публикуется n_share_one и прогон идёт "
                  "по остатку; доля=0 у всех => вырожден поток сидов"),
@@ -457,7 +458,7 @@ def run(a) -> int:
         "gold_match_share_FP": sum(1 for r in per_q if r["fp_gold_match"]) / n,
         "gold_match_share_FP2": sum(1 for r in per_q if r["fp2_gold_match"]) / n,
         "gold_match_share_Q4": sum(1 for r in per_q if r["q4_gold_match"]) / n,
-        "n": n, "pass": True,
+        "n": n, "n_small_sample": bool(n < 10), "pass": True,
         "note": "СПРАВОЧНОЕ число-источник консервативности (правка R1, P2-2): если доля FP2 "
                 "ниже доли FP, механизм «d_null завышен» подтверждён; если не ниже — "
                 "консервативность держится только множителем 3"}
@@ -524,6 +525,10 @@ def run(a) -> int:
             "prompt_text_q0": prompt_text_q0,
             "prompt_ids_q0_len": len(pt_ids_q0),
             "surface_source": "e16s_sb11_step0_lens.prompt_of (один код-источник с шаг-0)",
+            "capture_method_primary": "одиночный полный forward (S.readout): им сняты облако, "
+                                      "FP2 и Q4; альтернатива (инкрементальный хук) публикуется "
+                                      "в G-num; по ревью R2 (п.2a) условие съёма обязано быть в "
+                                      "meta — иначе машина невоспроизводима при совпавших числах",
             "spaces": {sp: {"hs_index": HS_IDX[sp], "gamma_key": S.GKEY[sp]} for sp in HS_IDX},
             "cost_estimate": {"measured_s_per_generation": {"RAW": 13.2, "chat": 29.9},
                               "measure_source": "/tmp/sb11_diag7.json (8 вопросов того же "
