@@ -3498,6 +3498,9 @@ provenance «absent»-числам E-69c (TZ_add_4-8.md:141-142).
     6dp-rounding, принято как зафиксированный факт); карточка T4.1-1 в ref-exp.md (Status: NOT_RESOLVED
     — долг, next_step = T4.1-2, budget ~1.5 ч CPU); отметка TZ «Статус T4.1-1: ИСПОЛНЕН»
   - [x] Коммит явными путями (TZ erratum + PLAN + доки; артефакт JSON gitignored, sha закреплён в PLAN/TZ)
+  - [x] R2-L (требование пользователя: ревью минимум ngenix-llm:low): PASS
+    (0 MAJOR / 0 MINOR / 1 NIT — cos-0/0 из TZ v1.6-1.2 F4 зафиксировано в карточке; доки
+    chat_2/code_9, max|diff| = 1.388e-17) → клетка T4.1-1 закрыта
 - Границы (не менять): `results/e64/A5_thread.json` + `A5_thread_manifest.json` — только чтение;
   NPZ `/data/prism_kernels/exp62/gen_layers_qwen.npz` — только чтение;
   `exp64_A5_thread.py` / `exp62_batt_lib.py` — только чтение (G1′-пины);
