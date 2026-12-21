@@ -471,7 +471,10 @@ def run(a) -> int:
         F_tokens, F_text, F_cap, _h = S.gen_greedy(fp_model, tk, prompt_ids, MAX_NEW)
         fp_value = last_number(F_text)
         full_F = prompt_ids + F_tokens
-        pts_F = S.readout(fp_model, full_F, len(prompt_ids), gam) if len(F_tokens) > 0 else None
+        if len(F_tokens) > 0:
+            pts_F, _mF = S.readout(fp_model, full_F, len(prompt_ids), gam)
+        else:
+            pts_F = None          # вырожденный пустой ответ: d-каналы null, счёт публикуется
         per_q.append({
             "idx": bi, "q": q, "gold_expr": gold_expr, "gold": gold,
             "prompt_text": prompt_text, "prompt_len": len(prompt_ids),
@@ -489,7 +492,7 @@ def run(a) -> int:
 
     # ---- G0 known-answer (пре-рег §4): C0 = FP на чистой F_p -> d_fwd = 0.0 ТОЧНО ----
     r0 = per_q[0]
-    pts_F_again = S.readout(fp_model, r0["_prompt_ids"] + r0["F_tokens"],
+    pts_F_again, _mF2 = S.readout(fp_model, r0["_prompt_ids"] + r0["F_tokens"],
                             r0["prompt_len"], gam)
     c0 = {sp: float(S.d_fwd(pts_F_again[sp].astype(np.float64),
                             r0["_pts_F"][sp].astype(np.float64))) for sp in HS_IDX}
@@ -579,14 +582,14 @@ def run(a) -> int:
             # --- C1: M на своём свободном пути vs FP на F_p ---
             Mrec["C1_dist"] = None
             if len(S_tokens) > 0 and pts_F is not None:
-                pts_M_S = S.readout(model_M, prompt_ids + S_tokens, plen, gam)
+                pts_M_S, _mMS = S.readout(model_M, prompt_ids + S_tokens, plen, gam)
                 Mrec["C1_dist"] = {sp: S.rnd(float(S.d_fwd(pts_M_S[sp].astype(np.float64),
                                                            pts_F[sp].astype(np.float64))))
                                    for sp in HS_IDX}
             # --- C2: FP teacher-forced по ВСЕМ токенам S_M vs FP на F_p ---
             Mrec["C2_dist"] = None
             if len(S_tokens) > 0 and pts_F is not None:
-                pts_F_S = S.readout(fp_model, prompt_ids + S_tokens, plen, gam)
+                pts_F_S, _mFS = S.readout(fp_model, prompt_ids + S_tokens, plen, gam)
                 Mrec["C2_dist"] = {sp: S.rnd(float(S.d_fwd(pts_F_S[sp].astype(np.float64),
                                                           pts_F[sp].astype(np.float64))))
                                    for sp in HS_IDX}
@@ -606,7 +609,7 @@ def run(a) -> int:
                 Mrec["A3_value"] = None
                 Mrec["A3_class"] = None
                 if len(H_A_ans) > 0 and pts_F is not None:
-                    pts_F_HA = S.readout(fp_model, prompt_ids + H_A_ans, plen, gam)
+                    pts_F_HA, _mFHA = S.readout(fp_model, prompt_ids + H_A_ans, plen, gam)
                     Mrec["A2_dist"] = {sp: S.rnd(float(S.d_fwd(pts_F_HA[sp].astype(np.float64),
                                                              pts_F[sp].astype(np.float64))))
                                        for sp in HS_IDX}
@@ -630,12 +633,12 @@ def run(a) -> int:
                 Mrec["B3_gold"] = None
                 Mrec["B3_fp"] = None
                 if len(H_B_ans) > 0:
-                    pts_M_HB = S.readout(model_M, prompt_ids + H_B_ans, plen, gam)
+                    pts_M_HB, _mMHB = S.readout(model_M, prompt_ids + H_B_ans, plen, gam)
                     if pts_F is not None:
                         Mrec["B2_dist"] = {sp: S.rnd(float(S.d_fwd(pts_M_HB[sp].astype(np.float64),
                                                                  pts_F[sp].astype(np.float64))))
                                            for sp in HS_IDX}
-                    pts_F_HB = S.readout(fp_model, prompt_ids + H_B_ans, plen, gam)
+                    pts_F_HB, _mFHB = S.readout(fp_model, prompt_ids + H_B_ans, plen, gam)
                     Mrec["B2a_dist"] = {sp: S.rnd(float(S.d_fwd(pts_M_HB[sp].astype(np.float64),
                                                               pts_F_HB[sp].astype(np.float64))))
                                         for sp in HS_IDX}
