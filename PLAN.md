@@ -3887,12 +3887,57 @@ provenance «absent»-числам E-69c (TZ_add_4-8.md:141-142).
     из loopy-медиан, счёт публикуется); (h) происхождение порога 0.01;
     (i) K2 = дескриптор; (j) термин ratio_signed отменён; (k) конвенция
     версионирования зафиксирована в шапке. Машина/сиды/пины не менялись.
-- NEXT (по стандарту линии T4.1):
-  - [ ] Скрипт `experiments/t4/t4_1_eigen_split.py` (машина t4_1-eigen-split-r1,
-    subrevision 1.0) + само-аудит по RULES_EXPERIMENT (11d-гейты (a)–(g)).
-  - [ ] Субагент-ревью R1 скрипта + ответы.
-  - [ ] Smoke на подмножестве (names[:2], B=20).
-  - [ ] G7-коммит ДО прогона (явными путями).
+- DONE (скрипт + само-аудит + smoke, 21.12):
+  - [x] Скрипт `experiments/t4/t4_1_eigen_split.py` (машина t4_1-eigen-split-r1,
+    subrevision 1.0, 1195 строк, sha256[:16] d6976107c5a805be) + само-аудит
+    `docs/dynamic/T414_SELFAUDIT.md` (чек-лист RULES_EXPERIMENT 1–23):
+    найдено и исправлено ДО прогона F-S1..F-S8 (мёртвые строки, устаревший
+    комментарий, _finite_check без позитивного контроля, n_degenerate_excluded
+    для пула "full" подчитал loopy-only, z = 0.0 из 0/0, wording note) +
+    deviation D-T414-1 (TZ-литеральный draw self-test (d) даёт r* = D ⇒
+    absolute-метрика; блок 2 = rng(0)-продолжение 50×6 × diag ⇒ r* = 2).
+  - [x] Smoke (names[:2], B=20) PASS, wall 236.2 с: self-test (a)–(g)
+    (G10-guard 6.48e-13; A5-якорь −0.460602/0.535472 |Δ| ≤ 2.4e-7;
+    paired vs T4.1-2 = 0.0 бит-идентично B=200 W∈{4,16} k=1..24;
+    gauge invariance 0.0; r*-known-answer r* = 3); G8′ = 1.688e-16;
+    G10 = 3.911e-13; wiki_0 r* = 2 λ₁ = 0.8914 K1 = −1.0209 (sign-flip,
+    совпадает с TZ-preview); wiki_1 r* = 14 λ₁ = 0.4319; degenerate = 0.
+    Оба smoke-дока loopy (wiki_0 — хардкод A5) ⇒ headline fallback на 1 доку
+    (механика smoke, лог).
+- DONE (ревью R1 скрипта + ответы + фиксы, 21.12):
+  - [x] Субагент-ревью R1 (prism-reviewer = obleth/ngenix-llm:low; промпт
+    `docs/dynamic/PROMPT_T414_SCRIPT_REVIEW_R1.md`, ответ
+    `docs/dynamic/T414_SCRIPT_REVIEW_R1.md` sha256[:16] fda0f5ac8677414d,
+    маркер REVIEW_T414_R1_DONE): **VERDICT: PASS — 0 MAJOR / 1 MINOR / 7 NIT**.
+    Ревьюер независимо воспроизвёл: A5-якорь (|Δ| ≤ 2.4e-7), G10 на 64 доках
+    (worst 1.125e-12 multi / 2.399e-13 single — BLAS-threading), paired
+    wiki_0 B=200 (max|Δ| = 0.0), smoke-null K1 (0.885896), wiki_4-путь
+    (λ₁ = 0.9034, r* = 1, ['s']), пины 8/8, preflight RC=0.
+  - [x] Ответы `docs/dynamic/T414_SCRIPT_REVIEW_R1_answers.md`:
+    MINOR-1 **принят** (self-test (h) = known-answer на fully-degenerate
+    доке wiki_4 — единственный док, достигающий путь в full-прогоне);
+    NIT-1 принят (`smoke: bool` в meta); NIT-2 принят (явная метка
+    smoke-fallback в `headline_ok_pool.pool`); NIT-3 принят (пороги исходов
+    в `meta.outcome_thresholds`); NIT-4 принято как запись (G10-шум
+    BLAS-threading-зависим, margin ≥ 2.9 порядка); NIT-5 принято как нога
+    (F-S4/5/7 = отклонённые кандидаты; без перенумерации — ревью цитирует
+    F-S6/F-S8); NIT-6 покрыто (h); **NIT-7 отклонено** (fail-loud-guard на
+    границе доверия; тест raise'а = тавтология).
+  - [x] **F-R1-7** (новый дефект, вскрыт smoke-перегоном после фиксов):
+    self-test (f) assert'ил бит-в-точности «ноль» на gauge-инвариантности —
+    реализация (V·D)(V·D)ᵀ vs V Vᵀ зависит от BLAS-выполнения (измерено
+    5.204e-18; предыдущий прогон дал ровно 0.0). Фикс: GAUGE_TOL = 1e-14.
+    Машина (сплит/статистики/сиды/пины) не менялась ⇒ subrevision 1.0.
+  - [x] Smoke-перегон после всех фиксов PASS, wall 300.6 с: self-test
+    (a)–(h) зелёные (вкл. (h): wiki_4 r* = 1, real/surrogate degenerate
+    = ['s']); числа машины совпадают с ревью-записями до 15-го знака
+    (последний ulp — BLAS-реализация); артефакт /tmp/t414_smoke/
+    T4_1_EIGEN_SPLIT_smoke.json sha256[:16] bab5c576a55049ac…; маркер
+    T4_1_EIGEN_SPLIT_DONE. Скрипт финальный: 1247 строк, sha256[:16]
+    93191b3eb6bc90ab.
+- DOING:
+  - [ ] G7-коммит ДО прогона (явными путями): скрипт + SELFAUDIT + промпт +
+    ревью + ответы + PLAN.
   - [ ] Полный прогон через run_one.sh (RAM-смета до лонча) → аудит артефакта
     (disk-only) → ревью артефакта R2 → карточка ref-exp.md + TZ-статус + коммит.
 - Границы (не менять): артефакты T4.1-1/T4.1-2/T4.1-3 + A5_thread.json —
