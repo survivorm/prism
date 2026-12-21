@@ -513,7 +513,7 @@ def run(a) -> int:
         return 2
 
     # ---- G-live (пре-рег §4): повторный greedy FP на q0 бит-идентичен ----
-    F_tokens_2, _t2, _c2, _h2 = S.gen_greedy(fp_model, r0["_prompt_ids"], MAX_NEW)
+    F_tokens_2, _t2, _c2, _h2 = S.gen_greedy(fp_model, tk, r0["_prompt_ids"], MAX_NEW)
     g_live_pass = bool(F_tokens_2 == r0["F_tokens"])
     gates["G-live"] = {"q_idx": 0, "bit_identical": g_live_pass,
                        "n_tokens_run1": len(r0["F_tokens"]), "n_tokens_run2": len(F_tokens_2),
