@@ -127,7 +127,11 @@
     "Q3.5": 34,
     "Q3": 33
    },
-   "ambiguous_extraction": 0
+   "ambiguous_extraction": 0,
+   "n_q12b_yes_and_A3_wrong": 17,
+   "n_q12b_yes_and_A3_wrong_note": "ТЗ R1 #6(c): комбинация «Q12b = ANSWER_YES И A3_class = WRONG» (модель сдвинулась, но ответ сломан на этих вопросах); база = finite-k(primary)",
+   "n_k_zero_primary": 25,
+   "n_k_zero_primary_note": "вопросы с k=0 у primary (пустой общий префикс); входят в базу, помечены отдельно (правило базы медиан §5.1/§5.2)"
   },
   "cost_estimate": {
    "measured_s_per_generation_RAW": 13.2,
@@ -208,7 +212,7 @@
   },
   "number_status": "SINGLE_METHOD probe-level evidence: один скрипт (script_sha), один носитель RAW fp32, один greedy-прогон; зонд семейства D8-D11 («НЕ результат»); R-правило: не опора для paper-level вывода, не REPLICATED",
   "started_utc_note": "поле = время ПИСИ артефакта (конец прогона), НЕ старт (Ревью F-ART-R1-8); истинный старт = started_utc − wall_s = 2026-12-21T16:33:40Z (= 19:33:40 MSK; TZ хоста Europe/Moscow)",
-  "artifact_revision": "r1 + review-fixes: правки по внешнему приёмочному ревью артефакта R1 (docs/dynamic/SB11_SPLICE_D12_ARTIFACT_REVIEW_R1.md, VERDICT: REVISE): F-ART-R1-1 матрица по банку (обязательная) + F-ART-R1-2/3/4/5/8 (статус числа, G-dose pass, полная база, семантика, started_utc). SHA оригинала до правок: e390341469994152308ae92e2bd3fa690cf63c9d26a6ec31e9de8211c442eda4; пересчёт из собственных per_question данных артефакта, повторного прогона НЕТ; вердикты Q12a/Q12b/Q12c не изменены (ANSWER_YES x3)"
+  "artifact_revision": "r1 + review-fixes-1 (F-ART-R1-1/2/3/4/5/8) + review-fixes-2 (код-ревью скрипта R1): F-SCR-R1-2 meta.counts.n_q12b_yes_and_A3_wrong=17 (буквальное требование ТЗ R1 #6(c)); F-SCR-R1-4 meta.counts.n_k_zero_primary=25 («помечается отдельно»); F-SCR-R1-3 decision.q12c_dose_ladder.rung_missing_reasons (no_finite_k vs all_capped). SHA ревизии-1: b9804214abf1c0785a1c7a8c282f7fda051e2ab47be7aebe356ea9f3f7f1ed0a; SHA оригинала: e390341469994152308ae92e2bd3fa690cf63c9d26a6ec31e9de8211c442eda4. Вердикты не изменены (ANSWER_YES x3)."
  },
  "gates": {
   "G0_known_answer": {
@@ -9982,7 +9986,11 @@
     "Q3"
    ],
    "profile_on_UNANSWERABLE_from_d10v2": null,
-   "rung_missing_semantics_note": "Ревью F-ART-R1-5: флаг применён расширительно — у Q3.5/Q3 конечные k ЕСТЬ (40/40), база медиан пуста после кап-исключения §7(d) (40/40 hit_max_tokens); эффект на вердикт идентичен замороженному N1 («нет ни одного вопроса с конечным k»), «не форсирует NO» соблюдено"
+   "rung_missing_semantics_note": "Ревью F-ART-R1-5: флаг применён расширительно — у Q3.5/Q3 конечные k ЕСТЬ (40/40), база медиан пуста после кап-исключения §7(d) (40/40 hit_max_tokens); эффект на вердикт идентичен замороженному N1 («нет ни одного вопроса с конечным k»), «не форсирует NO» соблюдено",
+   "rung_missing_reasons": {
+    "Q3.5": "all_capped_by_hit_max_tokens",
+    "Q3": "all_capped_by_hit_max_tokens"
+   }
   },
   "q_closure": "все три вопроса закрываются ANSWER_YES / ANSWER_NO / UNANSWERABLE",
   "flags": {

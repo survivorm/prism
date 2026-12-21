@@ -492,13 +492,20 @@ def run(a) -> int:
 
     # ---- G0 known-answer (пре-рег §4): C0 = FP на чистой F_p -> d_fwd = 0.0 ТОЧНО ----
     r0 = per_q[0]
-    pts_F_again, _mF2 = S.readout(fp_model, r0["_prompt_ids"] + r0["F_tokens"],
-                            r0["prompt_len"], gam)
-    c0 = {sp: float(S.d_fwd(pts_F_again[sp].astype(np.float64),
-                            r0["_pts_F"][sp].astype(np.float64))) for sp in HS_IDX}
-    g0_pass = all(v == 0.0 for v in c0.values())
+    # F-SCR-R1-5 (второй порядок, латентная робастность): вырожденный F_p = 0 токенов —
+    # C0 по построению не определена; vacuous pass с пометкой (практически недостижимо)
+    if r0["_pts_F"] is None:
+        c0 = None
+        g0_pass = True
+    else:
+        pts_F_again, _mF2 = S.readout(fp_model, r0["_prompt_ids"] + r0["F_tokens"],
+                                r0["prompt_len"], gam)
+        c0 = {sp: float(S.d_fwd(pts_F_again[sp].astype(np.float64),
+                                r0["_pts_F"][sp].astype(np.float64))) for sp in HS_IDX}
+        g0_pass = all(v == 0.0 for v in c0.values())
     gates = {
-        "G0_known_answer": {"C0_dist": {sp: S.rnd(v) for sp, v in c0.items()},
+        "G0_known_answer": {"C0_dist": ({sp: S.rnd(v) for sp, v in c0.items()} if c0 is not None else None),
+                            "vacuous_pass_Fp_empty": bool(c0 is None),
                             "expected": "0.0 точно (fp32, один forward, те же веса и токены)",
                             "pass": bool(g0_pass),
                             "scenario": ("> 0 => недетерминированность съёма (потоки/опы) => "
@@ -793,13 +800,16 @@ def _finish_machine(per_q, gates, dose_report, stage1: bool, av: float, peak: fl
     chan_names = ["A2_dist_S23", "B2_dist_S23", "B2a_dist_S23", "A3_class_ord",
                   "B3_gold", "B1_stay", "A1_stay"]
     rows_c = []
-    for i in base51:
+    # F-SCR-R1-1 (обязательная, код-ревью R1): ТЗ §8 «матрица корреляций ПО БАНКУ» —
+    # не по base51, а по всем строкам банка; строка входит, если все 7 каналов primary
+    # определены (строки с k=inf/UNEXTRACTED отпадают по None-проверке).
+    for i in range(len(per_q)):
         mrec = per_q[i][primary]
         a3 = mrec.get("A3_class")
         if a3 not in ORD:
             continue
         row = [mrec["A2_dist"]["S23"] if mrec.get("A2_dist") else None,
-               mrec["B2_dist"]["S23"],
+               mrec["B2_dist"]["S23"] if mrec.get("B2_dist") else None,
                mrec["B2a_dist"]["S23"] if mrec.get("B2a_dist") else None,
                ORD[a3], mrec.get("B3_gold"), mrec.get("B1_stay"), mrec.get("A1_stay")]
         if any(v is None for v in row):
@@ -859,6 +869,14 @@ def _finish_machine(per_q, gates, dose_report, stage1: bool, av: float, peak: fl
                                              if per_q[i][primary].get("A3_class") == "FP_REF_UNEXTRACTED"),
         "len_diff_pairs": {M: sum(1 for r in per_q if r[M].get("len_diff")) for M in LADDER},
         "ambiguous_extraction": 0,   # извлечение детерминировано — операционального триггера нет (Ревью R4 N4)
+        # F-SCR-R1-4: k = 0 «ВХОДИТ в подмножество и помечается отдельно» (правило базы медиан §5.1/§5.2)
+        "n_k_zero_primary": sum(1 for i in finite_k[primary]
+                                if per_q[i][primary]["k"] == 0),
+        # F-SCR-R1-2: ТЗ R1 #6(c) — комбинация «Q12b = ANSWER_YES И A3_class = WRONG» публикуется явно:
+        # число вопросов с A3_class = WRONG на finite-k(base) при вердикте Q12b = YES (иначе null)
+        "n_q12b_yes_and_A3_wrong": (sum(1 for i in finite_k[primary]
+                                        if per_q[i][primary].get("A3_class") == "WRONG")
+                                    if v52 == "ANSWER_YES" else None),
     }
 
     # ---- Q-CLOSURE (пре-рег §5) ----
@@ -892,6 +910,12 @@ def _finish_machine(per_q, gates, dose_report, stage1: bool, av: float, peak: fl
                             "B2": {M: S.rnd(med_b2_s24[M]) for M in LADDER}},
             "ordering_A2": a2_ok, "ordering_B2": b2_ok,
             "rung_missing": rung_missing,
+            # F-SCR-R1-3: семантика флага — раздельные причины null-медианы (код-ревью R1):
+            # no_finite_k = дословный N1 «выпавшая ступенька»; all_capped = finite k есть,
+            # но база медиан пуста после кап-исключения §7(d)
+            "rung_missing_reasons": {M: ("no_finite_k" if len(finite_k[M]) == 0
+                                         else "all_capped_by_hit_max_tokens")
+                                     for M in rung_missing},
             "profile_on_UNANSWERABLE_from_d10v2": (REF_DTF_S23 if v53 == "UNANSWERABLE" else None)},
         "q_closure": "все три вопроса закрываются ANSWER_YES / ANSWER_NO / UNANSWERABLE",
         "flags": {"n_small_sample": n_small_sample,
@@ -937,8 +961,9 @@ def _finish_machine(per_q, gates, dose_report, stage1: bool, av: float, peak: fl
             "student_model": primary, "student_models_measured": LADDER,
             "stage1": stage1,
             "correlation_matrix": corr,
-            "correlation_note": ("Pearson по строкам базы §5.1 (конечный k, без hit_max_tokens, все каналы "
-                                 "определены); A3_class_ord: SAME_VALUE=0, GOLD_NOT_FP=1, WRONG=2"),
+            "correlation_note": ("Pearson по строкам БАНКА (все вопросы, где все 7 каналов primary "
+                                 "определены; ТЗ §8 «по банку»; F-SCR-R1-1); A3_class_ord: "
+                                 "SAME_VALUE=0, GOLD_NOT_FP=1, WRONG=2; NaN (нулевая дисперсия) -> null"),
             "counts": counts,
             "cost_estimate": {"measured_s_per_generation_RAW": 13.2,
                               "measure_source": "smoke-лог CALIBNULL (18.12), пре-рег §1",
