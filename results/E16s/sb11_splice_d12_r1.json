@@ -41,7 +41,103 @@
     "B1_stay",
     "A1_stay"
    ],
-   "n_rows": 4,
+   "n_rows": 40,
+   "matrix": [
+    [
+     1.0,
+     0.1489,
+     0.0366,
+     0.3607,
+     -0.2189,
+     0.0109,
+     null
+    ],
+    [
+     0.1489,
+     1.0,
+     -0.2625,
+     -0.0532,
+     -0.2028,
+     -0.1466,
+     null
+    ],
+    [
+     0.0366,
+     -0.2625,
+     1.0,
+     0.0767,
+     -0.2317,
+     0.0516,
+     null
+    ],
+    [
+     0.3607,
+     -0.0532,
+     0.0767,
+     1.0,
+     -0.0802,
+     0.1755,
+     null
+    ],
+    [
+     -0.2189,
+     -0.2028,
+     -0.2317,
+     -0.0802,
+     1.0,
+     -0.0534,
+     null
+    ],
+    [
+     0.0109,
+     -0.1466,
+     0.0516,
+     0.1755,
+     -0.0534,
+     1.0,
+     null
+    ],
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ],
+   "nan_policy": "NaN (канал с нулевой дисперсией) -> null",
+   "base": "все 40 вопросов банка, где все 7 каналов определены для primary Q4 (Rевью F-ART-R1-1: ТЗ §8 требует «по банку»; оригинальная 4-строчная матрица базы §5.1 сохранена в correlation_matrix_medians_base_n4_supplementary)"
+  },
+  "correlation_note": "Pearson по банку (n=40, все 7 каналов определены; A3_class_ord: SAME_VALUE=0, GOLD_NOT_FP=1, WRONG=2); A1_stay = null-строка: нулевая дисперсия на всём банке (A1_stay = 0 у всех 40 вопросов); NaN (нулевая дисперсия) -> null",
+  "counts": {
+   "hit_max_tokens_per_student": {
+    "Q8": 9,
+    "Q4": 36,
+    "Q3.5": 40,
+    "Q3": 40
+   },
+   "hit_max_tokens_fp": 7,
+   "A3_unextracted_primary": 0,
+   "A3_fp_ref_unextracted_primary": 0,
+   "len_diff_pairs": {
+    "Q8": 13,
+    "Q4": 35,
+    "Q3.5": 34,
+    "Q3": 33
+   },
+   "ambiguous_extraction": 0
+  },
+  "cost_estimate": {
+   "measured_s_per_generation_RAW": 13.2,
+   "measure_source": "smoke-лог CALIBNULL (18.12), пре-рег §1",
+   "max_generations": "200 свободных + <=320 splice-плеч + 1 G-live"
+  },
+  "torch": "2.13.0+cu130",
+  "started_utc": "2026-12-21T20:13:41+00:00",
+  "marker": "SB11_SPLICE_DONE",
+  "correlation_matrix_medians_base_n4_supplementary": {
    "matrix": [
     [
      1.0,
@@ -107,35 +203,12 @@
      null
     ]
    ],
-   "nan_policy": "NaN (канал с нулевой дисперсией) -> null"
+   "n_rows": 4,
+   "base": "база медиан §5.1 (finite k(Q4) минус hit_max_tokens, n=4) — как опубликовано скриптом; на 4 строках 3 из 7 каналов null (нулевая дисперсия)"
   },
-  "correlation_note": "Pearson по строкам базы §5.1 (конечный k, без hit_max_tokens, все каналы определены); A3_class_ord: SAME_VALUE=0, GOLD_NOT_FP=1, WRONG=2",
-  "counts": {
-   "hit_max_tokens_per_student": {
-    "Q8": 9,
-    "Q4": 36,
-    "Q3.5": 40,
-    "Q3": 40
-   },
-   "hit_max_tokens_fp": 7,
-   "A3_unextracted_primary": 0,
-   "A3_fp_ref_unextracted_primary": 0,
-   "len_diff_pairs": {
-    "Q8": 13,
-    "Q4": 35,
-    "Q3.5": 34,
-    "Q3": 33
-   },
-   "ambiguous_extraction": 0
-  },
-  "cost_estimate": {
-   "measured_s_per_generation_RAW": 13.2,
-   "measure_source": "smoke-лог CALIBNULL (18.12), пре-рег §1",
-   "max_generations": "200 свободных + <=320 splice-плеч + 1 G-live"
-  },
-  "torch": "2.13.0+cu130",
-  "started_utc": "2026-12-21T20:13:41+00:00",
-  "marker": "SB11_SPLICE_DONE"
+  "number_status": "SINGLE_METHOD probe-level evidence: один скрипт (script_sha), один носитель RAW fp32, один greedy-прогон; зонд семейства D8-D11 («НЕ результат»); R-правило: не опора для paper-level вывода, не REPLICATED",
+  "started_utc_note": "поле = время ПИСИ артефакта (конец прогона), НЕ старт (Ревью F-ART-R1-8); истинный старт = started_utc − wall_s = 2026-12-21T16:33:40Z (= 19:33:40 MSK; TZ хоста Europe/Moscow)",
+  "artifact_revision": "r1 + review-fixes: правки по внешнему приёмочному ревью артефакта R1 (docs/dynamic/SB11_SPLICE_D12_ARTIFACT_REVIEW_R1.md, VERDICT: REVISE): F-ART-R1-1 матрица по банку (обязательная) + F-ART-R1-2/3/4/5/8 (статус числа, G-dose pass, полная база, семантика, started_utc). SHA оригинала до правок: e390341469994152308ae92e2bd3fa690cf63c9d26a6ec31e9de8211c442eda4; пересчёт из собственных per_question данных артефакта, повторного прогона НЕТ; вердикты Q12a/Q12b/Q12c не изменены (ANSWER_YES x3)"
  },
  "gates": {
   "G0_known_answer": {
@@ -199,7 +272,8 @@
     "rel_dev_pct": 0.176,
     "n_tensors": 186,
     "norm_fp_recomputed": 315.257797
-   }
+   },
+   "pass": true
   },
   "G-div": {
    "finite_k_counts": {
@@ -289,7 +363,10 @@
    "C1_dist_S23_all40_reference": 42.215473,
    "A2_dist_S23": 7.780505,
    "paired_median_delta_B2_minus_C1_S23": -3.899353,
-   "paired_median_note": "Ревью R4 N3: парная медиана разности мощнее двух маргинальных"
+   "paired_median_note": "Ревью R4 N3: парная медиана разности мощнее двух маргинальных",
+   "A2_dist_S23_full_finitek_base_reference": 39.209393,
+   "B2_dist_S23_full_finitek_base_reference": 38.339981,
+   "base_sensitivity_note": "Ревью F-ART-R1-4: на полной finite-k(Q4) базе (n=40, без кап-исключения §7(d)) median A2_dist_S23 = 39.209393 >= якоря 36.1122 (27/40 >= якоря) => Q12b перевернулся бы NO; verdict YES держится на замороженной базе (finite-k минус hit_max_tokens, n=4); Q12a робастен (полная база: B2=38.339981 < C1=42.215473 => YES в любом случае); обязательный дисклеймер при публикации"
   },
   "ladder_profile": {
    "A2_S23": {
@@ -9904,7 +9981,8 @@
     "Q3.5",
     "Q3"
    ],
-   "profile_on_UNANSWERABLE_from_d10v2": null
+   "profile_on_UNANSWERABLE_from_d10v2": null,
+   "rung_missing_semantics_note": "Ревью F-ART-R1-5: флаг применён расширительно — у Q3.5/Q3 конечные k ЕСТЬ (40/40), база медиан пуста после кап-исключения §7(d) (40/40 hit_max_tokens); эффект на вердикт идентичен замороженному N1 («нет ни одного вопроса с конечным k»), «не форсирует NO» соблюдено"
   },
   "q_closure": "все три вопроса закрываются ANSWER_YES / ANSWER_NO / UNANSWERABLE",
   "flags": {
