@@ -502,7 +502,7 @@ _SHA = hashlib.sha256(open(_SCRIPT, "rb").read()).hexdigest()
 _COMMIT = os.popen(f"cd {ROOT} && git rev-parse --short HEAD").read().strip() or None
 
 
-def run(a) -> int:
+def run() -> int:
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     global _LOG_FH
@@ -1104,7 +1104,7 @@ def main() -> int:
     if a.selftest:
         return selftest()
     try:
-        return run(a)
+        return run()
     except Exception as E:                                        # noqa: BLE001
         _log(f"FATAL {type(E).__name__}: {E}")
         traceback.print_exc()
