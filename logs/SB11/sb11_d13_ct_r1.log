@@ -1,0 +1,234 @@
+[15:56:00|1.9s] D13-CT r1: самопроверка без модели
+[15:56:00|1.9s] selftest d_fwd_identity_zero: {"d": 0.0, "expected": 0.0, "pass": true}
+[15:56:00|1.9s] selftest d_fwd_longer_attaches_last: {"d": 0.3333333333333333, "expected": 0.3333333333333333, "pass": true}
+[15:56:00|1.9s] selftest d_fwd_no_backtracking: {"d": 5.0, "expected": 5.0, "pass": true}
+[15:56:00|1.9s] selftest d_fwd_shorter_suffix_unused: {"d": 0.0, "expected": 0.0, "pass": true}
+[15:56:00|1.9s] selftest fake_quant_on_grid: {"max_dev": 0.0, "expected": 0.0, "pass": true}
+[15:56:00|1.9s] selftest fake_quant_zeros: {"max": 0.0, "expected": 0.0, "pass": true}
+[15:56:00|1.9s] selftest rel_formula_toy: {"rel_torch": 0.08767089247703552, "rel_numpy": 0.08767089247703552, "pass": true}
+[15:56:00|1.9s] selftest last_number: {"cases": [["The answer is 29.", 29], ["29", 29], ["24-7+12 = 29 so 29", 29], ["-5 final", -5], ["3.5 x 2", 2], ["", null], ["no digits here", null]], "pass": t
+[15:56:00|1.9s] selftest first_diff: {"cases": [[[[1, 2, 3], [1, 2, 4]], 2], [[[1, 2], [1, 2]], null], [[[1, 2], [1, 2, 3]], null], [[[7, 9, 3], [7, 1, 3]], 1]], "pass": true}
+[15:56:00|1.9s] selftest classify: {"cases": [[[29, 29, 29], "SAME_VALUE"], [[31, 10, 31], "GOLD_NOT_FP"], [[7, 29, 31], "WRONG"], [[null, 29, 31], "UNEXTRACTED"], [[29, null, 31], "FP_REF_UNEXTR
+[15:56:00|1.9s] selftest loop_stop_tail: {"n_cases": 9, "pass": true}
+[15:56:00|1.9s] selftest correction_profile: {"c1": [[], [], 0], "c2": [[1], [3], 1], "c3": [[1, 3], [1, 1], 2], "c4": [[4], [0], 1], "c5": [[0, 1, 2], [0, 0, 0], 3], "pass": true}
+[15:56:00|1.9s] selftest n_corr_final_minus1_rule: {"cases": [[5, 5], [-1, -1], [null, null], [-1, -1]], "pass": true}
+[15:56:00|1.9s] selftest first_common_len_and_agree_frac: {"pass": true}
+[15:56:00|1.9s] selftest g_extractor_logic: {"values": [29, 31, 16, -5, 100, 0], "pass": true}
+[15:56:00|1.9s] selftest gold_value_bank3: {"values": [29, 31, 16], "expected": [29, 31, 16], "pass": true}
+[15:56:00|1.9s] selftest median_empty_NA: {"value": null, "pass": true}
+[15:56:00|1.9s] selftest _all_pass: True
+[15:56:00|1.9s] банк 40 записей, взято 40 вопросов (весь банк, пререг §1)
+[15:56:00|1.9s] G-ram OK: avail=39.98G >= 14.0G (PEAK-оценка 10.0G)
+[15:56:00|2.1s] trackio: run exp11_sb11_d13_ct_r1
+[15:56:01|2.5s] G-surface OK: TEMPLATE q0 = 48 токенов (RAW = 36), marker=im_start
+[15:56:01|2.5s] загрузка FP /data/Qwen/Qwen3.5-0.8B (fp32)...
+[15:56:01|2.9s] FP загружен rss=5.28G
+[15:56:38|39.7s] FP q0: n=196 value=43 gold=29 capped=False loop_stop=False rss=5.33G
+[15:57:08|69.5s] FP q1: n=156 value=31 gold=31 capped=False loop_stop=False rss=5.34G
+[15:57:34|95.8s] FP q2: n=136 value=16 gold=16 capped=False loop_stop=False rss=5.34G
+[15:57:59|121.0s] FP q3: n=120 value=12 gold=12 capped=False loop_stop=False rss=5.34G
+[15:58:14|135.9s] FP q4: n=82 value=90 gold=90 capped=False loop_stop=False rss=5.34G
+[15:58:38|159.5s] FP q5: n=130 value=15 gold=15 capped=False loop_stop=False rss=5.34G
+[15:59:14|196.1s] FP q6: n=182 value=48 gold=48 capped=False loop_stop=False rss=5.36G
+[15:59:43|224.6s] FP q7: n=161 value=9 gold=9 capped=False loop_stop=False rss=5.36G
+[16:00:13|255.0s] FP q8: n=156 value=21 gold=21 capped=False loop_stop=False rss=5.36G
+[16:00:40|281.9s] FP q9: n=147 value=31 gold=31 capped=False loop_stop=False rss=5.36G
+[16:01:10|311.4s] FP q10: n=150 value=29 gold=29 capped=False loop_stop=False rss=5.36G
+[16:01:31|332.3s] FP q11: n=93 value=57 gold=57 capped=False loop_stop=False rss=5.36G
+[16:02:14|376.1s] FP q12: n=211 value=9 gold=9 capped=False loop_stop=False rss=5.38G
+[16:02:36|397.3s] FP q13: n=98 value=90 gold=90 capped=False loop_stop=False rss=5.38G
+[16:03:02|423.9s] FP q14: n=140 value=25 gold=25 capped=False loop_stop=False rss=5.39G
+[16:03:38|459.9s] FP q15: n=161 value=26 gold=26 capped=False loop_stop=False rss=5.39G
+[16:04:18|500.2s] FP q16: n=180 value=42 gold=42 capped=False loop_stop=False rss=5.39G
+[16:04:42|523.9s] FP q17: n=104 value=37 gold=47 capped=False loop_stop=False rss=5.39G
+[16:05:02|543.7s] FP q18: n=85 value=8 gold=8 capped=False loop_stop=False rss=5.39G
+[16:05:33|574.4s] FP q19: n=138 value=42 gold=42 capped=False loop_stop=False rss=5.39G
+[16:06:29|630.3s] FP q20: n=256 value=-17 gold=52 capped=True loop_stop=False rss=5.44G
+[16:07:05|666.3s] FP q21: n=182 value=46 gold=46 capped=False loop_stop=False rss=5.44G
+[16:07:39|701.1s] FP q22: n=167 value=80 gold=80 capped=False loop_stop=False rss=5.44G
+[16:08:05|726.4s] FP q23: n=125 value=19 gold=19 capped=False loop_stop=False rss=5.44G
+[16:08:36|758.0s] FP q24: n=146 value=15 gold=15 capped=False loop_stop=False rss=5.44G
+[16:09:07|788.9s] FP q25: n=149 value=21 gold=21 capped=False loop_stop=False rss=5.44G
+[16:09:50|831.6s] FP q26: n=204 value=43 gold=31 capped=False loop_stop=False rss=5.44G
+[16:10:14|856.1s] FP q27: n=112 value=37 gold=37 capped=False loop_stop=False rss=5.44G
+[16:10:48|889.8s] FP q28: n=151 value=24 gold=24 capped=False loop_stop=False rss=5.44G
+[16:11:41|942.8s] FP q29: n=256 value=28 gold=28 capped=True loop_stop=False rss=5.45G
+[16:12:12|973.7s] FP q30: n=139 value=21 gold=21 capped=False loop_stop=False rss=5.45G
+[16:12:40|1001.7s] FP q31: n=137 value=13 gold=13 capped=False loop_stop=False rss=5.45G
+[16:13:27|1048.9s] FP q32: n=221 value=60 gold=60 capped=False loop_stop=False rss=5.46G
+[16:14:10|1092.0s] FP q33: n=192 value=170 gold=210 capped=False loop_stop=False rss=5.46G
+[16:15:02|1144.2s] FP q34: n=249 value=38 gold=38 capped=False loop_stop=False rss=5.46G
+[16:15:54|1195.9s] FP q35: n=235 value=54 gold=54 capped=False loop_stop=False rss=5.47G
+[16:16:41|1242.3s] FP q36: n=224 value=690 gold=690 capped=False loop_stop=False rss=5.47G
+[16:17:20|1281.3s] FP q37: n=181 value=210 gold=210 capped=False loop_stop=False rss=5.47G
+[16:18:06|1327.5s] FP q38: n=227 value=456 gold=456 capped=False loop_stop=False rss=5.49G
+[16:18:47|1369.0s] FP q39: n=181 value=180 gold=180 capped=False loop_stop=False rss=5.49G
+[16:19:34|1416.1s] загрузка ученика Q8 (fresh fp32 инстанция + in-place квант)...
+[16:19:37|1418.9s] Q8: rel_recomputed=0.006847 table=0.0068474983054317975 dev=0.00% n_tensors=186 rss=9.66G
+[16:20:25|1467.1s] Q8 q0: k=125 S_n=177 n_corr=3 n_corr_A=3 B2_S23=0.791954
+[16:21:10|1511.8s] Q8 q1: k=44 S_n=158 n_corr=3 n_corr_A=5 B2_S23=0.797499
+[16:21:45|1547.2s] Q8 q2: k=103 S_n=120 n_corr=5 n_corr_A=3 B2_S23=0.799176
+[16:22:15|1576.6s] Q8 q3: k=89 S_n=121 n_corr=4 n_corr_A=3 B2_S23=0.811446
+[16:22:36|1597.7s] Q8 q4: k=None S_n=82 n_corr=2 n_corr_A=2 B2_S23=0.773229
+[16:23:08|1629.9s] Q8 q5: k=9 S_n=147 n_corr=6 n_corr_A=5 B2_S23=0.781162
+[16:23:52|1673.3s] Q8 q6: k=111 S_n=186 n_corr=5 n_corr_A=4 B2_S23=0.783756
+[16:24:29|1710.3s] Q8 q7: k=25 S_n=149 n_corr=4 n_corr_A=4 B2_S23=0.785252
+[16:25:10|1752.0s] Q8 q8: k=24 S_n=156 n_corr=1 n_corr_A=1 B2_S23=0.763212
+[16:25:35|1777.1s] Q8 q9: k=15 S_n=88 n_corr=2 n_corr_A=4 B2_S23=0.793699
+[16:26:12|1813.3s] Q8 q10: k=None S_n=150 n_corr=1 n_corr_A=1 B2_S23=0.78109
+[16:26:37|1838.5s] Q8 q11: k=70 S_n=95 n_corr=2 n_corr_A=2 B2_S23=0.775266
+[16:27:12|1873.9s] Q8 q12: k=31 S_n=137 n_corr=6 n_corr_A=3 B2_S23=0.794596
+[16:27:36|1897.3s] Q8 q13: k=73 S_n=96 n_corr=2 n_corr_A=1 B2_S23=0.810797
+[16:28:01|1922.4s] Q8 q14: k=0 S_n=103 n_corr=1 n_corr_A=4 B2_S23=0.794635
+[16:28:37|1958.4s] Q8 q15: k=None S_n=161 n_corr=5 n_corr_A=5 B2_S23=0.780344
+[16:29:20|2001.3s] Q8 q16: k=None S_n=180 n_corr=2 n_corr_A=2 B2_S23=0.783028
+[16:29:47|2029.1s] Q8 q17: k=None S_n=104 n_corr=1 n_corr_A=1 B2_S23=0.770774
+[16:30:07|2049.1s] Q8 q18: k=38 S_n=81 n_corr=3 n_corr_A=4 B2_S23=0.789013
+[16:30:42|2083.2s] Q8 q19: k=None S_n=138 n_corr=2 n_corr_A=3 B2_S23=0.787616
+[16:31:28|2129.9s] Q8 q20: k=153 S_n=195 n_corr=-1 n_corr_A=5 B2_S23=0.777549
+[16:32:04|2166.1s] Q8 q21: k=28 S_n=177 n_corr=5 n_corr_A=4 B2_S23=0.781528
+[16:32:41|2202.2s] Q8 q22: k=None S_n=167 n_corr=1 n_corr_A=1 B2_S23=0.768892
+[16:33:09|2230.6s] Q8 q23: k=None S_n=125 n_corr=3 n_corr_A=3 B2_S23=0.778494
+[16:33:38|2259.3s] Q8 q24: k=0 S_n=133 n_corr=3 n_corr_A=5 B2_S23=0.801995
+[16:34:13|2294.5s] Q8 q25: k=6 S_n=149 n_corr=3 n_corr_A=4 B2_S23=0.806128
+[16:34:59|2340.5s] Q8 q26: k=190 S_n=205 n_corr=5 n_corr_A=5 B2_S23=0.832883
+[16:35:24|2366.1s] Q8 q27: k=None S_n=112 n_corr=4 n_corr_A=4 B2_S23=0.804619
+[16:35:59|2400.7s] Q8 q28: k=None S_n=151 n_corr=2 n_corr_A=2 B2_S23=0.770405
+[16:36:53|2454.6s] Q8 q29: k=88 S_n=256 n_corr=-1 n_corr_A=3 B2_S23=0.787712
+[16:37:26|2487.7s] Q8 q30: k=91 S_n=152 n_corr=4 n_corr_A=4 B2_S23=0.786858
+[16:37:58|2519.6s] Q8 q31: k=81 S_n=134 n_corr=3 n_corr_A=5 B2_S23=0.791838
+[16:38:47|2569.1s] Q8 q32: k=0 S_n=219 n_corr=5 n_corr_A=5 B2_S23=0.800807
+[16:39:26|2607.7s] Q8 q33: k=20 S_n=183 n_corr=4 n_corr_A=3 B2_S23=0.829601
+[16:40:15|2656.5s] Q8 q34: k=None S_n=249 n_corr=3 n_corr_A=3 B2_S23=0.799196
+[16:40:56|2698.0s] Q8 q35: k=127 S_n=210 n_corr=4 n_corr_A=4 B2_S23=0.79
+[16:41:43|2744.5s] Q8 q36: k=83 S_n=242 n_corr=7 n_corr_A=5 B2_S23=0.78274
+[16:42:18|2779.3s] Q8 q37: k=None S_n=181 n_corr=3 n_corr_A=2 B2_S23=0.765433
+[16:43:03|2824.5s] Q8 q38: k=None S_n=227 n_corr=2 n_corr_A=1 B2_S23=0.792952
+[16:43:45|2867.2s] Q8 q39: k=37 S_n=214 n_corr=3 n_corr_A=3 B2_S23=0.800275
+[16:43:46|2867.4s] загрузка ученика Q4 (fresh fp32 инстанция + in-place квант)...
+[16:43:48|2869.8s] Q4: rel_recomputed=0.124124 table=0.12412362151857569 dev=0.00% n_tensors=186 rss=9.73G
+[16:44:11|2892.4s] Q4 q0: k=0 S_n=94 n_corr=26 n_corr_A=6 B2_S23=14.486132
+[16:44:39|2920.2s] Q4 q1: k=0 S_n=133 n_corr=19 n_corr_A=15 B2_S23=14.617611
+[16:45:04|2945.3s] Q4 q2: k=0 S_n=123 n_corr=12 n_corr_A=14 B2_S23=15.164843
+[16:45:34|2975.5s] Q4 q3: k=0 S_n=134 n_corr=12 n_corr_A=10 B2_S23=14.674116
+[16:45:57|2998.2s] Q4 q4: k=2 S_n=97 n_corr=8 n_corr_A=12 B2_S23=14.168491
+[16:46:27|3028.8s] Q4 q5: k=0 S_n=137 n_corr=14 n_corr_A=12 B2_S23=14.217209
+[16:47:06|3067.8s] Q4 q6: k=0 S_n=175 n_corr=17 n_corr_A=15 B2_S23=15.134474
+[16:47:24|3085.8s] Q4 q7: k=9 S_n=73 n_corr=15 n_corr_A=7 B2_S23=14.294881
+[16:47:45|3106.6s] Q4 q8: k=24 S_n=87 n_corr=15 n_corr_A=8 B2_S23=14.226343
+[16:48:12|3134.1s] Q4 q9: k=0 S_n=117 n_corr=18 n_corr_A=9 B2_S23=13.986743
+[16:48:39|3161.1s] Q4 q10: k=0 S_n=114 n_corr=17 n_corr_A=10 B2_S23=14.855571
+[16:48:57|3178.8s] Q4 q11: k=8 S_n=74 n_corr=7 n_corr_A=5 B2_S23=14.177725
+[16:49:20|3201.9s] Q4 q12: k=0 S_n=96 n_corr=37 n_corr_A=8 B2_S23=14.587208
+[16:49:44|3225.7s] Q4 q13: k=0 S_n=107 n_corr=12 n_corr_A=9 B2_S23=14.355363
+[16:50:11|3252.5s] Q4 q14: k=0 S_n=124 n_corr=17 n_corr_A=16 B2_S23=14.294061
+[16:50:47|3289.0s] Q4 q15: k=12 S_n=167 n_corr=9 n_corr_A=11 B2_S23=14.793252
+[16:51:23|3325.1s] Q4 q16: k=0 S_n=170 n_corr=15 n_corr_A=14 B2_S23=14.967169
+[16:51:49|3351.0s] Q4 q17: k=0 S_n=107 n_corr=17 n_corr_A=9 B2_S23=14.511049
+[16:52:13|3374.5s] Q4 q18: k=0 S_n=110 n_corr=10 n_corr_A=14 B2_S23=14.251905
+[16:52:43|3404.8s] Q4 q19: k=0 S_n=135 n_corr=16 n_corr_A=15 B2_S23=14.939035
+[16:53:12|3433.9s] Q4 q20: k=13 S_n=111 n_corr=-1 n_corr_A=12 B2_S23=14.428422
+[16:53:43|3465.1s] Q4 q21: k=0 S_n=146 n_corr=12 n_corr_A=11 B2_S23=14.2005
+[16:54:10|3491.8s] Q4 q22: k=0 S_n=128 n_corr=17 n_corr_A=11 B2_S23=14.40959
+[16:54:30|3511.3s] Q4 q23: k=9 S_n=85 n_corr=11 n_corr_A=15 B2_S23=14.422485
+[16:54:58|3540.2s] Q4 q24: k=0 S_n=137 n_corr=17 n_corr_A=11 B2_S23=14.821813
+[16:55:30|3571.6s] Q4 q25: k=13 S_n=146 n_corr=15 n_corr_A=18 B2_S23=14.990495
+[16:56:07|3608.3s] Q4 q26: k=0 S_n=165 n_corr=29 n_corr_A=16 B2_S23=14.960886
+[16:56:37|3638.5s] Q4 q27: k=0 S_n=131 n_corr=16 n_corr_A=12 B2_S23=15.267795
+[16:57:11|3672.8s] Q4 q28: k=0 S_n=153 n_corr=14 n_corr_A=12 B2_S23=14.183148
+[16:58:10|3731.9s] Q4 q29: k=0 S_n=256 n_corr=-1 n_corr_A=28 B2_S23=14.589402
+[16:58:41|3762.4s] Q4 q30: k=0 S_n=143 n_corr=11 n_corr_A=12 B2_S23=15.008918
+[16:59:05|3786.3s] Q4 q31: k=0 S_n=117 n_corr=18 n_corr_A=13 B2_S23=15.156199
+[16:59:40|3822.1s] Q4 q32: k=0 S_n=159 n_corr=19 n_corr_A=15 B2_S23=14.823068
+[17:00:25|3867.1s] Q4 q33: k=0 S_n=193 n_corr=17 n_corr_A=16 B2_S23=15.00839
+[17:01:24|3925.3s] Q4 q34: k=0 S_n=256 n_corr=26 n_corr_A=12 B2_S23=14.906807
+[17:01:56|3957.7s] Q4 q35: k=0 S_n=147 n_corr=20 n_corr_A=11 B2_S23=38.164769
+[17:02:38|3999.5s] Q4 q36: k=0 S_n=189 n_corr=23 n_corr_A=17 B2_S23=14.406037
+[17:03:16|4037.3s] Q4 q37: k=7 S_n=184 n_corr=11 n_corr_A=14 B2_S23=14.220669
+[17:04:04|4085.4s] Q4 q38: k=0 S_n=224 n_corr=17 n_corr_A=15 B2_S23=14.912234
+[17:04:51|4133.2s] Q4 q39: k=18 S_n=223 n_corr=18 n_corr_A=45 B2_S23=14.669812
+[17:04:52|4133.5s] загрузка ученика Q3.5 (fresh fp32 инстанция + in-place квант)...
+[17:04:56|4137.3s] Q3.5: rel_recomputed=0.156038 table=0.1562 dev=0.10% n_tensors=186 rss=10.27G
+[17:05:06|4148.2s] Q3.5 q0: k=0 S_n=24 n_corr=36 n_corr_A=8 B2_S23=20.889683
+[17:05:50|4191.8s] Q3.5 q1: k=0 S_n=218 n_corr=37 n_corr_A=64 B2_S23=20.936027
+[17:06:39|4240.9s] Q3.5 q2: k=0 S_n=233 n_corr=15 n_corr_A=36 B2_S23=21.470396
+[17:07:08|4270.1s] Q3.5 q3: k=0 S_n=127 n_corr=25 n_corr_A=20 B2_S23=25.915146
+[17:07:58|4319.7s] Q3.5 q4: k=0 S_n=256 n_corr=15 n_corr_A=28 B2_S23=21.623963
+[17:08:51|4372.9s] Q3.5 q5: k=0 S_n=256 n_corr=27 n_corr_A=38 B2_S23=39.577728
+[17:09:52|4433.6s] Q3.5 q6: k=0 S_n=256 n_corr=20 n_corr_A=46 B2_S23=21.044119
+[17:10:51|4492.2s] Q3.5 q7: k=10 S_n=256 n_corr=17 n_corr_A=35 B2_S23=20.69851
+[17:11:25|4526.5s] Q3.5 q8: k=0 S_n=143 n_corr=28 n_corr_A=23 B2_S23=21.127453
+[17:12:07|4568.7s] Q3.5 q9: k=0 S_n=183 n_corr=29 n_corr_A=33 B2_S23=20.642681
+[17:13:03|4624.7s] Q3.5 q10: k=0 S_n=256 n_corr=23 n_corr_A=58 B2_S23=20.852068
+[17:13:49|4671.2s] Q3.5 q11: k=0 S_n=195 n_corr=12 n_corr_A=46 B2_S23=21.726191
+[17:14:21|4702.8s] Q3.5 q12: k=0 S_n=120 n_corr=48 n_corr_A=29 B2_S23=37.419321
+[17:15:07|4748.6s] Q3.5 q13: k=0 S_n=213 n_corr=14 n_corr_A=46 B2_S23=22.300026
+[17:15:40|4781.7s] Q3.5 q14: k=0 S_n=145 n_corr=22 n_corr_A=22 B2_S23=20.709447
+[17:16:29|4830.8s] Q3.5 q15: k=0 S_n=227 n_corr=17 n_corr_A=34 B2_S23=21.34341
+[17:17:14|4876.0s] Q3.5 q16: k=0 S_n=215 n_corr=17 n_corr_A=28 B2_S23=32.011561
+[17:17:51|4912.9s] Q3.5 q17: k=0 S_n=166 n_corr=20 n_corr_A=30 B2_S23=20.765544
+[17:18:10|4932.2s] Q3.5 q18: k=0 S_n=90 n_corr=15 n_corr_A=16 B2_S23=21.869345
+[17:19:04|4985.5s] Q3.5 q19: k=0 S_n=256 n_corr=19 n_corr_A=49 B2_S23=22.260745
+[17:20:02|5044.1s] Q3.5 q20: k=0 S_n=256 n_corr=-1 n_corr_A=48 B2_S23=20.862414
+[17:20:48|5089.3s] Q3.5 q21: k=0 S_n=219 n_corr=20 n_corr_A=31 B2_S23=20.295024
+[17:21:39|5140.9s] Q3.5 q22: k=0 S_n=235 n_corr=25 n_corr_A=55 B2_S23=20.644726
+[17:22:03|5164.3s] Q3.5 q23: k=0 S_n=106 n_corr=18 n_corr_A=23 B2_S23=40.804861
+[17:22:49|5210.3s] Q3.5 q24: k=0 S_n=204 n_corr=25 n_corr_A=57 B2_S23=21.243052
+[17:23:36|5257.7s] Q3.5 q25: k=0 S_n=197 n_corr=23 n_corr_A=37 B2_S23=23.12983
+[17:24:38|5319.2s] Q3.5 q26: k=0 S_n=256 n_corr=42 n_corr_A=40 B2_S23=36.961551
+[17:25:34|5376.0s] Q3.5 q27: k=0 S_n=256 n_corr=17 n_corr_A=53 B2_S23=22.377259
+[17:26:08|5409.5s] Q3.5 q28: k=0 S_n=132 n_corr=20 n_corr_A=19 B2_S23=20.583756
+[17:27:10|5471.7s] Q3.5 q29: k=0 S_n=256 n_corr=-1 n_corr_A=42 B2_S23=32.240606
+[17:28:09|5531.1s] Q3.5 q30: k=2 S_n=256 n_corr=17 n_corr_A=31 B2_S23=21.401314
+[17:28:44|5566.1s] Q3.5 q31: k=0 S_n=144 n_corr=20 n_corr_A=34 B2_S23=22.294291
+[17:29:47|5628.8s] Q3.5 q32: k=0 S_n=239 n_corr=27 n_corr_A=55 B2_S23=33.820731
+[17:30:53|5694.3s] Q3.5 q33: k=0 S_n=256 n_corr=35 n_corr_A=37 B2_S23=34.619797
+[17:31:56|5758.0s] Q3.5 q34: k=0 S_n=256 n_corr=34 n_corr_A=40 B2_S23=38.350105
+[17:32:55|5816.6s] Q3.5 q35: k=0 S_n=256 n_corr=32 n_corr_A=35 B2_S23=41.235033
+[17:33:59|5880.2s] Q3.5 q36: k=0 S_n=256 n_corr=39 n_corr_A=33 B2_S23=35.359239
+[17:34:55|5936.9s] Q3.5 q37: k=0 S_n=256 n_corr=20 n_corr_A=30 B2_S23=20.309183
+[17:35:56|5997.6s] Q3.5 q38: k=0 S_n=256 n_corr=34 n_corr_A=48 B2_S23=36.784266
+[17:36:48|6049.3s] Q3.5 q39: k=0 S_n=231 n_corr=25 n_corr_A=43 B2_S23=21.109741
+[17:36:48|6049.5s] загрузка ученика Q3 (fresh fp32 инстанция + in-place квант)...
+[17:36:50|6051.9s] Q3: rel_recomputed=0.288592 table=0.2891 dev=0.18% n_tensors=186 rss=10.67G
+[17:37:47|6108.6s] Q3 q0: k=0 S_n=256 n_corr=139 n_corr_A=15 B2_S23=46.680294
+[17:38:06|6127.2s] Q3 q1: k=0 S_n=58 n_corr=115 n_corr_A=27 B2_S23=47.407955
+[17:38:20|6142.1s] Q3 q2: k=0 S_n=31 n_corr=96 n_corr_A=11 B2_S23=47.63863
+[17:39:15|6197.1s] Q3 q3: k=0 S_n=256 n_corr=81 n_corr_A=33 B2_S23=46.813031
+[17:39:33|6214.9s] Q3 q4: k=0 S_n=70 n_corr=58 n_corr_A=23 B2_S23=46.851151
+[17:39:49|6230.5s] Q3 q5: k=0 S_n=49 n_corr=81 n_corr_A=20 B2_S23=46.181601
+[17:40:45|6286.5s] Q3 q6: k=0 S_n=256 n_corr=106 n_corr_A=17 B2_S23=48.390119
+[17:41:41|6342.6s] Q3 q7: k=0 S_n=256 n_corr=87 n_corr_A=18 B2_S23=46.824749
+[17:42:36|6398.0s] Q3 q8: k=0 S_n=256 n_corr=107 n_corr_A=21 B2_S23=48.933646
+[17:42:47|6409.1s] Q3 q9: k=0 S_n=33 n_corr=99 n_corr_A=10 B2_S23=46.871513
+[17:43:02|6423.4s] Q3 q10: k=0 S_n=54 n_corr=104 n_corr_A=12 B2_S23=46.974194
+[17:43:18|6440.2s] Q3 q11: k=0 S_n=70 n_corr=58 n_corr_A=18 B2_S23=46.179131
+[17:44:14|6495.2s] Q3 q12: k=0 S_n=256 n_corr=134 n_corr_A=16 B2_S23=46.78848
+[17:44:28|6509.3s] Q3 q13: k=0 S_n=46 n_corr=57 n_corr_A=21 B2_S23=46.682472
+[17:45:26|6567.9s] Q3 q14: k=0 S_n=256 n_corr=94 n_corr_A=20 B2_S23=47.562982
+[17:45:42|6583.6s] Q3 q15: k=0 S_n=40 n_corr=100 n_corr_A=8 B2_S23=47.885237
+[17:46:24|6625.6s] Q3 q16: k=0 S_n=173 n_corr=103 n_corr_A=22 B2_S23=47.48672
+[17:46:53|6654.3s] Q3 q17: k=0 S_n=126 n_corr=71 n_corr_A=25 B2_S23=46.986295
+[17:47:07|6669.1s] Q3 q18: k=0 S_n=59 n_corr=58 n_corr_A=28 B2_S23=47.338001
+[17:47:25|6686.7s] Q3 q19: k=0 S_n=79 n_corr=93 n_corr_A=52 B2_S23=47.585646
+[17:47:37|6698.8s] Q3 q20: k=0 S_n=28 n_corr=-1 n_corr_A=5 B2_S23=47.510665
+[17:47:53|6715.1s] Q3 q21: k=0 S_n=60 n_corr=114 n_corr_A=22 B2_S23=46.56207
+[17:48:51|6772.3s] Q3 q22: k=0 S_n=246 n_corr=110 n_corr_A=16 B2_S23=47.354471
+[17:49:06|6788.0s] Q3 q23: k=0 S_n=57 n_corr=91 n_corr_A=11 B2_S23=45.943817
+[17:49:17|6799.2s] Q3 q24: k=0 S_n=25 n_corr=90 n_corr_A=5 B2_S23=45.905013
+[17:50:17|6858.7s] Q3 q25: k=0 S_n=256 n_corr=97 n_corr_A=27 B2_S23=46.102489
+[17:50:33|6874.7s] Q3 q26: k=0 S_n=36 n_corr=146 n_corr_A=14 B2_S23=46.683405
+[17:51:33|6934.3s] Q3 q27: k=0 S_n=256 n_corr=76 n_corr_A=15 B2_S23=46.147008
+[17:51:48|6949.9s] Q3 q28: k=0 S_n=50 n_corr=100 n_corr_A=10 B2_S23=48.524064
+[17:52:05|6967.0s] Q3 q29: k=0 S_n=39 n_corr=-1 n_corr_A=12 B2_S23=48.97772
+[17:53:07|7028.7s] Q3 q30: k=0 S_n=256 n_corr=85 n_corr_A=19 B2_S23=47.515798
+[17:54:05|7086.7s] Q3 q31: k=0 S_n=256 n_corr=87 n_corr_A=6 B2_S23=46.803096
+[17:55:10|7152.0s] Q3 q32: k=0 S_n=256 n_corr=135 n_corr_A=9 B2_S23=47.354784
+[17:55:28|7169.6s] Q3 q33: k=0 S_n=40 n_corr=124 n_corr_A=13 B2_S23=47.045793
+[17:55:57|7198.5s] Q3 q34: k=0 S_n=97 n_corr=157 n_corr_A=35 B2_S23=47.657114
+[17:56:14|7215.6s] Q3 q35: k=0 S_n=38 n_corr=129 n_corr_A=10 B2_S23=47.178926
+[17:56:28|7230.1s] Q3 q36: k=0 S_n=28 n_corr=140 n_corr_A=7 B2_S23=47.129699
+[17:56:47|7248.4s] Q3 q37: k=0 S_n=46 n_corr=104 n_corr_A=20 B2_S23=46.871444
+[17:57:52|7313.6s] Q3 q38: k=0 S_n=256 n_corr=125 n_corr_A=8 B2_S23=46.901913
+[17:58:06|7327.5s] Q3 q39: k=0 S_n=27 n_corr=110 n_corr_A=6 B2_S23=47.638353
+[17:58:06|7327.8s] артефакт /home/survivor/work/prism/results/E16s/sb11_d13_ct_r1.json findings=нет
